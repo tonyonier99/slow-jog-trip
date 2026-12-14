@@ -48,7 +48,7 @@ const shared = (length, share) => Math.max(UNSIZED, Math.round(length * share));
 export function createComposer(renderer, scene, camera, { occlusion = POST.occlusion && !STREET.bakedOcclusion } = {}) {
   const size = renderer.getSize(new THREE.Vector2());
   const sceneTarget = createSceneTarget(size.x, size.y);
-  const ambient = occlusion ? createOcclusion(scene, camera, sceneTarget.depthTexture) : null;
+  const ambient = occlusion && POST.occlusion ? createOcclusion(scene, camera, sceneTarget.depthTexture) : null;
   const bloom = POST.bloom ? createBloom() : null;
   const finish = new FullScreenQuad(createFinishMaterial({ scene: sceneTarget.texture, occlusion: ambient?.texture ?? null, bloom: bloom?.texture ?? null }));
   let view = { width: size.x, height: size.y, ratio: renderer.getPixelRatio() };

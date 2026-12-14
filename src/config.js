@@ -1,3 +1,4 @@
+import { QUALITY } from "./quality.js";
 export const POSE = Object.freeze({
   wasmUrl: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm",
   modelUrl:
@@ -80,7 +81,7 @@ export const VIEWS = Object.freeze([Object.freeze({ id: "first", label: "第一�
 
 export const FIRST_PERSON = Object.freeze({
   bodies: Object.freeze([Object.freeze({ id: "shown", label: "露出" }), Object.freeze({ id: "hidden", label: "不露出" })]),
-  hiddenBones: Object.freeze(["DEF-head", "DEF-neck"]),
+  hiddenBones: Object.freeze(["DEF-head", "DEF-neck", "DEF-shoulder.L", "DEF-shoulder.R", "DEF-upper_arm.L", "DEF-upper_arm.R"]),
   hiddenShare: 0.5,
   nearCut: 0.2,
   eyeAboveHead: 0.1,
@@ -88,6 +89,7 @@ export const FIRST_PERSON = Object.freeze({
   bodyLift: 0.12,
   bodyAhead: 0.12,
   handMargin: 0.35,
+  swing: Object.freeze({ lift: 0.34, ahead: 0.18, lowDrop: 0.4, highDrop: 0.2, perSecond: 6 }),
 });
 
 export const CREDITS = Object.freeze([
@@ -238,7 +240,7 @@ export const SCENE = Object.freeze({
   fovDegrees: 65,
   near: 0.05,
   far: 600,
-  maxPixelRatio: 1.25,
+  maxPixelRatio: QUALITY.pixelRatio,
   ...SCENE_PRESETS[ACTIVE_SCENE],
 });
 

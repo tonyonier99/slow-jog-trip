@@ -6,6 +6,7 @@ import { loadCharacter, spawn } from "../people/character.js";
 import { randomWear } from "../people/tint.js";
 import { blowOf, clipTime, landed, reactionLength } from "./athleteHits.js";
 import { laneRunner, laneStep, shuttleRunner, shuttleStep, stroller, strollStep } from "./athleteMoves.js";
+import { QUALITY, thinned } from "../quality.js";
 import { ATHLETES, HITS } from "./venueConfig.js";
 
 const between = ([low, high], roll) => low + (high - low) * roll;
@@ -160,14 +161,14 @@ function startSpots(layout, count, rules) {
 
 function rolesOf(layout, rules) {
   const { people } = layout.venue;
-  const lanes = (kind, count) => Array.from({ length: count }, () => (character, group) => runnerOf(character, group, layout.track, kind));
+  const lanes = (kind, count) => Array.from({ length: Math.ceil(count * QUALITY.crowd) }, () => (character, group) => runnerOf(character, group, layout.track, kind));
   return [
     ...lanes("jog", people.joggers),
     ...lanes("walk", people.walkers),
     ...lanes("sprint", people.sprinters),
     ...layout.shuttles.map((line) => (character, group) => shuttleOf(character, group, line)),
-    ...startSpots(layout, people.strollers, rules).map((spot) => (character, group) => strollerOf(character, group, spot, rules)),
-    ...layout.spots.map((spot) => (character, group) => fixedOf(character, group, spot)),
+    ...startSpots(layout, Math.ceil(people.strollers * QUALITY.crowd), rules).map((spot) => (character, group) => strollerOf(character, group, spot, rules)),
+    ...thinned(layout.spots, QUALITY.crowd).map((spot) => (character, group) => fixedOf(character, group, spot)),
   ];
 }
 

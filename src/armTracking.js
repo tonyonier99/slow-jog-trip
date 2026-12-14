@@ -3,7 +3,7 @@ import { HAND_SIDES, loadHands, readHand } from "./hands.js";
 
 const troubleWith = (error) => `手指偵測無法啟動（${error.message}），手臂仍會跟著你動，手指維持握拳`;
 
-export function createArmTracking(report) {
+export function createArmTracking(report, { fingers }) {
   let arms = initialArms;
   let sight = NOTHING_SEEN;
   let hands = null;
@@ -36,7 +36,7 @@ export function createArmTracking(report) {
   }
 
   function look(seen, source, timeMs, wanted) {
-    prepare();
+    if (fingers) prepare();
     readWaiting(source, timeMs);
     sight = seeBody(sight, seen, wanted);
     const side = seen && hands ? nextSide(wanted) : null;

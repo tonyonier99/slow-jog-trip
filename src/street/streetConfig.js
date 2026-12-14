@@ -1,3 +1,5 @@
+import { QUALITY } from "../quality.js";
+
 export const STREET = Object.freeze({
   country: "japan",
   seed: 20261213,
@@ -27,16 +29,16 @@ export const SKY = Object.freeze({
   defaultTime: "day",
   fogNear: 60,
   fogFar: 320,
-  shadowMapSize: 2048,
+  shadowMapSize: QUALITY.shadowMapSize,
   shadowRange: 70,
   shadowFar: 200,
   shadowBias: -0.0004,
 });
 
 export const POST = Object.freeze({
-  samples: 4,
-  occlusion: true,
-  bloom: true,
+  samples: QUALITY.samples,
+  occlusion: QUALITY.occlusion,
+  bloom: QUALITY.bloom,
   occlusionResolution: 0.5,
   occlusionRadius: 0.6,
   occlusionScale: 1.3,

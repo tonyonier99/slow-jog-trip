@@ -11,6 +11,7 @@ import { venueIdOf } from "./groundFrame.js";
 import { grassUniforms, withGrassLook } from "./grassLook.js";
 import { withRubberLook } from "./rubberLook.js";
 import { grassBlades } from "./grassBlades.js";
+import { QUALITY } from "../quality.js";
 
 const DEG = Math.PI / 180;
 const HALF_TURN = Math.PI;
@@ -110,6 +111,6 @@ export function buildVenueGround(venue, track, textures) {
   group.add(lineMesh(lines, TRACK.line.color), laneNumbers(track, chute));
   if (venue.infield.pitch) group.add(lineMesh(pitchLines(venue.infield.pitch, track), PITCH.line.color));
   const look = turfOf(venue);
-  group.add(grassBlades(look, textures.set(look.texture).map, grassUniforms(venueIdOf(venue), venue, track), track));
+  if (QUALITY.blades) group.add(grassBlades(look, textures.set(look.texture).map, grassUniforms(venueIdOf(venue), venue, track), track));
   return group;
 }

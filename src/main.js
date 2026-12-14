@@ -11,6 +11,8 @@ import { createTogetherView } from "./net/togetherView.js";
 import { createLocalTransport } from "./net/transportLocal.js";
 import { initialPlayer, playerAt, stepPlayer } from "./motion.js";
 import { drawLandmarks } from "./overlay.js";
+import { QUALITY } from "./quality.js";
+import { createQualityPanel } from "./qualityPanel.js";
 import { createRecorder } from "./recorder.js";
 import { createSessionController } from "./session/controller.js";
 import { stepTour, tourFrom, tourLook } from "./session/tour.js";
@@ -68,10 +70,11 @@ function wear({ look, colors }) {
 }
 
 const appearance = createAppearance(wear, showNotice);
-const armTracking = createArmTracking(showNotice);
+const armTracking = createArmTracking(showNotice, { fingers: QUALITY.fingers });
 const identity = createIdentity(showNotice);
 const audio = createAudio(showNotice);
 createAudioPanel(audio);
+createQualityPanel(showNotice);
 FIRST_TOUCHES.forEach((type) => window.addEventListener(type, () => audio.unlock(), { once: true }));
 const showTogether = createTogetherView();
 document.getElementById("pause-view-button").addEventListener("click", () => appearance.toggleView());
