@@ -6,6 +6,7 @@ import { KIT, PALM, STANDS, SURROUNDS } from "./venueKitConfig.js";
 import { fieldPropsOf } from "./fieldPropsPlace.js";
 import { grabSetOf } from "./grabPlace.js";
 import { standStops } from "./standStops.js";
+import { movedKit } from "./kitMoves.js";
 
 const DEG = Math.PI / 180;
 const FENCE_STEP = 1;
@@ -124,7 +125,7 @@ export function layoutOf(venueId) {
   const track = trackShape(venue.track);
   const stands = [...venue.stands, ...(venue.terraces ?? []).map((spec) => terraceSpec(venue, track, spec))].map((spec) => standOf(track, spec));
   const arcs = (venue.arcs ?? []).map((spec) => arcOf(venue, track, spec));
-  const kit = kitOf(venue, track);
+  const kit = kitOf({ ...venue, kit: movedKit(venueId, venue.kit) }, track);
   const palms = (venue.palms ?? []).map(([u, w]) => track.world(u, w));
   const props = fieldPropsOf(venueId, track);
   const things = grabSetOf(venueId, track);

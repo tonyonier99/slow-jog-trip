@@ -6,8 +6,9 @@ export const MARKS = Object.freeze({
   roughness: 0.8,
   line: 0.05,
   lift: Object.freeze({ mark: 0.043, hurdle: 0.045, sector: 0.04, drain: 0.032 }),
-  kerb: Object.freeze({ width: 0.05, height: 0.05, base: 0.022, step: 1 }),
-  drain: Object.freeze({ width: 0.25, rim: 0.035, step: 2 }),
+  kerb: Object.freeze({ raised: false, width: 0.05, height: 0.05, base: 0.022, step: 1 }),
+  innerStrip: 0.35,
+  grate: Object.freeze({ length: 0.5, width: 0.22, rim: 0.03, slots: 5, every: 8, phase: 2.5 }),
   finish: 400,
   relay: Object.freeze({ legs: 4, leg: 100, before: 20, after: 10, color: "yellow" }),
   sprint: Object.freeze({ distance: 200, color: "white" }),
@@ -20,6 +21,10 @@ export const MARKS = Object.freeze({
   mile: Object.freeze({ distance: 1500, color: "white", searchSteps: 40 }),
   acrossStep: 0.25,
   sector: Object.freeze({ angleDeg: 34.92, length: 20, color: "white" }),
+});
+
+export const KIT_MOVES = Object.freeze({
+  meilun: Object.freeze({ shotCircle: Object.freeze({ at: Object.freeze([64, -25]), faceDeg: 90 }) }),
 });
 
 export const PROPS = Object.freeze({

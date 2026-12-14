@@ -38,15 +38,19 @@ const sideWall = (material, x, [frontHeight, backHeight], depth) =>
 
 const title = (text, { width, height, lift }, depth) => plate(`${TITLE}${text}`, [width, height], [0, lift, depth], HALF_TURN);
 
+function taperedRib(material, x, { back, front, overhang, rib, ribFront }, depth) {
+  const [half, top] = [rib[0] / 2, [[back, depth], [front, -overhang]]];
+  const low = [[back - rib[1], depth], [front - ribFront, -overhang]];
+  const side = (at) => metricGrid(material, [top.map(([y, z]) => [at, y, z]), low.map(([y, z]) => [at, y, z])], [Math.sign(at - x), 0, 0]);
+  return [side(x - half), side(x + half), metricGrid(material, [low.map(([y, z]) => [x - half, y, z]), low.map(([y, z]) => [x + half, y, z])], [0, -1, 0])];
+}
+
 function campusRoof(style, centre, depth) {
-  const { back, front, overhang, thick, ribEvery, rib } = style.roof;
+  const { back, front, overhang, thick, ribEvery } = style.roof;
   const ribs = Math.round(centre / ribEvery);
   return [
     beam("roof", [0, back, depth], [0, front, -overhang], [centre + 2, thick]),
-    ...Array.from({ length: ribs + 1 }, (_, index) => {
-      const x = -centre / 2 + (centre * index) / ribs;
-      return beam(campusUnderside(), [x, back - rib[1] / 2, depth], [x, front - rib[1] / 2, -overhang], rib);
-    }),
+    ...Array.from({ length: ribs + 1 }, (_, index) => taperedRib(campusUnderside(), -centre / 2 + (centre * index) / ribs, style.roof, depth)).flat(),
   ];
 }
 
@@ -107,12 +111,10 @@ function countyFront(spec, style) {
   const total = spec.centre + 2 * spec.wing;
   const { every, size, lift } = style.windows;
   const count = Math.floor(total / every);
-  const steps = STAND_DETAIL.county.stairSteps;
   return [
     box("wallWhite", [total, style.base, 0.3], [0, 0, -0.15]),
-    ...SIDES.map((side) => mural(side * (style.stairs.width / 2), side * (total / 2), -0.31)),
+    mural(-total / 2, total / 2, -0.31),
     ...Array.from({ length: count }, (_, index) => box("window", [size, size, 0.05], [-total / 2 + every * (index + 0.5), lift, -0.33])),
-    ...Array.from({ length: steps }, (_, index) => box("blueStep", [style.stairs.width, (style.base * (steps - index)) / steps, style.stairs.run / steps], [0, 0, -0.3 - (style.stairs.run * (index + 0.5)) / steps])),
   ];
 }
 

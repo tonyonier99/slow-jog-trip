@@ -8,7 +8,7 @@ export const DRESS = Object.freeze({
     recess: 0.1,
     grille: Object.freeze({ every: 0.3, bar: 0.08, depth: 0.12, back: 0.18 }),
     centreLeaves: "glassDoor",
-    seats: Object.freeze({ color: 0x86a084, pan: Object.freeze([0.36, 0.06]), back: Object.freeze([0.34, 0.06]), lift: 0.04, pedestal: 0.2, aisleGap: 0.7, endGap: 0.4 }),
+    seats: Object.freeze({ color: 0xaab5a6, pan: Object.freeze([0.36, 0.06]), back: Object.freeze([0.34, 0.06]), lift: 0.04, pedestal: 0.2, aisleGap: 0.7, endGap: 0.4 }),
     vomitory: Object.freeze({ width: 2.6, rows: Object.freeze([4, 8]), wall: 0.2, parapet: 0.9, roof: 0.2 }),
     fascia: Object.freeze({ height: 0.45, thick: 0.3, drop: 0.1 }),
     frontStairs: Object.freeze({ width: 1.2, rise: 0.2, tread: 0.3, inset: 0.5, gap: 0.55, rail: 1, bar: 0.06, posts: 4 }),
@@ -23,6 +23,8 @@ export const DRESS = Object.freeze({
     roofLamps: Object.freeze({ count: 8, inset: 1.6, post: Object.freeze([0.14, 0.7]), head: Object.freeze([0.55, 0.42, 0.32]), tipDeg: 28, glass: 0.04 }),
     endBlock: Object.freeze({ side: -1, door: Object.freeze([1, 2.2]), inset: 3 }),
     joints: Object.freeze({ every: 7.2, width: 0.06, proud: 0.015 }),
+    porch: Object.freeze({ rise: 0.18, tread: 0.28, width: 1.6, gap: 0.3, blueTop: 0.9, rail: 1, bar: 0.06, posts: 4 }),
+    sideStairs: Object.freeze({ width: 1.5, wall: 0.2, posts: 5 }),
   }),
 });
 

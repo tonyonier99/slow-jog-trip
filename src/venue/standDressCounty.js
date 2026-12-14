@@ -5,6 +5,7 @@ import { blocksOf, spread } from "./standDetailParts.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
 import { FLAG, STANDS } from "./venueKitConfig.js";
 import { paintKey } from "./venueMaterials.js";
+import { countyPorch } from "./standPorch.js";
 
 const DEG = Math.PI / 180;
 const HALF_TURN = Math.PI;
@@ -96,5 +97,5 @@ function endBlock(spec) {
 }
 
 export function countyDress(spec) {
-  return [...centreFront(spec), ...roofTop(spec), ...baseJoints(spec), ...endBlock(spec)];
+  return [...centreFront(spec), ...roofTop(spec), ...baseJoints(spec), ...endBlock(spec), ...countyPorch(spec)];
 }

@@ -21,10 +21,9 @@ export const STAND_DETAIL = Object.freeze({
   }),
   county: Object.freeze({
     doors: Object.freeze({ wing: 2 }),
-    stairSteps: 6,
     roofLip: 1.5,
-    canopy: Object.freeze({ side: -1, from: 2.4, to: 6.4, depth: 3.5, height: 3.1, thick: 0.25, post: 0.3, color: 0x7b7d7a }),
-    stairRail: Object.freeze({ height: 1, bar: 0.05, posts: 4, inset: 0.1 }),
+    backWall: Object.freeze({ rail: 0.15, windows: 0.3 }),
+    entrance: Object.freeze({ side: -1, from: 2.4, to: 6.4 }),
     ribs: Object.freeze({ every: 2.6, size: Object.freeze([0.3, 0.7]), crossEvery: 3.6 }),
     backWindows: Object.freeze({ every: 3.2, size: Object.freeze([1.3, 0.9]), lifts: Object.freeze([1.6, 4.4]), proud: 0.03 }),
   }),

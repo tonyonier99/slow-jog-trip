@@ -1,6 +1,7 @@
 import { DRESS } from "./standDressConfig.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
 import { STANDS } from "./venueKitConfig.js";
+import { porchFlights, sideStairSpans } from "./standPorchPlan.js";
 
 const SIDES = Object.freeze([-1, 1]);
 export function frontStairSpan(spec) {
@@ -24,9 +25,10 @@ function campus(spec) {
   ]);
 }
 
-function county() {
-  const { width, run } = STANDS.county.stairs;
-  return [rect(-width / 2, width / 2, STAND_DETAIL.frontFace - run, STAND_DETAIL.frontFace)];
+function county(spec) {
+  const { blue, grey } = porchFlights(spec);
+  const sides = sideStairSpans(spec).map(({ inner, outer, near, far }) => rect(Math.min(inner, outer), Math.max(inner, outer), near, far));
+  return [...[blue, grey].map(({ top, bottom, near, far }) => rect(Math.min(top, bottom), Math.max(top, bottom), near, far)), ...sides];
 }
 
 const STYLES = Object.freeze({ campus, county });

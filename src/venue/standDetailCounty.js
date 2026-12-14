@@ -1,9 +1,8 @@
 import { box } from "../city/landmarkParts.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
-import { aisle, blocksOf, slopeRail, spread, straightRail } from "./standDetailParts.js";
+import { aisle, blocksOf, spread, straightRail } from "./standDetailParts.js";
 import { doorway, onWall } from "./standDressParts.js";
 import { STANDS } from "./venueKitConfig.js";
-import { paintKey } from "./venueMaterials.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const DETAIL = STAND_DETAIL.county;
@@ -18,8 +17,8 @@ function wing(spec, style, shape, side) {
     aisle(inner + (side * STAND_DETAIL.aisle.width) / 2, shape),
     ...Array.from({ length: style.bands.length - 1 }, (_, index) => aisle(inner + side * band * (index + 1), shape)).flat(),
     ...blocksOf(middle, spec.wing, DETAIL.doors.wing).middles.flatMap((x) => doorway(x, onWall(STAND_DETAIL.frontFace), { leaf: "shutter", frame: "wallGrey" })),
-    ...straightRail(spec.wing, middle, top + STANDS.rail.height, run + 0.15, STAND_DETAIL.topRail),
-    ...backWindows(middle, spec.wing, run + 0.3),
+    ...straightRail(spec.wing, middle, top + STANDS.rail.height, run + DETAIL.backWall.rail, STAND_DETAIL.topRail),
+    ...backWindows(middle, spec.wing, run + DETAIL.backWall.windows),
   ].flat();
 }
 
@@ -31,21 +30,9 @@ function backWindows(centre, length, depth) {
 }
 
 function entrance(spec, style) {
-  const { side, from, to, depth, height, thick, post, color } = DETAIL.canopy;
+  const { side, from, to } = DETAIL.entrance;
   const front = spec.rows * STANDS.tread - style.centre.depth;
-  const [near, far] = [side * from, side * to];
-  const edge = front - depth;
-  const { height: railHeight, bar, posts, inset } = DETAIL.stairRail;
-  const stairs = style.stairs;
-  return [
-    box(paintKey(color), [Math.abs(far - near), thick, depth], [(near + far) / 2, height, front - depth / 2]),
-    ...[near + (side * post) / 2, far - (side * post) / 2].map((x) => box(paintKey(color), [post, height, post], [x, 0, edge + post / 2])),
-    ...doorway((near + far) / 2, onWall(front), { leaf: "glassDoor", frame: "wallGrey" }),
-    ...SIDES.flatMap((rail) => {
-      const x = rail * (stairs.width / 2 - inset);
-      return slopeRail([x, style.base, front], [x, style.base / DETAIL.stairSteps, STAND_DETAIL.frontFace - stairs.run], { height: railHeight, bar }, posts);
-    }),
-  ];
+  return doorway((side * (from + to)) / 2, onWall(front), { leaf: "glassDoor", frame: "wallGrey" });
 }
 
 function roofRibs(spec, style) {

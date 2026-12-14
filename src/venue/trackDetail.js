@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { beam } from "../city/landmarkParts.js";
 import { createFlat } from "./flatMesh.js";
 import { MARKS } from "./detailConfig.js";
+import { edgeGrates } from "./trackEdge.js";
 import { breakLine, hurdleMarks, mileLine, relayLines, sprintLines } from "./trackDetailLines.js";
 import { KIT } from "./venueKitConfig.js";
 import { lineMesh } from "./thinLines.js";
@@ -15,6 +16,7 @@ function ringAt(track, offset, step) {
 }
 
 export function kerbPieces(track) {
+  if (!MARKS.kerb.raised) return [];
   const { width, height, base, step } = MARKS.kerb;
   const ring = ringAt(track, -width / 2, step);
   const level = base + height / 2;
@@ -22,15 +24,6 @@ export function kerbPieces(track) {
     const [nx, nz] = ring[(index + 1) % ring.length];
     return beam(paintKey(MARKS.colors.kerb), [x, level, z], [nx, level, nz], [width, height]);
   });
-}
-
-function drain(track, flats) {
-  const { width, rim, step } = MARKS.drain;
-  const edge = -MARKS.kerb.width;
-  const band = (color, from, to) => flats[color].band(ringAt(track, from, step), ringAt(track, to, step), MARKS.lift.drain);
-  band("drainRim", edge - rim, edge);
-  band("drain", edge - width + rim, edge - rim);
-  band("drainRim", edge - width, edge - width + rim);
 }
 
 function sectorLines(layout, flat) {
@@ -58,7 +51,7 @@ function eventLines(track, flats) {
 
 export function trackDetail(layout) {
   const flats = Object.fromEntries(Object.keys(MARKS.colors).map((color) => [color, createFlat()]));
-  drain(layout.track, flats);
+  edgeGrates(layout.track, flats);
   eventLines(layout.track, flats);
   sectorLines(layout, flats[MARKS.sector.color]);
   const group = new THREE.Group();

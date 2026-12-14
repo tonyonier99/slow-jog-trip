@@ -37,6 +37,10 @@ export const RUBBER_LOOK = Object.freeze({
   patch: Object.freeze({ along: 3.2, share: 0.07, inset: 0.12, tint: Object.freeze([0.9, 0.86, 0.86]) }),
   stain: Object.freeze({ meters: 7, fineMeters: 1.9, from: 0.66, to: 0.8, tint: 0.86, roughness: 0.9 }),
   bendRadius: 40,
+  venues: Object.freeze({
+    fengchia: Object.freeze({ shade: Object.freeze([0.27, 0.38, 0.37]), surfaces: Object.freeze(["track", "dZone", "apron"]) }),
+    meilun: Object.freeze({ shade: Object.freeze([0.21, 0.11, 0.08]), surfaces: Object.freeze(["track", "dZone"]) }),
+  }),
 });
 
 export const BLADES = Object.freeze({

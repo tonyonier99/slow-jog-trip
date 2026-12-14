@@ -56,9 +56,10 @@ function roofUnder(spec, style, depth) {
   const level = roofLine(style, depth);
   const span = spec.centre + 2;
   const [width, height] = DETAIL.crossBeams.size;
+  const ribDepth = (share) => rib[1] + (style.roof.ribFront - rib[1]) * share;
   const beams = DETAIL.crossBeams.shares.map((share) => {
     const z = depth - (depth + overhang) * share;
-    return { z, bottom: level(z) - rib[1] - height / 2 };
+    return { z, bottom: level(z) - ribDepth(share) - height / 2 };
   });
   const speakers = spread(Math.round(spec.centre / DETAIL.speakers.every) + 1, -spec.centre / 2, spec.centre / 2);
   const { size, hang, rod, color } = DETAIL.speakers;

@@ -6,6 +6,7 @@ import { lanesOf, sprintStart, staggerAlong } from "./trackMarks.js";
 import { laneNumbers } from "./venueNumbers.js";
 import { lineMesh } from "./thinLines.js";
 import { INFIELD, PITCH, TRACK } from "./venueConfig.js";
+import { MARKS } from "./detailConfig.js";
 import { GRASS_LOOK, GROUND_LOOK, RUBBER_LOOK } from "./groundLookConfig.js";
 import { venueIdOf } from "./groundFrame.js";
 import { grassUniforms, withGrassLook } from "./grassLook.js";
@@ -30,7 +31,7 @@ function chuteCorners(track, chute, [near, far]) {
 
 function trackSurface(track, chute, material) {
   const stations = track.stations(TRACK.stepMeters);
-  const flat = createFlat(TRACK.tile).band(stations.map((along) => track.rib(along, 0)), stations.map((along) => track.rib(along, track.width)), TRACK.lift);
+  const flat = createFlat(TRACK.tile).band(stations.map((along) => track.rib(along, -MARKS.innerStrip)), stations.map((along) => track.rib(along, track.width)), TRACK.lift);
   if (chute > 0) flat.quad(chuteCorners(track, chute, [0, track.width]), TRACK.lift);
   return flat.mesh(material);
 }
@@ -74,7 +75,13 @@ function dZone(track, fromU, sign) {
 }
 
 const RELIEF = new THREE.Vector2(TRACK.relief, TRACK.relief);
-const rubber = (textures, tint, track, lanes = false) => withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes });
+function shadeOf(venue, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueIdOf(venue)];
+  return look && look.surfaces.includes(surfaceName) ? look.shade : RUBBER_LOOK.shade;
+}
+
+const rubber = (textures, venue, surfaceName, track, lanes = false) =>
+  withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint: venue.colors[surfaceName] }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes, shade: shadeOf(venue, surfaceName) });
 const turfOf = (venue) => ({ ...INFIELD[venue.infield.surface], ...GROUND_LOOK[venueIdOf(venue)].turf });
 const grass = (textures, look, venue, track) => withGrassLook(surface(textures, look, { roughness: GRASS_LOOK.roughness, roughnessMap: null }), grassUniforms(venueIdOf(venue), venue, track));
 
@@ -87,7 +94,7 @@ function infieldMeshes(venue, track, textures) {
     const zone = dZone(track, (sign * venue.infield.length) / 2, sign);
     zones.fan(zone.centre, zone.rim, INFIELD.zoneLift);
   });
-  return [...meshes, zones.mesh(rubber(textures, venue.colors.dZone, track))];
+  return [...meshes, zones.mesh(rubber(textures, venue, "dZone", track))];
 }
 
 function apronMeshes(venue, track, textures) {
@@ -95,8 +102,8 @@ function apronMeshes(venue, track, textures) {
   const edge = (offset) => stations.map((along) => track.rib(along, offset));
   const { width, band, verge } = venue.apron;
   const rim = track.width + width + band;
-  const inner = createFlat(TRACK.tile).band(edge(track.width), edge(track.width + width), INFIELD.apronLift).mesh(rubber(textures, venue.colors.apron, track));
-  const outer = band > 0 ? [createFlat(TRACK.tile).band(edge(track.width + width), edge(rim), INFIELD.apronLift).mesh(rubber(textures, venue.colors.band, track))] : [];
+  const inner = createFlat(TRACK.tile).band(edge(track.width), edge(track.width + width), INFIELD.apronLift).mesh(rubber(textures, venue, "apron", track));
+  const outer = band > 0 ? [createFlat(TRACK.tile).band(edge(track.width + width), edge(rim), INFIELD.apronLift).mesh(rubber(textures, venue, "band", track))] : [];
   const lawn = verge > 0 ? [createFlat(turfOf(venue).tile).band(edge(rim), edge(rim + verge), INFIELD.vergeLift).mesh(grass(textures, turfOf(venue), venue, track))] : [];
   return [inner, ...outer, ...lawn];
 }
@@ -104,7 +111,7 @@ function apronMeshes(venue, track, textures) {
 export function buildVenueGround(venue, track, textures) {
   const group = new THREE.Group();
   const chute = venue.track.chute;
-  group.add(...apronMeshes(venue, track, textures), ...infieldMeshes(venue, track, textures), trackSurface(track, chute, rubber(textures, venue.colors.track, track, true)));
+  group.add(...apronMeshes(venue, track, textures), ...infieldMeshes(venue, track, textures), trackSurface(track, chute, rubber(textures, venue, "track", track, true)));
   const lines = createFlat();
   laneLines(track, chute, lines);
   crossLines(track, chute, lines);

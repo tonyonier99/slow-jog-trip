@@ -40,16 +40,16 @@ const SHADE = `
   diffuseColor.rgb *= mix(1.0, ${glsl(stain.tint)}, rubberWet);
 }`;
 
-const GRAIN = `diffuseColor.rgb = diffuse * ${glslVec3(RUBBER_LOOK.shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(RUBBER_LOOK.detail)});`;
+const grainOf = (shade) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(RUBBER_LOOK.detail)});`;
 
 const ROUGH = `roughnessFactor *= mix(1.0, ${glsl(stain.roughness)}, rubberWet);`;
 
-export function withRubberLook(material, track, { lanes }) {
+export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade }) {
   const uniforms = { ...frameUniforms(track), uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) } };
-  return extendShader(material, "venue-rubber-look", (shader) => {
+  return extendShader(material, `venue-rubber-look-${shade.join(",")}`, (shader) => {
     Object.assign(shader.uniforms, uniforms);
     const head = injectAfter(shader.fragmentShader, "#include <common>", FUNCTIONS);
-    const grained = injectAfter(head, "#include <map_fragment>", GRAIN);
+    const grained = injectAfter(head, "#include <map_fragment>", grainOf(shade));
     shader.fragmentShader = injectAfter(injectAfter(grained, "#include <color_fragment>", SHADE), "#include <roughnessmap_fragment>", ROUGH);
   });
 }
