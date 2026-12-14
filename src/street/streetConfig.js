@@ -29,6 +29,7 @@ export const SKY = Object.freeze({
   defaultTime: "day",
   fogNear: 60,
   fogFar: 320,
+  shadows: QUALITY.shadows,
   shadowMapSize: QUALITY.shadowMapSize,
   shadowRange: 70,
   shadowFar: 200,

@@ -33,7 +33,7 @@ export function showNotice(message) {
   while (list.children.length > HUD.maxNotices) list.firstElementChild.remove();
 }
 
-export function showStats({ cadence, mode, speed, steps, distance, elapsedSeconds, fps, offset }) {
+export function showStats({ cadence, mode, speed, steps, distance, elapsedSeconds, fps, detect, offset }) {
   byId("cadence").textContent = Math.round(cadence);
   byId("speed").textContent = (speed * KMH_PER_METER_PER_SECOND).toFixed(1);
   const label = ACTIVITY.labels[mode] ? `${ACTIVITY.labels[mode]}・步／分` : "步／分";
@@ -42,6 +42,7 @@ export function showStats({ cadence, mode, speed, steps, distance, elapsedSecond
   byId("distance").textContent = distance.toFixed(1);
   byId("time").textContent = formatTime(elapsedSeconds);
   byId("fps").textContent = Math.round(fps);
+  byId("detect").textContent = `${Math.round(detect.ms)}×${Math.round(detect.perSecond)}`;
   const clamped = Math.max(-HUD.offsetBarRangeDeg, Math.min(HUD.offsetBarRangeDeg, offset));
   byId("offset-dot").style.left = `${percent(clamped)}%`;
 }
@@ -50,6 +51,27 @@ function formatTime(totalSeconds) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = Math.floor(totalSeconds % 60);
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function createDetectMeter() {
+  let spent = 0;
+  let count = 0;
+  let windowStart = performance.now();
+  let shown = Object.freeze({ ms: 0, perSecond: 0 });
+  return {
+    add(ms) {
+      spent += ms;
+      count += 1;
+    },
+    read(nowMs) {
+      if (nowMs - windowStart < HUD.fpsWindowMs) return shown;
+      shown = Object.freeze({ ms: count > 0 ? spent / count : 0, perSecond: (count * 1000) / (nowMs - windowStart) });
+      spent = 0;
+      count = 0;
+      windowStart = nowMs;
+      return shown;
+    },
+  };
 }
 
 export function createFpsCounter() {

@@ -15,6 +15,8 @@ export const AUDIO = Object.freeze({
   vary: 0.12,
   bumpsPerFrame: 2,
   flashMs: 170,
+  unlockOn: Object.freeze(["pointerup", "touchend", "click", "keydown"]),
+  session: Object.freeze({ music: "playback", quiet: "auto" }),
 });
 
 export const MUSIC = Object.freeze({

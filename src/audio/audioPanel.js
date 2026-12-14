@@ -27,11 +27,12 @@ export function createAudioPanel(audio) {
   }
 
   function change(changes) {
-    audio.unlock();
     audio.set(changes);
+    audio.unlock();
     draw();
   }
 
+  AUDIO.unlockOn.forEach((type) => window.addEventListener(type, () => audio.unlock()));
   audio.listenBeat(() => dot.animate([{ opacity: 1, transform: "scale(1.5)" }, { opacity: 0.25, transform: "scale(1)" }], { duration: AUDIO.flashMs, easing: "ease-out" }));
   draw();
 }

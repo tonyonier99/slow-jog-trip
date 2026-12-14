@@ -69,7 +69,7 @@ function createRenderer(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, SCENE.maxPixelRatio));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = SKY.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.appendChild(renderer.domElement);
@@ -78,7 +78,7 @@ function createRenderer(container) {
 
 function createSun() {
   const sun = new THREE.DirectionalLight();
-  sun.castShadow = true;
+  sun.castShadow = SKY.shadows;
   sun.shadow.mapSize.set(SKY.shadowMapSize, SKY.shadowMapSize);
   sun.shadow.bias = SKY.shadowBias;
   const view = sun.shadow.camera;

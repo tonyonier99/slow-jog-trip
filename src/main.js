@@ -3,7 +3,7 @@ import { createAudio } from "./audio/audioEngine.js";
 import { createAudioPanel } from "./audio/audioPanel.js";
 import { createArmTracking } from "./armTracking.js";
 import { DefaultLoadingManager } from "three";
-import { createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus } from "./hud.js";
+import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus } from "./hud.js";
 import { createKeyboard } from "./keyboard.js";
 import { createIdentity } from "./net/identity.js";
 import { createLink } from "./net/link.js";
@@ -28,7 +28,6 @@ import { initialTracking, modeOf, relearnFacing, stepsPerMinute, trackBody, turn
 const MAX_FRAME_SECONDS = 0.1;
 const ON_THE_FIELD = Object.freeze(["countdown", "running", "paused"]);
 const NO_ONE = Object.freeze([]);
-const FIRST_TOUCHES = Object.freeze(["pointerdown", "keydown"]);
 const SCENE_BUILDERS = { modeled: createModeledStreet, city: createCity };
 const query = new URLSearchParams(window.location.search);
 const sceneName = query.get("scene") ?? ACTIVE_SCENE;
@@ -43,6 +42,7 @@ const video = document.getElementById("camera");
 const landmarkCanvas = document.getElementById("landmarks");
 const keyboard = createKeyboard();
 const countFps = createFpsCounter();
+const detectMeter = createDetectMeter();
 const recorder = createRecorder(video);
 const newFrameArrived = watchFrames(video);
 
@@ -75,7 +75,6 @@ const identity = createIdentity(showNotice);
 const audio = createAudio(showNotice);
 createAudioPanel(audio);
 createQualityPanel(showNotice);
-FIRST_TOUCHES.forEach((type) => window.addEventListener(type, () => audio.unlock(), { once: true }));
 const showTogether = createTogetherView();
 document.getElementById("pause-view-button").addEventListener("click", () => appearance.toggleView());
 document.getElementById("pause-body-button").addEventListener("click", () => appearance.toggleBody());
@@ -107,7 +106,9 @@ function readCamera(nowMs, embodied) {
     if (embodied) armTracking.spare(video, nowMs);
     return;
   }
+  const began = performance.now();
   const seen = readBody(landmarker, video, nowMs);
+  detectMeter.add(performance.now() - began);
   if (embodied && handsOnScreen) armTracking.look(seen, video, nowMs, handsOnScreen);
   drawLandmarks(landmarkCanvas, seen?.points ?? null);
   recorder.capture(nowMs, seen);
@@ -180,6 +181,7 @@ function frame(street, previousMs, nowMs) {
     distance: stats.distance,
     elapsedSeconds: stats.activeSeconds,
     fps: countFps(nowMs),
+    detect: detectMeter.read(nowMs),
     offset,
   });
   requestAnimationFrame((next) => frame(street, nowMs, next));

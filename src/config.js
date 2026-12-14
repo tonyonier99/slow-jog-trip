@@ -1,8 +1,12 @@
 import { QUALITY } from "./quality.js";
+const POSE_MODELS = Object.freeze({
+  full: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+  lite: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+});
+
 export const POSE = Object.freeze({
   wasmUrl: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm",
-  modelUrl:
-    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+  modelUrl: POSE_MODELS[QUALITY.pose],
   cameraWidth: 640,
   cameraHeight: 480,
   minVisibility: 0.5,
