@@ -1,47 +1,115 @@
 import * as THREE from "three";
 import { hash } from "../city/planMath.js";
-import { lathe, piece, post } from "../city/landmarkParts.js";
-import { PALM } from "./venueKitConfig.js";
-import { paintKey } from "./venueMaterials.js";
+import { QUALITY } from "../quality.js";
+import { FAN_PALM } from "./palmConfig.js";
 
 const TAU = 2 * Math.PI;
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const between = ([low, high], share) => low + (high - low) * share;
+const add = (a, b, scale = 1) => [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale];
+const unit = (v) => {
+  const length = Math.hypot(...v) || 1;
+  return v.map((value) => value / length);
+};
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const detail = () => (QUALITY.id === "low" ? { ...FAN_PALM.crown, ...FAN_PALM.low } : { ...FAN_PALM.crown, sides: FAN_PALM.trunk.sides });
 
-function frondQuads(top, azimuth, length, seed) {
-  const { droop, rise, leaflets, leaflet } = PALM.crown;
-  const out = [Math.cos(azimuth), Math.sin(azimuth)];
-  const spine = (t) => [top[0] + out[0] * length * t, top[1] + length * (rise * t - droop * t * t), top[2] + out[1] * length * t];
-  const quads = [];
-  for (let index = 1; index <= leaflets; index += 1) {
-    const t = index / (leaflets + 1);
-    const reach = leaflet[0] * (0.45 + 0.55 * Math.sin(Math.PI * t)) * (0.85 + 0.3 * hash(seed + index, 3));
-    const [from, to] = [spine(t - leaflet[1] / length), spine(t + leaflet[1] / length)];
-    [-1, 1].forEach((side) => {
-      const tip = [side * -out[1] * reach, -reach * PALM.crown.sag, side * out[0] * reach];
-      quads.push([from, to, [to[0] + tip[0], to[1] + tip[1], to[2] + tip[2]], [from[0] + tip[0], from[1] + tip[1], from[2] + tip[2]]]);
-    });
+function createSink() {
+  const position = [];
+  const color = [];
+  const tri = (a, b, c, tint) => {
+    position.push(...a, ...b, ...c);
+    [a, b, c].forEach(() => color.push(tint.r, tint.g, tint.b));
+  };
+  return { position, color, tri, quad: (a, b, c, d, tint) => [tri(a, b, c, tint), tri(a, c, d, tint)] };
+}
+
+function tube(sink, axis, radii, sides, tintAt) {
+  const rings = axis.map((centre, ring) => Array.from({ length: sides }, (_, side) => {
+    const angle = (side / sides) * TAU;
+    return [centre[0] + Math.cos(angle) * radii[ring], centre[1], centre[2] + Math.sin(angle) * radii[ring]];
+  }));
+  for (let ring = 0; ring < rings.length - 1; ring += 1) {
+    for (let side = 0; side < sides; side += 1) {
+      const next = (side + 1) % sides;
+      sink.quad(rings[ring][side], rings[ring + 1][side], rings[ring + 1][next], rings[ring][next], tintAt(ring));
+    }
   }
-  return quads;
 }
 
-function quadsGeometry(quads) {
+function trunk(sink, base, seed, sides) {
+  const { trunk: spec, boot } = FAN_PALM;
+  const height = between(spec.height, hash(seed, 1));
+  const lean = between(spec.lean, hash(seed, 2));
+  const heading = hash(seed, 3) * TAU;
+  const axisAt = (share) => [base[0] + Math.cos(heading) * lean * share * share, height * share, base[1] + Math.sin(heading) * lean * share * share];
+  const shares = Array.from({ length: spec.rings + 1 }, (_, ring) => ring / spec.rings);
+  const radius = (share) => (share < spec.foot ? spec.base + (spec.mid - spec.base) * (share / spec.foot) : spec.mid + (spec.top - spec.mid) * ((share - spec.foot) / (1 - spec.foot)));
+  const bark = new THREE.Color(spec.color);
+  const scar = bark.clone().multiplyScalar(spec.scar);
+  tube(sink, shares.map(axisAt), shares.map(radius), sides, (ring) => (ring % 2 === 0 ? bark : scar));
+  const top = axisAt(1);
+  const bootTop = add(top, [0, boot.length, 0]);
+  tube(sink, [top, bootTop], [spec.top, boot.radius], sides, () => new THREE.Color(boot.color));
+  return bootTop;
+}
+
+function leafFrame(index, count, seed, spec) {
+  const azimuth = index * GOLDEN + hash(seed, 4) * TAU;
+  const share = index / Math.max(1, count - 1);
+  const elevation = (between(spec.elevationDeg, share) * Math.PI) / 180;
+  const out = [Math.cos(azimuth), 0, Math.sin(azimuth)];
+  const reach = unit([out[0] * Math.cos(elevation), Math.sin(elevation), out[2] * Math.cos(elevation)]);
+  const side = unit(cross([0, 1, 0], out));
+  const normal = unit(cross(reach, side));
+  return { reach, side, normal, share };
+}
+
+function fanPoint(frame, centre, size, angle, radius, lift, droop) {
+  const ray = add(add([0, 0, 0], frame.reach, Math.cos(angle)), frame.side, Math.sin(angle));
+  return add(add(add(centre, ray, size * radius), frame.normal, size * lift * radius), [0, -1, 0], size * droop * radius * radius);
+}
+
+function leaf(sink, top, index, seed, spec) {
+  const frame = leafFrame(index, spec.leaves, seed + index, spec);
+  const salt = seed * 97 + index * 13;
+  const stalk = between(spec.petiole, hash(salt, 5));
+  const size = between(spec.fan, hash(salt, 6));
+  const centre = add(add(top, frame.reach, stalk), [0, -1, 0], stalk * 0.12);
+  const tint = new THREE.Color(spec.young).lerp(new THREE.Color(spec.old), frame.share * frame.share).multiplyScalar(1 - spec.jitter / 2 + spec.jitter * hash(salt, 7));
+  const valley = tint.clone().multiplyScalar(spec.valley);
+  const stalkSide = add([0, 0, 0], frame.side, spec.petioleWidth / 2);
+  sink.quad(add(top, stalkSide, -1), add(top, stalkSide), add(centre, stalkSide), add(centre, stalkSide, -1), valley);
+  const spread = (spec.spreadDeg * Math.PI) / 180;
+  const angles = Array.from({ length: spec.rays }, (_, ray) => -spread / 2 + (spread * ray) / (spec.rays - 1));
+  const lift = (ray) => (ray % 2 === 0 ? spec.fold : -spec.fold);
+  const at = (ray, radius, droop = spec.droop) => fanPoint(frame, centre, size, angles[ray], radius, lift(ray), droop);
+  for (let ray = 0; ray < spec.rays - 1; ray += 1) {
+    const shade = ray % 2 === 0 ? tint : valley;
+    sink.tri(centre, at(ray, spec.inner), at(ray + 1, spec.inner), shade);
+    sink.quad(at(ray, spec.inner), at(ray, spec.outer), at(ray + 1, spec.outer), at(ray + 1, spec.inner), shade);
+    const tip = fanPoint(frame, centre, size, (angles[ray] + angles[ray + 1]) / 2, 1, 0, spec.droop + spec.tipDroop);
+    sink.tri(at(ray, spec.outer), tip, at(ray + 1, spec.outer), shade);
+  }
+}
+
+export function buildPalms(spots) {
+  const sink = createSink();
+  const spec = detail();
+  spots.forEach((base, index) => {
+    const seed = index + 1;
+    const top = trunk(sink, base, seed, spec.sides);
+    Array.from({ length: spec.leaves }, (_, leafIndex) => leaf(sink, top, leafIndex, seed, spec));
+  });
+  const group = new THREE.Group();
+  if (spots.length === 0) return group;
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(quads.flat(2), 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(quads.flatMap(() => [0, 0, 1, 0, 1, 1, 0, 1]), 2));
-  geometry.setIndex(quads.flatMap((_, index) => [0, 1, 2, 0, 2, 3].map((corner) => index * 4 + corner)));
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(sink.position, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(sink.color, 3));
   geometry.computeVertexNormals();
-  return geometry;
-}
-
-export function palmPieces([x, z], seed) {
-  const { trunk, crown } = PALM;
-  const height = between(trunk.height, hash(seed, 1));
-  const [sheathRadius, sheathLength] = crown.sheath;
-  const top = [x, height + sheathLength, z];
-  const fronds = Array.from({ length: crown.fronds }, (_, index) => frondQuads(top, (index / crown.fronds) * TAU + hash(seed + index, 2), between(crown.length, hash(seed + index, 5)), seed * 31 + index * 7)).flat();
-  return [
-    lathe(paintKey(trunk.color), [[trunk.base, 0], [trunk.bulge, height * 0.35], [trunk.top, height]], [x, 0, z], 12),
-    post(paintKey(crown.sheathColor), sheathRadius, sheathLength, [x, height, z], 10, sheathRadius * 0.6),
-    piece("frond", quadsGeometry(fronds)),
-  ];
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FAN_PALM.roughness, side: THREE.DoubleSide }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return group;
 }

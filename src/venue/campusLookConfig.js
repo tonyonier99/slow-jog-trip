@@ -1,0 +1,15 @@
+// 出處：docs/技術規範.md 第 9 節第 2a 條（逢甲地標照實景照片）。
+export const CLIMB_TOWER = Object.freeze({
+  height: 15,
+  deck: Object.freeze({ thick: 0.35, out: 0.7 }),
+  rail: 1.0,
+  posts: Object.freeze({ radius: 0.14, height: 2.5 }),
+  roof: Object.freeze({ overhang: 1.5, eave: 0.28, rise: 2, tip: 0.25 }),
+  finial: Object.freeze([0.1, 0.9]),
+  plinth: Object.freeze({ height: 1.1, out: 0.5 }),
+  sides: 8,
+});
+
+export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 1.6, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }) });
+
+export const TOWER_CREAM = 0xcdb994;

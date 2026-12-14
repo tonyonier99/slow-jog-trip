@@ -13,6 +13,7 @@ import { insideRing } from "./planMath.js";
 import { surveyWaterside } from "./waterside.js";
 import { courtBlockers } from "../venue/courtDetail.js";
 import { benchBlockers } from "../venue/lotDetail.js";
+import { lotParkingBlockers } from "../venue/lotCars.js";
 import { poolBlockers } from "../venue/poolDetail.js";
 import { layoutOf, surroundSolids, wallStops } from "../venue/venueLayout.js";
 import { perimeterOf, withPerimeterTrees } from "../venue/perimeterPlace.js";
@@ -43,6 +44,6 @@ export function prepareCity(measured) {
   const clutter = placeClutter(buildings, placing);
   const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(plan, perimeter) : plan, placing), placeCars(plan, placing));
   const live = createLiveObstacles();
-  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured)] : [])], live);
+  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured)] : [])], live);
   return { plan: perimeter ? { ...plan, perimeter } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };
 }

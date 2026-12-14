@@ -10,6 +10,7 @@ import { WALL_FENCE } from "./groundLookConfig.js";
 import { buildCourtDetail } from "./courtDetail.js";
 import { buildPoolDetail } from "./poolDetail.js";
 import { buildLotDetail } from "./lotDetail.js";
+import { buildLotParking } from "./lotCars.js";
 import { buildPerimeterPlants, perimeterPieces } from "./perimeterBuild.js";
 
 const closed = (ring) => [...ring, ring[0]];
@@ -49,7 +50,7 @@ export function buildSurrounds(plan) {
   plan.courts.forEach(({ ring }) => outlines.path(closed(ring), line.width, courts.lift + line.lift));
   plan.pools.forEach(({ ring }) => outlines.path(closed(ring), pool.rim, pool.lift + line.lift));
   if (plan.courts.length + plan.pools.length > 0) group.add(lineMesh(outlines, line.color));
-  group.add(buildCourtDetail(plan), buildPoolDetail(plan), buildLotDetail(plan), buildPerimeterPlants(plan.perimeter), buildWallFences(plan));
+  group.add(buildCourtDetail(plan), buildPoolDetail(plan), buildLotDetail(plan), buildLotParking(plan), buildPerimeterPlants(plan.perimeter), buildWallFences(plan));
   return group;
 }
 

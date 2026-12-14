@@ -1,0 +1,25 @@
+// 出處：docs/技術規範.md 第 9 節第 12 條（美崙椰子樹）。
+export const FAN_PALM = Object.freeze({
+  trunk: Object.freeze({ height: Object.freeze([10, 14]), base: 0.32, foot: 0.08, mid: 0.2, top: 0.18, lean: Object.freeze([0, 0.5]), sides: 9, rings: 14, color: 0x8b8173, scar: 0.8 }),
+  boot: Object.freeze({ length: 1.1, radius: 0.27, color: 0x6e5c46 }),
+  crown: Object.freeze({
+    leaves: 34,
+    petiole: Object.freeze([0.8, 1.35]),
+    fan: Object.freeze([0.85, 1.15]),
+    spreadDeg: 210,
+    rays: 14,
+    fold: 0.07,
+    inner: 0.5,
+    outer: 0.82,
+    droop: 0.32,
+    tipDroop: 0.18,
+    elevationDeg: Object.freeze([72, -48]),
+    young: 0x58803a,
+    old: 0x8a8a44,
+    valley: 0.8,
+    jitter: 0.12,
+    petioleWidth: 0.07,
+  }),
+  low: Object.freeze({ leaves: 16, rays: 9, sides: 7 }),
+  roughness: 0.82,
+});

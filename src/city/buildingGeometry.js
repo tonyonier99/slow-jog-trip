@@ -6,6 +6,8 @@ import { districtFinder, roofOf } from "./districts/index.js";
 import { windowOf } from "./facadeLayout.js";
 import { cleanRing, hash, ringArea, ringCenter } from "./planMath.js";
 import { roofTilesOf } from "./roofTiles.js";
+import { dressOf } from "./buildingDress.js";
+import { DRESS } from "./dressConfig.js";
 
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -199,6 +201,18 @@ function pushRoof(buffers, tiled, building, seed) {
   pushCap(roof, ridge, base + rise);
 }
 
+const metricUvOf = ([x, y, z], [nx, ny, nz]) => (Math.abs(ny) >= 0.5 ? [x, z] : [x * -nz + z * nx, y]);
+
+function pushDress(buffers, building, seed) {
+  const dress = dressOf(building, building.tone, { top: wallTop(building), flat: !isPitched(building) });
+  for (let at = 0; at < dress.position.length; at += 3) {
+    const position = dress.position.slice(at, at + 3);
+    const normal = dress.normal.slice(at, at + 3);
+    const [r, g, b] = dress.color.slice(at, at + 3);
+    pushVertex(buffers, position, normal, metricUvOf(position, normal), { r, g, b }, NOT_FACADE, seed);
+  }
+}
+
 function toMesh(buffers, material) {
   const geometry = new THREE.BufferGeometry();
   const sizes = { position: 3, normal: 3, uv: 2, color: 3, aFacade: 3, aSeed: 1, aWindow: 3 };
@@ -209,17 +223,23 @@ function toMesh(buffers, material) {
   return mesh;
 }
 
+function buffersFor(byWall, wall) {
+  if (!byWall.has(wall)) byWall.set(wall, createBuffers());
+  return byWall.get(wall);
+}
+
 export function buildBuildings(buildings, materials, roofs) {
   const byWall = new Map();
   const tiled = createDetailBuffers();
   const color = new THREE.Color();
   buildings.forEach((building) => {
-    if (!byWall.has(building.wall)) byWall.set(building.wall, createBuffers());
+    const walls = buffersFor(byWall, building.wall);
     const opening = building.opening;
     const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, opening.lightFrame ? 1 : 0] };
-    pushWalls(byWall.get(building.wall), building, color.setHex(building.tone), seed);
-    pushRoofBands(byWall.get(building.wall), building, seed);
-    pushRoof(byWall.get(building.wall), tiled, building, seed);
+    pushWalls(walls, building, color.setHex(building.tone), seed);
+    pushRoofBands(walls, building, seed);
+    pushRoof(walls, tiled, building, seed);
+    if (CITY.dress) pushDress(buffersFor(byWall, DRESS.wall), building, seed);
   });
   const group = new THREE.Group();
   byWall.forEach((buffers, wall) => group.add(toMesh(buffers, materials[wall])));

@@ -3,15 +3,16 @@ import { beam, box, disc, metricGrid, piece, plate, post } from "../city/landmar
 import { PROPS } from "./detailConfig.js";
 import { cageOutline } from "./fieldPropsPlace.js";
 import { meshKey, paintKey, TITLE } from "./venueMaterials.js";
+import { kitPieces } from "./venueKit.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const flatDisc = (material, radius, thick, level) => piece(material, new THREE.CylinderGeometry(radius, radius, thick, 32).translate(0, level, 0));
 const spread = (count, length) => Array.from({ length: count }, (_, index) => (count === 1 ? 0 : -length / 2 + (length * index) / (count - 1)));
 
 function cage() {
-  const { height, post: thick, circle, rim, lift, netColor } = PROPS.cage;
+  const { height, post: thick, circle, rim, lift } = PROPS.cage;
   const outline = cageOutline();
-  const net = meshKey(netColor);
+  const net = "cageNet";
   return [
     flatDisc("white", circle + rim, lift, lift / 2),
     flatDisc("concrete", circle, lift, lift / 2 + 0.004),
@@ -119,7 +120,14 @@ function sign(item) {
   ];
 }
 
-const MAKERS = Object.freeze({ cage, cornerFlag, dugout, judges, hurdleCart, blockRack, bin, fountain, sign });
+const pitchGoal = () => kitPieces({ kind: "goal" });
+
+function finishPost() {
+  const { radius, height, bands, band, bandGrow } = PROPS.finishPost;
+  return [post("white", radius, height, [0, 0, 0], 12), ...bands.map((y) => post("hurdleBlack", radius * bandGrow, band, [0, y - band / 2, 0], 12))];
+}
+
+const MAKERS = Object.freeze({ pitchGoal, finishPost, cage, cornerFlag, dugout, judges, hurdleCart, blockRack, bin, fountain, sign });
 
 export function propPieces(item) {
   if (!Object.hasOwn(MAKERS, item.kind)) throw new Error(`場地小物裡沒有「${item.kind}」這一種`);

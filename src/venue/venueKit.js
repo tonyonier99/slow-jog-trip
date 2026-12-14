@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { beam, box, frustum, lathe, metricGrid, piece, post } from "../city/landmarkParts.js";
-import { FENCE, KIT } from "./venueKitConfig.js";
-import { meshKey, paintKey } from "./venueMaterials.js";
+import { FENCE, FENCE_LOOK, KIT } from "./venueKitConfig.js";
+import { paintKey, wireKey } from "./venueMaterials.js";
+import { metricPlane } from "./chainLink.js";
 import { floodTowerPieces } from "./floodTower.js";
 import { scoreboardPieces } from "./scoreboard.js";
+import { longJump } from "./jumpPit.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const tube = (material, from, to, thick) => beam(material, from, to, [thick, thick]);
@@ -24,9 +26,9 @@ function frame(material, { width, height, depth, tube: thick }) {
 }
 
 function rugbyPosts() {
-  const { gap, height, bar, tube: thick, pad } = KIT.rugbyPosts;
+  const { gap, height, bar, tube: thick } = KIT.rugbyPosts;
   return [
-    ...SIDES.flatMap((side) => [post("white", thick, height, [(side * gap) / 2, 0, 0], 10), box("pad", [pad[0], pad[1], pad[0]], [(side * gap) / 2, 0, 0])]),
+    ...SIDES.map((side) => post("white", thick, height, [(side * gap) / 2, 0, 0], 10)),
     box("white", [gap, thick * 2, thick * 2], [0, bar, 0]),
   ];
 }
@@ -35,7 +37,10 @@ function hurdle() {
   const { width, height, foot, tube: thick, board } = KIT.hurdle;
   return [
     ...SIDES.flatMap((side) => [box("steel", [thick * 2, thick * 2, foot], [(side * width) / 2, 0, foot / 2 - 0.1]), box("steel", [thick * 2, height, thick * 2], [(side * width) / 2, 0, 0])]),
-    box("white", [width, board[0], board[1]], [0, height - board[0], 0]),
+    ...Array.from({ length: KIT.hurdle.stripes }, (_, index) => {
+      const share = width / KIT.hurdle.stripes;
+      return box(index % 2 === 0 ? "white" : "hurdleBlack", [share, board[0], board[1]], [-width / 2 + share * (index + 0.5), height - board[0], 0]);
+    }),
   ];
 }
 
@@ -43,18 +48,6 @@ function shotCircle() {
   const { radius, rim, lift, board } = KIT.shotCircle;
   const flatDisc = (material, size, level) => piece(material, new THREE.CylinderGeometry(size, size, lift, 28).translate(0, level, 0));
   return [flatDisc("white", radius + rim, lift / 2), flatDisc("concrete", radius, lift / 2 + 0.004), box("white", board, [0, 0, radius + board[2] / 2])];
-}
-
-function longJump(item) {
-  const { runway, width, pit, board, lift, frame: edge } = KIT.longJump;
-  const strip = (material, size, x, level = lift) => box(material, [size[0], 0.012, size[1]], [x, level, 0]);
-  return [
-    strip(paintKey(item.runwayColor), [runway, width], -runway / 2),
-    ...SIDES.map((side) => box("white", [runway, 0.014, 0.05], [-runway / 2, lift, (side * width) / 2])),
-    strip("white", [board, width], -1 - board / 2, lift + 0.004),
-    strip("white", [pit[0] + edge * 2, pit[1] + edge * 2], pit[0] / 2, lift - 0.004),
-    strip("sand", pit, pit[0] / 2, lift + 0.01),
-  ];
 }
 
 function highJump() {
@@ -91,12 +84,23 @@ function cones(item) {
 
 const flagpole = () => [post("white", KIT.flagpole.tube, KIT.flagpole.height, [0, 0, 0], 10, KIT.flagpole.tube * 0.6)];
 
+function fenceLook(item) {
+  if (!Object.hasOwn(FENCE_LOOK, item.color)) throw new Error(`圍網顏色 ${item.color.toString(16)} 沒有對應的外觀（FENCE_LOOK）`);
+  return FENCE_LOOK[item.color];
+}
+
 function fence(item) {
-  const posts = Math.max(2, Math.round(item.length / FENCE.postEvery) + 1);
+  const look = fenceLook(item);
+  const { rail, cloth, curbWidth } = FENCE_LOOK;
+  const [length, base] = [item.length, look.curb];
+  const posts = Math.max(2, Math.round(length / FENCE.postEvery) + 1);
+  const xs = Array.from({ length: posts }, (_, index) => -length / 2 + (length * index) / (posts - 1));
   return [
-    piece(meshKey(item.color), new THREE.PlaneGeometry(item.length, item.height).translate(0, item.height / 2, 0)),
-    ...Array.from({ length: posts }, (_, index) => post("steel", FENCE.post, item.height, [-item.length / 2 + (item.length * index) / (posts - 1), 0, 0], 8)),
-    box("steel", [item.length, FENCE.post, FENCE.post], [0, item.height - FENCE.post, 0]),
+    piece(wireKey(look.wire), metricPlane(length, item.height).translate(0, base + item.height / 2, 0)),
+    ...(look.windscreen > 0 ? [box(paintKey(look.cloth), [length, look.windscreen, cloth], [0, base, cloth])] : []),
+    ...(base > 0 ? [box("concrete", [length, base, curbWidth], [0, 0, 0])] : []),
+    ...xs.map((x) => post("steel", FENCE.post, base + item.height, [x, 0, 0], 8)),
+    ...[base + item.height - rail, base + rail].map((y) => box("steel", [length, rail, rail], [0, y, 0])),
   ];
 }
 
@@ -158,7 +162,7 @@ function cauldron() {
 
 const MAKERS = Object.freeze({
   goal: () => frame("white", KIT.goal),
-  smallGoal: () => frame("frameRed", KIT.smallGoal),
+  smallGoal: () => frame("white", KIT.smallGoal),
   rugbyPosts,
   hurdle,
   shotCircle,

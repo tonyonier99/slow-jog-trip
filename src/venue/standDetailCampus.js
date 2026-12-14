@@ -65,7 +65,7 @@ function roofUnder(spec, style, depth) {
   const lead = beams[beams.length - 1];
   const sheet = DETAIL.underside;
   return [
-    beam(campusUnderside(), [0, back - thick / 2 - sheet.gap, depth], [0, front - thick / 2 - sheet.gap, -overhang], [span, sheet.thick]),
+    beam(paintKey(sheet.sheet), [0, back - thick / 2 - sheet.gap, depth], [0, front - thick / 2 - sheet.gap, -overhang], [span, sheet.thick]),
     ...beams.map(({ z, bottom }) => box(campusUnderside(), [span, height, width], [0, bottom, z])),
     ...speakers.flatMap((x) => [
       box("steel", [rod, hang, rod], [x, lead.bottom - hang, lead.z]),

@@ -4,7 +4,7 @@ import { doorway, downpipe, onWall, openSpans } from "./standDressParts.js";
 import { blocksOf, spread } from "./standDetailParts.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
 import { FLAG, STANDS } from "./venueKitConfig.js";
-import { meshKey, paintKey } from "./venueMaterials.js";
+import { paintKey } from "./venueMaterials.js";
 
 const DEG = Math.PI / 180;
 const HALF_TURN = Math.PI;
@@ -13,7 +13,7 @@ const STYLE = STANDS.county;
 const DRESSING = DRESS.county;
 
 export function rustRail([left, right], level, depth) {
-  const { height, bar, postEvery, rails, color, infill } = DRESSING.rail;
+  const { height, bar, postEvery, rails, color } = DRESSING.rail;
   const material = paintKey(color);
   const length = right - left;
   const middle = (left + right) / 2;
@@ -23,7 +23,7 @@ export function rustRail([left, right], level, depth) {
     box(material, [length, bar, bar], [middle, level + height - bar, depth]),
     ...rails.map((lift) => box(material, [length, bar, bar], [middle, level + lift, depth])),
     ...spread(posts, left + bar / 2, right - bar / 2).map((x) => box(material, [bar, height, bar], [x, level, depth])),
-    metricGrid(meshKey(infill), [[[left, low, depth], [right, low, depth]], [[left, high, depth], [right, high, depth]]], [0, 0, -1]),
+    metricGrid("railBars", [[[left, low, depth], [right, low, depth]], [[left, high, depth], [right, high, depth]]], [0, 0, -1]),
   ];
 }
 
@@ -41,7 +41,7 @@ function centreFront(spec) {
     ...openings.map((x) => box(paintKey(DRESS_LOOK.recess), [size[0], size[1], proud], [x, lift, front - skin - proud / 2])),
     box("wallGrey", [spec.centre, slab, depth], [0, level - slab, front - depth / 2]),
     ...rails.flatMap((span) => rustRail(span, level, front - depth + DRESSING.rail.bar)),
-    ...upperFace(front - skin),
+    ...upperFace(spec.rows * STANDS.tread - STYLE.centre.depth * STYLE.centre.upperShare),
   ];
 }
 

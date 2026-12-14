@@ -103,3 +103,21 @@ export const LOT = Object.freeze({
 });
 
 export const BENCH_FACING = Object.freeze({ reach: 30 });
+
+export const LOT_PARKED = Object.freeze({
+  fengchia: Object.freeze({ car: 0.62, scooter: 0.18 }),
+  meilun: Object.freeze({ car: 0.5, scooter: 0.15 }),
+  scooters: 3,
+  scooterGap: 0.78,
+  flip: 0.3,
+  treeClear: 2.2,
+  salt: 83,
+});
+
+export const LOT_CAR_LOOK = Object.freeze({
+  paint: Object.freeze({ roughness: 0.42, metalness: 0.08 }),
+  glass: 0x20282e,
+  trim: 0x2a2c2f,
+  hub: 0x5c6064,
+  tints: Object.freeze([0xd9dadb, 0xbfc2c4, 0x2a2c30, 0x6f7479, 0x1f2b44, 0x7a1f1f, 0xb4ab98, 0x3b4740, 0xe9e8e3, 0x4b4f54, 0xd5d0c4, 0x8e2f26]),
+});

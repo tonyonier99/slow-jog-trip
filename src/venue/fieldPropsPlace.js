@@ -1,5 +1,6 @@
 import { PROP_SPOTS, PROPS } from "./detailConfig.js";
 import { VENUES } from "./venueConfig.js";
+import { KIT } from "./venueKitConfig.js";
 
 const DEG = Math.PI / 180;
 
@@ -29,6 +30,11 @@ export function cageOutline() {
 }
 
 const FOOTPRINTS = Object.freeze({
+  finishPost: () => [[0, 0, PROPS.finishPost.footprint]],
+  pitchGoal: () => {
+    const { width, depth, radius } = KIT.goal;
+    return [[-width / 2, 0, radius], [width / 2, 0, radius], [-width / 2, -depth, radius], [0, -depth, radius], [width / 2, -depth, radius]];
+  },
   cage: () => cageOutline().map(([lx, lz]) => [lx, lz, PROPS.cage.footprint]),
   cornerFlag: () => [[0, 0, PROPS.cornerFlag.footprint]],
   dugout: () => row(PROPS.dugout.length, PROPS.dugout.step, -PROPS.dugout.depth / 2, PROPS.dugout.footprint),

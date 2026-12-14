@@ -20,7 +20,7 @@ export const VENUE_LOOK = Object.freeze({
   blueStep: look(0x2f62b0, 0.85),
   steel: look(0x9aa1a6, 0.45, 0.6),
   frameRed: look(0xb8362c, 0.6),
-  pad: look(0x2c59a8, 0.8),
+  hurdleBlack: look(0x1e1f21, 0.6),
   mat: look(0x2a57a5, 0.75),
   wood: look(0x9a7650, 0.8),
   cone: look(0xe2571f, 0.6),
@@ -42,7 +42,22 @@ export const VENUE_LOOK = Object.freeze({
   rock: textured("japanese_stone_wall", 0xb4b1aa, 2.2),
 });
 
-export const NET = Object.freeze({ color: 0xf2f2ee, opacity: 0.28 });
+const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });
+
+export const NETTING = Object.freeze({
+  goal: netting(0xf1f1ec, 0.12, 0.1),
+  cage: netting(0x2b2f2c, 0.1, 0.09),
+  rail: netting(0x8b4f33, 0.12, 0.3, { bars: true, roughness: 0.7 }),
+  rungs: netting(0x9aa1a6, 0.3, 0.16, { bars: true, roughness: 0.45, metalness: 0.6 }),
+});
+
+export const FENCE_LOOK = Object.freeze({
+  0x3f7a55: Object.freeze({ wire: 0x2f4f3c, windscreen: 2.6, cloth: 0x2d5a40, curb: 0 }),
+  0x9aa3a8: Object.freeze({ wire: 0x9aa3a8, windscreen: 0, cloth: 0, curb: 0.5 }),
+  rail: 0.05,
+  cloth: 0.03,
+  curbWidth: 0.2,
+});
 export const FLAG = Object.freeze({ url: "assets/venue/flag_roc.svg", size: Object.freeze([3, 2]) });
 export const FENCE = Object.freeze({ opacity: 0.55, postEvery: 3, post: 0.05 });
 
@@ -58,7 +73,7 @@ export const STANDS = Object.freeze({
     back: 8,
     brick: 1.3,
     centreWall: 12.2,
-    roof: Object.freeze({ back: 12.8, front: 13.6, overhang: 3, thick: 0.4, ribEvery: 3, rib: Object.freeze([0.35, 0.9]) }),
+    roof: Object.freeze({ back: 12.8, front: 13.6, overhang: 3, thick: 0.4, ribEvery: 1.5, rib: Object.freeze([0.22, 1.25]) }),
     columns: Object.freeze({ every: 7.5, size: 0.7 }),
     banner: Object.freeze({ width: 14, height: 2.4, lift: 9.4 }),
   }),
@@ -68,11 +83,11 @@ export const STANDS = Object.freeze({
     back: 4.3,
     bands: Object.freeze([0xc99a26, 0xc66a56, 0xa32620]),
     windows: Object.freeze({ every: 2.6, size: 0.5, lift: 2.2 }),
-    centre: Object.freeze({ floors: 3, floorHeight: 3.4, depth: 12 }),
+    centre: Object.freeze({ floors: 3, floorHeight: 3.4, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.45, stair: 1.8, stairSteps: 2 }) }),
     roof: Object.freeze({ height: 13.2, thick: 0.9, span: 32, depth: 15, overhang: 4 }),
     columns: Object.freeze({ size: 1, inset: 1.5 }),
     stairs: Object.freeze({ width: 4, run: 5 }),
-    banner: Object.freeze({ width: 10, height: 1.6, lift: 7.2 }),
+    banner: Object.freeze({ width: 4.2, height: 0.7, lift: 3.35, x: -4.25, ahead: 0.08 }),
   }),
   terrace: Object.freeze({ tread: 0.75, riser: 0.38, gap: 1.5, stepMeters: 2.5 }),
 });
@@ -97,10 +112,10 @@ export const MURAL = Object.freeze({
 export const KIT = Object.freeze({
   goal: Object.freeze({ width: 7.32, height: 2.44, depth: 1.8, tube: 0.06, radius: 0.5 }),
   smallGoal: Object.freeze({ width: 3, height: 2, depth: 1.2, tube: 0.04, radius: 0.4 }),
-  rugbyPosts: Object.freeze({ gap: 5.6, height: 9, bar: 3, tube: 0.07, pad: Object.freeze([0.45, 1.8]), radius: 0.4 }),
-  hurdle: Object.freeze({ width: 1.2, height: 0.914, foot: 0.7, tube: 0.02, board: Object.freeze([0.07, 0.02]), radius: 0.3 }),
+  rugbyPosts: Object.freeze({ gap: 5.6, height: 9, bar: 3, tube: 0.07, radius: 0.4 }),
+  hurdle: Object.freeze({ width: 1.2, height: 0.914, foot: 0.7, tube: 0.02, board: Object.freeze([0.07, 0.02]), stripes: 5, radius: 0.3 }),
   shotCircle: Object.freeze({ radius: 1.0675, rim: 0.06, lift: 0.035, board: Object.freeze([1.21, 0.1, 0.112]) }),
-  longJump: Object.freeze({ runway: 40, width: 1.22, pit: Object.freeze([9, 2.75]), board: 0.2, lift: 0.036, frame: 0.1 }),
+  longJump: Object.freeze({ runway: 40, width: 1.22, pit: Object.freeze([9, 2.75]), lift: 0.036 }),
   highJump: Object.freeze({ mat: Object.freeze([5, 0.6, 3]), standard: 2.3, bar: 1.4, gap: 4.04, radius: 2.4 }),
   bars: Object.freeze({ gap: 1.6, heights: Object.freeze([2, 2.3]), tube: 0.045, radius: 0.2 }),
   bench: Object.freeze({ length: 1.8, seat: 0.45, depth: 0.4, back: 0.85, plank: 0.05, radius: 0.5 }),
@@ -119,6 +134,12 @@ export const KIT = Object.freeze({
     rail: Object.freeze({ height: 0.95, bar: 0.05, posts: 5 }),
     radius: 4,
   }),
+});
+
+export const JUMP_PIT = Object.freeze({
+  sand: Object.freeze({ level: 0.04, cells: Object.freeze([45, 22]), margin: 0.15, landing: Object.freeze([3.2, 1.4, 0.8]), dent: 0.03, ripple: 0.01, rakeEvery: 0.5, rake: 0.005 }),
+  rim: Object.freeze({ width: 0.12, height: 0.2, proud: 0.05 }),
+  takeoff: Object.freeze({ at: 1, board: 0.2, plasticine: 0.1, frame: 0x6b6e70, clay: 0xd9d4c4, thick: 0.016, margin: 0.04 }),
 });
 
 export const SURROUNDS = Object.freeze({

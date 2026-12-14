@@ -1,6 +1,6 @@
 import { blockRow } from "./skylineRows.js";
 
-const SKYLINE = Object.freeze({ depth: Object.freeze([14, 22]), width: Object.freeze([22, 42]), gap: 5, levels: Object.freeze([4, 10]) });
+const SKYLINE = Object.freeze({ depth: Object.freeze([14, 22]), width: Object.freeze([22, 42]), gap: 5, levels: Object.freeze([5, 16]) });
 
 export const CITIES = Object.freeze({
   asakusa: Object.freeze({
@@ -194,6 +194,7 @@ export const CITIES = Object.freeze({
   }),
   fengchia: Object.freeze({
     venue: "fengchia",
+    dress: true,
     additions: Object.freeze([
       ...blockRow({ ...SKYLINE, from: [252, -286], to: [252, 286], seed: 11 }),
       ...blockRow({ ...SKYLINE, from: [236, -268], to: [-286, -268], seed: 47 }),
@@ -219,7 +220,7 @@ export const CITIES = Object.freeze({
     infillOnly: Object.freeze({ classes: Object.freeze(["lane", "street", "avenue"]), beyond: 150 }),
     riverHalfWidth: 4,
     pillarShare: 0.3,
-    tones: Object.freeze([0xd9d2c2, 0xc8beac, 0xb9a48c, 0xe4ddd0, 0xa9a59c, 0xcdb8a0]),
+    tones: Object.freeze([0xe2e0d9, 0xd3d0c8, 0xc9c2b4, 0xe8e5dd, 0xb3b1ab, 0xd6cbb8]),
     roofColor: 0x7a7872,
     groundColor: 0xb7b5ad,
     start: null,
@@ -227,6 +228,7 @@ export const CITIES = Object.freeze({
   }),
   meilun: Object.freeze({
     venue: "meilun",
+    dress: true,
     people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.06, looks: Object.freeze({ sport: 6, casual: 6, local: 3, work: 0.5 }) }),
     country: "taiwan",
     facadeStyle: 1,
@@ -265,9 +267,6 @@ export const CITIES = Object.freeze({
       Object.freeze({ maxArea: 300, levels: Object.freeze([2, 3]) }),
       Object.freeze({ maxArea: Infinity, levels: Object.freeze([3, 4]) }),
     ]),
-    backdrop: Object.freeze([
-      Object.freeze({ from: 188, to: 352, height: 0.32, color: 0x3d5a4c }),
-      Object.freeze({ from: 250, to: 338, height: 0.12, color: 0x4f6c4c }),
-    ]),
+    backdrop: null,
   }),
 });

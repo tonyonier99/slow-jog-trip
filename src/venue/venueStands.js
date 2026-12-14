@@ -3,6 +3,7 @@ import { MURAL, STANDS } from "./venueKitConfig.js";
 import { paintKey, TITLE } from "./venueMaterials.js";
 import { campusDetail, campusUnderside } from "./standDetailCampus.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
+import { DRESS } from "./standDressConfig.js";
 import { countyDetail } from "./standDetailCounty.js";
 import { countyDress, rustRail } from "./standDressCounty.js";
 import { campusBackWall, campusBase, campusFascia, campusFrontStairs, campusSeats, vomitories } from "./standDressCampus.js";
@@ -115,21 +116,41 @@ function countyFront(spec, style) {
   ];
 }
 
+function deckBanner(text, { width, height, lift, x, ahead }, depth) {
+  return plate(`${TITLE}${text}`, [width, height], [x, lift + height / 2, depth - ahead], HALF_TURN);
+}
+
+function blueFlight(style, rows, body) {
+  const { riser, stair, stairSteps } = style.centre.seats;
+  const flight = stairSteps * rows;
+  const [rise, run] = [(body - style.base) / flight, (rows * STANDS.tread) / flight];
+  const above = riser - rise + STAND_DETAIL.aisle.lift;
+  return Array.from({ length: flight }, (_, index) => box("blueStep", [stair, style.base + (index + 1) * rise + above, run], [0, 0, (index + 0.5) * run]));
+}
+
+function centreSteps(spec, style, body) {
+  const { riser } = style.centre.seats;
+  const rows = Math.round((body - style.base) / riser);
+  const seats = Array.from({ length: rows }, (_, index) => box("terrace", [spec.centre, (index + 1) * riser, STANDS.tread], [0, style.base, (index + 0.5) * STANDS.tread]));
+  return { run: rows * STANDS.tread, pieces: [...seats, ...blueFlight(style, rows, body)] };
+}
+
 function countyCentre(spec, style) {
   const run = spec.rows * STANDS.tread;
-  const { floors, floorHeight, depth } = style.centre;
+  const { floors, floorHeight, depth, upperShare } = style.centre;
   const { height, thick, span, depth: roofDepth, overhang } = style.roof;
   const body = (floors - 1) * floorHeight;
   const corner = style.columns.inset;
+  const steps = centreSteps(spec, style, body);
   const posts = [-1, 1].flatMap((side) => [corner, depth - corner].map((z) => box("column", [style.columns.size, height - body, style.columns.size], [side * (spec.centre / 2 - corner), body, run - depth + z])));
   return [
-    box("slab", [spec.centre, body, depth], [0, 0, run - depth / 2]),
-    box("wallGrey", [spec.centre - 2 * corner, floorHeight, depth * 0.45], [0, body, run - depth * 0.225]),
-    box("window", [spec.centre * 0.22, floorHeight * 0.4, 0.06], [-spec.centre * 0.33, body + floorHeight * 0.35, run - depth * 0.45 - 0.04]),
-    box("window", [spec.centre * 0.36, floorHeight * 0.4, 0.06], [spec.centre * 0.24, body + floorHeight * 0.35, run - depth * 0.45 - 0.04]),
+    box("slab", [spec.centre, style.base, depth], [0, 0, run - depth / 2]),
+    ...steps.pieces,
+    box("slab", [spec.centre, body - style.base, run - steps.run], [0, style.base, (run + steps.run) / 2]),
+    box("wallGrey", [spec.centre - 2 * corner, floorHeight, depth * upperShare], [0, body, run - (depth * upperShare) / 2]),
     ...posts,
     box("slab", [span, thick, roofDepth], [0, height, run - roofDepth / 2 + STAND_DETAIL.county.roofLip - overhang / 2]),
-    title(spec.title, style.banner, run - depth - 0.06),
+    deckBanner(spec.title, style.banner, run - depth - DRESS.county.walkway.depth),
   ];
 }
 
