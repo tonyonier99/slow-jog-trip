@@ -1,4 +1,5 @@
 import { blockRow } from "./skylineRows.js";
+import { NAMED_LOOKS } from "./namedLooks.js";
 
 const SKYLINE = Object.freeze({ depth: Object.freeze([14, 22]), width: Object.freeze([22, 42]), gap: 5, levels: Object.freeze([5, 16]) });
 
@@ -195,6 +196,7 @@ export const CITIES = Object.freeze({
   fengchia: Object.freeze({
     venue: "fengchia",
     dress: true,
+    looks: NAMED_LOOKS.fengchia,
     additions: Object.freeze([
       ...blockRow({ ...SKYLINE, from: [252, -286], to: [252, 286], seed: 11 }),
       ...blockRow({ ...SKYLINE, from: [236, -268], to: [-286, -268], seed: 47 }),
@@ -229,11 +231,12 @@ export const CITIES = Object.freeze({
   meilun: Object.freeze({
     venue: "meilun",
     dress: true,
+    looks: NAMED_LOOKS.meilun,
     people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.06, looks: Object.freeze({ sport: 6, casual: 6, local: 3, work: 0.5 }) }),
     country: "taiwan",
     facadeStyle: 1,
     clutter: Object.freeze({ bin: 0.02, scooter: 0.08, planter: 0.06, bicycle: 0.1 }),
-    wallTextures: Object.freeze(["white_stucco_02", "brushed_concrete", "white_stucco_02", "beige_wall_001"]),
+    wallTextures: Object.freeze(["white_stucco_02", "brushed_concrete", "white_stucco_02", "beige_wall_001", "rectangular_facade_tiles", "pebble_embedded_concrete"]),
     poles: false,
     parkedCars: 0.1,
     streetLamps: true,
@@ -249,7 +252,7 @@ export const CITIES = Object.freeze({
     infill: false,
     riverHalfWidth: 4,
     pillarShare: 0.2,
-    tones: Object.freeze([0xf1efe8, 0xeae7df, 0xf4f2ec, 0xe2dfd6, 0xd9d4c8]),
+    tones: Object.freeze([0xf1efe8, 0xeae7df, 0xf4f2ec, 0xe2dfd6, 0xd9d4c8, 0xd6c4a8, 0xb89878]),
     roofBands: Object.freeze({
       uses: Object.freeze(["school", "library"]),
       names: Object.freeze(["高中", "國中", "國小"]),

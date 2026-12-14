@@ -1,7 +1,7 @@
 import { footprintBox } from "../city/landmarkPick.js";
 import * as THREE from "three";
 import { box, frustum, piece, posed, post } from "../city/landmarkParts.js";
-import { CLIMB_TOWER, GYM_VAULT, TOWER_CREAM } from "./campusLookConfig.js";
+import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT, TOWER_CREAM, TOWER_SHAPE } from "./campusLookConfig.js";
 import { paintKey } from "./venueMaterials.js";
 import { CAMPUS } from "./venueKitConfig.js";
 import { gymDress, towerDress } from "./landmarkDress.js";
@@ -30,7 +30,7 @@ function towerWing(fit, side, { floor, base, endPier, striped, glass, stripe, si
 }
 
 function tower(fit, landmark) {
-  const spec = CAMPUS.tower;
+  const spec = { ...CAMPUS.tower, ...TOWER_SHAPE };
   const { floor, floors, base, endPier, striped, glass, sill, crown } = spec;
   const height = (floors ?? landmark.levels) * floor;
   const middle = fit.width * (1 - 2 * (endPier + striped + glass));
@@ -46,16 +46,41 @@ function tower(fit, landmark) {
   ];
 }
 
+function vaultEnd(radius, half, x, centre) {
+  const { end, segments, arch } = GYM_VAULT;
+  const pane = new THREE.CircleGeometry(radius, segments, Math.PI / 2 - half, 2 * half).rotateY(Math.PI / 2 * Math.sign(x)).translate(x, centre, 0);
+  const rib = new THREE.TorusGeometry(radius, arch.tube, arch.sides, segments, 2 * half).rotateZ(Math.PI / 2 - half).rotateY(Math.PI / 2).translate(x, centre, 0);
+  const { every, thick, out } = GYM_SKIN.fins;
+  const rise = radius * (1 - Math.cos(half));
+  const bars = Array.from({ length: Math.floor(rise / every) }, (_, index) => radius - rise + (index + 1) * every).map((height) => {
+    const chord = 2 * Math.sqrt(radius * radius - height * height);
+    return box("roofWhite", [out, thick, chord], [x + (Math.sign(x) * out) / 2, centre + height, 0]);
+  });
+  return [piece(end, pane), piece(arch.material, rib), ...bars];
+}
+
+function skin(fit, { height, glass }) {
+  const { upper, inset, fins } = GYM_SKIN;
+  const count = Math.floor((height - glass - fins.from) / fins.every);
+  return [
+    box(upper, [fit.width - inset * 2, height - glass, fit.depth - inset * 2], [0, glass, 0]),
+    ...Array.from({ length: count }, (_, index) => box("roofWhite", [fit.width + fins.out * 2, fins.thick, fit.depth + fins.out * 2], [0, glass + fins.from + index * fins.every, 0])),
+  ];
+}
+
 function vault(fit, base) {
   const { rise, eave, segments, skylight } = GYM_VAULT;
   const span = fit.depth + eave;
   const radius = (span * span) / 4 / (2 * rise) + rise / 2;
   const half = Math.asin(span / 2 / radius);
-  const shell = new THREE.CylinderGeometry(radius, radius, fit.width + eave, segments, 1, false, Math.PI / 2 - half, 2 * half).rotateZ(Math.PI / 2).translate(0, base + rise - radius, 0);
+  const length = fit.width + eave;
+  const shell = new THREE.CylinderGeometry(radius, radius, length, segments, 1, true, Math.PI / 2 - half, 2 * half).rotateZ(Math.PI / 2).translate(0, base + rise - radius, 0);
+  const ends = SIDES.flatMap((side) => vaultEnd(radius, half, side * (length / 2), base + rise - radius));
   const lights = Math.max(1, Math.floor(span / skylight.every));
   const rows = Array.from({ length: lights }, (_, index) => ((index + 0.5) / lights - 0.5) * span * 0.6);
   return [
     piece("roofWhite", shell),
+    ...ends,
     ...rows.map((z) => box("glassBlue", [fit.width * skylight.share, skylight.lift, skylight.width], [0, base + rise - (z * z) / (2 * radius), z])),
   ];
 }
@@ -66,7 +91,7 @@ function gym(fit) {
   const columns = Array.from({ length: count + 1 }, (_, index) => post("columnGrey", column, glass, [-fit.width / 2 + column + ((fit.width - 2 * column) * index) / count, 0, fit.depth / 2 - column], 14));
   return [
     box("glassDark", [fit.width - 1, glass, fit.depth - 4 * column], [0, 0, 0]),
-    box("wallWhite", [fit.width, height - glass, fit.depth], [0, glass, 0]),
+    ...skin(fit, CAMPUS.gym),
     box("glassBlue", [fit.width * 0.9, (height - glass) * 0.35, fit.depth + 0.1], [0, glass + (height - glass) * 0.3, 0]),
     ...columns,
     box("wallWhite", [fit.width + eave, 0.6, fit.depth + eave], [0, glass - 0.6, 0]),

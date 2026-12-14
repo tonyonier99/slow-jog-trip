@@ -4,7 +4,9 @@ import { createFoliageMaterial, leafBlob } from "../city/foliage.js";
 import { part, placeInstances } from "../city/instances.js";
 import { posed } from "../city/landmarkParts.js";
 import { buildClutter } from "../city/streetClutter.js";
-import { HEDGE } from "./perimeterConfig.js";
+import { HEDGE, PINE } from "./perimeterConfig.js";
+import { treeParts } from "../city/treeKit.js";
+import { TREE_LOD } from "../city/treeConfig.js";
 import { gatePieces, rackPieces, shedPieces } from "./perimeterParts.js";
 import { hedgeBodies } from "./hedgeBody.js";
 
@@ -31,5 +33,9 @@ export function buildPerimeterPlants(perimeter) {
   const bodies = hedgeBodies(perimeter.hedges);
   if (bodies) group.add(bodies);
   if (perimeter.bikes.length > 0) group.add(buildClutter({ bicycle: perimeter.bikes }, {}));
+  if (perimeter.pines.length > 0) {
+    const { far, near } = treeParts(PINE.kit);
+    group.add(placeInstances(far, perimeter.pines, { castShadow: true }), placeInstances(near, perimeter.pines, { castShadow: true, range: TREE_LOD.cardRange }));
+  }
   return group;
 }

@@ -8,6 +8,7 @@ import { cleanRing, hash, ringArea, ringCenter } from "./planMath.js";
 import { roofTilesOf } from "./roofTiles.js";
 import { dressOf } from "./buildingDress.js";
 import { DRESS } from "./dressConfig.js";
+import { namedLookOf } from "./buildingLooks.js";
 
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -50,7 +51,8 @@ export function describeBuildings(plan, probe) {
       const ring = signedArea(raw) > 0 ? [...raw].reverse() : raw;
       const center = ringCenter(ring);
       const district = districtAt(center, building);
-      const levels = district ? districtLevels(district, building, index, ringArea(ring)) : levelsFor(building, index, ringArea(ring));
+      const named = namedLookOf(building, center);
+      const levels = named?.levels ?? (district ? districtLevels(district, building, index, ringArea(ring)) : levelsFor(building, index, ringArea(ring)));
       const look = { ...CITY, ...(district ?? {}) };
       const edges = ring.map((a, edge) => {
         const b = ring[(edge + 1) % ring.length];
@@ -61,7 +63,8 @@ export function describeBuildings(plan, probe) {
         const shop = district?.shopFront === false ? false : (Boolean(district?.shopFront) && kind !== null) || FACADE.shopKinds.includes(kind) || (kind === "lane" && hash(index, 11) < FACADE.laneShopShare);
         return { a, b, length, normal, mid, shop, kind, faces: kind !== null };
       });
-      return { index, ring, levels, edges, district, use: building.use, name: building.name, opening: windowOf(index, look), wall: district?.wallFor?.(building, index) ?? look.wallTextures[Math.floor(hash(index, 4) * look.wallTextures.length)], center, tone: look.tones[Math.floor(hash(index, 2) * look.tones.length)] };
+      const opening = named?.window ? { ...windowOf(index, look), ...named.window } : windowOf(index, look);
+      return { index, ring, levels, edges, district, named, use: building.use, name: building.name, opening, wall: named?.wall ?? district?.wallFor?.(building, index) ?? look.wallTextures[Math.floor(hash(index, 4) * look.wallTextures.length)], center, tone: named?.tone ?? look.tones[Math.floor(hash(index, 2) * look.tones.length)] };
     })
     .filter(Boolean);
 }
@@ -173,9 +176,15 @@ function banded(building) {
 
 const nudged = (edge, by) => ({ ...edge, a: [edge.a[0] + edge.normal[0] * by, edge.a[1] + edge.normal[1] * by], b: [edge.b[0] + edge.normal[0] * by, edge.b[1] + edge.normal[1] * by] });
 
+function roofBandsOf(building) {
+  if (building.named?.roofBands) return building.named.roofBands;
+  return banded(building) ? CITY.roofBands.bands : null;
+}
+
 function pushRoofBands(buffers, building, seed) {
-  if (!banded(building)) return;
-  const { bands, nudge } = CITY.roofBands;
+  const bands = roofBandsOf(building);
+  if (!bands) return;
+  const { nudge } = CITY.roofBands;
   bands.reduce((upper, { color, height }) => {
     const paint = { color: new THREE.Color(color), seed, facade: NOT_FACADE };
     building.edges.forEach((edge) => wallQuad(buffers, nudged(edge, nudge), [upper - height, upper], paint));

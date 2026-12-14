@@ -10,7 +10,7 @@ import { WALL_FENCE } from "./groundLookConfig.js";
 import { buildCourtDetail } from "./courtDetail.js";
 import { buildPoolDetail } from "./poolDetail.js";
 import { buildLotDetail } from "./lotDetail.js";
-import { buildLotParking } from "./lotCars.js";
+import { buildLotParking } from "./lotCarModel.js";
 import { buildPerimeterPlants, perimeterPieces } from "./perimeterBuild.js";
 
 const closed = (ring) => [...ring, ring[0]];

@@ -1,5 +1,5 @@
 import { hash } from "../city/planMath.js";
-import { GATE, HEDGE, PERIMETER, PERIMETER_TREES, RACK, SALTS, SHED, SHRUB } from "./perimeterConfig.js";
+import { GATE, HEDGE, PERIMETER, PERIMETER_TREES, PINE, RACK, SALTS, SHED, SHRUB } from "./perimeterConfig.js";
 import { createSpace } from "./perimeterSpace.js";
 
 const QUARTER = Math.PI / 2;
@@ -114,6 +114,12 @@ function treesOf(track, spec, space) {
 
 const circle = (x, z, radius) => ({ x, z, radius });
 
+function pinesOf(spots, space) {
+  return spots
+    .filter(([x, z]) => !space.blocked(x, z, PINE.clear))
+    .map(([x, z], index) => ({ x, z, yaw: hash(index, PINE.salt) * Math.PI * 2, scale: between(PINE.scale, hash(index, PINE.salt + 1)), tint: PINE.tint }));
+}
+
 export function perimeterOf(venueId, layout, plan) {
   if (!Object.hasOwn(PERIMETER, venueId)) throw new Error(`沒有「${venueId}」這個場地的外圍設定`);
   const spec = PERIMETER[venueId];
@@ -129,6 +135,7 @@ export function perimeterOf(venueId, layout, plan) {
   const lanes = gates.map((gate) => circle(gate.x + gate.out[0] * PERIMETER_TREES.gateLane.out, gate.z + gate.out[1] * PERIMETER_TREES.gateLane.out, PERIMETER_TREES.gateLane.radius));
   const planted = built.adding({ circles: [...blobs, ...lanes, ...shrubs.map(({ x, z }) => circle(x, z, SHRUB.radius))] });
   const hedgeStops = blobs.map(({ x, z }) => circle(x, z, HEDGE.width / 2));
+  const pines = pinesOf(spec.pines, planted);
   return Object.freeze({
     hedges,
     blobs,
@@ -137,8 +144,9 @@ export function perimeterOf(venueId, layout, plan) {
     shed,
     racks,
     bikes: racks.flatMap((rack) => rack.bikes),
-    trees: treesOf(track, spec.trees, planted),
-    obstacles: [...hedgeStops, ...posts, ...racks.flatMap((rack) => rack.circles), ...shrubs.map(({ x, z }) => circle(x, z, SHRUB.radius))],
+    trees: treesOf(track, spec.trees, planted.adding({ circles: pines.map(({ x, z }) => circle(x, z, PINE.clear)), rings: [] })),
+    pines,
+    obstacles: [...hedgeStops, ...posts, ...racks.flatMap((rack) => rack.circles), ...shrubs.map(({ x, z }) => circle(x, z, SHRUB.radius)), ...pines.map(({ x, z, scale }) => circle(x, z, PINE.radius * scale))],
     solids: shed ? [shed.ring] : [],
   });
 }

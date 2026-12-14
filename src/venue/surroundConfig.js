@@ -115,9 +115,23 @@ export const LOT_PARKED = Object.freeze({
 });
 
 export const LOT_CAR_LOOK = Object.freeze({
-  paint: Object.freeze({ roughness: 0.42, metalness: 0.08 }),
-  glass: 0x20282e,
-  trim: 0x2a2c2f,
-  hub: 0x5c6064,
   tints: Object.freeze([0xd9dadb, 0xbfc2c4, 0x2a2c30, 0x6f7479, 0x1f2b44, 0x7a1f1f, 0xb4ab98, 0x3b4740, 0xe9e8e3, 0x4b4f54, 0xd5d0c4, 0x8e2f26]),
+});
+
+// 車輛模型：Kenney Car Kit（CC0，https://kenney.nl/assets/car-kit）。
+export const LOT_CAR = Object.freeze({
+  folder: "assets/models/kenney_car_kit",
+  bodyNode: "body",
+  wheelPrefix: "wheel",
+  models: Object.freeze({
+    sedan: Object.freeze({ file: "sedan.glb", size: Object.freeze([4.3, 1.72, 1.42]), weight: 0.42 }),
+    hatch: Object.freeze({ file: "hatchback-sports.glb", size: Object.freeze([3.95, 1.68, 1.4]), weight: 0.2 }),
+    suv: Object.freeze({ file: "suv.glb", size: Object.freeze([4.4, 1.8, 1.68]), weight: 0.24 }),
+    van: Object.freeze({ file: "van.glb", size: Object.freeze([4.4, 1.72, 1.9]), weight: 0.14 }),
+  }),
+  paint: Object.freeze({ minSaturation: 0.4, bands: 3, darkest: 0.78, roughness: 0.4, metalness: 0.08 }),
+  glass: Object.freeze({ minValue: 0.85, color: 0x1f272d, roughness: 0.12, metalness: 0.3 }),
+  cladding: Object.freeze({ minValue: 0.4, level: 0.7 }),
+  trim: Object.freeze({ color: 0x26282b, roughness: 0.7 }),
+  wheel: Object.freeze({ radius: 0.31, width: 0.2, segments: 12, inset: 0.06, roughness: 0.9 }),
 });

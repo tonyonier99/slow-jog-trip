@@ -101,6 +101,7 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "角色與動作 Universal Animation Library", author: "Quaternius", license: "CC0", url: "https://quaternius.com/packs/universalanimationlibrary.html" }),
   Object.freeze({ item: "街道物件模型、材質與天空", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
   Object.freeze({ item: "操場地面材質（橡膠跑道、草地）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
+  Object.freeze({ item: "停車場的車輛模型 Car Kit", author: "Kenney", license: "CC0", url: "https://kenney.nl/assets/car-kit" }),
   Object.freeze({ item: "音樂 Surf Shimmy（已轉檔，播放速度隨步頻調整）", author: "Kevin MacLeod（incompetech.com）", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
   Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
   Object.freeze({ item: "人體與手部偵測模型 MediaPipe", author: "Google", license: "Apache-2.0", url: "https://ai.google.dev/edge/mediapipe/solutions/guide" }),

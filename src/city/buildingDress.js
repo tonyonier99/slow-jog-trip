@@ -4,6 +4,7 @@ import { DRESS } from "./dressConfig.js";
 import { frameOf, pushBox, pushSolidBox } from "./detailBuffers.js";
 import { hash, insideRing, ringArea } from "./planMath.js";
 import { QUALITY } from "../quality.js";
+import { pushNamedDress } from "./buildingLooks.js";
 
 const between = ([low, high], share) => low + (high - low) * share;
 const shaded = (color, by) => color.clone().multiplyScalar(by);
@@ -17,7 +18,7 @@ function facing(edge, building) {
 
 function corridorEdge(building) {
   const { corridor } = DRESS;
-  if (!corridor.uses.includes(building.use) || building.levels < corridor.minLevels) return null;
+  if (!(corridor.uses.includes(building.use) || building.named?.corridor) || building.levels < corridor.minLevels) return null;
   const long = building.edges.filter((edge) => edge.length >= corridor.minEdge);
   if (long.length === 0) return null;
   return long.reduce((best, edge) => (edge.length * (1 + facing(edge, building)) > best.length * (1 + facing(best, building)) ? edge : best));
@@ -118,6 +119,7 @@ export function dressOf(building, toneHex, { top, flat }) {
   if (corridor) pushShades(out, building, tone, corridor);
   else if (QUALITY.id === "high") pushBands(out, building, tone, corridor);
   pushCanopies(out, building, tone, corridor);
+  pushNamedDress(out, building, top);
   if (!flat) return out;
   if (top > roof) pushCoping(out, building, tone, top);
   pushRoofHouse(out, building, tone, roof);

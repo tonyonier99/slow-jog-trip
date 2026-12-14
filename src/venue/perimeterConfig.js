@@ -57,6 +57,26 @@ export const SPACE = Object.freeze({ areaKinds: Object.freeze(["lot"]), pointRad
 
 export const PERIMETER_TREES = Object.freeze({ clear: 1.6, gateLane: Object.freeze({ out: 5, radius: 4 }), jitter: 2, alongJitter: 0.5, crowd: 0.5, salt: 61 });
 
+const tier = (size, y) => Object.freeze([size, 0, y, 0]);
+
+export const PINE = Object.freeze({
+  kit: Object.freeze({
+    trunk: 2.6,
+    crown: 2.3,
+    trunkTop: 0.12,
+    trunkBase: 0.32,
+    squash: 0.55,
+    limb: Object.freeze([0.04, 0.08]),
+    lumps: Object.freeze([tier(1.25, 0.3), tier(1.15, 1.25), tier(1.05, 2.2), tier(0.95, 3.1), tier(0.82, 3.95), tier(0.7, 4.75), tier(0.56, 5.45), tier(0.42, 6.05), tier(0.28, 6.55)]),
+    branches: Object.freeze([]),
+  }),
+  scale: Object.freeze([0.9, 1.15]),
+  tint: 0x5f7a52,
+  clear: 2,
+  radius: 0.45,
+  salt: 67,
+});
+
 export const SALTS = Object.freeze({ blobYaw: 3, blobScale: 4, blobTint: 5, bike: 7, bikeFlip: 8, bikeTint: 9, shrubTurn: 11, shrubScale: 12 });
 
 export const PERIMETER = Object.freeze({
@@ -66,6 +86,7 @@ export const PERIMETER = Object.freeze({
     shed: Object.freeze({ along: 318, offset: 27 }),
     racks: Object.freeze([Object.freeze({ along: 366, offset: 21.8, slots: 9 }), Object.freeze({ along: 372.5, offset: 21.8, slots: 9 })]),
     trees: Object.freeze({ rows: Object.freeze([22.5, 27, 31.5]), every: 7.5 }),
+    pines: Object.freeze([Object.freeze([-117, -37]), Object.freeze([-124, -56]), Object.freeze([-112, -57])]),
   }),
   meilun: Object.freeze({
     hedges: Object.freeze([run(84, 186, 32.4), run(306, 398.2, 32.4), run(0, 84, 39)]),
@@ -73,5 +94,6 @@ export const PERIMETER = Object.freeze({
     shed: Object.freeze({ along: 118, offset: 26.5 }),
     racks: Object.freeze([]),
     trees: null,
+    pines: Object.freeze([]),
   }),
 });
