@@ -1,0 +1,74 @@
+import * as THREE from "three";
+import { assemble, posed } from "../city/landmarkParts.js";
+import { pointsAlong } from "../city/planMath.js";
+import { createFlat } from "./flatMesh.js";
+import { SURROUNDS } from "./venueKitConfig.js";
+import { BASKETBALL, COURT_LAYOUT, SURROUND_FLAT, TENNIS, VOLLEYBALL } from "./surroundConfig.js";
+import { closeRing, courtPoint, edgesOf, offsetRing, yawOf } from "./courtFrame.js";
+import { laidOutCourts, SPECS } from "./courtLayout.js";
+import { courtLines } from "./courtLines.js";
+import { fenceAlong, hoopUnit, tennisNetUnit, volleyballNetUnit } from "./courtGear.js";
+import { surroundMaterials, withoutSeeThroughShadows } from "./courtMaterials.js";
+import { lineMesh } from "./thinLines.js";
+
+const ENDS = Object.freeze([-1, 1]);
+const LINE = SURROUND_FLAT.courtLine;
+const LIFT = SURROUNDS.courts.lift + LINE.lift;
+
+const place = (pieces, yaw, [x, z]) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
+
+function hoopSpots(court) {
+  const { hoop } = BASKETBALL;
+  const ring = hoop.rimFromBoard + hoop.ringRadius + hoop.board[2] / 2;
+  const basket = (BASKETBALL.size[0] / 2 - BASKETBALL.basket) * court.scale;
+  return ENDS.map((end) => ({ end, at: end * (basket + ring), yaw: yawOf([-end * court.axis[0], -end * court.axis[1]]) }));
+}
+
+function gearOf(court) {
+  const halfWidth = (SPECS[court.sport].size[1] / 2) * court.scale;
+  if (court.sport === "basketball") return hoopSpots(court).flatMap(({ at, yaw }) => place(hoopUnit(), yaw, courtPoint(court, [at, 0])));
+  const unit = court.sport === "tennis" ? tennisNetUnit(halfWidth) : volleyballNetUnit(halfWidth);
+  return place(unit, yawOf(court.axis), court.center);
+}
+
+const fenced = (plan) => plan.courts.filter((court) => court.sport === "tennis");
+const others = (plan) => plan.courts.filter((court) => !Object.hasOwn(SPECS, court.sport));
+
+function drawLines(plan, courts) {
+  const flat = createFlat();
+  courts.forEach((court) => {
+    courtLines(court.sport).forEach((line) => flat.path(line.map(([s, t]) => courtPoint(court, [s * court.scale, t * court.scale])), LINE.width, LIFT));
+  });
+  others(plan).forEach(({ ring }) => flat.path(closeRing(offsetRing(ring, -COURT_LAYOUT.otherInset)), LINE.width, LIFT));
+  return lineMesh(flat, LINE.color, { roughness: LINE.roughness });
+}
+
+export function buildCourtDetail(plan) {
+  const courts = laidOutCourts(plan);
+  const group = new THREE.Group();
+  if (courts.length + others(plan).length > 0) group.add(drawLines(plan, courts));
+  const pieces = [...courts.flatMap(gearOf), ...fenced(plan).flatMap(({ ring }) => edgesOf(ring).flatMap(fenceAlong))];
+  if (pieces.length > 0) group.add(withoutSeeThroughShadows(assemble(pieces, surroundMaterials())));
+  return group;
+}
+
+function netPosts(court) {
+  const { net } = court.sport === "tennis" ? TENNIS : VOLLEYBALL;
+  const reach = (SPECS[court.sport].size[1] / 2) * court.scale + (court.sport === "tennis" ? net.post : net.postOut);
+  return ENDS.map((side) => [0, side * reach, net.blocker]);
+}
+
+function courtCircles(court) {
+  if (court.sport !== "basketball") return netPosts(court);
+  return hoopSpots(court).map(({ end, at }) => [at + end * BASKETBALL.hoop.reach, 0, BASKETBALL.hoop.blocker]);
+}
+
+export function courtBlockers(plan) {
+  const { blocker, step } = TENNIS.fence;
+  const gear = laidOutCourts(plan).flatMap((court) => courtCircles(court).map(([s, t, radius]) => {
+    const [x, z] = courtPoint(court, [s, t]);
+    return { x, z, radius };
+  }));
+  const fences = fenced(plan).flatMap(({ ring }) => pointsAlong(closeRing(edgesOf(ring).map(({ from }) => from)), step).map(([x, z]) => ({ x, z, radius: blocker })));
+  return [...gear, ...fences];
+}

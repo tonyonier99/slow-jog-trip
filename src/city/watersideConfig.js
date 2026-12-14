@@ -1,0 +1,44 @@
+import { ACTIVE_CITY } from "./cityConfig.js";
+
+const CONCRETE = Object.freeze({ texture: "brushed_concrete", tile: 3, tint: 0xb4b5b0, coping: 0x5f605c });
+const PIPE_RAIL = Object.freeze({ color: 0x9aa1a6 });
+const WHITE_RAIL = Object.freeze({ color: 0xe4e6e2 });
+const GREY_BRIDGE = Object.freeze({ guard: 0x8c9398, solid: false });
+
+const STYLES = Object.freeze({
+  asakusa: Object.freeze({ water: 0x2b3d42, ...CONCRETE, drop: 2.4, streamDrop: 1.2, run: 0, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({ guard: 0xb5362c, solid: false }) }),
+  dadaocheng: Object.freeze({ water: 0x3d4234, texture: "pebble_embedded_concrete", tile: 2.5, tint: 0xa9a8a2, coping: 0x5c5c58, drop: 1.8, streamDrop: 1, run: 2.6, rail: PIPE_RAIL, verge: null, bridge: GREY_BRIDGE }),
+  strasbourg: Object.freeze({ water: 0x24392c, texture: "large_sandstone_blocks", tile: 3, tint: 0xdcc7b6, coping: 0x6f5f52, drop: 2.6, streamDrop: 2.6, run: 0, rail: Object.freeze({ color: 0x23282a }), verge: null, bridge: Object.freeze({ guard: 0xbfa994, solid: true }) }),
+  kamogawa: Object.freeze({ water: 0x36402f, texture: "japanese_stone_wall", tile: 2.4, tint: 0xc9c6bd, coping: 0x5a5853, drop: 1.3, streamDrop: 0.8, run: 1.6, rail: null, verge: Object.freeze({ from: 0.5, width: 2.8, color: 0x8fa56a }), bridge: Object.freeze({ guard: 0x6b5a48, solid: false }) }),
+  yuigahama: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: Object.freeze({ guard: 0xe4e6e2, solid: false }) }),
+  chishang: Object.freeze({ water: 0x2f4034, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
+  fengchia: Object.freeze({ water: 0x2f4a5a, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
+  meilun: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: GREY_BRIDGE }),
+});
+
+export const WATERSIDE = Object.freeze({
+  maskSize: 2048,
+  maskCut: 0.62,
+  seamWidth: 2.5,
+  streamStep: 4,
+  pieceStep: 4,
+  probes: Object.freeze([0.4, 1.6]),
+  reach: 200,
+  indexCell: 24,
+  band: 16,
+  pondArea: 3000,
+  touch: 2,
+  canalWidth: 12,
+  pondDrop: 0.35,
+  bed: Object.freeze({ below: 0.5, color: 0x26302e }),
+  wall: Object.freeze({ top: 0.02, foot: 0.6, slopeFoot: 0.25, wet: Object.freeze([0.5, 0.56, 0.48]) }),
+  coping: Object.freeze({ width: 0.8, shift: 0.1, lift: 0.08, lip: 0.16 }),
+  rail: Object.freeze({ height: 1.1, postStep: 2, post: 0.07, bar: 0.05, back: 0.55, mid: 0.55, gateGap: 0.8 }),
+  vergeLift: 0.035,
+  span: Object.freeze({ step: 2, landing: 0.3, same: 1e-6 }),
+  quay: Object.freeze({ probe: 0.5, reach: 9, clear: 10, steady: 3, share: 0.66, wander: 6, landLap: 0.5, endLap: 0.3, mitreLimit: 2, mitreFloor: 0.2, nodeDigits: 2, jointFloor: 0.05, gap: 8 }),
+  deck: Object.freeze({ top: -0.02, thick: 0.9, pierStep: 20, pier: 1.2, pierShare: 0.8, pierClear: 5, guardHeight: 1.05, guardThick: 0.36, guardStep: 0.5, guardProbe: 1.6, guardGap: 0.3, solidFrom: 3.5, postStep: 3, post: 0.1, bar: 0.07, mid: 0.55 }),
+  skirtTop: 0.05,
+});
+
+export const BANK = STYLES[ACTIVE_CITY];

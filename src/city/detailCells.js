@@ -1,0 +1,63 @@
+import * as THREE from "three";
+import { DETAIL } from "./cityConfig.js";
+
+const keyOf = (cx, cz) => `${cx},${cz}`;
+const cellOf = (value) => Math.floor(value / DETAIL.cell);
+
+function groupByCell(buildings) {
+  const cells = new Map();
+  buildings.forEach((building) => {
+    const key = keyOf(cellOf(building.center[0]), cellOf(building.center[1]));
+    cells.set(key, [...(cells.get(key) ?? []), building]);
+  });
+  return cells;
+}
+
+function wantedKeys(player) {
+  const reach = Math.ceil(DETAIL.radius / DETAIL.cell);
+  const [cx, cz] = [cellOf(player.x), cellOf(player.z)];
+  const keys = [];
+  for (let dx = -reach; dx <= reach; dx += 1) {
+    for (let dz = -reach; dz <= reach; dz += 1) {
+      const centre = [(cx + dx + 0.5) * DETAIL.cell, (cz + dz + 0.5) * DETAIL.cell];
+      const distance = Math.hypot(centre[0] - player.x, centre[1] - player.z);
+      if (distance <= DETAIL.radius) keys.push({ key: keyOf(cx + dx, cz + dz), centre, distance });
+    }
+  }
+  return keys.sort((a, b) => a.distance - b.distance);
+}
+
+export function createDetailCells(buildings, start, obstacles) {
+  const group = new THREE.Group();
+  const byCell = groupByCell(buildings);
+  const built = new Map();
+  let job = null;
+
+  function dropFar(player) {
+    built.forEach((entry, key) => {
+      if (Math.hypot(entry.centre[0] - player.x, entry.centre[1] - player.z) <= DETAIL.keep) return;
+      group.remove(entry.object);
+      entry.object.children.forEach((child) => child.geometry.dispose());
+      obstacles.delete(key);
+      built.delete(key);
+    });
+  }
+
+  function nextJob(player) {
+    const next = wantedKeys(player).find(({ key }) => !built.has(key) && byCell.has(key));
+    return next ? { ...next, work: start(byCell.get(next.key)) } : null;
+  }
+
+  function update(player) {
+    dropFar(player);
+    job = job ?? nextJob(player);
+    if (!job || !job.work.advance(performance.now() + DETAIL.buildMs)) return;
+    const done = job.work.finish();
+    group.add(done.object);
+    built.set(job.key, { object: done.object, centre: job.centre });
+    obstacles.set(job.key, done.obstacles);
+    job = null;
+  }
+
+  return { group, update };
+}

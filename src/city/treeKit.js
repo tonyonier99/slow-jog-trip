@@ -1,0 +1,130 @@
+import * as THREE from "three";
+import { TREE_LOOK } from "./cityConfig.js";
+import { createFoliageMaterial, leafBlob } from "./foliage.js";
+import { part } from "./instances.js";
+import { hash } from "./planMath.js";
+import { injectAfter, injectInstead } from "../shaderInject.js";
+import { loadTexture } from "./textureLoad.js";
+import { TREE_SHAPE as SHAPE } from "./treeConfig.js";
+
+const { cards: CARDS } = TREE_LOOK;
+const UP = new THREE.Vector3(0, 1, 0);
+const SIDE = new THREE.Vector3(1, 0, 0);
+const GOLDEN_TURN = Math.PI * (3 - Math.sqrt(5));
+const CARD_CORNERS = Object.freeze([[-0.5, -0.5, 0, 0], [0.5, -0.5, 1, 0], [0.5, 0.5, 1, 1], [-0.5, 0.5, 0, 1]]);
+const glsl = (value) => value.toFixed(4);
+const between = ([low, high], share) => low + (high - low) * share;
+
+const CARD_SHADE = `
+#include <map_fragment>
+diffuseColor.rgb = vec3( clamp( dot( diffuseColor.rgb, vec3( ${SHAPE.luma.map(glsl).join(", ")} ) ) / ${glsl(CARDS.meanLight)}, ${glsl(CARDS.detail[0])}, ${glsl(CARDS.detail[1])} ) );
+diffuseColor.rgb *= mix( ${glsl(CARDS.underside)}, 1.0, smoothstep( ${SHAPE.undersideFade.map(glsl).join(", ")}, vCardUp ) );
+diffuseColor.a *= 1.0 + ${glsl(CARDS.farBoost)} * smoothstep( ${glsl(CARDS.farFrom)}, ${glsl(CARDS.farTo)}, length( vViewPosition ) );
+`;
+
+function cardMaterial(map) {
+  map.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshStandardMaterial({ map, alphaTest: CARDS.alphaTest, alphaToCoverage: true, side: THREE.DoubleSide, roughness: SHAPE.cardRoughness });
+  material.onBeforeCompile = (shader) => {
+    const vertex = injectAfter(shader.vertexShader, "#include <common>", "varying float vCardUp;");
+    shader.vertexShader = injectAfter(vertex, "#include <beginnormal_vertex>", "vCardUp = objectNormal.y;");
+    const declared = injectAfter(shader.fragmentShader, "#include <common>", "varying float vCardUp;");
+    const shaded = injectInstead(declared, "#include <map_fragment>", CARD_SHADE);
+    shader.fragmentShader = injectAfter(shaded, "#include <normal_fragment_begin>", "normal = normalize( vNormal );");
+  };
+  material.customProgramCacheKey = () => "city-leaf-cards";
+  return material;
+}
+
+function barkMaterial(map) {
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(...TREE_LOOK.barkRepeat);
+  return new THREE.MeshStandardMaterial({ map, color: TREE_LOOK.bark, roughness: SHAPE.barkRoughness });
+}
+
+let shared = null;
+
+function sharedLook() {
+  if (shared) return shared;
+  const leaves = loadTexture(CARDS.texture, "樹葉卡");
+  const bark = loadTexture(TREE_LOOK.barkTexture, "樹皮");
+  shared = { cards: cardMaterial(leaves.texture), bark: barkMaterial(bark.texture), ready: Promise.all([leaves.ready, bark.ready]).then(() => undefined) };
+  return shared;
+}
+
+export const treeTexturesReady = () => sharedLook().ready;
+
+const crownsOf = (kit) => kit.lumps.map(([size, x, y, z]) => ({ center: new THREE.Vector3(kit.crown * x, kit.trunk + kit.crown * y, kit.crown * z), radius: kit.crown * size }));
+
+function buried(point, crowns, own, squash) {
+  return crowns.some((other) => {
+    if (other === own) return false;
+    const offset = point.clone().sub(other.center);
+    return Math.hypot(offset.x, offset.y / squash, offset.z) < other.radius * CARDS.buried;
+  });
+}
+
+function cardAt(crown, index, count, seed, squash) {
+  const height = 1 - (2 * (index + 0.5)) / count;
+  const ring = Math.sqrt(1 - height * height);
+  const out = new THREE.Vector3(Math.cos(index * GOLDEN_TURN) * ring, height, Math.sin(index * GOLDEN_TURN) * ring);
+  const reach = crown.radius * between(CARDS.lift, hash(seed, 1));
+  const at = crown.center.clone().add(new THREE.Vector3(out.x * reach, out.y * reach * squash, out.z * reach));
+  const lean = new THREE.Vector3(hash(seed, 2) - 0.5, hash(seed, 3) - 0.5, hash(seed, 4) - 0.5).multiplyScalar(CARDS.tilt * 2);
+  const facing = out.clone().add(lean).normalize();
+  const across = new THREE.Vector3().crossVectors(facing, Math.abs(facing.y) > 0.9 ? SIDE : UP).normalize().applyAxisAngle(facing, hash(seed, 5) * Math.PI * 2);
+  const along = new THREE.Vector3().crossVectors(facing, across);
+  return { out, at, across, along, size: between(CARDS.size, hash(seed, 6)) };
+}
+
+function leafCards(kit) {
+  const crowns = crownsOf(kit);
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+  crowns.forEach((crown, crownIndex) => {
+    const count = Math.round(4 * Math.PI * crown.radius ** 2 * CARDS.perSquareMeter);
+    for (let index = 0; index < count; index += 1) {
+      const card = cardAt(crown, index, count, crownIndex * SHAPE.cardSeed + index, kit.squash);
+      if (card.out.y < CARDS.floor || buried(card.at, crowns, crown, kit.squash)) continue;
+      const first = positions.length / 3;
+      const normal = card.out.clone().addScaledVector(UP, CARDS.upBias).normalize();
+      CARD_CORNERS.forEach(([u, v, s, t]) => {
+        const corner = card.at.clone().addScaledVector(card.across, u * card.size).addScaledVector(card.along, v * card.size);
+        positions.push(corner.x, corner.y, corner.z);
+        normals.push(normal.x, normal.y, normal.z);
+        uvs.push(s, t);
+      });
+      indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  return geometry;
+}
+
+function woodParts(kit, bark) {
+  const { trunk, crown } = kit;
+  const [limbTop, limbBase] = kit.limb;
+  const { limbLength, limbSides, limbReach, limbRise, trunkOverrun, trunkSides } = SHAPE;
+  const branch = ([x, z]) => part(new THREE.CylinderGeometry(limbTop, limbBase, crown * limbLength, limbSides).rotateZ(-x).rotateX(z), bark, [crown * x * limbReach, trunk + crown * limbRise, crown * z * limbReach]);
+  const height = trunk * trunkOverrun;
+  return [part(new THREE.CylinderGeometry(kit.trunkTop, kit.trunkBase, height, trunkSides), bark, [0, height / 2, 0]), ...kit.branches.map(branch)];
+}
+
+export function treeParts(kit) {
+  const look = sharedLook();
+  const core = createFoliageMaterial();
+  core.color.setScalar(TREE_LOOK.coreShade);
+  const { trunk, crown } = kit;
+  const lump = ([size, x, y, z]) => part(leafBlob(crown * size * TREE_LOOK.core, kit.squash), core, [crown * x, trunk + crown * y, crown * z], true);
+  return {
+    far: [...woodParts(kit, look.bark), ...kit.lumps.map(lump)],
+    near: [part(leafCards(kit), look.cards, [0, 0, 0], true)],
+  };
+}

@@ -1,0 +1,27 @@
+import * as THREE from "three";
+import { cathedral, church } from "./landmarkCathedral.js";
+import { gate } from "./landmarkGate.js";
+import { hall } from "./landmarkHall.js";
+import { createLandmarkMaterials } from "./landmarkMaterials.js";
+import { pagoda } from "./landmarkPagoda.js";
+import { assemble } from "./landmarkParts.js";
+import { temple } from "./landmarkTemple.js";
+
+const MODELS = Object.freeze({ gate, pagoda, hall, temple, cathedral, church });
+
+export function landmarkPieces(found) {
+  return found.map(({ spec, box: fit }) => ({ fit, pieces: MODELS[spec.kind](fit, spec) }));
+}
+
+export function buildLandmarks(found, textures) {
+  const built = landmarkPieces(found);
+  const materials = createLandmarkMaterials(textures, built.flatMap((item) => item.pieces));
+  const group = new THREE.Group();
+  built.forEach(({ fit, pieces }) => {
+    const model = assemble(pieces, materials);
+    model.position.set(fit.center[0], 0, fit.center[1]);
+    model.rotation.y = fit.yaw;
+    group.add(model);
+  });
+  return group;
+}

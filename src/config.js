@@ -1,0 +1,293 @@
+export const POSE = Object.freeze({
+  wasmUrl: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm",
+  modelUrl:
+    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+  cameraWidth: 640,
+  cameraHeight: 480,
+  minVisibility: 0.5,
+  minShoulderWidth: 0.07,
+  landmark: Object.freeze({ nose: 0, leftShoulder: 11, rightShoulder: 12, leftWrist: 15, rightWrist: 16, leftKnee: 25, rightKnee: 26 }),
+});
+
+export const HANDS = Object.freeze({
+  modelUrl: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+  cropPixels: 256,
+  reach: 2.6,
+  minShoulderShare: 0.7,
+  points: Object.freeze({
+    left: Object.freeze({ wrist: 15, pinky: 17, index: 19 }),
+    right: Object.freeze({ wrist: 16, pinky: 18, index: 20 }),
+  }),
+  shoulders: Object.freeze([11, 12]),
+});
+
+export const SMOOTHING = Object.freeze({
+  centerYPerSecond: 15,
+  scalePerSecond: 0.5,
+  settleMs: 500,
+  lostGraceMs: 250,
+});
+
+export const OVERLAY = Object.freeze({
+  pointColor: "#7fd4ff",
+  pointRadius: 3,
+  shoulderColor: "#ffb454",
+  shoulderRadius: 6,
+});
+
+export const CADENCE = Object.freeze({
+  sampleMs: 33,
+  staleMs: 500,
+  minOverlapMs: 1000,
+  maxGapMs: 250,
+  fadeShare: 0.35,
+  halfPeriodShare: 0.7,
+  peakTolerance: 0.6,
+});
+
+export const ACTIVITY = Object.freeze({
+  channels: Object.freeze({
+    arms: Object.freeze({ windowMs: 2400, minWindowMs: 1300, minPerMinute: 25, maxPerMinute: 110, minRms: 0.08, minPeriodicity: 0.5, alternating: true, stepsPerCycle: 2, wristsTogetherBelow: -0.4 }),
+    tilt: Object.freeze({ windowMs: 2400, minWindowMs: 1300, minPerMinute: 25, maxPerMinute: 110, minRms: 0.045, sureRms: 0.09, minPeriodicity: 0.55, alternating: true, stepsPerCycle: 2 }),
+    legs: Object.freeze({ windowMs: 2400, minWindowMs: 1300, minPerMinute: 25, maxPerMinute: 110, minRms: 0.1, minPeriodicity: 0.55, alternating: true, stepsPerCycle: 2 }),
+    bounce: Object.freeze({ windowMs: 2000, minWindowMs: 1500, minPerMinute: 90, maxPerMinute: 240, minRms: 0.04, minPeriodicity: 0.5, alternating: false, stepsPerCycle: 1 }),
+  }),
+  priority: Object.freeze(["arms", "tilt", "legs", "bounce"]),
+  pace: Object.freeze({ jogFrom: 130, slack: 8 }),
+  steady: Object.freeze({ holdMs: 900, coastMs: 3000, confirmMs: 400, unsureConfirmMs: 900, smoothingPerSecond: 3 }),
+  hands: Object.freeze({ holdMs: 1200, lowHoldMs: 600, nameAfterMs: 2800, spanMs: 300, windowMs: 2400, smoothingPerSecond: 2.5, steadyPerSecond: 0.8, raisedBelow: 0.5, raisedShare: 0.7, raisedSpeed: 0.7, lowSpeed: 1, lowFloorSpeed: 0.5, togetherFrom: 0.5, stepsPerSpeed: 55, maxSteps: 150 }),
+  labels: Object.freeze({ jog: "慢跑", walk: "散步", swing: "擺手", punch: "手部運動", move: "", idle: "" }),
+});
+
+export const STEERING = Object.freeze({
+  deadZoneDeg: 4,
+  fullTurnDeg: 14,
+  responsePower: 1.5,
+  maxTurnDegPerSecond: 45,
+  turnSmoothingPerSecond: 4,
+  modes: Object.freeze(["jog", "walk", "swing", "move"]),
+  average: Object.freeze({ defaultMs: 700, minMs: 500, maxMs: 1600, taperUpToMs: 800, historyMs: 3500 }),
+  neutral: Object.freeze({ sampleMs: 200, minSamples: 4, withinDeg: 12, capacity: 100, recentreAfter: 40, restandAfter: 300, deliberateDeg: 10, strayForgiveness: 4, briefSamples: 7, turningEvery: 4 }),
+  standing: Object.freeze({ engageDeg: 8, engageGuard: 1.5, engageMs: 400, fullTurnDeg: 10 }),
+  noise: Object.freeze({ windowMs: 3000, minWobbles: 20, assumedFrameDeg: 6, colour: 3.4, priorWeight: 15, guard: 2.2, neutralDoubt: 8 }),
+});
+
+export const GESTURE = Object.freeze({
+  handsUpHoldMs: 1500,
+});
+
+export const VIEWS = Object.freeze([Object.freeze({ id: "first", label: "第一人稱" }), Object.freeze({ id: "third", label: "第三人稱" })]);
+
+export const FIRST_PERSON = Object.freeze({
+  bodies: Object.freeze([Object.freeze({ id: "shown", label: "露出" }), Object.freeze({ id: "hidden", label: "不露出" })]),
+  hiddenBones: Object.freeze(["DEF-head", "DEF-neck"]),
+  hiddenShare: 0.5,
+  nearCut: 0.2,
+  eyeAboveHead: 0.1,
+  eyeAhead: 0.105,
+  bodyLift: 0.12,
+  bodyAhead: 0.12,
+  handMargin: 0.35,
+});
+
+export const CREDITS = Object.freeze([
+  Object.freeze({ item: "地圖資料", author: "OpenStreetMap contributors", license: "ODbL", url: "https://www.openstreetmap.org/copyright" }),
+  Object.freeze({ item: "角色與動作 Universal Animation Library", author: "Quaternius", license: "CC0", url: "https://quaternius.com/packs/universalanimationlibrary.html" }),
+  Object.freeze({ item: "街道物件模型、材質與天空", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
+  Object.freeze({ item: "操場地面材質（橡膠跑道、草地）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
+  Object.freeze({ item: "音樂 Surf Shimmy（已轉檔，播放速度隨步頻調整）", author: "Kevin MacLeod（incompetech.com）", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
+  Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
+  Object.freeze({ item: "人體與手部偵測模型 MediaPipe", author: "Google", license: "Apache-2.0", url: "https://ai.google.dev/edge/mediapipe/solutions/guide" }),
+  Object.freeze({ item: "中華民國國旗圖檔", author: "Wikimedia Commons", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_China.svg" }),
+]);
+
+export const PEOPLE = Object.freeze({
+  folder: "assets/people/",
+  castFile: "cast.json",
+  hips: "DEF-hips",
+  head: "DEF-head",
+  toes: Object.freeze(["DEF-toe.L", "DEF-toe.R"]),
+  arm: Object.freeze({
+    suffix: Object.freeze({ left: ".L", right: ".R" }),
+    shoulder: "DEF-shoulder",
+    upper: "DEF-upper_arm",
+    fore: "DEF-forearm",
+    hand: "DEF-hand",
+    thumb: "DEF-thumb",
+    fingers: Object.freeze({ index: "DEF-f_index", middle: "DEF-f_middle", ring: "DEF-f_ring", pinky: "DEF-f_pinky" }),
+    segments: Object.freeze([".01", ".02", ".03"]),
+    forearmTwistShare: 0.6,
+  }),
+  envMapIntensity: 0.6,
+  lookOrder: Object.freeze(["local", "sport", "swim", "casual", "party", "business", "work"]),
+  playerLooks: Object.freeze(["local", "sport", "swim", "casual", "party"]),
+  wardrobeSize: 12,
+  troupe: 10,
+  coolBoost: 2,
+  coolShorts: 0.3,
+  tint: Object.freeze({
+    material: "body",
+    parts: Object.freeze(["top", "bottom", "shoes"]),
+    labels: Object.freeze({ top: "上衣", bottom: "下身", shoes: "鞋子" }),
+    original: "原色",
+    maxShade: 2.5,
+    darkest: 0.02,
+    recolored: 0.6,
+    colors: Object.freeze({
+      top: Object.freeze(["#f1efe9", "#1d1d1f", "#24324f", "#8a8d91", "#b3343b", "#d1a23a", "#6b7245", "#7fa8d1", "#e3a6b4", "#2f5d46", "#d9682b", "#a99bc9"]),
+      bottom: Object.freeze(["#1c1c1e", "#2f3e5c", "#7d93ad", "#b9a47c", "#5b6042", "#6f7276", "#e9e6df", "#5a4634"]),
+      shoes: Object.freeze(["#efefef", "#18181a", "#8d8f92", "#1e2a44", "#a8323a", "#b08a5b"]),
+    }),
+    names: Object.freeze({
+      "#f1efe9": "米白", "#1d1d1f": "黑", "#24324f": "深藍", "#8a8d91": "灰", "#b3343b": "紅", "#d1a23a": "芥末黃",
+      "#6b7245": "橄欖綠", "#7fa8d1": "天藍", "#e3a6b4": "粉紅", "#2f5d46": "墨綠", "#d9682b": "橘", "#a99bc9": "薰衣草紫",
+      "#1c1c1e": "黑", "#2f3e5c": "深藍丹寧", "#7d93ad": "淺藍丹寧", "#b9a47c": "卡其", "#5b6042": "軍綠", "#6f7276": "灰", "#e9e6df": "米白", "#5a4634": "咖啡",
+      "#efefef": "白", "#18181a": "黑", "#8d8f92": "灰", "#1e2a44": "深藍", "#a8323a": "紅", "#b08a5b": "駝色",
+    }),
+  }),
+});
+
+export const PEDESTRIANS = Object.freeze({ count: 14, pace: Object.freeze([0.95, 1.45]), spawnNear: 18, spawnFar: 75, despawn: 95, tries: 12, minSegment: 12, edgeInset: 0.7, lookSeconds: 1 });
+
+export const AVATAR = Object.freeze({
+  url: "assets/characters/mannequin/mannequin.glb",
+  idleBelow: 0.15,
+  blendSeconds: 0.25,
+  clips: Object.freeze({
+    idle: Object.freeze({ clip: "Idle_Loop" }),
+    walk: Object.freeze({ clip: "Walk_Loop", stepsPerCycle: 2 }),
+    jog: Object.freeze({
+      clip: "Jog_Fwd_Loop",
+      stepsPerCycle: 2,
+      posture: Object.freeze({
+        like: "Walk_Loop",
+        parts: Object.freeze([
+          Object.freeze({ share: 0.75, bones: Object.freeze(["DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-neck", "DEF-head"]) }),
+          Object.freeze({ share: 0.85, bones: Object.freeze(["DEF-shoulder.L", "DEF-shoulder.R", "DEF-upper_arm.L", "DEF-upper_arm.R"]) }),
+        ]),
+      }),
+    }),
+    punch: Object.freeze({ clip: "Punch_Jab" }),
+    sprint: Object.freeze({ clip: "Sprint_Loop", stepsPerCycle: 2 }),
+  }),
+  camera: Object.freeze({ back: 3.4, height: 2.1, tilt: -0.14, steps: 8, pullInPerSecond: 12, easeOutPerSecond: 2.5 }),
+});
+
+export const GAIT = Object.freeze({
+  strides: Object.freeze({
+    walk: Object.freeze([Object.freeze([0, 0.65])]),
+    jog: Object.freeze([Object.freeze([130, 0.8]), Object.freeze([180, 1]), Object.freeze([220, 1.15])]),
+  }),
+  handStrideMeters: 0.6,
+  minSteps: 40,
+  maxSteps: 260,
+  amplitudes: Object.freeze([0.2, 0.4, 0.6, 0.8, 1]),
+  phases: 32,
+  contactShare: 0.12,
+  view: Object.freeze({ bobShare: 0.5, widenFrom: 1.5, widenTo: 4.5, widenDeg: 8 }),
+});
+
+export const ARM_POSE = Object.freeze({
+  sides: Object.freeze({
+    left: Object.freeze({ shoulder: 11, elbow: 13, wrist: 15, palmward: 1 }),
+    right: Object.freeze({ shoulder: 12, elbow: 14, wrist: 16, palmward: -1 }),
+  }),
+  followPerSecond: 16,
+  trustPerSecond: 6,
+  holdSeconds: 0.25,
+  hingeFromDeg: 12,
+  hand: Object.freeze({
+    wrist: 0,
+    along: Object.freeze([9, 13]),
+    indexSide: 5,
+    pinkySide: 17,
+    thumb: Object.freeze([1, 2, 3, 4]),
+    fingers: Object.freeze({ index: Object.freeze([5, 6, 7, 8]), middle: Object.freeze([9, 10, 11, 12]), ring: Object.freeze([13, 14, 15, 16]), pinky: Object.freeze([17, 18, 19, 20]) }),
+    followPerSecond: 20,
+    strain: Object.freeze({ twistDeg: 100, bendDeg: 80, backBend: -0.15, steadiness: 0.5, most: 0.6 }),
+    limitsDeg: Object.freeze({ knuckle: Object.freeze([-20, 95]), spread: Object.freeze([-25, 25]), middle: Object.freeze([0, 110]), tip: Object.freeze([0, 80]), thumb: Object.freeze([-15, 80]) }),
+  }),
+});
+
+export const MOTION = Object.freeze({
+  speedSmoothingPerSecond: 3,
+  eyeHeight: 1.6,
+  assist: Object.freeze({ minSpeed: 0.2, freeShare: 0.9, stuckShare: 0.05, turnDegPerSecond: 70, probeDeg: 50, probeMeters: 1.2 }),
+});
+
+export const KEYBOARD = Object.freeze({
+  simulatedCadence: 180,
+  simulatedWalkCadence: 110,
+  simulatedOffsetDeg: 13,
+});
+
+export const ACTIVE_SCENE = "city";
+
+const SCENE_PRESETS = Object.freeze({
+  city: Object.freeze({
+    start: Object.freeze({ x: 0, z: 0, yawDeg: 0 }),
+    bounds: Object.freeze({ minX: -750, maxX: 750, minZ: -750, maxZ: 750 }),
+  }),
+  modeled: Object.freeze({
+    start: Object.freeze({ x: 0, z: -4, yawDeg: 0 }),
+    bounds: Object.freeze({ minX: -2.2, maxX: 2.2, minZ: -156, maxZ: -2 }),
+  }),
+});
+
+export const SCENE = Object.freeze({
+  fovDegrees: 65,
+  near: 0.05,
+  far: 600,
+  maxPixelRatio: 1.25,
+  ...SCENE_PRESETS[ACTIVE_SCENE],
+});
+
+export const RECORDING = Object.freeze({
+  durationMs: 20000,
+  width: 96,
+  height: 72,
+  pointPrecision: 1000,
+  fileName: "jog-recording.json",
+});
+
+export const TOUR = Object.freeze({ mode: "jog", cadence: 180, orbitDegPerSecond: 9, glanceDeg: 55, glanceSeconds: 14 });
+
+export const SESSION = Object.freeze({
+  countdownSeconds: 3,
+  autoPauseSeconds: 5,
+  autoEndSeconds: 120,
+  seriesSeconds: 10,
+  minSavedSteps: 1,
+  storageKey: "jog.records.v1",
+  guideKey: "jog.guide.v1",
+  scenes: Object.freeze([
+    Object.freeze({ listed: false, id: "asakusa", label: "東京・淺草", code: "JPN", caption: "雷門通、拱廊商店街與隅田川", available: true }),
+    Object.freeze({ listed: false, id: "dadaocheng", label: "台北・大稻埕", code: "TWN", caption: "迪化街、廟口與淡水河畔", available: true }),
+    Object.freeze({ listed: false, id: "strasbourg", label: "法國・史特拉斯堡", code: "FRA", caption: "大教堂廣場、運河與老城窄巷", available: true }),
+    Object.freeze({ listed: false, id: "kamogawa", label: "京都・鴨川", code: "JPN", caption: "河岸步道、先斗町與祇園", available: true }),
+    Object.freeze({ listed: false, id: "yuigahama", label: "鎌倉・由比濱", code: "JPN", caption: "沙灘、海岸公路與若宮大路", available: true }),
+    Object.freeze({ listed: false, id: "chishang", label: "台東・池上", code: "TWN", caption: "伯朗大道、稻田與縱谷山景", available: true }),
+    Object.freeze({ id: "fengchia", label: "台中・逢甲大學操場", code: "TWN", caption: "紅色跑道、草地、看台與校園大樓", available: true }),
+    Object.freeze({ id: "meilun", label: "花蓮・美崙田徑場", code: "TWN", caption: "標準田徑場、大看台與中央山脈", available: true }),
+  ]),
+  times: Object.freeze([
+    Object.freeze({ id: "morning", label: "早上" }),
+    Object.freeze({ id: "day", label: "白天" }),
+    Object.freeze({ id: "night", label: "夜晚" }),
+  ]),
+  defaultTime: "day",
+  goals: Object.freeze([
+    Object.freeze({ id: "free", kind: "free", label: "自由跑" }),
+    Object.freeze({ id: "time-10", kind: "time", seconds: 600, label: "10 分鐘" }),
+    Object.freeze({ id: "time-20", kind: "time", seconds: 1200, label: "20 分鐘" }),
+    Object.freeze({ id: "time-30", kind: "time", seconds: 1800, label: "30 分鐘" }),
+    Object.freeze({ id: "distance-1", kind: "distance", meters: 1000, label: "1 公里" }),
+    Object.freeze({ id: "distance-3", kind: "distance", meters: 3000, label: "3 公里" }),
+  ]),
+});
+
+export const HUD = Object.freeze({
+  fpsWindowMs: 1000,
+  offsetBarRangeDeg: 30,
+  maxNotices: 3,
+});

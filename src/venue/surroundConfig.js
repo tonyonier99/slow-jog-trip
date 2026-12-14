@@ -1,0 +1,105 @@
+const look = (color, roughness = 0.8, metalness = 0) => Object.freeze({ color, roughness, metalness });
+const see = (color, opacity) => Object.freeze({ color, roughness: 1, metalness: 0, opacity });
+const chain = (color) => Object.freeze({ color, chain: true });
+
+export const SURROUND_LOOK = Object.freeze({
+  white: look(0xf2f1ec, 0.6),
+  steel: look(0x9aa1a6, 0.45, 0.6),
+  hoopPole: look(0x2f5f9e, 0.6, 0.3),
+  ink: look(0x1d1f22, 0.7),
+  rim: look(0xe2571f, 0.5, 0.3),
+  tape: look(0xf4f4f0, 0.7),
+  antenna: look(0xd2322a, 0.6),
+  concrete: look(0xb9b8b0, 0.95),
+  wood: look(0x9a7650, 0.8),
+  block: look(0xeeede8, 0.6),
+  blockTop: look(0x2c59a8, 0.8),
+  ropeRed: look(0xd2322a, 0.5),
+  ropeBlue: look(0x2a63c4, 0.5),
+  ropeYellow: look(0xf0c419, 0.5),
+  ropeGreen: look(0x2f9a52, 0.5),
+  ropeWhite: look(0xf4f4f0, 0.5),
+  hoopNet: see(0xf2f2ee, 0.35),
+  courtNet: see(0x202224, 0.6),
+  fenceMesh: chain(0x34493d),
+  wallMesh: chain(0x8f9a9f),
+});
+
+export const SURROUND_FLAT = Object.freeze({
+  courtLine: Object.freeze({ color: 0xf2f0ea, roughness: 0.8, width: 0.08, lift: 0.01 }),
+  lotLine: Object.freeze({ color: 0xeeece4, roughness: 0.85, width: 0.12, lift: 0.01 }),
+  deck: Object.freeze({ color: 0x9c968a, roughness: 0.9, lift: 0.022 }),
+  arcSteps: 32,
+});
+
+export const COURT_LAYOUT = Object.freeze({
+  minScale: 0.85,
+  edge: 0.3,
+  dropShare: 0.05,
+  samples: 8,
+  otherInset: 1,
+});
+
+export const BASKETBALL = Object.freeze({
+  size: Object.freeze([28, 15]),
+  runoff: Object.freeze([1, 1]),
+  centreCircle: 1.8,
+  basket: 1.575,
+  key: Object.freeze({ width: 4.9, length: 5.8 }),
+  freeThrow: 1.8,
+  three: Object.freeze({ radius: 6.75, side: 0.9 }),
+  noCharge: 1.25,
+  hoop: Object.freeze({
+    rim: 3.05,
+    ringRadius: 0.235,
+    ringTube: 0.012,
+    rimFromBoard: 0.15,
+    board: Object.freeze([1.8, 1.05, 0.03]),
+    boardBottom: 2.9,
+    square: Object.freeze([0.59, 0.45]),
+    stroke: 0.05,
+    net: Object.freeze([[0.235, 0], [0.19, -0.2], [0.15, -0.42]]),
+    reach: 1.6,
+    pole: Object.freeze({ radius: 0.09, height: 3.4 }),
+    arm: 0.1,
+    base: Object.freeze([0.6, 0.12, 0.6]),
+    blocker: 0.35,
+  }),
+});
+
+export const TENNIS = Object.freeze({
+  size: Object.freeze([23.77, 10.97]),
+  runoff: Object.freeze([5.5, 3.05]),
+  singles: 8.23,
+  service: 6.4,
+  centreMark: 0.1,
+  net: Object.freeze({ post: 0.914, postHeight: 1.07, middle: 0.914, postRadius: 0.04, tape: 0.06, strap: 0.05, blocker: 0.2 }),
+  fence: Object.freeze({ height: 4, postEvery: 3, post: 0.05, rail: 0.05, blocker: 0.2, step: 0.8 }),
+});
+
+export const VOLLEYBALL = Object.freeze({
+  size: Object.freeze([18, 9]),
+  runoff: Object.freeze([2, 2]),
+  attack: 3,
+  net: Object.freeze({ top: 2.43, depth: 1, half: 5, postOut: 1, postHeight: 2.55, postRadius: 0.05, tape: 0.07, antenna: Object.freeze([0.01, 1.8, 0.8]), blocker: 0.2 }),
+});
+
+export const POOL = Object.freeze({
+  rectShare: 0.9,
+  deck: 1.8,
+  edgeGap: 0.25,
+  lane: 2.5,
+  rope: Object.freeze({ thick: 0.1, bead: 0.5, endZone: 5, colors: Object.freeze(["ropeGreen", "ropeBlue", "ropeBlue", "ropeYellow", "ropeYellow", "ropeBlue", "ropeBlue", "ropeGreen"]), end: "ropeRed", spacer: "ropeWhite" }),
+  block: Object.freeze({ body: Object.freeze([0.32, 0.66, 0.36]), top: Object.freeze([0.5, 0.06, 0.6]), tilt: 0.17, fromEdge: 0.35, blocker: 0.4 }),
+  ladder: Object.freeze({ gap: 0.5, height: 0.9, reach: 0.4, inWater: 0.15, tube: 0.045, fromEnd: 2 }),
+});
+
+export const LOT = Object.freeze({
+  stall: Object.freeze([2.5, 5]),
+  aisle: 6,
+  parallel: Object.freeze([6, 2.5]),
+  parallelBelow: 4.5,
+  inset: 0.1,
+});
+
+export const BENCH_FACING = Object.freeze({ reach: 30 });

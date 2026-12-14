@@ -1,0 +1,61 @@
+export const STAND_DETAIL = Object.freeze({
+  aisle: Object.freeze({ width: 1.1, lift: 0.03, stepsPerRow: 2, treadShare: 0.65, color: 0xdcdbd3, shade: 0xa9a9a1 }),
+  handrail: Object.freeze({ height: 0.95, bar: 0.05, postEvery: 2.4 }),
+  topRail: Object.freeze({ height: 0.9, bar: 0.05, postEvery: 2 }),
+  frontFace: -0.3,
+  campus: Object.freeze({
+    aisleEvery: 10,
+    doors: Object.freeze({ wing: 3, centre: 2 }),
+    stairs: Object.freeze({ width: 1.4, rise: 0.2, tread: 0.32, gap: 0.15, rail: 1, bar: 0.05, posts: 4 }),
+    underside: Object.freeze({ color: 0xf1f0ea, thick: 0.02, gap: 0.01 }),
+    crossBeams: Object.freeze({ shares: Object.freeze([0.1, 0.45, 0.88]), size: Object.freeze([0.35, 0.55]) }),
+    speakers: Object.freeze({ every: 7.5, size: Object.freeze([0.45, 0.65, 0.4]), hang: 0.25, rod: 0.06, color: 0x34373a }),
+    flags: Object.freeze({
+      every: 1.8,
+      pole: 1.4,
+      tube: 0.025,
+      size: Object.freeze([0.6, 0.42, 0.02]),
+      inset: 0.4,
+      colors: Object.freeze([0xd23a33, 0xf0c63c, 0x2f6fc2, 0x3d9a55, 0xf2f0e8, 0xe0782f]),
+    }),
+  }),
+  county: Object.freeze({
+    doors: Object.freeze({ wing: 2 }),
+    stairSteps: 6,
+    roofLip: 1.5,
+    canopy: Object.freeze({ side: -1, from: 2.4, to: 6.4, depth: 3.5, height: 3.1, thick: 0.25, post: 0.3, color: 0x7b7d7a }),
+    stairRail: Object.freeze({ height: 1, bar: 0.05, posts: 4, inset: 0.1 }),
+    ribs: Object.freeze({ every: 2.6, size: Object.freeze([0.3, 0.7]), crossEvery: 3.6 }),
+    backWindows: Object.freeze({ every: 3.2, size: Object.freeze([1.3, 0.9]), lifts: Object.freeze([1.6, 4.4]), proud: 0.03 }),
+  }),
+});
+
+export const FLOOD_TOWER = Object.freeze({
+  base: 0.32,
+  top: 0.24,
+  leg: 0.12,
+  braceEvery: 2.4,
+  brace: 0.05,
+  lamps: Object.freeze({ columns: 5, rows: 3, size: Object.freeze([0.5, 0.42, 0.12]), housing: 0.26, gap: 0.14, color: 0x2e3134 }),
+  frame: 0.08,
+  tipDeg: 16,
+  platform: Object.freeze({ drop: 0.95, depth: 1, thick: 0.08, rail: 0.9 }),
+  plinth: Object.freeze([0.9, 0.35]),
+  cabinet: Object.freeze({ size: Object.freeze([0.4, 0.9, 0.22]), lift: 0.6, color: 0x7d8a86 }),
+});
+
+export const SCOREBOARD = Object.freeze({
+  width: 9,
+  height: 4.2,
+  depth: 0.6,
+  lift: 3.4,
+  leg: 0.35,
+  legInset: 1.6,
+  frame: 0.18,
+  title: Object.freeze({ height: 1.2, gap: 0.15 }),
+  panel: 0x1d2124,
+  rule: Object.freeze({ color: 0x3c4348, rows: 3, thick: 0.05 }),
+  footing: Object.freeze({ size: 0.9, height: 0.3 }),
+  labels: Object.freeze({ texts: Object.freeze(["主隊", "客隊"]), height: 0.5, inset: 0.35, across: 0.27 }),
+  face: 0.04,
+});

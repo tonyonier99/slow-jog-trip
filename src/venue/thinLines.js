@@ -1,0 +1,63 @@
+import * as THREE from "three";
+import { injectAfter } from "../shaderInject.js";
+import { THIN_LINE } from "./venueConfig.js";
+
+// 出處：docs/技術規範.md 第 1.2 節「地上的線」。
+const viewport = { value: new THREE.Vector2(1, 1) };
+const glsl = (value) => value.toFixed(4);
+const TINY = "0.000001";
+const IN_FRONT = "0.0001";
+
+const VERTEX_HEAD = "attribute vec3 across;\nuniform vec2 uLineViewport;\nvarying float vLineShare;\nvarying float vLineSide;\nvarying float vLineInner;";
+const VERTEX_BODY = `
+{
+  float lineWide = length( across.xy );
+  vec3 lineHalf = vec3( across.x, 0.0, across.y ) * 0.5;
+  vec3 lineCentre = position + lineHalf;
+  vec3 lineAhead = lineCentre + vec3( -across.y, 0.0, across.x ) * ( ${glsl(THIN_LINE.aheadMeters)} / max( lineWide, ${TINY} ) );
+  mat4 lineClip = projectionMatrix * modelViewMatrix;
+  vec4 clipCentre = lineClip * vec4( lineCentre, 1.0 );
+  vec4 clipEdge = lineClip * vec4( position, 1.0 );
+  vec4 clipAhead = lineClip * vec4( lineAhead, 1.0 );
+  float lineSeen = step( ${TINY}, lineWide ) * step( ${IN_FRONT}, min( clipCentre.w, min( clipEdge.w, clipAhead.w ) ) );
+  vec2 screenCentre = clipCentre.xy / max( clipCentre.w, ${IN_FRONT} );
+  vec2 screenHalf = ( clipEdge.xy / max( clipEdge.w, ${IN_FRONT} ) - screenCentre ) * uLineViewport * 0.5;
+  vec2 screenAlong = ( clipAhead.xy / max( clipAhead.w, ${IN_FRONT} ) - screenCentre ) * uLineViewport * 0.5;
+  float thickPixels = max( abs( screenHalf.x * screenAlong.y - screenHalf.y * screenAlong.x ) / max( length( screenAlong ), ${TINY} ), ${TINY} );
+  float lineGrow = mix( 1.0, clamp( ${glsl(THIN_LINE.minHalfPixels)} / thickPixels, 1.0, ${glsl(THIN_LINE.maxGrow)} ), lineSeen );
+  float lineReach = mix( 1.0, min( lineGrow + ${glsl(THIN_LINE.padPixels)} / thickPixels, ${glsl(THIN_LINE.maxGrow * 2)} ), lineSeen );
+  vLineShare = min( 1.0, ${glsl(THIN_LINE.boost)} / lineGrow );
+  vLineSide = across.z;
+  vLineInner = lineGrow / lineReach;
+  transformed = lineCentre - lineHalf * lineReach;
+}`;
+const FRAGMENT_HEAD = "varying float vLineShare;\nvarying float vLineSide;\nvarying float vLineInner;";
+const FRAGMENT_BODY = `
+{
+  float lineSlope = max( length( vec2( dFdx( vLineSide ), dFdy( vLineSide ) ) ), ${TINY} );
+  diffuseColor.a *= vLineShare * clamp( ( vLineInner - abs( vLineSide ) ) / lineSlope + 0.5, 0.0, 1.0 );
+}`;
+
+function thinLineMaterial(color, roughness) {
+  const material = new THREE.MeshStandardMaterial({ color, roughness, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLineViewport = viewport;
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", FRAGMENT_BODY);
+  };
+  material.customProgramCacheKey = () => "venue-thin-line";
+  return material;
+}
+
+function measureViewport(renderer) {
+  const target = renderer.getRenderTarget();
+  if (target) viewport.value.set(target.width, target.height);
+  else renderer.getDrawingBufferSize(viewport.value);
+}
+
+export function lineMesh(flat, color, { roughness = THIN_LINE.roughness, order = THIN_LINE.order.base } = {}) {
+  const mesh = flat.mesh(thinLineMaterial(color, roughness));
+  mesh.renderOrder = order;
+  mesh.onBeforeRender = measureViewport;
+  return mesh;
+}

@@ -1,0 +1,43 @@
+import { CITY, CLUTTER, FURNITURE } from "./cityConfig.js";
+import { yawOf } from "./furniturePlacement.js";
+import { hash } from "./planMath.js";
+
+const paletteFor = (kind) => (kind === "planter" ? FURNITURE.leafColors : CLUTTER.tints);
+
+function kindFor(roll) {
+  let passed = 0;
+  return Object.keys(CITY.clutter).find((kind) => {
+    passed += CITY.clutter[kind];
+    return roll < passed;
+  });
+}
+
+function slotsAlong(building, edge, edgeIndex) {
+  const count = Math.floor(edge.length / CLUTTER.slot);
+  const along = [(edge.b[0] - edge.a[0]) / edge.length, (edge.b[1] - edge.a[1]) / edge.length];
+  const arcade = CITY.arcade && edge.length >= CITY.arcade.minLength ? CLUTTER.arcadeExtra : 0;
+  return Array.from({ length: count }, (_, slot) => {
+    const salt = building.index * 29 + edgeIndex * 7 + slot;
+    const kind = kindFor(hash(salt, 70));
+    const travel = (slot + 0.3 + hash(salt, 71) * 0.4) * CLUTTER.slot;
+    const out = CLUTTER.standoff[kind] + arcade;
+    return {
+      kind,
+      x: edge.a[0] + along[0] * travel + edge.normal[0] * out,
+      z: edge.a[1] + along[1] * travel + edge.normal[1] * out,
+      yaw: yawOf(along) + (hash(salt, 72) - 0.5) * CLUTTER.jitter,
+      tint: paletteFor(kind)[Math.floor(hash(salt, 73) * paletteFor(kind).length)],
+    };
+  }).filter((item) => item.kind);
+}
+
+export function placeClutter(buildings, probe) {
+  const items = buildings
+    .filter((building) => building.district?.signs !== false)
+    .flatMap((building) => building.edges.flatMap((edge, edgeIndex) => (edge.shop && edge.length >= CLUTTER.slot ? slotsAlong(building, edge, edgeIndex) : [])))
+    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z))
+    .filter(({ kind, x, z }) => probe.offFootway(x, z, CLUTTER.radius[kind] + CITY.bodyRadius + FURNITURE.footwayGap)[0] === x);
+  const byKind = Object.fromEntries(Object.keys(CLUTTER.standoff).map((kind) => [kind, items.filter((item) => item.kind === kind)]));
+  const obstacles = items.map(({ kind, x, z }) => ({ x, z, radius: CLUTTER.radius[kind] }));
+  return { byKind, obstacles };
+}

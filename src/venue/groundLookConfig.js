@@ -1,0 +1,141 @@
+const spot = (u, w, reachU, reachW, depth = 1) => Object.freeze([u, w, reachU, reachW, depth]);
+
+export const GRASS_LOOK = Object.freeze({
+  roughness: 0.95,
+  stripe: Object.freeze({ width: 5, depth: 0.07, soft: 0.08 }),
+  dry: Object.freeze({ meters: 21, fineMeters: 6.5, from: 0.42, to: 0.78, tint: Object.freeze([1.18, 1.02, 0.62]) }),
+  clover: Object.freeze({ meters: 0.9, from: 0.62, to: 0.82, depth: 0.12 }),
+  soil: Object.freeze({ tint: Object.freeze([1.75, 1.3, 0.82]), luma: Object.freeze([0.2126, 0.7152, 0.0722]), breakMeters: 0.7, breakShare: 0.55 }),
+  edge: Object.freeze({ from: -2.6, to: -0.4, depth: 0.3 }),
+  maxSpots: 6,
+});
+
+export const GROUND_LOOK = Object.freeze({
+  fengchia: Object.freeze({
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xe1c4e8 }),
+    dryShare: 0.35,
+    stripeShare: 0.8,
+    edgeShare: 0.55,
+    spots: Object.freeze([spot(-44, 0, 6, 4, 0.75), spot(44, 0, 6, 4, 0.75), spot(22.5, 16, 15, 5, 0.5), spot(-8, -22, 9, 6, 0.4), spot(0, 0, 4, 4, 0.35)]),
+  }),
+  meilun: Object.freeze({
+    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xe6dcbc }),
+    dryShare: 0.85,
+    stripeShare: 1,
+    edgeShare: 0.4,
+    spots: Object.freeze([spot(-46.5, 0, 4.5, 6, 0.9), spot(46.5, 0, 4.5, 6, 0.9), spot(-39, 0, 2, 2, 0.6), spot(39, 0, 2, 2, 0.6), spot(-10, 18, 12, 5, 0.5), spot(0, 0, 3, 3, 0.4)]),
+  }),
+});
+
+export const RUBBER_LOOK = Object.freeze({
+  texture: "rubber_004",
+  meanLuma: 0.0254,
+  detail: 0.85,
+  shade: Object.freeze([0.38, 0.3, 0.2]),
+  worn: Object.freeze({ lanes: Object.freeze([1.4, 2.9]), tint: Object.freeze([1.16, 1.12, 1.1]), breakMeters: 1.6, depth: 0.85 }),
+  stride: Object.freeze({ centre: 0.42, half: 0.14, soft: 0.12, depth: 0.35 }),
+  patch: Object.freeze({ along: 3.2, share: 0.07, inset: 0.12, tint: Object.freeze([0.9, 0.86, 0.86]) }),
+  stain: Object.freeze({ meters: 7, fineMeters: 1.9, from: 0.66, to: 0.8, tint: 0.86, roughness: 0.9 }),
+  bendRadius: 40,
+});
+
+export const BLADES = Object.freeze({
+  cell: 0.1,
+  range: 7,
+  fadeFrom: 3.5,
+  perTuft: 5,
+  spread: 0.07,
+  width: Object.freeze([0.012, 0.022]),
+  height: Object.freeze([0.05, 0.11]),
+  lean: 0.25,
+  lift: 0.022,
+  edgeMargin: 0.6,
+  base: Object.freeze([1.0, 1.1]),
+  tip: Object.freeze([1.15, 1.3]),
+  tipTint: Object.freeze([1.08, 1.04, 0.86]),
+  mipLevel: 3,
+  roughness: 0.9,
+});
+
+export const COURT_LOOK = Object.freeze({
+  texture: "brushed_concrete",
+  tile: 3,
+  meanLuma: 0.1294,
+  detail: 0.8,
+  relief: 0.25,
+  roughness: 0.88,
+  shade: 0.6,
+  fade: Object.freeze({ meters: 9, from: 0.45, to: 0.8, depth: 0.45, lift: 1.25 }),
+  scuff: Object.freeze({ meters: 0.35, broadMeters: 1.3, zoneMeters: 6, from: 0.62, to: 0.8, depth: 0.35 }),
+});
+
+export const CRACKS = Object.freeze({
+  perSquareMeter: 1 / 90,
+  steps: Object.freeze([5, 11]),
+  stepLength: Object.freeze([0.25, 0.6]),
+  wander: 0.7,
+  branchShare: 0.35,
+  width: 0.014,
+  lift: 0.006,
+  color: 0x34332f,
+  roughness: 0.95,
+  salt: 71,
+});
+
+export const CHAIN_LINK = Object.freeze({
+  pitch: 0.06,
+  wire: 0.12,
+  far: Object.freeze([0.25, 0.6]),
+  opacity: 0.95,
+  roughness: 0.55,
+  metalness: 0.3,
+});
+
+export const WALL_FENCE = Object.freeze({ postEvery: 2.5, post: 0.06, rail: 0.06 });
+
+export const HEDGE_LOOK = Object.freeze({
+  color: 0x40602f,
+  segment: 0.35,
+  rows: 3,
+  across: 2,
+  lump: Object.freeze({ meters: 0.45, fineMeters: 0.14, amount: 0.11, fine: 0.035 }),
+  leaves: Object.freeze({ meters: 0.045, clusterMeters: 0.18, shade: 0.3, low: 0.55, tints: Object.freeze([0.85, 1.15]) }),
+  roughness: 0.85,
+});
+
+export const TREE_PIT = Object.freeze({
+  size: 1.3,
+  curb: Object.freeze([0.12, 0.1]),
+  soilLift: 0.05,
+  roadClear: 6,
+  reach: 260,
+  curbTexture: "brushed_concrete",
+  curbTint: 0xc4c0b6,
+  soilTexture: "sand_01",
+  soilTint: 0x6a5642,
+  soilTile: 1.4,
+  roughness: 0.95,
+});
+
+export const FIELD_BITS = Object.freeze({
+  sprinkler: Object.freeze({ radius: 0.07, height: 0.02, color: 0x2f342c, every: Object.freeze([16, 14]), clear: 3, sides: 12 }),
+  valve: Object.freeze({ size: Object.freeze([0.5, 0.03, 0.36]), color: 0x2d5a36, rim: -1.6, every: 38 }),
+  lift: 0.022,
+  roughness: 0.6,
+});
+
+export const LOT_SURFACE = Object.freeze({ texture: "asphalt_02", tile: 4, tint: 0x8c8982, lift: 0.014, roughness: 0.92 });
+
+export const LOT_STAIN = Object.freeze({
+  size: Object.freeze([2.2, 4]),
+  share: 0.65,
+  depth: 0.75,
+  color: 0x1f1d1a,
+  meters: 0.42,
+  fineMeters: 0.13,
+  from: 0.35,
+  to: 0.62,
+  lift: 0.005,
+  tyre: Object.freeze({ gap: 1.55, width: 0.2, depth: 0.3 }),
+  salt: 83,
+});

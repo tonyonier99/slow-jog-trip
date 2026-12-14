@@ -1,0 +1,61 @@
+import { assemble, posed } from "../city/landmarkParts.js";
+import { buildVenueGround } from "./venueGround.js";
+import { kitPieces } from "./venueKit.js";
+import { createFists } from "./athleteHits.js";
+import { createAthletes } from "./athletes.js";
+import { bendOf, nameAt } from "./trackGuide.js";
+import { freeStartOf, startOf } from "./venueLayout.js";
+import { createFloods } from "./venueFloods.js";
+import { createVenueMaterials } from "./venueMaterials.js";
+import { palmPieces } from "./venuePalms.js";
+import { arcPieces, standPieces } from "./venueStands.js";
+import { landmarkPieces } from "./campusLandmarks.js";
+import { buildSurrounds, wallPieces } from "./venueSurrounds.js";
+import { propPieces } from "./fieldProps.js";
+import { kerbPieces, trackDetail } from "./trackDetail.js";
+import { createGrabbables, shelfPieces } from "./grabbables.js";
+import { buildGroundLook } from "./groundLook.js";
+import { createStandGrime } from "./standGrime.js";
+
+const set = (pieces, { x, z, yaw }) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
+
+function structures(layout, textures, plan) {
+  const pieces = [
+    ...plan.landmarks.flatMap(landmarkPieces),
+    ...wallPieces(plan),
+    ...layout.stands.flatMap((stand) => set(standPieces(stand), stand)),
+    ...layout.arcs.flatMap((arc) => arcPieces(layout.track, arc)),
+    ...layout.kit.flatMap((item) => set(kitPieces(item), item)),
+    ...layout.palms.flatMap((at, index) => palmPieces(at, index + 1)),
+    ...layout.props.flatMap((item) => set(propPieces(item), item)),
+    ...kerbPieces(layout.track),
+    ...layout.things.shelves.flatMap((shelf) => set(shelfPieces(), shelf)),
+  ];
+  return assemble(pieces, createVenueMaterials(textures, pieces));
+}
+
+export function createVenue(layout, textures, troupe, plan) {
+  const athletes = createAthletes(layout, troupe);
+  const floods = createFloods(layout.glows);
+  const fists = createFists();
+  const things = createGrabbables(layout.things);
+
+  function update(player, dt, hands, arms) {
+    const { thrown, bumps } = things.update(player, dt, hands, arms);
+    const blows = athletes.update(player, dt, [...fists(hands, arms, player, dt), ...thrown]);
+    things.struck(blows.map((blow) => blow.by).filter(Boolean));
+    return { blows: blows.map((blow) => blow.kind), bumps };
+  }
+
+  return Object.freeze({
+    layout,
+    floods,
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan), trackDetail(layout), structures(layout, textures, plan), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan)],
+    start: startOf(layout),
+    freeStart: (taken) => freeStartOf(layout, taken),
+    athletes,
+    update,
+    bendOf: bendOf(layout.track),
+    nameAt: nameAt(layout.track),
+  });
+}

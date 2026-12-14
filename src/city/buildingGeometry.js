@@ -1,0 +1,228 @@
+import * as THREE from "three";
+import { BUILDING_LEVELS, CITY, FACADE } from "./cityConfig.js";
+import { arcadeBack, pushArcade } from "./arcade.js";
+import { createDetailBuffers, tiledInto, tiledMeshes } from "./detailBuffers.js";
+import { districtFinder, roofOf } from "./districts/index.js";
+import { windowOf } from "./facadeLayout.js";
+import { cleanRing, hash, ringArea, ringCenter } from "./planMath.js";
+import { roofTilesOf } from "./roofTiles.js";
+
+const MIN_RING_POINTS = 3;
+const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
+const NOT_FACADE = Object.freeze([0, 0, 0]);
+const NO_WINDOW = Object.freeze([0, 0, 0]);
+const UP = Object.freeze([0, 1, 0]);
+
+function levelsFor(building, index, area) {
+  if (building.levels) return building.levels;
+  const [low, high] = (CITY.levelBands ?? BUILDING_LEVELS).find((band) => area <= band.maxArea).levels;
+  return low + Math.floor(hash(index, 1) * (high - low + 1));
+}
+
+function districtLevels(district, building, index, area) {
+  if (!district.levels) return levelsFor(building, index, area);
+  if (building.levels && building.levels <= (district.keepLevelsUpTo ?? 0)) return building.levels;
+  return district.levels[0] + Math.floor(hash(index, 1) * (district.levels[1] - district.levels[0] + 1));
+}
+
+function signedArea(ring) {
+  return ring.reduce((sum, [x, z], index) => {
+    const [nextX, nextZ] = ring[(index + 1) % ring.length];
+    return sum + x * nextZ - nextX * z;
+  }, 0);
+}
+
+function walledIn(probe, mid, normal) {
+  const reached = FACADE.sightSteps
+    .map((share) => [mid[0] + normal[0] * FACADE.streetProbe * share, mid[1] + normal[1] * FACADE.streetProbe * share])
+    .find(([x, z]) => probe.inBuilding(x, z) || probe.roadKindAt(x, z) !== null);
+  return Boolean(reached) && probe.inBuilding(...reached);
+}
+
+export function describeBuildings(plan, probe) {
+  const districtAt = districtFinder(plan);
+  return plan.buildings
+    .map((building, index) => {
+      const raw = cleanRing(building.ring);
+      if (raw.length < MIN_RING_POINTS) return null;
+      const ring = signedArea(raw) > 0 ? [...raw].reverse() : raw;
+      const center = ringCenter(ring);
+      const district = districtAt(center, building);
+      const levels = district ? districtLevels(district, building, index, ringArea(ring)) : levelsFor(building, index, ringArea(ring));
+      const look = { ...CITY, ...(district ?? {}) };
+      const edges = ring.map((a, edge) => {
+        const b = ring[(edge + 1) % ring.length];
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const normal = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+        const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const kind = walledIn(probe, mid, normal) ? null : probe.roadKindAt(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe);
+        const shop = district?.shopFront === false ? false : (Boolean(district?.shopFront) && kind !== null) || FACADE.shopKinds.includes(kind) || (kind === "lane" && hash(index, 11) < FACADE.laneShopShare);
+        return { a, b, length, normal, mid, shop, kind, faces: kind !== null };
+      });
+      return { index, ring, levels, edges, district, use: building.use, name: building.name, opening: windowOf(index, look), wall: district?.wallFor?.(building, index) ?? look.wallTextures[Math.floor(hash(index, 4) * look.wallTextures.length)], center, tone: look.tones[Math.floor(hash(index, 2) * look.tones.length)] };
+    })
+    .filter(Boolean);
+}
+
+function createBuffers() {
+  return { position: [], normal: [], uv: [], color: [], aFacade: [], aSeed: [], aWindow: [] };
+}
+
+function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, seed) {
+  buffers.position.push(x, y, z);
+  buffers.normal.push(nx, ny, nz);
+  buffers.uv.push(u, v);
+  buffers.color.push(color.r, color.g, color.b);
+  buffers.aFacade.push(...facade);
+  buffers.aSeed.push(seed.value ?? seed);
+  buffers.aWindow.push(...(seed.window ?? NO_WINDOW));
+}
+
+function gableRidge(building) {
+  const facing = building.edges.filter((edge) => edge.faces);
+  const longest = (facing.length > 0 ? facing : building.edges).reduce((best, edge) => (edge.length > best.length ? edge : best));
+  const axis = [(longest.b[0] - longest.a[0]) / longest.length, (longest.b[1] - longest.a[1]) / longest.length];
+  const [cx, cz] = building.center;
+  return building.ring.map(([x, z]) => {
+    const along = (x - cx) * axis[0] + (z - cz) * axis[1];
+    return [cx + axis[0] * along, cz + axis[1] * along];
+  });
+}
+
+const isPitched = (building) => roofOf(building) !== null;
+
+function wallTop(building) {
+  const rim = isPitched(building) ? 0 : building.levels >= FACADE.parapetFromLevels ? FACADE.parapet : FACADE.eave;
+  return building.levels * CITY.levelHeight + rim;
+}
+
+function wallQuad(buffers, { a, b, length, normal }, [low, high], paint) {
+  const corners = [[a[0], low, a[1], 0, low], [b[0], low, b[1], length, low], [b[0], high, b[1], length, high], [a[0], high, a[1], 0, high]];
+  QUAD.forEach((corner) => {
+    const [x, y, z, u, v] = corners[corner];
+    pushVertex(buffers, [x, y, z], [normal[0], 0, normal[1]], [u, v], paint.color, paint.facade, paint.seed);
+  });
+}
+
+const hasArcade = (edge) => Boolean(CITY.arcade) && edge.shop && edge.length >= CITY.arcade.minLength;
+
+function pushWalls(buffers, building, color, seed) {
+  const top = wallTop(building);
+  building.edges.forEach((edge) => {
+    const paint = { color, seed, facade: [edge.length, edge.shop ? 1 : 0, building.district?.windows === false ? 0 : building.levels] };
+    if (!hasArcade(edge)) {
+      wallQuad(buffers, edge, [0, top], paint);
+      return;
+    }
+    wallQuad(buffers, edge, [CITY.arcade.clear, top], paint);
+    wallQuad(buffers, arcadeBack(edge), [0, CITY.arcade.clear], paint);
+    pushArcade(buffers, edge, { color: color.clone().multiplyScalar(CITY.arcade.shade), seed, facade: NOT_FACADE });
+  });
+}
+
+
+function pushCap(put, ring, height) {
+  const contour = ring.map(([x, z]) => new THREE.Vector2(x, z));
+  THREE.ShapeUtils.triangulateShape(contour, []).forEach((triangle) => {
+    const [p, q, r] = triangle.map((corner) => ring[corner]);
+    const facesUp = (q[1] - p[1]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[1] - p[1]) > 0;
+    (facesUp ? triangle : [...triangle].reverse()).forEach((corner) => {
+      const [x, z] = ring[corner];
+      put([x, height, z], UP);
+    });
+  });
+}
+
+function faceNormal([a, b, , d], outward) {
+  const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+  const cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const length = Math.hypot(...cross);
+  if (length === 0) return [outward[0], 0, outward[1]];
+  const sign = cross[1] < 0 || (cross[1] === 0 && cross[0] * outward[0] + cross[2] * outward[1] < 0) ? -1 : 1;
+  return cross.map((value) => (value * sign) / length);
+}
+
+function pushSlopes(puts, building, ridge, base, rise) {
+  building.edges.forEach(({ a, b, normal }, edge) => {
+    const innerA = ridge[edge];
+    const innerB = ridge[(edge + 1) % ridge.length];
+    const corners = [[a[0], base, a[1]], [b[0], base, b[1]], [innerB[0], base + rise, innerB[1]], [innerA[0], base + rise, innerA[1]]];
+    const facing = faceNormal(corners, normal);
+    const put = facing[1] < FACADE.gableEndBelow ? puts.wall : puts.roof;
+    QUAD.forEach((corner) => put(corners[corner], facing));
+  });
+}
+
+const wallPut = (buffers, color, seed) => (position, normal) => pushVertex(buffers, position, normal, [position[0], position[2]], color, NOT_FACADE, seed);
+
+const tilePut = (tiles, color) => (position, normal) => {
+  tiles.position.push(...position);
+  tiles.normal.push(...normal);
+  tiles.color.push(color.r, color.g, color.b);
+};
+
+function banded(building) {
+  const spec = CITY.roofBands;
+  if (!spec) return false;
+  if (spec.uses.includes(building.use) || spec.names.some((part) => building.name?.includes(part))) return true;
+  return building.levels >= spec.minLevels && hash(building.index, spec.salt) < spec.share;
+}
+
+const nudged = (edge, by) => ({ ...edge, a: [edge.a[0] + edge.normal[0] * by, edge.a[1] + edge.normal[1] * by], b: [edge.b[0] + edge.normal[0] * by, edge.b[1] + edge.normal[1] * by] });
+
+function pushRoofBands(buffers, building, seed) {
+  if (!banded(building)) return;
+  const { bands, nudge } = CITY.roofBands;
+  bands.reduce((upper, { color, height }) => {
+    const paint = { color: new THREE.Color(color), seed, facade: NOT_FACADE };
+    building.edges.forEach((edge) => wallQuad(buffers, nudged(edge, nudge), [upper - height, upper], paint));
+    return upper - height;
+  }, wallTop(building));
+}
+
+function pushRoof(buffers, tiled, building, seed) {
+  const look = { ...CITY, ...(building.district ?? {}) };
+  const plain = wallPut(buffers, new THREE.Color(look.roofColor), seed);
+  if (!isPitched(building)) {
+    pushCap(plain, building.ring, building.levels * CITY.levelHeight);
+    return;
+  }
+  const { inset, rise, gable } = roofOf(building);
+  const [cx, cz] = building.center;
+  const ridge = gable ? gableRidge(building) : building.ring.map(([x, z]) => [x + (cx - x) * inset, z + (cz - z) * inset]);
+  const base = wallTop(building);
+  const tiles = roofTilesOf(building);
+  const roof = tiles ? tilePut(tiledInto(tiled, tiles.texture), tiles.tint) : plain;
+  const wall = tiles ? wallPut(buffers, new THREE.Color(building.tone), seed) : plain;
+  pushSlopes({ roof, wall }, building, ridge, base, rise);
+  pushCap(roof, ridge, base + rise);
+}
+
+function toMesh(buffers, material) {
+  const geometry = new THREE.BufferGeometry();
+  const sizes = { position: 3, normal: 3, uv: 2, color: 3, aFacade: 3, aSeed: 1, aWindow: 3 };
+  Object.entries(sizes).forEach(([name, size]) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(buffers[name], size)));
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+export function buildBuildings(buildings, materials, roofs) {
+  const byWall = new Map();
+  const tiled = createDetailBuffers();
+  const color = new THREE.Color();
+  buildings.forEach((building) => {
+    if (!byWall.has(building.wall)) byWall.set(building.wall, createBuffers());
+    const opening = building.opening;
+    const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, opening.lightFrame ? 1 : 0] };
+    pushWalls(byWall.get(building.wall), building, color.setHex(building.tone), seed);
+    pushRoofBands(byWall.get(building.wall), building, seed);
+    pushRoof(byWall.get(building.wall), tiled, building, seed);
+  });
+  const group = new THREE.Group();
+  byWall.forEach((buffers, wall) => group.add(toMesh(buffers, materials[wall])));
+  tiledMeshes(tiled, roofs).forEach((mesh) => group.add(mesh));
+  return group;
+}

@@ -1,0 +1,70 @@
+import * as THREE from "three";
+import { segmentsOf } from "./planMath.js";
+
+const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
+
+export function createStrip(tile = 1) {
+  const positions = [];
+  const uvs = [];
+  const corner = (x, y, z) => {
+    positions.push(x, y, z);
+    uvs.push(x / tile, z / tile);
+  };
+  return {
+    quad([ax, az], [bx, bz], width, lift, cap = 0) {
+      const length = Math.hypot(bx - ax, bz - az);
+      if (length === 0) return;
+      const [ux, uz] = [(bx - ax) / length, (bz - az) / length];
+      const [cx, cz, sx, sz] = [ux * cap, uz * cap, (uz * width) / 2, (-ux * width) / 2];
+      const corners = [
+        [ax - cx + sx, az - cz + sz],
+        [ax - cx - sx, az - cz - sz],
+        [bx + cx - sx, bz + cz - sz],
+        [bx + cx + sx, bz + cz + sz],
+      ];
+      QUAD.forEach((index) => corner(corners[index][0], lift, corners[index][1]));
+    },
+    band([ax, az], [bx, bz], [minus, plus], lift) {
+      const length = Math.hypot(bx - ax, bz - az);
+      if (length === 0) return;
+      const [nx, nz] = [(bz - az) / length, -(bx - ax) / length];
+      const corners = [
+        [ax + nx * plus, az + nz * plus],
+        [ax - nx * minus, az - nz * minus],
+        [bx - nx * minus, bz - nz * minus],
+        [bx + nx * plus, bz + nz * plus],
+      ];
+      QUAD.forEach((index) => corner(corners[index][0], lift, corners[index][1]));
+    },
+    wall([ax, az], [bx, bz], low, high) {
+      const corners = [[ax, low, az], [bx, low, bz], [bx, high, bz], [ax, high, az]];
+      QUAD.forEach((index) => {
+        positions.push(...corners[index]);
+        uvs.push((corners[index][0] + corners[index][2]) / tile, corners[index][1] / tile);
+      });
+    },
+    ramp([ax, az], [bx, bz], [ox, oz], reach, high, low) {
+      const corners = [[ax, high, az], [bx, high, bz], [bx + ox * reach, low, bz + oz * reach], [ax + ox * reach, low, az + oz * reach]];
+      QUAD.forEach((index) => {
+        positions.push(...corners[index]);
+        uvs.push(corners[index][0] / tile, corners[index][2] / tile);
+      });
+    },
+    mesh(material) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.computeVertexNormals();
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.receiveShadow = true;
+      return mesh;
+    },
+    isEmpty: () => positions.length === 0,
+  };
+}
+
+export function ribbonMesh(lines, width, lift, material) {
+  const strip = createStrip();
+  lines.forEach((line) => segmentsOf(line).forEach(([a, b]) => strip.quad(a, b, width, lift, width / 2)));
+  return strip.mesh(material);
+}

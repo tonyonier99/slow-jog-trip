@@ -1,0 +1,57 @@
+import { CITY, ROAD_DETAIL, ROADS } from "./cityConfig.js";
+
+export function profileOf(road) {
+  const spec = ROADS[road.class];
+  if (!spec) return null;
+  if (!spec.drivable) return { ...spec, width: road.width ?? spec.width, carriage: road.width ?? spec.width, sidewalk: 0, lanes: 0 };
+  const fallback = road.oneway ? Math.ceil(spec.lanes / 2) : spec.lanes;
+  const lanes = Math.min(ROAD_DETAIL.maxLanes, road.lanes ?? fallback);
+  return { ...spec, sidewalk: CITY.sidewalk ?? spec.sidewalk, lanes, carriage: lanes * spec.laneWidth };
+}
+
+export const reachOf = (profile) => Math.max(profile.width, profile.carriage + 2 * profile.sidewalk) / 2 + CITY.bridgeSlack;
+
+const SAME_SPOT = 0.05;
+
+export function junctionCounter(roads) {
+  const seen = new Map();
+  const keyOf = ([x, z]) => `${x},${z}`;
+  roads.forEach((road) => new Set(road.line.map(keyOf)).forEach((key) => seen.set(key, (seen.get(key) ?? 0) + 1)));
+  return (point) => seen.get(keyOf(point)) ?? 0;
+}
+
+export function deadEnds(road, run, joined) {
+  const [first, last] = [road.line[0], road.line.at(-1)];
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < SAME_SPOT;
+  if (same(first, last)) return [false, false];
+  return [[run[0].a, first], [run.at(-1).b, last]].map(([reached, end]) => same(reached, end) && joined(end) <= 1);
+}
+
+export function runsOf(items, test) {
+  const runs = [[]];
+  items.forEach((item) => {
+    if (test(item)) runs.at(-1).push(item);
+    else if (runs.at(-1).length > 0) runs.push([]);
+  });
+  return runs.filter((run) => run.length > 0);
+}
+
+export function offsetPieces(line, offset, step) {
+  const pieces = [];
+  for (let index = 1; index < line.length; index += 1) {
+    const [ax, az] = line[index - 1];
+    const [bx, bz] = line[index];
+    const length = Math.hypot(bx - ax, bz - az);
+    if (length === 0) continue;
+    const [dx, dz] = [(bx - ax) / length, (bz - az) / length];
+    const [ox, oz] = [-dz * offset, dx * offset];
+    const count = Math.max(1, Math.round(length / step));
+    for (let piece = 0; piece < count; piece += 1) {
+      const [from, to] = [(piece / count) * length, ((piece + 1) / count) * length];
+      const a = [ax + dx * from + ox, az + dz * from + oz];
+      const b = [ax + dx * to + ox, az + dz * to + oz];
+      pieces.push({ a, b, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dir: [dx, dz], order: piece });
+    }
+  }
+  return pieces;
+}

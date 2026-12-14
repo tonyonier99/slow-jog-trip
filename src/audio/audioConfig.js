@@ -1,0 +1,40 @@
+const noise = (filter, hz, gain, decay, q = 0.7) => Object.freeze({ kind: "noise", filter, hz, q, gain, decay, delay: 0 });
+const tone = (wave, from, to, gain, decay, delay = 0) => Object.freeze({ kind: "tone", wave, from, to, gain, decay, delay });
+
+export const AUDIO = Object.freeze({
+  storageKey: "sound",
+  defaults: Object.freeze({ beat: true, music: true, effects: true, bpm: 150 }),
+  switches: Object.freeze([Object.freeze({ id: "beat", label: "節拍器" }), Object.freeze({ id: "music", label: "音樂" }), Object.freeze({ id: "effects", label: "音效" })]),
+  tempos: Object.freeze([150, 160, 170, 180, 190]),
+  master: 0.8,
+  lookaheadSeconds: 0.12,
+  attackSeconds: 0.004,
+  tailSeconds: 0.05,
+  silence: 0.0001,
+  noiseSeconds: 1,
+  vary: 0.12,
+  bumpsPerFrame: 2,
+  flashMs: 170,
+});
+
+export const MUSIC = Object.freeze({
+  file: "assets/audio/music/surf_shimmy.mp3",
+  bpm: 85,
+  firstBeat: 0.374,
+  stepsPerBeat: 2,
+  level: 0.5,
+  fadeSeconds: 0.5,
+  lock: Object.freeze({ everySeconds: 0.25, lockSeconds: 1.5, maxTrim: 0.06, deadSeconds: 0.006 }),
+});
+
+export const VOICES = Object.freeze({
+  beat: Object.freeze([tone("triangle", 1100, 1100, 0.22, 0.035), tone("sine", 130, 55, 0.42, 0.09)]),
+  hit: Object.freeze([noise("lowpass", 1300, 0.55, 0.08), tone("sine", 190, 60, 0.65, 0.13)]),
+  fall: Object.freeze([noise("lowpass", 500, 0.5, 0.22), tone("sine", 110, 40, 0.7, 0.25)]),
+  bounce: Object.freeze([noise("lowpass", 700, 0.3, 0.05), tone("sine", 170, 95, 0.36, 0.07)]),
+  count: Object.freeze([tone("sine", 660, 660, 0.32, 0.14)]),
+  go: Object.freeze([tone("sine", 990, 990, 0.36, 0.32)]),
+  done: Object.freeze([tone("sine", 784, 784, 0.28, 0.25), tone("sine", 1047, 1047, 0.28, 0.5, 0.18)]),
+});
+
+export const BLOW_VOICES = Object.freeze({ chest: "hit", head: "hit", down: "fall" });

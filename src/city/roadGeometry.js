@@ -1,0 +1,112 @@
+import * as THREE from "three";
+import { CITY, CROSSWALK, ROAD_DETAIL, ROADS } from "./cityConfig.js";
+import { tintedCopy } from "./paving.js";
+import { spreadBands } from "./pavingSpread.js";
+import { segmentsOf } from "./planMath.js";
+import { createStrip } from "./ribbon.js";
+import { offsetPieces, profileOf } from "./roadProfile.js";
+
+const SIDES = Object.freeze([-1, 1]);
+const lineY = (profile) => profile.lift + ROAD_DETAIL.lineLift;
+const setts = (road) => CITY.settLanes && road.class === "lane";
+
+function footStrip(roads, roadClass, spec, tile, probe) {
+  const strip = createStrip(tile);
+  roads.filter(({ road }) => road.class === roadClass).forEach(({ road }) => {
+    const width = road.width ?? spec.width;
+    segmentsOf(road.line).forEach(([a, b]) => strip.quad(a, b, width, spec.lift, width / 2));
+    if (spec.spread) spreadBands(road.line, width / 2, probe).forEach(({ a, b, minus, plus }) => strip.band(a, b, [minus, plus], spec.lift));
+  });
+  return strip;
+}
+
+function surfaces(roads, mats, probe) {
+  const asphalt = createStrip(mats.asphalt.userData.tile);
+  const stone = createStrip(mats.paving.userData.tile);
+  const group = new THREE.Group();
+  roads.forEach(({ road, profile }) => {
+    if (!profile.drivable) return;
+    const strip = setts(road) ? stone : asphalt;
+    segmentsOf(road.line).forEach(([a, b]) => strip.quad(a, b, profile.carriage, profile.lift, profile.carriage / 2));
+  });
+  group.add(asphalt.mesh(mats.asphalt));
+  if (!stone.isEmpty()) group.add(stone.mesh(mats.paving));
+  Object.entries(ROADS).forEach(([roadClass, spec]) => {
+    if (spec.drivable) return;
+    const material = spec.surface === "paving" || CITY.groundSetts ? mats.paving : tintedCopy(mats.concrete, spec.tint);
+    const strip = footStrip(roads, roadClass, spec, material.userData.tile, probe);
+    if (!strip.isEmpty()) group.add(strip.mesh(material));
+  });
+  return group;
+}
+
+function sidewalks(roads, probe, mats) {
+  const strip = createStrip(mats.concrete.userData.tile);
+  const height = ROAD_DETAIL.sidewalkHeight;
+  roads.forEach(({ road, profile }) => {
+    if (!profile.sidewalk) return;
+    SIDES.forEach((side) => {
+      const center = side * (profile.carriage / 2 + profile.sidewalk / 2);
+      const inner = offsetPieces(road.line, side * (profile.carriage / 2), ROAD_DETAIL.sidewalkStep);
+      offsetPieces(road.line, center, ROAD_DETAIL.sidewalkStep).forEach((piece, index) => {
+        if (probe.inCarriageway(...piece.mid) || probe.inBuilding(...piece.mid)) return;
+        strip.quad(piece.a, piece.b, profile.sidewalk, height);
+        strip.wall(inner[index].a, inner[index].b, 0, height);
+      });
+    });
+  });
+  const material = tintedCopy(mats.concrete, ROAD_DETAIL.sidewalkTint);
+  material.side = THREE.DoubleSide;
+  return strip.mesh(material);
+}
+
+function lineOffsets(profile) {
+  if (profile.sidewalk === 0) return SIDES.map((side) => ({ offset: side * (profile.carriage / 2 - ROAD_DETAIL.laneEdgeInset), dashed: false }));
+  const edges = SIDES.map((side) => ({ offset: side * (profile.carriage / 2 - ROAD_DETAIL.edgeInset), dashed: false }));
+  const laneWidth = profile.carriage / profile.lanes;
+  const dividers = Array.from({ length: profile.lanes - 1 }, (_, lane) => {
+    const offset = -profile.carriage / 2 + laneWidth * (lane + 1);
+    return { offset, dashed: Math.abs(offset) > 0.01 };
+  });
+  return [...edges, ...dividers];
+}
+
+function markings(roads, probe) {
+  const strip = createStrip();
+  roads.forEach(({ road, profile, index }) => {
+    if (!profile.drivable || setts(road)) return;
+    lineOffsets(profile).forEach(({ offset, dashed }) => {
+      offsetPieces(road.line, offset, ROAD_DETAIL.lineStep).forEach((piece) => {
+        if (dashed && piece.order % 2 === 1) return;
+        if (probe.inCarriageway(...piece.mid, index)) return;
+        strip.quad(piece.a, piece.b, ROAD_DETAIL.lineWidth, lineY(profile));
+      });
+    });
+  });
+  return strip;
+}
+
+function crosswalks(plan, probe, strip) {
+  plan.points.filter((point) => point.kind === "crossing").forEach(({ at: [x, z] }) => {
+    const road = probe.drivableRoadAt(x, z);
+    if (!road) return;
+    const [dx, dz] = road.dir;
+    const pitch = CROSSWALK.stripe + CROSSWALK.gap;
+    const count = Math.floor((road.carriage - CROSSWALK.gap) / pitch);
+    for (let stripe = 0; stripe < count; stripe += 1) {
+      const across = -((count - 1) * pitch) / 2 + stripe * pitch;
+      const [cx, cz] = [x - dz * across, z + dx * across];
+      const half = CROSSWALK.length / 2;
+      strip.quad([cx - dx * half, cz - dz * half], [cx + dx * half, cz + dz * half], CROSSWALK.stripe, ROADS.avenue.lift + ROAD_DETAIL.lineLift * 2);
+    }
+  });
+}
+
+export function buildRoads(plan, probe, mats) {
+  const roads = plan.roads.map((road, index) => ({ road, index, profile: profileOf(road) })).filter(({ profile }) => profile);
+  const paint = markings(roads, probe);
+  crosswalks(plan, probe, paint);
+  const group = new THREE.Group();
+  group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  return group;
+}

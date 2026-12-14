@@ -1,0 +1,198 @@
+import * as THREE from "three";
+import { CITY, DETAIL, FACADE } from "./cityConfig.js";
+import { createDetailBuffers, detailMesh, frameOf, pushBox, pushPanel, tiledMeshes } from "./detailBuffers.js";
+import { roofOf } from "./districts/index.js";
+import { pushExtras } from "./facadeExtras.js";
+import { createDetailOut } from "./detailOut.js";
+import { createLabelSheet } from "./labels.js";
+import { baysOf, windowRect } from "./facadeLayout.js";
+import { hash, insideRing } from "./planMath.js";
+
+const tone = (hex) => new THREE.Color(hex);
+const COLORS = Object.freeze({
+  lightFrame: tone(DETAIL.colors.lightFrame),
+  darkFrame: tone(DETAIL.colors.darkFrame),
+  unit: tone(DETAIL.colors.unit),
+  metal: tone(DETAIL.colors.metal),
+  pipe: tone(DETAIL.colors.pipe),
+  concrete: tone(DETAIL.colors.concrete),
+  steel: tone(DETAIL.colors.steel),
+  shutters: DETAIL.colors.shutters.map(tone),
+  awnings: DETAIL.colors.awnings.map(tone),
+});
+const TRIM = Object.freeze({
+  coolerPlate: 0.04,
+  cageRail: 0.03,
+  julietOverhang: 0.1,
+  balconyUnit: Object.freeze({ from: 0.4, to: 1.2, height: 0.6, front: 0.25, back: 0.6 }),
+  awningStandoff: 0.02,
+  awningUnderShade: 0.6,
+  valanceThick: 0.02,
+  hutDoor: 0.01,
+  tankLegs: 0.5,
+  tankLegHalf: 0.05,
+});
+const pick = (list, index, salt) => list[Math.floor(hash(index, salt) * list.length)];
+
+function traitsOf(building) {
+  const share = { ...CITY.detail, ...(building.district?.detail ?? {}) };
+  return {
+    frame: building.opening.lightFrame ? COLORS.lightFrame : COLORS.darkFrame,
+    balcony: building.levels >= DETAIL.balcony.fromLevels && hash(building.index, 31) < share.balcony,
+    cage: hash(building.index, 32) < share.cage,
+    juliet: hash(building.index, 33) < share.juliet,
+    shutter: hash(building.index, 34) < share.shutter ? pick(COLORS.shutters, building.index, 35) : null,
+    wall: tone(building.tone),
+  };
+}
+
+function pushFrame(buffers, frame, rect, color) {
+  const { thick, depth, sillDepth, sillDrop, mullion } = DETAIL.frame;
+  pushBox(buffers, frame, [rect.left - thick, rect.right + thick], [rect.high, rect.high + thick], [0, depth], color);
+  pushBox(buffers, frame, [rect.left - thick * 2, rect.right + thick * 2], [rect.low - sillDrop, rect.low], [0, sillDepth], color);
+  pushBox(buffers, frame, [rect.left - thick, rect.left], [rect.low, rect.high], [0, depth], color);
+  pushBox(buffers, frame, [rect.right, rect.right + thick], [rect.low, rect.high], [0, depth], color);
+  const middle = (rect.left + rect.right) / 2;
+  pushBox(buffers, frame, [middle - mullion, middle + mullion], [rect.low, rect.high], [0, depth / 2], color);
+}
+
+function pushCooler(buffers, frame, rect) {
+  const { width, height, depth, gap, drop } = DETAIL.cooler;
+  const top = rect.low - drop;
+  pushBox(buffers, frame, [rect.right - width, rect.right], [top - height, top], [gap, gap + depth], COLORS.unit);
+  pushBox(buffers, frame, [rect.right - width, rect.right], [top - height - TRIM.coolerPlate, top - height], [0, gap + depth], COLORS.metal);
+}
+
+function pushBars(buffers, frame, [from, to], [low, high], offset, count, color) {
+  const { bar } = DETAIL.cage;
+  pushBox(buffers, frame, [from, to], [high - bar, high], [offset - bar, offset], color);
+  pushBox(buffers, frame, [from, to], [low, low + bar], [offset - bar, offset], color);
+  for (let index = 0; index <= count; index += 1) {
+    const at = from + ((to - from - bar) * index) / count;
+    pushBox(buffers, frame, [at, at + bar], [low, high], [offset - bar, offset], color);
+  }
+}
+
+function pushCage(buffers, frame, rect) {
+  const { depth, bars, margin } = DETAIL.cage;
+  const span = [rect.left - margin, rect.right + margin];
+  pushBars(buffers, frame, span, [rect.low - margin, rect.high + margin], depth, bars, COLORS.metal);
+  pushBox(buffers, frame, span, [rect.low - margin - TRIM.cageRail, rect.low - margin], [0, depth], COLORS.metal);
+  pushBox(buffers, frame, span, [rect.high + margin, rect.high + margin + TRIM.cageRail], [0, depth], COLORS.metal);
+}
+
+function pushShutters(buffers, frame, rect, color) {
+  const { width, depth } = DETAIL.shutter;
+  const edge = DETAIL.frame.thick;
+  pushBox(buffers, frame, [rect.left - edge - width, rect.left - edge], [rect.low, rect.high], [0, depth], color);
+  pushBox(buffers, frame, [rect.right + edge, rect.right + edge + width], [rect.low, rect.high], [0, depth], color);
+}
+
+function pushWindow(buffers, frame, rect, traits, roll) {
+  pushFrame(buffers, frame, rect, traits.frame);
+  if (traits.shutter) pushShutters(buffers, frame, rect, traits.shutter);
+  if (traits.juliet) pushBars(buffers, frame, [rect.left - TRIM.julietOverhang, rect.right + TRIM.julietOverhang], [rect.low, rect.low + DETAIL.juliet.height], DETAIL.juliet.depth, DETAIL.juliet.bars, COLORS.darkFrame);
+  if (traits.cage && roll < CITY.detail.cageBays) pushCage(buffers, frame, rect);
+  else if (!traits.balcony && roll > 1 - CITY.detail.cooler) pushCooler(buffers, frame, rect);
+}
+
+function pushBalcony(buffers, frame, length, storey, traits) {
+  const { depth, slab, rail, panel, inset } = DETAIL.balcony;
+  const floor = storey * CITY.levelHeight;
+  const span = [inset, length - inset];
+  pushBox(buffers, frame, span, [floor - slab, floor], [0, depth], COLORS.concrete);
+  pushBox(buffers, frame, span, [floor, floor + rail], [depth - panel, depth], traits.wall);
+  pushBox(buffers, frame, [inset, inset + panel], [floor, floor + rail], [0, depth], traits.wall);
+  pushBox(buffers, frame, [length - inset - panel, length - inset], [floor, floor + rail], [0, depth], traits.wall);
+  const unit = TRIM.balconyUnit;
+  pushBox(buffers, frame, [inset + unit.from, inset + unit.to], [floor, floor + unit.height], [unit.front, unit.back], COLORS.unit);
+}
+
+function pushAwning(buffers, edge, frame, color) {
+  const { top, drop, reach, valance, inset } = DETAIL.awning;
+  const at = (s, y, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, y, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
+  const [from, to] = [inset, edge.length - inset];
+  const tilt = Math.hypot(drop, reach);
+  const normal = [(frame.out[0] * drop) / tilt, reach / tilt, (frame.out[1] * drop) / tilt];
+  const off = TRIM.awningStandoff;
+  pushPanel(buffers, [at(from, top, off), at(to, top, off), at(to, top - drop, reach), at(from, top - drop, reach)], normal, color);
+  pushPanel(buffers, [at(from, top - drop, reach), at(to, top - drop, reach), at(to, top, off), at(from, top, off)], normal.map((value) => -value), color.clone().multiplyScalar(TRIM.awningUnderShade));
+  pushBox(buffers, frame, [from, to], [top - drop - valance, top - drop], [reach - TRIM.valanceThick, reach], color);
+}
+
+function pushEdge(buffers, building, edge, edgeIndex, traits) {
+  const bays = baysOf(edge.length);
+  if (bays.count < 1) return;
+  const frame = frameOf(edge);
+  for (let storey = 1; storey < Math.min(building.levels, DETAIL.frameLevels); storey += 1) {
+    if (building.district?.windows === false) continue;
+    for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, building.opening), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
+    if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits);
+  }
+  const arcade = Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
+  if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < (building.district?.detail?.awning ?? CITY.detail.awning)) pushAwning(buffers, edge, frame, pick(COLORS.awnings, building.index, 51 + edgeIndex));
+}
+
+function pushRoofKit(buffers, building) {
+  const pitched = roofOf(building) !== null;
+  const [x, z] = building.center;
+  if (pitched || !insideRing(x, z, building.ring)) return;
+  const { hut, tank, share } = DETAIL.roof;
+  if (building.district?.roofKit === false || hash(building.index, 60) > share) return;
+  const roof = building.levels * CITY.levelHeight;
+  const frame = { origin: [x, z], along: [1, 0], out: [0, 1] };
+  pushBox(buffers, frame, [-hut[0] / 2, hut[0] / 2], [roof, roof + hut[1]], [-hut[2] / 2, hut[2] / 2], COLORS.concrete);
+  pushBox(buffers, frame, [-hut[0] / 2, hut[0] / 2], [roof, roof + hut[1]], [-hut[2] / 2, -hut[2] / 2 + TRIM.hutDoor], COLORS.concrete);
+  if (!(building.district?.detail?.tank ?? CITY.detail.tank)) return;
+  pushBox(buffers, frame, [-tank[0] / 2, tank[0] / 2], [roof + hut[1] + TRIM.tankLegs, roof + hut[1] + TRIM.tankLegs + tank[1]], [-tank[0] / 2, tank[0] / 2], COLORS.steel);
+  pushBox(buffers, frame, [-tank[0] / 2, tank[0] / 2], [roof + hut[1], roof + hut[1] + TRIM.tankLegs], [-TRIM.tankLegHalf, TRIM.tankLegHalf], COLORS.metal);
+}
+
+function pushPipe(buffers, building) {
+  const edge = building.edges.find((candidate) => candidate.faces);
+  if (!edge) return;
+  const { inset, size } = DETAIL.pipe;
+  pushBox(buffers, frameOf(edge), [inset, inset + size], [0, building.levels * CITY.levelHeight], [0, size], COLORS.pipe);
+}
+
+export function createDetailMaterial() {
+  return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: DETAIL.roughness, metalness: DETAIL.metalness });
+}
+
+function pushBuilding(buffers, building) {
+  const traits = traitsOf(building);
+  building.edges.forEach((edge, edgeIndex) => {
+    if (edge.faces && edge.length >= FACADE.bay) pushEdge(buffers, building, edge, edgeIndex, traits);
+  });
+  if (building.district?.roofKit !== false) pushPipe(buffers, building);
+  pushExtras(buffers, building, traits.balcony);
+  pushRoofKit(buffers, building);
+}
+
+export function startFacadeDetail(buildings, material, labels, probe, roofs) {
+  const sheet = createLabelSheet();
+  const obstacles = [];
+  const buffers = { ...createDetailBuffers(), ...createDetailOut(sheet, labels, obstacles, probe) };
+  let next = 0;
+  return {
+    advance(deadline) {
+      do {
+        if (next < buildings.length) pushBuilding(buffers, buildings[next]);
+        next += 1;
+      } while (next < buildings.length && performance.now() < deadline);
+      return next >= buildings.length;
+    },
+    finish() {
+      const group = new THREE.Group();
+      group.add(detailMesh(buffers, material), ...tiledMeshes(buffers, roofs));
+      if (labels && !sheet.isEmpty()) group.add(sheet.mesh(labels.material));
+      return { object: group, obstacles };
+    },
+  };
+}
+
+export function buildFacadeDetail(buildings, material, labels, probe, roofs) {
+  const job = startFacadeDetail(buildings, material, labels, probe, roofs);
+  job.advance(Infinity);
+  return job.finish().object;
+}

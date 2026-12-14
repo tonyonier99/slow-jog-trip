@@ -1,0 +1,58 @@
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { injectAfter } from "../shaderInject.js";
+import { NOISE_GLSL, glsl } from "./groundFrame.js";
+import { HEDGE } from "./perimeterConfig.js";
+import { HEDGE_LOOK } from "./groundLookConfig.js";
+
+const { lump, leaves } = HEDGE_LOOK;
+
+const VERTEX_BODY = `
+{
+  vec3 hedgeWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+  vec3 hedgeShift = vec3(venueNoise(hedgeWorld.xz / ${glsl(lump.meters)} + hedgeWorld.y), venueNoise(hedgeWorld.zx / ${glsl(lump.meters)} + 7.0), venueNoise(hedgeWorld.xz / ${glsl(lump.meters)} - hedgeWorld.y + 3.0)) - 0.5;
+  hedgeShift += (vec3(venueNoise(hedgeWorld.xz / ${glsl(lump.fineMeters)}), venueNoise(hedgeWorld.zx / ${glsl(lump.fineMeters)} + 5.0), venueNoise(hedgeWorld.xz / ${glsl(lump.fineMeters)} + 9.0)) - 0.5) * ${glsl(lump.fine / lump.amount)};
+  transformed += hedgeShift * ${glsl(lump.amount * 2)} * vec3(1.0, smoothstep(0.0, ${glsl(HEDGE.height * 0.5)}, position.y), 1.0);
+  vHedgeLeaf = hedgeWorld;
+}`;
+
+const FRAGMENT_SHADE = `
+{
+  vec2 hedgeFace = vHedgeLeaf.xz + vec2(vHedgeLeaf.y * 1.37, -vHedgeLeaf.y * 0.71);
+  float hedgeRoll = venueNoise(hedgeFace / ${glsl(leaves.meters)}) * 0.55 + venueNoise(hedgeFace / ${glsl(leaves.clusterMeters)}) * 0.45;
+  diffuseColor.rgb *= mix(${glsl(1 - leaves.shade)}, ${glsl(1 + leaves.shade)}, hedgeRoll);
+  diffuseColor.rgb *= mix(${glsl(leaves.tints[0])}, ${glsl(leaves.tints[1])}, venueNoise(vHedgeLeaf.xz * 1.7));
+  diffuseColor.rgb *= mix(${glsl(leaves.low)}, 1.0, smoothstep(0.0, ${glsl(HEDGE.height)}, vHedgeLeaf.y));
+}`;
+
+function hedgeMaterial() {
+  const material = new THREE.MeshStandardMaterial({ color: HEDGE_LOOK.color, roughness: HEDGE_LOOK.roughness });
+  material.onBeforeCompile = (shader) => {
+    const vertex = injectAfter(shader.vertexShader, "#include <common>", `varying vec3 vHedgeLeaf;\n${NOISE_GLSL}`);
+    shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", VERTEX_BODY);
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", `varying vec3 vHedgeLeaf;\n${NOISE_GLSL}`), "#include <color_fragment>", FRAGMENT_SHADE);
+  };
+  material.customProgramCacheKey = () => "venue-hedge-body";
+  return material;
+}
+
+function segmentBox(from, to) {
+  const { width, height, core } = HEDGE;
+  const tall = height - core.drop;
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]) + core.inset * 2;
+  const along = Math.max(1, Math.ceil(length / HEDGE_LOOK.segment));
+  const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
+  return new THREE.BoxGeometry(length, tall, width - core.inset * 2, along, HEDGE_LOOK.rows, HEDGE_LOOK.across)
+    .translate(0, tall / 2, 0)
+    .rotateY(yaw)
+    .translate((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2);
+}
+
+export function hedgeBodies(runs) {
+  const boxes = runs.flatMap((run) => run.slice(1).map((to, index) => segmentBox(run[index], to)));
+  if (boxes.length === 0) return null;
+  const mesh = new THREE.Mesh(mergeGeometries(boxes), hedgeMaterial());
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原地旅行｜超慢跑逛世界</title>
+  <link rel="icon" href="assets/icon/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+        "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.4.0/spark.module.js",
+        "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="name-tags"></div>
+
+  <div id="stats">
+    <div class="main"><span id="beat-dot" hidden></span><span id="cadence">0</span><small id="cadence-mode">步／分</small></div>
+    <div><span id="speed">0.0</span><small>時速（公里）</small></div>
+    <div><span id="time">0:00</span><small>時間</small></div>
+    <div><span id="distance">0.0</span><small>公尺</small></div>
+    <div><span id="steps">0</span><small>步</small></div>
+    <div class="dev"><span id="fps">0</span><small>張／秒</small></div>
+  </div>
+
+  <div id="minimap" hidden>
+    <div class="map-window"><img id="minimap-map" alt=""><span id="minimap-arrow"></span></div>
+    <p id="minimap-street"></p>
+    <p id="minimap-credit"></p>
+  </div>
+  <div id="camera-box">
+    <video id="camera" playsinline muted></video>
+    <canvas id="landmarks" width="640" height="480"></canvas>
+  </div>
+  <button id="menu-button" type="button">選單</button>
+  <p id="together" hidden></p>
+  <p id="status" hidden></p>
+  <div id="notices" role="alert" aria-live="polite"></div>
+
+  <div id="offset-bar">
+    <span class="label">左轉</span>
+    <div class="track">
+      <div id="dead-zone"></div>
+      <div id="offset-dot"></div>
+    </div>
+    <span class="label">右轉</span>
+  </div>
+  <p id="hint" class="dev">上半身往左或右轉就會轉向・雙手舉過頭約 1.5 秒或按空白鍵暫停・按 C 重新校正・按 V 換視角・按 B 露出或收起身體・按 O 換服裝・按 R 錄 20 秒樣本・方向鍵可代替鏡頭測試（按住 Shift 是散步）</p>
+
+  <section id="home" class="panel side">
+    <div class="title-row">
+      <h1>原地旅行</h1>
+      <a id="donate-button" href="https://portaly.cc/yasac/support" target="_blank" rel="noopener noreferrer">支持作者</a>
+    </div>
+    <p class="lead">在家也能出門跑步！</p>
+    <h2>你的暱稱</h2>
+    <input id="nickname-field" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="你的暱稱">
+    <h2>聲音</h2>
+    <div id="sound-choices" class="choices"></div>
+    <div id="tempo-row">
+      <h2>節拍器每分鐘幾拍</h2>
+      <div id="tempo-choices" class="choices"></div>
+    </div>
+    <h2>今天去哪裡</h2>
+    <div id="scene-choices" class="tickets"></div>
+    <h2>什麼時候</h2>
+    <div id="time-choices" class="choices"></div>
+    <h2>跑多久</h2>
+    <div id="goal-choices" class="choices"></div>
+    <h2>視角</h2>
+    <div id="view-choices" class="choices"></div>
+    <div id="body-row">
+      <h2>第一人稱的身體</h2>
+      <div id="body-choices" class="choices"></div>
+    </div>
+    <h2>服裝</h2>
+    <div id="outfit-choices" class="looks"></div>
+    <div id="wear-choices" class="wear"></div>
+    <details class="credits">
+      <summary>素材來源與授權</summary>
+      <ul id="credit-list"></ul>
+    </details>
+    <div class="actions">
+      <button id="start-button" type="button" class="primary large">開始跑步</button>
+      <button id="guide-button" type="button" class="ghost">新手教學</button>
+      <button id="records-button" type="button" class="ghost">跑步紀錄</button>
+    </div>
+  </section>
+
+  <section id="guide" class="panel" hidden>
+    <h1>新手教學</h1>
+    <ol class="steps">
+      <li><strong>站到鏡頭前</strong><span>退後到鏡頭拍得到上半身，角落的小畫面看得到雙肩就可以。影像只在這台裝置上處理，不會上傳。</span></li>
+      <li><strong>原地動，畫面就前進</strong><span>原地踏步是散步，原地小跑是慢跑；腳動得越快，走得越快。</span></li>
+      <li><strong>超慢跑怎麼跑</strong><span>步伐小、前腳掌先著地、身體打直；每分鐘約 180 步，跟著節拍器踩。速度跟走路差不多，能保持微笑就對了。</span></li>
+      <li><strong>轉彎</strong><span>身體往左或往右側過去就會一直轉，轉回正面就停。站著也可以轉。</span></li>
+      <li><strong>休息</strong><span>停下來會自動暫停，再動就繼續。要結束按左上角「選單」；雙手舉過頭約 1.5 秒也能暫停。</span></li>
+    </ol>
+    <div class="actions">
+      <button id="guide-close-button" type="button" class="primary">知道了</button>
+    </div>
+  </section>
+
+  <section id="countdown" class="panel bare" hidden>
+    <p id="countdown-number">3</p>
+  </section>
+
+  <section id="pause" class="panel" hidden>
+    <h1 id="pause-title">已暫停</h1>
+    <p id="pause-note" class="lead"></p>
+    <div class="actions">
+      <button id="resume-button" type="button" class="primary">繼續</button>
+      <button id="pause-view-button" type="button" class="ghost">換視角</button>
+      <button id="pause-body-button" type="button" class="ghost" hidden>收起身體</button>
+      <button id="recalibrate-button" type="button" class="ghost">重新校正</button>
+      <button id="finish-button" type="button" class="ghost">結束這一場</button>
+    </div>
+  </section>
+
+  <section id="summary" class="panel" hidden>
+    <h1>抵達</h1>
+    <p id="summary-reason" class="lead"></p>
+    <div id="summary-stats" class="stat-grid"></div>
+    <h2>步頻變化（每 10 秒）</h2>
+    <div id="summary-chart" class="chart"></div>
+    <p id="summary-saved" class="lead"></p>
+    <div class="actions">
+      <button id="summary-home-button" type="button" class="primary">回首頁</button>
+      <button id="summary-records-button" type="button" class="ghost">跑步紀錄</button>
+    </div>
+  </section>
+
+  <section id="records" class="panel wide" hidden>
+    <h1>跑步紀錄</h1>
+    <p id="records-error" class="error" hidden></p>
+    <div id="records-totals" class="stat-grid"></div>
+    <p id="records-empty" class="lead">還沒有紀錄，跑完一場就會出現在這裡。</p>
+    <table id="records-table" hidden>
+      <thead><tr><th>日期</th><th>開始</th><th>場景</th><th>時間</th><th>步數</th><th>平均步頻</th><th>虛擬距離</th></tr></thead>
+      <tbody id="records-rows"></tbody>
+    </table>
+    <div class="actions">
+      <button id="records-home-button" type="button" class="primary">回首頁</button>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

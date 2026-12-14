@@ -1,0 +1,47 @@
+import { ARM_POSE, FIRST_PERSON } from "./config.js";
+import { eyeHeightFor, gaitFor } from "./gait.js";
+import { loadCharacter } from "./people/character.js";
+import { embody, headAt, headPlace, leave } from "./people/embodied.js";
+
+const SIDES = Object.freeze(Object.keys(ARM_POSE.sides));
+const UNSEEN = Object.freeze({ headRise: 0, hands: null, crown: null });
+
+function seatAtEyes(body, player, head, headRise) {
+  const { eyeAboveHead, eyeAhead, bodyLift, bodyAhead } = FIRST_PERSON;
+  const [side, up, ahead] = [head.x, head.y + eyeAboveHead - bodyLift, head.z + eyeAhead - bodyAhead];
+  const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
+  body.model.position.set(player.x + side * cos + ahead * sin, eyeHeightFor(headRise) - up, player.z - side * sin + ahead * cos);
+}
+
+export function createAvatar(scene) {
+  let body = null;
+  let requests = 0;
+
+  async function setLook(entry, colors) {
+    requests += 1;
+    const request = requests;
+    const character = await loadCharacter(entry);
+    if (request !== requests) return;
+    if (body) leave(body, scene);
+    body = embody(character, colors, scene);
+  }
+
+  function update({ player, mode, cadence, view, bodyShown, arms, dt }) {
+    if (!body) return UNSEEN;
+    const inside = view === "first";
+    const gait = gaitFor(mode, player.speed, body.gaits.playing());
+    const lift = body.gaits.update({ gait, speed: player.speed, cadence, dt });
+    body.model.visible = !inside || bodyShown;
+    body.model.rotation.y = player.yaw + Math.PI;
+    body.model.position.set(player.x, lift, player.z);
+    body.skin.hide(inside);
+    const head = headAt(body);
+    const headRise = head.y + lift - body.standingHead;
+    if (inside && !bodyShown) return { headRise, hands: null, crown: null };
+    if (inside) seatAtEyes(body, player, head, headRise);
+    if (arms) body.arms.pose(arms);
+    return { headRise, hands: Object.fromEntries(SIDES.map((side) => [side, body.arms.handAt(side)])), crown: inside ? null : headPlace(body) };
+  }
+
+  return { setLook, update };
+}

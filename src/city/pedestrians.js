@@ -1,0 +1,105 @@
+import * as THREE from "three";
+import { AVATAR, PEDESTRIANS } from "../config.js";
+import { loadCharacter, spawn } from "../people/character.js";
+import { randomWear } from "../people/tint.js";
+import { distanceToSegment, segmentsOf } from "./planMath.js";
+import { profileOf } from "./roadProfile.js";
+
+const SIDES = Object.freeze([-1, 1]);
+const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
+
+function walkways(plan) {
+  return plan.roads.flatMap((road) => {
+    const profile = profileOf(road);
+    if (!profile) return [];
+    const offset = profile.sidewalk > 0 ? profile.carriage / 2 + profile.sidewalk / 2 : Math.max(0, profile.carriage / 2 - PEDESTRIANS.edgeInset);
+    return segmentsOf(road.line)
+      .filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) >= PEDESTRIANS.minSegment)
+      .map(([a, b]) => ({ a, b, offset }));
+  });
+}
+
+const waysAround = (ways, player) => ways.filter(({ a, b }) => distanceToSegment(player.x, player.z, a, b) <= PEDESTRIANS.spawnFar);
+
+function routeNear(ways, player, probe) {
+  const { spawnNear, spawnFar, tries } = PEDESTRIANS;
+  for (let attempt = 0; attempt < tries && ways.length > 0; attempt += 1) {
+    const way = pickFrom(ways);
+    const length = Math.hypot(way.b[0] - way.a[0], way.b[1] - way.a[1]);
+    const dir = [(way.b[0] - way.a[0]) / length, (way.b[1] - way.a[1]) / length];
+    const side = pickFrom(SIDES);
+    const shift = [-dir[1] * way.offset * side, dir[0] * way.offset * side];
+    const from = [way.a[0] + shift[0], way.a[1] + shift[1]];
+    const at = Math.random() * length;
+    const [x, z] = [from[0] + dir[0] * at, from[1] + dir[1] * at];
+    const far = Math.hypot(x - player.x, z - player.z);
+    if (far < spawnNear || far > spawnFar || probe.inBuilding(x, z) || probe.inWater(x, z)) continue;
+    return { from, dir, length, at, heading: pickFrom(SIDES) };
+  }
+  return null;
+}
+
+function createWalker(character, group) {
+  const model = spawn(character, randomWear(character.entry, Math.random));
+  const mixer = new THREE.AnimationMixer(model);
+  const pace = PEDESTRIANS.pace[0] + Math.random() * (PEDESTRIANS.pace[1] - PEDESTRIANS.pace[0]);
+  const action = mixer.clipAction(character.clip(AVATAR.clips.walk.clip));
+  action.timeScale = pace / character.gait("walk").fullSpeed;
+  action.time = Math.random();
+  action.play();
+  model.visible = false;
+  group.add(model);
+  return { model, mixer, pace, route: null };
+}
+
+function advanced(route, pace, dt) {
+  const next = route.at + route.heading * pace * dt;
+  const turned = next < 0 || next > route.length;
+  return { ...route, heading: turned ? -route.heading : route.heading, at: Math.max(0, Math.min(route.length, next)) };
+}
+
+function stepped(walker, ways, player, probe, dt) {
+  const { model, mixer, pace } = walker;
+  const gone = !walker.route || Math.hypot(model.position.x - player.x, model.position.z - player.z) > PEDESTRIANS.despawn;
+  const current = gone ? routeNear(ways, player, probe) : walker.route;
+  model.visible = Boolean(current);
+  if (!current) return { ...walker, route: null };
+  const route = advanced(current, pace, dt);
+  model.position.set(route.from[0] + route.dir[0] * route.at, 0, route.from[1] + route.dir[1] * route.at);
+  model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
+  mixer.update(dt);
+  return { ...walker, route };
+}
+
+async function castWalkers(troupe, group) {
+  const results = await Promise.allSettled((await troupe).map(loadCharacter));
+  const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
+  const walkers = characters.length === 0 ? [] : Array.from({ length: PEDESTRIANS.count }, (_, index) => createWalker(characters[index % characters.length], group));
+  const failed = results.filter((result) => result.status === "rejected");
+  return { walkers, trouble: failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null };
+}
+
+export function createPedestrians(plan, probe, troupe) {
+  const group = new THREE.Group();
+  const ways = walkways(plan);
+  let walkers = [];
+  let around = [];
+  let sinceLook = Infinity;
+  const ready = (ways.length === 0 ? Promise.resolve({ walkers: [], trouble: null }) : castWalkers(troupe, group)).then((cast) => {
+    walkers = cast.walkers;
+    if (cast.trouble) throw cast.trouble;
+  });
+  return {
+    group,
+    ready,
+    update(player, dt) {
+      if (walkers.length === 0) return;
+      sinceLook += dt;
+      if (sinceLook >= PEDESTRIANS.lookSeconds) {
+        around = waysAround(ways, player);
+        sinceLook = 0;
+      }
+      walkers = walkers.map((walker) => stepped(walker, around, player, probe, dt));
+    },
+  };
+}

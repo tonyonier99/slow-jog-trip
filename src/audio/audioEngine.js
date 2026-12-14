@@ -1,0 +1,94 @@
+import { AUDIO, BLOW_VOICES, VOICES } from "./audioConfig.js";
+import { beatsUntil, initialBeat } from "./beatClock.js";
+import { createMusic } from "./musicPlayer.js";
+import { settingsFrom } from "./soundSettings.js";
+import { noiseBuffer, playVoice } from "./voices.js";
+
+const STORAGE_TROUBLE = "這個瀏覽器不允許儲存設定，重新整理後聲音設定會回到預設";
+
+function recall(report) {
+  try {
+    return localStorage.getItem(AUDIO.storageKey);
+  } catch {
+    report(STORAGE_TROUBLE);
+    return null;
+  }
+}
+
+function remember(settings, report) {
+  try {
+    localStorage.setItem(AUDIO.storageKey, JSON.stringify(settings));
+  } catch {
+    report(STORAGE_TROUBLE);
+  }
+}
+
+const varied = (spread) => 1 + (Math.random() * 2 - 1) * spread;
+const QUIET = Object.freeze({ beat: initialBeat, flashes: Object.freeze([]), counted: null, phaseBefore: "home" });
+
+function build(report) {
+  const context = new AudioContext();
+  const out = context.createGain();
+  out.gain.value = AUDIO.master;
+  out.connect(context.destination);
+  return { context, out, noise: noiseBuffer(context), music: createMusic(context, out, report) };
+}
+
+function countdownCues(cue, heard, phase, countdownLeft) {
+  const counted = phase === "countdown" ? Math.ceil(countdownLeft) : null;
+  if (counted !== null && counted !== heard.counted) cue("count");
+  if (phase === "running" && heard.phaseBefore === "countdown") cue("go");
+  if (phase === "summary" && heard.phaseBefore !== "summary") cue("done");
+  return counted;
+}
+
+function beatCues(cue, heard, bpm, now, audible) {
+  const due = beatsUntil(heard.beat, bpm, now, now + AUDIO.lookaheadSeconds);
+  if (audible) due.times.forEach((when) => cue("beat", when));
+  const waiting = [...heard.flashes, ...due.times];
+  return { beat: due.state, flashes: waiting.filter((when) => when > now), flashed: waiting.some((when) => when <= now) };
+}
+
+export function createAudio(report) {
+  let settings = settingsFrom(recall(report));
+  let sound = null;
+  let heard = QUIET;
+  let onBeat = () => {};
+
+  function unlock() {
+    try {
+      sound ??= build(report);
+      if (settings.music) sound.music.prime();
+      if (sound.context.state === "suspended") sound.context.resume().catch((error) => report(`聲音無法啟動（${error.message}）`));
+    } catch (error) {
+      report(`這個瀏覽器無法播放聲音（${error.message}）`);
+    }
+  }
+
+  function frame(input) {
+    if (!sound || sound.context.state !== "running") return;
+    const now = sound.context.currentTime;
+    const cue = (name, when = now, shape = {}) => playVoice(sound.context, sound.out, sound.noise, VOICES[name], when, shape);
+    const counted = settings.effects ? countdownCues(cue, heard, input.phase, input.countdownLeft) : null;
+    if (settings.effects) input.blows.forEach((kind) => cue(BLOW_VOICES[kind]));
+    if (settings.effects) Array.from({ length: Math.min(input.bumps, AUDIO.bumpsPerFrame) }, () => cue("bounce", now, { level: varied(AUDIO.vary), pitch: varied(AUDIO.vary) }));
+    const clicking = settings.beat && input.phase === "running";
+    const beats = beatCues(cue, heard, settings.bpm, now, clicking);
+    if (beats.flashed && clicking) onBeat();
+    sound.music.frame({ on: settings.music, stepsPerMinute: settings.bpm, nextStepAt: beats.beat.nextAt, now });
+    heard = { beat: beats.beat, flashes: beats.flashes, counted, phaseBefore: input.phase };
+  }
+
+  return {
+    unlock,
+    frame,
+    settings: () => settings,
+    set(changes) {
+      settings = Object.freeze({ ...settings, ...changes });
+      remember(settings, report);
+    },
+    listenBeat(handler) {
+      onBeat = handler;
+    },
+  };
+}

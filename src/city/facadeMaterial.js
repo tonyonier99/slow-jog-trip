@@ -1,0 +1,175 @@
+import * as THREE from "three";
+import { injectAfter as after } from "../shaderInject.js";
+import { CITY, FACADE } from "./cityConfig.js";
+import { districtTextures } from "./districts/index.js";
+
+const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
+const SHOP_TONES = FACADE.shopTones.map(glslColor);
+
+const VERTEX_HEAD = `
+uniform float uTile;
+attribute vec3 aFacade;
+attribute float aSeed;
+attribute vec3 aWindow;
+varying vec3 vWindow;
+varying vec2 vWall;
+varying vec3 vFacade;
+varying float vSeed;
+`;
+
+const VERTEX_TILE = `
+vMapUv *= uTile;
+vNormalMapUv *= uTile;
+vRoughnessMapUv *= uTile;
+`;
+
+const VERTEX_BODY = `
+vWall = uv;
+vFacade = aFacade;
+vSeed = aSeed;
+vWindow = aWindow;
+`;
+
+const FRAGMENT_HEAD = `
+#define FACADE_STYLE ${CITY.facadeStyle}
+#define PAINTED_TIMBER ${districtTextures().length > 0 ? 0 : 1}
+#define SILL ${FACADE.sillShare.toFixed(2)}
+uniform float uNight;
+varying vec3 vWindow;
+varying vec2 vWall;
+varying vec3 vFacade;
+varying float vSeed;
+float facadeGlass = 0.0;
+float facadeLit = 0.0;
+const vec3 SHOP_TONES[${SHOP_TONES.length}] = vec3[${SHOP_TONES.length}](${SHOP_TONES.join(", ")});
+float fhash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 blend = smoothstep(0.0, 1.0, fract(p));
+  return mix(mix(fhash(cell), fhash(cell + vec2(1.0, 0.0)), blend.x), mix(fhash(cell + vec2(0.0, 1.0)), fhash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
+}
+float inside(float v, float lo, float hi) { return step(lo, v) * step(v, hi); }
+`;
+
+const FRAGMENT_COLOR = `
+if (vFacade.x > 0.0) {
+  float bays = floor(vFacade.x / ${FACADE.bay.toFixed(2)});
+  float storey = vWall.y / ${CITY.levelHeight.toFixed(2)};
+  float storeyId = floor(storey);
+  float ly = fract(storey);
+  float grimeBase = smoothstep(0.0, 1.8, vWall.y + (vnoise(vec2(vWall.x * 0.7 + vSeed, 3.0)) - 0.5) * 1.4);
+  diffuseColor.rgb *= mix(0.6, 1.0, grimeBase);
+  float streak = vnoise(vec2(vWall.x * 4.5 + vSeed * 3.0, vWall.y * 0.22));
+  diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.58, 0.9, streak);
+  diffuseColor.rgb *= 0.88 + 0.22 * vnoise(vWall.xy * 0.3 + vSeed);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.9, 0.8), 0.5 * smoothstep(0.62, 0.95, vnoise(vWall.xy * vec2(0.5, 0.9) + vSeed * 7.0)) * (1.0 - grimeBase * 0.6));
+  if (bays >= 1.0 && storeyId < vFacade.z) {
+    float bx = vWall.x / (vFacade.x / bays);
+    float bayId = floor(bx);
+    float lx = fract(bx);
+    float pick = fhash(vec2(bayId + vSeed * 7.0, storeyId + vSeed * 3.0));
+    float wide = vWindow.x;
+    float tall = vWindow.y;
+    vec3 frame = mix(vec3(0.16), vec3(0.78), vWindow.z);
+    float ground = step(storeyId, 0.5);
+    float shop = ground * step(0.5, vFacade.y);
+    float left = mix(0.5 - wide / 2.0, 0.05, shop);
+    float right = mix(0.5 + wide / 2.0, 0.95, shop);
+    float low = mix(SILL, 0.03, shop);
+    float high = mix(SILL + tall, 0.72, shop);
+    float door = ground * (1.0 - shop) * step(pick, 0.3);
+    left = mix(left, 0.32, door); right = mix(right, 0.68, door); low = mix(low, 0.0, door); high = mix(high, 0.66, door);
+    float opening = inside(lx, left, right) * inside(ly, low, high);
+    #if FACADE_STYLE == 2
+    vec3 shopTone = SHOP_TONES[int(fhash(vec2(vSeed, 8.0)) * ${SHOP_TONES.length}.0)];
+    frame = mix(frame, shopTone * ${FACADE.shopTrim.toFixed(2)}, shop);
+    diffuseColor.rgb = mix(diffuseColor.rgb, shopTone * (0.9 + 0.1 * step(0.04, fract(lx * 4.0))), shop * step(ly, ${FACADE.shopTop.toFixed(2)}) * (1.0 - opening));
+    #endif
+    float pane = inside(lx, left + 0.035, right - 0.035) * inside(ly, low + 0.03, high - 0.03);
+    float shutter = shop * step(pick, 0.3);
+    vec3 glass = mix(vec3(0.04, 0.055, 0.07), vec3(0.62, 0.6, 0.55), step(0.62, pick) * (1.0 - shop) * 0.8);
+    vec3 shutterColor = ${glslColor(FACADE.shutterTone)} * (0.8 + 0.2 * step(0.5, fract(ly * 24.0)));
+    vec3 doorColor = mix(vec3(0.2, 0.16, 0.13), vec3(0.3, 0.33, 0.36), step(0.5, fhash(vec2(vSeed, 4.0))));
+    vec2 paneAt = vec2((lx - left) / (right - left), (ly - low) / (high - low));
+    float shelfRow = floor(paneAt.y * 5.0);
+    vec2 shelfAt = vec2(fract(paneAt.x * 13.0), fract(paneAt.y * 5.0));
+    float stock = fhash(vec2(floor(paneAt.x * 13.0) + bayId * 9.0 + vSeed, shelfRow + storeyId));
+    vec3 goods = mix(vec3(0.55, 0.5, 0.44), 0.45 + 0.3 * cos(6.2831 * (stock + vec3(0.0, 0.33, 0.67))), 0.3);
+    vec3 backWall = mix(vec3(0.5, 0.45, 0.38), vec3(0.38, 0.42, 0.46), fhash(vec2(bayId + vSeed, 5.0)));
+    vec3 interior = mix(backWall * 0.7, goods, inside(shelfAt.x, 0.15, 0.85) * inside(shelfAt.y, 0.08, 0.2 + 0.5 * stock) * step(0.2, stock));
+    interior = mix(interior, vec3(0.12, 0.1, 0.09), step(0.9, shelfAt.y));
+    interior = mix(interior, vec3(0.95, 0.92, 0.82), inside(paneAt.y, 0.9, 0.97));
+    interior *= mix(0.55, 1.0, smoothstep(0.0, 0.25, paneAt.y));
+    glass = mix(glass, interior * 0.42, shop * 0.6);
+    vec3 fill = mix(glass, shutterColor, shutter);
+    fill = mix(fill, doorColor, door);
+    fill *= mix(1.0, 0.45, smoothstep(high - 0.09, high - 0.03, ly));
+    float upper = (1.0 - ground);
+    #if FACADE_STYLE == 2 && PAINTED_TIMBER == 1
+    float timber = upper * step(fhash(vec2(vSeed, 6.0)), 0.45);
+    float beams = max(max(step(lx, 0.035), step(0.965, lx)), max(step(ly, 0.05), step(abs(fract(lx * 2.0 + ly * 1.4) - 0.5), 0.03) * step(ly, low - 0.02)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.13, 0.09), timber * beams);
+    #endif
+    #if FACADE_STYLE == 1
+    fill = mix(fill, vec3(0.7, 0.72, 0.72), upper * step(0.35, pick) * (1.0 - step(0.18, fract(ly * 16.0))) );
+    #endif
+    float homeWindow = (1.0 - shop) * (1.0 - door);
+    float drawn = fhash(vec2(bayId + vSeed * 11.0, storeyId * 5.0 + 2.0));
+    float fold = 0.8 + 0.2 * sin(paneAt.x * 70.0 + pick * 20.0);
+    vec3 curtain = mix(vec3(0.8, 0.78, 0.72), vec3(0.58, 0.64, 0.68), fhash(vec2(bayId * 3.0 + vSeed, storeyId))) * fold;
+    float cover = homeWindow * max(step(paneAt.x, drawn * 0.5), step(1.0 - drawn * 0.5 * step(0.4, pick), paneAt.x));
+    fill = mix(fill, curtain * 0.5, cover * 0.9);
+    fill *= 1.0 - 0.5 * homeWindow * smoothstep(0.1, 0.0, paneAt.x);
+    float mullion = homeWindow * max(step(abs(paneAt.x - 0.5), 0.02), step(abs(paneAt.y - 0.64), 0.016) * step(0.5, pick));
+    fill = mix(fill, frame, mullion);
+    float sill = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.035, low);
+    float sillShade = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.1, low - 0.035);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.7), sill);
+    diffuseColor.rgb *= 1.0 - 0.22 * sillShade;
+    diffuseColor.rgb = mix(diffuseColor.rgb, frame, opening);
+    diffuseColor.rgb = mix(diffuseColor.rgb, fill, pane);
+    diffuseColor.rgb *= mix(1.0, 0.55, shop * inside(ly, 0.75, 0.99));
+    diffuseColor.rgb *= mix(1.0, 0.8, (1.0 - ground) * inside(ly, 0.0, 0.035));
+    facadeGlass = pane * (1.0 - shutter) * (1.0 - door) * (1.0 - 0.7 * cover) * (1.0 - mullion);
+    float awake = mix(step(0.58, fhash(vec2(bayId + vSeed * 5.0, storeyId * 3.0 + 9.0))), step(0.25, pick), shop);
+    facadeLit = facadeGlass * awake;
+  }
+}
+{
+  float wallLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  float kept = ${FACADE.albedoKnee.toFixed(3)} + ${(FACADE.albedoCap - FACADE.albedoKnee).toFixed(3)} * (1.0 - exp(-max(wallLuma - ${FACADE.albedoKnee.toFixed(3)}, 0.0) / ${(FACADE.albedoCap - FACADE.albedoKnee).toFixed(3)}));
+  diffuseColor.rgb *= min(1.0, kept / max(wallLuma, 0.0001));
+}
+`;
+
+const FRAGMENT_ROUGH = "roughnessFactor = mix(roughnessFactor, 0.07, facadeGlass);";
+const FRAGMENT_METAL = "metalnessFactor = mix(metalnessFactor, 0.55, facadeGlass);";
+const FRAGMENT_FLAT = "normal = normalize(mix(normal, nonPerturbedNormal, facadeGlass));";
+const FRAGMENT_GLOW = `totalEmissiveRadiance += facadeLit * uNight * vec3(1.0, 0.8, 0.52) * ${FACADE.windowGlow.toFixed(2)};`;
+
+function wallMaterial(textures, name, night) {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
+  const tile = { value: 1 / (FACADE.tileMeters[name] ?? FACADE.textureTile) };
+  material.color.setScalar(FACADE.gain[name] ?? 1);
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = night;
+    shader.uniforms.uTile = tile;
+    const vertex = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <uv_vertex>", VERTEX_TILE);
+    shader.vertexShader = after(vertex, "#include <begin_vertex>", VERTEX_BODY);
+    let fragment = after(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD);
+    fragment = after(fragment, "#include <color_fragment>", FRAGMENT_COLOR);
+    fragment = after(fragment, "#include <roughnessmap_fragment>", FRAGMENT_ROUGH);
+    fragment = after(fragment, "#include <metalnessmap_fragment>", FRAGMENT_METAL);
+    fragment = after(fragment, "#include <normal_fragment_maps>", FRAGMENT_FLAT);
+    shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
+  };
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}`;
+  return material;
+}
+
+export function createFacadeMaterials(textures) {
+  const night = { value: 0 };
+  const names = [...new Set([...CITY.wallTextures, ...districtTextures()])];
+  const materials = Object.fromEntries(names.map((name) => [name, wallMaterial(textures, name, night)]));
+  return { materials, setNight: (level) => { night.value = level; } };
+}
