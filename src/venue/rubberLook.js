@@ -5,11 +5,12 @@ import { RUBBER_LOOK } from "./groundLookConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 import { FLOOD_NIGHT } from "./venueFloods.js";
 
-const { worn, stride, patch, stain, dust, scuff, spikes, puddle, bendRadius } = RUBBER_LOOK;
+const { worn, stride, patch, stain, dust, scuff, spikes, puddle, grain, bendRadius } = RUBBER_LOOK;
 
 const FUNCTIONS = `uniform float uFloodNight;
 ${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
 uniform vec2 uRubberLane;
+uniform float uRubberDust;
 float rubberWet;
 float rubberDust;
 float rubberAlong(vec2 uw) {
@@ -64,9 +65,11 @@ const SHADE = `
   rubberWet = smoothstep(${glsl(stain.from)}, ${glsl(stain.to)}, rubberField) * (1.0 - rubberPatch);
   diffuseColor.rgb *= mix(1.0, ${glsl(stain.tint)}, rubberWet);
   float rubberSun = texNoise(vGround / ${glsl(dust.meters)} + 21.0) * 0.6 + texNoise(vGround / ${glsl(dust.fineMeters)} + 9.0) * 0.4;
-  rubberDust = smoothstep(${glsl(dust.from)}, ${glsl(dust.to)}, rubberSun) * ${glsl(dust.depth)};
+  rubberDust = smoothstep(${glsl(dust.from)}, ${glsl(dust.to)}, rubberSun) * uRubberDust;
   float rubberGrey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(rubberGrey) * ${glsl(dust.lift)} + ${glslVec3(dust.color)}, rubberDust);
+  diffuseColor.rgb *= 1.0 + ${glsl(grain.mottleDepth)} * (texNoise(vGround / ${glsl(grain.mottleMeters)} + 47.0) - 0.5) * 2.0;
+  diffuseColor.rgb *= 1.0 + ${glsl(grain.depth)} * (texNoise(vGround / ${glsl(grain.meters)} + 37.0) - 0.5) * 2.0;
   float rubberScuff = smoothstep(${glsl(scuff.from)}, ${glsl(scuff.to)}, texNoise(vGround / ${glsl(scuff.meters)} + 4.0));
   diffuseColor.rgb *= 1.0 - ${glsl(scuff.depth)} * rubberScuff;
 ${SPIKES}${PUDDLES}
@@ -74,12 +77,13 @@ ${SPIKES}${PUDDLES}
 
 const grainOf = (shade) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(RUBBER_LOOK.detail)});`;
 
-const FLOOD_GLARE = `reflectedLight.directSpecular *= mix(1.0, ${glsl(RUBBER_LOOK.floodSpecular)}, uFloodNight);`;
+const FLOOD_GLARE = `reflectedLight.directSpecular *= mix(1.0, ${glsl(RUBBER_LOOK.floodSpecular)}, uFloodNight) * ${glsl(RUBBER_LOOK.sheen.direct)};
+reflectedLight.indirectSpecular *= ${glsl(RUBBER_LOOK.sheen.indirect)};`;
 
 const ROUGH = `roughnessFactor = min(1.0, roughnessFactor * mix(1.0, ${glsl(stain.roughness)}, rubberWet) + rubberDust * ${glsl(dust.roughness)});`;
 
-export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade }) {
-  const uniforms = { ...frameUniforms(track), uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform, uFloodNight: FLOOD_NIGHT };
+export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade, dustDepth = dust.depth }) {
+  const uniforms = { ...frameUniforms(track), uRubberDust: { value: dustDepth }, uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform, uFloodNight: FLOOD_NIGHT };
   return extendShader(material, `venue-rubber-look-${shade.join(",")}`, (shader) => {
     Object.assign(shader.uniforms, uniforms);
     const head = injectAfter(shader.fragmentShader, "#include <common>", FUNCTIONS);

@@ -14,7 +14,7 @@ export const GRASS_LOOK = Object.freeze({
 
 export const GROUND_LOOK = Object.freeze({
   fengchia: Object.freeze({
-    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xc6accc }),
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xc6b2a6 }),
     dryShare: 0.35,
     stripeShare: 0.8,
     edgeShare: 0.55,
@@ -33,6 +33,7 @@ export const RUBBER_LOOK = Object.freeze({
   texture: "rubber_004",
   meanLuma: 0.0254,
   floodSpecular: 0.3,
+  sheen: Object.freeze({ direct: 0.2, indirect: 0.1 }),
   detail: 0.85,
   shade: Object.freeze([0.38, 0.3, 0.2]),
   worn: Object.freeze({ lanes: Object.freeze([1.4, 2.9]), tint: Object.freeze([1.16, 1.12, 1.1]), breakMeters: 1.6, depth: 0.85 }),
@@ -43,10 +44,11 @@ export const RUBBER_LOOK = Object.freeze({
   scuff: Object.freeze({ meters: 0.6, from: 0.6, to: 0.85, depth: 0.12 }),
   spikes: Object.freeze({ zones: Object.freeze([Object.freeze([0, 26, 0.75]), Object.freeze([76, 92, 0.4])]), ramp: 3, meters: 0.022, from: 0.72, to: 0.86, depth: 0.35, fade: Object.freeze([0.3, 1]), scuffTint: Object.freeze([1.12, 1.08, 1.06]), scuffShare: 0.55 }),
   puddle: Object.freeze({ meters: 3.4, fineMeters: 0.9, level: 0.74, ring: 0.012, ringLift: 1.1, silt: 0.92, share: 0.85 }),
+  grain: Object.freeze({ meters: 0.0045, depth: 0.28, mottleMeters: 0.32, mottleDepth: 0.07 }),
   bendRadius: 40,
   venues: Object.freeze({
-    fengchia: Object.freeze({ shade: Object.freeze([0.27, 0.38, 0.37]), surfaces: Object.freeze(["track", "dZone", "apron"]) }),
-    meilun: Object.freeze({ shade: Object.freeze([0.21, 0.11, 0.08]), surfaces: Object.freeze(["track", "dZone"]) }),
+    fengchia: Object.freeze({ shade: Object.freeze([0.29, 0.19, 0.2]), dust: 0.15, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
+    meilun: Object.freeze({ shade: Object.freeze([0.21, 0.11, 0.08]), dust: 0.25, surfaces: Object.freeze(["track", "dZone"]) }),
   }),
 });
 
@@ -149,4 +151,17 @@ export const LOT_STAIN = Object.freeze({
   lift: 0.005,
   tyre: Object.freeze({ gap: 1.55, width: 0.2, depth: 0.3 }),
   salt: 83,
+});
+
+export const CONTACT_SHADE = Object.freeze({
+  touch: 0.12,
+  minHeight: 0.06,
+  maxSpan: 12,
+  skip: Object.freeze(["net", "cageNet", "gridRail", "railBars", "ladderRungs", "sand", "flag", "frond", "mural", "lamp"]),
+  skipPrefixes: Object.freeze(["wire:", "mesh:", "rubber:", "title:"]),
+  margin: Object.freeze({ min: 0.08, max: 0.45, perHeight: 0.3 }),
+  lift: 0.05,
+  strength: 0.55,
+  fade: Object.freeze([35, 70]),
+  order: -2,
 });

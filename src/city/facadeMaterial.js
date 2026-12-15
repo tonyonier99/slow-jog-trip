@@ -5,6 +5,7 @@ import { districtTextures } from "./districts/index.js";
 import { GLASS_METAL, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD, ROOM_LOOK, ROOM_VERTEX_BODY, ROOM_VERTEX_HEAD, roomGlow } from "./facadeRooms.js";
 import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
 import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
+import { GRILLE } from "./facadeGrille.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
 
 const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
@@ -79,7 +80,7 @@ if (vFacade.x > 0.0) {
     float pick = fhash(vec2(bayId + vSeed * 7.0, storeyId + vSeed * 3.0));
     float wide = vWindow.x;
     float tall = vWindow.y;
-    vec3 frame = mix(vec3(0.16), vec3(0.78), vWindow.z);
+    vec3 frame = mix(vec3(0.16), vec3(0.78), mod(vWindow.z, 2.0));
     float ground = step(storeyId, 0.5);
     float shop = ground * step(0.5, vFacade.y);
     float left = mix(0.5 - wide / 2.0, 0.05, shop);
@@ -122,7 +123,7 @@ if (vFacade.x > 0.0) {
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.13, 0.09), timber * beams);
     #endif
     #if FACADE_STYLE == 1
-    fill = mix(fill, vec3(0.7, 0.72, 0.72), upper * step(0.35, pick) * (1.0 - step(0.18, fract(ly * 16.0))) );
+    ${GRILLE}
     #endif
     float homeWindow = (1.0 - shop) * (1.0 - door);
     float drawn = fhash(vec2(bayId + vSeed * 11.0, storeyId * 5.0 + 2.0));
@@ -187,7 +188,8 @@ function wallMaterial(textures, name, night) {
 
 export function createFacadeMaterials(textures) {
   const night = FACADE_NIGHT;
-  const names = [...new Set([...CITY.wallTextures, ...districtTextures()])];
+  const lookWalls = (CITY.looks ?? []).flatMap((look) => [look.wall, ...(look.walls ?? [])]).filter(Boolean);
+  const names = [...new Set([...CITY.wallTextures, ...districtTextures(), ...lookWalls])];
   const materials = Object.fromEntries(names.map((name) => [name, wallMaterial(textures, name, night)]));
   return {
     materials,

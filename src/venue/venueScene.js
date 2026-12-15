@@ -18,20 +18,25 @@ import { createGrabbables, shelfPieces } from "./grabbables.js";
 import { buildGroundLook } from "./groundLook.js";
 import { createStandGrime } from "./standGrime.js";
 import { buildVista } from "./venueVista.js";
+import { contactShade } from "./contactShade.js";
 import { CITY } from "../city/cityConfig.js";
 
 const set = (pieces, { x, z, yaw }) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 
-function structures(layout, textures, plan) {
+const groundedPieces = (layout) => [
+  ...layout.kit.flatMap((item) => set(kitPieces(item), item)),
+  ...layout.props.flatMap((item) => set(propPieces(item), item)),
+  ...layout.things.shelves.flatMap((shelf) => set(shelfPieces(), shelf)),
+];
+
+function structures(layout, textures, plan, grounded) {
   const pieces = [
     ...plan.landmarks.flatMap(landmarkPieces),
     ...wallPieces(plan),
     ...layout.stands.flatMap((stand) => set(standPieces(stand), stand)),
     ...layout.arcs.flatMap((arc) => arcPieces(layout.track, arc)),
-    ...layout.kit.flatMap((item) => set(kitPieces(item), item)),
-    ...layout.props.flatMap((item) => set(propPieces(item), item)),
+    ...grounded,
     ...kerbPieces(layout.track),
-    ...layout.things.shelves.flatMap((shelf) => set(shelfPieces(), shelf)),
   ];
   return quietNets(assemble(pieces, createVenueMaterials(textures, pieces)));
 }
@@ -41,6 +46,7 @@ export function createVenue(layout, textures, troupe, plan, plants) {
   const floods = createFloods(layout.glows, layout.track.world(0, 0));
   const fists = createFists();
   const things = createGrabbables(layout.things);
+  const grounded = groundedPieces(layout);
 
   function update(player, dt, hands, arms) {
     floods.follow(player);
@@ -53,7 +59,7 @@ export function createVenue(layout, textures, troupe, plan, plants) {
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), trackDetail(layout), structures(layout, textures, plan), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

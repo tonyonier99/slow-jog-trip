@@ -15,6 +15,7 @@ const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
 const NOT_FACADE = Object.freeze([0, 0, 0]);
 const NO_WINDOW = Object.freeze([0, 0, 0]);
 const UP = Object.freeze([0, 1, 0]);
+const NO_GRILLE = 2;
 
 function levelsFor(building, index, area) {
   if (building.levels) return building.levels;
@@ -42,6 +43,8 @@ function walledIn(probe, mid, normal) {
   return Boolean(reached) && probe.inBuilding(...reached);
 }
 
+const pickOf = (list, index, salt) => (list?.length ? list[Math.floor(hash(index, salt) * list.length)] : null);
+
 export function describeBuildings(plan, probe) {
   const districtAt = districtFinder(plan);
   return plan.buildings
@@ -59,12 +62,14 @@ export function describeBuildings(plan, probe) {
         const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
         const normal = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
         const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        const kind = walledIn(probe, mid, normal) ? null : probe.roadKindAt(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe);
+        const walled = walledIn(probe, mid, normal);
+        const kind = walled ? null : probe.roadKindAt(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe);
         const shop = district?.shopFront === false ? false : (Boolean(district?.shopFront) && kind !== null) || FACADE.shopKinds.includes(kind) || (kind === "lane" && hash(index, 11) < FACADE.laneShopShare);
-        return { a, b, length, normal, mid, shop, kind, faces: kind !== null };
+        return { a, b, length, normal, mid, shop, kind, faces: kind !== null, open: !walled && !probe.inBuilding(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe) };
       });
       const opening = named?.window ? { ...windowOf(index, look), ...named.window } : windowOf(index, look);
-      return { index, ring, levels, edges, district, named, use: building.use, name: building.name, opening, wall: named?.wall ?? district?.wallFor?.(building, index) ?? look.wallTextures[Math.floor(hash(index, 4) * look.wallTextures.length)], center, tone: named?.tone ?? look.tones[Math.floor(hash(index, 2) * look.tones.length)] };
+      const wall = named?.wall ?? pickOf(named?.walls, index, 4) ?? district?.wallFor?.(building, index) ?? pickOf(look.wallTextures, index, 4);
+      return { index, ring, levels, edges, district, named, use: building.use, name: building.name, opening, wall, center, tone: named?.tone ?? pickOf(named?.tones, index, 2) ?? pickOf(look.tones, index, 2) };
     })
     .filter(Boolean);
 }
@@ -244,7 +249,7 @@ export function buildBuildings(buildings, materials, roofs) {
   buildings.forEach((building) => {
     const walls = buffersFor(byWall, building.wall);
     const opening = building.opening;
-    const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, opening.lightFrame ? 1 : 0] };
+    const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, (opening.lightFrame ? 1 : 0) + (building.named?.grille === false ? NO_GRILLE : 0)] };
     pushWalls(walls, building, color.setHex(building.tone), seed);
     pushRoofBands(walls, building, seed);
     pushRoof(walls, tiled, building, seed);

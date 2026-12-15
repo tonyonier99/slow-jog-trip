@@ -1,5 +1,6 @@
 import { blockRow } from "./skylineRows.js";
 import { NAMED_LOOKS } from "./namedLooks.js";
+import { GENERAL_LOOKS } from "./generalLooks.js";
 
 const SKYLINE = Object.freeze({ depth: Object.freeze([14, 22]), width: Object.freeze([22, 42]), gap: 5, levels: Object.freeze([5, 16]) });
 
@@ -196,7 +197,8 @@ export const CITIES = Object.freeze({
   fengchia: Object.freeze({
     venue: "fengchia",
     dress: true,
-    looks: NAMED_LOOKS.fengchia,
+    openSides: true,
+    looks: Object.freeze([...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
     additions: Object.freeze([
       ...blockRow({ ...SKYLINE, from: [252, -286], to: [252, 286], seed: 11 }),
       ...blockRow({ ...SKYLINE, from: [236, -268], to: [-286, -268], seed: 47 }),
@@ -231,7 +233,8 @@ export const CITIES = Object.freeze({
   meilun: Object.freeze({
     venue: "meilun",
     dress: true,
-    looks: NAMED_LOOKS.meilun,
+    openSides: true,
+    looks: Object.freeze([...NAMED_LOOKS.meilun, ...GENERAL_LOOKS.meilun]),
     people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.06, looks: Object.freeze({ sport: 6, casual: 6, local: 3, work: 0.5 }) }),
     country: "taiwan",
     facadeStyle: 1,
@@ -257,7 +260,7 @@ export const CITIES = Object.freeze({
       uses: Object.freeze(["school", "library"]),
       names: Object.freeze(["高中", "國中", "國小"]),
       minLevels: 2,
-      share: 0.5,
+      share: 0,
       salt: 23,
       nudge: 0.04,
       bands: Object.freeze([Object.freeze({ color: 0x3fb5a3, height: 0.75 }), Object.freeze({ color: 0xe48aa2, height: 0.3 })]),

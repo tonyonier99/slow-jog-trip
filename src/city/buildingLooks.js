@@ -6,8 +6,12 @@ import { pushSawtooth } from "./namedSawtooth.js";
 import { pushCorridorDrips, pushCorridorPosts, pushEave, pushStairCore } from "./namedDetails.js";
 import { QUALITY } from "../quality.js";
 
+const byName = (look, name) => Boolean(name) && (look.name === name || Boolean(look.names?.includes(name)));
+const byUse = (look, use) => Boolean(look.uses?.includes(use));
+const byPlace = (look, center) => Boolean(look.at) && Math.hypot(center[0] - look.at[0], center[1] - look.at[1]) <= look.within;
+
 export function namedLookOf(building, center) {
-  return (CITY.looks ?? []).find((look) => (look.name && look.name === building.name) || (look.at && Math.hypot(center[0] - look.at[0], center[1] - look.at[1]) <= look.within)) ?? null;
+  return (CITY.looks ?? []).find((look) => byName(look, building.name) || byUse(look, building.use) || byPlace(look, center)) ?? null;
 }
 
 const longEdges = (building) => building.edges.filter((edge) => edge.length >= DRESS.band.minEdge);

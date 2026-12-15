@@ -22,9 +22,9 @@ export const VENUE_LOOK = Object.freeze({
   frameRed: look(0xb8362c, 0.6),
   hurdleBlack: look(0x1e1f21, 0.6),
   mat: look(0x2a57a5, 0.75),
-  wood: look(0x9a7650, 0.8),
+  wood: textured("dark_wooden_planks", 0xe8dccb, 1.2),
   cone: look(0xe2571f, 0.6),
-  sand: textured("sand_01", 0xd8c9a4, 2.4),
+  sand: textured("sand_01", 0xc7ad84, 1.6),
   rubber: look(0x4a4744, 0.9),
   bronze: look(0x8f7c63, 0.45, 0.55),
   whitewash: textured("white_stucco_02", 0xcfccc3, 2),
@@ -46,8 +46,8 @@ export const VENUE_LOOK = Object.freeze({
 const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });
 
 export const NETTING = Object.freeze({
-  goal: netting(0xd9d8d2, 0.12, 0.1, { knot: Object.freeze({ size: 1.1, shade: 0.82 }) }),
-  cage: netting(0x2b2f2c, 0.1, 0.09, { knot: Object.freeze({ size: 1.1, shade: 0.9 }) }),
+  goal: netting(0xcfcec8, 0.12, 0.04, { knot: Object.freeze({ size: 1.6, shade: 0.8 }) }),
+  cage: netting(0x2b2f2c, 0.1, 0.05, { knot: Object.freeze({ size: 1.5, shade: 0.9 }) }),
   rail: netting(0x8b4f33, 0.12, 0.3, { bars: true, roughness: 0.7 }),
   rungs: netting(0x9aa1a6, 0.3, 0.16, { bars: true, roughness: 0.45, metalness: 0.6 }),
   grid: netting(0xe2e4e1, 0.075, 0.13, { roughness: 0.55, metalness: 0.2 }),

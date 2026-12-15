@@ -11,7 +11,7 @@ import { GRASS_LOOK, GROUND_LOOK, RUBBER_LOOK } from "./groundLookConfig.js";
 import { venueIdOf } from "./groundFrame.js";
 import { grassUniforms, withGrassLook } from "./grassLook.js";
 import { withRubberLook } from "./rubberLook.js";
-import { rubberShadeOf } from "./rubberTone.js";
+import { rubberDustOf, rubberShadeOf } from "./rubberTone.js";
 import { grassBlades } from "./grassBlades.js";
 import { QUALITY } from "../quality.js";
 
@@ -79,7 +79,7 @@ const RELIEF = new THREE.Vector2(TRACK.relief, TRACK.relief);
 const shadeOf = (venue, surfaceName) => rubberShadeOf(venueIdOf(venue), surfaceName);
 
 const rubber = (textures, venue, surfaceName, track, lanes = false) =>
-  withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint: venue.colors[surfaceName] }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes, shade: shadeOf(venue, surfaceName) });
+  withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint: venue.colors[surfaceName] }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes, shade: shadeOf(venue, surfaceName), dustDepth: rubberDustOf(venueIdOf(venue), surfaceName) });
 const turfOf = (venue) => ({ ...INFIELD[venue.infield.surface], ...GROUND_LOOK[venueIdOf(venue)].turf });
 const grass = (textures, look, venue, track) => withGrassLook(surface(textures, look, { roughness: GRASS_LOOK.roughness, roughnessMap: null }), grassUniforms(venueIdOf(venue), venue, track));
 

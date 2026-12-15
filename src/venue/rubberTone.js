@@ -14,3 +14,8 @@ export function rubberTone(hex, shade) {
   const [r, g, b] = channels(hex).map((value, index) => Math.round(Math.min(1, toSrgb(toLinear(value) * shade[index])) * BYTE));
   return (r << 16) | (g << 8) | b;
 }
+
+export function rubberDustOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look && look.surfaces.includes(surfaceName) ? look.dust : RUBBER_LOOK.dust.depth;
+}

@@ -79,7 +79,7 @@ const SAND = profile({
   dust: Object.freeze({ depth: 0, color: Object.freeze([0.4, 0.36, 0.3]) }),
   speck: Object.freeze({ meters: 0.012, from: 0.8, to: 0.93, depth: 0.4, tint: Object.freeze([0.55, 0.5, 0.45]) }),
   rough: Object.freeze({ meters: 0.6, depth: 0.15 }),
-  bump: Object.freeze({ meters: 0.05, depth: 0.004 }),
+  bump: Object.freeze({ meters: 0.03, depth: 0.007 }),
 });
 
 export const WEATHER_PROFILES = Object.freeze({ sand: SAND, masonry: MASONRY, paint: PAINT, metal: METAL, cloth: CLOTH, seat: SEAT, granular: GRANULAR, paintedMetal: PAINTED_METAL, limewash: LIMEWASH });

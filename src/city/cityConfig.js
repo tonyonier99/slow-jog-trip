@@ -430,6 +430,7 @@ export const FACADE = Object.freeze({
   sightSteps: Object.freeze([0.15, 0.3, 0.45, 0.6, 0.75, 0.9]),
   shopKinds: Object.freeze(["walk", "paved", "street", "avenue"]),
   laneShopShare: 0.4,
+  grille: Object.freeze({ share: 0.65, every: 0.12, rail: 0.32, bar: 0.022, near: 18, far: 45, light: 0xb8bab8, rust: 0x3e3530, rustShare: 0.35 }),
 });
 
 export const LABELS = Object.freeze({
@@ -519,8 +520,12 @@ export const DETAIL = Object.freeze({
   shutter: Object.freeze({ width: 0.3, depth: 0.045 }),
   balcony: Object.freeze({ fromLevels: 4, minLength: 6, depth: 1.1, slab: 0.14, rail: 1.05, panel: 0.07, inset: 0.25 }),
   awning: Object.freeze({ top: 2.95, drop: 0.45, reach: 1.15, valance: 0.18, inset: 0.15 }),
-  roof: Object.freeze({ hut: Object.freeze([2.6, 2.3, 2.4]), tank: Object.freeze([1.3, 1.5]), share: 0.55 }),
+  roof: Object.freeze({ hut: Object.freeze([2.6, 2.3, 2.4]), share: 0.55 }),
   pipe: Object.freeze({ inset: 0.18, size: 0.09 }),
+  hood: Object.freeze({ skip: 0.35, rise: 0.14, reach: 0.5, drop: 0.2, margin: 0.12, lip: 0.04, underShade: 0.55 }),
+  shed: Object.freeze({ height: 2.5, along: Object.freeze([0.45, 0.85]), deep: Object.freeze([4, 8]), inset: 0.5, rise: 0.55, overhang: 0.25, minLevels: 2, minLength: 2 }),
+  roundTank: Object.freeze({ sides: 8, lowSides: 4, radius: 0.62, height: 1.45, legs: 0.45, leg: 0.06 }),
+  grille: Object.freeze({ inset: 0.07, proud: 0.012, color: 0x3d4043 }),
   colors: Object.freeze({
     lightFrame: 0xc8c8c4, darkFrame: 0x2a2c2e, unit: 0xd9d8d2, metal: 0x6f7377, pipe: 0x8b8e8c, concrete: 0x9a9892, steel: 0xb9bdc0,
     shutters: Object.freeze([0x35574a, 0x3c5273, 0x6b332a, 0x8a8f7a, 0x4a4f55]),
