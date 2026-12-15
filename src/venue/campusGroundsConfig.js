@@ -33,7 +33,8 @@ export const ENTRANCE = Object.freeze({
   ramp: Object.freeze({ length: 7.5, width: 1.5, inset: 0.2, low: 0.04, thick: 0.18 }),
   rail: Object.freeze({ height: 0.9, radius: 0.025, every: 1.25, tube: 0.045, sides: 8 }),
   wing: Object.freeze({ thick: 0.5, height: 0.95 }),
-  hedge: Object.freeze({ length: 6, out: 1.1, scale: 0.55, lift: 0.0 }),
+  hedge: Object.freeze({ length: 6, out: 1.1, scale: 0.55, lift: 0.0, gap: 0.4 }),
+  rampSide: 1,
 });
 
 export const PORCH = Object.freeze({
@@ -59,7 +60,9 @@ const letters = (spec) => Object.freeze({ font: LETTER_FONT, roughness: 0.4, met
 export const SIGN_LETTERS = Object.freeze({
   pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([1.5, 6.66]), lift: 9.05, across: 0, gap: 0.015, ink: 0xc09a4e }),
   wallName: letters({ text: "人言大樓", upright: false, rtl: true, size: Object.freeze([4.43, 0.66]), lift: 0.925, across: 0, gap: 0.01, ink: 0xb89048 }),
-  hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.57, 0.88]), lift: 2.2, across: -6.7, gap: 0.16, ink: 0xb8913f }),
+  qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([6.2, 0.5]), lift: 4.6, across: 0, gap: 0.02, ink: 0x57524b, metalness: 0.15 }),
+  adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: 8.9, across: 0, gap: 0.03, ink: 0xb8913f }),
+  hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: 2.97, across: 4.65, gap: 0.2, ink: 0xb8913f }),
 });
 
 export const BOARD = Object.freeze({
@@ -110,6 +113,8 @@ export const GROUND_SITES = Object.freeze({
       hedges: list({ line: Object.freeze([at(-78.5, 143.2), at(-57.5, 142.9)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-46.8, 142.8), at(-26, 142.5)]), scale: 0.75, lift: 0 }),
       lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
     },
+    { view: 120, plates: list({ key: "qiuName", at: at(-97, 278.66), yaw: NORTH }) },
+    { view: 120, plates: list({ key: "adminName", at: at(-223.4, 252.55), yaw: NORTH }) },
   ),
 });
 

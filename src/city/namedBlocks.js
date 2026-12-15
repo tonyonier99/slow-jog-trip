@@ -1,0 +1,44 @@
+// 規則見 docs/技術規範.md 第 9 節第 49 條（逢甲校舍逐棟照照片：凸出量體、窗、外伸屋簷）。
+import * as THREE from "three";
+import { DRESS } from "./dressConfig.js";
+import { frameOf, pushBox, pushSlab, pushSolidBox } from "./detailBuffers.js";
+import { QUALITY } from "../quality.js";
+
+const FULL = QUALITY.id === "high";
+const longEdges = (building) => building.edges.filter((edge) => edge.length >= DRESS.band.minEdge);
+const gapTo = (edge, [x, z]) => Math.hypot(edge.mid[0] - x, edge.mid[1] - z);
+
+function anchorOf(building, near) {
+  const edge = longEdges(building).reduce((best, item) => (gapTo(item, near) < gapTo(best, near) ? item : best));
+  const frame = frameOf(edge);
+  const s = (near[0] - edge.a[0]) * frame.along[0] + (near[1] - edge.a[1]) * frame.along[1];
+  return { edge, frame, s };
+}
+
+function pushWindows(out, frame, [s0, s1], front, { rows, cols, size: [wide, tall], color, proud, sill }) {
+  const paint = new THREE.Color(color);
+  const step = (s1 - s0) / cols;
+  rows.forEach((floor) => {
+    for (let col = 0; col < cols; col += 1) {
+      const middle = s0 + step * (col + 0.5);
+      pushBox(out, frame, [middle - wide / 2, middle + wide / 2], [floor + sill, floor + sill + tall], [front, front + proud], paint);
+    }
+  });
+}
+
+function pushBlock(out, building, { near, width, low, high, out: reach, back = 0, color, windows, fullOnly }) {
+  if (fullOnly && !FULL) return;
+  const { frame, s } = anchorOf(building, near);
+  const span = [s - width / 2, s + width / 2];
+  pushSolidBox(out, frame, span, [low, high], [-back, reach], new THREE.Color(color));
+  if (windows && (FULL || !windows.fullOnly)) pushWindows(out, frame, [span[0] + windows.margin, span[1] - windows.margin], reach, windows);
+}
+
+export function pushBlocks(out, building, blocks) {
+  blocks.forEach((block) => pushBlock(out, building, block));
+}
+
+export function pushBrim(out, building, top, { out: reach, thick, drop, color, back }) {
+  const paint = new THREE.Color(color);
+  longEdges(building).forEach((edge) => pushSlab(out, frameOf(edge), [-reach, edge.length + reach], [top - drop - thick, top - drop], [-back, reach], paint));
+}

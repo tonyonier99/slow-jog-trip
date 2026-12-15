@@ -26,11 +26,15 @@ export function metricUv(geometry) {
   return geometry;
 }
 
-export function slopedWall(material, [x0, x1], [high, low], thick, z) {
-  const shape = new THREE.Shape([new THREE.Vector2(x0, 0), new THREE.Vector2(x1, 0), new THREE.Vector2(x1, high), new THREE.Vector2(x0, low)]);
+function rampWall(material, [xa, xb], [ha, hb], thick, z) {
+  const shape = new THREE.Shape([new THREE.Vector2(xa, 0), new THREE.Vector2(xb, 0), new THREE.Vector2(xb, hb), new THREE.Vector2(xa, ha)]);
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
   geometry.setIndex(Array.from({ length: geometry.getAttribute("position").count }, (_, index) => index));
   return piece(material, metricUv(geometry.translate(0, 0, z - thick / 2)));
+}
+
+export function slopedWall(material, [x0, x1], [high, low], thick, z) {
+  return rampWall(material, [x0, x1], [low, high], thick, z);
 }
 
 function entranceStairs() {
@@ -42,7 +46,8 @@ function entranceStairs() {
     return box("granite", [width, rise * (index + 1), reach], [0, 0, podium.depth + reach / 2]);
   });
   const { front } = entranceSpan();
-  return [box("granite", [podium.width, podium.height, podium.depth], [0, 0, podium.depth / 2]), ...stairs, box("granite", [wing.thick, podium.height + wing.height, front], [podium.width / 2 + wing.thick / 2, 0, front / 2])];
+  const wingX = -ENTRANCE.rampSide * (podium.width / 2 + wing.thick / 2);
+  return [box("granite", [podium.width, podium.height, podium.depth], [0, 0, podium.depth / 2]), ...stairs, box("granite", [wing.thick, podium.height + wing.height, front], [wingX, 0, front / 2])];
 }
 
 function entranceCanopy() {
@@ -69,7 +74,7 @@ function entranceDoor() {
 
 function rampRail(x0, x1, low, high, z) {
   const { height, radius, every, tube, sides } = ENTRANCE.rail;
-  const count = Math.max(2, Math.round((x1 - x0) / every) + 1);
+  const count = Math.max(2, Math.round(Math.abs(x1 - x0) / every) + 1);
   const yAt = (x) => low + ((high - low) * (x - x0)) / (x1 - x0);
   const posts = Array.from({ length: count }, (_, index) => x0 + ((x1 - x0) * index) / (count - 1)).map((x) => post("steel", radius, height, [x, yAt(x), z], sides));
   const rail = (lift) => beam("steel", [x0, yAt(x0) + lift, z], [x1, yAt(x1) + lift, z], [tube, tube]);
@@ -77,10 +82,12 @@ function rampRail(x0, x1, low, high, z) {
 }
 
 function entranceRamp() {
-  const { podium, ramp } = ENTRANCE;
-  const [x1, x0] = [-podium.width / 2, -podium.width / 2 - ramp.length];
+  const { podium, ramp, rampSide } = ENTRANCE;
+  const [x1, x0] = [rampSide * (podium.width / 2), rampSide * (podium.width / 2 + ramp.length)];
   const z = ramp.inset + ramp.width / 2;
-  return [slopedWall("granite", [x0, x1], [podium.height, ramp.low], ramp.width, z), ...rampRail(x0, x1, ramp.low, podium.height, ramp.inset + ramp.width)];
+  const [xa, xb] = [Math.min(x0, x1), Math.max(x0, x1)];
+  const heights = rampSide > 0 ? [podium.height, ramp.low] : [ramp.low, podium.height];
+  return [rampWall("granite", [xa, xb], heights, ramp.width, z), ...rampRail(x0, x1, ramp.low, podium.height, ramp.inset + ramp.width)];
 }
 
 export const entrancePieces = () => [...entranceStairs(), ...entranceCanopy(), ...entranceDoor(), ...entranceRamp(), letterPlate("hallName", 0)];

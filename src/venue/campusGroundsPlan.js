@@ -13,14 +13,14 @@ const rect = (spot, [x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z
 const circle = ([x, z], radius) => ({ x, z, radius });
 
 export function entranceSpan() {
-  const { podium, steps, ramp, wing } = ENTRANCE;
+  const { podium, steps, ramp, wing, rampSide } = ENTRANCE;
   const front = podium.depth + steps.count * steps.tread;
-  return { east: -(podium.width / 2 + ramp.length), west: podium.width / 2 + wing.thick, front };
+  return { rampEnd: rampSide * (podium.width / 2 + ramp.length), wingEnd: -rampSide * (podium.width / 2 + wing.thick), front };
 }
 
 function entranceRing(spot) {
-  const { east, west, front } = entranceSpan();
-  return rect(spot, [east, west], [0, front]);
+  const { rampEnd, wingEnd, front } = entranceSpan();
+  return rect(spot, [Math.min(rampEnd, wingEnd), Math.max(rampEnd, wingEnd)], [0, front]);
 }
 
 const nameWallRing = (spot) => rect(spot, [-NAME_WALL.plinth[0] / 2, NAME_WALL.plinth[0] / 2], [-NAME_WALL.plinth[2] / 2, NAME_WALL.plinth[2] / 2]);
@@ -60,9 +60,10 @@ export function groundGlows(gates) {
 }
 
 function entranceHedge(spot) {
-  const { east } = entranceSpan();
-  const { length, out, scale, lift } = ENTRANCE.hedge;
-  return { line: [localToWorld(spot, [east - 0.4, out]), localToWorld(spot, [east - 0.4 - length, out])], scale, lift };
+  const { rampEnd } = entranceSpan();
+  const { length, out, scale, lift, gap } = ENTRANCE.hedge;
+  const side = ENTRANCE.rampSide;
+  return { line: [localToWorld(spot, [rampEnd + side * gap, out]), localToWorld(spot, [rampEnd + side * (gap + length), out])], scale, lift };
 }
 
 export function nameWallBed() {

@@ -11,6 +11,7 @@ import { baysOf, windowRect } from "./facadeLayout.js";
 import { ROW, rowBays, rowOpening } from "./rowLayout.js";
 import { hash, insideRing } from "./planMath.js";
 import { QUALITY } from "../quality.js";
+import { rampOf } from "./rampRoof.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -185,7 +186,7 @@ export function createDetailMaterial() {
 const dressed = (edge, building) => edge.faces || (FULL && CITY.openSides === true && Boolean(building.named) && edge.open);
 
 function pushBuilding(buffers, building) {
-  if (!FULL && building.named?.lowDetail === false) return;
+  if ((!FULL && building.named?.lowDetail === false) || rampOf(building)) return;
   const traits = traitsOf(building);
   building.edges.forEach((edge, edgeIndex) => {
     if (dressed(edge, building) && edge.length >= FACADE.bay) pushEdge(buffers, building, edge, edgeIndex, traits);

@@ -9,12 +9,13 @@ const MEILUN_TEAL = 0x4fc4c4;
 
 export const NAMED_LOOKS = Object.freeze({
   fengchia: Object.freeze([
-    look({ name: "人文社會館", tone: FENGCHIA_WHITE, window: Object.freeze({ wide: 0.86, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2]), color: FENGCHIA_BRICK, share: 0.32, out: 0.06 }) }),
-    look({ name: "電子通訊館", tone: FENGCHIA_WHITE, window: Object.freeze({ wide: 0.86, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1]), color: FENGCHIA_BRICK, share: 0.32, out: 0.06 }) }),
-    look({ name: "資訊電機館", levels: 8, tone: 0xdcdcd7, window: Object.freeze({ wide: 0.92, tall: 0.46 }) }),
+    look({ name: "人文社會館", shop: false, tone: FENGCHIA_WHITE, window: Object.freeze({ wide: 0.86, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2]), color: FENGCHIA_BRICK, share: 0.32, out: 0.06 }) }),
+    look({ name: "電子通訊館", shop: false, tone: FENGCHIA_WHITE, window: Object.freeze({ wide: 0.86, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1]), color: FENGCHIA_BRICK, share: 0.32, out: 0.06 }) }),
+    look({ name: "資訊電機館", shop: false, levels: 8, tone: 0xdcdcd7, window: Object.freeze({ wide: 0.92, tall: 0.46 }) }),
     look({
       name: "理學大樓",
-      tone: 0xebeae4,
+      shop: false,
+      tone: 0xebe4d0,
       wall: "white_stucco_02",
       corridor: true,
       corridorAt: Object.freeze([-119, -17.2]),

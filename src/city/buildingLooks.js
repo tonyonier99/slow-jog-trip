@@ -4,6 +4,7 @@ import { DRESS } from "./dressConfig.js";
 import { frameOf, pushBox, pushSolidBox } from "./detailBuffers.js";
 import { pushSawtooth } from "./namedSawtooth.js";
 import { pushCorridorDrips, pushCorridorPosts, pushEave, pushStairCore } from "./namedDetails.js";
+import { pushBlocks, pushBrim } from "./namedBlocks.js";
 import { QUALITY } from "../quality.js";
 
 const byName = (look, name) => Boolean(name) && (look.name === name || Boolean(look.names?.includes(name)));
@@ -84,7 +85,7 @@ function pushRoofTower(out, building, top, { size: [wide, tall, deep], along, co
   const at = edge.length * along;
   const paint = new THREE.Color(color);
   pushSolidBox(out, frame, [at - wide / 2, at + wide / 2], [top, top + tall], [-deep - DRESS.coping.back, -DRESS.coping.back], paint);
-  pushSolidBox(out, frame, [at - mast.width / 2, at + mast.width / 2], [top + tall, top + tall + mast.height], [-deep / 2 - mast.width / 2, -deep / 2 + mast.width / 2], new THREE.Color(mast.color));
+  if (mast) pushSolidBox(out, frame, [at - mast.width / 2, at + mast.width / 2], [top + tall, top + tall + mast.height], [-deep / 2 - mast.width / 2, -deep / 2 + mast.width / 2], new THREE.Color(mast.color));
 }
 
 function pushFascia(out, building, { color, share, low, high, out: reach }) {
@@ -146,6 +147,8 @@ export function pushNamedDress(out, building, top, corridor) {
   if (look.fascia) pushFascia(out, building, look.fascia);
   if (look.sawtooth) pushSawtooth(out, building, top, look.sawtooth);
   if (look.porch) pushPorch(out, building, look.porch);
+  if (look.blocks) pushBlocks(out, building, look.blocks);
+  if (look.brim) pushBrim(out, building, top, look.brim);
   if (look.railSlots && corridor && QUALITY.id === "high") pushRailSlots(out, building, look.railSlots, [corridor]);
   if (corridor) pushCorridorExtras(out, building, top, corridor);
 }

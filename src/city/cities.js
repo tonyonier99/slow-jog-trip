@@ -1,4 +1,5 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
+import { CAMPUS_LOOKS } from "./campusLooks.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { BACKDROP_RANGES, SHORE_LOOK } from "./qijiaochuanLook.js";
 
@@ -197,7 +198,8 @@ export const CITIES = Object.freeze({
     venue: "fengchia",
     dress: true,
     openSides: true,
-    looks: Object.freeze([...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
+    looks: Object.freeze([...CAMPUS_LOOKS.fengchia, ...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
+    absent: Object.freeze([Object.freeze([-223.4, 246.3])]),
     people: Object.freeze({ locals: 0.92, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 6, casual: 6, local: 2, swim: 0.3 }) }),
     country: "taiwan",
     facadeStyle: 1,

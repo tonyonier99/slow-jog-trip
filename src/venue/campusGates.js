@@ -174,6 +174,7 @@ function groundPieces(site) {
     ...site.routes.flatMap(routePieces),
     ...site.pavings.flatMap(pavingPieces),
     ...site.floods.flatMap(floodPieces),
+    ...site.plates.flatMap(({ key, at, yaw }) => set([letterPlate(key, 0)], { at, yaw })),
   ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
 }
 
@@ -194,7 +195,7 @@ function siteGroup(site, materials, textures, plants) {
 }
 
 function siteCentre(site) {
-  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls].map(({ at }) => at);
+  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
   const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);

@@ -23,6 +23,7 @@ function facing(edge, building) {
 
 function corridorEdge(building) {
   const { corridor } = DRESS;
+  if (building.named?.corridor === false) return null;
   if (!(corridor.uses.includes(building.use) || building.named?.corridor) || building.levels < corridor.minLevels) return null;
   const long = building.edges.filter((edge) => edge.length >= corridor.minEdge);
   if (long.length === 0) return null;
@@ -139,9 +140,10 @@ export function dressOf(building, toneHex, { top, flat }) {
   const roof = building.levels * CITY.levelHeight;
   const corridor = corridorEdge(building);
   if (corridor) pushCorridor(out, corridor, building, tone);
+  const sloped = Boolean(building.named?.ramp);
   if (corridor) pushShades(out, building, tone, corridor);
-  else if (QUALITY.id === "high") pushBands(out, building, tone, corridor);
-  pushCanopies(out, building, tone, corridor);
+  else if (QUALITY.id === "high" && !sloped) pushBands(out, building, tone, corridor);
+  if (!sloped) pushCanopies(out, building, tone, corridor);
   pushNamedDress(out, building, top, corridor);
   if (!flat) return out;
   if (top > roof) pushCoping(out, building, tone, top);
