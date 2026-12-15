@@ -53,6 +53,7 @@ let player = initialPlayer;
 let startPlayer = initialPlayer;
 let detector = null;
 let frameUnsent = false;
+let mainSentAt = -Infinity;
 let activeStreet = null;
 let activeStreetForLook = null;
 let wornKey = "";
@@ -117,8 +118,9 @@ function readCamera(nowMs, embodied) {
   if (!detector) return;
   const fresh = newFrameArrived();
   frameUnsent = frameUnsent || fresh;
-  if (frameUnsent && detector.idle()) {
+  if (frameUnsent && detector.idle() && (detector.where() !== "main" || nowMs - mainSentAt >= DETECTION.mainGapMs)) {
     frameUnsent = false;
+    mainSentAt = nowMs;
     sendFrame(nowMs, embodied);
   } else if (!fresh && embodied && detector.where() === "main") armTracking.spare(video, nowMs);
   const found = detector.take();
@@ -206,6 +208,7 @@ function frame(street, previousMs, nowMs) {
 function noteDetector(where, reason) {
   document.body.dataset.detector = where;
   document.body.dataset.detectorNote = reason;
+  if (reason && where === "main" && query.has("dev")) showNotice(`背景偵測沒啟動：${reason}`);
   armTracking.takeJob();
   if (where === "none") showStatus(`人體偵測中斷（${reason}）。可先用方向鍵測試：上＝跑步，左右＝轉向`);
 }

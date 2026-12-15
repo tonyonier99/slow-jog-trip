@@ -22,6 +22,7 @@ export const DETECTION = Object.freeze({
     main: Object.freeze({ where: "main", inWorker: false }),
   }),
   defaultChoice: "worker",
+  mainGapMs: 60,
 });
 
 export const HANDS = Object.freeze({

@@ -89,8 +89,8 @@ export const PERIMETER = Object.freeze({
     pines: Object.freeze([Object.freeze([-117, -37]), Object.freeze([-124, -56]), Object.freeze([-112, -57])]),
   }),
   meilun: Object.freeze({
-    hedges: Object.freeze([run(84, 186, 32.4), run(306, 398.2, 32.4), run(0, 84, 39)]),
-    gates: Object.freeze([gate(170, 32.4, 5, "美崙田徑場"), gate(40, 39, 5, "美崙田徑場"), gate(366, 32.4, 5, "美崙田徑場")]),
+    hedges: Object.freeze([]),
+    gates: Object.freeze([gate(170, 32.4, 5, "美崙田徑場"), gate(366, 32.4, 5, "美崙田徑場")]),
     shed: Object.freeze({ along: 118, offset: 26.5 }),
     racks: Object.freeze([]),
     trees: null,

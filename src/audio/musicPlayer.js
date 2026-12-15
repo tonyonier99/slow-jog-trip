@@ -25,7 +25,8 @@ function begun(deck, state, now, rate, untilStep, report) {
 
 function followed(deck, state, now, rate, untilStep) {
   if (now - state.checkedAt < MUSIC.lock.everySeconds) return state;
-  deck.audio.playbackRate = rate * (1 + trimFor(beatOffset(deck.audio.currentTime, untilStep, rate, MUSIC), MUSIC.lock));
+  const wanted = rate * (1 + trimFor(beatOffset(deck.audio.currentTime, untilStep, rate, MUSIC), MUSIC.lock));
+  if (Math.abs(wanted - deck.audio.playbackRate) >= MUSIC.lock.minChange) deck.audio.playbackRate = wanted;
   return { ...state, checkedAt: now };
 }
 

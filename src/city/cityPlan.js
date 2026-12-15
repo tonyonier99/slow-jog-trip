@@ -17,6 +17,7 @@ import { lotParkingBlockers } from "../venue/lotCars.js";
 import { poolBlockers } from "../venue/poolDetail.js";
 import { layoutOf, surroundSolids, wallStops } from "../venue/venueLayout.js";
 import { perimeterOf, withPerimeterTrees } from "../venue/perimeterPlace.js";
+import { edgeOf, withEdgeTrees } from "../venue/edgePlace.js";
 
 function withAdditions(plan, additions) {
   const covered = ({ ring }) => additions.some((added) => insideRing(ring[0][0], ring[0][1], added.ring));
@@ -38,12 +39,13 @@ export function prepareCity(measured) {
   const waterside = surveyWaterside(blocking);
   const venue = CITY.venue ? layoutOf(CITY.venue) : null;
   const perimeter = venue ? perimeterOf(CITY.venue, venue, blocking) : null;
-  const base = withSolids(createCityCollision(blocking, waterside), venue ? [...venue.solids, ...surroundSolids(measured), ...perimeter.solids] : []);
+  const edge = venue ? edgeOf(CITY.venue, venue, blocking, perimeter.gates) : null;
+  const base = withSolids(createCityCollision(blocking, waterside), venue ? [...venue.solids, ...surroundSolids(measured), ...perimeter.solids, ...(edge?.solids ?? [])] : []);
   const buildings = describeBuildings(plan, base.probe);
   const placing = withCover(base.probe, landmarks.cover);
   const clutter = placeClutter(buildings, placing);
-  const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(plan, perimeter) : plan, placing), placeCars(plan, placing));
+  const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(withEdgeTrees(plan, edge), perimeter) : plan, placing), placeCars(plan, placing));
   const live = createLiveObstacles();
-  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured)] : [])], live);
-  return { plan: perimeter ? { ...plan, perimeter } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };
+  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured)] : [])], live);
+  return { plan: perimeter ? { ...plan, perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };
 }

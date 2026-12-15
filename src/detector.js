@@ -23,9 +23,16 @@ function mainDetector(landmarker) {
   };
 }
 
+// import.meta.resolve 在 iOS Safari 16.4 以前沒有，改從首頁的模組對照表讀網址
+function moduleUrl(name) {
+  const found = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports[name];
+  if (!found) throw new Error(`首頁的模組對照表沒有 ${name}`);
+  return found;
+}
+
 function bootWorker(fingers, delegate) {
   return new Promise((resolve, reject) => {
-    const bundleUrl = import.meta.resolve(VISION_MODULE);
+    const bundleUrl = moduleUrl(VISION_MODULE);
     const worker = new Worker(new URL("./detectWorker.js", import.meta.url), { type: "module" });
     const fail = (message) => {
       worker.terminate();

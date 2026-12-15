@@ -192,7 +192,6 @@ export const VENUES = Object.freeze({
       item("flagpole", [10.7, -(OUTER + 9.4)], 0),
       ...row([-70, OUTER + 9.4], [70, OUTER + 9.4], 3).map((at) => item("lightPole", at, -90)),
       ...row([-80, -(OUTER + 30)], [80, -(OUTER + 30)], 2).map((at) => item("lightPole", at, 90)),
-      item("fence", [0, OUTER + 7.5], 90, { length: 190, height: 1.6, color: 0x9aa3a8 }),
       item("scoreboard", [100, 15], -171, { title: "美崙田徑場" }),
     ]),
     palms: Object.freeze(row([-92, OUTER + 8.8], [92, OUTER + 8.8], 19)),
