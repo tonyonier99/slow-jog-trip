@@ -3,6 +3,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hash } from "../city/planMath.js";
 import { GRIME } from "./standDressConfig.js";
 import { grimeSpots } from "./standGrimeSpots.js";
+import { GRIME_BREAK } from "./fieldWearConfig.js";
+import { brokenGrime } from "./grimeBreak.js";
 
 const lerp = ([low, high], share) => low + (high - low) * share;
 
@@ -18,7 +20,8 @@ function spotGeometry({ from, along, normal, length, height, mode }, seed) {
   const lift = normal.map((value) => value * GRIME.proud);
   const edges = Array.from({ length: columns + 1 }, (_, index) => ({ at: (length * index) / columns, rows: columnRows(mode, height, seed + index) }));
   const position = edges.flatMap(({ at, rows }) => rows.flatMap(([y]) => [0, 1, 2].map((axis) => from[axis] + along[axis] * at + lift[axis] + (axis === 1 ? y : 0))));
-  const color = edges.flatMap(({ rows }) => rows.flatMap(([, alpha]) => [1, 1, 1, alpha]));
+  const tint = mode === "splash" ? GRIME_BREAK.moss : [1, 1, 1];
+  const color = edges.flatMap(({ rows }) => rows.flatMap(([, alpha]) => [...tint, alpha]));
   const count = edges[0].rows.length;
   const index = Array.from({ length: columns }, (_, column) =>
     Array.from({ length: count - 1 }, (_, row) => {
@@ -53,7 +56,7 @@ export function createStandGrime(stands) {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
-  const mesh = new THREE.Mesh(parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry(), material);
+  const mesh = new THREE.Mesh(parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry(), brokenGrime(material));
   mesh.receiveShadow = true;
   return mesh;
 }

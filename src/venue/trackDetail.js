@@ -8,6 +8,7 @@ import { KIT } from "./venueKitConfig.js";
 import { lineMesh } from "./thinLines.js";
 import { THIN_LINE } from "./venueConfig.js";
 import { paintKey } from "./venueMaterials.js";
+import { shotLines, shotMarks } from "./shotMarks.js";
 
 const DEG = Math.PI / 180;
 
@@ -37,6 +38,7 @@ function sectorLines(layout, flat) {
         const [dx, dz] = [Math.sin(heading), Math.cos(heading)];
         flat.path([[x + dx * from, z + dz * from], [x + dx * length, z + dz * length]], MARKS.line, MARKS.lift.sector);
       });
+      shotLines({ x, z, yaw }).forEach((points) => flat.path(points, MARKS.line, MARKS.lift.sector));
     });
 }
 
@@ -54,7 +56,7 @@ export function trackDetail(layout) {
   edgeGrates(layout.track, flats);
   eventLines(layout.track, flats);
   sectorLines(layout, flats[MARKS.sector.color]);
-  const group = new THREE.Group();
+  const group = new THREE.Group().add(shotMarks(layout.kit));
   Object.entries(flats)
     .filter(([color]) => color !== "kerb")
     .forEach(([color, flat]) => {

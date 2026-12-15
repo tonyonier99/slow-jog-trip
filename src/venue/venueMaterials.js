@@ -10,6 +10,11 @@ import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 import { QUALITY } from "../quality.js";
 import { VENUES } from "./venueConfig.js";
 import { DRESS } from "./standDressConfig.js";
+import { sandWear } from "./sandLook.js";
+import { castWearFor, seatMarks } from "./standWear.js";
+import { NET_WEAR, SEAT_MARKS } from "./fieldWearConfig.js";
+
+const SAND_KEY = "sand";
 
 export const TITLE = "title:";
 export const PAINT = "paint:";
@@ -46,7 +51,7 @@ export const rubberKey = (color) => `${RUBBERY}${color.toString(COLOR_BASE)}`;
 export const meshKey = (color) => `${MESH}${color.toString(COLOR_BASE)}`;
 export const wireKey = (color) => `${WIRE}${color.toString(COLOR_BASE)}`;
 
-const netted = (name) => chainLinkMaterial(NETTING[name].color, NETTING[name], `venue-net-${name}`);
+const netted = (name) => chainLinkMaterial(NETTING[name].color, { ...NETTING[name], ...(NET_WEAR[name] ?? {}) }, `venue-net-${name}`);
 const NETTED = Object.freeze({ net: "goal", cageNet: "cage", railBars: "rail", ladderRungs: "rungs", gridRail: "grid" });
 
 export function quietNets(group) {
@@ -68,6 +73,12 @@ function profileOf(key) {
   return key.startsWith(PAINT) ? WEATHER.paint : null;
 }
 
+function wearOf(key, name, meters) {
+  if (key === SAND_KEY) return sandWear(meters);
+  if (name === WEATHER.seat) return SEAT_MARKS.skip.includes(key) ? null : seatMarks(meters);
+  return castWearFor(key);
+}
+
 function weatheredWith(textures) {
   return ([key, material]) => {
     const name = profileOf(key);
@@ -80,6 +91,7 @@ function weatheredWith(textures) {
       seatUv: name === WEATHER.seat ? material.userData.meters ?? 1 : null,
       cloth: name === WEATHER.cloth,
       brush: name === WEATHER.brush,
+      wear: wearOf(key, name, material.userData.meters ?? 1),
     };
     return [key, withWeathering(material, name, WEATHER_PROFILES[name], options)];
   };

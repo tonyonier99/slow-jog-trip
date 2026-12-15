@@ -4,6 +4,7 @@ import { PROPS } from "./detailConfig.js";
 import { cageOutline } from "./fieldPropsPlace.js";
 import { meshKey, paintKey, TITLE } from "./venueMaterials.js";
 import { kitPieces } from "./venueKit.js";
+import { bin, fountain } from "./fieldKitDetail.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const flatDisc = (material, radius, thick, level) => piece(material, new THREE.CylinderGeometry(radius, radius, thick, 32).translate(0, level, 0));
@@ -98,16 +99,6 @@ function blockRack() {
     ...shelves.map((level) => box("steel", [length, shelf, depth], [0, level, 0])),
     ...shelves.flatMap(blocks),
   ];
-}
-
-function bin() {
-  const { radius, height, lid, color, lidColor, taper } = PROPS.bin;
-  return [post(paintKey(color), radius * taper[0], height - lid, [0, 0, 0], 16, radius), post(paintKey(lidColor), radius * taper[1], lid, [0, height - lid, 0], 16, radius * taper[2])];
-}
-
-function fountain() {
-  const { body, basin, spout } = PROPS.fountain;
-  return [box("concrete", body, [0, 0, 0]), box("steel", basin, [0, body[1], 0]), post("steel", spout[0], spout[1], [0, body[1] + basin[1], -basin[2] / 4], 8)];
 }
 
 function sign(item) {

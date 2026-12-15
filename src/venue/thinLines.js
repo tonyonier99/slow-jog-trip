@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
 import { THIN_LINE } from "./venueConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
+import { LINE_PAINT } from "./fieldWearConfig.js";
 
 // 出處：docs/技術規範.md 第 1.2 節「地上的線」。
 const viewport = { value: new THREE.Vector2(1, 1) };
@@ -57,6 +58,11 @@ const FRAGMENT_BODY = `
   diffuseColor.a *= vLineShare * clamp( ( vLineInner - abs( vLineSide ) ) / lineSlope + 0.5, 0.0, 1.0 );
   vec2 lineWearAt = vLineWorld / ${glsl(wear.meters)};
   float lineWorn = smoothstep( ${glsl(wear.from)}, ${glsl(wear.to)}, texNoise( lineWearAt ) * 0.6 + texNoise( vLineWorld / ${glsl(wear.fineMeters)} ) * 0.4 );
+  vec4 lineCell = texelFetch( uNoiseTexture, ivec2( mod( floor( vLineWorld / ${glsl(LINE_PAINT.repaint.cell)} ), 256.0 ) ), 0 );
+  float lineFresh = step( 1.0 - ${glsl(LINE_PAINT.repaint.share)}, lineCell.g );
+  float lineScrub = smoothstep( ${glsl(LINE_PAINT.scrub.from)}, ${glsl(LINE_PAINT.scrub.to)}, texNoise( vLineWorld / ${glsl(LINE_PAINT.scrub.meters)} + 29.0 ) ) * ( 1.0 - lineFresh );
+  lineWorn = max( lineWorn * mix( 1.0, ${glsl(LINE_PAINT.repaint.wearKeep)}, lineFresh ), lineScrub * ${glsl(LINE_PAINT.scrub.alpha)} );
+  diffuseColor.rgb *= mix( 1.0, ${glsl(LINE_PAINT.repaint.bright)}, lineFresh );
   diffuseColor.a *= 1.0 - ${glsl(wear.alpha)} * lineWorn;
   diffuseColor.rgb *= mix( 1.0, ${glsl(wear.dirt)}, smoothstep( 0.3, 0.7, texNoise( vLineWorld / ${glsl(wear.dirtMeters)} + 3.0 ) ) );
 ${paintChips("vLineWorld")}

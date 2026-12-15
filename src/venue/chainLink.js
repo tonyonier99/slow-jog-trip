@@ -1,9 +1,16 @@
 import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
-import { glsl } from "./groundFrame.js";
+import { glsl, glslVec3 } from "./groundFrame.js";
+import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 import { CHAIN_LINK } from "./groundLookConfig.js";
 
-function shadeOf({ pitch, wire, far, opacity, diagonal = true, bars = false, knot = null }) {
+function rustOf({ meters, from, to, tint, blotch, blotchFrom }) {
+  return `
+  float linkRust = smoothstep(${glsl(from)}, ${glsl(to)}, texNoise(vUv / ${glsl(meters)} + 13.0)) * smoothstep(${glsl(blotchFrom)}, 1.0, texNoise(vUv / ${glsl(blotch)} + 3.0) + 0.3);
+  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(tint)}, linkRust);`;
+}
+
+function shadeOf({ pitch, wire, far, opacity, diagonal = true, bars = false, knot = null, rust = null }) {
   const grid = diagonal ? "vec2(vUv.x + vUv.y, vUv.x - vUv.y)" : "vUv";
   return `
 {
@@ -14,6 +21,7 @@ function shadeOf({ pitch, wire, far, opacity, diagonal = true, bars = false, kno
   vec2 linkCover = mix(linkSharp, vec2(${glsl(wire)}), smoothstep(${glsl(far[0])}, ${glsl(far[1])}, linkSpread));
   ${bars ? "linkCover.y = 0.0;" : ""}
   ${knot ? knotOf(wire, far, knot) : ""}
+  ${rust ? rustOf(rust) : ""}
   diffuseColor.a *= (1.0 - (1.0 - linkCover.x) * (1.0 - linkCover.y)) * ${glsl(opacity)};
 }`;
 }
@@ -31,7 +39,8 @@ export function chainLinkMaterial(color, spec = CHAIN_LINK, name = "venue-chain-
   material.defines = { USE_UV: "" };
   const shade = shadeOf(spec);
   material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <color_fragment>", shade);
+    shader.uniforms.uNoiseTexture = noiseUniform;
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", NOISE_TEXTURE_GLSL), "#include <color_fragment>", shade);
   };
   material.customProgramCacheKey = () => name;
   return material;

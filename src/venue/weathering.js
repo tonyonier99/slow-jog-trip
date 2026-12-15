@@ -79,28 +79,33 @@ function bumpBody(bump, extraHeight) {
 }`;
 }
 
-const keyOf = (name, { bump, surface, seatUv, cloth, brush }) => `venue-weather-${name}-${bump ? "bump" : "flat"}-${surface ? surface.texture : "plain"}-${seatUv ?? "x"}-${cloth ? "cloth" : ""}${brush ? "brush" : ""}`;
+const keyOf = (name, { bump, surface, seatUv, cloth, brush, wear }) => `venue-weather-${name}-${bump ? "bump" : "flat"}-${surface ? surface.texture : "plain"}-${seatUv ?? "x"}-${cloth ? "cloth" : ""}${brush ? "brush" : ""}-${wear ? wear.id : ""}`;
 
-function extraColour({ surface, seatUv, cloth, brush }) {
-  return [surface ? surfaceColour(surface) : "", seatUv ? seatColour(seatUv) : "", cloth ? clothColour() : "", brush ? brushColour() : ""].join("\n");
+function extraColour({ surface, seatUv, cloth, brush, wear }) {
+  return [surface ? surfaceColour(surface) : "", seatUv ? seatColour(seatUv) : "", cloth ? clothColour() : "", brush ? brushColour() : "", wear?.colour ?? ""].join("\n");
 }
 
-function extraHeight({ surface, cloth }) {
-  return [surface ? surfaceHeight(surface) : "", cloth ? clothHeight() : ""].join("\n");
+function extraHeight({ surface, cloth, wear }) {
+  return [surface ? surfaceHeight(surface) : "", cloth ? clothHeight() : "", wear?.height ?? ""].join("\n");
+}
+
+function vertexOf(shader, withUv) {
+  const vertex = injectAfter(shader.vertexShader, "#include <common>", `${VERTEX_HEAD}${withUv ? SEAT_UV_HEAD : ""}`);
+  return injectAfter(injectAfter(vertex, "#include <beginnormal_vertex>", VERTEX_NORMAL), "#include <begin_vertex>", `${VERTEX_POS}${withUv ? SEAT_UV_SET : ""}`);
 }
 
 export function withWeathering(material, name, look, options = {}) {
-  const extras = { bump: true, surface: null, maps: null, seatUv: null, cloth: false, brush: false, ...options };
-  const wantsBump = extras.bump && Boolean(look.bump || extras.surface);
+  const extras = { bump: true, surface: null, maps: null, seatUv: null, cloth: false, brush: false, wear: null, ...options };
+  const wantsBump = extras.bump && Boolean(look.bump || extras.surface || extras.wear?.height);
+  const withUv = Boolean(extras.seatUv || extras.wear?.uv);
   const extended = extendShader(material, keyOf(name, { ...extras, bump: wantsBump }), (shader) => {
     shader.uniforms.uNoiseTexture = noiseUniform;
     if (extras.maps) Object.assign(shader.uniforms, { uWeatherSurface: { value: extras.maps.map }, uWeatherSurfaceRough: { value: extras.maps.roughnessMap } });
-    const uvHead = extras.seatUv ? SEAT_UV_HEAD : "";
-    const vertex = injectAfter(shader.vertexShader, "#include <common>", `${VERTEX_HEAD}${uvHead}`);
-    shader.vertexShader = injectAfter(injectAfter(vertex, "#include <beginnormal_vertex>", VERTEX_NORMAL), "#include <begin_vertex>", `${VERTEX_POS}${extras.seatUv ? SEAT_UV_SET : ""}`);
-    const head = injectAfter(shader.fragmentShader, "#include <common>", `${COMMON}${uvHead}${extras.surface ? SURFACE_HEAD : "\nfloat weatherSurfLuma = 1.0;\nfloat weatherWorn = 0.0;"}`);
+    if (extras.wear?.uniforms) Object.assign(shader.uniforms, extras.wear.uniforms);
+    shader.vertexShader = vertexOf(shader, withUv);
+    const head = injectAfter(shader.fragmentShader, "#include <common>", `${COMMON}${withUv ? SEAT_UV_HEAD : ""}${extras.surface ? SURFACE_HEAD : "\nfloat weatherSurfLuma = 1.0;\nfloat weatherWorn = 0.0;"}${extras.wear?.head ?? ""}`);
     const tinted = injectAfter(head, "#include <color_fragment>", `${colourBody(look)}${extraColour(extras)}`);
-    const roughExtra = `${extras.surface ? surfaceRough(extras.surface) : ""}${extras.seatUv ? seatRough() : ""}`;
+    const roughExtra = `${extras.surface ? surfaceRough(extras.surface) : ""}${extras.seatUv ? seatRough() : ""}${extras.wear?.rough ?? ""}`;
     const coloured = injectAfter(tinted, "#include <roughnessmap_fragment>", `${roughBody(look)}${roughExtra}`);
     shader.fragmentShader = wantsBump ? injectAfter(coloured, "#include <normal_fragment_maps>", bumpBody(look.bump ?? FLAT_BUMP, extraHeight(extras))) : coloured;
   });

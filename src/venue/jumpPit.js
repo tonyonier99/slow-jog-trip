@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { box, piece } from "../city/landmarkParts.js";
 import { hash } from "../city/planMath.js";
 import { JUMP_PIT, KIT } from "./venueKitConfig.js";
+import { SAND_BED } from "./fieldWearConfig.js";
 import { paintKey, rubberKey } from "./venueMaterials.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -15,6 +16,13 @@ function bump(x, z) {
   return pocked + furrow + ripple * (hash(cell, 7) - 0.5);
 }
 
+const localUv = (geometry) => {
+  const position = geometry.getAttribute("position");
+  const uv = geometry.getAttribute("uv");
+  for (let index = 0; index < uv.count; index += 1) uv.setXY(index, position.getX(index), position.getZ(index));
+  return geometry;
+};
+
 function sandBed([length, width], level) {
   const { cells } = JUMP_PIT.sand;
   const geometry = new THREE.PlaneGeometry(length, width, cells[0], cells[1]).rotateX(-Math.PI / 2);
@@ -26,10 +34,19 @@ function sandBed([length, width], level) {
   });
   heights.forEach((y, index) => position.setY(index, y));
   geometry.translate(length / 2, 0, 0);
-  const uv = geometry.getAttribute("uv");
-  for (let index = 0; index < uv.count; index += 1) uv.setXY(index, position.getX(index), position.getZ(index));
+  localUv(geometry);
   geometry.computeVertexNormals();
   return piece("sand", geometry);
+}
+
+function spillFrame([length, width], ground) {
+  const { reach, edgeLift } = SAND_BED.spill;
+  const level = ground + edgeLift;
+  const flat = (w, d, x, z) => piece("sand", localUv(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(x, level, z)));
+  return [
+    ...SIDES.map((side) => flat(length + reach * 2, reach, length / 2, side * (width / 2 + reach / 2))),
+    ...[-reach / 2, length + reach / 2].map((x) => flat(reach, width, x, 0)),
+  ];
 }
 
 function rim(pit, lift) {
@@ -59,5 +76,6 @@ export function longJump(item) {
     ...takeoff(width, lift + 0.002),
     ...rim(pit, lift + JUMP_PIT.rim.proud),
     sandBed(pit, lift + JUMP_PIT.sand.level),
+    ...spillFrame(pit, lift),
   ];
 }

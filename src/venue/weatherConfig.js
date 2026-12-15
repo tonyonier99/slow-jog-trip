@@ -88,7 +88,7 @@ const glaze = (fields) => Object.freeze(fields);
 
 export const SURFACES = Object.freeze({
   metal: glaze({ texture: "metal_041a", meters: 1.1, mean: 0.4876, detail: 7, range: Object.freeze([0.55, 1.35]), reliefMm: 0.8, rough: 0.7 }),
-  paintedMetal: glaze({ texture: "painted_metal_004", meters: 0.9, mean: 0.2523, detail: 0.3, range: Object.freeze([0.8, 1.15]), reliefMm: 0.7, rough: 0.5, chips: Object.freeze({ from: 0.5, to: 0.25, depth: 0.85, low: 0.7, color: Object.freeze([0.42, 0.37, 0.33]), rust: Object.freeze([0.36, 0.2, 0.11]), rustShare: 0.45, roughness: 0.75, lowHeight: 1.2, rustMeters: 0.23, grainMeters: 0.05 }) }),
+  paintedMetal: glaze({ texture: "painted_metal_004", meters: 0.9, mean: 0.2523, detail: 0.3, range: Object.freeze([0.8, 1.15]), reliefMm: 0.7, rough: 0.5, chips: Object.freeze({ from: 0.5, to: 0.25, depth: 0.85, low: 0.7, color: Object.freeze([0.42, 0.37, 0.33]), rust: Object.freeze([0.36, 0.2, 0.11]), rustShare: 0.62, roughness: 0.75, lowHeight: 1.2, rustMeters: 0.23, grainMeters: 0.05 }) }),
   paint: glaze({ texture: "painted_metal_004", meters: 1.4, mean: 0.2523, detail: 0.2, range: Object.freeze([0.85, 1.1]), reliefMm: 0.45, rough: 0.35, chips: Object.freeze({ from: 0.36, to: 0.18, depth: 0.22, low: 0.2, color: Object.freeze([0.3, 0.29, 0.27]), rust: Object.freeze([0.3, 0.19, 0.12]), rustShare: 0.35, roughness: 0.8, lowHeight: 1.2, rustMeters: 0.23, grainMeters: 0.05 }) }),
   seat: glaze({ texture: "plastic_006", meters: 1.6, mean: 0.0024, detail: 0.3, range: Object.freeze([0.85, 1.12]), reliefMm: 0.35, rough: 0.9 }),
   cloth: glaze({ texture: "fabric_062", meters: 0.32, mean: 0.5397, detail: 0.8, range: Object.freeze([0.55, 1.3]), reliefMm: 1.2, rough: 0.3 }),
