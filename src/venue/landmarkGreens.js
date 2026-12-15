@@ -8,7 +8,7 @@ import { drumLevels, drumLocal } from "./gymDrum.js";
 import { deckRuns } from "./gymStair.js";
 import { landmarkFit, toWorld } from "./landmarkFootprint.js";
 
-function modulesAlong(line, scale) {
+export function modulesAlong(line, scale) {
   const step = (PLANT_SIZES.hedgeLength - PLANT_SIZES.hedgeOverlap) * scale;
   return line.slice(1).flatMap((to, index) => {
     const from = line[index];

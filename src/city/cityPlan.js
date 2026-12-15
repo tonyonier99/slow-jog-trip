@@ -9,7 +9,7 @@ import { withInfill } from "./infill.js";
 import { LANDMARKS } from "./landmarkConfig.js";
 import { pickLandmarks } from "./landmarkPick.js";
 import { placeCars } from "./parkedCars.js";
-import { insideRing } from "./planMath.js";
+import { insideRing, ringCenter } from "./planMath.js";
 import { surveyWaterside } from "./waterside.js";
 import { courtBlockers } from "../venue/courtDetail.js";
 import { benchBlockers } from "../venue/lotDetail.js";
@@ -29,6 +29,15 @@ function withCover(probe, rings) {
   return Object.freeze({ ...probe, inBuilding: (x, z) => probe.inBuilding(x, z) || rings.some((ring) => insideRing(x, z, ring)) });
 }
 
+const MADE_UP = Object.freeze(["infill", "skyline"]);
+
+function withoutAbsent(plan, spots, lots) {
+  if (spots.length + lots.length === 0) return plan;
+  const onLot = ({ use, ring }) => MADE_UP.includes(use) && lots.some((lot) => insideRing(...ringCenter(ring), lot));
+  const absent = (building) => spots.some(([x, z]) => insideRing(x, z, building.ring)) || onLot(building);
+  return { ...plan, buildings: plan.buildings.map((building, order) => ({ ...building, order: building.order ?? order })).filter((building) => !absent(building)) };
+}
+
 export function prepareCity(measured) {
   const surveyed = withAdditions(measured, CITY.additions ?? []);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
@@ -36,8 +45,9 @@ export function prepareCity(measured) {
   const standing = { ...surveyed, buildings: [...kept, ...landmarks.solid] };
   const filled = CITY.infill ? withInfill(standing, createCityCollision(standing).probe, CITY.infillOnly ?? null) : standing;
   const paved = withPavedStreets(filled, landmarks.solid);
-  const blocking = withoutHidden(paved, CITY.venue);
-  const plan = withoutHidden({ ...paved, buildings: paved.buildings.filter((building) => !landmarks.solid.includes(building)) }, CITY.venue);
+  const [absent, lots] = [CITY.absent ?? [], CITY.emptyLots ?? []];
+  const blocking = withoutHidden(withoutAbsent(paved, absent, lots), CITY.venue);
+  const plan = withoutHidden(withoutAbsent({ ...paved, buildings: paved.buildings.filter((building) => !landmarks.solid.includes(building)) }, absent, lots), CITY.venue);
   const waterside = surveyWaterside(blocking);
   const venue = CITY.venue ? layoutOf(CITY.venue) : null;
   const perimeter = venue ? perimeterOf(CITY.venue, venue, blocking) : null;

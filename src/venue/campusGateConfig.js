@@ -1,4 +1,6 @@
-// 規則見 docs/技術規範.md 第 9 節第 35 條。
+import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
 const look = (tint, roughness, weather, extra = {}) => Object.freeze({ tint, roughness, metalness: 0, weather, ...extra });
 const WEST = -Math.PI / 2;
@@ -28,18 +30,22 @@ export const GUARD_DRUM = Object.freeze({
   radius: 3.1,
   sides: 28,
   base: 1.0,
-  window: Object.freeze({ height: 1.75, inset: 0.12, mullions: 12, mullion: 0.09 }),
+  window: Object.freeze({ height: 1.75, inset: 0.12, mullions: 12, mullion: 0.13, transom: Object.freeze([0.07, 0.03, 1.25]) }),
   upper: 1.45,
   cap: Object.freeze({ out: 0.15, thick: 0.18 }),
-  canopy: Object.freeze({ size: Object.freeze([4.4, 0.55, 7]), shift: Object.freeze([-4, 0.3]), lift: 3.25, column: 0.18, columnSides: 12, columnIn: 0.5, fascia: 0.12 }),
+  canopy: Object.freeze({ size: Object.freeze([4.4, 0.55, 7]), shift: Object.freeze([-4, 0.3]), lift: 3.25, column: 0.18, columnSides: 12, columnIn: 0.5, fascia: 0.12, light: Object.freeze([0.5, 0.05, 0.5]) }),
 });
 
 export const GUARD_BOOTH = Object.freeze({
-  size: Object.freeze([2.6, 2.4]),
-  base: 0.9,
-  glass: 1.6,
-  frame: 0.08,
-  roof: Object.freeze({ out: 0.35, thick: 0.22 }),
+  size: Object.freeze([3.2, 2.7]),
+  base: 1.0,
+  glass: 1.35,
+  band: 0.45,
+  frame: 0.07,
+  pane: 0.85,
+  transom: 0.95,
+  roof: Object.freeze({ out: 0.25, thick: 0.18 }),
+  canopy: Object.freeze({ width: 4.2, reach: 2.4, rise: 0.55, thick: 0.07, rib: 0.05, ribs: 4, strut: 0.06 }),
 });
 
 export const SLIDING_GATE = Object.freeze({
@@ -60,7 +66,9 @@ export const BOLLARD = Object.freeze({
   chain: Object.freeze({ thick: 0.03, sag: 0.14, links: 3, from: 0.62 }),
 });
 
-const site = (parts) => Object.freeze({ pylons: Object.freeze([]), drums: Object.freeze([]), booths: Object.freeze([]), slides: Object.freeze([]), bollards: Object.freeze([]), aprons: Object.freeze([]), ...parts });
+const NONE = Object.freeze([]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges"]);
+const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({
   fengchia: Object.freeze({
@@ -73,12 +81,15 @@ export const CAMPUS_GATES = Object.freeze({
         drums: Object.freeze([Object.freeze({ at: at(-266.5, 243.6), yaw: WEST })]),
         slides: Object.freeze([Object.freeze({ from: at(-268.3, 229.4), to: at(-263.6, 229.4) })]),
         aprons: Object.freeze([Object.freeze([at(-276.3, 228.7), at(-263.8, 228.7), at(-263.8, 237.2), at(-276.3, 237.2)])]),
+        ...GATE_EXTRAS.fengchia.west,
       }),
       site({
         booths: Object.freeze([Object.freeze({ at: at(-93.5, -106.3), yaw: NORTH })]),
         slides: Object.freeze([Object.freeze({ from: at(-109.8, -106.9), to: at(-103.9, -106.9) })]),
         bollards: Object.freeze([Object.freeze({ from: at(-97.6, -110.7), to: at(-88.4, -110.7), count: 6 })]),
+        ...GATE_EXTRAS.fengchia.north,
       }),
+      ...GROUND_SITES.fengchia.map(site),
     ]),
   }),
 });

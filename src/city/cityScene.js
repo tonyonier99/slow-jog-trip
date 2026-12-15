@@ -17,6 +17,7 @@ import { buildShopSigns } from "./shopSigns.js";
 import { localeFor } from "../street/locale.js";
 import { TIMES } from "../street/timeOfDay.js";
 import { createCityLamps } from "./cityLamps.js";
+import { gateGlows } from "../venue/campusGatePlan.js";
 import { createPaving, tintedCopy } from "./paving.js";
 import { wornGround } from "./groundWear.js";
 import { treeTexturesReady } from "./treeKit.js";
@@ -116,7 +117,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
   const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
   const facade = createFacadeMaterials(textures);
-  const lamps = createCityLamps(placed.lamps, placed.glows, prepared.venue?.glows ?? []);
+  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue)], prepared.venue?.glows ?? []);
   const water = createWater();
   const look = createAreaLook(textures);
   const detailMaterial = createDetailMaterial();

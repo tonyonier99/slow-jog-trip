@@ -221,6 +221,7 @@ export const CITIES = Object.freeze({
     settLanes: false,
     groundSetts: false,
     infill: true,
+    emptyLots: Object.freeze([Object.freeze([[100, -295], [262, -295], [262, -130], [100, -130]]), Object.freeze([[222, -215], [262, -215], [262, 215], [222, 215]]), Object.freeze([[90, 245], [135, 245], [135, 290], [90, 290]])]),
     infillOnly: Object.freeze({ classes: Object.freeze(["lane", "street", "avenue"]), beyond: 150 }),
     riverHalfWidth: 4,
     pillarShare: 0.3,
@@ -232,6 +233,7 @@ export const CITIES = Object.freeze({
   }),
   meilun: Object.freeze({
     venue: "meilun",
+    absent: Object.freeze([Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2])]),
     dress: true,
     openSides: true,
     looks: Object.freeze([...NAMED_LOOKS.meilun, ...GENERAL_LOOKS.meilun]),

@@ -1,0 +1,28 @@
+import * as THREE from "three";
+import { MESH_ONLY, leafMaterial } from "../city/plantMaterials.js";
+import { PLANT_KITS } from "../city/treeConfig.js";
+import { QUALITY } from "../quality.js";
+import { siteHedges } from "./campusGatePlan.js";
+import { modulesAlong } from "./landmarkGreens.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 37 條。
+const UP = new THREE.Vector3(0, 1, 0);
+const keyOf = ({ lift, scale }) => (lift / scale).toFixed(2);
+
+function hedgeMesh(kit, material, key, spots) {
+  const mesh = new THREE.InstancedMesh(kit.meshes.leaves.clone().translate(0, Number(key), 0), material, spots.length);
+  spots.forEach(({ x, z, yaw, scale }, index) => {
+    mesh.setMatrixAt(index, new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(UP, yaw), new THREE.Vector3(scale, scale, scale)));
+  });
+  mesh.receiveShadow = true;
+  mesh.computeBoundingSphere();
+  return mesh;
+}
+
+export function siteHedgeMeshes(site, plants) {
+  const kit = plants?.[PLANT_KITS.hedge];
+  const runs = siteHedges(site);
+  if (!kit || QUALITY.id === "low" || runs.length === 0) return [];
+  const material = leafMaterial(kit, MESH_ONLY);
+  return [...new Set(runs.map(keyOf))].map((key) => hedgeMesh(kit, material, key, runs.filter((run) => keyOf(run) === key).flatMap(({ line, scale }) => modulesAlong(line, scale))));
+}

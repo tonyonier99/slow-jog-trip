@@ -1,10 +1,10 @@
 import { insideRing, pointsAlong, ringCenter } from "../city/planMath.js";
-import { BOLLARD, CAMPUS_GATES, GATE_STOPS, GUARD_BOOTH, GUARD_DRUM, PYLON, SLIDING_GATE } from "./campusGateConfig.js";
+import { BOLLARD, CAMPUS_GATES, GATE_STOPS, GUARD_BOOTH, GUARD_DRUM, PYLON, SITE_KINDS, SLIDING_GATE } from "./campusGateConfig.js";
+import { groundGlows, groundObstacles, groundSolids, hedgeRuns } from "./campusGroundsPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 35 條。
+// 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const NONE = Object.freeze({ replaces: Object.freeze([]), noInfill: Object.freeze([]), palms: null, sites: Object.freeze([]) });
 const INFILL_USE = "infill";
-const KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons"]);
 
 const venueGates = (venueId) => (Object.hasOwn(CAMPUS_GATES, venueId) ? CAMPUS_GATES[venueId] : NONE);
 
@@ -12,7 +12,7 @@ export const sitesOf = (venueId) => venueGates(venueId).sites;
 
 export function gatesOf(venueId) {
   const gates = venueGates(venueId);
-  return { ...gates, ...Object.fromEntries(KINDS.map((kind) => [kind, gates.sites.flatMap((site) => site[kind])])) };
+  return { ...gates, ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, gates.sites.flatMap((site) => site[kind])])) };
 }
 
 export function toWorld({ at, yaw }, [x, z]) {
@@ -66,8 +66,12 @@ function slideStops({ from, to }) {
 
 export function gateSolids(venueId) {
   const gates = gatesOf(venueId);
-  return [...gates.pylons.flatMap(pylonRings), ...gates.drums.map(drumRing), ...gates.booths.map(boothRing)];
+  return [...gates.pylons.flatMap(pylonRings), ...gates.drums.map(drumRing), ...gates.booths.map(boothRing), ...groundSolids(gates)];
 }
+
+export const gateGlows = (venueId) => groundGlows(gatesOf(venueId));
+
+export const siteHedges = (site) => hedgeRuns(site);
 
 export function gateObstacles(venueId) {
   const gates = gatesOf(venueId);
@@ -75,6 +79,7 @@ export function gateObstacles(venueId) {
     ...gates.drums.flatMap(canopyColumns).map((point) => circle(point, GATE_STOPS.column)),
     ...gates.slides.flatMap(slideStops),
     ...gates.bollards.flatMap(bollardSpots).map((point) => circle(point, BOLLARD.radius + GATE_STOPS.bollard)),
+    ...groundObstacles(gates),
   ];
 }
 

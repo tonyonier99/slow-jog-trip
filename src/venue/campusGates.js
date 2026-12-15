@@ -1,33 +1,19 @@
 import * as THREE from "three";
 import { assemble, beam, box, frustum, piece, posed, post } from "../city/landmarkParts.js";
+import { QUALITY } from "../quality.js";
 import { BOLLARD, GATE_APRON, GATE_SHADELESS, GATE_VIEW, GUARD_BOOTH, GUARD_DRUM, PYLON, SLIDING_GATE } from "./campusGateConfig.js";
 import { bollardSpots, canopyColumns, sitesOf } from "./campusGatePlan.js";
 import { metricPlane } from "./chainLink.js";
 import { apronMaterial, createGateMaterials } from "./campusGateLooks.js";
+import { GROUND_LOW_SKIP, GROUND_SHADELESS, GROUND_VIEW } from "./campusGroundsConfig.js";
+import { siteHedgeMeshes } from "./campusGroundsHedges.js";
+import { boardPieces, entrancePieces, floodPieces, nameWallPieces, pavingPieces, planterPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
 import { metricShape } from "./courtSurface.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 35 條。
+// 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
-
-function metricUv(geometry) {
-  const position = geometry.getAttribute("position");
-  const normal = geometry.getAttribute("normal");
-  const uv = Array.from({ length: position.count }, (_, index) => {
-    const [nx, ny, nz] = [Math.abs(normal.getX(index)), Math.abs(normal.getY(index)), Math.abs(normal.getZ(index))];
-    const [x, y, z] = [position.getX(index), position.getY(index), position.getZ(index)];
-    return ny >= nx && ny >= nz ? [x, z] : nx >= nz ? [z, y] : [x, y];
-  }).flat();
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  return geometry;
-}
-
-function slopedWall(material, [x0, x1], [high, low], thick, z) {
-  const shape = new THREE.Shape([new THREE.Vector2(x0, 0), new THREE.Vector2(x1, 0), new THREE.Vector2(x1, high), new THREE.Vector2(x0, low)]);
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
-  geometry.setIndex(Array.from({ length: geometry.getAttribute("position").count }, (_, index) => index));
-  return piece(material, metricUv(geometry.translate(0, 0, z - thick / 2)));
-}
+const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS]);
 
 export function pylonPieces() {
   const { base, top, height, plinth, wing } = PYLON;
@@ -58,6 +44,7 @@ function canopy() {
   return [
     box("plaster", size, [x, lift, z]),
     box("concrete", [size[0] + fascia * 2, fascia, size[2] + fascia * 2], [x, lift + size[1], z]),
+    ...[-1, 1].map((side) => box("lamp", GUARD_DRUM.canopy.light, [x, lift - GUARD_DRUM.canopy.light[1], z + (side * size[2]) / 4])),
     ...columns,
   ];
 }
@@ -71,23 +58,50 @@ export function drumPieces() {
   const top = base + window.height;
   return [
     ring("sandstone", radius, base, 0),
-    ring("glass", radius - window.inset, window.height, base),
+    ring("litGlass", radius - window.inset, window.height, base),
     ...mullions(),
+    ring("metal", radius - window.inset + window.transom[1], window.transom[0], base + window.transom[2]),
     ring("sandstone", radius, upper, top),
     ring("concrete", radius + cap.out, cap.thick, top + upper),
     ...canopy(),
   ];
 }
 
+function boothFrames(width, depth) {
+  const { base, glass, frame, pane, transom } = GUARD_BOOTH;
+  const run = (length) => {
+    const count = Math.max(1, Math.round(length / pane));
+    return Array.from({ length: count + 1 }, (_, index) => -length / 2 + frame / 2 + ((length - frame) * index) / count);
+  };
+  const upright = (x, z) => box("metal", [frame, glass, frame], [x, base, z]);
+  const posts = [-1, 1].flatMap((side) => [...run(width).map((x) => upright(x, side * (depth / 2 - frame / 2))), ...run(depth).map((z) => upright(side * (width / 2 - frame / 2), z))]);
+  const sill = (y) => [-1, 1].flatMap((side) => [box("metal", [width, frame, frame], [0, y, side * (depth / 2 - frame / 2)]), box("metal", [frame, frame, depth], [side * (width / 2 - frame / 2), y, 0])]);
+  return [...posts, ...sill(base + transom)];
+}
+
+function boothCanopy(width, depth) {
+  const { base, glass, band, roof } = GUARD_BOOTH;
+  const { width: span, reach, rise, thick, rib, ribs, strut } = GUARD_BOOTH.canopy;
+  const top = base + glass + band + roof.thick;
+  const [from, to] = [[0, top, depth / 2 + roof.out], [0, top + rise, depth / 2 + roof.out + reach]];
+  const xs = Array.from({ length: ribs }, (_, index) => -span / 2 + (span * index) / (ribs - 1));
+  return [
+    beam("white", from, to, [span, thick]),
+    ...xs.map((x) => beam("white", [x, from[1] - thick, from[2]], [x, to[1] - thick, to[2]], [rib, rib * 2])),
+    ...[-1, 1].map((side) => beam("metal", [(side * width) / 3, base + glass, depth / 2], [(side * width) / 3, to[1] - thick * 2, to[2] - 0.2], [strut, strut])),
+  ];
+}
+
 export function boothPieces() {
   const [width, depth] = GUARD_BOOTH.size;
-  const { base, glass, frame, roof } = GUARD_BOOTH;
-  const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [sx * (width / 2 - frame / 2), sz * (depth / 2 - frame / 2)]));
+  const { base, glass, band, frame, roof } = GUARD_BOOTH;
   return [
     box("concrete", [width, base, depth], [0, 0, 0]),
-    box("glass", [width - frame, glass, depth - frame], [0, base, 0]),
-    ...corners.map(([x, z]) => box("metal", [frame, glass, frame], [x, base, z])),
-    box("concrete", [width + roof.out * 2, roof.thick, depth + roof.out * 2], [0, base + glass, 0]),
+    box("litGlass", [width - frame, glass, depth - frame], [0, base, 0]),
+    ...boothFrames(width, depth),
+    box("concrete", [width, band, depth], [0, base + glass, 0]),
+    box("concrete", [width + roof.out * 2, roof.thick, depth + roof.out * 2], [0, base + glass + band, 0]),
+    ...boothCanopy(width, depth),
   ];
 }
 
@@ -135,7 +149,23 @@ export function sitePieces(site) {
     ...site.booths.flatMap((spot) => set(boothPieces(), spot)),
     ...site.slides.flatMap(slidePieces),
     ...site.bollards.flatMap(bollardRow),
+    ...groundPieces(site),
   ];
+}
+
+function groundPieces(site) {
+  return [
+    ...site.entrances.flatMap((spot) => set(entrancePieces(), spot)),
+    ...site.porches.flatMap((spot) => set(porchPieces(), spot)),
+    ...site.nameWalls.flatMap((spot) => set(nameWallPieces(), spot)),
+    ...site.boards.flatMap((spot) => set(boardPieces(), spot)),
+    ...site.screens.flatMap(screenPieces),
+    ...site.stones.flatMap(stonePieces),
+    ...site.planters.flatMap(planterPieces),
+    ...site.routes.flatMap(routePieces),
+    ...site.pavings.flatMap(pavingPieces),
+    ...site.floods.flatMap(floodPieces),
+  ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
 }
 
 function apronMesh(rings, textures) {
@@ -144,38 +174,46 @@ function apronMesh(rings, textures) {
   return mesh;
 }
 
-function siteGroup(site, materials, textures) {
+function siteGroup(site, materials, textures, plants) {
   const group = assemble(sitePieces(site), materials);
-  group.children.filter((mesh) => GATE_SHADELESS.some((key) => materials[key] === mesh.material)).forEach((mesh) => {
+  group.children.filter((mesh) => SHADELESS.some((key) => materials[key] === mesh.material)).forEach((mesh) => {
     mesh.castShadow = false;
   });
   if (site.aprons.length > 0) group.add(apronMesh(site.aprons, textures));
+  siteHedgeMeshes(site, plants).forEach((mesh) => group.add(mesh));
   return group;
 }
 
 function siteCentre(site) {
-  const points = [...site.pylons, ...site.drums, ...site.booths].map(({ at }) => at).concat(site.slides.flatMap(({ from, to }) => [from, to]));
+  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls].map(({ at }) => at);
+  const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
+  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }
 
-function distant(site, materials, textures) {
+function viewOf(site) {
+  if (site.view === null) return GATE_VIEW.hideBeyond;
+  return QUALITY.id === "low" ? Math.min(site.view, GROUND_VIEW.low) : site.view;
+}
+
+function distant(site, materials, textures, plants) {
   const [x, z] = siteCentre(site);
-  const near = siteGroup(site, materials, textures);
+  const near = siteGroup(site, materials, textures, plants);
   near.position.set(-x, 0, -z);
   const holder = new THREE.Group().add(near);
   const lod = new THREE.LOD();
   lod.position.set(x, 0, z);
   lod.addLevel(holder, 0);
-  lod.addLevel(new THREE.Object3D(), GATE_VIEW.hideBeyond);
+  lod.addLevel(new THREE.Object3D(), viewOf(site));
   return lod;
 }
 
-export function buildCampusGates(venueId, textures) {
+export function buildCampusGates(venueId, textures, plants) {
   const group = new THREE.Group();
   const sites = sitesOf(venueId);
   if (sites.length === 0) return group;
   const materials = createGateMaterials(textures);
-  group.add(...sites.map((site) => distant(site, materials, textures)));
+  group.add(...sites.map((site) => distant(site, materials, textures, plants)));
   return group;
 }
