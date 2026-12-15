@@ -210,6 +210,7 @@ export const CITY_LIGHTS = Object.freeze({
   refresh: 4,
   lampDrop: 0.4,
   glow: Object.freeze({ kinds: Object.freeze(["walk", "paved"]), spacing: 16, height: 3.4, share: 0.3 }),
+  aimed: Object.freeze({ intensity: 320, reach: 46, decay: 1.6, angle: 1.3, penumbra: 0.3 }),
 });
 
 export const AREAS = Object.freeze({

@@ -69,7 +69,7 @@ export const recessGlow = (warm) => `
 {
   vec3 warmLight = ${warm};
 #if RECESS == 1
-totalEmissiveRadiance += uNight * facadeAwake * facadeSpill * diffuseColor.rgb * warmLight * ${f(R.spill.strength)};
+totalEmissiveRadiance += uSpill * facadeAwake * facadeSpill * diffuseColor.rgb * warmLight * ${f(R.spill.strength)};
 #endif
 }
 `;

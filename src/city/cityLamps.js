@@ -19,38 +19,60 @@ function nearestSpots(cells, x, z) {
   return picked.map(({ spot }) => spot);
 }
 
-export function createCityLamps(lamps, glows) {
-  const cells = new Map();
-  const poleTop = FURNITURE.lampHeight - CITY_LIGHTS.lampDrop;
-  const spots = [...lamps.map(({ x, z }) => ({ x, z, y: poleTop, share: 1 })), ...glows];
-  spots.forEach((spot) => {
+function cellsOf(spots) {
+  return spots.reduce((cells, spot) => {
     const key = `${cellOf(spot.x)},${cellOf(spot.z)}`;
-    if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push(spot);
-  });
+    return cells.set(key, [...(cells.get(key) ?? []), spot]);
+  }, new Map());
+}
+
+function roundLights() {
+  const group = new THREE.Group();
   const lights = Array.from({ length: CITY_LIGHTS.count }, () => new THREE.PointLight(CITY_LIGHTS.color, 0, CITY_LIGHTS.reach, CITY_LIGHTS.decay));
+  group.add(...lights);
+  return { group, lights, intensity: CITY_LIGHTS.intensity, place: (light, spot) => light.position.set(spot.x, spot.y, spot.z) };
+}
+
+function aimedLights() {
+  const { intensity, reach, decay, angle, penumbra } = CITY_LIGHTS.aimed;
+  const group = new THREE.Group();
+  const lights = Array.from({ length: CITY_LIGHTS.count }, () => new THREE.SpotLight(CITY_LIGHTS.color, 0, reach, angle, penumbra, decay));
+  group.add(...lights, ...lights.map((light) => light.target));
+  const place = (light, spot) => {
+    light.position.set(spot.x, spot.y, spot.z);
+    light.target.position.set(spot.x, 0, spot.z);
+  };
+  return { group, lights, intensity, place };
+}
+
+export function createCityLamps(lamps, glows, floodPoles) {
+  const poleTop = FURNITURE.lampHeight - CITY_LIGHTS.lampDrop;
+  const street = [...lamps.map(({ x, z }) => ({ x, z, y: poleTop, share: 1 })), ...glows];
+  const looks = { round: { ...roundLights(), cells: cellsOf([...street, ...floodPoles]) }, aimed: { ...aimedLights(), cells: cellsOf(street) } };
   const group = new THREE.Group();
   group.visible = false;
-  lights.forEach((light) => group.add(light));
+  group.add(looks.round.group, looks.aimed.group);
 
-  let level = 0;
-  let aimed = null;
+  let look = looks.round;
+  let aimedAt = null;
   return {
     group,
-    setIntensity(intensity) {
-      level = intensity > 0 ? CITY_LIGHTS.intensity : 0;
-      group.visible = level > 0 && spots.length > 0;
-      aimed = null;
+    setIntensity(intensity, lookId) {
+      look = looks[lookId];
+      looks.round.group.visible = look === looks.round;
+      looks.aimed.group.visible = look === looks.aimed;
+      group.visible = intensity > 0 && look.cells.size > 0;
+      aimedAt = null;
     },
     follow(player) {
       if (!group.visible) return;
-      if (aimed && Math.hypot(player.x - aimed.x, player.z - aimed.z) < CITY_LIGHTS.refresh) return;
-      aimed = { x: player.x, z: player.z };
-      const close = nearestSpots(cells, player.x, player.z);
-      lights.forEach((light, index) => {
+      if (aimedAt && Math.hypot(player.x - aimedAt.x, player.z - aimedAt.z) < CITY_LIGHTS.refresh) return;
+      aimedAt = { x: player.x, z: player.z };
+      const close = nearestSpots(look.cells, player.x, player.z);
+      look.lights.forEach((light, index) => {
         const spot = close[index];
-        light.intensity = spot ? level * spot.share : 0;
-        if (spot) light.position.set(spot.x, spot.y, spot.z);
+        light.intensity = spot ? look.intensity * spot.share : 0;
+        if (spot) look.place(light, spot);
       });
     },
   };

@@ -3,7 +3,7 @@ import { injectAfter as after } from "../shaderInject.js";
 import { CITY, FACADE } from "./cityConfig.js";
 import { districtTextures } from "./districts/index.js";
 import { GLASS_METAL, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD, ROOM_LOOK, ROOM_VERTEX_BODY, ROOM_VERTEX_HEAD, roomGlow } from "./facadeRooms.js";
-import { FACADE_NIGHT } from "./facadeNight.js";
+import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
 import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
 
@@ -41,6 +41,7 @@ const FRAGMENT_HEAD = `
 #define PAINTED_TIMBER ${districtTextures().length > 0 ? 0 : 1}
 #define SILL ${FACADE.sillShare.toFixed(2)}
 uniform float uNight;
+uniform float uSpill;
 varying vec3 vWindow;
 varying vec2 vWall;
 varying vec3 vFacade;
@@ -168,6 +169,7 @@ function wallMaterial(textures, name, night) {
   material.color.setScalar(FACADE.gain[name] ?? 1);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = night;
+    shader.uniforms.uSpill = FACADE_SPILL;
     shader.uniforms.uTile = tile;
     const vertex = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <uv_vertex>", VERTEX_TILE);
     shader.vertexShader = after(vertex, "#include <begin_vertex>", VERTEX_BODY);
@@ -187,5 +189,11 @@ export function createFacadeMaterials(textures) {
   const night = FACADE_NIGHT;
   const names = [...new Set([...CITY.wallTextures, ...districtTextures()])];
   const materials = Object.fromEntries(names.map((name) => [name, wallMaterial(textures, name, night)]));
-  return { materials, setNight: (level) => { night.value = level; } };
+  return {
+    materials,
+    setNight: (level, spill) => {
+      night.value = level;
+      FACADE_SPILL.value = spill;
+    },
+  };
 }

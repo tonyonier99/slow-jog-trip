@@ -18,8 +18,8 @@ export const WIRE = "wire:";
 export const RUBBERY = "rubber:";
 const COLOR_BASE = 16;
 
-function plain({ tint, roughness, metalness, glow = 0 }) {
-  return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glow > 0 ? tint : 0x000000, emissiveIntensity: glow });
+function plain({ tint, roughness, metalness, glow = 0, aimedGlow = 1 }) {
+  return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glow > 0 ? tint : 0x000000, emissiveIntensity: glow, userData: { aimedGlow } });
 }
 
 function textured(textures, { texture, tint, meters }) {

@@ -32,6 +32,7 @@ export const GROUND_LOOK = Object.freeze({
 export const RUBBER_LOOK = Object.freeze({
   texture: "rubber_004",
   meanLuma: 0.0254,
+  floodSpecular: 0.3,
   detail: 0.85,
   shade: Object.freeze([0.38, 0.3, 0.2]),
   worn: Object.freeze({ lanes: Object.freeze([1.4, 2.9]), tint: Object.freeze([1.16, 1.12, 1.1]), breakMeters: 1.6, depth: 0.85 }),

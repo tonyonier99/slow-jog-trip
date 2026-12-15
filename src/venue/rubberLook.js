@@ -3,10 +3,12 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { BOX_GLSL, FRAME_GLSL, frameUniforms, glsl, glslVec3 } from "./groundFrame.js";
 import { RUBBER_LOOK } from "./groundLookConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
+import { FLOOD_NIGHT } from "./venueFloods.js";
 
 const { worn, stride, patch, stain, dust, scuff, spikes, puddle, bendRadius } = RUBBER_LOOK;
 
-const FUNCTIONS = `${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
+const FUNCTIONS = `uniform float uFloodNight;
+${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
 uniform vec2 uRubberLane;
 float rubberWet;
 float rubberDust;
@@ -72,14 +74,17 @@ ${SPIKES}${PUDDLES}
 
 const grainOf = (shade) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(RUBBER_LOOK.detail)});`;
 
+const FLOOD_GLARE = `reflectedLight.directSpecular *= mix(1.0, ${glsl(RUBBER_LOOK.floodSpecular)}, uFloodNight);`;
+
 const ROUGH = `roughnessFactor = min(1.0, roughnessFactor * mix(1.0, ${glsl(stain.roughness)}, rubberWet) + rubberDust * ${glsl(dust.roughness)});`;
 
 export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade }) {
-  const uniforms = { ...frameUniforms(track), uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform };
+  const uniforms = { ...frameUniforms(track), uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform, uFloodNight: FLOOD_NIGHT };
   return extendShader(material, `venue-rubber-look-${shade.join(",")}`, (shader) => {
     Object.assign(shader.uniforms, uniforms);
     const head = injectAfter(shader.fragmentShader, "#include <common>", FUNCTIONS);
     const grained = injectAfter(head, "#include <map_fragment>", grainOf(shade));
-    shader.fragmentShader = injectAfter(injectAfter(grained, "#include <color_fragment>", SHADE), "#include <roughnessmap_fragment>", ROUGH);
+    const shaded = injectAfter(injectAfter(grained, "#include <color_fragment>", SHADE), "#include <roughnessmap_fragment>", ROUGH);
+    shader.fragmentShader = injectAfter(shaded, "#include <lights_fragment_end>", FLOOD_GLARE);
   });
 }

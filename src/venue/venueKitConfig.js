@@ -31,7 +31,7 @@ export const VENUE_LOOK = Object.freeze({
   drumRed: look(0x6e3424, 0.8),
   whiteBrick: textured("whitewashed_brick", 0xf4f2ec, 2),
   archDark: look(0x2b2a28, 0.95),
-  lamp: Object.freeze({ tint: 0xf4f1e6, roughness: 0.4, metalness: 0, glow: 0.2 }),
+  lamp: Object.freeze({ tint: 0xf4f1e6, roughness: 0.4, metalness: 0, glow: 0.2, aimedGlow: 6 }),
   brickRed: textured("brick_wall_001", 0xe07a58, 1.6),
   glassDark: look(0x26333c, 0.18, 0.55),
   windowBand: look(0x66757e, 0.35, 0.25),
@@ -177,7 +177,15 @@ export const CAMPUS = Object.freeze({
   climbing: Object.freeze({ height: 14, roof: 2.4, posts: 2.6 }),
 });
 
-export const FLOODS = Object.freeze({ color: 0xfff1d6, intensity: 6500, reach: 210, decay: 2, fullAt: 260 });
+export const FLOODS = Object.freeze({
+  color: 0xfff1d6,
+  intensity: 6500,
+  reach: 210,
+  decay: 2,
+  fullAt: 260,
+  aimed: Object.freeze({ color: 0xf4f2ec, intensity: 7500, angle: 0.55, penumbra: 0.55, aimShare: 0.7 }),
+  shadow: Object.freeze({ casters: 1, mapSize: 2048, bias: -0.0003, normalBias: 0.05, near: 4, focus: 1, refresh: 6, everyFrames: 2 }),
+});
 
 export const PALM = Object.freeze({
   trunk: Object.freeze({ height: Object.freeze([9, 12.5]), base: 0.24, top: 0.11, bulge: 0.15, color: 0x8b8474 }),

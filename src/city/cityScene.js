@@ -116,7 +116,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
   const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
   const facade = createFacadeMaterials(textures);
-  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...(prepared.venue?.glows ?? [])]);
+  const lamps = createCityLamps(placed.lamps, placed.glows, prepared.venue?.glows ?? []);
   const water = createWater();
   const look = createAreaLook(textures);
   const detailMaterial = createDetailMaterial();
@@ -232,9 +232,9 @@ export async function createCity(container, report) {
   const troupe = castTroupe();
   const world = buildWorld(prepared, loaded, renderer, troupe);
   scene.add(...world.parts);
-  const lighting = { scene, renderer, sun, lamps: world.venue ? { setIntensity: (level) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level)) } : world.lamps };
+  const lighting = { scene, renderer, sun, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
   let sunOffset = await applyTime(lighting, SKY.defaultTime);
-  world.facade.setNight(TIMES[SKY.defaultTime].windows);
+  world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
   const people = createPeople(scene, prepared, troupe, report);
   const showTags = createNameTags(document.getElementById("name-tags"));
   const refreshInstances = ringRefresher(scene);
@@ -278,7 +278,7 @@ export async function createCity(container, report) {
       const offset = await applyTime(lighting, timeId);
       if (!offset) return;
       sunOffset = offset;
-      world.facade.setNight(TIMES[timeId].windows);
+      world.facade.setNight(TIMES[timeId].windows, TIMES[timeId].windowSpill);
     },
   };
 }

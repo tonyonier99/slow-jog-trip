@@ -38,11 +38,12 @@ function structures(layout, textures, plan) {
 
 export function createVenue(layout, textures, troupe, plan, plants) {
   const athletes = createAthletes(layout, troupe);
-  const floods = createFloods(layout.glows);
+  const floods = createFloods(layout.glows, layout.track.world(0, 0));
   const fists = createFists();
   const things = createGrabbables(layout.things);
 
   function update(player, dt, hands, arms) {
+    floods.follow(player);
     const { thrown, bumps } = things.update(player, dt, hands, arms);
     const blows = athletes.update(player, dt, [...fists(hands, arms, player, dt), ...thrown]);
     things.struck(blows.map((blow) => blow.by).filter(Boolean));
