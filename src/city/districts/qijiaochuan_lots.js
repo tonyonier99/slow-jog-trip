@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 44 條（逐棟對照空照的類別）。
+// 規則見 docs/技術規範.md 第 9 節第 44 條（逐棟對照空照的類別）與第 48 條（移民史館）。
 const LOTS = [
   [152, 170, "house"], [165, 146, "tinGreyGreen"], [-344, 350, "house"], [-226, 251, "factoryGrey"],
   [-212, 261, "factoryGrey"], [-240, 290, "factoryGrey"], [-354, 45, "tinGreyGreen"], [-330, 46, "tinRust"],
@@ -8,7 +8,7 @@ const LOTS = [
   [53, 333, "house"], [75, 327, "tinBlue"], [58, 347, "house"], [84, 345, "tinBlue"],
   [-66, 305, "factoryCream"], [62, 313, "house"], [91, 298, "house"], [82, 311, "house"],
   [71, 294, "house"], [80, 295, "house"], [73, 270, "farmDark"], [97, 274, "house"],
-  [100, 234, "house"], [121, 196, "house"], [104, 130, "farmDark"], [9, 121, "tinLightGreen"],
+  [100, 234, "house"], [121, 196, "house"], [104, 130, "hall"], [9, 121, "tinLightGreen"],
   [-50, 103, "house"], [-119, 169, "tinWhite"], [-147, 124, "hut"], [-229, -49, "tinLightGreen"],
   [-327, -77, "house"], [-316, -87, "house"], [-284, -74, "house"], [-191, -88, "house"],
   [-305, -148, "house"], [-151, 263, "farmRed"], [-342, 254, "tinWhite"], [-346, -301, "house"],

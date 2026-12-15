@@ -387,6 +387,8 @@ export const BACKDROP = Object.freeze({
   crownTone: Object.freeze([0.5, 1.25]),
   footShade: 0.7,
   footRise: 26,
+  townBlocks: 80,
+  townTone: Object.freeze([0.82, 1.18]),
 });
 
 export const RIVER = Object.freeze({

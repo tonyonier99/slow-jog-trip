@@ -3,9 +3,10 @@ import { openRing } from "../planMath.js";
 import { pushTownhouse, pushFarmhouse } from "./chishang_farm.js";
 import { pushBarn } from "./chishang_shed.js";
 import { LOT_REACH, QJC_LOTS } from "./qijiaochuan_lots.js";
-import { pushFrontAwning, pushHouseDress } from "./qijiaochuan_home.js";
+import { pushHallDress } from "./qijiaochuan_hall.js";
+import { pushFrontAwning, pushHouseDress, pushHouseYard } from "./qijiaochuan_home.js";
 
-const RISE = Object.freeze({ farmhouse: 1.5, tin: 1.0, factory: 1.5 });
+const RISE = Object.freeze({ farmhouse: 1.5, tin: 1.0, factory: 1.5, hall: 1.9 });
 const NO_WINDOWS = Object.freeze({ windows: false, windowWide: Object.freeze([0.01, 0.01]), windowTall: Object.freeze([0.01, 0.01]) });
 const NO_DETAIL = Object.freeze({ balcony: 0, cage: 0, juliet: 0, shutter: 0, awning: 0, laundry: 0, tank: false });
 const HOME_DETAIL = Object.freeze({ balcony: 0.3, cage: 0.6, cageBays: 0.45, juliet: 0, shutter: 0, cooler: 0.55, awning: 0, laundry: 0.3, tank: false, hood: 0.45 });
@@ -32,7 +33,7 @@ const homeLook = Object.freeze({
   signs: false,
   shopFront: false,
   levels: Object.freeze([2, 3]),
-  wallTextures: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001"]),
+  wallTextures: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001", "pebble_embedded_concrete"]),
   tones: Object.freeze([0xf2efe6, 0xe8e2d4, 0xd9d6cf, 0xe6d6c2, 0xd8cfc6, 0xcfd4d2]),
   windowWide: Object.freeze([0.42, 0.62]),
   windowTall: Object.freeze([0.42, 0.52]),
@@ -56,6 +57,20 @@ const shedLook = Object.freeze({
   detail: NO_DETAIL,
 });
 const factoryLook = Object.freeze({ ...shedLook, levels: Object.freeze([2, 2]), pitchedRoof: gable(RISE.factory) });
+const hallLook = Object.freeze({
+  ...NO_WINDOWS,
+  match: ALL,
+  roofKit: false,
+  signs: false,
+  levels: Object.freeze([2, 2]),
+  wallTextures: Object.freeze(["granite_tile_04"]),
+  tones: Object.freeze([0x9a9da0]),
+  roofColor: 0x5f6262,
+  roofTexture: "grey_roof_01",
+  roofTint: 0x7a7c7c,
+  pitchedRoof: gable(RISE.hall),
+  detail: NO_DETAIL,
+});
 
 function lotKindOf(source) {
   const ring = openRing(source.ring);
@@ -76,16 +91,23 @@ function home(buffers, building) {
   pushTownhouse(buffers, building, { arcade: false, board: false, windows: false });
   pushFrontAwning(buffers, building);
   pushHouseDress(buffers, building);
+  pushHouseYard(buffers, building);
 }
 function farm(buffers, building, look) {
   pushFarmhouse(buffers, building, look, { windows: false });
   pushHouseDress(buffers, building);
+  pushHouseYard(buffers, building);
+}
+function shed(buffers, building, look) {
+  pushBarn(buffers, building, look);
+  pushHouseYard(buffers, building);
 }
 const shedKinds = ["tinBlue", "tinRust", "tinGreyGreen", "tinLightGreen", "tinWhite", "tinDark", "hut"];
 const factoryKinds = ["factoryGrey", "factoryCream", "factoryWhite"];
 
 const DISTRICTS = Object.freeze([
-  ...shedKinds.map((kind) => define({ ...shedLook, ...TIN[kind], id: kind, only: isKind(kind) }, pushBarn)),
+  define({ ...hallLook, id: "hall", only: isKind("hall") }, pushHallDress),
+  ...shedKinds.map((kind) => define({ ...shedLook, ...TIN[kind], id: kind, only: isKind(kind) }, shed)),
   ...factoryKinds.map((kind) => define({ ...factoryLook, ...TIN[kind], id: kind, only: isKind(kind) }, pushBarn)),
   ...Object.keys(FARM_ROOFS).map((kind) => define({ ...farmLook, ...FARM_ROOFS[kind], id: kind, only: isKind(kind) }, farm)),
   define({ ...homeLook, id: "house" }, home),

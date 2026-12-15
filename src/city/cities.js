@@ -315,6 +315,7 @@ export const CITIES = Object.freeze({
     huilan: true,
     shoreLook: SHORE_LOOK,
     siteExtras: true,
+    houseWear: true,
     lampClasses: Object.freeze(["avenue"]),
     timeTune: Object.freeze({ night: Object.freeze({ sunIntensity: 0.9, environment: 0.1, sunColor: 0x9db0d8 }) }),
     fieldLooks: Object.freeze([

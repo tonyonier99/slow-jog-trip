@@ -35,7 +35,7 @@ import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
 import { buildBeach } from "./beach.js";
-import { buildSiteExtras } from "./qijiaochuanExtras.js";
+import { buildSiteExtras, extraGlows } from "./qijiaochuanExtras.js";
 import { buildCanals } from "./canals.js";
 import { buildCanopies } from "./canopies.js";
 import { createDetailCells } from "./detailCells.js";
@@ -120,9 +120,10 @@ function buildWorld(prepared, loaded, renderer, troupe) {
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
   const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
   const facade = createFacadeMaterials(textures);
-  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue)], prepared.venue?.glows ?? []);
+  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan)], prepared.venue?.glows ?? []);
   const water = createWater();
   const look = createAreaLook(textures);
+  const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
   const detailMaterial = createDetailMaterial();
   const roofs = createRoofMaterials(textures);
   const locale = localeFor(CITY.country);
@@ -149,14 +150,14 @@ function buildWorld(prepared, loaded, renderer, troupe) {
     buildShopSigns(buildings, locale),
     buildLandmarks(landmarks.found, textures),
     buildBeach(plan, collision.probe),
-    buildSiteExtras(plan, { probe: collision.probe, textures, look }),
+    extras.group,
     buildShoreline(plan, water.time),
     buildCanals(plan, water.material),
     buildCanopies(canopies, plan.roads, labels),
     details.group,
     backdrop.group,
   ];
-  return { parts, facade, lamps, water, details, backdrop, rice, venue };
+  return { parts, facade, lamps, water, details, backdrop, rice, venue, extras };
 }
 
 const castTroupe = () => loadCast().then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
@@ -242,6 +243,7 @@ export async function createCity(container, report) {
   const lighting = { scene, renderer, sun, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
   let sunOffset = await applyTime(lighting, SKY.defaultTime);
   world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
+  world.extras.night.set(TIMES[SKY.defaultTime].windows);
   const people = createPeople(scene, prepared, troupe, report);
   const showTags = createNameTags(document.getElementById("name-tags"));
   const refreshInstances = ringRefresher(scene);
@@ -286,6 +288,7 @@ export async function createCity(container, report) {
       if (!offset) return;
       sunOffset = offset;
       world.facade.setNight(TIMES[timeId].windows, TIMES[timeId].windowSpill);
+      world.extras.night.set(TIMES[timeId].windows);
     },
   };
 }

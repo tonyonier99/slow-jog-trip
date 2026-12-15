@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 44 條（七腳川溪第二輪：護岸、步道、草地、農地、植物、夜晚）與第 46 條（第三輪：礫石灘、農地、草叢、護岸、橋、遠景、房屋近看）。
+// 規則見 docs/技術規範.md 第 9 節第 44 條（七腳川溪第二輪：護岸、步道、草地、農地、植物、夜晚）、第 46 條（第三輪：礫石灘、農地、草叢、護岸、橋、遠景、房屋近看）與第 48 條（第四輪：洄瀾橋東端、房屋、農路水溝、遠景聚落、夜間）。
 
 export const BANK_WEAR = Object.freeze({
   panel: 6,
@@ -52,17 +52,17 @@ export const GRASS_VARIETY = Object.freeze({
 
 export const REEDS = Object.freeze({
   spacing: 0.55,
-  jitter: 0.8,
-  height: Object.freeze([1.5, 2.6]),
-  width: 1.05,
-  tint: 0x5f7a3c,
-  plume: Object.freeze([0.62, 0.6, 0.56]),
-  plumeSat: Object.freeze([0.12, 0.3]),
-  plumeFrom: Object.freeze([0.55, 0.75]),
+  jitter: 0.9,
+  height: Object.freeze([1.2, 2.3]),
+  width: 1.35,
+  tint: 0x4d7a2a,
+  plume: Object.freeze([0.5, 0.52, 0.38]),
+  plumeSat: Object.freeze([0.06, 0.16]),
+  plumeFrom: Object.freeze([0.7, 0.88]),
   alphaTest: 0.4,
-  meanLight: 0.36,
-  detail: Object.freeze([0.55, 1.6]),
-  rootShade: 0.5,
+  meanLight: 0.33,
+  detail: Object.freeze([0.5, 1.5]),
+  rootShade: 0.38,
   blades: 3,
   clumps: Object.freeze({ high: 4, low: 2 }),
 });
@@ -146,6 +146,8 @@ export const BACKDROP_RANGES = Object.freeze([
   Object.freeze({ from: 342, to: 384, height: 0.075, color: 0x5b7186, haze: 0.5, single: true, layer: -5 }),
   Object.freeze({ from: 172, to: 206, height: 0.07, color: 0x4b6450, haze: 0.36, single: true, layer: -5 }),
   Object.freeze({ from: 192, to: 352, height: 0.16, color: 0x3f5c46, layer: -4 }),
+  Object.freeze({ from: 334, to: 392, height: 0.032, color: 0x9c9d97, haze: 0.4, single: true, layer: -3, town: Object.freeze({ block: 1.1, step: 0.55, low: 0.22, gaps: 0.18, taper: 5 }) }),
+  Object.freeze({ from: 248, to: 300, height: 0.019, color: 0x8e8f88, haze: 0.42, single: true, layer: -3, town: Object.freeze({ block: 0.9, step: 0.45, low: 0.3, gaps: 0.3, taper: 4 }) }),
 ]);
 
 export const HOUSE_DRESS = Object.freeze({
@@ -154,3 +156,114 @@ export const HOUSE_DRESS = Object.freeze({
   pots: Object.freeze({ share: 0.55, most: 3, gap: 0.55, from: 1.6, size: 0.34, back: 0.08, pot: Object.freeze([0x9a5a3c, 0x6f6a62, 0x3d6b8a]), leaf: Object.freeze([0x3f6a2c, 0x557a34, 0x2f5a2a]), crown: Object.freeze([0.42, 0.5]) }),
   salts: Object.freeze({ mail: 911, mailColor: 912, pots: 913, potCount: 914, potColor: 915, leaf: 916 }),
 });
+
+export const PLAZA = Object.freeze({
+  centre: Object.freeze([94, 124.5]),
+  radius: 7.2,
+  rim: 0.3,
+  pieces: 40,
+  lift: 0.05,
+  offset: -2,
+  tint: 0x7c3b30,
+  roughness: 0.38,
+  hex: 0.17,
+  joint: 0.05,
+  jointDepth: 0.5,
+  tone: Object.freeze([0.84, 1.12]),
+  fade: Object.freeze([6, 30]),
+  arcs: Object.freeze([Object.freeze([-160, -110]), Object.freeze([112, 138])]),
+  rail: Object.freeze({
+    postStep: 1.7,
+    post: 0.16,
+    height: 0.92,
+    cap: Object.freeze({ size: 0.2, height: 0.06 }),
+    knob: Object.freeze({ size: 0.14, height: 0.13 }),
+    bars: Object.freeze([0.1, 0.84]),
+    bar: 0.08,
+    lattice: 0.045,
+    curb: Object.freeze({ height: 0.36, width: 0.36, color: 0xa8928c }),
+    color: 0xc8812f,
+    dark: 0xb06e26,
+  }),
+});
+
+export const CORRIDOR = Object.freeze({
+  roadClass: "path",
+  near: Object.freeze([177.5, 145]),
+  reach: 2,
+  width: 2.5,
+  look: Object.freeze({ tint: 0x8a4a3c, joint: 40, lines: false, brick: 0.1 }),
+  rail: Object.freeze({ side: 1, gap: 0.3, trim: Object.freeze([4, 2]), postStep: 2.2, post: 0.12, height: 1.05, bars: Object.freeze([0.4, 0.72, 1.02]), bar: 0.08, postColor: 0x4f4632, barColor: 0x3d7a3c }),
+  lamp: Object.freeze({ step: 20, inset: 0.35, height: 3.3, pole: 0.11, base: 0.22, baseHeight: 0.45, head: Object.freeze({ size: 0.3, height: 0.42 }), cap: 0.1, capWiden: 1.3, color: 0x1b1d1f, glass: 0xe9e4d2, glow: 0xffd9a0, strength: 2.2 }),
+  stops: Object.freeze({ step: 0.5, radius: 0.1 }),
+  roughness: 0.6,
+});
+
+export const MUSEUM = Object.freeze({
+  at: Object.freeze([104, 130]),
+  banner: Object.freeze({
+    width: 6.4, out: 0.7, post: 0.16, postRise: 0.15, postColor: 0xc8812f, thick: 0.06,
+    top: 3.1, band: 2.55, panel: Object.freeze([0.55, 2.0]),
+    red: 0xc0282e, white: 0xf3f0ea, panelColor: 0xc9c6d8,
+    posts: Object.freeze([0, 0.33, 0.66, 1]),
+    text: "吉安客家移民史", ink: 0xc4304a, textShare: 0.86, gap: 0.01, alphaTest: 0.5, roughness: 0.6,
+    font: '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif',
+  }),
+  flood: Object.freeze({ at: Object.freeze([0.12, 0.88]), height: 3.6, size: Object.freeze([0.32, 0.22, 0.12]), rim: 0.03, color: 0x5d6064, glass: 0xf4f1e6 }),
+  hall: Object.freeze({ louver: Object.freeze({ from: 2.4, to: 3.55, share: 0.3, pair: 8, slat: 0.12, blade: 0.55, depth: 0.08, inset: 0.9, frame: 0.06, color: 0xeeece6, shade: 0xc9c8c2 }), eave: 0.9 }),
+});
+
+export const SITE_GLOWS = Object.freeze({ lamp: 0.75, flood: 0.45, floodOut: 0.6, bridge: Object.freeze({ y: 1.2, share: 0.8 }) });
+
+export const HUILAN_NIGHT = Object.freeze({ glow: 0xffe6c4, strength: 0.12 });
+
+export const HOUSE_WEAR = Object.freeze({
+  tinWalls: Object.freeze(["corrugated_iron"]),
+  homeWalls: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001", "pebble_embedded_concrete"]),
+  tin: Object.freeze({
+    sheet: 0.76, sheetTone: Object.freeze([0.86, 1.08]), seamDepth: 0.35, seamWidth: 0.025, lap: 2.45,
+    rust: Object.freeze({ reach: 0.55, from: 0.45, to: 0.85, columns: 3.2, stretch: 0.35, base: 0.45, blot: 0.72, blotScale: 0.9, young: 0.25, color: 0x6b3a22, strength: 0.75 }),
+    patch: Object.freeze({ share: 0.55, slots: 5, sheets: 2, low: 0.25, high: 2.3, colors: Object.freeze([0xb9c4c9, 0x8fa3ad]), strength: 0.7 }),
+  }),
+  home: Object.freeze({
+    streak: Object.freeze({ from: 0.5, to: 0.88, columns: 2.6, stretch: 0.09, depth: 0.28, reach: 3.2 }),
+    splash: Object.freeze({ height: 0.4, rag: 0.25, depth: 0.25 }),
+    repaint: Object.freeze({ share: 0.4, reach: 6, width: 2.2, height: 2.6, tone: Object.freeze([0.88, 1.08]) }),
+  }),
+});
+
+export const HOUSE_YARD = Object.freeze({
+  share: 0.65,
+  minSide: 4,
+  wallGap: 0.28,
+  start: 0.9,
+  gap: 0.35,
+  most: 3,
+  kinds: Object.freeze(["gas", "buckets", "bricks", "planks", "crates"]),
+  gas: Object.freeze({ radius: 0.17, height: 0.92, collar: 0.11, sides: 8, colors: Object.freeze([0x8a9298, 0x3f6f9e, 0xb7bcbf]), count: 2, pitch: 0.4, footprint: 0.45 }),
+  buckets: Object.freeze({ radius: 0.15, height: 0.34, sides: 8, colors: Object.freeze([0x2f6fb5, 0xd23a2e, 0xe9e6dc, 0x3f8a4a]), count: 3, pitch: 0.36, footprint: 0.55 }),
+  bricks: Object.freeze({ size: Object.freeze([0.9, 0.55, 0.5]), color: 0x9b4a36, footprint: 0.55 }),
+  planks: Object.freeze({ size: Object.freeze([2.2, 0.32, 0.36]), color: 0xa07a52, layers: 3, footprint: 0.7 }),
+  crates: Object.freeze({ footprint: 0.35 }),
+  salts: Object.freeze({ show: 931, kind: 932, count: 933, color: 934 }),
+});
+
+export const FIELD_LINES = Object.freeze({
+  clip: 346,
+  step: 1,
+  roughness: 0.95,
+  offset: -3,
+  ditch: Object.freeze({ lift: 0.09, jitter: 0.12, bands: Object.freeze([Object.freeze([-0.42, -0.26, 0xa9a69c]), Object.freeze([-0.26, 0.26, 0x2c332a]), Object.freeze([0.26, 0.42, 0xa9a69c])]) }),
+  track: Object.freeze({ lift: 0.085, jitter: 0.15, bands: Object.freeze([Object.freeze([-1.25, -0.95, 0x7d6a50]), Object.freeze([-0.95, -0.5, 0x5f5040]), Object.freeze([-0.5, 0.5, 0x6d7a3e]), Object.freeze([0.5, 0.95, 0x5f5040]), Object.freeze([0.95, 1.25, 0x7d6a50])]) }),
+  ditches: Object.freeze([
+    Object.freeze({ way: 1233493949, line: Object.freeze([[-112, 300], [-58, 333]]) }),
+    Object.freeze({ way: 1233493951, line: Object.freeze([[-349, 265], [-344, 263], [-279, 295], [-228, 310], [-204, 295]]) }),
+    Object.freeze({ way: 1361719291, line: Object.freeze([[-349, 74], [-344, 92], [-337, 105], [-326, 121], [-328, 135]]) }),
+  ]),
+  tracks: Object.freeze([
+    Object.freeze({ way: 1233491041, line: Object.freeze([[99, -319], [80, -329], [39, -356]]) }),
+    Object.freeze({ way: 1233491044, line: Object.freeze([[-161, -362], [-139, -351], [-123, -343]]) }),
+  ]),
+});
+
+export const BRIDGE_SHADE = Object.freeze({ names: Object.freeze(["吉安溪橋"]), half: 6, feather: 3.5, extend: 4, lift: 0.03, opacity: 0.42, order: 1 });

@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { frameOf, pushBox, pushSolidBox } from "../detailBuffers.js";
-import { HOUSE_DRESS as D } from "../qijiaochuanLook.js";
+import { HOUSE_DRESS as D, HOUSE_YARD as Y } from "../qijiaochuanLook.js";
 import { hash } from "../planMath.js";
 import { pushSlope } from "./dadaocheng_shapes.js";
-import { PALETTE, frontEdges, pick } from "./chishang_parts.js";
+import { PALETTE, frontEdges, pick, roomAt } from "./chishang_parts.js";
+import { pushCrates } from "./chishang_props.js";
+import { pushPrism } from "./dadaocheng_shapes.js";
 
 const AWNING = Object.freeze({ share: 0.7, top: 3.25, drop: 0.3, reach: 1.3, inset: 0.25, minFront: 4, arm: 0.05, armStep: 2.6, salts: Object.freeze({ show: 901, color: 902 }) });
 
@@ -54,4 +56,64 @@ export function pushHouseDress(buffers, building) {
     pushSolidBox(buffers, frame, [mailbox.at, mailbox.at + wide], [mailbox.lift, mailbox.lift + tall], [0, deep], tone(mailbox.colors, building.index, salts.mailColor));
   }
   pushPots(buffers, frame, building.index, front.length);
+}
+
+const spotAt = (frame, s, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
+
+function pushCylinders(buffers, frame, s, roll, kind) {
+  const spec = Y[kind];
+  const color = tone(spec.colors, Math.floor(roll * 97), Y.salts.color);
+  for (let index = 0; index < spec.count; index += 1) {
+    const at = spotAt(frame, s + index * spec.pitch, Y.wallGap + spec.radius);
+    pushPrism(buffers, at, spec.radius, [0, spec.height], kind === "gas" ? color : tone(spec.colors, Math.floor(roll * 97) + index, Y.salts.color), spec.sides);
+    if (kind === "gas") pushPrism(buffers, at, spec.radius * 0.7, [spec.height, spec.height + spec.collar], PALETTE.steel, spec.sides);
+  }
+  return spec.count * spec.pitch;
+}
+
+function pushStack(buffers, frame, s, kind) {
+  const spec = Y[kind];
+  const [long, deep, tall] = spec.size;
+  const t = [Y.wallGap, Y.wallGap + deep];
+  const layers = spec.layers ?? 1;
+  for (let layer = 0; layer < layers; layer += 1) {
+    const y = (tall / layers) * layer;
+    pushSolidBox(buffers, frame, [s, s + long], [y, y + (tall / layers) * 0.9], t, new THREE.Color(spec.color).multiplyScalar(1 - layer * 0.06));
+  }
+  return long;
+}
+
+function pushYardItem(buffers, frame, s, kind, roll) {
+  if (kind === "gas" || kind === "buckets") return pushCylinders(buffers, frame, s, roll, kind);
+  if (kind === "crates") {
+    pushCrates(buffers, frame, [s, Y.wallGap], roll);
+    return 0.55;
+  }
+  return pushStack(buffers, frame, s, kind);
+}
+
+function sideEdge(building) {
+  const [front] = frontEdges(building);
+  return building.edges.filter((edge) => edge !== front && edge.length >= Y.minSide).sort((a, b) => b.length - a.length)[0] ?? null;
+}
+
+export function pushHouseYard(buffers, building) {
+  if (hash(building.index, Y.salts.show) > Y.share) return;
+  const edge = sideEdge(building);
+  if (!edge) return;
+  const frame = frameOf(edge);
+  const count = 1 + Math.floor(hash(building.index, Y.salts.count) * Y.most);
+  let s = Y.start;
+  for (let item = 0; item < count; item += 1) {
+    const roll = hash(building.index * 7 + item, Y.salts.kind);
+    const kind = Y.kinds[Math.floor(roll * Y.kinds.length)];
+    const radius = Y[kind].footprint;
+    const reach = Y[kind].size?.[0] ?? (Y[kind].count ? Y[kind].count * Y[kind].pitch : radius * 2);
+    const centres = Array.from({ length: Math.max(1, Math.ceil(reach / (radius * 2))) }, (_, k) => Math.min(s + radius * (2 * k + 1), s + reach - radius));
+    const t = Y.wallGap + radius / 2;
+    if (s + reach > edge.length - Y.start || !centres.every((c) => roomAt(buffers, frame, c, t, radius))) return;
+    const used = pushYardItem(buffers, frame, s, kind, roll);
+    centres.forEach((c) => buffers.block?.({ frame, s: c, t, radius }));
+    s += used + Y.gap;
+  }
 }

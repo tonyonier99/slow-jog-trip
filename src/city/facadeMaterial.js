@@ -6,6 +6,7 @@ import { GLASS_METAL, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD,
 import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
 import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
+import { houseWearOf } from "./houseWear.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
 import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
 
@@ -179,6 +180,7 @@ function wallMaterial(textures, name, night) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
   const tile = { value: 1 / (FACADE.tileMeters[name] ?? FACADE.textureTile) };
   material.color.setScalar(FACADE.gain[name] ?? 1);
+  const wear = houseWearOf(name);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = night;
     shader.uniforms.uSpill = FACADE_SPILL;
@@ -187,13 +189,13 @@ function wallMaterial(textures, name, night) {
     shader.vertexShader = after(vertex, "#include <begin_vertex>", VERTEX_BODY);
     let fragment = after(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD);
     fragment = after(fragment, "#include <clipping_planes_pars_fragment>", RECESS_HEAD);
-    fragment = after(fragment, "#include <color_fragment>", FRAGMENT_COLOR);
+    fragment = after(fragment, "#include <color_fragment>", FRAGMENT_COLOR + wear.glsl);
     fragment = after(fragment, "#include <roughnessmap_fragment>", GLASS_ROUGH);
     fragment = after(fragment, "#include <metalnessmap_fragment>", GLASS_METAL);
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}`;
   return material;
 }
 

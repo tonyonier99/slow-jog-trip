@@ -3,7 +3,8 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { ROADS } from "./cityConfig.js";
 import { tintedCopy } from "./paving.js";
 import { segmentsOf } from "./planMath.js";
-import { PATH_LOOK as P } from "./qijiaochuanLook.js";
+import { corridorRoad } from "./huilanSite.js";
+import { CORRIDOR, PATH_LOOK as P } from "./qijiaochuanLook.js";
 
 const PATH_CLASS = "path";
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -25,7 +26,24 @@ float pathNoise(vec2 p) {
 }
 `;
 
-const body = ({ joint, lines }) => `
+const herringbone = (brick) => `
+{
+  vec2 rotated = vec2(along + across, along - across) * 0.70710678 / ${f(brick)};
+  vec2 cellAt = floor(rotated);
+  vec2 inCell = fract(rotated);
+  float r = mod(cellAt.x - cellAt.y, 4.0);
+  float flat = step(r, 1.5);
+  float mortarFlat = max(max(step(inCell.y, 0.08), step(0.92, inCell.y)), max(step(r, 0.5) * step(inCell.x, 0.08), step(0.5, r) * step(r, 1.5) * step(0.92, inCell.x)));
+  float mortarUp = max(max(step(inCell.x, 0.08), step(0.92, inCell.x)), max(step(2.5, r) * step(inCell.y, 0.08), step(1.5, r) * step(r, 2.5) * step(0.92, inCell.y)));
+  float mortar = mix(mortarUp, mortarFlat, flat);
+  vec2 brickId = mix(vec2(cellAt.x, cellAt.y - step(1.5, r) * step(r, 2.5)), vec2(cellAt.x - step(0.5, r), cellAt.y), flat);
+  float near = 1.0 - smoothstep(${f(P.fade[0])}, ${f(P.fade[1])}, length(vViewPosition));
+  diffuseColor.rgb *= mix(1.0, mix(0.82, 1.14, pathHash(brickId + 3.0)), near);
+  diffuseColor.rgb *= 1.0 - 0.45 * mortar * near;
+}
+`;
+
+const body = ({ joint, lines, brick }) => (brick ? herringbone(brick) : "") + `
 {
   float along = vPath.x;
   float pathHalf = vPath.z;
@@ -53,7 +71,7 @@ const PLAIN = Object.freeze({ tint: P.tint, joint: P.joint, lines: true });
 
 function pathMaterial(concrete, look) {
   const base = tintedCopy(concrete, look.tint);
-  return extendShader(base, `river-path-${look.joint}-${look.lines}`, (shader) => {
+  return extendShader(base, `river-path-${look.joint}-${look.lines}-${look.brick ?? 0}`, (shader) => {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", HEAD), "#include <begin_vertex>", "vPath = aPath;");
     shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", body(look));
   });
@@ -98,9 +116,11 @@ function pathMesh(roads, material) {
 export function buildRiverPaths(plan, concrete) {
   const paths = plan.roads.filter((road) => road.class === PATH_CLASS);
   const named = P.named ?? {};
-  const plain = paths.filter((road) => !named[road.name]);
+  const corridor = corridorRoad(plan);
+  const plain = paths.filter((road) => !named[road.name] && road !== corridor);
   const group = new THREE.Group();
   group.add(pathMesh(plain, pathMaterial(concrete, PLAIN)));
+  if (corridor) group.add(pathMesh([corridor], pathMaterial(concrete, CORRIDOR.look)));
   Object.entries(named).forEach(([name, look]) => {
     const roads = paths.filter((road) => road.name === name);
     if (roads.length > 0) group.add(pathMesh(roads, pathMaterial(concrete, look)));

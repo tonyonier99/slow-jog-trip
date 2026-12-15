@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createDetailBuffers, detailMesh, pushPanel, pushSolidBox } from "./detailBuffers.js";
 import { SIDES, huilanFrame, portalSpots } from "./huilanPlan.js";
 import { plaqueMap } from "./landmarkText.js";
-import { HUILAN as H } from "./qijiaochuanLook.js";
+import { HUILAN as H, HUILAN_NIGHT } from "./qijiaochuanLook.js";
 
 const TONE = Object.freeze(Object.fromEntries(Object.entries(H.colors).map(([key, hex]) => [key, new THREE.Color(hex)])));
 const ROUGHNESS = 0.55;
@@ -18,7 +18,7 @@ const unit = (v) => {
 };
 const shift = (p, u, a, v, b) => [p[0] + u[0] * a + v[0] * b, p[1] + u[1] * a + v[1] * b, p[2] + u[2] * a + v[2] * b];
 
-function pushRod(buffers, p0, p1, thick, color) {
+export function pushRod(buffers, p0, p1, thick, color) {
   const d = unit(sub(p1, p0));
   const side = Math.abs(d[1]) > 0.99 ? [1, 0, 0] : [0, 1, 0];
   const u = unit(cross(d, side));
@@ -138,7 +138,7 @@ function plaqueMesh(frame) {
   return mesh;
 }
 
-export function buildHuilanBridge(plan) {
+export function buildHuilanBridge(plan, night) {
   const group = new THREE.Group();
   const frame = huilanFrame(plan);
   if (!frame) return group;
@@ -151,7 +151,9 @@ export function buildHuilanBridge(plan) {
   });
   pushUnderside(buffers, frame, ends);
   ends.forEach((sAt, index) => pushPortal(buffers, frame, sAt, index === 0 ? -1 : 1));
-  const mesh = detailMesh(buffers, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: ROUGHNESS, side: THREE.DoubleSide }));
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: ROUGHNESS, side: THREE.DoubleSide, emissive: new THREE.Color(HUILAN_NIGHT.glow), emissiveIntensity: 0 });
+  night.add(material, HUILAN_NIGHT.strength);
+  const mesh = detailMesh(buffers, material);
   mesh.castShadow = true;
   group.add(mesh, plaqueMesh(frame));
   return group;
