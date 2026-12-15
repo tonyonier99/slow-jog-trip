@@ -100,7 +100,7 @@ export const SEAT_WEAR = Object.freeze({
   joint: Object.freeze({ every: 3.6, width: 0.012, depth: 0.55, fade: Object.freeze([0.02, 0.08]) }),
   seat: Object.freeze({ every: 0.48, depth: 0.22, from: 0.12, fade: Object.freeze([0.01, 0.05]) }),
   touchUp: Object.freeze({ meters: 1.9, from: 0.68, to: 0.74, depth: 0.12 }),
-  sheen: Object.freeze({ roughness: 0.5, worn: 0.85 }),
+  sheen: Object.freeze({ roughness: 0.5, worn: 0.85, direct: 0.35, indirect: 0.2 }),
 });
 
 export const CLOTH_LOOK = Object.freeze({

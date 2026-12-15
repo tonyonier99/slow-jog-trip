@@ -67,6 +67,13 @@ export function seatRough() {
   return `roughnessFactor = mix(${glsl(sheen.roughness)}, ${glsl(sheen.worn)}, max(weatherWorn, weatherDirt));`;
 }
 
+export function seatSheen() {
+  const { sheen } = SEAT_WEAR;
+  return `
+reflectedLight.indirectSpecular *= ${glsl(sheen.indirect)};
+reflectedLight.directSpecular *= ${glsl(sheen.direct)};`;
+}
+
 function grommetOf(edge, sign) {
   const { grommet: g, tie } = CLOTH_LOOK;
   return `

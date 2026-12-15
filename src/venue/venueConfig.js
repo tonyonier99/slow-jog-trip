@@ -98,7 +98,7 @@ export const VENUES = Object.freeze({
     kit: Object.freeze([
       item("rugbyPosts", [-49.4, 0], 0),
       item("rugbyPosts", [49.4, 0], 180),
-      item("smallGoal", [-58, 14], 20),
+      item("smallGoal", [-57, 30], 20),
       item("smallGoal", [-62, 2], -10),
       item("smallGoal", [-57, -15], 60),
       item("smallGoal", [-69, -8], 100),
@@ -122,7 +122,6 @@ export const VENUES = Object.freeze({
       item("lightPole", [-(OUTER + 44), -46], 0),
       item("fence", [-69, -(OUTER + 14)], 90, { length: 40, height: 6, color: 0x3f7a55 }),
       item("fence", [OUTER + 52, 0], 0, { length: 96, height: 3, color: 0x3f7a55 }),
-      item("scoreboard", [89, -32], 160, { title: "逢甲大學" }),
     ]),
     people: Object.freeze({
       joggers: 9,
@@ -180,10 +179,6 @@ export const VENUES = Object.freeze({
       item("longJump", [30, OUTER + 3.4], -90),
       item("highJump", [-62, 8], 0),
       item("shotCircle", [64, -14], 180),
-      item("hurdle", [-20, -(36.5 + 6.7)], 0),
-      item("hurdle", [-11, -(36.5 + 6.7)], 0),
-      item("hurdle", [-2, -(36.5 + 6.7)], 0),
-      item("hurdle", [7, -(36.5 + 6.7)], 0),
       item("blocks", [-57.6, -(36.5 + 8.6)], 0),
       item("bench", [-16, OUTER + 5.5], -90),
       item("bench", [22, OUTER + 5.5], -90),
@@ -193,7 +188,6 @@ export const VENUES = Object.freeze({
       item("flagpole", [10.7, -(OUTER + 9.4)], 0),
       ...row([-70, OUTER + 9.4], [70, OUTER + 9.4], 3).map((at) => item("lightPole", at, -90)),
       ...row([-80, -(OUTER + 30)], [80, -(OUTER + 30)], 2).map((at) => item("lightPole", at, 90)),
-      item("scoreboard", [100, 15], -171, { title: "美崙田徑場" }),
     ]),
     palms: Object.freeze(row([-92, OUTER + 8.8], [92, OUTER + 8.8], 19)),
     people: Object.freeze({

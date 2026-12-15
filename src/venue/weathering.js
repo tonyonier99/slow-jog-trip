@@ -2,7 +2,7 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { glsl, glslVec3 } from "./groundFrame.js";
 import { WEATHER } from "./weatherConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
-import { SURFACE_HEAD, brushColour, clothColour, clothHeight, seatColour, seatRough, surfaceColour, surfaceHeight, surfaceRough } from "./weatherSurface.js";
+import { SURFACE_HEAD, brushColour, clothColour, clothHeight, seatColour, seatRough, seatSheen, surfaceColour, surfaceHeight, surfaceRough } from "./weatherSurface.js";
 
 const SHAPE = WEATHER.shape;
 const UNSTRETCHED = Object.freeze([1, 1]);
@@ -107,7 +107,8 @@ export function withWeathering(material, name, look, options = {}) {
     const tinted = injectAfter(head, "#include <color_fragment>", `${colourBody(look)}${extraColour(extras)}`);
     const roughExtra = `${extras.surface ? surfaceRough(extras.surface) : ""}${extras.seatUv ? seatRough() : ""}${extras.wear?.rough ?? ""}`;
     const coloured = injectAfter(tinted, "#include <roughnessmap_fragment>", `${roughBody(look)}${roughExtra}`);
-    shader.fragmentShader = wantsBump ? injectAfter(coloured, "#include <normal_fragment_maps>", bumpBody(look.bump ?? FLAT_BUMP, extraHeight(extras))) : coloured;
+    const bumped = wantsBump ? injectAfter(coloured, "#include <normal_fragment_maps>", bumpBody(look.bump ?? FLAT_BUMP, extraHeight(extras))) : coloured;
+    shader.fragmentShader = extras.seatUv ? injectAfter(bumped, "#include <lights_fragment_end>", seatSheen()) : bumped;
   });
   extended.alphaToCoverage = extras.cloth && extras.bump;
   return extended;

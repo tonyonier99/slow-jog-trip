@@ -10,14 +10,6 @@ export const STAND_DETAIL = Object.freeze({
     underside: Object.freeze({ color: 0xe9e8e1, sheet: 0x9a9993, thick: 0.02, gap: 0.01 }),
     crossBeams: Object.freeze({ shares: Object.freeze([0.1, 0.5]), size: Object.freeze([0.3, 0.5]) }),
     speakers: Object.freeze({ every: 7.5, size: Object.freeze([0.45, 0.65, 0.4]), hang: 0.25, rod: 0.06, color: 0x34373a }),
-    flags: Object.freeze({
-      every: 2.6,
-      pole: 2.6,
-      tube: 0.03,
-      size: Object.freeze([0.55, 1.1, 0.02]),
-      inset: 0.4,
-      colors: Object.freeze([0x3b86d4, 0x8c2f2a, 0x3b86d4, 0xb8892c]),
-    }),
   }),
   county: Object.freeze({
     doors: Object.freeze({ wing: 2 }),
@@ -30,18 +22,13 @@ export const STAND_DETAIL = Object.freeze({
 });
 
 export const FLOOD_TOWER = Object.freeze({
-  base: 0.32,
-  top: 0.24,
-  leg: 0.12,
-  braceEvery: 2.4,
-  brace: 0.05,
-  lamps: Object.freeze({ columns: 5, rows: 3, size: Object.freeze([0.5, 0.42, 0.12]), housing: 0.26, gap: 0.14, color: 0x2e3134 }),
-  frame: 0.08,
+  pole: Object.freeze({ base: 0.2, top: 0.11, sides: 12 }),
+  arm: Object.freeze({ drop: 0.35, thick: 0.1, reach: 0.35 }),
+  lamps: Object.freeze({ columns: 3, rows: 2, size: Object.freeze([0.55, 0.45, 0.12]), housing: 0.24, gap: 0.16, color: 0x2e3134 }),
+  frame: 0.07,
   tipDeg: 16,
-  platform: Object.freeze({ drop: 0.95, depth: 1, thick: 0.08, rail: 0.9 }),
-  plinth: Object.freeze([0.9, 0.35]),
+  plinth: Object.freeze([0.8, 0.35]),
   cabinet: Object.freeze({ size: Object.freeze([0.4, 0.9, 0.22]), lift: 0.6, color: 0x7d8a86 }),
-  ladder: Object.freeze({ width: 0.42, from: 2.2, standoff: 0.18, rail: 0.06 }),
 });
 
 export const SCOREBOARD = Object.freeze({

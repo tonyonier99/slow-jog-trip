@@ -1,4 +1,4 @@
-import { beam, box, post } from "../city/landmarkParts.js";
+import { beam, box } from "../city/landmarkParts.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
 import { aisle, blocksOf, slopeRail, spread, straightRail } from "./standDetailParts.js";
 import { STANDS } from "./venueKitConfig.js";
@@ -19,20 +19,9 @@ function seating(spec, shape) {
 }
 
 function wingTops(spec, level, depth) {
-  const { every, pole, tube, size, inset, colors } = DETAIL.flags;
   return sections(spec)
     .filter((section) => section.side)
-    .flatMap(({ x, length }) => {
-      const count = Math.floor((length - 2 * inset) / every) + 1;
-      return [
-        ...straightRail(length, x, level, depth, STAND_DETAIL.topRail),
-        ...spread(count, x - length / 2 + inset, x + length / 2 - inset).flatMap((at, index) => flag(at, level, depth, index, { pole, tube, size, colors })),
-      ];
-    });
-}
-
-function flag(x, level, depth, index, { pole, tube, size, colors }) {
-  return [post("white", tube, pole, [x, level, depth], 6), box(paintKey(colors[index % colors.length]), size, [x + size[0] / 2, level + pole - size[1], depth])];
+    .flatMap(({ x, length }) => straightRail(length, x, level, depth, STAND_DETAIL.topRail));
 }
 
 function endStairs(spec, base) {
@@ -75,14 +64,6 @@ function roofUnder(spec, style, depth) {
   ];
 }
 
-function roofFlags(spec, style) {
-  const { front, overhang, thick } = style.roof;
-  const { every, inset } = DETAIL.flags;
-  const span = spec.centre + 2;
-  const count = Math.floor((span - 2 * inset) / every) + 1;
-  return spread(count, -span / 2 + inset, span / 2 - inset).flatMap((x, index) => flag(x, front + thick / 2, -overhang + inset, index, DETAIL.flags));
-}
-
 export function campusDetail(spec) {
   const style = STANDS.campus;
   const shape = { rows: spec.rows, riser: style.riser, base: style.base, tread: STANDS.tread };
@@ -93,6 +74,5 @@ export function campusDetail(spec) {
     ...wingTops(spec, top + STANDS.rail.height, run + 0.15),
     ...endStairs(spec, style.base),
     ...roofUnder(spec, style, run + style.back),
-    ...roofFlags(spec, style),
   ];
 }

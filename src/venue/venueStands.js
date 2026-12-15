@@ -131,9 +131,9 @@ function blueFlight(style, rows, body) {
 }
 
 function centreSteps(spec, style, body) {
-  const { riser } = style.centre.seats;
+  const { riser, material } = style.centre.seats;
   const rows = Math.round((body - style.base) / riser);
-  const seats = Array.from({ length: rows }, (_, index) => box("terrace", [spec.centre, (index + 1) * riser, STANDS.tread], [0, style.base, (index + 0.5) * STANDS.tread]));
+  const seats = Array.from({ length: rows }, (_, index) => box(material, [spec.centre, (index + 1) * riser, STANDS.tread], [0, style.base, (index + 0.5) * STANDS.tread]));
   return { run: rows * STANDS.tread, pieces: [...seats, ...blueFlight(style, rows, body)] };
 }
 

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { beam, box, disc, metricGrid, piece, plate, post } from "../city/landmarkParts.js";
 import { PROPS } from "./detailConfig.js";
 import { cageOutline } from "./fieldPropsPlace.js";
-import { meshKey, paintKey, TITLE } from "./venueMaterials.js";
+import { paintKey, TITLE } from "./venueMaterials.js";
 import { kitPieces } from "./venueKit.js";
 import { bin, fountain } from "./fieldKitDetail.js";
 
@@ -29,30 +29,6 @@ function cage() {
 function cornerFlag() {
   const { height, pole, flag, color } = PROPS.cornerFlag;
   return [post("white", pole, height, [0, 0, 0], 8), box(paintKey(color), flag, [flag[0] / 2, height - flag[1], 0])];
-}
-
-function dugoutShell({ length, depth, back, front, post: thick, roof, color }) {
-  const shell = paintKey(color);
-  const side = meshKey(color);
-  return [
-    box(shell, [length, back, thick], [0, 0, -depth]),
-    beam(shell, [0, back, -depth - thick], [0, front, thick * 2], [length + thick * 2, roof]),
-    ...SIDES.map((end) => metricGrid(side, [[[end * (length / 2), 0, -depth], [end * (length / 2), 0, 0]], [[end * (length / 2), back, -depth], [end * (length / 2), front, 0]]], [end, 0, 0])),
-    ...SIDES.map((end) => box("steel", [thick, front, thick], [end * (length / 2), 0, 0])),
-  ];
-}
-
-function dugout() {
-  const spec = PROPS.dugout;
-  const [width, level, deep] = spec.seat;
-  const seats = spread(Math.floor((spec.length - spec.seatGap) / spec.seatGap), spec.length - spec.seatGap * 1.5);
-  const seat = paintKey(spec.seatColor);
-  return [
-    ...dugoutShell(spec),
-    box("steel", [spec.length - spec.frameInset, level - spec.seatPan, deep * spec.frameShare], [0, 0, -spec.depth / 2]),
-    ...seats.map((x) => box(seat, [width, spec.seatPan, deep], [x, level - spec.seatPan, -spec.depth / 2])),
-    ...seats.map((x) => box(seat, [width, spec.seatBack[0], spec.seatBack[1]], [x, level, -spec.depth / 2 - deep / 2])),
-  ];
 }
 
 function judges() {
@@ -118,7 +94,7 @@ function finishPost() {
   return [post("white", radius, height, [0, 0, 0], 12), ...bands.map((y) => post("hurdleBlack", radius * bandGrow, band, [0, y - band / 2, 0], 12))];
 }
 
-const MAKERS = Object.freeze({ pitchGoal, finishPost, cage, cornerFlag, dugout, judges, hurdleCart, blockRack, bin, fountain, sign });
+const MAKERS = Object.freeze({ pitchGoal, finishPost, cage, cornerFlag, judges, hurdleCart, blockRack, bin, fountain, sign });
 
 export function propPieces(item) {
   if (!Object.hasOwn(MAKERS, item.kind)) throw new Error(`場地小物裡沒有「${item.kind}」這一種`);

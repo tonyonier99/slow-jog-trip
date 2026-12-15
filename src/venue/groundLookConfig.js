@@ -14,11 +14,11 @@ export const GRASS_LOOK = Object.freeze({
 
 export const GROUND_LOOK = Object.freeze({
   fengchia: Object.freeze({
-    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xc6b2a6 }),
-    dryShare: 0.35,
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0x94b47a }),
+    dryShare: 0.1,
     stripeShare: 0.8,
     edgeShare: 0.55,
-    spots: Object.freeze([spot(-44, 0, 6, 4, 0.75), spot(44, 0, 6, 4, 0.75), spot(22.5, 16, 15, 5, 0.5), spot(-8, -22, 9, 6, 0.4), spot(0, 0, 4, 4, 0.35)]),
+    spots: Object.freeze([spot(-44, 0, 6, 4, 0.2), spot(44, 0, 6, 4, 0.2), spot(22.5, 16, 15, 5, 0.12), spot(-8, -22, 9, 6, 0.1)]),
   }),
   meilun: Object.freeze({
     turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xcfc6a9 }),

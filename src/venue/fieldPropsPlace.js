@@ -37,7 +37,6 @@ const FOOTPRINTS = Object.freeze({
   },
   cage: () => cageOutline().map(([lx, lz]) => [lx, lz, PROPS.cage.footprint]),
   cornerFlag: () => [[0, 0, PROPS.cornerFlag.footprint]],
-  dugout: () => row(PROPS.dugout.length, PROPS.dugout.step, -PROPS.dugout.depth / 2, PROPS.dugout.footprint),
   judges: () => row(PROPS.judges.length, PROPS.judges.footprintStep, -(PROPS.judges.tiers * PROPS.judges.tread) / 2, (PROPS.judges.tiers * PROPS.judges.tread) / 2),
   hurdleCart: () => row(PROPS.hurdleCart.length - PROPS.hurdleCart.footprint * 2, PROPS.hurdleCart.length, 0, PROPS.hurdleCart.footprint),
   blockRack: () => row(PROPS.blockRack.length - PROPS.blockRack.footprint * 2, PROPS.blockRack.length, 0, PROPS.blockRack.footprint),
