@@ -9,6 +9,7 @@ import { GROUND_LOW_SKIP, GROUND_SHADELESS, GROUND_VIEW } from "./campusGroundsC
 import { siteHedgeMeshes } from "./campusGroundsHedges.js";
 import { boardPieces, entrancePieces, floodPieces, nameWallPieces, pavingPieces, planterPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
 import { metricShape } from "./courtSurface.js";
+import { buildSchoolFront } from "./schoolFront.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
@@ -210,7 +211,7 @@ function distant(site, materials, textures, plants) {
 }
 
 export function buildCampusGates(venueId, textures, plants) {
-  const group = new THREE.Group();
+  const group = new THREE.Group().add(buildSchoolFront(venueId, textures));
   const sites = sitesOf(venueId);
   if (sites.length === 0) return group;
   const materials = createGateMaterials(textures);

@@ -39,6 +39,7 @@ export const STAND_BACK = Object.freeze({
   wingFace: 11.5,
   skin: Object.freeze({ proud: 0.1, height: 3.1 }),
   band: Object.freeze({ lift: 3.1, height: 1.2, proud: 0.28 }),
+  lettering: Object.freeze({ text: "花蓮縣美崙田徑場", ground: 0xe2e0d8, ink: 0xb08a3e, share: 0.86, height: 0.8, gap: 0.01 }),
   shutter: Object.freeze({ from: 0.9, to: 5.2, height: 2.7, proud: 0.05, housing: Object.freeze([0.4, 0.38]) }),
   entry: Object.freeze({ from: -5.6, to: -0.6, steps: 5, rise: 0.15, tread: 0.32, door: Object.freeze([3.2, 2.5]), lintel: Object.freeze([0.2, 0.12, 0.08]) }),
   vending: Object.freeze({ x: 0.1, size: Object.freeze([1, 1.85, 0.8]), glass: Object.freeze([0.62, 1.1]), glassShift: 0.12, glassLift: 0.3, band: Object.freeze([0.82, 0.12]) }),

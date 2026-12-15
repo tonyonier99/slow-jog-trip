@@ -1,0 +1,54 @@
+import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT } from "./schoolFrontConfig.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 41 條。
+const circle = ([x, z], radius) => ({ x, z, radius });
+
+export function hallFrame({ at, toward }) {
+  const length = Math.hypot(toward[0] - at[0], toward[1] - at[1]);
+  const ux = [(toward[0] - at[0]) / length, (toward[1] - at[1]) / length];
+  return { at, length, yaw: Math.atan2(-ux[1], ux[0]), ux, uz: [-ux[1], ux[0]] };
+}
+
+const toWorld = (frame, [x, z]) => [frame.at[0] + x * frame.ux[0] + z * frame.uz[0], frame.at[1] + x * frame.ux[1] + z * frame.uz[1]];
+
+const rectRing = (frame, [x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((point) => toWorld(frame, point));
+
+export function hallSolids(hall) {
+  const frame = hallFrame(hall);
+  if (hall.kind === "gym") return [rectRing(frame, [0, frame.length], [0, hall.depth])];
+  return [hall.hall, hall.annex, hall.shed].map(({ x, z }) => rectRing(frame, x, z));
+}
+
+function stopsOn([a, b], every = SCHOOL_FENCE.stopEvery, radius = SCHOOL_FENCE.radius) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const count = Math.max(1, Math.ceil(length / every));
+  return Array.from({ length: count + 1 }, (_, index) => index / count).map((share) => circle([a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share], radius));
+}
+
+export function fenceSegments({ line }) {
+  return line.slice(1).map((point, index) => [line[index], point]);
+}
+
+export const fenceStops = (fence) => fenceSegments(fence).flatMap((segment) => stopsOn(segment));
+
+const pillarStops = (pillar) => [circle(pillar.at, GATE_PILLAR.radius)];
+
+const parkedStops = ({ from, to }) => stopsOn([from, to], PARKED_GATE.stopEvery, PARKED_GATE.radius);
+
+function hutRing({ at, yaw }) {
+  const [width, depth] = GUARD_HUT.size;
+  const frame = { at, ux: [Math.cos(yaw), -Math.sin(yaw)], uz: [Math.sin(yaw), Math.cos(yaw)] };
+  return rectRing(frame, [-width / 2, width / 2], [-depth / 2, depth / 2]);
+}
+
+export const schoolOf = (venueId) => (Object.hasOwn(SCHOOL_FRONT, venueId) ? SCHOOL_FRONT[venueId] : null);
+
+export function schoolSolids(venueId) {
+  const school = schoolOf(venueId);
+  return school ? [...school.halls.flatMap(hallSolids), ...school.huts.map(hutRing)] : [];
+}
+
+export function schoolObstacles(venueId) {
+  const school = schoolOf(venueId);
+  return school ? [...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...school.parked.flatMap(parkedStops)] : [];
+}

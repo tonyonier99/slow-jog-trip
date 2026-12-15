@@ -50,7 +50,7 @@ export function lanternMap({ front, back, ground, ink, aspect }) {
   return finished(canvas);
 }
 
-export function plaqueMap({ text, ground, ink, upright, aspect }) {
+export function plaqueMap({ text, ground, ink, upright, aspect, frame = true }) {
   const short = TEXT.plaqueShort;
   const long = Math.round(short * aspect);
   const [width, height] = upright ? [short, long] : [long, short];
@@ -58,7 +58,7 @@ export function plaqueMap({ text, ground, ink, upright, aspect }) {
   const edge = short * TEXT.plaqueEdge;
   context.strokeStyle = css(ink);
   context.lineWidth = edge / 2;
-  context.strokeRect(edge / 2, edge / 2, width - edge, height - edge);
+  if (frame) context.strokeRect(edge / 2, edge / 2, width - edge, height - edge);
   if (upright) drawColumn(context, text, [width / 2, edge * 1.5, height - edge * 1.5], width - edge * 3, ink);
   else drawRow(context, text, [edge * 1.5, width - edge * 1.5, height / 2], height - edge * 3, ink);
   return finished(canvas);

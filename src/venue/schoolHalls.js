@@ -1,0 +1,111 @@
+import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
+import { GYM_HALL, POOL_HALL } from "./schoolFrontConfig.js";
+import { hallFrame } from "./schoolFrontPlan.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 41 條。
+const mid = ([a, b]) => (a + b) / 2;
+const size = ([a, b]) => b - a;
+
+function stations(from, to, every) {
+  const count = Math.max(1, Math.round((to - from) / every));
+  return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
+}
+
+function gable(material, [x, z0, z1], low, high, facing) {
+  const peak = [x, high, (z0 + z1) / 2];
+  return metricGrid(material, [[[x, low, z0], [x, low, z1]], [peak, peak]], facing);
+}
+
+function pitchedRoof(material, [x0, x1], [z0, z1], low, rise, { eave, thick }) {
+  const ridge = [mid([x0, x1]), low + rise, mid([z0, z1])];
+  const width = size([x0, x1]) + eave * 2;
+  const run = rise / (size([z0, z1]) / 2);
+  return [z0 - eave, z1 + eave].map((z) => beam(material, [ridge[0], low - eave * run, z], ridge, [width, thick]));
+}
+
+function sideOpenings(length, depth, { low, high, width, out, every }) {
+  const xs = stations(every / 2, length - every / 2, every);
+  return xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, -out / 2]), box("glass", [width, high - low, out], [x, low, depth + out / 2])]);
+}
+
+function gymBand(length, depth) {
+  const { low, high, inset, out, mullionEvery, mullion } = GYM_HALL.clerestory;
+  const run = length - inset * 2;
+  const bars = stations(inset, length - inset, mullionEvery);
+  return [-out / 2, depth + out / 2].flatMap((z) => [
+    box("glass", [run, high - low, out], [length / 2, low, z]),
+    ...bars.map((x) => box("metal", [mullion, high - low, out * 2], [x, low, z])),
+  ]);
+}
+
+function gymPilasters(length, depth) {
+  const { every, width, out } = GYM_HALL.pilaster;
+  return stations(0, length, every).flatMap((x) => [box("concrete", [width, GYM_HALL.wall, out], [x, 0, -out / 2]), box("concrete", [width, GYM_HALL.wall, out], [x, 0, depth + out / 2])]);
+}
+
+function gymPieces(length, depth) {
+  const { base, plinth, wall, rise, eave, roofThick, gutter, ridge, doors } = GYM_HALL;
+  const top = wall + rise;
+  return [
+    box("concrete", [length + plinth, base, depth + plinth], [length / 2, 0, depth / 2]),
+    box("salmon", [length, wall - base, depth], [length / 2, base, depth / 2]),
+    gable("salmon", [0, 0, depth], wall, top, [-1, 0, 0]),
+    gable("salmon", [length, 0, depth], wall, top, [1, 0, 0]),
+    ...gymBand(length, depth),
+    ...gymPilasters(length, depth),
+    ...sideOpenings(length, depth, GYM_HALL.windows),
+    ...[0, length].map((x) => box("glass", [doors.out, doors.height, doors.width], [x + (x === 0 ? -doors.out : doors.out) / 2, 0, depth / 2])),
+    ...pitchedRoof("white", [0, length], [0, depth], wall, rise, { eave, thick: roofThick }),
+    ...[-eave, depth + eave].map((z) => box("metal", [length + eave * 2, gutter[1], gutter[0]], [length / 2, wall - eave * (rise / (depth / 2)) - gutter[1], z])),
+    box("metal", [length + eave * 2, ridge[0], ridge[1]], [length / 2, top, depth / 2]),
+  ];
+}
+
+function poolWalls([x0, x1], [z0, z1]) {
+  const { wall, wallThick, panel, girt, eave, column, columnEvery } = POOL_HALL;
+  const along = (z) => [box("concrete", [size([x0, x1]), wall, wallThick], [mid([x0, x1]), 0, z]), box("poolPanel", [size([x0, x1]), panel.high - panel.low, panel.out], [mid([x0, x1]), panel.low, z]), box("metal", [size([x0, x1]), girt.size, girt.size * 2], [mid([x0, x1]), girt.at, z])];
+  const across = (x) => [box("concrete", [wallThick, wall, size([z0, z1])], [x, 0, mid([z0, z1])]), box("poolPanel", [panel.out, panel.high - panel.low, size([z0, z1])], [x, panel.low, mid([z0, z1])])];
+  const columns = [z0, z1].flatMap((z) => stations(x0, x1, columnEvery).map((x) => box("metal", [column, eave, column], [x, 0, z])));
+  return [...along(z0), ...along(z1), ...across(x0), ...across(x1), ...columns];
+}
+
+function poolRoof([x0, x1], [z0, z1]) {
+  const { eave, rise, bay, out, roofThick, valley } = POOL_HALL;
+  const edges = stations(x0, x1, bay);
+  const bays = edges.slice(1).map((end, index) => [edges[index], end]);
+  const slope = (a, b) => beam("roofGreen", [a, eave, mid([z0, z1])], [b, eave + rise, mid([z0, z1])], [size([z0, z1]) + out * 2, roofThick]);
+  return [
+    ...bays.flatMap(([a, b]) => [slope(a, mid([a, b])), slope(b, mid([a, b]))]),
+    ...bays.flatMap(([a, b]) => [z0, z1].map((z) => metricGrid("poolPanel", [[[a, eave, z], [b, eave, z]], [[mid([a, b]), eave + rise, z], [mid([a, b]), eave + rise, z]]], [0, 0, z === z0 ? -1 : 1]))),
+    ...edges.map((x) => box("metal", [valley[0], valley[1], size([z0, z1]) + out * 2], [x, eave - valley[1], mid([z0, z1])])),
+  ];
+}
+
+function annexPieces([x0, x1], [z0, z1]) {
+  const { height, band, out, cap } = POOL_HALL.annex;
+  return [
+    box("salmon", [size([x0, x1]), height, size([z0, z1])], [mid([x0, x1]), 0, mid([z0, z1])]),
+    box("glass", [size([x0, x1]) + out * 2, size(band), size([z0, z1]) + out * 2], [mid([x0, x1]), band[0], mid([z0, z1])]),
+    box("concrete", [size([x0, x1]) + cap, cap, size([z0, z1]) + cap], [mid([x0, x1]), height, mid([z0, z1])]),
+  ];
+}
+
+function shedPieces([x0, x1], [z0, z1]) {
+  const { height, fall, out, thick, windows } = POOL_HALL.shed;
+  return [
+    box("concrete", [size([x0, x1]), height - fall, size([z0, z1])], [mid([x0, x1]), 0, mid([z0, z1])]),
+    ...sideOpenings(size([x0, x1]), size([z0, z1]), windows).map((item) => posed(item, { at: [x0, 0, z0] })),
+    beam("metal", [mid([x0, x1]), height - fall, z0 - out], [mid([x0, x1]), height, z1 + out], [size([x0, x1]) + out * 2, thick]),
+  ];
+}
+
+function poolPieces(hall) {
+  const { x, z } = hall.hall;
+  return [...poolWalls(x, z), ...poolRoof(x, z), ...annexPieces(hall.annex.x, hall.annex.z), ...shedPieces(hall.shed.x, hall.shed.z)];
+}
+
+export function hallPieces(hall) {
+  const frame = hallFrame(hall);
+  const local = hall.kind === "gym" ? gymPieces(frame.length, hall.depth) : poolPieces(hall);
+  return local.map((item) => posed(item, { yaw: frame.yaw, at: [frame.at[0], 0, frame.at[1]] }));
+}

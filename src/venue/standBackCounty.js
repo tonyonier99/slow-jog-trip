@@ -1,4 +1,5 @@
-import { box } from "../city/landmarkParts.js";
+import { box, plate } from "../city/landmarkParts.js";
+import { letteringKey } from "./venueMaterials.js";
 import { STAND_BACK } from "./edgeConfig.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -35,11 +36,20 @@ function vendingPieces(front) {
   ];
 }
 
+function letteringPlate(centre) {
+  const { face, band, lettering } = STAND_BACK;
+  const { text, ground, ink, share, height, gap } = lettering;
+  const [wide, tall] = [centre * share, band.height * height];
+  const aspect = Math.round((wide / tall) * 100) / 100;
+  return plate(letteringKey({ text, ground, ink, aspect }), [wide, tall], [0, band.lift + band.height / 2, face + band.proud + gap]);
+}
+
 function upperPieces(centre) {
   const { face, band, pilasters } = STAND_BACK;
   const bandTop = band.lift + band.height;
   return [
     box("wallWhite", [centre + band.proud * 2, band.height, band.proud], [0, band.lift, face + band.proud / 2]),
+    letteringPlate(centre),
     ...spread(pilasters.count, -centre / 2 + pilasters.width / 2, centre / 2 - pilasters.width / 2).map((x) => box("column", [pilasters.width, pilasters.top - bandTop, pilasters.proud], [x, bandTop, face + pilasters.proud / 2])),
   ];
 }

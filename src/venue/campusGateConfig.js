@@ -1,4 +1,5 @@
 import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
+import { SCHOOL_REPLACES } from "./schoolFrontConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -91,6 +92,12 @@ export const CAMPUS_GATES = Object.freeze({
       }),
       ...GROUND_SITES.fengchia.map(site),
     ]),
+  }),
+  meilun: Object.freeze({
+    replaces: SCHOOL_REPLACES.meilun,
+    noInfill: NONE,
+    palms: null,
+    sites: NONE,
   }),
 });
 

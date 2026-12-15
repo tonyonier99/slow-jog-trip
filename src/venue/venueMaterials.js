@@ -17,6 +17,8 @@ import { NET_WEAR, SEAT_MARKS } from "./fieldWearConfig.js";
 const SAND_KEY = "sand";
 
 export const TITLE = "title:";
+export const LETTERING = "lettering:";
+export const letteringKey = (sign) => `${LETTERING}${JSON.stringify(sign)}`;
 export const PAINT = "paint:";
 export const MESH = "mesh:";
 export const WIRE = "wire:";
@@ -37,6 +39,7 @@ function textured(textures, { texture, tint, meters }) {
 const see = (color, opacity) => new THREE.MeshStandardMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, roughness: 1 });
 
 function special(key) {
+  if (key.startsWith(LETTERING)) return new THREE.MeshStandardMaterial({ map: plaqueMap({ ...JSON.parse(key.slice(LETTERING.length)), upright: false, frame: false }), roughness: 0.6 });
   if (key.startsWith(TITLE)) return new THREE.MeshStandardMaterial({ map: plaqueMap({ text: key.slice(TITLE.length), ...STANDS.title, upright: false }), roughness: 0.7 });
   if (key.startsWith(PAINT)) return plain({ tint: Number.parseInt(key.slice(PAINT.length), COLOR_BASE), roughness: 0.85, metalness: 0 });
   if (key.startsWith(RUBBERY)) return plain({ tint: Number.parseInt(key.slice(RUBBERY.length), COLOR_BASE), roughness: WEATHER.rubberRoughness, metalness: 0 });
