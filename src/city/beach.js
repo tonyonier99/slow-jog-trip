@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { BEACH, SHORE } from "./cityConfig.js";
+import { BEACH, CITY, SHORE } from "./cityConfig.js";
 import { createDetailBuffers, detailMesh, pushSolidBox } from "./detailBuffers.js";
 import { hash, insideRing, segmentsOf } from "./planMath.js";
 import { shoreRuns } from "./shoreline.js";
@@ -84,6 +84,7 @@ function pushTower(buffers, frame) {
 }
 
 export function buildBeach(plan, probe) {
+  if (CITY.beachStalls === false) return new THREE.Group();
   const sand = plan.areas.filter((area) => area.kind === "sand");
   const onSand = (x, z) => sand.some((area) => insideRing(x, z, area.ring)) && !probe.inBuilding(x, z) && !probe.inWater(x, z) && !probe.onRoadSurface(x, z);
   const buffers = createDetailBuffers();

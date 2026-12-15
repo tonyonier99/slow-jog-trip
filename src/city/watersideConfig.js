@@ -14,6 +14,7 @@ const STYLES = Object.freeze({
   chishang: Object.freeze({ water: 0x2f4034, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
   fengchia: Object.freeze({ water: 0x2f4a5a, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
   meilun: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: GREY_BRIDGE }),
+  qijiaochuan: Object.freeze({ water: 0x34453a, ...CONCRETE, drop: 3, streamDrop: 3, run: 1.5, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({ ...GREY_BRIDGE, named: Object.freeze({ 洄瀾橋: 0xd9897a }) }) }),
 });
 
 export const WATERSIDE = Object.freeze({
@@ -39,6 +40,7 @@ export const WATERSIDE = Object.freeze({
   quay: Object.freeze({ probe: 0.5, reach: 9, clear: 10, steady: 3, share: 0.66, wander: 6, landLap: 0.5, endLap: 0.3, mitreLimit: 2, mitreFloor: 0.2, nodeDigits: 2, jointFloor: 0.05, gap: 8 }),
   deck: Object.freeze({ top: -0.02, thick: 0.9, pierStep: 20, pier: 1.2, pierShare: 0.8, pierClear: 5, guardHeight: 1.05, guardThick: 0.36, guardStep: 0.5, guardProbe: 1.6, guardGap: 0.3, solidFrom: 3.5, postStep: 3, post: 0.1, bar: 0.07, mid: 0.55 }),
   skirtTop: 0.05,
+  terrace: Object.freeze({ lift: 0.7, foot: 0.35, kinds: Object.freeze({ grass: "green", gravel: "gravel" }) }),
 });
 
 export const BANK = STYLES[ACTIVE_CITY];

@@ -288,6 +288,7 @@ export const SESSION = Object.freeze({
     Object.freeze({ listed: false, id: "chishang", label: "台東・池上", code: "TWN", caption: "伯朗大道、稻田與縱谷山景", available: true }),
     Object.freeze({ id: "fengchia", label: "台中・逢甲大學操場", code: "TWN", caption: "紅色跑道、草地、看台與校園大樓", available: true }),
     Object.freeze({ id: "meilun", label: "花蓮・美崙田徑場", code: "TWN", caption: "標準田徑場、大看台與中央山脈", available: true }),
+    Object.freeze({ id: "qijiaochuan", label: "花蓮・七腳川溪", code: "TWN", caption: "吉安溪出海口、堤頂自行車道與洄瀾橋", available: true }),
   ]),
   times: Object.freeze([
     Object.freeze({ id: "morning", label: "清晨" }),

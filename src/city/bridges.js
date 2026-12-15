@@ -6,7 +6,7 @@ import { BANK, WATERSIDE } from "./watersideConfig.js";
 
 const SIDES = Object.freeze([1, -1]);
 const walled = (span) => BANK.bridge.solid && span.half >= WATERSIDE.deck.solidFrom;
-const railColor = () => (BANK.bridge.solid ? BANK.rail?.color ?? BANK.bridge.guard : BANK.bridge.guard);
+const railColor = (span) => BANK.bridge.named?.[span.name] ?? (BANK.bridge.solid ? BANK.rail?.color ?? BANK.bridge.guard : BANK.bridge.guard);
 const lengthOf = ({ a, b }) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const frameOf = (beam) => ({ origin: beam.a, along: beam.dir, out: [-beam.dir[1], beam.dir[0]] });
 const spotOn = (frame, s, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
@@ -71,8 +71,8 @@ export function pushBridgeMasonry(buffers, waterside, probe) {
 
 export function pushBridgeRails(buffers, waterside, probe) {
   const { top, guardHeight, postStep, post, bar, mid } = WATERSIDE.deck;
-  const tone = new THREE.Color(railColor());
   waterside.spans.filter((span) => !walled(span)).forEach((span) => {
+    const tone = new THREE.Color(railColor(span));
     eachBeam(span, (frame, length) => {
       guardPieces(frame, length, span.half, waterside, probe).forEach(({ reach: [from, to], centre }) => {
         [guardHeight, guardHeight * mid].forEach((y) => pushSolidBox(buffers, frame, [from, to], [y - bar, y], [centre - bar / 2, centre + bar / 2], tone));

@@ -20,6 +20,7 @@ export const LANDMARKS = Object.freeze({
   chishang: Object.freeze([]),
   fengchia: Object.freeze([]),
   meilun: Object.freeze([]),
+  qijiaochuan: Object.freeze([]),
 });
 
 export const LANDMARK_TEXT = Object.freeze({

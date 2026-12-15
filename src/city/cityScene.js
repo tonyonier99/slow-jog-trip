@@ -12,6 +12,7 @@ import { buildBuildings } from "./buildingGeometry.js";
 import { buildGround, groundSide } from "./cityGeometry.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";
 import { buildRiverbank } from "./riverbank.js";
+import { buildTerraces } from "./riverTerraces.js";
 import { createFacadeMaterials } from "./facadeMaterial.js";
 import { buildShopSigns } from "./shopSigns.js";
 import { localeFor } from "../street/locale.js";
@@ -135,6 +136,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
     lamps.group,
     buildGround(plan, water.material, waterside, pits, CITY.groundSetts ? mats.paving : mats.concrete, look),
     buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }),
+    buildTerraces(plan, look),
     cutMeshes(buildRoads(plan, collision.probe, mats), pits, "road"),
     buildFurniture(plan, placed, loaded),
     buildPoles(placed.poles, placed.wires),

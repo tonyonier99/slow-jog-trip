@@ -213,7 +213,7 @@ export const CITY_LIGHTS = Object.freeze({
   aimed: Object.freeze({ intensity: 320, reach: 46, decay: 1.6, angle: 1.3, penumbra: 0.3 }),
 });
 
-export const AREAS = Object.freeze({
+const BASE_AREAS = Object.freeze({
   park: Object.freeze({ color: 0x5c7a45, lift: 0.024, texture: "leafy_grass", tile: 2, tint: 0xaed191 }),
   green: Object.freeze({ color: 0x66844c, lift: 0.02, texture: "leafy_grass", tile: 2, tint: 0xb6d49a }),
   lawn: Object.freeze({ color: 0x66844c, lift: 0.008, texture: "leafy_grass", tile: 2, tint: 0xb6d49a }),
@@ -222,6 +222,8 @@ export const AREAS = Object.freeze({
   forest: Object.freeze({ color: 0x2f4a26, lift: 0.022 }),
   sand: Object.freeze({ color: 0x8a7654, lift: 0.018, texture: "sand_01", tile: 3.6, tint: 0xb7aa95, relief: 0.45 }),
 });
+
+export const AREAS = Object.freeze({ ...BASE_AREAS, ...(CITY.areaLooks ?? {}) });
 
 export const MODELS = Object.freeze({
   folder: "assets/models",

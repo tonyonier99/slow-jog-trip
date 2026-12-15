@@ -55,7 +55,7 @@ function parkSpots(plan, spacing, salt, kinds = PARKS.kinds) {
         for (let z = Math.min(...zs); z <= Math.max(...zs); z += spacing) {
           const seed = areaIndex * SEED.area + Math.round(x * SEED.snap) * SEED.column + Math.round(z * SEED.snap);
           const at = [x + (hash(seed, salt) - 0.5) * spacing, z + (hash(seed, salt + 1) - 0.5) * spacing];
-          if (hash(seed, salt + 2) < PARKS.fill[area.kind] && insideRing(at[0], at[1], ring)) spots.push({ at, seed });
+          if (hash(seed, salt + 2) < PARKS.fill[area.kind] * (CITY.parkFill ?? 1) && insideRing(at[0], at[1], ring)) spots.push({ at, seed });
         }
       }
       return spots;

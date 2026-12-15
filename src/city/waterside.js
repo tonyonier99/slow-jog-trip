@@ -67,7 +67,7 @@ function spansOf(road, index, inPit, limit, joined) {
   if (!profile?.walkable) return [];
   const within = (run) => run.some(({ mid }) => Math.abs(mid[0]) <= limit && Math.abs(mid[1]) <= limit);
   const runs = runsOf(offsetPieces(road.line, 0, WATERSIDE.span.step), (piece) => inPit(...piece.mid)).filter(within);
-  return runs.map((run) => ({ index, half: reachOf(profile), beams: straighten(run), gates: [run[0].a, run.at(-1).b], dead: deadEnds(road, run, joined) }));
+  return runs.map((run) => ({ index, name: road.name ?? null, half: reachOf(profile), beams: straighten(run), gates: [run[0].a, run.at(-1).b], dead: deadEnds(road, run, joined) }));
 }
 
 export function surveyWaterside(plan) {

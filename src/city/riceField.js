@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FIELDS, RICE } from "./cityConfig.js";
+import { CITY, FIELDS, RICE } from "./cityConfig.js";
 import { fieldPlots } from "./cityGeometry.js";
 import { distanceToSegment, insideRing, openRing, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
@@ -170,7 +170,7 @@ export function riceReach(plan) {
 export function createRiceField(plan) {
   const plots = fieldPlots(plan);
   const group = new THREE.Group();
-  if (plots.length === 0) return { group, follow: () => {}, ready: Promise.resolve() };
+  if (plots.length === 0 || CITY.riceFields === false) return { group, follow: () => {}, ready: Promise.resolve() };
   const { texture: cards, ready } = loadTexture(RICE.texture, "稻田");
   cards.colorSpace = THREE.SRGBColorSpace;
   const nearField = nearAnyPlot(plots.map(({ ring }) => plotShape(ring)), riceReach(plan));

@@ -3,10 +3,11 @@ import asakusa from "./asakusa.js";
 import chishang from "./chishang.js";
 import dadaocheng from "./dadaocheng.js";
 import kamogawa from "./kamogawa.js";
+import qijiaochuan from "./qijiaochuan.js";
 import strasbourg from "./strasbourg.js";
 import yuigahama from "./yuigahama.js";
 
-const STYLES = Object.freeze({ asakusa, chishang, dadaocheng, kamogawa, strasbourg, yuigahama });
+const STYLES = Object.freeze({ asakusa, chishang, dadaocheng, kamogawa, strasbourg, yuigahama, qijiaochuan });
 const NONE = Object.freeze({ districts: Object.freeze([]), pushExtras: () => false });
 
 export const STYLE = STYLES[ACTIVE_CITY] ?? NONE;
