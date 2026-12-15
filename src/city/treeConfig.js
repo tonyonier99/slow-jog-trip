@@ -39,14 +39,14 @@ const CARD_TIERS = Object.freeze({
 export const TREE_CARDS = CARD_TIERS[QUALITY.id] ?? CARD_TIERS.low;
 
 export const TREE_BARK = Object.freeze({
-  map: "assets/textures/1k/bark_014_diff.jpg",
-  normal: "assets/textures/1k/bark_014_nor.jpg",
+  map: `assets/textures/${QUALITY.textures.folder}/bark_014_diff.jpg`,
+  normal: `assets/textures/${QUALITY.textures.folder}/bark_014_nor.jpg`,
   normalScale: 1.4,
 });
 
 export const TREE_LITTER = Object.freeze({
   enabled: QUALITY.id === "high",
-  texture: "assets/textures/1k/scattered_leaves_009_diff.jpg",
+  texture: `assets/textures/${QUALITY.textures.folder}/scattered_leaves_009_diff.jpg`,
   reach: 1.7,
   tile: 1.2,
   lift: 0.012,

@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { smallerPath } from "../quality.js";
 import { SKY } from "./streetConfig.js";
 
-const DAY_SKY = "assets/sky/kloofendal_48d_partly_cloudy_puresky.hdr";
-const LOW_SUN_SKY = "assets/sky/kloppenheim_06_puresky_2k.hdr";
-const DAWN_SKY = "assets/sky/kiara_1_dawn_2k.hdr";
+const DAY_SKY = smallerPath("assets/sky/kloofendal_48d_partly_cloudy_puresky.hdr", "sky");
+const LOW_SUN_SKY = smallerPath("assets/sky/kloppenheim_06_puresky_2k.hdr", "sky");
+const DAWN_SKY = smallerPath("assets/sky/kiara_1_dawn_2k.hdr", "sky");
 
 const CITY_GLOW = Object.freeze({ color: Object.freeze([0.9, 0.72, 0.52]), strength: 1.2, fade: 0.08, knee: 1.2 });
 

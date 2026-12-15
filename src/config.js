@@ -122,6 +122,8 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "中華民國國旗圖檔", author: "Wikimedia Commons", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_China.svg" }),
 ]);
 
+export const LOADING = Object.freeze({ refreshMs: 500, expectedMB: Object.freeze({ low: 11, high: 42 }), maxPercent: 99, estimateFromShare: 0.1, estimateAfterSeconds: 3, roundAbove: 10, roundTo: 5 });
+
 export const PEOPLE = Object.freeze({
   folder: "assets/people/",
   castFile: "cast.json",
@@ -171,7 +173,7 @@ export const PEOPLE = Object.freeze({
 export const PEDESTRIANS = Object.freeze({ count: 14, pace: Object.freeze([0.95, 1.45]), spawnNear: 18, spawnFar: 75, despawn: 95, tries: 12, minSegment: 12, edgeInset: 0.7, lookSeconds: 1 });
 
 export const AVATAR = Object.freeze({
-  url: "assets/characters/mannequin/mannequin.glb",
+  url: "assets/characters/mannequin/mannequin_slim.glb",
   idleBelow: 0.15,
   blendSeconds: 0.25,
   clips: Object.freeze({

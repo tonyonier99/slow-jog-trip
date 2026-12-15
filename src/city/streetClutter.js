@@ -85,6 +85,7 @@ export const clutterParts = (kind) => MODELS[kind]();
 
 export function buildClutter(byKind, loaded) {
   const group = new THREE.Group();
-  Object.keys(byKind).forEach((kind) => group.add(placeInstances(loaded[kind] ?? MODELS[kind](), byKind[kind], { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach })));
+  const usable = Object.keys(byKind).filter((kind) => loaded[kind] || Object.hasOwn(MODELS, kind));
+  usable.forEach((kind) => group.add(placeInstances(loaded[kind] ?? MODELS[kind](), byKind[kind], { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach })));
   return group;
 }

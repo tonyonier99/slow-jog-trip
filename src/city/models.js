@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MODELS } from "./cityConfig.js";
+import { smallerPath } from "../quality.js";
 
 function standing(parts, { scale, turn }) {
   const box = new THREE.Box3();
@@ -15,7 +16,7 @@ function standing(parts, { scale, turn }) {
 }
 
 async function loadParts(loader, name, spec) {
-  const gltf = await loader.loadAsync(`${MODELS.folder}/${name}/${spec.file}.gltf`);
+  const gltf = await loader.loadAsync(smallerPath(`${MODELS.folder}/${name}/${spec.file}.gltf`, "models"));
   const parts = [];
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((node) => {

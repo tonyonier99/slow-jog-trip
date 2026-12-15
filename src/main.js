@@ -11,6 +11,7 @@ import { createLink } from "./net/link.js";
 import { createTogetherView } from "./net/togetherView.js";
 import { createLocalTransport } from "./net/transportLocal.js";
 import { initialPlayer, playerAt, stepPlayer } from "./motion.js";
+import { followLoading, loadFailure } from "./loadingProgress.js";
 import { drawLandmarks } from "./overlay.js";
 import { QUALITY } from "./quality.js";
 import { createQualityPanel } from "./qualityPanel.js";
@@ -220,6 +221,7 @@ const onHands = ({ ok, message }) => {
 async function startPose() {
   try {
     await startCamera(video);
+    showStatus("下載人體偵測模型中…");
     detector = await createDetector({ choice: detectChoice, fingers: QUALITY.fingers, onHands, onSwitch: noteDetector });
   } catch (error) {
     showStatus(`鏡頭或人體偵測無法啟動（${error.message}）。可先用方向鍵測試：上＝跑步，左右＝轉向`);
@@ -230,15 +232,17 @@ async function start() {
   document.body.classList.toggle("dev", query.has("dev"));
   DefaultLoadingManager.onError = (url) => showNotice(`有素材載入失敗：${String(url).split("/").pop()}`);
   setupOffsetBar();
-  showStatus("載入街景中…");
+  const stopFollowing = followLoading("載入街景中", showStatus);
   let street;
   try {
     if (!Object.hasOwn(SCENE_BUILDERS, sceneName)) throw new Error(`沒有「${sceneName}」這個場景`);
     street = await SCENE_BUILDERS[sceneName](document.getElementById("stage"), showNotice);
   } catch (error) {
-    showStatus(`街景載入失敗：${error.message}`);
+    stopFollowing();
+    showStatus(loadFailure(error));
     return;
   }
+  stopFollowing();
   activeStreet = street;
   const requestedStart = startOverride();
   activeStreetForLook = street;

@@ -1,6 +1,7 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { AVATAR, PEOPLE } from "../config.js";
+import { smallerPath } from "../quality.js";
 import { measureGait } from "./gaitTable.js";
 import { clipFor, gaitClipsFor, hipHeightOf, loadRig } from "./rig.js";
 import { dresserFor, loadMasks } from "./tint.js";
@@ -29,7 +30,7 @@ function texturedNames(scene) {
 const gaitOf = (scene, { moving, still }, stepsPerCycle) => Object.freeze({ moving, still, stepsPerCycle, ...measureGait(scene, moving, still) });
 
 async function loadBody(entry) {
-  const gltf = await loader.loadAsync(`${PEOPLE.folder}${entry.id}.glb`).catch(() => {
+  const gltf = await loader.loadAsync(smallerPath(`${PEOPLE.folder}${entry.id}.glb`, "people")).catch(() => {
     throw new Error(`人物模型載入失敗：${entry.id}`);
   });
   return prepare(gltf.scene);
