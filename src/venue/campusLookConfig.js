@@ -10,12 +10,60 @@ export const CLIMB_TOWER = Object.freeze({
   sides: 8,
 });
 
-export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 1.6, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
+export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 4.2, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
 
-export const GYM_SKIN = Object.freeze({ upper: "skinCurtain", inset: 0.35, fins: Object.freeze({ every: 1.4, thick: 0.16, out: 0.75, from: 1.2 }) });
+export const GYM_SKIN = Object.freeze({
+  upper: "skinCurtain",
+  inset: 0.35,
+  fins: Object.freeze({ every: 1.4, thick: 0.16, out: 0.75, from: 1.2 }),
+  stained: Object.freeze({
+    parapet: 1.3,
+    terrace: Object.freeze({ at: 0.32, share: 0.9, height: 1.15, out: 0.9, rail: 0.08 }),
+    crown: Object.freeze({ height: 1.6, out: 0.6 }),
+  }),
+});
 
-export const TOWER_CREAM = 0xddd0b0;
 
-export const TOWER_SHAPE = Object.freeze({ floors: 14 });
-
-export const TOWER_AIRCON = Object.freeze({ share: 0.28, size: Object.freeze([0.62, 0.42, 0.36]), drop: 0.15, salt: 41, color: 0xd6d7d2 });
+// 規則見 docs/技術規範.md 第 9 節第 28 條。
+export const RENYAN = Object.freeze({
+  floor: 3.6,
+  floors: 12,
+  base: 2,
+  zones: Object.freeze({ end: 0.135, red: 0.105, glass: 0.185 }),
+  glassStoreys: Object.freeze([2, 8]),
+  proud: 0.2,
+  window: Object.freeze({ pitch: 1.62, width: 1.0, height: 1.5, sill: 1.05, edge: 0.35 }),
+  endWindows: Object.freeze({ pairs: 2, width: 0.7, height: 0.85, gap: 0.22, sill: 1.35 }),
+  endCorner: 1.3,
+  curtain: Object.freeze({ every: 1.7, mullion: 0.36, proud: 0.42, frame: 0.55 }),
+  centre: Object.freeze({ fins: 6, fin: 0.42, proud: 0.45, rise: 4.2, gable: 4.4, clock: Object.freeze({ radius: 0.85, ring: 0.12, lift: 1.7, ink: "archDark", face: "roofWhite", sides: 28 }) }),
+  endRoof: Object.freeze({ rise: 1.7, eave: 0.35, material: "skinPodium" }),
+  podium: Object.freeze({ bay: 3.5, glass: 2.6, band: 0.5, bandMaterial: "roofWhite", from: 0.4 }),
+  coping: Object.freeze({ height: 0.55, out: 0.25 }),
+  tanks: Object.freeze({ radius: 1.05, height: 2.3, count: 4, spacing: 2.6, at: -0.3, deep: 0.15, plinth: 0.35, material: "steel", sides: 16 }),
+  stairHouse: Object.freeze({ size: Object.freeze([6, 3.2, 5]), at: 0.32 }),
+  trim: Object.freeze({
+    seed: Object.freeze([31, 17, 997]),
+    uvShrink: 0.999,
+    glassGap: 0.08,
+    curtainGap: 0.06,
+    mullionShare: 0.6,
+    endOut: 0.05,
+    paneProud: 0.04,
+    corner: 0.1,
+    roofTop: Object.freeze([0.3, 0.45]),
+    centreOut: 0.15,
+    lip: 0.1,
+    cap: 0.6,
+    capOver: 0.4,
+    ridge: 0.3,
+    clockRing: 0.06,
+    clockFace: 0.1,
+    podiumSkin: 0.02,
+    podiumHead: 0.3,
+    podiumGlass: 0.1,
+    bandOut: 0.16,
+    plinthWide: 2.4,
+    coreInset: 0.2,
+  }),
+});

@@ -10,9 +10,9 @@ export function namedLookOf(building, center) {
 const longEdges = (building) => building.edges.filter((edge) => edge.length >= DRESS.band.minEdge);
 const facingField = (edge) => edge.normal[0] * edge.mid[0] + edge.normal[1] * edge.mid[1] < 0;
 
-function pushSpandrels(out, building, { storeys, color, share, out: reach }) {
+function pushSpandrels(out, building, { storeys, color, share, out: reach, away }) {
   const paint = new THREE.Color(color);
-  longEdges(building).forEach((edge) => {
+  longEdges(building).filter((edge) => !away || !facingField(edge)).forEach((edge) => {
     const frame = frameOf(edge);
     storeys.filter((storey) => storey < building.levels).forEach((storey) => {
       const floor = storey * CITY.levelHeight;
@@ -49,14 +49,15 @@ function pushColonnade(out, building, { infill, column, height, every, width, ou
   });
 }
 
-function pushPilasters(out, building, top, { every, width, out: reach, above, color }) {
+function pushPilasters(out, building, top, { every, width, out: reach, above, color, deepFacing }) {
   const paint = new THREE.Color(color);
   longEdges(building).forEach((edge) => {
+    const depth = facingField(edge) ? deepFacing ?? reach : reach;
     const frame = frameOf(edge);
     const count = Math.max(1, Math.round(edge.length / every));
     for (let index = 0; index <= count; index += 1) {
       const at = Math.min(edge.length - width / 2, Math.max(width / 2, (edge.length * index) / count));
-      pushSolidBox(out, frame, [at - width / 2, at + width / 2], [0, top + above], [0, reach], paint);
+      pushSolidBox(out, frame, [at - width / 2, at + width / 2], [0, top + above], [0, depth], paint);
     }
   });
 }
@@ -69,6 +70,20 @@ function pushStair(out, building, top, { color, cap, width, depth, rise }) {
   pushSolidBox(out, frame, [-width - DRESS.coping.out * 2, DRESS.coping.out * 2], [lid, lid + DRESS.coping.height * 2], [-depth - DRESS.coping.out * 2, DRESS.coping.out * 2], new THREE.Color(cap));
 }
 
+function pushRoofTower(out, building, top, { size: [wide, tall, deep], along, color, mast }) {
+  const edge = building.edges.reduce((best, item) => (item.length > best.length ? item : best));
+  const frame = frameOf(edge);
+  const at = edge.length * along;
+  const paint = new THREE.Color(color);
+  pushSolidBox(out, frame, [at - wide / 2, at + wide / 2], [top, top + tall], [-deep - DRESS.coping.back, -DRESS.coping.back], paint);
+  pushSolidBox(out, frame, [at - mast.width / 2, at + mast.width / 2], [top + tall, top + tall + mast.height], [-deep / 2 - mast.width / 2, -deep / 2 + mast.width / 2], new THREE.Color(mast.color));
+}
+
+function pushFascia(out, building, { color, share, low, high, out: reach }) {
+  const edge = building.edges.reduce((best, item) => (item.length > best.length ? item : best));
+  pushSolidBox(out, frameOf(edge), [0, edge.length * share], [low, high], [0, reach], new THREE.Color(color));
+}
+
 export function pushNamedDress(out, building, top) {
   const look = building.named;
   if (!look) return;
@@ -77,4 +92,6 @@ export function pushNamedDress(out, building, top) {
   if (look.colonnade) pushColonnade(out, building, look.colonnade);
   if (look.pilasters) pushPilasters(out, building, top, look.pilasters);
   if (look.stair) pushStair(out, building, top, look.stair);
+  if (look.roofTower) pushRoofTower(out, building, top, look.roofTower);
+  if (look.fascia) pushFascia(out, building, look.fascia);
 }

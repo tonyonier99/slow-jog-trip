@@ -61,6 +61,7 @@ export const SCOREBOARD = Object.freeze({
     ink: "#ffb03a",
     ground: "#15181a",
     glow: 0.85,
+    led: Object.freeze({ pitch: 6, radius: 0.36, soft: 0.12, unlit: 0.12, fade: Object.freeze([0.35, 0.8]) }),
     roughness: 0.5,
     scores: Object.freeze({ texts: Object.freeze(["0", "0"]), height: 1, share: 0.55 }),
     clock: Object.freeze({ text: "12:00", height: 0.9, share: 0.19 }),

@@ -21,7 +21,8 @@ function corridorEdge(building) {
   if (!(corridor.uses.includes(building.use) || building.named?.corridor) || building.levels < corridor.minLevels) return null;
   const long = building.edges.filter((edge) => edge.length >= corridor.minEdge);
   if (long.length === 0) return null;
-  return long.reduce((best, edge) => (edge.length * (1 + facing(edge, building)) > best.length * (1 + facing(best, building)) ? edge : best));
+  const score = building.named?.corridorFacing ? (edge) => facing(edge, building) : (edge) => edge.length * (1 + facing(edge, building));
+  return long.reduce((best, edge) => (score(edge) > score(best) ? edge : best));
 }
 
 function pushCorridor(out, edge, building, tone) {

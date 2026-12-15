@@ -1,6 +1,7 @@
 import * as THREE from "three";
+import { QUALITY } from "../quality.js";
 
-const TEXTURE_DIR = "assets/textures/1k";
+const TEXTURE_DIR = `assets/textures/${QUALITY.textures}`;
 const SLOTS = Object.freeze({
   map: Object.freeze(["diff", THREE.SRGBColorSpace]),
   normalMap: Object.freeze(["nor", THREE.NoColorSpace]),

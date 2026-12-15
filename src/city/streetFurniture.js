@@ -95,8 +95,9 @@ function sunk(parts) {
 }
 
 function placeTrees(kit, placements) {
-  const { far, near } = treeParts(kit);
-  return [placeInstances(far, placements, { castShadow: true }), placeInstances(near, placements, { castShadow: true, range: TREE_LOD.cardRange })];
+  const { far, near, ground } = treeParts(kit);
+  const litter = ground.length > 0 ? [placeInstances(ground, placements, { range: TREE_LOD.litterRange })] : [];
+  return [placeInstances(far, placements, { castShadow: true }), placeInstances(near, placements, { castShadow: true, range: TREE_LOD.cardRange }), ...litter];
 }
 
 export function buildFurniture(plan, placed, loaded) {

@@ -1,64 +1,13 @@
 import { footprintBox } from "../city/landmarkPick.js";
 import * as THREE from "three";
-import { box, frustum, piece, posed, post } from "../city/landmarkParts.js";
-import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT, TOWER_AIRCON, TOWER_CREAM, TOWER_SHAPE } from "./campusLookConfig.js";
-import { paintKey } from "./venueMaterials.js";
+import { box, piece, posed, post } from "../city/landmarkParts.js";
+import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
 import { CAMPUS } from "./venueKitConfig.js";
-import { gymDress, towerDress } from "./landmarkDress.js";
+import { gymDress } from "./landmarkDress.js";
+import { renyanTower } from "./renyanTower.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
-import { hash } from "../city/planMath.js";
 
 const SIDES = Object.freeze([-1, 1]);
-const CREAM = paintKey(TOWER_CREAM);
-
-const AIRCON = paintKey(TOWER_AIRCON.color);
-
-function coolers(panes, level, { redAt, red, depth, stripe, side }) {
-  const { share, size, drop, salt } = TOWER_AIRCON;
-  const [wide, tall, deep] = size;
-  return Array.from({ length: panes }, (_, pane) => pane)
-    .filter((pane) => hash(Math.round(level * panes + pane + (side + 1) * panes * panes), salt) < share)
-    .flatMap((pane) => [-1, 1].map((face) => box(AIRCON, [wide, tall, deep], [redAt - red / 2 + (red * (pane + 0.5)) / panes, level + stripe + drop, face * (depth / 2 + deep / 2)])));
-}
-
-function towerWing(fit, side, { floor, base, endPier, striped, glass, stripe, sill, mullionEvery, paneEvery, paneShare, crown }, height) {
-  const [end, red, bay] = [fit.width * endPier, fit.width * striped, fit.width * glass];
-  const middle = fit.width - 2 * (end + red + bay);
-  const [redAt, bayAt] = [side * (fit.width / 2 - end - red / 2), side * (middle / 2 + bay / 2)];
-  const glazed = height - (base + 1) * floor;
-  const rows = Array.from({ length: Math.round(height / floor) - base }, (_, index) => (base + index) * floor);
-  const mullions = Math.round(bay / mullionEvery);
-  const panes = Math.round(red / paneEvery);
-  const paneWidth = (red / panes) * paneShare;
-  return [
-    box(SKIN.cream, [end, height + crown.end, fit.depth + 0.5], [side * (fit.width / 2 - end / 2), 0, 0]),
-    ...rows.flatMap((level) => [
-      box(SKIN.cream, [red, stripe, fit.depth + 0.24], [redAt, level, 0]),
-      ...Array.from({ length: panes }, (_, pane) => box(SKIN.window, [paneWidth, floor - stripe - sill, fit.depth + 0.14], [redAt - red / 2 + (red * (pane + 0.5)) / panes, level + stripe + sill / 2, 0])),
-      ...coolers(panes, level, { redAt, red, depth: fit.depth, stripe, side }),
-    ]),
-    box(SKIN.curtain, [bay, glazed, fit.depth + 0.2], [bayAt, base * floor, 0]),
-    ...Array.from({ length: mullions + 1 }, (_, index) => box(SKIN.cream, [0.3, glazed, fit.depth + 0.36], [bayAt - bay / 2 + (bay * index) / mullions, base * floor, 0])),
-  ];
-}
-
-function tower(fit, landmark) {
-  const spec = { ...CAMPUS.tower, ...TOWER_SHAPE };
-  const { floor, floors, base, endPier, striped, glass, sill, crown } = spec;
-  const height = (floors ?? landmark.levels) * floor;
-  const middle = fit.width * (1 - 2 * (endPier + striped + glass));
-  const shopfront = fit.width * (1 - 2 * endPier) - 1;
-  return [
-    box(SKIN.brick, [fit.width, height, fit.depth], [0, 0, 0]),
-    ...Array.from({ length: base }, (_, index) => box(SKIN.shopfront, [shopfront, floor - sill, fit.depth + 0.12], [0, index * floor + sill / 2, 0])),
-    ...SIDES.flatMap((side) => towerWing(fit, side, spec, height)),
-    box(SKIN.cream, [middle, height + crown.middle, fit.depth + 0.6], [0, 0, 0]),
-    frustum(CREAM, [middle, fit.depth + 0.6], [middle * 0.12, fit.depth * 0.3], crown.gable, [0, height + crown.middle, 0]),
-    box(SKIN.brick, [fit.width + 0.4, 0.6, fit.depth + 0.4], [0, height, 0]),
-    ...towerDress(fit, height),
-  ];
-}
-
 function vaultEnd(radius, half, x, centre) {
   const { end, segments, arch } = GYM_VAULT;
   const pane = new THREE.CircleGeometry(radius, segments, Math.PI / 2 - half, 2 * half).rotateY(Math.PI / 2 * Math.sign(x)).translate(x, centre, 0);
@@ -78,6 +27,17 @@ function skin(fit, { height, glass }) {
   return [
     box(upper, [fit.width - inset * 2, height - glass, fit.depth - inset * 2], [0, glass, 0]),
     ...Array.from({ length: count }, (_, index) => box("roofWhite", [fit.width + fins.out * 2, fins.thick, fit.depth + fins.out * 2], [0, glass + fins.from + index * fins.every, 0])),
+  ];
+}
+
+function stainedBands(fit, { height, glass, eave }) {
+  const { parapet, terrace, crown } = GYM_SKIN.stained;
+  const terraceAt = glass + (height - glass) * terrace.at;
+  return [
+    box(SKIN.stained, [fit.width + eave, parapet, fit.depth + eave], [0, glass - parapet, 0]),
+    box(SKIN.stained, [fit.width * terrace.share, terrace.height, fit.depth + terrace.out * 2], [0, terraceAt, 0]),
+    box("roofWhite", [fit.width * terrace.share, terrace.rail, fit.depth + terrace.out * 2 + terrace.rail], [0, terraceAt + terrace.height, 0]),
+    box(SKIN.stained, [fit.width + crown.out * 2, crown.height, fit.depth + crown.out * 2], [0, height - crown.height, 0]),
   ];
 }
 
@@ -105,9 +65,8 @@ function gym(fit) {
   return [
     box(SKIN.shopfront, [fit.width - 1, glass, fit.depth - 4 * column], [0, 0, 0]),
     ...skin(fit, CAMPUS.gym),
-    box(SKIN.curtain, [fit.width * 0.9, (height - glass) * 0.35, fit.depth + 0.1], [0, glass + (height - glass) * 0.3, 0]),
+    ...stainedBands(fit, CAMPUS.gym),
     ...columns,
-    box("wallWhite", [fit.width + eave, 0.6, fit.depth + eave], [0, glass - 0.6, 0]),
     ...vault(fit, height),
     ...gymDress(fit),
   ];
@@ -139,7 +98,7 @@ function climbing(fit) {
   ];
 }
 
-const MODELS = Object.freeze({ tower, gym, climbing });
+const MODELS = Object.freeze({ tower: renyanTower, gym, climbing });
 
 export function landmarkPieces(landmark) {
   const [cx, cz] = footprintBox(landmark, [0, 1]).center;

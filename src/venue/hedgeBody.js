@@ -4,6 +4,8 @@ import { injectAfter } from "../shaderInject.js";
 import { NOISE_GLSL, glsl } from "./groundFrame.js";
 import { HEDGE } from "./perimeterConfig.js";
 import { HEDGE_LOOK } from "./groundLookConfig.js";
+import { sprigTexture } from "../city/foliage.js";
+import { TREE_LOOK } from "../city/cityConfig.js";
 
 const { lump, leaves } = HEDGE_LOOK;
 
@@ -23,14 +25,21 @@ const FRAGMENT_SHADE = `
   diffuseColor.rgb *= mix(${glsl(1 - leaves.shade)}, ${glsl(1 + leaves.shade)}, hedgeRoll);
   diffuseColor.rgb *= mix(${glsl(leaves.tints[0])}, ${glsl(leaves.tints[1])}, venueNoise(vHedgeLeaf.xz * 1.7));
   diffuseColor.rgb *= mix(${glsl(leaves.low)}, 1.0, smoothstep(0.0, ${glsl(HEDGE.height)}, vHedgeLeaf.y));
+  vec3 hedgeAxis = abs(normalize(cross(dFdx(vHedgeLeaf), dFdy(vHedgeLeaf))));
+  vec2 hedgeFlat = hedgeAxis.y > 0.6 ? vHedgeLeaf.xz : vHedgeLeaf.xy + vHedgeLeaf.zy;
+  vec4 hedgeSprig = texture2D(uLeafSprigs, hedgeFlat / ${glsl(leaves.sprigMeters)});
+  float hedgeDetail = clamp(dot(hedgeSprig.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(TREE_LOOK.cards.meanLight)}, ${glsl(leaves.sprigRange[0])}, ${glsl(leaves.sprigRange[1])});
+  diffuseColor.rgb *= mix(${glsl(leaves.gap)}, hedgeDetail, smoothstep(0.1, 0.5, hedgeSprig.a));
 }`;
 
 function hedgeMaterial() {
   const material = new THREE.MeshStandardMaterial({ color: HEDGE_LOOK.color, roughness: HEDGE_LOOK.roughness });
+  const leafSprigs = { value: sprigTexture() };
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLeafSprigs = leafSprigs;
     const vertex = injectAfter(shader.vertexShader, "#include <common>", `varying vec3 vHedgeLeaf;\n${NOISE_GLSL}`);
     shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", VERTEX_BODY);
-    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", `varying vec3 vHedgeLeaf;\n${NOISE_GLSL}`), "#include <color_fragment>", FRAGMENT_SHADE);
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", `varying vec3 vHedgeLeaf;\nuniform sampler2D uLeafSprigs;\n${NOISE_GLSL}`), "#include <color_fragment>", FRAGMENT_SHADE);
   };
   material.customProgramCacheKey = () => "venue-hedge-body";
   return material;

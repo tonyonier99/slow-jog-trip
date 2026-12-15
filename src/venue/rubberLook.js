@@ -4,7 +4,7 @@ import { BOX_GLSL, FRAME_GLSL, frameUniforms, glsl, glslVec3 } from "./groundFra
 import { RUBBER_LOOK } from "./groundLookConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 
-const { worn, stride, patch, stain, dust, scuff, bendRadius } = RUBBER_LOOK;
+const { worn, stride, patch, stain, dust, scuff, spikes, puddle, bendRadius } = RUBBER_LOOK;
 
 const FUNCTIONS = `${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
 uniform vec2 uRubberLane;
@@ -17,6 +17,27 @@ float rubberAlong(vec2 uw) {
   vec2 away = vec2(side * (uw.x - side * straightHalf), uw.y);
   return 2000.0 * side + atan(away.y, away.x) * ${glsl(bendRadius)};
 }`;
+
+const zoneOf = ([from, to, depth]) => `smoothstep(${glsl(from - spikes.ramp)}, ${glsl(from)}, rubberRun) * (1.0 - smoothstep(${glsl(to)}, ${glsl(to + spikes.ramp)}, rubberRun)) * ${glsl(depth)}`;
+
+const SPIKES = `
+  {
+    float rubberRun = rubberUW.y < 0.0 ? rubberAlong(rubberUW) : -100.0;
+    float rubberZone = max(${spikes.zones.map(zoneOf).join(", 0.0) + max(")}, 0.0) * rubberOn;
+    vec2 rubberSpikeAt = vGround / ${glsl(spikes.meters)};
+    float rubberSpikeNear = 1.0 - smoothstep(${glsl(spikes.fade[0])}, ${glsl(spikes.fade[1])}, length(fwidth(rubberSpikeAt)));
+    float rubberSpike = smoothstep(${glsl(spikes.from)}, ${glsl(spikes.to)}, texNoise(rubberSpikeAt + 29.0)) * rubberSpikeNear;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(spikes.scuffTint)}, rubberZone * ${glsl(spikes.scuffShare)} * (0.4 + 0.6 * rubberStride));
+    diffuseColor.rgb *= 1.0 - rubberZone * rubberSpike * ${glsl(spikes.depth)};
+  }`;
+
+const PUDDLES = `
+  {
+    float rubberPool = texNoise(vGround / ${glsl(puddle.meters)} + 77.0) * 0.75 + texNoise(vGround / ${glsl(puddle.fineMeters)} + 5.0) * 0.25;
+    float rubberRing = 1.0 - smoothstep(0.0, ${glsl(puddle.ring)} + fwidth(rubberPool), abs(rubberPool - ${glsl(puddle.level)}));
+    float rubberSilt = smoothstep(${glsl(puddle.level)}, ${glsl(puddle.level + 0.04)}, rubberPool);
+    diffuseColor.rgb *= mix(1.0, mix(${glsl(puddle.silt)}, ${glsl(puddle.ringLift)}, rubberRing), max(rubberSilt, rubberRing) * ${glsl(puddle.share)});
+  }`;
 
 const SHADE = `
 {
@@ -46,6 +67,7 @@ const SHADE = `
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(rubberGrey) * ${glsl(dust.lift)} + ${glslVec3(dust.color)}, rubberDust);
   float rubberScuff = smoothstep(${glsl(scuff.from)}, ${glsl(scuff.to)}, texNoise(vGround / ${glsl(scuff.meters)} + 4.0));
   diffuseColor.rgb *= 1.0 - ${glsl(scuff.depth)} * rubberScuff;
+${SPIKES}${PUDDLES}
 }`;
 
 const grainOf = (shade) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(RUBBER_LOOK.detail)});`;

@@ -1,19 +1,23 @@
 import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
+import { FACADE_NIGHT } from "../city/facadeNight.js";
 import { LANDMARK_SKINS, SKIN_KEYS } from "./landmarkSkinConfig.js";
 
 const f = (value) => value.toFixed(3);
 const linear = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
-const { weather: W } = LANDMARK_SKINS;
+const { night: NIGHT, glassTrim: TRIM } = LANDMARK_SKINS;
 
-const VERTEX_HEAD = "varying vec3 vSkinPos;\nvarying vec3 vSkinNormal;";
-const VERTEX_BODY = "vSkinPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSkinNormal = normalize(mat3(modelMatrix) * objectNormal);";
+const VERTEX_HEAD = "varying vec3 vSkinPos;\nvarying vec3 vSkinNormal;\nvarying vec2 vSkinUv;";
+const VERTEX_BODY = "vSkinPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSkinNormal = normalize(mat3(modelMatrix) * objectNormal);\nvSkinUv = uv;";
 
 const HEAD = `
+uniform float uNight;
 varying vec3 vSkinPos;
 varying vec3 vSkinNormal;
+varying vec2 vSkinUv;
 float skinMetal = 1.0;
 float skinPane = 0.0;
+float skinLit = 0.0;
 vec3 skinRoom = vec3(0.0);
 float skinHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float skinNoise(vec2 p) {
@@ -27,12 +31,35 @@ vec2 skinFace() {
 }
 `;
 
-function glassBody(look) {
+const WORLD_CELL = (look) => `
+vec2 face = skinFace();
+vec2 cellId = floor(face / vec2(${f(look.cell[0])}, ${f(look.cell[1])})) + floor(vSkinNormal.xz * 3.0) * 17.0;
+vec2 inCell = fract(face / vec2(${f(look.cell[0])}, ${f(look.cell[1])}));
+`;
+
+const PANE_CELL = `
+vec2 cellId = vec2(floor(vSkinUv.x), floor(vSkinNormal.x * 3.0 + vSkinNormal.z * 7.0));
+vec2 inCell = fract(vSkinUv);
+`;
+
+function paneFrame({ frame }) {
   return `
 {
-  vec2 face = skinFace();
-  vec2 cellId = floor(face / vec2(${f(look.cell[0])}, ${f(look.cell[1])})) + floor(vSkinNormal.xz * 3.0) * 17.0;
-  vec2 inCell = fract(face / vec2(${f(look.cell[0])}, ${f(look.cell[1])}));
+  float side = max(step(inCell.x, ${f(frame.side)}), step(1.0 - ${f(frame.side)}, inCell.x));
+  float rail = max(step(inCell.y, ${f(frame.top)}), step(1.0 - ${f(frame.top)}, inCell.y));
+  float bars = max(step(abs(inCell.x - 0.5), ${f(frame.mullion)}), step(abs(inCell.y - ${f(frame.transom)}), ${f(frame.mullion)}));
+  float framed = max(max(side, rail), bars);
+  skinMetal *= 1.0 - framed;
+  skinRoom *= 1.0 - framed;
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(frame.color)} * (1.0 - ${f(frame.headShade)} * step(1.0 - ${f(frame.top)}, inCell.y)), framed);
+}
+`;
+}
+
+function glassBody(look, cell) {
+  return `
+{
+  ${cell}
   skinPane = skinHash(cellId);
   float coated = step(${f(1 - look.coatedShare)}, skinHash(cellId + 3.7));
   diffuseColor.rgb = mix(${linear(look.clear)}, ${linear(look.coated)}, coated);
@@ -43,7 +70,9 @@ function glassBody(look) {
   skinMetal = 1.0 - max(blindHere, curtainHere);
   diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(look.curtainTone)} * (0.75 + 0.25 * step(0.5, fract(inCell.y * ${f(look.slats)}))), blindHere);
   diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(look.curtainTone)} * (0.85 + 0.15 * sin(inCell.x * 60.0)), curtainHere);
-  skinRoom = vec3(1.0, 0.95, 0.86) * ${f(look.room)} * skinMetal * mix(0.3, 1.0, skinHash(cellId + 23.0)) * (1.0 - 0.6 * coated);
+  skinLit = step(${f(1 - NIGHT.share)}, skinHash(floor(cellId / vec2(${f(look.litGroup[0])}, ${f(look.litGroup[1])})) + 29.0)) * ${f(look.litGlow)};
+  skinRoom = vec3(1.0, 0.95, 0.86) * (${f(look.room)} * (1.0 - uNight) + uNight * skinLit * ${f(NIGHT.glow)}) * mix(0.3, 1.0, skinHash(cellId + 23.0)) * (1.0 - 0.6 * coated * (1.0 - uNight)) * mix(1.0, ${f(TRIM.coveredNight)}, max(blindHere, curtainHere) * uNight);
+  ${look.frame ? paneFrame(look) : ""}
 }
 `;
 }
@@ -58,7 +87,8 @@ function glassNormal(look) {
 `;
 }
 
-const WEATHER = `
+function weatherOf(W) {
+  return `
 {
   vec2 face = skinFace();
   float upright = 1.0 - step(0.5, abs(normalize(vSkinNormal).y));
@@ -68,9 +98,21 @@ const WEATHER = `
   diffuseColor.rgb *= 1.0 + ${f(W.patch)} * (skinNoise(face * ${f(W.patchScale)}) - 0.5) * 2.0;
 }
 `;
+}
+
+function stripesOf({ red, light, every, lightShare, soft }) {
+  return `
+{
+  float band = fract(vSkinPos.y / ${f(every)});
+  float lightBand = smoothstep(0.0, ${f(soft)}, band) * (1.0 - smoothstep(${f(lightShare)}, ${f(lightShare + soft)}, band));
+  diffuseColor.rgb *= mix(${linear(red)}, ${linear(light)}, lightBand);
+}
+`;
+}
 
 function hooked(material, key, fragmentParts) {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = FACADE_NIGHT;
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
     shader.fragmentShader = fragmentParts.reduce((source, [anchor, code]) => injectAfter(source, anchor, code), injectAfter(shader.fragmentShader, "#include <common>", HEAD));
   };
@@ -78,29 +120,33 @@ function hooked(material, key, fragmentParts) {
   return material;
 }
 
-function glassSkin(look, key) {
+function glassSkin(look, key, cell) {
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: look.roughness[0], metalness: 1 });
   return hooked(material, key, [
-    ["#include <color_fragment>", glassBody(look)],
-    ["#include <roughnessmap_fragment>", `roughnessFactor = mix(0.85, mix(${f(look.roughness[0])}, ${f(look.roughness[1])}, skinPane), skinMetal);`],
+    ["#include <color_fragment>", glassBody(look, cell)],
+    ["#include <roughnessmap_fragment>", `roughnessFactor = mix(${f(TRIM.frameRoughness)}, mix(${f(look.roughness[0])}, ${f(look.roughness[1])}, skinPane), skinMetal);`],
     ["#include <metalnessmap_fragment>", "metalnessFactor = skinMetal;"],
     ["#include <normal_fragment_maps>", glassNormal(look)],
     ["#include <emissivemap_fragment>", "totalEmissiveRadiance += skinRoom;"],
   ]);
 }
 
-function tileSkin(textures, { texture, tint, meters, gain }, key) {
+function tileSkin(textures, { texture, tint, meters, gain, weather, stripes }, key) {
   const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: new THREE.Color(tint).multiplyScalar(gain) });
   material.userData.meters = meters;
-  return hooked(material, key, [["#include <color_fragment>", WEATHER]]);
+  return hooked(material, key, [["#include <color_fragment>", `${stripes ? stripesOf(stripes) : ""}${weatherOf(weather)}`]]);
 }
 
 export function landmarkSkins(textures) {
+  const S = LANDMARK_SKINS;
   return [
-    [SKIN_KEYS.brick, tileSkin(textures, LANDMARK_SKINS.brick, "brick")],
-    [SKIN_KEYS.cream, tileSkin(textures, LANDMARK_SKINS.cream, "cream")],
-    [SKIN_KEYS.window, glassSkin(LANDMARK_SKINS.window, "window")],
-    [SKIN_KEYS.curtain, glassSkin(LANDMARK_SKINS.curtain, "curtain")],
-    [SKIN_KEYS.shopfront, glassSkin(LANDMARK_SKINS.shopfront, "shopfront")],
+    [SKIN_KEYS.brick, tileSkin(textures, S.brick, "brick")],
+    [SKIN_KEYS.podium, tileSkin(textures, S.podium, "podium")],
+    [SKIN_KEYS.cream, tileSkin(textures, S.cream, "cream")],
+    [SKIN_KEYS.stained, tileSkin(textures, S.stained, "stained")],
+    [SKIN_KEYS.window, glassSkin(S.window, "window", WORLD_CELL(S.window))],
+    [SKIN_KEYS.pane, glassSkin(S.pane, "pane", PANE_CELL)],
+    [SKIN_KEYS.curtain, glassSkin(S.curtain, "curtain", WORLD_CELL(S.curtain))],
+    [SKIN_KEYS.shopfront, glassSkin(S.shopfront, "shopfront", WORLD_CELL(S.shopfront))],
   ];
 }

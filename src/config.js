@@ -100,7 +100,7 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "地圖資料", author: "OpenStreetMap contributors", license: "ODbL", url: "https://www.openstreetmap.org/copyright" }),
   Object.freeze({ item: "角色與動作 Universal Animation Library", author: "Quaternius", license: "CC0", url: "https://quaternius.com/packs/universalanimationlibrary.html" }),
   Object.freeze({ item: "街道物件模型、材質與天空", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
-  Object.freeze({ item: "操場地面材質（橡膠跑道、草地）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
+  Object.freeze({ item: "操場材質（橡膠跑道、草地、鍍鋅鋼、漆面金屬、塑膠、擋風布、落葉、樹皮）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
   Object.freeze({ item: "停車場的車輛模型 Car Kit", author: "Kenney", license: "CC0", url: "https://kenney.nl/assets/car-kit" }),
   Object.freeze({ item: "音樂 Surf Shimmy（已轉檔，播放速度隨步頻調整）", author: "Kevin MacLeod（incompetech.com）", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
   Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
@@ -278,7 +278,7 @@ export const SESSION = Object.freeze({
     Object.freeze({ id: "meilun", label: "花蓮・美崙田徑場", code: "TWN", caption: "標準田徑場、大看台與中央山脈", available: true }),
   ]),
   times: Object.freeze([
-    Object.freeze({ id: "morning", label: "早上" }),
+    Object.freeze({ id: "morning", label: "清晨" }),
     Object.freeze({ id: "day", label: "白天" }),
     Object.freeze({ id: "night", label: "夜晚" }),
   ]),

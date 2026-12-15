@@ -3,7 +3,7 @@ import { injectAfter } from "../shaderInject.js";
 import { glsl } from "./groundFrame.js";
 import { CHAIN_LINK } from "./groundLookConfig.js";
 
-function shadeOf({ pitch, wire, far, opacity, diagonal = true, bars = false }) {
+function shadeOf({ pitch, wire, far, opacity, diagonal = true, bars = false, knot = null }) {
   const grid = diagonal ? "vec2(vUv.x + vUv.y, vUv.x - vUv.y)" : "vUv";
   return `
 {
@@ -13,8 +13,17 @@ function shadeOf({ pitch, wire, far, opacity, diagonal = true, bars = false }) {
   vec2 linkSharp = 1.0 - smoothstep(vec2(${glsl(wire / 2)}) - linkSpread, vec2(${glsl(wire / 2)}) + linkSpread, linkAway);
   vec2 linkCover = mix(linkSharp, vec2(${glsl(wire)}), smoothstep(${glsl(far[0])}, ${glsl(far[1])}, linkSpread));
   ${bars ? "linkCover.y = 0.0;" : ""}
+  ${knot ? knotOf(wire, far, knot) : ""}
   diffuseColor.a *= (1.0 - (1.0 - linkCover.x) * (1.0 - linkCover.y)) * ${glsl(opacity)};
 }`;
+}
+
+function knotOf(wire, far, { size, shade }) {
+  return `
+  float linkNear = 1.0 - smoothstep(${glsl(far[0])}, ${glsl(far[1])}, max(linkSpread.x, linkSpread.y));
+  float linkKnot = (1.0 - smoothstep(${glsl(wire * size)} - linkSpread.x, ${glsl(wire * size)} + linkSpread.x, length(linkAway))) * linkNear;
+  linkCover = max(linkCover, vec2(linkKnot));
+  diffuseColor.rgb *= mix(1.0, ${glsl(shade)}, linkKnot);`;
 }
 
 export function chainLinkMaterial(color, spec = CHAIN_LINK, name = "venue-chain-link") {

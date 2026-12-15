@@ -8,7 +8,7 @@ export const VENUE_LOOK = Object.freeze({
   brick: textured("brick_4", 0xe6c2b4, 1.6),
   roof: textured("concrete_wall_008", 0xe0ded6, 4),
   lattice: look(0xd5d2c9, 0.8),
-  beige: textured("concrete_wall_008", 0xe4e0d6, 3),
+  beige: look(0xd3d0c6, 0.85),
   white: look(0xeeede8, 0.6),
   wallWhite: textured("white_stucco_02", 0xe2e0d8, 2.5),
   wallGrey: textured("concrete_wall_008", 0xd6d3ca, 3),
@@ -46,8 +46,8 @@ export const VENUE_LOOK = Object.freeze({
 const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });
 
 export const NETTING = Object.freeze({
-  goal: netting(0xd9d8d2, 0.12, 0.1),
-  cage: netting(0x2b2f2c, 0.1, 0.09),
+  goal: netting(0xd9d8d2, 0.12, 0.1, { knot: Object.freeze({ size: 1.1, shade: 0.82 }) }),
+  cage: netting(0x2b2f2c, 0.1, 0.09, { knot: Object.freeze({ size: 1.1, shade: 0.9 }) }),
   rail: netting(0x8b4f33, 0.12, 0.3, { bars: true, roughness: 0.7 }),
   rungs: netting(0x9aa1a6, 0.3, 0.16, { bars: true, roughness: 0.45, metalness: 0.6 }),
 });
@@ -176,7 +176,7 @@ export const CAMPUS = Object.freeze({
   climbing: Object.freeze({ height: 14, roof: 2.4, posts: 2.6 }),
 });
 
-export const FLOODS = Object.freeze({ color: 0xfff1d6, intensity: 170, reach: 260, decay: 1 });
+export const FLOODS = Object.freeze({ color: 0xfff1d6, intensity: 6500, reach: 210, decay: 2, fullAt: 260 });
 
 export const PALM = Object.freeze({
   trunk: Object.freeze({ height: Object.freeze([9, 12.5]), base: 0.24, top: 0.11, bulge: 0.15, color: 0x8b8474 }),

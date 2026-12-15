@@ -6,7 +6,7 @@ import { chainLinkMaterial } from "./chainLink.js";
 import { landmarkSkins } from "./landmarkSkins.js";
 import { FENCE, FENCE_LOOK, FLAG, NETTING, PALM, STANDS, VENUE_LOOK } from "./venueKitConfig.js";
 import { withWeathering } from "./weathering.js";
-import { WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
+import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 import { QUALITY } from "../quality.js";
 import { VENUES } from "./venueConfig.js";
 import { DRESS } from "./standDressConfig.js";
@@ -68,12 +68,25 @@ function profileOf(key) {
   return key.startsWith(PAINT) ? WEATHER.paint : null;
 }
 
-function weathered([key, material]) {
-  const name = profileOf(key);
-  return name ? [key, withWeathering(material, name, WEATHER_PROFILES[name], { bump: QUALITY.id !== "low" })] : [key, material];
+function weatheredWith(textures) {
+  return ([key, material]) => {
+    const name = profileOf(key);
+    if (!name) return [key, material];
+    const surface = SURFACES[name] ?? null;
+    const options = {
+      bump: QUALITY.id !== "low",
+      surface,
+      maps: surface ? textures.set(surface.texture) : null,
+      seatUv: name === WEATHER.seat ? material.userData.meters ?? 1 : null,
+      cloth: name === WEATHER.cloth,
+      brush: name === WEATHER.brush,
+    };
+    return [key, withWeathering(material, name, WEATHER_PROFILES[name], options)];
+  };
 }
 
 export function createVenueMaterials(textures, pieces) {
+  const weathered = weatheredWith(textures);
   const shared = Object.entries(VENUE_LOOK).map(([key, look]) => weathered([key, look.texture ? textured(textures, look) : plain(look)]));
   const extra = [...new Set(pieces.map((item) => item.material))].map((key) => [key, special(key)]).filter(([, material]) => material).map(weathered);
   const frond = new THREE.MeshStandardMaterial({ color: PALM.crown.color, roughness: 0.75, side: THREE.DoubleSide });

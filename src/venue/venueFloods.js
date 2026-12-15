@@ -15,7 +15,7 @@ export function createFloods(spots) {
     setIntensity(level) {
       group.visible = level > 0 && lights.length > 0;
       lights.forEach((light) => {
-        light.intensity = level > 0 ? FLOODS.intensity : 0;
+        light.intensity = FLOODS.intensity * Math.min(level / FLOODS.fullAt, 1);
       });
     },
   };

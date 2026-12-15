@@ -9,6 +9,7 @@ export const GRASS_LOOK = Object.freeze({
   soil: Object.freeze({ tint: Object.freeze([1.75, 1.3, 0.82]), luma: Object.freeze([0.2126, 0.7152, 0.0722]), breakMeters: 0.7, breakShare: 0.55 }),
   edge: Object.freeze({ from: -2.6, to: -0.4, depth: 0.3 }),
   maxSpots: 6,
+  sheen: Object.freeze({ indirect: 0.35, direct: 0.6 }),
 });
 
 export const GROUND_LOOK = Object.freeze({
@@ -39,6 +40,8 @@ export const RUBBER_LOOK = Object.freeze({
   stain: Object.freeze({ meters: 7, fineMeters: 1.9, from: 0.66, to: 0.8, tint: 0.86, roughness: 0.9 }),
   dust: Object.freeze({ meters: 13, fineMeters: 3.1, from: 0.3, to: 0.85, depth: 0.55, lift: 1.12, color: Object.freeze([0.05, 0.045, 0.04]), roughness: 0.12 }),
   scuff: Object.freeze({ meters: 0.6, from: 0.6, to: 0.85, depth: 0.12 }),
+  spikes: Object.freeze({ zones: Object.freeze([Object.freeze([0, 26, 0.75]), Object.freeze([76, 92, 0.4])]), ramp: 3, meters: 0.022, from: 0.72, to: 0.86, depth: 0.35, fade: Object.freeze([0.3, 1]), scuffTint: Object.freeze([1.12, 1.08, 1.06]), scuffShare: 0.55 }),
+  puddle: Object.freeze({ meters: 3.4, fineMeters: 0.9, level: 0.74, ring: 0.012, ringLift: 1.1, silt: 0.92, share: 0.85 }),
   bendRadius: 40,
   venues: Object.freeze({
     fengchia: Object.freeze({ shade: Object.freeze([0.27, 0.38, 0.37]), surfaces: Object.freeze(["track", "dZone", "apron"]) }),
@@ -106,7 +109,7 @@ export const HEDGE_LOOK = Object.freeze({
   rows: 3,
   across: 2,
   lump: Object.freeze({ meters: 0.45, fineMeters: 0.14, amount: 0.11, fine: 0.035 }),
-  leaves: Object.freeze({ meters: 0.045, clusterMeters: 0.18, shade: 0.3, low: 0.55, tints: Object.freeze([0.85, 1.15]) }),
+  leaves: Object.freeze({ meters: 0.045, clusterMeters: 0.18, shade: 0.3, low: 0.55, tints: Object.freeze([0.85, 1.15]), sprigMeters: 0.7, sprigRange: Object.freeze([0.6, 1.4]), gap: 0.78 }),
   roughness: 0.85,
 });
 
@@ -118,8 +121,8 @@ export const TREE_PIT = Object.freeze({
   reach: 260,
   curbTexture: "brushed_concrete",
   curbTint: 0xc4c0b6,
-  soilTexture: "sand_01",
-  soilTint: 0x6a5642,
+  soilTexture: "scattered_leaves_009",
+  soilTint: 0x857560,
   soilTile: 1.4,
   roughness: 0.95,
 });

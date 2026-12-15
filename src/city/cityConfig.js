@@ -136,7 +136,6 @@ const GRAND_LUMPS = Object.freeze([
 
 export const TREE_LOOK = Object.freeze({
   bark: 0x8a7868,
-  barkTexture: "assets/textures/1k/bark_diff.jpg",
   barkRepeat: Object.freeze([2, 3]),
   core: 0.8,
   coreShade: 0.55,
@@ -187,6 +186,7 @@ export const FOLIAGE = Object.freeze({
   underside: 0.55,
   blobDetail: 1,
   bumpiness: 0.14,
+  sprigs: Object.freeze({ meters: 0.9, shuffle: 1.3, clumpMeters: 2.7, cut: 0.4, detail: Object.freeze([0.5, 1.6]), hollow: 0.45 }),
 });
 
 export const VENDING_LOOK = Object.freeze({

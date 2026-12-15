@@ -2,6 +2,7 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { glsl, glslVec3 } from "./groundFrame.js";
 import { WEATHER } from "./weatherConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
+import { SURFACE_HEAD, brushColour, clothColour, clothHeight, seatColour, seatRough, surfaceColour, surfaceHeight, surfaceRough } from "./weatherSurface.js";
 
 const SHAPE = WEATHER.shape;
 const UNSTRETCHED = Object.freeze([1, 1]);
@@ -9,6 +10,9 @@ const glslVec2 = ([x, y]) => `vec2(${glsl(x)}, ${glsl(y)})`;
 const VERTEX_HEAD = "varying vec3 vWeatherPos;\nvarying vec3 vWeatherNormal;";
 const VERTEX_POS = "vWeatherPos = (modelMatrix * vec4(transformed, 1.0)).xyz;";
 const VERTEX_NORMAL = "vWeatherNormal = mat3(modelMatrix) * objectNormal;";
+const FLAT_BUMP = Object.freeze({ meters: 1, depth: 0 });
+const SEAT_UV_HEAD = "\nvarying vec2 vWeatherUv;";
+const SEAT_UV_SET = "\nvWeatherUv = uv;";
 
 const COMMON = `${VERTEX_HEAD}
 ${NOISE_TEXTURE_GLSL}
@@ -58,12 +62,13 @@ function roughBody({ rough }) {
 roughnessFactor = clamp(roughnessFactor * (1.0 + ${glsl(rough.depth)} * (weatherNoise(weatherFace / ${glsl(rough.meters)} + 41.0) - 0.5) * 2.0) + weatherDirt * ${glsl(SHAPE.dirtRough)}, ${glsl(WEATHER.roughRange[0])}, ${glsl(WEATHER.roughRange[1])});`;
 }
 
-function bumpBody({ bump }) {
+function bumpBody(bump, extraHeight) {
   return `
 {
   vec2 weatherQ = weatherFace / (${glsl(bump.meters)} * ${glslVec2(bump.stretch ?? UNSTRETCHED)});
   float weatherNear = 1.0 - smoothstep(${glsl(WEATHER.fineFade[0])}, ${glsl(WEATHER.fineFade[1])}, length(fwidth(weatherQ)));
   float weatherHeight = weatherNoise(weatherQ) * ${glsl(bump.depth)} * weatherNear;
+  ${extraHeight}
   vec3 weatherSx = dFdx(-vViewPosition);
   vec3 weatherSy = dFdy(-vViewPosition);
   vec3 weatherR1 = cross(weatherSy, normal);
@@ -74,13 +79,31 @@ function bumpBody({ bump }) {
 }`;
 }
 
-export function withWeathering(material, name, look, { bump = true } = {}) {
-  return extendShader(material, `venue-weather-${name}-${bump && look.bump ? "bump" : "flat"}`, (shader) => {
+const keyOf = (name, { bump, surface, seatUv, cloth, brush }) => `venue-weather-${name}-${bump ? "bump" : "flat"}-${surface ? surface.texture : "plain"}-${seatUv ?? "x"}-${cloth ? "cloth" : ""}${brush ? "brush" : ""}`;
+
+function extraColour({ surface, seatUv, cloth, brush }) {
+  return [surface ? surfaceColour(surface) : "", seatUv ? seatColour(seatUv) : "", cloth ? clothColour() : "", brush ? brushColour() : ""].join("\n");
+}
+
+function extraHeight({ surface, cloth }) {
+  return [surface ? surfaceHeight(surface) : "", cloth ? clothHeight() : ""].join("\n");
+}
+
+export function withWeathering(material, name, look, options = {}) {
+  const extras = { bump: true, surface: null, maps: null, seatUv: null, cloth: false, brush: false, ...options };
+  const wantsBump = extras.bump && Boolean(look.bump || extras.surface);
+  const extended = extendShader(material, keyOf(name, { ...extras, bump: wantsBump }), (shader) => {
     shader.uniforms.uNoiseTexture = noiseUniform;
-    const vertex = injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD);
-    shader.vertexShader = injectAfter(injectAfter(vertex, "#include <beginnormal_vertex>", VERTEX_NORMAL), "#include <begin_vertex>", VERTEX_POS);
-    const head = injectAfter(shader.fragmentShader, "#include <common>", COMMON);
-    const coloured = injectAfter(injectAfter(head, "#include <color_fragment>", colourBody(look)), "#include <roughnessmap_fragment>", roughBody(look));
-    shader.fragmentShader = bump && look.bump ? injectAfter(coloured, "#include <normal_fragment_maps>", bumpBody(look)) : coloured;
+    if (extras.maps) Object.assign(shader.uniforms, { uWeatherSurface: { value: extras.maps.map }, uWeatherSurfaceRough: { value: extras.maps.roughnessMap } });
+    const uvHead = extras.seatUv ? SEAT_UV_HEAD : "";
+    const vertex = injectAfter(shader.vertexShader, "#include <common>", `${VERTEX_HEAD}${uvHead}`);
+    shader.vertexShader = injectAfter(injectAfter(vertex, "#include <beginnormal_vertex>", VERTEX_NORMAL), "#include <begin_vertex>", `${VERTEX_POS}${extras.seatUv ? SEAT_UV_SET : ""}`);
+    const head = injectAfter(shader.fragmentShader, "#include <common>", `${COMMON}${uvHead}${extras.surface ? SURFACE_HEAD : "\nfloat weatherSurfLuma = 1.0;\nfloat weatherWorn = 0.0;"}`);
+    const tinted = injectAfter(head, "#include <color_fragment>", `${colourBody(look)}${extraColour(extras)}`);
+    const roughExtra = `${extras.surface ? surfaceRough(extras.surface) : ""}${extras.seatUv ? seatRough() : ""}`;
+    const coloured = injectAfter(tinted, "#include <roughnessmap_fragment>", `${roughBody(look)}${roughExtra}`);
+    shader.fragmentShader = wantsBump ? injectAfter(coloured, "#include <normal_fragment_maps>", bumpBody(look.bump ?? FLAT_BUMP, extraHeight(extras))) : coloured;
   });
+  extended.alphaToCoverage = extras.cloth && extras.bump;
+  return extended;
 }

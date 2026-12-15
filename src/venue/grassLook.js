@@ -5,7 +5,10 @@ import { GRASS_LOOK, GROUND_LOOK } from "./groundLookConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 
 const FAR = 1e4;
-const { dry, soil, edge, stripe, clover, patchwork, maxSpots } = GRASS_LOOK;
+const { dry, soil, edge, stripe, clover, patchwork, maxSpots, sheen } = GRASS_LOOK;
+const SHEEN = `
+reflectedLight.indirectSpecular *= ${glsl(sheen.indirect)};
+reflectedLight.directSpecular *= ${glsl(sheen.direct)};`;
 
 export const GRASS_GLSL = `${FRAME_GLSL}
 uniform vec4 uGrassSpots[${maxSpots}];
@@ -62,6 +65,7 @@ export function grassUniforms(venueId, venue, track) {
 export function withGrassLook(material, uniforms) {
   return extendShader(material, "venue-grass-look", (shader) => {
     Object.assign(shader.uniforms, uniforms, { uNoiseTexture: noiseUniform });
-    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", `${GRASS_GLSL}${NOISE_TEXTURE_GLSL}`), "#include <color_fragment>", SHADE);
+    const shaded = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", `${GRASS_GLSL}${NOISE_TEXTURE_GLSL}`), "#include <color_fragment>", SHADE);
+    shader.fragmentShader = injectAfter(shaded, "#include <lights_fragment_end>", SHEEN);
   });
 }

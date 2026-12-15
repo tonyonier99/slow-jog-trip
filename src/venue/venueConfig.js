@@ -1,6 +1,6 @@
 const lanes = (count) => Object.freeze({ straight: 84.39, radius: 36.5, lanes: count, laneWidth: 1.22 });
 
-export const THIN_LINE = Object.freeze({ minHalfPixels: 0.7, padPixels: 1, maxGrow: 400, boost: 2.5, aheadMeters: 1, roughness: 0.8, order: Object.freeze({ base: -4, marks: -3 }), wear: Object.freeze({ meters: 0.3, fineMeters: 0.05, from: 0.42, to: 0.78, alpha: 0.85, dirtMeters: 4.5, dirt: 0.74 }) });
+export const THIN_LINE = Object.freeze({ minHalfPixels: 0.7, padPixels: 1, maxGrow: 400, boost: 2.5, aheadMeters: 1, roughness: 0.8, order: Object.freeze({ base: -4, marks: -3 }), wear: Object.freeze({ meters: 0.3, fineMeters: 0.05, from: 0.42, to: 0.78, alpha: 0.85, dirtMeters: 4.5, dirt: 0.74, chipMeters: 0.03, chip: Object.freeze([0.74, 0.8]), chipFade: Object.freeze([0.4, 1.2]), grainMeters: 0.006, grain: 0.35 }) });
 
 export const TRACK = Object.freeze({
   measure: Object.freeze({ first: 0.3, others: 0.2 }),

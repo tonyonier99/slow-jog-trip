@@ -1,6 +1,6 @@
 const TIERS = Object.freeze({
-  high: Object.freeze({ id: "high", label: "精緻", pixelRatio: 1.25, samples: 4, occlusion: true, bloom: true, shadows: true, shadowMapSize: 2048, crowd: 1, blades: true, fingers: true, pose: "full" }),
-  low: Object.freeze({ id: "low", label: "流暢", pixelRatio: 1, samples: 0, occlusion: false, bloom: false, shadows: false, shadowMapSize: 1024, crowd: 0.3, blades: false, fingers: false, pose: "lite" }),
+  high: Object.freeze({ id: "high", label: "精緻", pixelRatio: 1.25, samples: 4, occlusion: true, bloom: true, shadows: true, shadowMapSize: 2048, crowd: 1, blades: true, fingers: true, pose: "full", textures: "1k" }),
+  low: Object.freeze({ id: "low", label: "流暢", pixelRatio: 1, samples: 0, occlusion: false, bloom: false, shadows: false, shadowMapSize: 1024, crowd: 0.3, blades: false, fingers: false, pose: "lite", textures: "512" }),
 });
 
 export const QUALITY_KEY = "quality";

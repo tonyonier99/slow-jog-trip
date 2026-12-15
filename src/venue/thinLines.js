@@ -34,6 +34,18 @@ const VERTEX_BODY = `
   vLineWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;
 }`;
 const { wear } = THIN_LINE;
+
+export function paintChips(world) {
+  return `
+  {
+    vec2 chipAt = ${world} / ${glsl(wear.chipMeters)};
+    float chipNear = 1.0 - smoothstep( ${glsl(wear.chipFade[0])}, ${glsl(wear.chipFade[1])}, length( fwidth( chipAt ) ) );
+    diffuseColor.a *= 1.0 - smoothstep( ${glsl(wear.chip[0])}, ${glsl(wear.chip[1])}, texNoise( chipAt + 13.0 ) ) * chipNear;
+    vec2 grainAt = ${world} / ${glsl(wear.grainMeters)};
+    float grainNear = 1.0 - smoothstep( 0.3, 0.9, length( fwidth( grainAt ) ) );
+    diffuseColor.rgb *= 1.0 - ${glsl(wear.grain)} * grainNear * smoothstep( 0.55, 0.8, texNoise( grainAt ) );
+  }`;
+}
 const FRAGMENT_HEAD = `varying float vLineShare;
 varying float vLineSide;
 varying float vLineInner;
@@ -47,6 +59,7 @@ const FRAGMENT_BODY = `
   float lineWorn = smoothstep( ${glsl(wear.from)}, ${glsl(wear.to)}, texNoise( lineWearAt ) * 0.6 + texNoise( vLineWorld / ${glsl(wear.fineMeters)} ) * 0.4 );
   diffuseColor.a *= 1.0 - ${glsl(wear.alpha)} * lineWorn;
   diffuseColor.rgb *= mix( 1.0, ${glsl(wear.dirt)}, smoothstep( 0.3, 0.7, texNoise( vLineWorld / ${glsl(wear.dirtMeters)} + 3.0 ) ) );
+${paintChips("vLineWorld")}
 }`;
 
 function thinLineMaterial(color, roughness) {
