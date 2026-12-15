@@ -9,6 +9,7 @@ import { standStops } from "./standStops.js";
 import { movedKit } from "./kitMoves.js";
 import { rubberShadeOf, rubberTone } from "./rubberTone.js";
 import { landmarkSolids } from "./landmarkFootprint.js";
+import { palmSpots } from "./campusGatePlan.js";
 
 const DEG = Math.PI / 180;
 const FENCE_STEP = 1;
@@ -129,7 +130,7 @@ export function layoutOf(venueId) {
   const stands = [...venue.stands, ...(venue.terraces ?? []).map((spec) => terraceSpec(venue, track, spec))].map((spec) => standOf(track, spec));
   const arcs = (venue.arcs ?? []).map((spec) => arcOf(venue, track, spec));
   const kit = kitOf({ ...venue, kit: movedKit(venueId, venue.kit) }, track, venueId);
-  const palms = (venue.palms ?? []).map(([u, w]) => track.world(u, w));
+  const palms = [...(venue.palms ?? []).map(([u, w]) => track.world(u, w)), ...palmSpots(venueId)];
   const props = fieldPropsOf(venueId, track);
   const things = grabSetOf(venueId, track);
   const shelves = things.shelves.flatMap((shelf) => shelf.circles);

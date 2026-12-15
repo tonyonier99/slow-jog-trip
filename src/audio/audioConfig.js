@@ -26,6 +26,7 @@ export const MUSIC = Object.freeze({
   stepsPerBeat: 2,
   level: 0.5,
   fadeSeconds: 0.5,
+  bufferWhen: "(pointer: coarse)",
   lock: Object.freeze({ everySeconds: 0.25, lockSeconds: 1.5, maxTrim: 0.06, deadSeconds: 0.025, minChange: 0.01 }),
 });
 

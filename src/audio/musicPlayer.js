@@ -1,4 +1,5 @@
 import { MUSIC } from "./audioConfig.js";
+import { createBufferMusic } from "./musicBuffer.js";
 import { beatOffset, musicRate, startAt, trimFor } from "./musicTiming.js";
 
 const IDLE = Object.freeze({ playing: false, checkedAt: -Infinity, pauseAt: null, failed: false });
@@ -41,6 +42,7 @@ function rested(deck, state, now) {
 }
 
 export function createMusic(context, out, report) {
+  if (window.matchMedia(MUSIC.bufferWhen).matches) return createBufferMusic(context, out, report);
   const deck = wire(context, out);
   let state = IDLE;
   deck.audio.addEventListener("error", () => {

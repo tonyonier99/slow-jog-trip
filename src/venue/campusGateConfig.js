@@ -1,0 +1,92 @@
+// 規則見 docs/技術規範.md 第 9 節第 35 條。
+const at = (x, z) => Object.freeze([x, z]);
+const look = (tint, roughness, weather, extra = {}) => Object.freeze({ tint, roughness, metalness: 0, weather, ...extra });
+const WEST = -Math.PI / 2;
+const NORTH = Math.PI;
+
+export const GATE_LOOK = Object.freeze({
+  sandstone: look(0xf0dcc0, 0.9, "masonry", { texture: "large_sandstone_blocks", meters: 2.2, gain: 2.3 }),
+  concrete: look(0xcfccc3, 0.9, "masonry", { texture: "concrete_wall_008", meters: 3 }),
+  plaster: look(0xe4e1d8, 0.85, "masonry", { texture: "white_stucco_02", meters: 2.5 }),
+  glass: look(0x3a4852, 0.12, null, { metalness: 0.45 }),
+  metal: look(0x4a4d50, 0.55, "metal", { metalness: 0.5 }),
+  white: look(0xeeede8, 0.55, "paintedMetal"),
+  yellow: look(0xe8b923, 0.6, "paintedMetal"),
+});
+
+export const GATE_BARS = Object.freeze({ color: 0xf0efea, pitch: 0.12, wire: 0.28, far: Object.freeze([0.25, 0.6]), opacity: 0.97, roughness: 0.55, metalness: 0.2, diagonal: false, bars: true });
+
+export const PYLON = Object.freeze({
+  base: Object.freeze([3.2, 2.4]),
+  top: Object.freeze([2.5, 1.9]),
+  height: 16.5,
+  plinth: Object.freeze({ grow: 0.5, height: 0.35 }),
+  wing: Object.freeze({ length: 5.2, thick: 1.5, high: 5.4, low: 3.1, back: 0.25 }),
+});
+
+export const GUARD_DRUM = Object.freeze({
+  radius: 3.1,
+  sides: 28,
+  base: 1.0,
+  window: Object.freeze({ height: 1.75, inset: 0.12, mullions: 12, mullion: 0.09 }),
+  upper: 1.45,
+  cap: Object.freeze({ out: 0.15, thick: 0.18 }),
+  canopy: Object.freeze({ size: Object.freeze([4.4, 0.55, 7]), shift: Object.freeze([-4, 0.3]), lift: 3.25, column: 0.18, columnSides: 12, columnIn: 0.5, fascia: 0.12 }),
+});
+
+export const GUARD_BOOTH = Object.freeze({
+  size: Object.freeze([2.6, 2.4]),
+  base: 0.9,
+  glass: 1.6,
+  frame: 0.08,
+  roof: Object.freeze({ out: 0.35, thick: 0.22 }),
+});
+
+export const SLIDING_GATE = Object.freeze({
+  height: 1.5,
+  tube: 0.07,
+  clearance: 0.12,
+  wheel: Object.freeze({ radius: 0.1, every: 1.8, sides: 10 }),
+  stile: 0.1,
+  post: Object.freeze([0.35, 1.7, 0.35]),
+});
+
+export const BOLLARD = Object.freeze({
+  radius: 0.075,
+  height: 0.8,
+  cap: 0.1,
+  band: Object.freeze({ grow: 1.05, drop: 0.16 }),
+  sides: 10,
+  chain: Object.freeze({ thick: 0.03, sag: 0.14, links: 3, from: 0.62 }),
+});
+
+const site = (parts) => Object.freeze({ pylons: Object.freeze([]), drums: Object.freeze([]), booths: Object.freeze([]), slides: Object.freeze([]), bollards: Object.freeze([]), aprons: Object.freeze([]), ...parts });
+
+export const CAMPUS_GATES = Object.freeze({
+  fengchia: Object.freeze({
+    replaces: Object.freeze(["逢甲大學大門警衛室"]),
+    noInfill: Object.freeze([Object.freeze([at(-276.5, -111), at(-235, -111), at(-235, 300), at(-276.5, 300)])]),
+    palms: Object.freeze({ from: at(-86, -111.3), to: at(-8, -112.9), count: 9 }),
+    sites: Object.freeze([
+      site({
+        pylons: Object.freeze([Object.freeze({ at: at(-269.6, 223.3), yaw: WEST })]),
+        drums: Object.freeze([Object.freeze({ at: at(-266.5, 243.6), yaw: WEST })]),
+        slides: Object.freeze([Object.freeze({ from: at(-268.3, 229.4), to: at(-263.6, 229.4) })]),
+        aprons: Object.freeze([Object.freeze([at(-276.3, 228.7), at(-263.8, 228.7), at(-263.8, 237.2), at(-276.3, 237.2)])]),
+      }),
+      site({
+        booths: Object.freeze([Object.freeze({ at: at(-93.5, -106.3), yaw: NORTH })]),
+        slides: Object.freeze([Object.freeze({ from: at(-109.8, -106.9), to: at(-103.9, -106.9) })]),
+        bollards: Object.freeze([Object.freeze({ from: at(-97.6, -110.7), to: at(-88.4, -110.7), count: 6 })]),
+      }),
+    ]),
+  }),
+});
+
+export const GATE_APRON = Object.freeze({ texture: "brick_4", tint: 0xb4705a, gain: 1.15, tile: 1.6, lift: 0.046, roughness: 0.9 });
+
+export const GATE_SHADELESS = Object.freeze(["glass", "metal", "white", "yellow", "bars"]);
+
+export const GATE_VIEW = Object.freeze({ hideBeyond: 330 });
+
+export const GATE_STOPS = Object.freeze({ drumSides: 20, bollard: 0.15, column: 0.3, step: 0.6, rail: 0.12 });

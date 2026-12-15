@@ -22,6 +22,7 @@ import { contactShade } from "./contactShade.js";
 import { CITY } from "../city/cityConfig.js";
 import { edgePieces } from "./edgeParts.js";
 import { buildEdgeGround } from "./edgeBuild.js";
+import { buildCampusGates } from "./campusGates.js";
 
 const set = (pieces, { x, z, yaw }) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 
@@ -62,7 +63,7 @@ export function createVenue(layout, textures, troupe, plan, plants) {
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms), buildCampusGates(CITY.venue, textures)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

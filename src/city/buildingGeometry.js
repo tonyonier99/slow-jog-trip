@@ -48,7 +48,8 @@ const pickOf = (list, index, salt) => (list?.length ? list[Math.floor(hash(index
 export function describeBuildings(plan, probe) {
   const districtAt = districtFinder(plan);
   return plan.buildings
-    .map((building, index) => {
+    .map((building, position) => {
+      const index = building.order ?? position;
       const raw = cleanRing(building.ring);
       if (raw.length < MIN_RING_POINTS) return null;
       const ring = signedArea(raw) > 0 ? [...raw].reverse() : raw;

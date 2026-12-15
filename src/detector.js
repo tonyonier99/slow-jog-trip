@@ -38,10 +38,10 @@ function bootWorker(fingers, delegate) {
       worker.terminate();
       reject(new Error(message));
     };
-    worker.onerror = (event) => fail(event.message || "背景偵測的程式載入失敗");
+    worker.onerror = (event) => fail(`載入：${event.message || "背景偵測的程式載入失敗"}`);
     worker.onmessage = ({ data }) => {
       if (data.type === "ready") resolve(worker);
-      else if (data.type === "failed") fail(data.message);
+      else if (data.type === "failed") fail(`準備模型：${data.message}`);
     };
     worker.postMessage({ type: "init", bundleUrl, wasmUrl: POSE.wasmUrl, poseModelUrl: POSE.modelUrl, handModelUrl: fingers ? HANDS.modelUrl : null, delegate });
   });
@@ -50,7 +50,7 @@ function bootWorker(fingers, delegate) {
 function postFrame(worker, video, message, onBroken) {
   createImageBitmap(video).then(
     (bitmap) => worker.postMessage({ ...message, type: "frame", bitmap }, [bitmap]),
-    (error) => onBroken(error.message),
+    (error) => onBroken(`取鏡頭畫面：${error.name} ${error.message}`),
   );
 }
 
@@ -65,7 +65,7 @@ function workerDetector(worker, where, { onHands, onBroken }) {
     } else if (data.type === "hands") {
       handsReady = data.ok;
       onHands(data);
-    } else if (data.type === "failed") onBroken(data.message);
+    } else if (data.type === "failed") onBroken(`辨識：${data.message}`);
   };
   worker.onerror = (event) => onBroken(event.message || "背景偵測中斷");
   return {

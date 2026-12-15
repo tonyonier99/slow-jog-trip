@@ -23,6 +23,7 @@ export const SURROUND_LOOK = Object.freeze({
   courtNet: see(0x202224, 0.6),
   fenceMesh: chain(0x34493d),
   wallMesh: chain(0x8f9a9f),
+  screen: look(0x2c5640, 0.95),
 });
 
 export const SURROUND_FLAT = Object.freeze({
@@ -76,6 +77,9 @@ export const TENNIS = Object.freeze({
   net: Object.freeze({ post: 0.914, postHeight: 1.07, middle: 0.914, postRadius: 0.04, tape: 0.06, strap: 0.05, blocker: 0.2 }),
   fence: Object.freeze({ height: 4, postEvery: 3, post: 0.05, rail: 0.05, blocker: 0.2, step: 0.8 }),
 });
+
+// 規則見 docs/技術規範.md 第 9 節第 35 條。
+export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06 }) });
 
 export const VOLLEYBALL = Object.freeze({
   size: Object.freeze([18, 9]),

@@ -1,9 +1,10 @@
 import * as THREE from "three";
-import { assemble, posed } from "../city/landmarkParts.js";
+import { assemble, beam, posed } from "../city/landmarkParts.js";
 import { pointsAlong } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { SURROUNDS } from "./venueKitConfig.js";
-import { BASKETBALL, COURT_LAYOUT, SURROUND_FLAT, TENNIS, VOLLEYBALL } from "./surroundConfig.js";
+import { BASKETBALL, COURT_LAYOUT, SURROUND_FLAT, TENNIS, TENNIS_SCREEN, VOLLEYBALL } from "./surroundConfig.js";
+import { CITY } from "../city/cityConfig.js";
 import { closeRing, courtPoint, edgesOf, offsetRing, yawOf } from "./courtFrame.js";
 import { laidOutCourts, SPECS } from "./courtLayout.js";
 import { courtLines } from "./courtLines.js";
@@ -43,11 +44,22 @@ function drawLines(plan, courts) {
   return lineMesh(flat, LINE.color, { roughness: LINE.roughness });
 }
 
+function screenAlong(edge, screen) {
+  const { height, lift, thick, out } = screen;
+  const shift = (point) => [point[0] + edge.normal[0] * out, lift + height / 2, point[1] + edge.normal[1] * out];
+  return [beam("screen", shift(edge.from), shift(edge.to), [thick, height])];
+}
+
+function tennisSides(ring) {
+  const screen = TENNIS_SCREEN[CITY.venue] ?? null;
+  return edgesOf(ring).flatMap((edge) => [...fenceAlong(edge), ...(screen ? screenAlong(edge, screen) : [])]);
+}
+
 export function buildCourtDetail(plan) {
   const courts = laidOutCourts(plan);
   const group = new THREE.Group();
   if (courts.length + others(plan).length > 0) group.add(drawLines(plan, courts));
-  const pieces = [...courts.flatMap(gearOf), ...fenced(plan).flatMap(({ ring }) => edgesOf(ring).flatMap(fenceAlong))];
+  const pieces = [...courts.flatMap(gearOf), ...fenced(plan).flatMap(({ ring }) => tennisSides(ring))];
   if (pieces.length > 0) group.add(withoutSeeThroughShadows(assemble(pieces, surroundMaterials())));
   return group;
 }

@@ -6,6 +6,7 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { SURROUNDS } from "./venueKitConfig.js";
 import { COURT_LOOK } from "./groundLookConfig.js";
 import { NOISE_GLSL, glsl } from "./groundFrame.js";
+import { CITY } from "../city/cityConfig.js";
 
 const LUMA = "vec3(0.2126, 0.7152, 0.0722)";
 const { fade, scuff } = COURT_LOOK;
@@ -40,10 +41,11 @@ export function metricShape(ring, lift, tile = COURT_LOOK.tile) {
 }
 
 const sportOf = (court) => (Object.hasOwn(SURROUNDS.courts.colors, court.sport) ? court.sport : "multi");
+const colorsOf = (venueId) => ({ ...SURROUNDS.courts.colors, ...(SURROUNDS.courts.venues[venueId] ?? {}) });
 
 export function buildCourtSurfaces(plan, textures) {
   const group = new THREE.Group();
-  Object.entries(SURROUNDS.courts.colors).forEach(([sport, color]) => {
+  Object.entries(colorsOf(CITY.venue)).forEach(([sport, color]) => {
     const mine = plan.courts.filter((court) => sportOf(court) === sport);
     if (mine.length === 0) return;
     const mesh = new THREE.Mesh(mergeGeometries(mine.map(({ ring }) => metricShape(ring, SURROUNDS.courts.lift))), courtMaterial(textures, color));
