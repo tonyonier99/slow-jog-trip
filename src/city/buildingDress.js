@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { DRESS } from "./dressConfig.js";
-import { frameOf, pushBox, pushSolidBox } from "./detailBuffers.js";
+import { frameOf, pushBox, pushShell, pushSlab, pushSolidBox } from "./detailBuffers.js";
 import { hash, insideRing, ringArea } from "./planMath.js";
 import { QUALITY } from "../quality.js";
 import { pushNamedDress } from "./buildingLooks.js";
 
 const between = ([low, high], share) => low + (high - low) * share;
+const ledge = () => (CITY.leanDress ? pushSlab : pushBox);
+const lip = () => (CITY.leanDress ? pushShell : pushBox);
+const awning = () => (CITY.leanDress ? pushSlab : pushSolidBox);
 const shaded = (color, by) => color.clone().multiplyScalar(by);
 const longest = (edges) => edges.reduce((best, edge) => (edge.length > best.length ? edge : best));
 
@@ -54,14 +57,14 @@ function pushBands(out, building, tone, skip) {
     const frame = frameOf(edge);
     for (let storey = 1; storey < building.levels; storey += 1) {
       const at = storey * CITY.levelHeight;
-      pushBox(out, frame, [0, edge.length], [at - height, at + DRESS.band.above], [0, reach], shaded(tone, shade));
+      ledge()(out, frame, [0, edge.length], [at - height, at + DRESS.band.above], [0, reach], shaded(tone, shade));
     }
   });
 }
 
 function pushCoping(out, building, tone, top) {
   const { height, out: reach, back, shade } = DRESS.coping;
-  building.edges.forEach((edge) => pushBox(out, frameOf(edge), [-reach, edge.length + reach], [top - height, top], [-back, reach], shaded(tone, shade)));
+  building.edges.forEach((edge) => lip()(out, frameOf(edge), [-reach, edge.length + reach], [top - height, top], [-back, reach], shaded(tone, shade)));
 }
 
 function roofFrame(building) {
@@ -109,7 +112,7 @@ function pushCanopies(out, building, tone, skip) {
   const { height, thick, depth, margin, minEdge, shade, share } = DRESS.canopy;
   building.edges
     .filter((edge) => edge !== skip && edge.faces && edge.length >= minEdge && hash(building.index + Math.round(edge.mid[0]), 76) < share)
-    .forEach((edge) => pushSolidBox(out, frameOf(edge), [margin, edge.length - margin], [height - thick, height], [0, depth], shaded(tone, shade)));
+    .forEach((edge) => awning()(out, frameOf(edge), [margin, edge.length - margin], [height - thick, height], [0, depth], shaded(tone, shade)));
 }
 
 export function dressOf(building, toneHex, { top, flat }) {

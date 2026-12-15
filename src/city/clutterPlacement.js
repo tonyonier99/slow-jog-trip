@@ -33,7 +33,7 @@ function slotsAlong(building, edge, edgeIndex) {
 
 export function placeClutter(buildings, probe) {
   const items = buildings
-    .filter((building) => building.district?.signs !== false)
+    .filter((building) => building.district?.signs !== false && building.named?.clutter !== false)
     .flatMap((building) => building.edges.flatMap((edge, edgeIndex) => (edge.shop && edge.length >= CLUTTER.slot ? slotsAlong(building, edge, edgeIndex) : [])))
     .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z))
     .filter(({ kind, x, z }) => probe.offFootway(x, z, CLUTTER.radius[kind] + CITY.bodyRadius + FURNITURE.footwayGap)[0] === x);

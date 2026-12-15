@@ -6,7 +6,7 @@ import { surveyWater } from "./waterPlan.js";
 
 const ROAD_RANK = Object.freeze(["walk", "paved", "avenue", "street", "lane", "path"]);
 const NEIGHBOURS = Object.freeze([-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dz) => Object.freeze([dx, dz]))));
-const OPEN_KINDS = Object.freeze(["park", "green", "sacred", "lot", "forest", "sand"]);
+const OPEN_KINDS = Object.freeze(["park", "green", "lawn", "sacred", "lot", "forest", "sand"]);
 const NO_WATERSIDE = Object.freeze({ spans: Object.freeze([]), inPit: () => false, inFill: () => false });
 const createGrid = () => createBoxIndex(CITY.collisionCell);
 

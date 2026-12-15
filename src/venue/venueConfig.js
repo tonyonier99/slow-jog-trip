@@ -156,6 +156,7 @@ export const VENUES = Object.freeze({
       stands: Object.freeze(["way/283040777"]),
       skip: Object.freeze(["way/405592867", "way/405592868", "way/405805242"]),
       landmarks: Object.freeze({ 人言大樓: "tower", 體育館: "gym", 攀岩場: "climbing" }),
+      lawns: Object.freeze(["way/1094423062"]),
     }),
   }),
   meilun: Object.freeze({

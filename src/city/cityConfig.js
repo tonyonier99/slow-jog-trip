@@ -216,6 +216,7 @@ export const CITY_LIGHTS = Object.freeze({
 export const AREAS = Object.freeze({
   park: Object.freeze({ color: 0x5c7a45, lift: 0.024, texture: "leafy_grass", tile: 2, tint: 0xaed191 }),
   green: Object.freeze({ color: 0x66844c, lift: 0.02, texture: "leafy_grass", tile: 2, tint: 0xb6d49a }),
+  lawn: Object.freeze({ color: 0x66844c, lift: 0.008, texture: "leafy_grass", tile: 2, tint: 0xb6d49a }),
   sacred: Object.freeze({ color: 0x7d7264, lift: 0.016 }),
   lot: Object.freeze({ color: 0x8e8d89, lift: 0.012 }),
   forest: Object.freeze({ color: 0x2f4a26, lift: 0.022 }),

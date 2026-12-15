@@ -170,6 +170,7 @@ export function createDetailMaterial() {
 const dressed = (edge, building) => edge.faces || (FULL && CITY.openSides === true && Boolean(building.named) && edge.open);
 
 function pushBuilding(buffers, building) {
+  if (!FULL && building.named?.lowDetail === false) return;
   const traits = traitsOf(building);
   building.edges.forEach((edge, edgeIndex) => {
     if (dressed(edge, building) && edge.length >= FACADE.bay) pushEdge(buffers, building, edge, edgeIndex, traits);

@@ -109,6 +109,7 @@ export const FIRST_PERSON = Object.freeze({
 
 export const CREDITS = Object.freeze([
   Object.freeze({ item: "地圖資料", author: "OpenStreetMap contributors", license: "ODbL", url: "https://www.openstreetmap.org/copyright" }),
+  Object.freeze({ item: "逢甲周邊建物外框與樓層數（臺中市建物GIS圖資，114年版本）", author: "臺中市政府數位發展局", license: "政府資料開放授權條款第1版", url: "https://data.gov.tw/license" }),
   Object.freeze({ item: "角色與動作 Universal Animation Library", author: "Quaternius", license: "CC0", url: "https://quaternius.com/packs/universalanimationlibrary.html" }),
   Object.freeze({ item: "街道物件模型、材質與天空", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
   Object.freeze({ item: "操場材質（橡膠跑道、草地、泥土、鍍鋅鋼、漆面金屬、塑膠、擋風布、落葉、樹皮）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),

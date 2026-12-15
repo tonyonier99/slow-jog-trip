@@ -1,8 +1,6 @@
-import { blockRow } from "./skylineRows.js";
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 
-const SKYLINE = Object.freeze({ depth: Object.freeze([14, 22]), width: Object.freeze([22, 42]), gap: 5, levels: Object.freeze([5, 16]) });
 
 export const CITIES = Object.freeze({
   asakusa: Object.freeze({
@@ -199,10 +197,6 @@ export const CITIES = Object.freeze({
     dress: true,
     openSides: true,
     looks: Object.freeze([...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
-    additions: Object.freeze([
-      ...blockRow({ ...SKYLINE, from: [252, -286], to: [252, 286], seed: 11 }),
-      ...blockRow({ ...SKYLINE, from: [236, -268], to: [-286, -268], seed: 47 }),
-    ]),
     people: Object.freeze({ locals: 0.92, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 6, casual: 6, local: 2, swim: 0.3 }) }),
     country: "taiwan",
     facadeStyle: 1,
@@ -220,9 +214,8 @@ export const CITIES = Object.freeze({
     groundPaved: true,
     settLanes: false,
     groundSetts: false,
-    infill: true,
-    emptyLots: Object.freeze([Object.freeze([[100, -295], [262, -295], [262, -130], [100, -130]]), Object.freeze([[222, -215], [262, -215], [262, 215], [222, 215]]), Object.freeze([[90, 245], [135, 245], [135, 290], [90, 290]])]),
-    infillOnly: Object.freeze({ classes: Object.freeze(["lane", "street", "avenue"]), beyond: 150 }),
+    infill: false,
+    leanDress: true,
     riverHalfWidth: 4,
     pillarShare: 0.3,
     tones: Object.freeze([0xe2e0d9, 0xd3d0c8, 0xc9c2b4, 0xe8e5dd, 0xb3b1ab, 0xd6cbb8]),

@@ -53,6 +53,10 @@ function pushFaces(buffers, frame, [s0, s1], [y0, y1], [t0, t1], color, faces) {
 
 export const pushBox = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, FACES);
 export const pushSolidBox = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, SOLID_FACES);
+const SHELL_FACES = Object.freeze([FACES[0], FACES[1]]);
+const SLAB_FACES = Object.freeze([FACES[0], FACES[1], FACES[2]]);
+export const pushShell = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, SHELL_FACES);
+export const pushSlab = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, SLAB_FACES);
 
 export function detailMesh(buffers, material) {
   const geometry = new THREE.BufferGeometry();
