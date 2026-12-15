@@ -14,6 +14,16 @@ export const POSE = Object.freeze({
   landmark: Object.freeze({ nose: 0, leftShoulder: 11, rightShoulder: 12, leftWrist: 15, rightWrist: 16, leftKnee: 25, rightKnee: 26 }),
 });
 
+export const DETECTION = Object.freeze({
+  queryKey: "detect",
+  choices: Object.freeze({
+    worker: Object.freeze({ where: "worker", inWorker: true, delegate: "CPU" }),
+    gpu: Object.freeze({ where: "gpu", inWorker: true, delegate: "GPU" }),
+    main: Object.freeze({ where: "main", inWorker: false }),
+  }),
+  defaultChoice: "worker",
+});
+
 export const HANDS = Object.freeze({
   modelUrl: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
   cropPixels: 256,
@@ -297,4 +307,5 @@ export const HUD = Object.freeze({
   fpsWindowMs: 1000,
   offsetBarRangeDeg: 30,
   maxNotices: 3,
+  detectWhere: Object.freeze({ worker: " 背景", gpu: " 背景GPU", main: " 主線", none: "" }),
 });

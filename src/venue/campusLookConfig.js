@@ -1,3 +1,5 @@
+import { QUALITY } from "../quality.js";
+
 // 出處：docs/技術規範.md 第 9 節第 2a 條（逢甲地標照實景照片）。
 export const CLIMB_TOWER = Object.freeze({
   height: 15,
@@ -12,6 +14,23 @@ export const CLIMB_TOWER = Object.freeze({
 
 export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 4.2, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
 
+export const GYM_DRUM = Object.freeze({
+  fine: QUALITY.id === "high",
+  at: Object.freeze([-11, -60.5]),
+  radius: 11,
+  height: 17,
+  ground: 4.6,
+  floor: 4.1,
+  recess: 1.6,
+  sides: QUALITY.id === "high" ? 40 : 16,
+  slab: Object.freeze({ thick: 0.38, out: 1.5, material: "roofWhite" }),
+  rail: Object.freeze({ height: 1.05, thick: 0.06, back: 0.12, color: 0xdfe3e2 }),
+  planter: Object.freeze({ height: 0.45, width: 0.5, color: 0x56703f }),
+  columns: Object.freeze({ count: QUALITY.id === "high" ? 9 : 6, sides: QUALITY.id === "high" ? 12 : 8, radius: 0.42, material: "concrete" }),
+  crown: Object.freeze({ height: 1.3, out: 0.4 }),
+  link: Object.freeze({ height: 12, crown: 1.2 }),
+});
+
 export const GYM_SKIN = Object.freeze({
   upper: "skinCurtain",
   inset: 0.35,
@@ -24,7 +43,7 @@ export const GYM_SKIN = Object.freeze({
 });
 
 
-// 規則見 docs/技術規範.md 第 9 節第 28 條。
+// 規則見 docs/技術規範.md 第 9 節第 29、30 條。
 export const RENYAN = Object.freeze({
   floor: 3.6,
   floors: 12,
@@ -36,7 +55,15 @@ export const RENYAN = Object.freeze({
   endWindows: Object.freeze({ pairs: 2, width: 0.7, height: 0.85, gap: 0.22, sill: 1.35 }),
   endCorner: 1.3,
   curtain: Object.freeze({ every: 1.7, mullion: 0.36, proud: 0.42, frame: 0.55 }),
-  centre: Object.freeze({ fins: 6, fin: 0.42, proud: 0.45, rise: 4.2, gable: 4.4, clock: Object.freeze({ radius: 0.85, ring: 0.12, lift: 1.7, ink: "archDark", face: "roofWhite", sides: 28 }) }),
+  centre: Object.freeze({
+    fins: 6,
+    fin: 0.42,
+    proud: 0.45,
+    rise: 4.2,
+    gable: 4.4,
+    oculus: Object.freeze({ radius: 0.65, ring: 0.16, lift: 1.6, rim: "skinCream", face: "archDark", sides: 28 }),
+    loggia: Object.freeze({ height: 2.5, openings: 3, pier: 0.7, proud: 0.32, rail: 1.05, railThick: 0.08, material: "archDark", railMaterial: "roofWhite" }),
+  }),
   endRoof: Object.freeze({ rise: 1.7, eave: 0.35, material: "skinPodium" }),
   podium: Object.freeze({ bay: 3.5, glass: 2.6, band: 0.5, bandMaterial: "roofWhite", from: 0.4 }),
   coping: Object.freeze({ height: 0.55, out: 0.25 }),
@@ -57,8 +84,9 @@ export const RENYAN = Object.freeze({
     cap: 0.6,
     capOver: 0.4,
     ridge: 0.3,
-    clockRing: 0.06,
-    clockFace: 0.1,
+    oculusRing: 0.06,
+    oculusFace: 0.1,
+    loggiaGap: 0.03,
     podiumSkin: 0.02,
     podiumHead: 0.3,
     podiumGlass: 0.1,

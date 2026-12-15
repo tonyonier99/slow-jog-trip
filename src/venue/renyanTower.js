@@ -78,13 +78,27 @@ function centreTower(depth, zones, height) {
   const top = height + c.rise;
   const fins = range(0, c.fins).map((index) => box(SKIN.cream, [c.fin, top - base * floor, outer + 2 * c.proud], [((index + 0.5) / c.fins - 0.5) * (zones.centre - c.fin), base * floor, 0]));
   const lip = outer + 2 * c.proud + T.lip;
+  const { oculus: o } = c;
   return [
     box(SKIN.cream, [zones.centre, top, outer], [0, 0, 0]),
     ...fins,
+    ...loggia(zones.centre, outer + 2 * c.proud, top - T.cap),
     box(SKIN.cream, [zones.centre + T.capOver, T.cap, lip], [0, top - T.cap, 0]),
     frustum(SKIN.cream, [zones.centre + T.capOver, lip], [T.ridge, lip], c.gable, [0, top, 0]),
-    disc(c.clock.ink, c.clock.radius + c.clock.ring, lip + T.clockRing, [0, top + c.clock.lift, 0], c.clock.sides),
-    disc(c.clock.face, c.clock.radius, lip + T.clockFace, [0, top + c.clock.lift, 0], c.clock.sides),
+    disc(o.rim, o.radius + o.ring, lip + T.oculusRing, [0, top + o.lift, 0], o.sides),
+    disc(o.face, o.radius, lip + T.oculusFace, [0, top + o.lift, 0], o.sides),
+  ];
+}
+
+function loggia(wide, deep, under) {
+  const { height, openings, pier, proud, rail, railThick, material, railMaterial } = RENYAN.centre.loggia;
+  const face = -deep / 2 - T.loggiaGap;
+  const pitch = (wide - pier) / openings;
+  const bottom = under - height;
+  return [
+    box(material, [wide - pier, height, T.loggiaGap * 2], [0, bottom, face]),
+    ...range(0, openings + 1).map((index) => box(SKIN.cream, [pier, height, proud], [-wide / 2 + pier / 2 + index * pitch, bottom, face - proud / 2])),
+    box(railMaterial, [wide - pier, railThick, railThick], [0, bottom + rail, face - proud / 2]),
   ];
 }
 

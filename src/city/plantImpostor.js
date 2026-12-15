@@ -1,0 +1,111 @@
+import * as THREE from "three";
+import { injectAfter, injectInstead } from "../shaderInject.js";
+import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, leafGlow } from "./leafLight.js";
+import { FAR_ONLY, PLANT_BAYER, PLANT_LEAF_COLOR, PLANT_ORIGIN, leafSheen } from "./plantMaterials.js";
+import { PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
+
+const f = (value) => value.toFixed(4);
+const CORNERS = Object.freeze([[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]);
+
+const VARYINGS = "varying vec2 vPlantUvA;\nvarying vec2 vPlantUvB;\nvarying float vPlantBlend;\nvarying mat3 vPlantBasis;\nvarying float vPlantFade;\nvarying vec3 vLeafWorld;\nvarying float vPlantLayer;";
+
+function sharedLayout(kits) {
+  const [{ views, columns }] = kits.map(({ manifest }) => manifest.impostor);
+  const odd = kits.find(({ manifest }) => manifest.impostor.views !== views || manifest.impostor.columns !== columns);
+  if (odd) throw new Error(`植物貼片 ${odd.id} 的方向數或欄數跟其他種不同，不能放在同一組`);
+  return { views, columns, rows: Math.ceil(views / columns) };
+}
+
+function vertexHead(kits, { views, columns, rows }) {
+  const shapes = kits.map(({ manifest }) => `vec2(${f(manifest.impostor.size)}, ${f(manifest.impostor.bottom)})`).join(", ");
+  return `${VARYINGS}
+attribute vec2 plantCorner;
+attribute float instanceLayer;
+const vec2 PLANT_SHAPES[${kits.length}] = vec2[${kits.length}](${shapes});
+vec2 plantTile(float frame, vec2 corner) {
+  float view = mod(frame, ${f(views)});
+  float column = mod(view, ${f(columns)});
+  float row = floor(view / ${f(columns)});
+  return vec2((column + corner.x + 0.5) / ${f(columns)}, 1.0 - (row + 1.0 - corner.y) / ${f(rows)});
+}`;
+}
+
+function billboard(views, kitCount, band) {
+  return `
+${PLANT_ORIGIN}
+vPlantLayer = clamp(floor(instanceLayer + 0.5), 0.0, ${f(kitCount - 1)});
+vec2 plantShape = PLANT_SHAPES[int(vPlantLayer)];
+vec3 plantEye = (inverse(plantPlace) * vec4(cameraPosition, 1.0)).xyz;
+vec2 plantLook = length(plantEye.xz) > 0.0001 ? normalize(plantEye.xz) : vec2(0.0, 1.0);
+float plantTurn = atan(plantLook.x, plantLook.y) / ${f((Math.PI * 2) / views)};
+float plantFrame = floor(plantTurn);
+vPlantBlend = plantTurn - plantFrame;
+vPlantUvA = plantTile(plantFrame, plantCorner);
+vPlantUvB = plantTile(plantFrame + 1.0, plantCorner);
+vec3 transformed = vec3(plantLook.y, 0.0, -plantLook.x) * plantCorner.x * plantShape.x + vec3(0.0, plantShape.y + plantCorner.y * plantShape.x, 0.0);
+vPlantBasis = mat3(viewMatrix * plantPlace);
+vPlantFade = smoothstep(${f(band[0])}, ${f(band[1])}, distance(plantPlace[3].xyz, cameraPosition));
+${LEAF_WORLD}`;
+}
+
+function picker(name, uniform, count) {
+  const branches = Array.from({ length: count - 1 }, (_, index) => `if (vPlantLayer < ${f(index + 0.5)}) return texture2D(${uniform}${index}, uv);`).join("\n  ");
+  return `vec4 ${name}(vec2 uv) {\n  ${branches}\n  return texture2D(${uniform}${count - 1}, uv);\n}`;
+}
+
+const SAMPLE = `
+vec4 plantColor = mix(plantColorAt(vPlantUvA), plantColorAt(vPlantUvB), vPlantBlend);
+vec4 plantNormal = mix(plantNormalAt(vPlantUvA), plantNormalAt(vPlantUvB), vPlantBlend);
+float plantLeaf = plantNormal.a;
+diffuseColor *= plantColor;`;
+
+const TINT = `
+#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, plantLeaf);
+#endif
+diffuseColor.rgb = mix(diffuseColor.rgb, plantLeafColor(diffuseColor.rgb), plantLeaf);
+${LEAF_TINT}
+diffuseColor.rgb *= ${f(PLANT_LOOK.impostorLight)};`;
+
+function fragmentHead(count) {
+  const samplers = Array.from({ length: count }, (_, index) => `uniform sampler2D uPlantColor${index};\nuniform sampler2D uPlantNormal${index};`).join("\n");
+  return `${VARYINGS}\n${samplers}\n${picker("plantColorAt", "uPlantColor", count)}\n${picker("plantNormalAt", "uPlantNormal", count)}\n${PLANT_BAYER}\n${PLANT_LEAF_COLOR}\n${LEAF_LIGHT_HEAD.replace("varying vec3 vLeafWorld;", "")}`;
+}
+
+function fragment(source, count) {
+  const head = injectAfter(source, "#include <common>", fragmentHead(count));
+  const faded = injectAfter(head, "#include <clipping_planes_fragment>", FAR_ONLY);
+  const sampled = injectInstead(injectInstead(faded, "#include <map_fragment>", SAMPLE), "#include <color_fragment>", TINT);
+  const dull = injectAfter(sampled, "#include <lights_physical_fragment>", leafSheen("plantLeaf"));
+  const lit = injectAfter(dull, "#include <lights_fragment_end>", leafGlow(`plantLeaf * ${f(PLANT_LOOK.leafGlow)}`));
+  return injectAfter(lit, "#include <normal_fragment_begin>", "normal = normalize(vPlantBasis * (plantNormal.xyz * 2.0 - 1.0));");
+}
+
+export function impostorMaterial(kits, band) {
+  const layout = sharedLayout(kits);
+  const material = new THREE.MeshStandardMaterial({ alphaTest: PLANT_LOOK.impostorAlphaTest, alphaToCoverage: PLANT_LOD.alphaToCoverage, roughness: PLANT_LOOK.leafRoughness });
+  const textures = kits.flatMap(({ textures: own }, index) => [[`uPlantColor${index}`, { value: own.impostor }], [`uPlantNormal${index}`, { value: own.impostorNormal }]]);
+  material.onBeforeCompile = (shader) => {
+    textures.forEach(([name, uniform]) => { shader.uniforms[name] = uniform; });
+    shader.vertexShader = injectInstead(injectAfter(shader.vertexShader, "#include <common>", vertexHead(kits, layout)), "#include <begin_vertex>", billboard(layout.views, kits.length, band));
+    shader.fragmentShader = fragment(shader.fragmentShader, kits.length);
+  };
+  material.customProgramCacheKey = () => `plant-impostor-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
+  return material;
+}
+
+export function impostorGeometry(kits) {
+  const size = Math.max(...kits.map(({ manifest }) => manifest.impostor.size));
+  const bottom = Math.min(...kits.map(({ manifest }) => manifest.impostor.bottom));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(CORNERS.flatMap(([x, y]) => [x * size, bottom + y * size, 0]), 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(CORNERS.flatMap(() => [0, 0, 1]), 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(CORNERS.flatMap(([x, y]) => [x + 0.5, y]), 2));
+  geometry.setAttribute("plantCorner", new THREE.Float32BufferAttribute(CORNERS.flat(), 2));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  return geometry;
+}
+
+export function decalGeometry(span) {
+  return new THREE.PlaneGeometry(span, span).rotateX(-Math.PI / 2).translate(0, PLANT_LOOK.decalLift, 0);
+}

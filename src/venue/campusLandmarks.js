@@ -5,6 +5,7 @@ import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
 import { CAMPUS } from "./venueKitConfig.js";
 import { gymDress } from "./landmarkDress.js";
 import { renyanTower } from "./renyanTower.js";
+import { drumLink, drumLocal, gymDrum } from "./gymDrum.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -58,8 +59,8 @@ function vault(fit, base) {
   ];
 }
 
-function gym(fit) {
-  const { height, glass, columnEvery, column, eave } = CAMPUS.gym;
+function gymCore(fit) {
+  const { height, glass, columnEvery, column } = CAMPUS.gym;
   const count = Math.max(2, Math.round(fit.width / columnEvery));
   const columns = Array.from({ length: count + 1 }, (_, index) => post("columnGrey", column, glass, [-fit.width / 2 + column + ((fit.width - 2 * column) * index) / count, 0, fit.depth / 2 - column], 14));
   return [
@@ -70,6 +71,14 @@ function gym(fit) {
     ...vault(fit, height),
     ...gymDress(fit),
   ];
+}
+
+function gym(fit) {
+  const at = drumLocal(fit);
+  const side = Math.sign(at[0]) || 1;
+  const cut = Math.max(0, fit.width / 2 - Math.abs(at[0]));
+  const core = gymCore({ ...fit, width: fit.width - cut }).map((item) => posed(item, { at: [(-side * cut) / 2, 0, 0] }));
+  return [...core, ...gymDrum(at), ...drumLink(fit, at, side)];
 }
 
 function pavilion(side) {

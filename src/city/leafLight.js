@@ -20,11 +20,13 @@ export const LEAF_TINT = `
 diffuseColor.rgb *= mix(${v3(L.tintCool)}, ${v3(L.tintWarm)}, leafHash(vLeafWorld * ${f(L.tintScale)})) * ${f(L.tintShare)} + ${f(1 - L.tintShare)};
 `;
 
-export const LEAF_GLOW = `
+export const leafGlow = (share) => `
 #if NUM_DIR_LIGHTS > 0
 {
   float behind = pow(clamp(dot(directLight.direction, -normalize(vViewPosition)), 0.0, 1.0), ${f(L.backlitPower)});
-  reflectedLight.directDiffuse += diffuseColor.rgb * ${v3(L.throughTint)} * directLight.color * (${f(L.through)} + ${f(L.backlit)} * behind) * RECIPROCAL_PI;
+  reflectedLight.directDiffuse += diffuseColor.rgb * ${v3(L.throughTint)} * directLight.color * (${f(L.through)} + ${f(L.backlit)} * behind) * RECIPROCAL_PI * (${share});
 }
 #endif
 `;
+
+export const LEAF_GLOW = leafGlow("1.0");

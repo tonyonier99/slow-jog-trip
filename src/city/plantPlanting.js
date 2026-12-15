@@ -1,0 +1,92 @@
+import * as THREE from "three";
+import { placeInstances } from "./instances.js";
+import { hash } from "./planMath.js";
+import { decalGeometry, impostorGeometry, impostorMaterial } from "./plantImpostor.js";
+import { MESH_ONLY, barkMaterial, decalMaterial, fadeBand, leafMaterial } from "./plantMaterials.js";
+import { PLANT_KITS, PLANT_LOD, PLANT_LOOK, PLANT_SIZES } from "./treeConfig.js";
+
+const WHITE = new THREE.Color(0xffffff);
+
+function softTint(hex) {
+  if (hex === undefined) return undefined;
+  const color = new THREE.Color(hex);
+  const top = Math.max(color.r, color.g, color.b);
+  return color.multiplyScalar(1 / top).lerp(WHITE, 1 - PLANT_LOOK.tintShare).getHex();
+}
+
+const resized = (placements, factor) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * factor, tint: softTint(item.tint) }));
+
+function meshParts(kit, band) {
+  const { bark, leaves } = kit.meshes;
+  return [
+    ...(bark ? [{ geometry: bark, material: barkMaterial(kit, band), tinted: false, loaded: true }] : []),
+    { geometry: leaves, material: leafMaterial(kit, band), tinted: true, loaded: true },
+  ];
+}
+
+function impostors(kits, groups, { meshRange, far }, band) {
+  const spots = groups.flatMap(({ placements }, layer) => placements.map((item) => ({ ...item, layer })));
+  const piece = { geometry: impostorGeometry(kits), material: impostorMaterial(kits, band), tinted: true, loaded: true, layered: true };
+  return placeInstances([piece], spots, { range: far, from: meshRange > 0 ? band[0] : 0 });
+}
+
+function plantSet(kits, groups, ranges) {
+  const live = groups.filter(({ placements }) => placements.length > 0);
+  if (live.length === 0) return [];
+  const band = fadeBand(ranges.meshRange);
+  const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => placeInstances(meshParts(kits[id], band), placements, { castShadow: true, range: ranges.meshRange })) : [];
+  return [...meshes, impostors(live.map(({ id }) => kits[id]), live, ranges, band)];
+}
+
+function decals(kits, groups) {
+  if (!PLANT_LOD.decals) return [];
+  const kit = kits[PLANT_KITS.decal];
+  const span = kit.manifest.shadow.span;
+  const spots = groups.flatMap(({ id, placements }) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * (kits[id].manifest.shadow.span / span) })));
+  if (spots.length === 0) return [];
+  const piece = { geometry: decalGeometry(span), material: decalMaterial(kit), tinted: false, loaded: true };
+  return [placeInstances([piece], spots, { range: PLANT_LOD.decalRange })];
+}
+
+const TREE_RANGES = () => ({ meshRange: PLANT_LOD.treeMesh, far: PLANT_LOD.treeFar });
+const SHRUB_RANGES = () => ({ meshRange: PLANT_LOD.shrubMesh, far: PLANT_LOD.shrubFar });
+
+export function plantStreetTrees(kits, placements) {
+  const ids = PLANT_KITS.street;
+  const sized = resized(placements, PLANT_SIZES.streetScale);
+  const groups = ids.map((id, number) => ({ id, placements: sized.filter((_, index) => Math.floor(hash(index, PLANT_KITS.pickSalt) * ids.length) === number) }));
+  return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];
+}
+
+export function plantGrandTrees(kits, placements) {
+  const { kit, scale } = PLANT_KITS.grand;
+  const sized = resized(placements, scale);
+  const groups = [{ id: kit, placements: sized }];
+  return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];
+}
+
+export function plantShrubs(kits, placements, factor) {
+  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], SHRUB_RANGES());
+}
+
+function modulesAlong(run) {
+  const step = PLANT_SIZES.hedgeLength - PLANT_SIZES.hedgeOverlap;
+  return run.slice(1).flatMap((to, index) => {
+    const from = run[index];
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const count = Math.max(1, Math.ceil(length / step));
+    const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
+    return Array.from({ length: count }, (_, slot) => {
+      const share = (slot + 0.5) / count;
+      return { x: from[0] + (to[0] - from[0]) * share, z: from[1] + (to[1] - from[1]) * share, yaw };
+    });
+  });
+}
+
+export function plantHedges(kits, runs) {
+  const kit = kits[PLANT_KITS.hedge];
+  const modules = runs.flatMap(modulesAlong);
+  if (modules.length === 0) return [];
+  const leaves = { geometry: kit.meshes.leaves, material: leafMaterial(kit, MESH_ONLY), tinted: false, loaded: true };
+  return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar })];
+}

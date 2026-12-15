@@ -2,7 +2,7 @@ import { CREDITS, FIRST_PERSON, PEOPLE, VIEWS } from "./config.js";
 import { drawWardrobe } from "./wardrobeView.js";
 
 const VIEW_KEY = "view";
-const BODY_KEY = "body";
+const BODY_KEY = "firstPersonBody";
 const LOOK_KEY = "look";
 const WEAR_KEY = "wear";
 
@@ -79,7 +79,7 @@ export function createAppearance(onChange, onTrouble) {
   let wardrobe = [];
   let state = {
     view: recall(VIEW_KEY, report) === "third" ? "third" : "first",
-    body: recall(BODY_KEY, report) === "hidden" ? "hidden" : "shown",
+    body: recall(BODY_KEY, report) === "shown" ? "shown" : "hidden",
     look: null,
     colors: recallWear(report),
   };

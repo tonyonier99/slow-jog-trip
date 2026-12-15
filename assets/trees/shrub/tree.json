@@ -1,0 +1,30 @@
+{
+ "id": "shrub",
+ "source": "island_tree_01",
+ "height": 1.0,
+ "triangles": {
+  "leaves": 220
+ },
+ "impostor": {
+  "size": 1.7624931359742255,
+  "bottom": -0.035249862719484513,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.08657515655171891,
+  0.47047323649331485,
+  0.010536846826836966
+ ],
+ "reach": 0.8473524692183776,
+ "shadow": {
+  "span": 2.118381173045944
+ },
+ "bytes": {
+  "impostor.webp": 132674,
+  "impostor_nor.webp": 85654,
+  "leaves.webp": 363130,
+  "shadow.webp": 2490,
+  "mesh.glb": 21892
+ }
+}

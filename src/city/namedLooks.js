@@ -1,10 +1,11 @@
-// 出處：docs/技術規範.md 第 9 節（操場周邊建築照實景照片）。
+// 出處：docs/技術規範.md 第 9 節第 25、29、30 條（操場周邊建築照實景照片）。
 const look = (spec) => Object.freeze(spec);
 
 const FENGCHIA_BRICK = 0x9b4b3b;
 const FENGCHIA_TEAL = 0x2f9c8c;
 const FENGCHIA_WHITE = 0xe6e5df;
 const FENGCHIA_MAROON = 0x7a3a30;
+const MEILUN_TEAL = 0x4fc4c4;
 
 export const NAMED_LOOKS = Object.freeze({
   fengchia: Object.freeze([
@@ -16,7 +17,8 @@ export const NAMED_LOOKS = Object.freeze({
       tone: 0xebeae4,
       wall: "white_stucco_02",
       corridor: true,
-      corridorFacing: true,
+      corridorAt: Object.freeze([-119, -17.2]),
+      railSlots: Object.freeze({ color: FENGCHIA_TEAL, every: 0.95, width: 0.55, low: 0.5, high: 0.72, proud: 0.015 }),
       panels: Object.freeze({ color: FENGCHIA_TEAL, low: 0.28, high: 0.78, out: 0.04, every: 3.2, share: 0.55 }),
       spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2, 3, 4, 5]), color: FENGCHIA_MAROON, share: 0.26, out: 0.08, away: true }),
     }),
@@ -29,12 +31,13 @@ export const NAMED_LOOKS = Object.freeze({
       levels: 6,
       tone: 0xf3f2ee,
       wall: "white_stucco_02",
-      corridor: true,
-      roofBands: Object.freeze([Object.freeze({ color: 0x45bfa8, height: 1.15 })]),
-      pilasters: Object.freeze({ every: 4.2, width: 0.4, out: 0.45, deepFacing: 1.75, above: 0.45, color: 0xf6f5f1 }),
+      roofBands: Object.freeze([Object.freeze({ color: MEILUN_TEAL, height: 1.15 })]),
+      sawtooth: Object.freeze({ minEdge: 25, every: 4.1, gap: 0.35, from: 1, front: Object.freeze([0.7, 1.75]), slab: 0.2, rail: 1.05, wall: 0.12, color: 0xf4f3ef, parapet: Object.freeze({ color: MEILUN_TEAL, height: 1.2, out: 0.15 }) }),
+      pilasters: Object.freeze({ every: 4.1, width: 0.3, out: 1.85, above: 0.1, color: 0xf6f5f1 }),
       roofTower: Object.freeze({ size: Object.freeze([4.5, 7, 4.5]), along: 0.42, color: 0xf0efea, mast: Object.freeze({ width: 0.12, height: 4.5, color: 0x9a9c9e }) }),
-      fascia: Object.freeze({ color: 0x45bfa8, share: 0.3, low: 2.9, high: 3.6, out: 1.2 }),
-      stair: Object.freeze({ color: 0xc23a5c, cap: 0xf3f2ee, width: 3.2, depth: 3.6, rise: 3.6 }),
+      fascia: Object.freeze({ color: MEILUN_TEAL, share: 0.3, low: 2.7, high: 4.4, out: 1.2 }),
+      stair: Object.freeze({ color: 0xbf3a78, cap: 0xf3f2ee, width: 3.2, depth: 3.6, rise: 3.6 }),
+      porch: Object.freeze({ color: MEILUN_TEAL, post: 0xf2f1ec, along: 0.62, width: 9, depth: 7, low: 3.6, high: 4.6, postSize: 1.1, postInset: 0.55 }),
     }),
   ]),
 });

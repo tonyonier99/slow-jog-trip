@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { FURNITURE, INSTANCES, PARKS, TREE_LOOK, VENDING_LOOK } from "./cityConfig.js";
-import { createFoliageMaterial, leafBlob } from "./foliage.js";
+import { FURNITURE, INSTANCES, TREE_LOOK, VENDING_LOOK } from "./cityConfig.js";
 import { part, placeInstances } from "./instances.js";
 import { segmentsOf } from "./planMath.js";
 import { EXPRESSWAY_LOOK, FURNITURE_METAL, LAMP_SHAPE, SIGNAL_SHAPE, VENDING_SHAPE } from "./furnitureConfig.js";
-import { TREE_LOD } from "./treeConfig.js";
-import { treeParts } from "./treeKit.js";
+import { PLANT_SIZES, TREE_LOD } from "./treeConfig.js";
+import { litterParts } from "./treeKit.js";
+import { plantGrandTrees, plantShrubs, plantStreetTrees } from "./plantPlanting.js";
 import { createStrip } from "./ribbon.js";
 import { offsetPieces } from "./roadProfile.js";
 
@@ -37,7 +37,6 @@ function signalParts() {
 
 const average = ([low, high]) => (low + high) / 2;
 
-const streetTree = () => ({ ...TREE_LOOK.street, trunk: average(FURNITURE.treeTrunk), crown: average(FURNITURE.treeCrown) });
 
 function vendingParts() {
   const { width, height, depth, front } = VENDING_LOOK;
@@ -76,16 +75,6 @@ function expressway(plan, pillars) {
   return group;
 }
 
-function bushParts() {
-  const leaves = createFoliageMaterial();
-  const [wide, tall] = PARKS.bush;
-  return [
-    part(leafBlob(wide, tall / wide), leaves, [0, tall * 0.8, 0], true),
-    part(leafBlob(wide * 0.7, tall / wide), leaves, [wide * 0.6, tall * 0.6, wide * 0.3], true),
-    part(leafBlob(wide * 0.6, tall / wide), leaves, [-wide * 0.5, tall * 0.55, -wide * 0.35], true),
-  ];
-}
-
 function sunk(parts) {
   return parts.map((piece) => {
     const geometry = piece.geometry.clone();
@@ -94,10 +83,9 @@ function sunk(parts) {
   });
 }
 
-function placeTrees(kit, placements) {
-  const { far, near, ground } = treeParts(kit);
-  const litter = ground.length > 0 ? [placeInstances(ground, placements, { range: TREE_LOD.litterRange })] : [];
-  return [placeInstances(far, placements, { castShadow: true }), placeInstances(near, placements, { castShadow: true, range: TREE_LOD.cardRange }), ...litter];
+function litter(placements, crown) {
+  const parts = litterParts(crown);
+  return parts.length > 0 && placements.length > 0 ? [placeInstances(parts, placements, { range: TREE_LOD.litterRange })] : [];
 }
 
 export function buildFurniture(plan, placed, loaded) {
@@ -105,11 +93,13 @@ export function buildFurniture(plan, placed, loaded) {
   group.add(
     placeInstances(lampParts(), placed.lamps),
     placeInstances(signalParts(), placed.signals),
-    ...placeTrees(streetTree(), placed.trees),
-    ...placeTrees(TREE_LOOK.grand, placed.grandTrees),
+    ...plantStreetTrees(loaded.plants, placed.trees),
+    ...litter(placed.trees, average(FURNITURE.treeCrown)),
+    ...plantGrandTrees(loaded.plants, placed.grandTrees),
+    ...litter(placed.grandTrees, TREE_LOOK.grand.crown),
     placeInstances(vendingParts(), placed.vendings, { castShadow: true }),
     ...(loaded.manhole ? [placeInstances(sunk(loaded.manhole), placed.manholes, { range: INSTANCES.groundRange })] : []),
-    placeInstances(bushParts(), placed.bushes, { castShadow: true, range: INSTANCES.nearRange }),
+    ...plantShrubs(loaded.plants, placed.bushes, PLANT_SIZES.bushScale),
     expressway(plan, placed.pillars),
   );
   return group;

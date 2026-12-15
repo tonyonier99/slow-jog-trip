@@ -21,7 +21,8 @@ function corridorEdge(building) {
   if (!(corridor.uses.includes(building.use) || building.named?.corridor) || building.levels < corridor.minLevels) return null;
   const long = building.edges.filter((edge) => edge.length >= corridor.minEdge);
   if (long.length === 0) return null;
-  const score = building.named?.corridorFacing ? (edge) => facing(edge, building) : (edge) => edge.length * (1 + facing(edge, building));
+  const near = building.named?.corridorAt;
+  const score = near ? (edge) => -Math.hypot(edge.mid[0] - near[0], edge.mid[1] - near[1]) : (edge) => edge.length * (1 + facing(edge, building));
   return long.reduce((best, edge) => (score(edge) > score(best) ? edge : best));
 }
 
@@ -120,7 +121,7 @@ export function dressOf(building, toneHex, { top, flat }) {
   if (corridor) pushShades(out, building, tone, corridor);
   else if (QUALITY.id === "high") pushBands(out, building, tone, corridor);
   pushCanopies(out, building, tone, corridor);
-  pushNamedDress(out, building, top);
+  pushNamedDress(out, building, top, corridor);
   if (!flat) return out;
   if (top > roof) pushCoping(out, building, tone, top);
   pushRoofHouse(out, building, tone, roof);

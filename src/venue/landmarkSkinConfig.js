@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 27、28 條。
+// 規則見 docs/技術規範.md 第 9 節第 27、29、30 條。
 export const SKIN_KEYS = Object.freeze({
   brick: "skinBrick",
   podium: "skinPodium",
@@ -13,7 +13,7 @@ export const SKIN_KEYS = Object.freeze({
 const WEATHER = Object.freeze({ streak: 0.16, streakScale: 0.9, streakStretch: 0.08, base: 0.3, baseReach: 1.2, patch: 0.1, patchScale: 0.08 });
 
 export const LANDMARK_SKINS = Object.freeze({
-  brick: Object.freeze({ texture: "rectangular_facade_tiles", tint: 0xffffff, meters: 1.1, gain: 1.7, weather: WEATHER, stripes: Object.freeze({ red: 0xb4584a, light: 0xdcbfa2, every: 0.9, lightShare: 0.44, soft: 0.03 }) }),
+  brick: Object.freeze({ texture: "rectangular_facade_tiles", tint: 0xffffff, meters: 1.1, gain: 1.7, weather: WEATHER, stripes: Object.freeze({ red: 0xa25c4c, light: 0xd9c8b4, every: 0.9, lightShare: 0.44, soft: 0.03 }) }),
   podium: Object.freeze({ texture: "brick_wall_001", tint: 0x9c5044, meters: 1.4, gain: 1.5, weather: WEATHER }),
   cream: Object.freeze({ texture: "white_stucco_02", tint: 0xd2b88c, meters: 2.5, gain: 1, weather: WEATHER }),
   stained: Object.freeze({ texture: "concrete_wall_008", tint: 0xbcc0bf, meters: 3, gain: 1.4, weather: Object.freeze({ streak: 0.55, streakScale: 0.55, streakStretch: 0.05, base: 0.25, baseReach: 1.2, patch: 0.16, patchScale: 0.07 }) }),

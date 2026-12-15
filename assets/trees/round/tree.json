@@ -1,0 +1,33 @@
+{
+ "id": "round",
+ "source": "island_tree_01",
+ "height": 6.5,
+ "triangles": {
+  "bark": 1900,
+  "leaves": 1000
+ },
+ "impostor": {
+  "size": 7.522090968804931,
+  "bottom": -0.15044181937609863,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  0.34859512386308344,
+  3.874166785174779,
+  -0.21444859227507074
+ ],
+ "reach": 3.6163898888485244,
+ "shadow": {
+  "span": 9.04097472212131
+ },
+ "bytes": {
+  "bark.jpg": 228380,
+  "bark_nor.jpg": 357153,
+  "impostor.webp": 171604,
+  "impostor_nor.webp": 184174,
+  "leaves.webp": 285630,
+  "shadow.webp": 2336,
+  "mesh.glb": 171012
+ }
+}

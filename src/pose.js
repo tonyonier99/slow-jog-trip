@@ -1,6 +1,7 @@
-import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
+import * as vision from "@mediapipe/tasks-vision";
 import { measureBody } from "./bodyMeasure.js";
 import { POSE } from "./config.js";
+import { bodyFrom, createPoseLandmarker } from "./landmarkers.js";
 
 export async function startCamera(video) {
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -28,18 +29,14 @@ export function watchFrames(video) {
 }
 
 export async function loadLandmarker() {
-  const fileset = await FilesetResolver.forVisionTasks(POSE.wasmUrl);
-  return PoseLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: POSE.modelUrl, delegate: "GPU" },
-    runningMode: "VIDEO",
-    numPoses: 1,
-  });
+  const fileset = await vision.FilesetResolver.forVisionTasks(POSE.wasmUrl);
+  return createPoseLandmarker(vision, fileset, POSE.modelUrl);
+}
+
+export function seenFrom(found) {
+  return found ? { points: found.points, world: found.world, body: measureBody(found.points, found.world) } : null;
 }
 
 export function readBody(landmarker, video, timeMs) {
-  const result = landmarker.detectForVideo(video, timeMs);
-  const points = result.landmarks[0];
-  const world = result.worldLandmarks[0];
-  if (!points || !world) return null;
-  return { points, world, body: measureBody(points, world) };
+  return seenFrom(bodyFrom(landmarker.detectForVideo(video, timeMs)));
 }

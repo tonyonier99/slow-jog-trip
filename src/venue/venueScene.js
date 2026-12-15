@@ -35,7 +35,7 @@ function structures(layout, textures, plan) {
   return quietNets(assemble(pieces, createVenueMaterials(textures, pieces)));
 }
 
-export function createVenue(layout, textures, troupe, plan) {
+export function createVenue(layout, textures, troupe, plan, plants) {
   const athletes = createAthletes(layout, troupe);
   const floods = createFloods(layout.glows);
   const fists = createFists();
@@ -51,7 +51,7 @@ export function createVenue(layout, textures, troupe, plan) {
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan), trackDetail(layout), structures(layout, textures, plan), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), trackDetail(layout), structures(layout, textures, plan), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

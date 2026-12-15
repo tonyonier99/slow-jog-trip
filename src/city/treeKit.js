@@ -81,19 +81,27 @@ function litterMaterial(map) {
 }
 
 let shared = null;
+let litterLook = null;
 
 function sharedLook() {
   if (shared) return shared;
   const leaves = loadTexture(CARDS.texture, "樹葉卡");
   const bark = loadTexture(TREE_BARK.map, "樹皮");
   const barkNormal = loadTexture(TREE_BARK.normal, "樹皮凹凸");
-  const litter = TREE_LITTER.enabled ? loadTexture(TREE_LITTER.texture, "落葉") : null;
-  const waits = [leaves.ready, bark.ready, barkNormal.ready, ...(litter ? [litter.ready] : [])];
-  shared = { cards: cardMaterial(leaves.texture), bark: barkMaterial(bark.texture, barkNormal.texture), litter: litter ? litterMaterial(litter.texture) : null, ready: Promise.all(waits).then(() => undefined) };
+  shared = { cards: cardMaterial(leaves.texture), bark: barkMaterial(bark.texture, barkNormal.texture), ready: Promise.all([leaves.ready, bark.ready, barkNormal.ready]).then(() => undefined) };
   return shared;
 }
 
-export const treeTexturesReady = () => sharedLook().ready;
+function sharedLitter() {
+  if (litterLook) return litterLook;
+  const litter = loadTexture(TREE_LITTER.texture, "落葉");
+  litterLook = { material: litterMaterial(litter.texture), ready: litter.ready };
+  return litterLook;
+}
+
+export const treeTexturesReady = () => Promise.all([shared?.ready, litterLook?.ready]).then(() => undefined);
+
+export const litterParts = (crown) => (TREE_LITTER.enabled ? [part(litterDisc({ crown }), sharedLitter().material, [0, 0, 0])] : []);
 
 const crownsOf = (kit) => kit.lumps.map(([size, x, y, z]) => ({ center: new THREE.Vector3(kit.crown * x, kit.trunk + kit.crown * y, kit.crown * z), radius: kit.crown * size }));
 
@@ -175,6 +183,6 @@ export function treeParts(kit) {
   return {
     far: [...woodParts(kit, look.bark), ...kit.lumps.map(lump)],
     near: [part(leafCards(kit), look.cards, [0, 0, 0], true)],
-    ground: look.litter ? [part(litterDisc(kit), look.litter, [0, 0, 0])] : [],
+    ground: litterParts(kit.crown),
   };
 }

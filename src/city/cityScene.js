@@ -36,6 +36,7 @@ import { buildCanals } from "./canals.js";
 import { buildCanopies } from "./canopies.js";
 import { createDetailCells } from "./detailCells.js";
 import { loadModels } from "./models.js";
+import { loadPlantKits } from "./plantAssets.js";
 import { buildCars } from "./parkedCars.js";
 import { ringRefresher } from "./instances.js";
 import { createDetailMaterial, startFacadeDetail } from "./facadeDetail.js";
@@ -112,7 +113,7 @@ function preferredStart(collision) {
 
 function buildWorld(prepared, loaded, renderer, troupe) {
   const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
-  const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy());
+  const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
   const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
   const facade = createFacadeMaterials(textures);
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...(prepared.venue?.glows ?? [])]);
@@ -126,7 +127,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
   const backdrop = buildBackdrop(CITY.backdrop);
   const rice = createRiceField(plan);
   const pits = createPitMask(waterside, groundSide(plan));
-  const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan) : null;
+  const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants) : null;
   const parts = [
     ...(venue?.parts ?? []),
     rice.group,
@@ -223,7 +224,8 @@ function createStage(container) {
 }
 
 export async function createCity(container, report) {
-  const [measured, loaded] = await Promise.all([loadPlan(), loadModels()]);
+  const [measured, models, plants] = await Promise.all([loadPlan(), loadModels(), loadPlantKits()]);
+  const loaded = { ...models, plants };
   const prepared = prepareCity(measured);
   const { plan, collision } = prepared;
   const { scene, camera, renderer, sun, composer } = createStage(container);

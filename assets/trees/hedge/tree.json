@@ -1,0 +1,30 @@
+{
+ "id": "hedge",
+ "source": "island_tree_01",
+ "height": 0.9,
+ "triangles": {
+  "leaves": 260
+ },
+ "impostor": {
+  "size": 1.7745435962708866,
+  "bottom": -0.035490871925417736,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.012164550259286996,
+  0.46411092003029836,
+  0.0326215693143615
+ ],
+ "reach": 0.8531459597456186,
+ "shadow": {
+  "span": 2.1328648993640464
+ },
+ "bytes": {
+  "impostor.webp": 139406,
+  "impostor_nor.webp": 84462,
+  "leaves.webp": 499860,
+  "shadow.webp": 2054,
+  "mesh.glb": 26292
+ }
+}

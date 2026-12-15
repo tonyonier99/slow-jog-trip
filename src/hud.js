@@ -42,7 +42,7 @@ export function showStats({ cadence, mode, speed, steps, distance, elapsedSecond
   byId("distance").textContent = distance.toFixed(1);
   byId("time").textContent = formatTime(elapsedSeconds);
   byId("fps").textContent = Math.round(fps);
-  byId("detect").textContent = `${Math.round(detect.ms)}×${Math.round(detect.perSecond)}`;
+  byId("detect").textContent = `${Math.round(detect.ms)}×${Math.round(detect.perSecond)}${HUD.detectWhere[detect.where]}`;
   const clamped = Math.max(-HUD.offsetBarRangeDeg, Math.min(HUD.offsetBarRangeDeg, offset));
   byId("offset-dot").style.left = `${percent(clamped)}%`;
 }

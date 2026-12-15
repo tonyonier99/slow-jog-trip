@@ -1,7 +1,8 @@
 import { createAppearance } from "./appearance.js";
 import { createAudio } from "./audio/audioEngine.js";
 import { createAudioPanel } from "./audio/audioPanel.js";
-import { createArmTracking } from "./armTracking.js";
+import { createArmTracking, troubleWith } from "./armTracking.js";
+import { createDetector } from "./detector.js";
 import { DefaultLoadingManager } from "three";
 import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus } from "./hud.js";
 import { createKeyboard } from "./keyboard.js";
@@ -16,8 +17,8 @@ import { createQualityPanel } from "./qualityPanel.js";
 import { createRecorder } from "./recorder.js";
 import { createSessionController } from "./session/controller.js";
 import { stepTour, tourFrom, tourLook } from "./session/tour.js";
-import { loadLandmarker, readBody, startCamera, watchFrames } from "./pose.js";
-import { ACTIVE_SCENE } from "./config.js";
+import { startCamera, watchFrames } from "./pose.js";
+import { ACTIVE_SCENE, DETECTION } from "./config.js";
 import { ACTIVE_CITY, CITY } from "./city/cityConfig.js";
 import { loadCast, wardrobeFor } from "./people/cast.js";
 import { createCity } from "./city/cityScene.js";
@@ -31,6 +32,7 @@ const NO_ONE = Object.freeze([]);
 const SCENE_BUILDERS = { modeled: createModeledStreet, city: createCity };
 const query = new URLSearchParams(window.location.search);
 const sceneName = query.get("scene") ?? ACTIVE_SCENE;
+const detectChoice = DETECTION.choices[Object.hasOwn(DETECTION.choices, query.get(DETECTION.queryKey)) ? query.get(DETECTION.queryKey) : DETECTION.defaultChoice];
 
 function startOverride() {
   const parts = (query.get("at") ?? "").split(",").map(Number);
@@ -49,7 +51,8 @@ const newFrameArrived = watchFrames(video);
 let tracking = initialTracking;
 let player = initialPlayer;
 let startPlayer = initialPlayer;
-let landmarker = null;
+let detector = null;
+let frameUnsent = false;
 let activeStreet = null;
 let activeStreetForLook = null;
 let wornKey = "";
@@ -100,19 +103,32 @@ const session = createSessionController({
   },
 });
 
+function seeArms({ seen, hand, timeMs }) {
+  if (detector.where() === "main") armTracking.look(seen, video, timeMs, handsOnScreen);
+  else armTracking.see(seen, handsOnScreen, hand, detector.handsReady());
+}
+
+function sendFrame(nowMs, embodied) {
+  const job = embodied && handsOnScreen && detector.where() !== "main" ? armTracking.takeJob() : null;
+  detector.send(video, nowMs, job);
+}
+
 function readCamera(nowMs, embodied) {
-  if (!landmarker) return;
-  if (!newFrameArrived()) {
-    if (embodied) armTracking.spare(video, nowMs);
-    return;
-  }
-  const began = performance.now();
-  const seen = readBody(landmarker, video, nowMs);
-  detectMeter.add(performance.now() - began);
-  if (embodied && handsOnScreen) armTracking.look(seen, video, nowMs, handsOnScreen);
+  if (!detector) return;
+  const fresh = newFrameArrived();
+  frameUnsent = frameUnsent || fresh;
+  if (frameUnsent && detector.idle()) {
+    frameUnsent = false;
+    sendFrame(nowMs, embodied);
+  } else if (!fresh && embodied && detector.where() === "main") armTracking.spare(video, nowMs);
+  const found = detector.take();
+  if (!found) return;
+  const { seen, timeMs } = found;
+  detectMeter.add(found.ms);
+  if (embodied && handsOnScreen) seeArms(found);
   drawLandmarks(landmarkCanvas, seen?.points ?? null);
-  recorder.capture(nowMs, seen);
-  tracking = trackBody(tracking, seen?.body ?? null, nowMs);
+  recorder.capture(timeMs, seen);
+  tracking = trackBody(tracking, seen?.body ?? null, timeMs);
   showStatus(tracking.seen ? "" : "鏡頭裡看不到你的雙肩，請退後一點");
   if (!tracking.pauseAsked) return;
   if (session.phase() === "running") session.requestPause();
@@ -149,7 +165,7 @@ function frame(street, previousMs, nowMs) {
   if (keyboard.consume("KeyV")) appearance.toggleView();
   if (keyboard.consume("KeyB")) appearance.toggleBody();
   if (keyboard.consume("KeyO")) appearance.nextOutfit();
-  if (keyboard.consume("KeyR") && landmarker && !recorder.isRecording()) recorder.start(nowMs);
+  if (keyboard.consume("KeyR") && detector && !recorder.isRecording()) recorder.start(nowMs);
   const { view, body } = appearance.current();
   const embodied = view === "third" || body === "shown";
   readCamera(nowMs, embodied);
@@ -181,16 +197,27 @@ function frame(street, previousMs, nowMs) {
     distance: stats.distance,
     elapsedSeconds: stats.activeSeconds,
     fps: countFps(nowMs),
-    detect: detectMeter.read(nowMs),
+    detect: { ...detectMeter.read(nowMs), where: detector?.where() ?? "none" },
     offset,
   });
   requestAnimationFrame((next) => frame(street, nowMs, next));
 }
 
+function noteDetector(where, reason) {
+  document.body.dataset.detector = where;
+  document.body.dataset.detectorNote = reason;
+  armTracking.takeJob();
+  if (where === "none") showStatus(`人體偵測中斷（${reason}）。可先用方向鍵測試：上＝跑步，左右＝轉向`);
+}
+
+const onHands = ({ ok, message }) => {
+  if (!ok) showNotice(troubleWith({ message }));
+};
+
 async function startPose() {
   try {
     await startCamera(video);
-    landmarker = await loadLandmarker();
+    detector = await createDetector({ choice: detectChoice, fingers: QUALITY.fingers, onHands, onSwitch: noteDetector });
   } catch (error) {
     showStatus(`鏡頭或人體偵測無法啟動（${error.message}）。可先用方向鍵測試：上＝跑步，左右＝轉向`);
   }

@@ -1,12 +1,11 @@
 import * as THREE from "three";
-import { INSTANCES } from "../city/cityConfig.js";
-import { createFoliageMaterial, leafBlob } from "../city/foliage.js";
-import { part, placeInstances } from "../city/instances.js";
+import { placeInstances } from "../city/instances.js";
 import { posed } from "../city/landmarkParts.js";
 import { buildClutter } from "../city/streetClutter.js";
-import { HEDGE, PINE } from "./perimeterConfig.js";
+import { PINE } from "./perimeterConfig.js";
 import { treeParts } from "../city/treeKit.js";
-import { TREE_LOD } from "../city/treeConfig.js";
+import { PLANT_SIZES, TREE_LOD } from "../city/treeConfig.js";
+import { plantHedges, plantShrubs } from "../city/plantPlanting.js";
 import { gatePieces, rackPieces, shedPieces } from "./perimeterParts.js";
 import { hedgeBodies } from "./hedgeBody.js";
 
@@ -21,15 +20,10 @@ export function perimeterPieces(perimeter) {
   ];
 }
 
-function leafParts() {
-  const { width, blob } = HEDGE;
-  return [part(leafBlob(width / 2, blob.squash), createFoliageMaterial(), [0, blob.lift, 0], true)];
-}
-
-export function buildPerimeterPlants(perimeter) {
+export function buildPerimeterPlants(perimeter, plants) {
   const group = new THREE.Group();
   if (!perimeter) return group;
-  group.add(placeInstances(leafParts(), [...perimeter.blobs, ...perimeter.shrubs], { castShadow: true, range: INSTANCES.nearRange }));
+  group.add(...plantShrubs(plants, perimeter.shrubs, PLANT_SIZES.gateShrubScale), ...plantHedges(plants, perimeter.hedges));
   const bodies = hedgeBodies(perimeter.hedges);
   if (bodies) group.add(bodies);
   if (perimeter.bikes.length > 0) group.add(buildClutter({ bicycle: perimeter.bikes }, {}));

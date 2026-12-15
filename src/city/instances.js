@@ -10,6 +10,7 @@ const COLOR_SIZE = 3;
 const FULL_TURN = Math.PI * 2;
 const NEAR_ZONE = 0;
 const OUT_OF_REACH = -1;
+const LAYER = "instanceLayer";
 
 function painted(geometry, color) {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry.clone();
@@ -52,12 +53,13 @@ function spotsOf(placements) {
     base.compose(at.set(x, 0, z), turn.setFromAxisAngle(UP, yaw), size.setScalar(scale)).toArray(matrices, index * MATRIX_SIZE);
     if (tint !== undefined) color.setHex(tint).toArray(colors, index * COLOR_SIZE);
   });
-  return { matrices, colors, tinted: placements.some(({ tint }) => tint !== undefined) };
+  const layers = Float32Array.from(placements, ({ layer = 0 }) => layer);
+  return { matrices, colors, layers, tinted: placements.some(({ tint }) => tint !== undefined) };
 }
 
 function zoneOf(dx, dz, reach) {
   const distance = Math.hypot(dx, dz);
-  if (distance > reach.far) return OUT_OF_REACH;
+  if (distance > reach.far || distance < reach.inner) return OUT_OF_REACH;
   if (distance <= reach.near) return NEAR_ZONE;
   return 1 + (Math.floor(((Math.atan2(dz, dx) + Math.PI) / FULL_TURN) * INSTANCES.sectors) % INSTANCES.sectors);
 }
@@ -71,8 +73,14 @@ function sortIntoZones(placements, center, reach) {
   return zones;
 }
 
-function zoneMesh({ geometry, material, tinted }, capacity, castShadow, spots) {
-  const mesh = new THREE.InstancedMesh(geometry, material, capacity);
+function layeredGeometry(geometry, capacity) {
+  const copy = geometry.clone();
+  copy.setAttribute(LAYER, new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1));
+  return copy;
+}
+
+function zoneMesh({ geometry, material, tinted, layered }, capacity, castShadow, spots) {
+  const mesh = new THREE.InstancedMesh(layered ? layeredGeometry(geometry, capacity) : geometry, material, capacity);
   if (tinted && spots.tinted) mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * COLOR_SIZE).fill(1), COLOR_SIZE);
   mesh.castShadow = castShadow;
   mesh.receiveShadow = true;
@@ -94,6 +102,11 @@ function fill(mesh, rows, spots) {
     copyRows(mesh.instanceColor.array, spots.colors, rows, COLOR_SIZE);
     mesh.instanceColor.needsUpdate = true;
   }
+  const layer = mesh.geometry.getAttribute(LAYER);
+  if (layer) {
+    copyRows(layer.array, spots.layers, rows, 1);
+    layer.needsUpdate = true;
+  }
   mesh.count = rows.length;
   mesh.visible = rows.length > 0;
   if (mesh.visible) mesh.computeBoundingSphere();
@@ -104,17 +117,18 @@ function roomy(group, slot, needed, spots) {
   if (needed <= capacity) return slot;
   const mesh = zoneMesh(slot.piece, Math.max(needed, capacity * INSTANCES.growth), slot.mesh.castShadow, spots);
   group.remove(slot.mesh);
+  if (slot.mesh.geometry !== slot.piece.geometry) slot.mesh.geometry.dispose();
   slot.mesh.dispose();
   group.add(mesh);
   return { ...slot, mesh };
 }
 
-export function placeInstances(parts, placements, { castShadow = false, range = INSTANCES.farRange, shadowReach = SKY.shadowRange } = {}) {
+export function placeInstances(parts, placements, { castShadow = false, range = INSTANCES.farRange, from = 0, shadowReach = SKY.shadowRange } = {}) {
   const group = new THREE.Group();
   if (placements.length === 0) return group;
   const merged = [...mergedParts(parts.filter((piece) => !piece.loaded)), ...parts.filter((piece) => piece.loaded)];
   const spots = spotsOf(placements);
-  const reach = { near: castShadow ? shadowReach + INSTANCES.refreshStep : 0, far: range + INSTANCES.refreshStep };
+  const reach = { near: castShadow ? shadowReach + INSTANCES.refreshStep : 0, far: range + INSTANCES.refreshStep, inner: Math.max(0, from - INSTANCES.refreshStep) };
   let slots = merged.flatMap((piece) =>
     Array.from({ length: INSTANCES.sectors + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, castShadow && zone === NEAR_ZONE, spots) })),
   );

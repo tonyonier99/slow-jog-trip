@@ -58,3 +58,53 @@ export const TREE_LITTER = Object.freeze({
   leaf: Object.freeze([0.1, 0.22]),
   roughness: 0.95,
 });
+
+const PLANT_TIERS = Object.freeze({
+  high: Object.freeze({ treeMesh: 70, shrubMesh: 36, fade: 8, decals: false, alphaToCoverage: true, hedgeShadow: true }),
+  low: Object.freeze({ treeMesh: 0, shrubMesh: 0, fade: 0, decals: true, alphaToCoverage: false, hedgeShadow: false }),
+});
+
+export const PLANT_LOD = Object.freeze({
+  ...(PLANT_TIERS[QUALITY.id] ?? PLANT_TIERS.low),
+  treeFar: INSTANCES.farRange,
+  shrubFar: INSTANCES.nearRange,
+  hedgeFar: INSTANCES.nearRange,
+  decalRange: INSTANCES.groundRange,
+});
+
+export const PLANT_KITS = Object.freeze({
+  folder: "assets/trees",
+  street: Object.freeze(["canopy", "round", "spread"]),
+  grand: Object.freeze({ kit: "spread", scale: 1.45 }),
+  shrub: "shrub",
+  hedge: "hedge",
+  decal: "canopy",
+  pickSalt: 31,
+});
+
+export const PLANT_LOOK = Object.freeze({
+  barkRoughness: 0.95,
+  barkNormal: 1,
+  leafRoughness: 1,
+  leafGrade: Object.freeze([1.3, 1.65, 1.15]),
+  leafSpecular: 0.2,
+  leafGlow: 0.35,
+  edgeOn: Object.freeze([0.12, 0.42]),
+  anisotropy: 8,
+  leafAlphaTest: 0.42,
+  impostorAlphaTest: 0.45,
+  underside: 0.62,
+  tintShare: 0.22,
+  impostorLight: 0.8,
+  decalLift: 0.02,
+  decalOpacity: 0.75,
+});
+
+export const PLANT_SIZES = Object.freeze({
+  streetScale: 1,
+  bushScale: 0.72,
+  gateShrubScale: 0.75,
+  hedgeLength: 2,
+  hedgeOverlap: 0.25,
+  hedgeCoreShade: 0.35,
+});

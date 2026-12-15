@@ -6,6 +6,7 @@ import { HEDGE } from "./perimeterConfig.js";
 import { HEDGE_LOOK } from "./groundLookConfig.js";
 import { sprigTexture } from "../city/foliage.js";
 import { TREE_LOOK } from "../city/cityConfig.js";
+import { PLANT_SIZES } from "../city/treeConfig.js";
 
 const { lump, leaves } = HEDGE_LOOK;
 
@@ -33,7 +34,7 @@ const FRAGMENT_SHADE = `
 }`;
 
 function hedgeMaterial() {
-  const material = new THREE.MeshStandardMaterial({ color: HEDGE_LOOK.color, roughness: HEDGE_LOOK.roughness });
+  const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(HEDGE_LOOK.color).multiplyScalar(PLANT_SIZES.hedgeCoreShade), roughness: HEDGE_LOOK.roughness });
   const leafSprigs = { value: sprigTexture() };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uLeafSprigs = leafSprigs;
