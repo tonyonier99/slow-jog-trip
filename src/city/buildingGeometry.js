@@ -72,7 +72,7 @@ export function describeBuildings(plan, probe) {
       });
       const opening = named?.window ? { ...windowOf(index, look), ...named.window } : windowOf(index, look);
       const wall = named?.wall ?? pickOf(named?.walls, index, 4) ?? district?.wallFor?.(building, index) ?? pickOf(look.wallTextures, index, 4);
-      const rowEdges = withRowUnits({ use: building.use, levels, units: building.units }, edges);
+      const rowEdges = withRowUnits({ use: building.use, levels, units: building.units, name: building.name, area: ringArea(ring) }, edges);
       const roof = roofKindOf(ring, edges, named, index);
       return { index, ring, levels, edges: rowEdges, district, named, roof, variant: rowVariant(index), use: building.use, name: building.name, opening, wall, center, tone: named?.tone ?? pickOf(named?.tones, index, 2) ?? pickOf(look.tones, index, 2) };
     })

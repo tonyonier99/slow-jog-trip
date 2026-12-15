@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 33、43 條（兩個操場周邊的一般建築逐棟對照街景）。
+// 規則見 docs/技術規範.md 第 9 節第 33、43、45 條（兩個操場周邊的一般建築逐棟對照街景）。
 const look = (spec) => Object.freeze(spec);
 const list = (...items) => Object.freeze(items);
 
@@ -28,6 +28,16 @@ const HUALIEN_SALMON = list(0xe6c2b6, 0xeac9bd, 0xe0b9ac);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
+
+const MEILUN_LANE = Object.freeze({
+  walls: list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "white_stucco_02", "pebble_embedded_concrete"),
+  tones: list(0xe8e3d7, 0xdcd3c2, 0xcfcbc1, 0xf0ede6, 0xd6c0ab, 0xd5dad1, 0xc8c7c0, 0xe1d7c4),
+  roofBands: list(),
+  canopies: METAL_CANOPIES,
+  sheds: Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS }),
+  detail: TAIWAN_LANE,
+});
+const MEILUN_NORTH_ROW = Object.freeze({ at: list(-75, -265), within: 65 });
 
 export const GENERAL_LOOKS = Object.freeze({
   fengchia: list(
@@ -59,16 +69,8 @@ export const GENERAL_LOOKS = Object.freeze({
   meilun: list(
     look({ name: "藝能大樓", wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(Object.freeze({ color: HUALIEN_ARTS_PARAPET, height: 0.9 })), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ names: HUALIEN_SCHOOL, wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
-    look({
-      at: list(-150, -120),
-      within: 150,
-      walls: list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "white_stucco_02", "pebble_embedded_concrete"),
-      tones: list(0xe8e3d7, 0xdcd3c2, 0xcfcbc1, 0xf0ede6, 0xd6c0ab, 0xd5dad1, 0xc8c7c0, 0xe1d7c4),
-      roofBands: list(),
-      canopies: METAL_CANOPIES,
-      sheds: Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS }),
-      detail: TAIWAN_LANE,
-    }),
+    look({ at: list(-150, -120), within: 150, ...MEILUN_LANE }),
+    look({ at: MEILUN_NORTH_ROW.at, within: MEILUN_NORTH_ROW.within, ...MEILUN_LANE }),
     look({
       at: list(-170, 110),
       within: 90,

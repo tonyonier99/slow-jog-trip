@@ -17,3 +17,9 @@ export const FOOTPRINTS = Object.freeze({
   merge: Object.freeze({ snap: 0.2, areaSlack: 0.03, minWall: 2, uses: Object.freeze(["house", "terrace", "apartments"]), maxLevels: 5, maxUnits: 6 }),
   credit: "臺中市政府數位發展局「臺中市建物GIS圖資(114年版本_最新版)」（政府資料開放授權條款第1版）",
 });
+
+// 規則見 docs/技術規範.md 第 9 節第 45 條（各場地補充外框用哪份資料）。
+export const FOOTPRINT_SOURCES = Object.freeze({
+  fengchia: Object.freeze({ file: FOOTPRINTS.file, tag: "gov" }),
+  meilun: Object.freeze({ file: "buildings_overture.json", tag: "overture" }),
+});

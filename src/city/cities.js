@@ -226,7 +226,10 @@ export const CITIES = Object.freeze({
   }),
   meilun: Object.freeze({
     venue: "meilun",
-    absent: Object.freeze([Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2])]),
+    absent: Object.freeze([
+      Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2]),
+      Object.freeze([-195.0, 200.2]), Object.freeze([-50.6, -191.7]), Object.freeze([-245.2, 151.5]), Object.freeze([178.1, -283.0]), Object.freeze([153.8, -250.7]), Object.freeze([-334.0, -224.2]), Object.freeze([-106.1, 92.1]), Object.freeze([-76.0, 122.0]), Object.freeze([-91.2, 106.8]), Object.freeze([-275.6, 111.9]),
+      Object.freeze([-110.8, -313.2]), Object.freeze([-98.1, -254.1]), Object.freeze([-98.6, 10.1]), Object.freeze([-60.3, -306.8]), Object.freeze([294.2, -355.1]), Object.freeze([282.7, 162.6]), Object.freeze([318.9, 138.3]), Object.freeze([300.0, 151.0]), Object.freeze([310.0, -91.4]), Object.freeze([308.2, 167.0]), Object.freeze([364.9, 15.6])]),
     dress: true,
     openSides: true,
     looks: Object.freeze([...NAMED_LOOKS.meilun, ...GENERAL_LOOKS.meilun]),

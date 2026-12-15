@@ -25,8 +25,10 @@ function unitsOn(edge, building, width, longest) {
   return split ? Math.min(ROW.maxUnits, Math.max(1, Math.round(edge.length / width))) : 1;
 }
 
+const outsideRow = (building) => Boolean((ROW.skipNamed && building.name) || (ROW.maxArea && building.area > ROW.maxArea));
+
 export function withRowUnits(building, edges) {
-  if (!ROW || !ROW.uses.includes(building.use) || (building.levels ?? 0) > ROW.maxLevels) return edges;
+  if (!ROW || !ROW.uses.includes(building.use) || (building.levels ?? 0) > ROW.maxLevels || outsideRow(building)) return edges;
   const longest = Math.max(...edges.map((edge) => edge.length));
   const width = unitWidthOf(building, longest);
   return edges.map((edge) => ({ ...edge, rowUnits: unitsOn(edge, building, width, longest) }));
