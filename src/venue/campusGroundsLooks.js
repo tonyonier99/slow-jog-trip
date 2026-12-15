@@ -1,8 +1,18 @@
 import * as THREE from "three";
+import { plaqueMap } from "../city/landmarkText.js";
 import { chainLinkMaterial } from "./chainLink.js";
-import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS } from "./campusGroundsConfig.js";
+import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS, SIGN_LETTERS } from "./campusGroundsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 37 條。
+// 規則見 docs/技術規範.md 第 9 節第 37、43 條。
+const shown = ({ text, rtl }) => (rtl ? [...text].reverse().join("") : text);
+
+function lettering(spec) {
+  const [wide, tall] = spec.size;
+  const aspect = spec.upright ? tall / wide : wide / tall;
+  const map = plaqueMap({ text: shown(spec), ground: null, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font });
+  return new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: spec.roughness, metalness: spec.metalness });
+}
+
 function glowing({ tint, glowTint = tint, roughness, metalness = 0, glow, aimedGlow }) {
   return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glowTint, emissiveIntensity: glow, userData: { aimedGlow } });
 }
@@ -20,5 +30,6 @@ export function groundMaterials(makeLook) {
     ["litGlass", glowing(GLOWING.litGlass)],
     ["roofGlass", roofGlass()],
     ["blockGrid", chainLinkMaterial(BLOCK_GRID.color, BLOCK_GRID, "campus-block-grid")],
+    ...Object.entries(SIGN_LETTERS).map(([key, spec]) => [key, lettering(spec)]),
   ]);
 }

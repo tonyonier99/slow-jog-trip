@@ -149,7 +149,7 @@ export function createCityCollision(plan, waterside = NO_WATERSIDE) {
   const onRoadSurface = (x, z) => roads.at(x, z).some((item) => distanceToSegment(x, z, item.a, item.b) <= item.surface + ROAD_DETAIL.carriagewayInset);
   const inOpenArea = (x, z) => opens.at(x, z).some((ring) => insideRing(x, z, ring));
 
-  const probe = Object.freeze({ inBuilding, inCarriageway, inWater, drivableRoadAt, roadKindAt, onRoadSurface, onDeck: onSpan, inOpenArea, offFootway, centreGap, solidCount });
+  const probe = Object.freeze({ inBuilding, inCarriageway, inWater, drivableRoadAt, roadKindAt, streetNameAt, onRoadSurface, onDeck: onSpan, inOpenArea, offFootway, centreGap, solidCount });
   return Object.freeze({ isWalkable, resolveMove, streetNameAt, probe });
 }
 

@@ -32,6 +32,7 @@ export function districtFinder(plan) {
 }
 
 export function roofOf(building) {
+  if (building.roof?.pitch) return building.roof.pitch;
   const own = building.district?.pitchedRoof;
   if (own !== undefined) return own;
   return CITY.pitchedRoof && building.levels <= CITY.pitchedRoof.maxLevels ? CITY.pitchedRoof : null;

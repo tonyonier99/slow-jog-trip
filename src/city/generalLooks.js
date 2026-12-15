@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 33 條（兩個操場周邊的一般建築逐棟對照街景）。
+// 規則見 docs/技術規範.md 第 9 節第 33、43 條（兩個操場周邊的一般建築逐棟對照街景）。
 const look = (spec) => Object.freeze(spec);
 const list = (...items) => Object.freeze(items);
 
@@ -18,6 +18,7 @@ const SHED = Object.freeze({ cage: 0, cageBays: 0, cooler: 0, balcony: 0, laundr
 const FENGCHIA_ROSE = 0xe2c0ba;
 const FENGCHIA_ROSE_TRIM = 0xe7e4dd;
 const DORM_GREY = 0xbfc4c6;
+const CAMPUS_SHED_GREY = 0xc5c7c4;
 const DORM_LEDGE = Object.freeze({ storeys: list(1, 2, 3, 4), color: 0xb3b0a8, share: 0.05, out: 0.32 });
 const dorm = (at, levels) => look({ at: list(...at), within: 9, levels, grille: false, wall: "brushed_concrete", tone: DORM_GREY, window: Object.freeze({ wide: 0.55, tall: 0.38 }), spandrels: DORM_LEDGE, detail: Object.freeze({ cooler: 0.25, cage: 0.45, cageBays: 0.5, hood: 0.2, balcony: 0, laundry: 0 }) });
 
@@ -47,6 +48,7 @@ export const GENERAL_LOOKS = Object.freeze({
     dorm([7, -129], 4),
     look({ name: "育樂館", levels: 2, wall: "white_stucco_02", tone: 0xc9c8c2, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.45 }), detail: CAMPUS }),
     look({ names: list("共善樓"), clutter: false, grille: false, levels: 4, wall: "brushed_concrete", tone: 0x6b7074, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: Object.freeze({ cooler: 0, cage: 0, hood: 0, shed: 0 }) }),
+    look({ uses: list("university"), upTo: 1, unnamed: true, roof: "metal", wall: "brushed_concrete", tone: CAMPUS_SHED_GREY, grille: false, clutter: false, window: Object.freeze({ wide: 0.88, tall: 0.6 }), detail: SHED }),
     look({ uses: list("university", "school", "library"), walls: list("white_stucco_02", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xe2e1dc, 0xd6d4cd, 0xe8e6df, 0xcfcac0), grille: false, detail: CAMPUS }),
     ...DORM_ZONE.map((at) => look({ ...dorm(at), within: 40, lowDetail: false })),
     look({ uses: list("shed"), wall: "brushed_concrete", tones: list(0x9aa3a6, 0x8c969a, 0xa9ada9, 0x7f8b8f), grille: false, window: Object.freeze({ wide: 0.3, tall: 0.2 }), detail: SHED }),

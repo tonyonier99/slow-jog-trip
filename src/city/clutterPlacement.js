@@ -1,6 +1,7 @@
 import { CITY, CLUTTER, FURNITURE } from "./cityConfig.js";
 import { yawOf } from "./furniturePlacement.js";
 import { hash } from "./planMath.js";
+import { hasArcade } from "./arcade.js";
 
 const paletteFor = (kind) => (kind === "planter" ? FURNITURE.leafColors : CLUTTER.tints);
 
@@ -15,7 +16,8 @@ function kindFor(roll) {
 function slotsAlong(building, edge, edgeIndex) {
   const count = Math.floor(edge.length / CLUTTER.slot);
   const along = [(edge.b[0] - edge.a[0]) / edge.length, (edge.b[1] - edge.a[1]) / edge.length];
-  const arcade = CITY.arcade && edge.length >= CITY.arcade.minLength ? CLUTTER.arcadeExtra : 0;
+  const covered = CITY.arcade?.streets ? hasArcade(edge) : CITY.arcade && edge.length >= CITY.arcade.minLength;
+  const arcade = covered ? CLUTTER.arcadeExtra : 0;
   return Array.from({ length: count }, (_, slot) => {
     const salt = building.index * 29 + edgeIndex * 7 + slot;
     const kind = kindFor(hash(salt, 70));

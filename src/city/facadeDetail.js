@@ -5,8 +5,10 @@ import { roofOf } from "./districts/index.js";
 import { pushExtras } from "./facadeExtras.js";
 import { pushCoolerFace, pushHood, pushRoofExtras, pushTankOnHut } from "./facadeKit.js";
 import { createDetailOut } from "./detailOut.js";
+import { hasArcade } from "./arcade.js";
 import { createLabelSheet } from "./labels.js";
 import { baysOf, windowRect } from "./facadeLayout.js";
+import { ROW, rowBays, rowOpening } from "./rowLayout.js";
 import { hash, insideRing } from "./planMath.js";
 import { QUALITY } from "../quality.js";
 
@@ -129,16 +131,29 @@ function pushAwning(buffers, edge, frame, color) {
   pushBox(buffers, frame, [from, to], [top - drop - valance, top - drop], [reach - TRIM.valanceThick, reach], color);
 }
 
+function pushBlades(buffers, building, edge, frame) {
+  const { share, thick, out, from, reach, colors } = ROW.blade;
+  const top = from + (building.levels * CITY.levelHeight - from) * reach;
+  if (building.levels < 2 || !edge.shop) return;
+  const width = edge.length / edge.rowUnits;
+  for (let unit = 0; unit < edge.rowUnits; unit += 1) {
+    if (hash(building.index * 7 + unit, 90) >= share) continue;
+    const at = unit * width + thick * 2;
+    pushBox(buffers, frame, [at, at + thick], [from, top], out, tone(pick(colors, building.index + unit, 91)));
+  }
+}
+
 function pushEdge(buffers, building, edge, edgeIndex, traits) {
-  const bays = baysOf(edge.length);
+  const bays = rowBays(edge.length, edge.rowUnits ?? 0) ?? baysOf(edge.length);
   if (bays.count < 1) return;
   const frame = frameOf(edge);
+  if (FULL && edge.rowUnits) pushBlades(buffers, building, edge, frame);
   for (let storey = 1; storey < Math.min(building.levels, DETAIL.frameLevels); storey += 1) {
     if (building.district?.windows === false) continue;
-    for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, building.opening), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
+    for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, rowOpening(building.opening, bay, bays, building.variant)), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
     if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits);
   }
-  const arcade = Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
+  const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
   if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < traits.share.awning) pushAwning(buffers, edge, frame, pick(traits.awnings, building.index, 51 + edgeIndex));
 }
 

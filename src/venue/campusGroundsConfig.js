@@ -53,6 +53,15 @@ export const NAME_WALL = Object.freeze({
   bed: Object.freeze({ scale: 0.5, lift: 0.3 }),
 });
 
+const LETTER_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
+const letters = (spec) => Object.freeze({ font: LETTER_FONT, roughness: 0.4, metalness: 0.45, ...spec });
+
+export const SIGN_LETTERS = Object.freeze({
+  pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([1.5, 6.66]), lift: 9.05, across: 0, gap: 0.015, ink: 0xc09a4e }),
+  wallName: letters({ text: "人言大樓", upright: false, rtl: true, size: Object.freeze([4.43, 0.66]), lift: 0.925, across: 0, gap: 0.01, ink: 0xb89048 }),
+  hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.57, 0.88]), lift: 2.2, across: -6.7, gap: 0.16, ink: 0xb8913f }),
+});
+
 export const BOARD = Object.freeze({
   width: 3.4,
   height: 1.45,
@@ -77,7 +86,7 @@ export const FLOOD_LAMP = Object.freeze({ size: Object.freeze([0.42, 0.24, 0.2])
 
 export const GROUND_VIEW = Object.freeze({ low: 60 });
 
-export const GROUND_SHADELESS = Object.freeze(["paving", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace"]);
+export const GROUND_SHADELESS = Object.freeze(["paving", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
 
 export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp"]);
 

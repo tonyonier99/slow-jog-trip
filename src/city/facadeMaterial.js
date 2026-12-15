@@ -7,6 +7,7 @@ import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
 import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
+import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
 
 const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
 const SHOP_TONES = FACADE.shopTones.map(glslColor);
@@ -58,11 +59,13 @@ float vnoise(vec2 p) {
 }
 float inside(float v, float lo, float hi) { return step(lo, v) * step(v, hi); }
 ${ROOM_FRAGMENT_HEAD}
+${ROW_HEAD}
 `;
 
 const FRAGMENT_COLOR = `
 if (vFacade.x > 0.0) {
   float bays = floor(vFacade.x / ${FACADE.bay.toFixed(2)});
+  ${ROW_UNIT}
   float storey = vWall.y / ${CITY.levelHeight.toFixed(2)};
   float storeyId = floor(storey);
   float ly = fract(storey);
@@ -73,6 +76,7 @@ if (vFacade.x > 0.0) {
   diffuseColor.rgb *= 0.88 + 0.22 * vnoise(vWall.xy * 0.3 + vSeed);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.9, 0.8), 0.5 * smoothstep(0.62, 0.95, vnoise(vWall.xy * vec2(0.5, 0.9) + vSeed * 7.0)) * (1.0 - grimeBase * 0.6));
   ${WALL_PATCH}
+  ${ROW_WALL}
   if (bays >= 1.0 && storeyId < vFacade.z) {
     float bx = vWall.x / (vFacade.x / bays);
     float bayId = floor(bx);
@@ -80,6 +84,7 @@ if (vFacade.x > 0.0) {
     float pick = fhash(vec2(bayId + vSeed * 7.0, storeyId + vSeed * 3.0));
     float wide = vWindow.x;
     float tall = vWindow.y;
+    ${ROW_WINDOW}
     vec3 frame = mix(vec3(0.16), vec3(0.78), mod(vWindow.z, 2.0));
     float ground = step(storeyId, 0.5);
     float shop = ground * step(0.5, vFacade.y);
@@ -89,6 +94,7 @@ if (vFacade.x > 0.0) {
     float high = mix(SILL + tall, 0.72, shop);
     float door = ground * (1.0 - shop) * step(pick, 0.3);
     left = mix(left, 0.32, door); right = mix(right, 0.68, door); low = mix(low, 0.0, door); high = mix(high, 0.66, door);
+    ${ROW_GROUND}
     float opening = inside(lx, left, right) * inside(ly, low, high);
     ${RECESS_SHIFT}
     #if FACADE_STYLE == 2
@@ -98,8 +104,10 @@ if (vFacade.x > 0.0) {
     #endif
     float pane = opening * inside(gx, left + 0.035, right - 0.035) * inside(gy, low + 0.03, high - 0.03);
     float shutter = shop * step(pick, 0.3);
+    ${ROW_SHUTTER}
     ${GLASS_PICK}
     vec3 shutterColor = ${glslColor(FACADE.shutterTone)} * (0.8 + 0.2 * step(0.5, fract(ly * 24.0)));
+    ${ROW_SHUTTER_TONE}
     vec3 doorColor = mix(vec3(0.2, 0.16, 0.13), vec3(0.3, 0.33, 0.36), step(0.5, fhash(vec2(vSeed, 4.0))));
     vec2 paneAt = vec2((gx - left) / (right - left), (gy - low) / (high - low));
     float shelfRow = floor(paneAt.y * 5.0);
@@ -126,6 +134,7 @@ if (vFacade.x > 0.0) {
     ${GRILLE}
     #endif
     float homeWindow = (1.0 - shop) * (1.0 - door);
+    ${ROW_HOME}
     float drawn = fhash(vec2(bayId + vSeed * 11.0, storeyId * 5.0 + 2.0));
     float fold = 0.8 + 0.2 * sin(paneAt.x * 70.0 + pick * 20.0);
     vec3 curtain = mix(vec3(0.8, 0.78, 0.72), vec3(0.58, 0.64, 0.68), fhash(vec2(bayId * 3.0 + vSeed, storeyId))) * fold;
@@ -141,6 +150,7 @@ if (vFacade.x > 0.0) {
     diffuseColor.rgb *= 1.0 - 0.22 * sillShade;
     ${SILL_DRIPS}
     ${RECESS_SLAB}
+    ${ROW_SIGN}
     vec3 wallTone = diffuseColor.rgb;
     diffuseColor.rgb = mix(diffuseColor.rgb, frame, opening);
     ${RECESS_SHADE}
@@ -153,6 +163,7 @@ if (vFacade.x > 0.0) {
     facadeAwake = awake;
   }
 }
+${ROOF_LOOK}
 ${TRIM_WEATHER}
 {
   float wallLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -162,7 +173,7 @@ ${TRIM_WEATHER}
 `;
 
 const WARM = "vec3(1.0, 0.8, 0.52)";
-const FRAGMENT_GLOW = `${roomGlow(WARM, FACADE.windowGlow.toFixed(2))}\n${recessGlow(WARM)}`;
+const FRAGMENT_GLOW = `${roomGlow(WARM, FACADE.windowGlow.toFixed(2))}\n${recessGlow(WARM)}\n${ROW_GLOW}`;
 
 function wallMaterial(textures, name, night) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
@@ -182,7 +193,7 @@ function wallMaterial(textures, name, night) {
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}`;
   return material;
 }
 

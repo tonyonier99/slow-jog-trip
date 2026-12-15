@@ -14,6 +14,6 @@ export const GRILLE = `
   float far = smoothstep(${f(G.near)}, ${f(G.far)}, length(vRoomRay));
   float bars = mix(max(barX, barY), ${AVERAGE}, far);
   vec3 grilleTone = mix(${vec3Of(G.light)}, ${vec3Of(G.rust)}, step(${f(1 - G.rustShare)}, fhash(vec2(vSeed, 21.0))));
-  fill = mix(fill, grilleTone, upper * step(${f(1 - G.share)}, pick) * step(vWindow.z, 1.5) * bars);
+  fill = mix(fill, grilleTone, upper * step(${f(1 - G.share)}, pick) * step(mod(vWindow.z, 4.0), 1.5) * bars);
 }
 `;

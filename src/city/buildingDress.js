@@ -5,6 +5,8 @@ import { frameOf, pushBox, pushShell, pushSlab, pushSolidBox } from "./detailBuf
 import { hash, insideRing, ringArea } from "./planMath.js";
 import { QUALITY } from "../quality.js";
 import { pushNamedDress } from "./buildingLooks.js";
+import { ROW } from "./rowLayout.js";
+import { hasArcade } from "./arcade.js";
 
 const between = ([low, high], share) => low + (high - low) * share;
 const ledge = () => (CITY.leanDress ? pushSlab : pushBox);
@@ -108,11 +110,27 @@ function pushCondensers(out, building, roof) {
   }
 }
 
+function pushUnitCanopies(out, building, edge) {
+  const { height, thick, depth } = DRESS.canopy;
+  const { skip, lift, gap, colors } = ROW.canopy;
+  const width = edge.length / edge.rowUnits;
+  for (let unit = 0; unit < edge.rowUnits; unit += 1) {
+    const roll = hash(building.index * 11 + unit, 77);
+    if (roll < skip) continue;
+    const top = height + between(lift, hash(building.index * 11 + unit, 78));
+    const color = new THREE.Color(colors[Math.floor(hash(building.index * 11 + unit, 79) * colors.length)]);
+    awning()(out, frameOf(edge), [unit * width + gap, (unit + 1) * width - gap], [top - thick, top], [0, depth], color);
+  }
+}
+
 function pushCanopies(out, building, tone, skip) {
   const { height, thick, depth, margin, minEdge, shade, share } = DRESS.canopy;
   building.edges
-    .filter((edge) => edge !== skip && edge.faces && edge.length >= minEdge && hash(building.index + Math.round(edge.mid[0]), 76) < share)
-    .forEach((edge) => awning()(out, frameOf(edge), [margin, edge.length - margin], [height - thick, height], [0, depth], shaded(tone, shade)));
+    .filter((edge) => edge !== skip && edge.faces && !hasArcade(edge) && edge.length >= minEdge && hash(building.index + Math.round(edge.mid[0]), 76) < share)
+    .forEach((edge) => {
+      if (QUALITY.id === "high" && edge.rowUnits > 1) pushUnitCanopies(out, building, edge);
+      else awning()(out, frameOf(edge), [margin, edge.length - margin], [height - thick, height], [0, depth], shaded(tone, shade));
+    });
 }
 
 export function dressOf(building, toneHex, { top, flat }) {

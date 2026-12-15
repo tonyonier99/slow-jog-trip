@@ -5,16 +5,23 @@ import { BOLLARD, GATE_APRON, GATE_SHADELESS, GATE_VIEW, GUARD_BOOTH, GUARD_DRUM
 import { bollardSpots, canopyColumns, sitesOf } from "./campusGatePlan.js";
 import { metricPlane } from "./chainLink.js";
 import { apronMaterial, createGateMaterials } from "./campusGateLooks.js";
-import { GROUND_LOW_SKIP, GROUND_SHADELESS, GROUND_VIEW } from "./campusGroundsConfig.js";
+import { GROUND_LOW_SKIP, GROUND_SHADELESS, GROUND_VIEW, SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { siteHedgeMeshes } from "./campusGroundsHedges.js";
-import { boardPieces, entrancePieces, floodPieces, nameWallPieces, pavingPieces, planterPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
+import { boardPieces, entrancePieces, floodPieces, letterPlate, nameWallPieces, pavingPieces, planterPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
 import { metricShape } from "./courtSurface.js";
 import { buildSchoolFront } from "./schoolFront.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 35、37 條。
+// 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS]);
+
+function pylonName() {
+  const { base, top, height, plinth } = PYLON;
+  const lean = (base[1] - top[1]) / 2;
+  const up = (SIGN_LETTERS.pylonName.lift - plinth.height) / height;
+  return letterPlate("pylonName", base[1] / 2 - lean * up, -Math.atan2(lean, height));
+}
 
 export function pylonPieces() {
   const { base, top, height, plinth, wing } = PYLON;
@@ -23,6 +30,7 @@ export function pylonPieces() {
     box("concrete", [base[0] + plinth.grow * 2, plinth.height, base[1] + plinth.grow * 2], [0, 0, 0]),
     frustum("sandstone", base, top, height, [0, plinth.height, 0]),
     slopedWall("sandstone", [near - wing.length, near], [wing.high, wing.low], wing.thick, -wing.back),
+    pylonName(),
   ];
 }
 

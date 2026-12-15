@@ -1,13 +1,18 @@
 import * as THREE from "three";
-import { beam, box, metricGrid, piece, posed, post } from "../city/landmarkParts.js";
+import { beam, box, metricGrid, piece, plate, posed, post } from "../city/landmarkParts.js";
 import { pointsAlong, segmentsOf } from "../city/planMath.js";
 import { metricPlane } from "./chainLink.js";
 import { metricShape } from "./courtSurface.js";
-import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, PORCH, ROUTE, SCREEN, STONE_POST } from "./campusGroundsConfig.js";
-import { entranceSpan, nameWallBed, screenFrame } from "./campusGroundsPlan.js";
+import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, PORCH, ROUTE, SCREEN, SIGN_LETTERS, STONE_POST } from "./campusGroundsConfig.js";
+import { entranceSpan, screenFrame } from "./campusGroundsPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 37 條。
+// 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const spread = (count, half) => Array.from({ length: count }, (_, index) => (count > 1 ? -half + (2 * half * index) / (count - 1) : 0));
+
+export function letterPlate(key, face, tilt = 0) {
+  const { size, lift, across, gap } = SIGN_LETTERS[key];
+  return plate(key, size, [across, lift, face + gap * Math.cos(tilt)], 0, tilt);
+}
 
 export function metricUv(geometry) {
   const position = geometry.getAttribute("position");
@@ -78,7 +83,7 @@ function entranceRamp() {
   return [slopedWall("granite", [x0, x1], [podium.height, ramp.low], ramp.width, z), ...rampRail(x0, x1, ramp.low, podium.height, ramp.inset + ramp.width)];
 }
 
-export const entrancePieces = () => [...entranceStairs(), ...entranceCanopy(), ...entranceDoor(), ...entranceRamp()];
+export const entrancePieces = () => [...entranceStairs(), ...entranceCanopy(), ...entranceDoor(), ...entranceRamp(), letterPlate("hallName", 0)];
 
 function porchFrame() {
   const { width, depth, eave, ridge, post: size, frame, bays } = PORCH;
@@ -105,8 +110,7 @@ export const porchPieces = () => [...porchFrame(), ...porchGlass()];
 export function nameWallPieces() {
   const { stone, plinth } = NAME_WALL;
   const back = -plinth[2] / 2 + stone[2] / 2 + 0.1;
-  const bed = nameWallBed();
-  return [box("redTile", plinth, [0, 0, 0]), box("darkStone", stone, [0, plinth[1], back])];
+  return [box("redTile", plinth, [0, 0, 0]), box("darkStone", stone, [0, plinth[1], back]), letterPlate("wallName", back + stone[2] / 2)];
 }
 
 export function boardPieces() {
