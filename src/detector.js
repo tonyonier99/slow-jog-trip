@@ -47,8 +47,24 @@ function bootWorker(fingers, delegate) {
   });
 }
 
-function postFrame(worker, video, message, onBroken) {
-  createImageBitmap(video).then(
+// iOS 的 WebKit 有些版本不能直接從 <video> 做 ImageBitmap；失敗一次就改成先畫到畫布再轉（技術規範 §13 第 1b 條）
+function frameGrabber() {
+  const canvas = document.createElement("canvas");
+  let direct = true;
+  const drawn = (video) => {
+    if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) Object.assign(canvas, { width: video.videoWidth, height: video.videoHeight });
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    return createImageBitmap(canvas);
+  };
+  const viaCanvas = (video) => {
+    direct = false;
+    return drawn(video);
+  };
+  return (video) => (direct ? createImageBitmap(video).catch(() => viaCanvas(video)) : drawn(video));
+}
+
+function postFrame(worker, grab, video, message, onBroken) {
+  grab(video).then(
     (bitmap) => worker.postMessage({ ...message, type: "frame", bitmap }, [bitmap]),
     (error) => onBroken(`取鏡頭畫面：${error.name} ${error.message}`),
   );
@@ -58,6 +74,7 @@ function workerDetector(worker, where, { onHands, onBroken }) {
   let sentAt = null;
   let arrived = null;
   let handsReady = false;
+  const grab = frameGrabber();
   worker.onmessage = ({ data }) => {
     if (data.type === "result") {
       arrived = { timeMs: data.timeMs, seen: seenFrom(data.body), hand: data.hand, ms: performance.now() - sentAt };
@@ -74,7 +91,7 @@ function workerDetector(worker, where, { onHands, onBroken }) {
     handsReady: () => handsReady,
     send(video, timeMs, job) {
       sentAt = performance.now();
-      postFrame(worker, video, { timeMs, job }, onBroken);
+      postFrame(worker, grab, video, { timeMs, job }, onBroken);
     },
     take() {
       const found = arrived;
