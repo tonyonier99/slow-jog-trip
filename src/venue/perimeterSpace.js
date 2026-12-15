@@ -1,6 +1,7 @@
 import { ROADS } from "../city/cityConfig.js";
 import { distanceToSegment, insideRing, segmentsOf } from "../city/planMath.js";
 import { SPACE } from "./perimeterConfig.js";
+import { landmarkSolids } from "./landmarkFootprint.js";
 
 const closed = (ring) => [...ring, ring[0]];
 const nearLine = (x, z, line, reach) => segmentsOf(line).some(([a, b]) => distanceToSegment(x, z, a, b) < reach);
@@ -9,7 +10,7 @@ const nearCircle = (x, z, circle, clear) => Math.hypot(circle.x - x, circle.z - 
 
 function plannedRings(layout, plan) {
   const areas = plan.areas.filter((area) => SPACE.areaKinds.includes(area.kind));
-  return [...layout.solids, ...[...plan.buildings, ...plan.courts, ...plan.pools, ...plan.landmarks, ...areas].map((item) => item.ring)];
+  return [...layout.solids, ...plan.landmarks.flatMap(landmarkSolids), ...[...plan.buildings, ...plan.courts, ...plan.pools, ...plan.landmarks, ...areas].map((item) => item.ring)];
 }
 
 function plannedCircles(layout, plan) {

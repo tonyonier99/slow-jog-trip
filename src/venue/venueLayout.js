@@ -8,6 +8,7 @@ import { grabSetOf } from "./grabPlace.js";
 import { standStops } from "./standStops.js";
 import { movedKit } from "./kitMoves.js";
 import { rubberShadeOf, rubberTone } from "./rubberTone.js";
+import { landmarkSolids } from "./landmarkFootprint.js";
 
 const DEG = Math.PI / 180;
 const FENCE_STEP = 1;
@@ -152,7 +153,7 @@ export function layoutOf(venueId) {
   });
 }
 
-export const surroundSolids = (plan) => [...plan.landmarks, ...plan.pools].map((item) => item.ring);
+export const surroundSolids = (plan) => [...plan.landmarks.flatMap(landmarkSolids), ...plan.pools.map((item) => item.ring)];
 
 export function wallStops(plan) {
   return plan.walls.flatMap(({ kind, line }) => {

@@ -8,12 +8,12 @@ const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, i
 
 const T = RENYAN.trim;
 
-function paneBox([w, h, d], [x, y, z]) {
+function paneBox([w, h, d], [x, y, z], material = SKIN.pane) {
   const geometry = new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z);
   const uv = geometry.getAttribute("uv");
   const seed = 1 + (Math.round(Math.abs(x * T.seed[0] + y * T.seed[1])) % T.seed[2]);
   for (let index = 0; index < uv.count; index += 1) uv.setX(index, uv.getX(index) * T.uvShrink + seed);
-  return piece(SKIN.pane, geometry);
+  return piece(material, geometry);
 }
 
 function zonesOf(width) {
@@ -69,20 +69,22 @@ function endBay(depth, side, zones, height) {
     box(SKIN.brick, [endCorner, height - base * floor, outer + T.corner], [side * (zones.red[1] + zones.e - endCorner / 2), base * floor, 0]),
     ...panes,
     frustum(endRoof.material, [zones.e + 2 * endRoof.eave, outer + 2 * endRoof.eave], [zones.e * T.roofTop[0], outer * T.roofTop[1]], endRoof.rise, [centre, height, 0]),
+    box(RENYAN.endCornice.material, [zones.e + 2 * RENYAN.endCornice.out, RENYAN.endCornice.height, outer + 2 * RENYAN.endCornice.out], [centre, RENYAN.endCornice.storey * floor - RENYAN.endCornice.height, 0]),
   ];
 }
 
 function centreTower(depth, zones, height) {
-  const { floor, base, centre: c, proud } = RENYAN;
+  const { floor, base, glassStoreys, centre: c, proud } = RENYAN;
   const outer = depth + 2 * (proud + T.centreOut);
-  const top = height + c.rise;
-  const fins = range(0, c.fins).map((index) => box(SKIN.cream, [c.fin, top - base * floor, outer + 2 * c.proud], [((index + 0.5) / c.fins - 0.5) * (zones.centre - c.fin), base * floor, 0]));
+  const [top, foot, finTop] = [height + c.rise, base * floor, glassStoreys[1] * floor];
+  const fins = range(0, c.fins).map((index) => box(SKIN.cream, [c.fin, finTop - foot, outer + 2 * c.proud], [((index + 0.5) / c.fins - 0.5) * (zones.centre - c.fin), foot, 0]));
   const lip = outer + 2 * c.proud + T.lip;
   const { oculus: o } = c;
   return [
-    box(SKIN.cream, [zones.centre, top, outer], [0, 0, 0]),
+    box(SKIN.cream, [zones.centre, top - foot, outer], [0, foot, 0]),
     ...fins,
-    ...loggia(zones.centre, outer + 2 * c.proud, top - T.cap),
+    ...loggia(c.loggia, zones.centre, outer + 2 * c.proud, top - T.cap - c.loggia.height, -1),
+    ...loggia(c.slots, zones.centre, outer, finTop + c.slots.gap, 1),
     box(SKIN.cream, [zones.centre + T.capOver, T.cap, lip], [0, top - T.cap, 0]),
     frustum(SKIN.cream, [zones.centre + T.capOver, lip], [T.ridge, lip], c.gable, [0, top, 0]),
     disc(o.rim, o.radius + o.ring, lip + T.oculusRing, [0, top + o.lift, 0], o.sides),
@@ -90,15 +92,15 @@ function centreTower(depth, zones, height) {
   ];
 }
 
-function loggia(wide, deep, under) {
-  const { height, openings, pier, proud, rail, railThick, material, railMaterial } = RENYAN.centre.loggia;
-  const face = -deep / 2 - T.loggiaGap;
+function loggia(spec, wide, deep, bottom, sign) {
+  const { height, openings, pier, proud, rail, railThick, material, railMaterial } = spec;
+  const face = sign * (deep / 2 + T.loggiaGap);
+  const front = face + (sign * proud) / 2;
   const pitch = (wide - pier) / openings;
-  const bottom = under - height;
   return [
     box(material, [wide - pier, height, T.loggiaGap * 2], [0, bottom, face]),
-    ...range(0, openings + 1).map((index) => box(SKIN.cream, [pier, height, proud], [-wide / 2 + pier / 2 + index * pitch, bottom, face - proud / 2])),
-    box(railMaterial, [wide - pier, railThick, railThick], [0, bottom + rail, face - proud / 2]),
+    ...range(0, openings + 1).map((index) => box(SKIN.cream, [pier, height, proud], [-wide / 2 + pier / 2 + index * pitch, bottom, front])),
+    ...(rail > 0 ? [box(railMaterial, [wide - pier, railThick, railThick], [0, bottom + rail, front])] : []),
   ];
 }
 
@@ -107,7 +109,7 @@ function podium(depth, zones) {
   const reach = zones.red[1];
   const count = Math.floor((2 * reach) / p.bay);
   const pitch = (2 * reach) / count;
-  const bays = range(0, count).map((index) => -reach + (index + 0.5) * pitch).filter((x) => Math.abs(x) > zones.centre / 2 + p.glass / 2);
+  const bays = range(0, count).map((index) => -reach + (index + 0.5) * pitch);
   const tall = base * floor - 2 * p.from;
   return [
     box(SKIN.podium, [2 * reach, base * floor, depth + T.podiumSkin], [0, 0, 0]),
@@ -115,7 +117,7 @@ function podium(depth, zones) {
     box(SKIN.podium, [2 * reach, p.from, depth + 2 * proud], [0, 0, 0]),
     box(SKIN.podium, [2 * reach, p.from + T.podiumHead, depth + 2 * proud], [0, base * floor - p.from - T.podiumHead, 0]),
     ...bays.flatMap((x) => [
-      paneBox([p.glass, tall, depth + T.podiumGlass], [x, p.from, 0]),
+      paneBox([p.glass, tall, depth + T.podiumGlass], [x, p.from, 0], SKIN.lobby),
       box(p.bandMaterial, [p.glass, p.band, depth + T.bandOut], [x, floor - p.band / 2, 0]),
     ]),
   ];

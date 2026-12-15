@@ -1,11 +1,12 @@
-import { footprintBox } from "../city/landmarkPick.js";
 import * as THREE from "three";
 import { box, piece, posed, post } from "../city/landmarkParts.js";
-import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
+import { CLIMB_TOWER, GYM_DRUM, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
 import { CAMPUS } from "./venueKitConfig.js";
 import { gymDress } from "./landmarkDress.js";
 import { renyanTower } from "./renyanTower.js";
 import { drumLink, drumLocal, gymDrum } from "./gymDrum.js";
+import { gymDecks, gymStair } from "./gymStair.js";
+import { landmarkFit } from "./landmarkFootprint.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -78,7 +79,8 @@ function gym(fit) {
   const side = Math.sign(at[0]) || 1;
   const cut = Math.max(0, fit.width / 2 - Math.abs(at[0]));
   const core = gymCore({ ...fit, width: fit.width - cut }).map((item) => posed(item, { at: [(-side * cut) / 2, 0, 0] }));
-  return [...core, ...gymDrum(at), ...drumLink(fit, at, side)];
+  const extras = GYM_DRUM.fine ? gymDecks(fit, at) : [];
+  return [...core, ...gymDrum(at), ...drumLink(fit, at, side), ...gymStair(fit, at), ...extras];
 }
 
 function pavilion(side) {
@@ -110,8 +112,6 @@ function climbing(fit) {
 const MODELS = Object.freeze({ tower: renyanTower, gym, climbing });
 
 export function landmarkPieces(landmark) {
-  const [cx, cz] = footprintBox(landmark, [0, 1]).center;
-  const far = Math.hypot(cx, cz) || 1;
-  const fit = footprintBox(landmark, [-cx / far, -cz / far]);
+  const fit = landmarkFit(landmark);
   return MODELS[landmark.kind](fit, landmark).map((item) => posed(item, { yaw: fit.yaw, at: [fit.center[0], 0, fit.center[1]] }));
 }

@@ -3,6 +3,7 @@ import { CITY } from "./cityConfig.js";
 import { DRESS } from "./dressConfig.js";
 import { frameOf, pushBox, pushSolidBox } from "./detailBuffers.js";
 import { pushSawtooth } from "./namedSawtooth.js";
+import { pushCorridorDrips, pushCorridorPosts, pushEave, pushStairCore } from "./namedDetails.js";
 import { QUALITY } from "../quality.js";
 
 export function namedLookOf(building, center) {
@@ -86,14 +87,28 @@ function pushFascia(out, building, { color, share, low, high, out: reach }) {
   pushSolidBox(out, frameOf(edge), [0, edge.length * share], [low, high], [0, reach], new THREE.Color(color));
 }
 
-function pushPorch(out, building, { color, post, along, width, depth, low, high, postSize, postInset }) {
-  const edge = longEdges(building).filter((item) => !facingField(item)).reduce((best, item) => (item.length > best.length ? item : best));
+const gapTo = (edge, [x, z]) => Math.hypot(edge.mid[0] - x, edge.mid[1] - z);
+const porchEdge = (building, near) => longEdges(building).reduce((best, item) => (gapTo(item, near) < gapTo(best, near) ? item : best));
+
+function porchAlong(edge, [x, z], { along, width }) {
+  const [dx, dz] = [(edge.b[0] - edge.a[0]) / edge.length, (edge.b[1] - edge.a[1]) / edge.length];
+  const s = (x - edge.a[0]) * dx + (z - edge.a[1]) * dz;
+  return Math.min(edge.length - width / 2, Math.max(width / 2, s + (along - 0.5) * width));
+}
+
+function pushPorch(out, building, { color, post, along, width, depth, low, high, postSize, postInset, near, soffit, sign, plinth }) {
+  const edge = porchEdge(building, near);
   const frame = frameOf(edge);
-  const at = edge.length * along;
+  const at = porchAlong(edge, near, { along, width });
   pushSolidBox(out, frame, [at - width / 2, at + width / 2], [low, high], [0, depth], new THREE.Color(color));
+  pushSolidBox(out, frame, [at - width / 2 + soffit.inset, at + width / 2 - soffit.inset], [low - soffit.height, low], [0, depth - soffit.inset], new THREE.Color(soffit.color));
+  const [s0, s1] = [at - (width * sign.share) / 2, at + (width * sign.share) / 2];
+  pushBox(out, frame, [s0, s1], [low + (high - low) * sign.low, low + (high - low) * sign.high], [depth, depth + sign.proud], new THREE.Color(sign.color));
   [-1, 1].forEach((side) => {
     const x = at + side * (width / 2 - postSize);
-    pushSolidBox(out, frame, [x - postSize / 2, x + postSize / 2], [0, low], [depth - postInset - postSize, depth - postInset], new THREE.Color(post));
+    const span = [depth - postInset - postSize, depth - postInset];
+    pushSolidBox(out, frame, [x - postSize / 2 - plinth.out, x + postSize / 2 + plinth.out], [0, plinth.height], [span[0] - plinth.out, span[1] + plinth.out], new THREE.Color(plinth.color));
+    pushSolidBox(out, frame, [x - postSize / 2, x + postSize / 2], [plinth.height, low - soffit.height], span, new THREE.Color(post));
   });
 }
 
@@ -127,4 +142,13 @@ export function pushNamedDress(out, building, top, corridor) {
   if (look.sawtooth) pushSawtooth(out, building, top, look.sawtooth);
   if (look.porch) pushPorch(out, building, look.porch);
   if (look.railSlots && corridor && QUALITY.id === "high") pushRailSlots(out, building, look.railSlots, [corridor]);
+  if (corridor) pushCorridorExtras(out, building, top, corridor);
+}
+
+function pushCorridorExtras(out, building, top, corridor) {
+  const look = building.named;
+  if (look.stairCore) pushStairCore(out, building, top, corridor, look.stairCore);
+  if (look.eave) pushEave(out, top, corridor, look.eave);
+  if (look.posts) pushCorridorPosts(out, building, corridor, look.posts);
+  if (look.drips && QUALITY.id === "high") pushCorridorDrips(out, building, corridor, building.tone, look.drips);
 }

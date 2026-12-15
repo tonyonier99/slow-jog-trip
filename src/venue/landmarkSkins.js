@@ -87,17 +87,29 @@ function glassNormal(look) {
 `;
 }
 
+function dripsOf({ every, sill, reach, depth, columns }) {
+  return `
+{
+  float below = ${f(sill)} - mod(vSkinPos.y, ${f(every)});
+  float drip = smoothstep(0.45, 0.85, skinNoise(vec2(skinFace().x * ${f(columns)}, floor(vSkinPos.y / ${f(every)}) * 3.7)));
+  diffuseColor.rgb *= 1.0 - ${f(depth)} * drip * step(0.0, below) * exp(-below / ${f(reach)}) * (1.0 - step(0.5, abs(normalize(vSkinNormal).y)));
+}
+`;
+}
+
 function weatherOf(W) {
+  const moss = W.moss ? `diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${linear(W.moss.tint)}, ${f(W.moss.share)} * runs * upright);` : "";
   return `
 {
   vec2 face = skinFace();
   float upright = 1.0 - step(0.5, abs(normalize(vSkinNormal).y));
   float runs = smoothstep(0.5, 0.88, skinNoise(vec2(face.x * ${f(W.streakScale)}, face.y * ${f(W.streakStretch)})));
+  ${moss}
   diffuseColor.rgb *= 1.0 - ${f(W.streak)} * runs * upright;
   diffuseColor.rgb *= 1.0 - ${f(W.base)} * (1.0 - smoothstep(0.0, ${f(W.baseReach)}, vSkinPos.y)) * upright;
   diffuseColor.rgb *= 1.0 + ${f(W.patch)} * (skinNoise(face * ${f(W.patchScale)}) - 0.5) * 2.0;
 }
-`;
+${W.drips ? dripsOf(W.drips) : ""}`;
 }
 
 function stripesOf({ red, light, every, lightShare, soft }) {
@@ -148,5 +160,6 @@ export function landmarkSkins(textures) {
     [SKIN_KEYS.pane, glassSkin(S.pane, "pane", PANE_CELL)],
     [SKIN_KEYS.curtain, glassSkin(S.curtain, "curtain", WORLD_CELL(S.curtain))],
     [SKIN_KEYS.shopfront, glassSkin(S.shopfront, "shopfront", WORLD_CELL(S.shopfront))],
+    [SKIN_KEYS.lobby, glassSkin(S.lobby, "lobby", PANE_CELL)],
   ];
 }

@@ -10,6 +10,7 @@ import { createVenueMaterials, quietNets } from "./venueMaterials.js";
 import { buildPalms } from "./venuePalms.js";
 import { arcPieces, standPieces } from "./venueStands.js";
 import { landmarkPieces } from "./campusLandmarks.js";
+import { buildLandmarkGreens } from "./landmarkGreens.js";
 import { buildSurrounds, wallPieces } from "./venueSurrounds.js";
 import { propPieces } from "./fieldProps.js";
 import { kerbPieces, trackDetail } from "./trackDetail.js";
@@ -51,7 +52,7 @@ export function createVenue(layout, textures, troupe, plan, plants) {
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), trackDetail(layout), structures(layout, textures, plan), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), trackDetail(layout), structures(layout, textures, plan), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

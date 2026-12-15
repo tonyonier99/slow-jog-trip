@@ -47,7 +47,7 @@ export const meshKey = (color) => `${MESH}${color.toString(COLOR_BASE)}`;
 export const wireKey = (color) => `${WIRE}${color.toString(COLOR_BASE)}`;
 
 const netted = (name) => chainLinkMaterial(NETTING[name].color, NETTING[name], `venue-net-${name}`);
-const NETTED = Object.freeze({ net: "goal", cageNet: "cage", railBars: "rail", ladderRungs: "rungs" });
+const NETTED = Object.freeze({ net: "goal", cageNet: "cage", railBars: "rail", ladderRungs: "rungs", gridRail: "grid" });
 
 export function quietNets(group) {
   group.children.filter((mesh) => mesh.material.transparent).forEach((mesh) => {

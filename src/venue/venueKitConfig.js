@@ -50,6 +50,7 @@ export const NETTING = Object.freeze({
   cage: netting(0x2b2f2c, 0.1, 0.09, { knot: Object.freeze({ size: 1.1, shade: 0.9 }) }),
   rail: netting(0x8b4f33, 0.12, 0.3, { bars: true, roughness: 0.7 }),
   rungs: netting(0x9aa1a6, 0.3, 0.16, { bars: true, roughness: 0.45, metalness: 0.6 }),
+  grid: netting(0xe2e4e1, 0.075, 0.13, { roughness: 0.55, metalness: 0.2 }),
 });
 
 export const FENCE_LOOK = Object.freeze({
