@@ -91,7 +91,7 @@ function sideOf(building, front) {
   return building.edges[(index + 1) % building.edges.length];
 }
 
-export function pushTownhouse(buffers, building, { arcade = true, board = true } = {}) {
+export function pushTownhouse(buffers, building, { arcade = true, board = true, windows = true } = {}) {
   const left = meter(buffers);
   const roof = wallTopOf(building);
   const [front] = frontEdges(building);
@@ -110,6 +110,7 @@ export function pushTownhouse(buffers, building, { arcade = true, board = true }
   pushYard(buffers, front);
   pushFrontLife(buffers, building, front, restOf(front, door));
   pushSideYard(buffers, building, sideOf(building, front));
+  if (!windows) return;
   pushWindows(buffers, building, front, { skip: door ? [door] : [], left, reserve: FARM.frontReserve });
   pushOtherWindows(buffers, building, front, left);
 }
@@ -131,7 +132,7 @@ function ridgeTankSpot(building) {
   return [cx + axis[0] * along, cz + axis[1] * along];
 }
 
-export function pushFarmhouse(buffers, building, look) {
+export function pushFarmhouse(buffers, building, look, { windows = true } = {}) {
   const left = meter(buffers);
   pushGableTrim(buffers, building, look);
   const { radius, height, ridgeLegs, sides } = FARM.tank;
@@ -144,6 +145,7 @@ export function pushFarmhouse(buffers, building, look) {
   pushYard(buffers, front);
   pushFrontLife(buffers, building, front, restOf(front, door));
   pushSideYard(buffers, building, sideOf(building, front));
+  if (!windows) return;
   pushWindows(buffers, building, front, { skip: door ? [door] : [], left, reserve: FARM.frontReserve });
   pushOtherWindows(buffers, building, front, left);
 }

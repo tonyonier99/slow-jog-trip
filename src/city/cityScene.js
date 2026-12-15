@@ -13,6 +13,7 @@ import { buildGround, groundSide } from "./cityGeometry.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";
 import { buildRiverbank } from "./riverbank.js";
 import { buildTerraces } from "./riverTerraces.js";
+import { buildReedBeds } from "./reedBeds.js";
 import { createFacadeMaterials } from "./facadeMaterial.js";
 import { buildShopSigns } from "./shopSigns.js";
 import { localeFor } from "../street/locale.js";
@@ -137,6 +138,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
     buildGround(plan, water.material, waterside, pits, CITY.groundSetts ? mats.paving : mats.concrete, look),
     buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }),
     buildTerraces(plan, look),
+    buildReedBeds(plan),
     cutMeshes(buildRoads(plan, collision.probe, mats), pits, "road"),
     buildFurniture(plan, placed, loaded),
     buildPoles(placed.poles, placed.wires),
@@ -235,7 +237,7 @@ export async function createCity(container, report) {
   const troupe = castTroupe();
   const world = buildWorld(prepared, loaded, renderer, troupe);
   scene.add(...world.parts);
-  const lighting = { scene, renderer, sun, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
+  const lighting = { scene, renderer, sun, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
   let sunOffset = await applyTime(lighting, SKY.defaultTime);
   world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
   const people = createPeople(scene, prepared, troupe, report);

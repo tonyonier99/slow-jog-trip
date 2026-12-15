@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
+import { withBankWear } from "./bankWear.js";
 
 const DRY = Object.freeze([1, 1, 1]);
 const TRIANGLES = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -46,7 +47,9 @@ export function masonryMesh(buffers, textures) {
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffers.uv, 2));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(buffers.color, 3));
   geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ ...textures.set(BANK.texture), color: BANK.tint, vertexColors: true, side: THREE.DoubleSide }));
+  const plain = new THREE.MeshStandardMaterial({ ...textures.set(BANK.texture), color: BANK.tint, vertexColors: true, side: THREE.DoubleSide });
+  const material = BANK.wear ? withBankWear(plain, { tile: BANK.tile, waterline: -BANK.drop, top: WATERSIDE.wall.top }) : plain;
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;
 }

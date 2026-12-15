@@ -11,7 +11,7 @@ function lampPlacements(plan, probe) {
   const placements = [];
   plan.roads.forEach((road, index) => {
     const profile = profileOf(road);
-    if (!profile?.drivable) return;
+    if (!profile?.drivable || (CITY.lampClasses && !CITY.lampClasses.includes(road.class))) return;
     const side = index % 2 === 0 ? 1 : -1;
     const edge = profile.carriage / 2 + (profile.sidewalk ? FURNITURE.lampOffset : -FURNITURE.lampOffset);
     offsetPieces(road.line, side * edge, FURNITURE.lampSpacing).forEach((piece) => {
@@ -66,7 +66,8 @@ const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.o
 
 function bushPlacements(plan, probe) {
   const { least, spread } = PLACING.bushScale;
-  return parkSpots(plan, PARKS.bushSpacing, SALT.bushSpot, PARKS.bushKinds)
+  const mapped = plan.points.filter((point) => point.kind === "shrub").map(({ at }, index) => ({ at, seed: SEED.mapped + index }));
+  return [...parkSpots(plan, PARKS.bushSpacing, SALT.bushSpot, PARKS.bushKinds), ...mapped]
     .map(({ at: [x, z], seed }) => ({ x, z, yaw: hash(seed, SALT.bushYaw) * Math.PI * 2, scale: least + hash(seed, SALT.bushScale) * spread, tint: FURNITURE.leafColors[Math.floor(hash(seed, SALT.bushTint) * FURNITURE.leafColors.length)] }))
     .filter(clearGround(probe));
 }

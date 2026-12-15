@@ -9,6 +9,7 @@ import { cutLine } from "./waterPlan.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
 import { areaTile } from "./areaMaterial.js";
 import { SHORE } from "./cityConfig.js";
+import { pushRailDress } from "./riverRails.js";
 
 const FLAT_TURN = -Math.PI / 2;
 const SKIRT_PROBE = 0.5;
@@ -51,6 +52,7 @@ function pushTrim(buffers, bank, tones, gates, probe) {
   if (!tones.rail || !bank.rail || bank.sea || probe.inBuilding(...shifted(midOf(bank.a, bank.b), bank.out, back))) return;
   [height, height * mid].forEach((y) => pushSolidBox(buffers, frame, [0, length], [y - bar, y], [back, back + bar], tones.rail));
   for (let s = 0; s < length; s += postStep) pushSolidBox(buffers, frame, [s, s + post], [lift, height], [back, back + post], tones.rail);
+  if (BANK.railDress) pushRailDress(buffers, frame, length, { ...WATERSIDE.rail, lift }, Math.abs(Math.round(bank.a[0] * 7 + bank.a[1] * 13)));
 }
 
 function trimMesh(waterside, probe, material) {

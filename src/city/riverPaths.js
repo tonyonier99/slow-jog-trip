@@ -1,0 +1,94 @@
+import * as THREE from "three";
+import { extendShader, injectAfter } from "../shaderInject.js";
+import { ROADS } from "./cityConfig.js";
+import { tintedCopy } from "./paving.js";
+import { segmentsOf } from "./planMath.js";
+import { PATH_LOOK as P } from "./qijiaochuanLook.js";
+
+const PATH_CLASS = "path";
+const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
+const f = (value) => value.toFixed(4);
+const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
+
+const HEAD = `
+attribute vec3 aPath;
+varying vec3 vPath;
+`;
+
+const FRAGMENT_HEAD = `
+varying vec3 vPath;
+float pathHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float pathNoise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 blend = smoothstep(0.0, 1.0, fract(p));
+  return mix(mix(pathHash(cell), pathHash(cell + vec2(1.0, 0.0)), blend.x), mix(pathHash(cell + vec2(0.0, 1.0)), pathHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
+}
+`;
+
+const BODY = `
+{
+  float along = vPath.x;
+  float pathHalf = vPath.z;
+  float across = vPath.y * pathHalf;
+  float edge = pathHalf - abs(across);
+  float near = 1.0 - smoothstep(${f(P.fade[0])}, ${f(P.fade[1])}, length(vViewPosition));
+  float slab = floor(along / ${f(P.joint)});
+  diffuseColor.rgb *= mix(${f(P.slabTone[0])}, ${f(P.slabTone[1])}, pathHash(vec2(slab, 7.0)));
+  float toJoint = abs(fract(along / ${f(P.joint)} + 0.5) - 0.5) * ${f(P.joint)};
+  diffuseColor.rgb *= 1.0 - ${f(P.jointDepth)} * (1.0 - smoothstep(0.0, ${f(P.jointWidth)}, toJoint)) * near;
+  diffuseColor.rgb *= 1.0 - ${f(P.stain.depth)} * smoothstep(0.55, 0.85, pathNoise(vec2(along, across) * ${f(P.stain.scale)} + 4.0));
+  diffuseColor.rgb *= 1.0 - ${f(P.edgeDirt.depth)} * (1.0 - smoothstep(0.0, ${f(P.edgeDirt.width)}, edge)) * (0.6 + 0.4 * pathNoise(vec2(along * 1.7, across)));
+  float track = 1.0 - smoothstep(0.0, ${f(P.track.width)}, abs(abs(across) - ${f(P.track.offset)}));
+  diffuseColor.rgb *= 1.0 - ${f(P.track.depth)} * track;
+  float ridge = abs(pathNoise(vec2(along, across) * ${f(P.crack.scale)}) + 0.5 * pathNoise(vec2(along, across) * ${f(P.crack.scale * 2.7)} + 5.0) - 0.75);
+  float crack = (1.0 - smoothstep(0.0, ${f(P.crack.width)}, ridge)) * smoothstep(0.55, 0.75, pathNoise(vec2(along, across) * 0.08 + 21.0)) * near;
+  diffuseColor.rgb *= 1.0 - ${f(P.crack.depth)} * crack;
+  float line = 1.0 - smoothstep(0.0, 0.008, abs(edge - ${f(P.edgeLine.inset + P.edgeLine.width / 2)}) - ${f(P.edgeLine.width / 2)});
+  float paint = line * (1.0 - ${f(P.edgeLine.worn)} * smoothstep(0.45, 0.8, pathNoise(vec2(along * 1.3, across * 4.0))));
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(P.edgeLine.color)}, paint);
+}
+`;
+
+function pathMaterial(concrete) {
+  const base = tintedCopy(concrete, P.tint);
+  return extendShader(base, "river-path", (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", HEAD), "#include <begin_vertex>", "vPath = aPath;");
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", BODY);
+  });
+}
+
+function pushSegment(buffers, [a, b], half, start) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (length === 0) return start;
+  const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  const [cx, cz, sx, sz] = [ux * half, uz * half, uz * half, -ux * half];
+  const corners = [
+    [a[0] - cx + sx, a[1] - cz + sz, start - half, 1],
+    [a[0] - cx - sx, a[1] - cz - sz, start - half, -1],
+    [b[0] + cx - sx, b[1] + cz - sz, start + length + half, -1],
+    [b[0] + cx + sx, b[1] + cz + sz, start + length + half, 1],
+  ];
+  QUAD.forEach((index) => {
+    const [x, z, along, side] = corners[index];
+    buffers.position.push(x, ROADS.path.lift, z);
+    buffers.uv.push(x / P.tile, z / P.tile);
+    buffers.path.push(along, side, half);
+  });
+  return start + length;
+}
+
+export function buildRiverPaths(plan, concrete) {
+  const buffers = { position: [], uv: [], path: [] };
+  plan.roads.filter((road) => road.class === PATH_CLASS).forEach((road) => {
+    const half = (road.width ?? ROADS.path.width) / 2;
+    segmentsOf(road.line).reduce((start, segment) => pushSegment(buffers, segment, half, start), 0);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffers.position, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffers.uv, 2));
+  geometry.setAttribute("aPath", new THREE.Float32BufferAttribute(buffers.path, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffers.position.map((_, index) => (index % 3 === 1 ? 1 : 0)), 3));
+  const mesh = new THREE.Mesh(geometry, pathMaterial(concrete));
+  mesh.receiveShadow = true;
+  return mesh;
+}

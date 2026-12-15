@@ -6,6 +6,7 @@ import { segmentsOf } from "./planMath.js";
 import { createStrip } from "./ribbon.js";
 import { withCurbFace, withPaintWear } from "./groundWear.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
+import { buildRiverPaths } from "./riverPaths.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const lineY = (profile) => profile.lift + ROAD_DETAIL.lineLift;
@@ -33,7 +34,7 @@ function surfaces(roads, mats, probe) {
   group.add(asphalt.mesh(mats.asphalt));
   if (!stone.isEmpty()) group.add(stone.mesh(mats.paving));
   Object.entries(ROADS).forEach(([roadClass, spec]) => {
-    if (spec.drivable) return;
+    if (spec.drivable || (CITY.pathLook && roadClass === "path")) return;
     const material = spec.surface === "paving" || CITY.groundSetts ? mats.paving : tintedCopy(mats.concrete, spec.tint);
     const strip = footStrip(roads, roadClass, spec, material.userData.tile, probe);
     if (!strip.isEmpty()) group.add(strip.mesh(material));
@@ -108,6 +109,7 @@ export function buildRoads(plan, probe, mats) {
   const paint = markings(roads, probe);
   crosswalks(plan, probe, paint);
   const group = new THREE.Group();
+  if (CITY.pathLook) group.add(buildRiverPaths(plan, mats.concrete));
   group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   return group;
 }

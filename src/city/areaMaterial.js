@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { cloneWithHooks } from "../shaderInject.js";
 import { AREAS } from "./cityConfig.js";
 import { withGroundNoise } from "./groundNoise.js";
+import { withGrassVariety } from "./grassVariety.js";
 
 const PLAIN = "plain";
 const PLAIN_ROUGHNESS = 0.95;
@@ -15,12 +16,14 @@ export function createAreaLook(textures) {
   const made = new Map();
   const base = (kind) => {
     const texture = areaTexture(kind);
-    if (!made.has(texture)) {
+    const key = `${texture}|${Boolean(AREAS[kind].variety)}`;
+    if (!made.has(key)) {
       const maps = texture === PLAIN ? { roughness: PLAIN_ROUGHNESS } : textures.set(texture);
       const relief = new THREE.Vector2(1, 1).multiplyScalar(AREAS[kind].relief ?? 1);
-      made.set(texture, withGroundNoise(new THREE.MeshStandardMaterial({ ...maps, vertexColors: true, normalScale: relief })));
+      const noisy = withGroundNoise(new THREE.MeshStandardMaterial({ ...maps, vertexColors: true, normalScale: relief }));
+      made.set(key, AREAS[kind].variety ? withGrassVariety(noisy) : noisy);
     }
-    return made.get(texture);
+    return made.get(key);
   };
   const toned = (kind, tint) => ({ vertexColors: false, color: new THREE.Color(tint ?? areaTint(kind)) });
   return Object.freeze({

@@ -107,8 +107,8 @@ function scaleEmissive(scene, factor, lampLook) {
   });
 }
 
-export async function applyTime({ scene, renderer, sun, lamps }, timeId) {
-  const time = TIMES[timeId];
+export async function applyTime({ scene, renderer, sun, lamps, tune }, timeId) {
+  const time = { ...TIMES[timeId], ...(tune?.[timeId] ?? {}) };
   latestRequest += 1;
   const request = latestRequest;
   const sky = await loadSky(time.sky, time.cityGlow);

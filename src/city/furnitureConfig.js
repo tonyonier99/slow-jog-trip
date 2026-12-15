@@ -45,7 +45,7 @@ export const EXPRESSWAY_LOOK = Object.freeze({
 });
 
 export const FURNITURE_PLACING = Object.freeze({
-  seed: Object.freeze({ area: 7919, snap: 3, column: 31 }),
+  seed: Object.freeze({ area: 7919, snap: 3, column: 31, mapped: 104729 }),
   salt: Object.freeze({ bushSpot: 80, bushYaw: 84, bushScale: 85, bushTint: 86, treeSpot: 90, treeYaw: 5, treeScale: 6, treeTint: 8 }),
   bushScale: Object.freeze({ least: 0.7, spread: 0.8 }),
 });
