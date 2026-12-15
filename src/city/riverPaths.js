@@ -25,16 +25,16 @@ float pathNoise(vec2 p) {
 }
 `;
 
-const BODY = `
+const body = ({ joint, lines }) => `
 {
   float along = vPath.x;
   float pathHalf = vPath.z;
   float across = vPath.y * pathHalf;
   float edge = pathHalf - abs(across);
   float near = 1.0 - smoothstep(${f(P.fade[0])}, ${f(P.fade[1])}, length(vViewPosition));
-  float slab = floor(along / ${f(P.joint)});
+  float slab = floor(along / ${f(joint)});
   diffuseColor.rgb *= mix(${f(P.slabTone[0])}, ${f(P.slabTone[1])}, pathHash(vec2(slab, 7.0)));
-  float toJoint = abs(fract(along / ${f(P.joint)} + 0.5) - 0.5) * ${f(P.joint)};
+  float toJoint = abs(fract(along / ${f(joint)} + 0.5) - 0.5) * ${f(joint)};
   diffuseColor.rgb *= 1.0 - ${f(P.jointDepth)} * (1.0 - smoothstep(0.0, ${f(P.jointWidth)}, toJoint)) * near;
   diffuseColor.rgb *= 1.0 - ${f(P.stain.depth)} * smoothstep(0.55, 0.85, pathNoise(vec2(along, across) * ${f(P.stain.scale)} + 4.0));
   diffuseColor.rgb *= 1.0 - ${f(P.edgeDirt.depth)} * (1.0 - smoothstep(0.0, ${f(P.edgeDirt.width)}, edge)) * (0.6 + 0.4 * pathNoise(vec2(along * 1.7, across)));
@@ -45,15 +45,17 @@ const BODY = `
   diffuseColor.rgb *= 1.0 - ${f(P.crack.depth)} * crack;
   float line = 1.0 - smoothstep(0.0, 0.008, abs(edge - ${f(P.edgeLine.inset + P.edgeLine.width / 2)}) - ${f(P.edgeLine.width / 2)});
   float paint = line * (1.0 - ${f(P.edgeLine.worn)} * smoothstep(0.45, 0.8, pathNoise(vec2(along * 1.3, across * 4.0))));
-  diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(P.edgeLine.color)}, paint);
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(P.edgeLine.color)}, paint * ${lines ? "1.0" : "0.0"});
 }
 `;
 
-function pathMaterial(concrete) {
-  const base = tintedCopy(concrete, P.tint);
-  return extendShader(base, "river-path", (shader) => {
+const PLAIN = Object.freeze({ tint: P.tint, joint: P.joint, lines: true });
+
+function pathMaterial(concrete, look) {
+  const base = tintedCopy(concrete, look.tint);
+  return extendShader(base, `river-path-${look.joint}-${look.lines}`, (shader) => {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", HEAD), "#include <begin_vertex>", "vPath = aPath;");
-    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", BODY);
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", body(look));
   });
 }
 
@@ -77,9 +79,9 @@ function pushSegment(buffers, [a, b], half, start) {
   return start + length;
 }
 
-export function buildRiverPaths(plan, concrete) {
+function pathMesh(roads, material) {
   const buffers = { position: [], uv: [], path: [] };
-  plan.roads.filter((road) => road.class === PATH_CLASS).forEach((road) => {
+  roads.forEach((road) => {
     const half = (road.width ?? ROADS.path.width) / 2;
     segmentsOf(road.line).reduce((start, segment) => pushSegment(buffers, segment, half, start), 0);
   });
@@ -88,7 +90,20 @@ export function buildRiverPaths(plan, concrete) {
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(buffers.uv, 2));
   geometry.setAttribute("aPath", new THREE.Float32BufferAttribute(buffers.path, 3));
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffers.position.map((_, index) => (index % 3 === 1 ? 1 : 0)), 3));
-  const mesh = new THREE.Mesh(geometry, pathMaterial(concrete));
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;
+}
+
+export function buildRiverPaths(plan, concrete) {
+  const paths = plan.roads.filter((road) => road.class === PATH_CLASS);
+  const named = P.named ?? {};
+  const plain = paths.filter((road) => !named[road.name]);
+  const group = new THREE.Group();
+  group.add(pathMesh(plain, pathMaterial(concrete, PLAIN)));
+  Object.entries(named).forEach(([name, look]) => {
+    const roads = paths.filter((road) => road.name === name);
+    if (roads.length > 0) group.add(pathMesh(roads, pathMaterial(concrete, look)));
+  });
+  return group;
 }

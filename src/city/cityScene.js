@@ -35,6 +35,7 @@ import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
 import { buildBeach } from "./beach.js";
+import { buildSiteExtras } from "./qijiaochuanExtras.js";
 import { buildCanals } from "./canals.js";
 import { buildCanopies } from "./canopies.js";
 import { createDetailCells } from "./detailCells.js";
@@ -148,6 +149,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
     buildShopSigns(buildings, locale),
     buildLandmarks(landmarks.found, textures),
     buildBeach(plan, collision.probe),
+    buildSiteExtras(plan, { probe: collision.probe, textures, look }),
     buildShoreline(plan, water.time),
     buildCanals(plan, water.material),
     buildCanopies(canopies, plan.roads, labels),

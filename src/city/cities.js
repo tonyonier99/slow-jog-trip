@@ -1,5 +1,6 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
+import { BACKDROP_RANGES, SHORE_LOOK } from "./qijiaochuanLook.js";
 
 
 export const CITIES = Object.freeze({
@@ -278,7 +279,7 @@ export const CITIES = Object.freeze({
     people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 5, casual: 6, local: 3, work: 1.5 }) }),
     country: "taiwan",
     facadeStyle: 1,
-    clutter: Object.freeze({ bin: 0.02, scooter: 0.06, planter: 0.03, bicycle: 0.04 }),
+    clutter: Object.freeze({ bin: 0.03, scooter: 0.14, planter: 0.08, bicycle: 0.05 }),
     wallTextures: Object.freeze(["white_stucco_02", "brushed_concrete", "beige_wall_001", "rectangular_facade_tiles"]),
     poles: false,
     parkedCars: 0.04,
@@ -304,28 +305,31 @@ export const CITIES = Object.freeze({
     riceFields: false,
     beachStalls: false,
     areaLooks: Object.freeze({
-      sand: Object.freeze({ color: 0x8c8b85, lift: 0.018, texture: "river_small_rocks", tile: 2.4, tint: 0x8d9298, relief: 0.8 }),
-      gravel: Object.freeze({ color: 0x8c8b85, lift: 0.018, texture: "river_small_rocks", tile: 2.4, tint: 0x8a8e92, relief: 0.8 }),
+      sand: Object.freeze({ color: 0x8c8b85, lift: 0.018, texture: "river_small_rocks", tile: 4.2, tint: 0xa3a6a8, relief: 1.2 }),
+      gravel: Object.freeze({ color: 0x8c8b85, lift: 0.018, texture: "river_small_rocks", tile: 4.2, tint: 0x9ea2a4, relief: 1.2 }),
       park: Object.freeze({ color: 0x4f6b34, lift: 0.024, variety: true }),
       green: Object.freeze({ color: 0x56733a, lift: 0.02, variety: true }),
     }),
     groundVariety: true,
     pathLook: true,
+    huilan: true,
+    shoreLook: SHORE_LOOK,
+    siteExtras: true,
     lampClasses: Object.freeze(["avenue"]),
     timeTune: Object.freeze({ night: Object.freeze({ sunIntensity: 0.9, environment: 0.1, sunColor: 0x9db0d8 }) }),
     fieldLooks: Object.freeze([
-      Object.freeze({ at: Object.freeze([-372, 90]), tint: 0x584a2d, rows: Object.freeze([0.57, 0.82]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([-55, -397]), tint: 0x5b6239, rows: Object.freeze([0.18, 0.98]), spacing: 0 }),
-      Object.freeze({ at: Object.freeze([-55, -91]), tint: 0x565336, rows: Object.freeze([0.28, -0.96]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([-156, -156]), tint: 0x4a6230, rows: Object.freeze([0.69, 0.73]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([-267, -226]), tint: 0x5a6235, rows: Object.freeze([0.41, -0.91]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([-33, -213]), tint: 0x5c5d31, rows: Object.freeze([0.02, 1]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([36, -328]), tint: 0x8d7a4b, rows: Object.freeze([0.25, 0.97]), spacing: 0 }),
-      Object.freeze({ at: Object.freeze([81, -247]), tint: 0x4e522d, rows: Object.freeze([0.7, 0.72]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([32, -188]), tint: 0x4d4f2d, rows: Object.freeze([0.75, 0.66]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([-254, 72]), tint: 0x435d2b, rows: Object.freeze([0.29, 0.96]), spacing: 0 }),
-      Object.freeze({ at: Object.freeze([-278, 148]), tint: 0x506130, rows: Object.freeze([0.51, 0.86]), spacing: 1.2 }),
-      Object.freeze({ at: Object.freeze([-186, 182]), tint: 0x4d622f, rows: Object.freeze([0.06, -1]), spacing: 1.2 }),
+      Object.freeze({ at: Object.freeze([-372, 90]), tint: 0x584a2d, rows: Object.freeze([0.57, 0.82]), spacing: 0, kind: "weeds" }),
+      Object.freeze({ at: Object.freeze([-55, -397]), tint: 0x5b6239, rows: Object.freeze([0.18, 0.98]), spacing: 0, kind: "weeds" }),
+      Object.freeze({ at: Object.freeze([-55, -91]), tint: 0x565336, rows: Object.freeze([0.28, -0.96]), spacing: 1.2, kind: "tilled" }),
+      Object.freeze({ at: Object.freeze([-156, -156]), tint: 0x4a6230, rows: Object.freeze([0.69, 0.73]), spacing: 0, kind: "weeds" }),
+      Object.freeze({ at: Object.freeze([-267, -226]), tint: 0x5a6235, rows: Object.freeze([0.41, -0.91]), spacing: 1.2, kind: "beds" }),
+      Object.freeze({ at: Object.freeze([-33, -213]), tint: 0x5c5d31, rows: Object.freeze([0.02, 1]), spacing: 1.2, kind: "fallow" }),
+      Object.freeze({ at: Object.freeze([36, -328]), tint: 0x8d7a4b, rows: Object.freeze([0.25, 0.97]), spacing: 0, kind: "stubble" }),
+      Object.freeze({ at: Object.freeze([81, -247]), tint: 0x4e522d, rows: Object.freeze([0.7, 0.72]), spacing: 1.2, kind: "tilled" }),
+      Object.freeze({ at: Object.freeze([32, -188]), tint: 0x4d4f2d, rows: Object.freeze([0.75, 0.66]), spacing: 1.2, kind: "tilled" }),
+      Object.freeze({ at: Object.freeze([-254, 72]), tint: 0x435d2b, rows: Object.freeze([0.29, 0.96]), spacing: 0.9, kind: "crop" }),
+      Object.freeze({ at: Object.freeze([-278, 148]), tint: 0x506130, rows: Object.freeze([0.51, 0.86]), spacing: 1.2, kind: "beds" }),
+      Object.freeze({ at: Object.freeze([-186, 182]), tint: 0x4d622f, rows: Object.freeze([0.06, -1]), spacing: 1.2, kind: "beds" }),
     ]),
     start: Object.freeze([-200, 51.4, -101]),
     levelBands: Object.freeze([
@@ -333,8 +337,6 @@ export const CITIES = Object.freeze({
       Object.freeze({ maxArea: 250, levels: Object.freeze([1, 3]) }),
       Object.freeze({ maxArea: Infinity, levels: Object.freeze([1, 2]) }),
     ]),
-    backdrop: Object.freeze([
-      Object.freeze({ from: 190, to: 350, height: 0.22, color: 0x3f5c46 }),
-    ]),
+    backdrop: BACKDROP_RANGES,
   }),
 });

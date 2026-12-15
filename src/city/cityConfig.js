@@ -313,7 +313,7 @@ export const BEACH = Object.freeze({
   tower: Object.freeze({ every: 9, offset: 4, back: 13, leg: 0.12, deck: 2.4, size: 1.8, cabin: 1.5, flag: 1.8, rim: 0.3, slab: 0.12, roofRim: 0.2, mast: 0.06, pennant: Object.freeze([0.7, 0.5, 0.03]) }),
 });
 
-export const SHORE = Object.freeze({
+const BASE_SHORE = Object.freeze({
   seaName: "sea",
   wetColor: 0x5a4c36,
   wetOpacity: 0.55,
@@ -334,6 +334,8 @@ export const SHORE = Object.freeze({
   film: Object.freeze({ color: 0x79b9ae, thin: 0.22, deep: 0.55, lip: 0.2, blend: 0.6, fadeFrom: 0.2 }),
   foam: Object.freeze({ width: 1.1, core: 0.3, laceShare: 0.6, laceFrom: 0.25, laceTo: 0.7, laceAlong: 1.7, laceAcross: 2.3, lacePace: 0.6, patchFrom: 0.6, patchTo: 0.8, patchAlong: 0.8, patchAcross: 1.3, patchPace: 0.35, patchShare: 0.55 }),
 });
+
+export const SHORE = Object.freeze({ ...BASE_SHORE, ...(CITY.shoreLook ?? {}) });
 
 export const FIELDS = Object.freeze({
   lift: 0.02,

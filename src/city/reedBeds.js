@@ -66,9 +66,12 @@ vReedUp = position.y;
 const SHADE = `
 #include <map_fragment>
 {
-  float reedDetail = clamp(dot(diffuseColor.rgb, ${LUMA}) / ${glsl(REEDS.meanLight)}, ${glsl(REEDS.detail[0])}, ${glsl(REEDS.detail[1])});
-  vec3 reedTone = mix(vec3(1.0), ${vec(REEDS.plume)}, smoothstep(0.6, 1.0, vReedUp));
-  diffuseColor.rgb = diffuse * reedTone * reedDetail * mix(${glsl(REEDS.rootShade)}, 1.0, smoothstep(0.0, 0.6, vReedUp));
+  vec3 reedTexel = diffuseColor.rgb / max(diffuse, vec3(0.001));
+  float reedDetail = clamp(dot(reedTexel, ${LUMA}) / ${glsl(REEDS.meanLight)}, ${glsl(REEDS.detail[0])}, ${glsl(REEDS.detail[1])});
+  float reedSat = (max(max(reedTexel.r, reedTexel.g), reedTexel.b) - min(min(reedTexel.r, reedTexel.g), reedTexel.b)) / max(max(max(reedTexel.r, reedTexel.g), reedTexel.b), 0.001);
+  float reedPlume = (1.0 - smoothstep(${glsl(REEDS.plumeSat[0])}, ${glsl(REEDS.plumeSat[1])}, reedSat)) * smoothstep(${glsl(REEDS.plumeFrom[0])}, ${glsl(REEDS.plumeFrom[1])}, vReedUp);
+  vec3 reedLeaf = diffuse * reedDetail * mix(${glsl(REEDS.rootShade)}, 1.0, smoothstep(0.0, 0.6, vReedUp));
+  diffuseColor.rgb = mix(reedLeaf, ${vec(REEDS.plume)} * mix(0.8, 1.15, reedDetail / ${glsl(REEDS.detail[1])}), reedPlume);
 }
 `;
 

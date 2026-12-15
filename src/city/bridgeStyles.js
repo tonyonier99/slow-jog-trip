@@ -13,7 +13,19 @@ export function pushBarrierRail(buffers, frame, reach, centre, rail) {
   const tone = new THREE.Color(rail.color);
   const { base, height, bar, post, step } = rail;
   pushSolidBox(buffers, frame, reach, [height - bar, height], [centre - bar / 2, centre + bar / 2], tone);
-  postsAlong(reach, step, post).forEach((s) => pushSolidBox(buffers, frame, [s, s + post], [base, height], [centre - post / 2, centre + post / 2], tone));
+  postsAlong(reach, step, post).forEach((s) => {
+    pushSolidBox(buffers, frame, [s, s + post], [base, height], [centre - post / 2, centre + post / 2], tone);
+    if (rail.plate) pushPlate(buffers, frame, s + post / 2, base, centre, rail.plate);
+  });
+}
+
+function pushPlate(buffers, frame, s, base, centre, { size, height, color }) {
+  pushSolidBox(buffers, frame, [s - size / 2, s + size / 2], [base, base + height], [centre - size / 2, centre + size / 2], new THREE.Color(color));
+}
+
+export function pushJoints(buffers, frame, [from, to], half, { width, lift, thick, color }) {
+  const tone = new THREE.Color(color);
+  [from, to].forEach((s) => pushSolidBox(buffers, frame, [s - width / 2, s + width / 2], [lift, lift + thick], [-half, half], tone));
 }
 
 export function pushBalusters(buffers, frame, [from, to], centre, balusters, tone) {

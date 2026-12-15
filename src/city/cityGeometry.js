@@ -2,11 +2,13 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { AREAS, CITY, FIELDS, RIVER } from "./cityConfig.js";
 import { createFieldMaterial } from "./fields.js";
+import { withFieldKinds } from "./fieldKinds.js";
+import { FIELD_KINDS, FIELD_LOOK } from "./qijiaochuanLook.js";
 import { areaTexture, areaTile, areaTint } from "./areaMaterial.js";
 import { withGroundNoise } from "./groundNoise.js";
 import { withGrassVariety } from "./grassVariety.js";
 import { withSlabJoints } from "./groundWear.js";
-import { hash } from "./planMath.js";
+import { hash, insideRing, ringArea, ringCenter } from "./planMath.js";
 import { ribbonMesh } from "./ribbon.js";
 import { openRing } from "./planMath.js";
 import { tintedCopy } from "./paving.js";
@@ -92,16 +94,30 @@ export function fieldPlots(plan) {
     .filter((area) => area.kind === "farm" && usable(area))
     .map((area, index) => {
       const look = fieldLookOf(area.ring);
-      return look ? { ring: area.ring, tint: look.tint, rows: look.rows, spacing: look.spacing } : { ring: area.ring, tint: FIELDS.tints[Math.floor(hash(index, 21) * FIELDS.tints.length)], ...NO_ROWS };
+      return look ? { ring: area.ring, tint: look.tint, rows: look.rows, spacing: look.spacing, kind: look.kind } : { ring: area.ring, tint: FIELDS.tints[Math.floor(hash(index, 21) * FIELDS.tints.length)], ...NO_ROWS };
     });
 }
 
-function rowedShape({ ring, tint, rows, spacing }) {
-  const geometry = colouredShape(ring, FIELDS.lift, tint);
+function stackOf(plot, plots) {
+  const [x, z] = ringCenter(plot.ring);
+  const area = Math.abs(ringArea(plot.ring));
+  return plots.filter((other) => other !== plot && Math.abs(ringArea(other.ring)) > area && insideRing(x, z, other.ring)).length;
+}
+
+function rowedShape({ ring, tint, rows, spacing, kind }, index, plots) {
+  const lift = kind === undefined ? FIELDS.lift : FIELD_LOOK.lift + stackOf(plots[index], plots) * FIELD_LOOK.stack;
+  const geometry = colouredShape(ring, lift, tint);
   const count = geometry.getAttribute("position").count;
   const row = Float32Array.from({ length: count * 3 }, (_, index) => [rows[0], rows[1], spacing][index % 3]);
   geometry.setAttribute("fieldRow", new THREE.BufferAttribute(row, 3));
+  if (kind !== undefined) geometry.setAttribute("fieldKind", new THREE.BufferAttribute(new Float32Array(count).fill(FIELD_KINDS[kind] ?? FIELD_KINDS.plain), 1));
   return geometry;
+}
+
+function fieldMaterial(plots) {
+  const plain = createFieldMaterial();
+  const varied = CITY.groundVariety ? withGrassVariety(plain) : plain;
+  return plots.some((plot) => plot.kind !== undefined) ? withFieldKinds(varied) : varied;
 }
 
 export const groundSide = (plan) => plan.size + CITY.groundMargin * 2;
@@ -122,8 +138,8 @@ export function buildGround(plan, waterMaterial, waterside, pits, surface, look)
   group.add(baseGround(groundSide(plan), surface, pits));
 
   areaMeshes(plan, look, pits).forEach((mesh) => group.add(mesh));
-  const fields = fieldPlots(plan).map(rowedShape);
-  if (fields.length > 0) group.add(mergedMesh(fields, CITY.groundVariety ? withGrassVariety(createFieldMaterial()) : createFieldMaterial()));
+  const plots = fieldPlots(plan);
+  if (plots.length > 0) group.add(mergedMesh(plots.map(rowedShape), fieldMaterial(plots)));
   waterMeshes(waterside, waterMaterial).forEach((mesh) => group.add(mesh));
   return group;
 }

@@ -75,15 +75,15 @@ function ridge(range, { radius, share, seed, darken, haze }) {
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
   const mesh = new THREE.Mesh(geometry, hillsideMaterial(range.color, darken, haze));
   mesh.frustumCulled = false;
-  mesh.renderOrder = BEHIND_EVERYTHING;
+  mesh.renderOrder = range.layer ?? BEHIND_EVERYTHING;
   return mesh;
 }
 
 export function buildBackdrop(ranges) {
   const group = new THREE.Group();
   (ranges ?? []).forEach((range, index) => {
-    group.add(ridge(range, { radius: BACKDROP.radius, share: 1, seed: index + 1, darken: 1, haze: BACKDROP.haze }));
-    group.add(ridge(range, { radius: BACKDROP.radius - BACKDROP.nearInset, share: BACKDROP.nearShare, seed: index + 7.3, darken: BACKDROP.nearDarken, haze: BACKDROP.nearHaze }));
+    group.add(ridge(range, { radius: BACKDROP.radius, share: 1, seed: index + 1, darken: 1, haze: range.haze ?? BACKDROP.haze }));
+    if (!range.single) group.add(ridge(range, { radius: BACKDROP.radius - BACKDROP.nearInset, share: BACKDROP.nearShare, seed: index + 7.3, darken: BACKDROP.nearDarken, haze: BACKDROP.nearHaze }));
   });
   return { group, follow: (player) => group.position.set(player.x, 0, player.z) };
 }

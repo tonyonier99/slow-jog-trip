@@ -3,7 +3,7 @@ import { pushSolidBox } from "./detailBuffers.js";
 import { pushBlock } from "./masonry.js";
 import { runsOf } from "./roadProfile.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
-import { pushBalusters, pushBarrierRail, styleOf } from "./bridgeStyles.js";
+import { pushBalusters, pushBarrierRail, pushJoints, styleOf } from "./bridgeStyles.js";
 
 const SIDES = Object.freeze([1, -1]);
 const walled = (span) => Boolean(styleOf(span)?.barrier) || (BANK.bridge.solid && span.half >= WATERSIDE.deck.solidFrom);
@@ -63,7 +63,8 @@ export function pushBridgeMasonry(buffers, waterside, probe) {
   waterside.spans.forEach((span) => {
     const guardHeight = guardTop(span);
     eachBeam(span, (frame, length, travelled, total) => {
-      pushBlock(buffers, frame, [0, length], [top - thick, top], [-span.half, span.half], -waterside.deepest);
+      const deckHalf = styleOf(span)?.deckHalf ?? span.half;
+      pushBlock(buffers, frame, [0, length], [top - thick, top], [-deckHalf, deckHalf], -waterside.deepest);
       pushPiers(buffers, frame, [travelled, travelled + length], total, span.half, waterside.deepest);
       if (!walled(span)) return;
       guardPieces(frame, length, span.half, waterside, probe).forEach(({ reach, centre }) => pushBlock(buffers, frame, reach, [top, guardHeight], [centre - guardThick / 2, centre + guardThick / 2], -waterside.deepest));
@@ -74,10 +75,14 @@ export function pushBridgeMasonry(buffers, waterside, probe) {
 
 export function pushBridgeRails(buffers, waterside, probe) {
   const { top, guardHeight, postStep, post, bar, mid } = WATERSIDE.deck;
+  waterside.spans.filter((span) => styleOf(span)?.joints).forEach((span) => {
+    const total = span.beams.reduce((sum, beam) => sum + lengthOf(beam), 0);
+    pushJoints(buffers, frameOf(span.beams[0]), [0, total], span.half, styleOf(span).joints);
+  });
   waterside.spans.filter((span) => walled(span) && styleOf(span)?.barrier?.rail).forEach((span) => {
     eachBeam(span, (frame, length) => guardPieces(frame, length, span.half, waterside, probe).forEach(({ reach, centre }) => pushBarrierRail(buffers, frame, reach, centre, styleOf(span).barrier.rail)));
   });
-  waterside.spans.filter((span) => !walled(span)).forEach((span) => {
+  waterside.spans.filter((span) => !walled(span) && !styleOf(span)?.custom).forEach((span) => {
     const tone = new THREE.Color(railColor(span));
     const balusters = styleOf(span)?.balusters;
     eachBeam(span, (frame, length) => {

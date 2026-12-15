@@ -3,7 +3,7 @@ import { openRing } from "../planMath.js";
 import { pushTownhouse, pushFarmhouse } from "./chishang_farm.js";
 import { pushBarn } from "./chishang_shed.js";
 import { LOT_REACH, QJC_LOTS } from "./qijiaochuan_lots.js";
-import { pushFrontAwning } from "./qijiaochuan_home.js";
+import { pushFrontAwning, pushHouseDress } from "./qijiaochuan_home.js";
 
 const RISE = Object.freeze({ farmhouse: 1.5, tin: 1.0, factory: 1.5 });
 const NO_WINDOWS = Object.freeze({ windows: false, windowWide: Object.freeze([0.01, 0.01]), windowTall: Object.freeze([0.01, 0.01]) });
@@ -75,8 +75,12 @@ function define(look, handler) {
 function home(buffers, building) {
   pushTownhouse(buffers, building, { arcade: false, board: false, windows: false });
   pushFrontAwning(buffers, building);
+  pushHouseDress(buffers, building);
 }
-const farm = (buffers, building, look) => pushFarmhouse(buffers, building, look, { windows: false });
+function farm(buffers, building, look) {
+  pushFarmhouse(buffers, building, look, { windows: false });
+  pushHouseDress(buffers, building);
+}
 const shedKinds = ["tinBlue", "tinRust", "tinGreyGreen", "tinLightGreen", "tinWhite", "tinDark", "hut"];
 const factoryKinds = ["factoryGrey", "factoryCream", "factoryWhite"];
 

@@ -1,4 +1,5 @@
 import { ACTIVE_CITY } from "./cityConfig.js";
+import { RIVER_FLOW } from "./qijiaochuanLook.js";
 
 const CONCRETE = Object.freeze({ texture: "brushed_concrete", tile: 3, tint: 0xb4b5b0, coping: 0x5f605c });
 const PIPE_RAIL = Object.freeze({ color: 0x9aa1a6 });
@@ -14,12 +15,11 @@ const STYLES = Object.freeze({
   chishang: Object.freeze({ water: 0x2f4034, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
   fengchia: Object.freeze({ water: 0x2f4a5a, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
   meilun: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: GREY_BRIDGE }),
-  qijiaochuan: Object.freeze({ water: 0x34453a, ...CONCRETE, wear: true, railDress: true, drop: 3, streamDrop: 3, run: 1.5, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({
+  qijiaochuan: Object.freeze({ water: 0x34453a, ...CONCRETE, wear: true, railDress: true, flow: RIVER_FLOW, drop: 3, streamDrop: 3, run: 1.5, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({
       ...GREY_BRIDGE,
-      named: Object.freeze({ 洄瀾橋: 0xd9897a }),
       styles: Object.freeze({
-        吉安溪橋: Object.freeze({ barrier: Object.freeze({ height: 0.85, rail: Object.freeze({ color: 0xb9bec2, base: 0.85, height: 1.15, bar: 0.06, post: 0.06, step: 2 }) }) }),
-        洄瀾橋: Object.freeze({ balusters: Object.freeze({ spacing: 0.15, width: 0.03, height: 1.05, cap: Object.freeze({ height: 0.06, width: 0.14 }), capColor: 0xe3a493 }) }),
+        吉安溪橋: Object.freeze({ barrier: Object.freeze({ height: 0.85, rail: Object.freeze({ color: 0xb9bec2, base: 0.85, height: 1.15, bar: 0.06, post: 0.06, step: 2, plate: Object.freeze({ size: 0.16, height: 0.025, color: 0x8f9499 }) }) }), joints: Object.freeze({ width: 0.12, lift: 0.062, thick: 0.008, color: 0x3a3d40 }) }),
+        洄瀾橋: Object.freeze({ custom: true, deckHalf: 1.45 }),
       }),
     }),
   }),
