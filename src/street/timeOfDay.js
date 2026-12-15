@@ -5,8 +5,8 @@ const DAY_SKY = "assets/sky/kloofendal_48d_partly_cloudy_puresky.hdr";
 const LOW_SUN_SKY = "assets/sky/kloppenheim_06_puresky_2k.hdr";
 
 export const TIMES = Object.freeze({
-  morning: Object.freeze({ sky: LOW_SUN_SKY, background: 1, environment: 1.5, exposure: 0.95, sunColor: 0xffc48a, sunIntensity: 3.4, sunOffset: Object.freeze([34, 17, 20]), fogColor: 0xe8d2bb, emissive: 1.3, lamps: 0, windows: 0.12 }),
-  day: Object.freeze({ sky: DAY_SKY, background: 1, environment: 2.8, exposure: 0.95, sunColor: 0xfff0d6, sunIntensity: 8, sunOffset: Object.freeze([31, 40, 21]), fogColor: 0xc9d6e2, emissive: 1, lamps: 0, windows: 0 }),
+  morning: Object.freeze({ sky: LOW_SUN_SKY, background: 1, environment: 0.75, exposure: 1.12, sunColor: 0xffc48a, sunIntensity: 7, sunOffset: Object.freeze([34, 17, 20]), fogColor: 0xe8d2bb, emissive: 1.3, lamps: 0, windows: 0.12 }),
+  day: Object.freeze({ sky: DAY_SKY, background: 1, environment: 1.3, exposure: 1.1, sunColor: 0xfff0d6, sunIntensity: 10, sunOffset: Object.freeze([31, 40, 21]), fogColor: 0xc9d6e2, emissive: 1, lamps: 0, windows: 0 }),
   night: Object.freeze({ sky: LOW_SUN_SKY, background: 0.025, environment: 0.22, exposure: 1.25, sunColor: 0x8fa6d6, sunIntensity: 0.3, sunOffset: Object.freeze([-18, 42, 26]), fogColor: 0x0b101c, emissive: 7, lamps: 260, windows: 1 }),
 });
 
@@ -15,9 +15,31 @@ const CHANNELS = 4;
 const ALPHA = 3;
 const loader = new HDRLoader();
 
-function withoutSunDisc(halfFloats) {
+const GROUNDS = Object.freeze({
+  [DAY_SKY]: Object.freeze([0.42, 0.4, 0.37]),
+  [LOW_SUN_SKY]: Object.freeze([0.4, 0.35, 0.3]),
+});
+const GROUND_FADE = Object.freeze([0.51, 0.56]);
+
+function groundShare(row, height) {
+  const [from, to] = GROUND_FADE.map((share) => share * height);
+  return THREE.MathUtils.smoothstep(row, from, to);
+}
+
+function withGroundAndNoSunDisc(halfFloats, width, height, ground) {
   const cap = THREE.DataUtils.toHalfFloat(SUN_DISC_CAP);
-  return halfFloats.map((value, index) => (index % CHANNELS !== ALPHA && value > cap ? cap : value));
+  const groundHalf = ground.map((value) => THREE.DataUtils.toHalfFloat(value));
+  const rowShare = Array.from({ length: height }, (_, row) => groundShare(row, height));
+  return halfFloats.map((value, index) => {
+    const channel = index % CHANNELS;
+    if (channel === ALPHA) return value;
+    const share = rowShare[Math.floor(index / CHANNELS / width)];
+    const capped = value > cap ? cap : value;
+    if (share <= 0) return capped;
+    if (share >= 1) return groundHalf[channel];
+    const sky = THREE.DataUtils.fromHalfFloat(capped);
+    return THREE.DataUtils.toHalfFloat(sky + (ground[channel] - sky) * share);
+  });
 }
 const skies = new Map();
 let latestRequest = 0;
@@ -29,7 +51,7 @@ function loadSky(url) {
       loader.loadAsync(url).then(
         (texture) => {
           texture.mapping = THREE.EquirectangularReflectionMapping;
-          texture.image = { ...texture.image, data: withoutSunDisc(texture.image.data) };
+          texture.image = { ...texture.image, data: withGroundAndNoSunDisc(texture.image.data, texture.image.width, texture.image.height, GROUNDS[url]) };
           return texture;
         },
         (error) => {

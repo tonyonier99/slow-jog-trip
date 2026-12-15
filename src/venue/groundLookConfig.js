@@ -3,8 +3,9 @@ const spot = (u, w, reachU, reachW, depth = 1) => Object.freeze([u, w, reachU, r
 export const GRASS_LOOK = Object.freeze({
   roughness: 0.95,
   stripe: Object.freeze({ width: 5, depth: 0.07, soft: 0.08 }),
-  dry: Object.freeze({ meters: 21, fineMeters: 6.5, from: 0.42, to: 0.78, tint: Object.freeze([1.18, 1.02, 0.62]) }),
+  dry: Object.freeze({ meters: 21, fineMeters: 6.5, from: 0.42, to: 0.78, tint: Object.freeze([1.12, 1.02, 0.72]) }),
   clover: Object.freeze({ meters: 0.9, from: 0.62, to: 0.82, depth: 0.12 }),
+  patchwork: Object.freeze({ meters: 8.5, fineMeters: 2.3, cool: Object.freeze([0.8, 0.9, 0.86]), warm: Object.freeze([1.08, 1.04, 0.86]) }),
   soil: Object.freeze({ tint: Object.freeze([1.75, 1.3, 0.82]), luma: Object.freeze([0.2126, 0.7152, 0.0722]), breakMeters: 0.7, breakShare: 0.55 }),
   edge: Object.freeze({ from: -2.6, to: -0.4, depth: 0.3 }),
   maxSpots: 6,
@@ -12,14 +13,14 @@ export const GRASS_LOOK = Object.freeze({
 
 export const GROUND_LOOK = Object.freeze({
   fengchia: Object.freeze({
-    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xe1c4e8 }),
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xc6accc }),
     dryShare: 0.35,
     stripeShare: 0.8,
     edgeShare: 0.55,
     spots: Object.freeze([spot(-44, 0, 6, 4, 0.75), spot(44, 0, 6, 4, 0.75), spot(22.5, 16, 15, 5, 0.5), spot(-8, -22, 9, 6, 0.4), spot(0, 0, 4, 4, 0.35)]),
   }),
   meilun: Object.freeze({
-    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xe6dcbc }),
+    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xcfc6a9 }),
     dryShare: 0.85,
     stripeShare: 1,
     edgeShare: 0.4,
@@ -36,6 +37,8 @@ export const RUBBER_LOOK = Object.freeze({
   stride: Object.freeze({ centre: 0.42, half: 0.14, soft: 0.12, depth: 0.35 }),
   patch: Object.freeze({ along: 3.2, share: 0.07, inset: 0.12, tint: Object.freeze([0.9, 0.86, 0.86]) }),
   stain: Object.freeze({ meters: 7, fineMeters: 1.9, from: 0.66, to: 0.8, tint: 0.86, roughness: 0.9 }),
+  dust: Object.freeze({ meters: 13, fineMeters: 3.1, from: 0.3, to: 0.85, depth: 0.55, lift: 1.12, color: Object.freeze([0.05, 0.045, 0.04]), roughness: 0.12 }),
+  scuff: Object.freeze({ meters: 0.6, from: 0.6, to: 0.85, depth: 0.12 }),
   bendRadius: 40,
   venues: Object.freeze({
     fengchia: Object.freeze({ shade: Object.freeze([0.27, 0.38, 0.37]), surfaces: Object.freeze(["track", "dZone", "apron"]) }),

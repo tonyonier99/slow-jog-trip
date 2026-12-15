@@ -17,3 +17,14 @@ export const TREE_SHAPE = Object.freeze({
   limbReach: 0.5,
   limbRise: 0.3,
 });
+
+export const LEAF_LIGHT = Object.freeze({
+  through: 0.22,
+  backlit: 0.9,
+  backlitPower: 3,
+  throughTint: Object.freeze([0.95, 1.05, 0.55]),
+  tintScale: 0.35,
+  tintWarm: Object.freeze([1.1, 1.02, 0.72]),
+  tintCool: Object.freeze([0.86, 1.0, 0.92]),
+  tintShare: 0.35,
+});

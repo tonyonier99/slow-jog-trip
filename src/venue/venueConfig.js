@@ -1,6 +1,6 @@
 const lanes = (count) => Object.freeze({ straight: 84.39, radius: 36.5, lanes: count, laneWidth: 1.22 });
 
-export const THIN_LINE = Object.freeze({ minHalfPixels: 0.7, padPixels: 1, maxGrow: 400, boost: 2.5, aheadMeters: 1, roughness: 0.8, order: Object.freeze({ base: -4, marks: -3 }) });
+export const THIN_LINE = Object.freeze({ minHalfPixels: 0.7, padPixels: 1, maxGrow: 400, boost: 2.5, aheadMeters: 1, roughness: 0.8, order: Object.freeze({ base: -4, marks: -3 }), wear: Object.freeze({ meters: 0.3, fineMeters: 0.05, from: 0.42, to: 0.78, alpha: 0.85, dirtMeters: 4.5, dirt: 0.74 }) });
 
 export const TRACK = Object.freeze({
   measure: Object.freeze({ first: 0.3, others: 0.2 }),
@@ -9,9 +9,9 @@ export const TRACK = Object.freeze({
   lift: 0.03,
   texture: "sand_01",
   tile: 1.1,
-  roughness: 0.95,
+  roughness: 0.82,
   relief: 0.35,
-  line: Object.freeze({ width: 0.05, lift: 0.042, color: 0xf1efe8 }),
+  line: Object.freeze({ width: 0.05, lift: 0.042, color: 0xe2dfd6 }),
   crossLine: Object.freeze({ width: 0.05, startBack: 100, staggerLaps: 1 }),
   numbers: Object.freeze({ size: 0.95, wide: 0.95, back: 1.3, lift: 0.046, pixels: 128, anisotropy: 8, font: '700 104px "Helvetica Neue", Arial, sans-serif', ink: "#f1efe8" }),
   guide: Object.freeze({ withinDeg: 50 }),
@@ -88,7 +88,7 @@ export const VENUES = Object.freeze({
   fengchia: Object.freeze({
     size: 600,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: -1.2, chute: 18 }),
-    colors: Object.freeze({ track: 0xb5543f, dZone: 0xb0503d, apron: 0xb0503d, band: 0x4f8f6a }),
+    colors: Object.freeze({ track: 0xb5543f, dZone: 0xb0503d, apron: 0xb0503d, band: 0x4d7a60 }),
     infield: Object.freeze({ surface: "grass", length: 100, pitch: null }),
     apron: Object.freeze({ width: 3.6, band: 2, verge: 0 }),
     start: Object.freeze({ lane: 4, along: 6 }),
@@ -161,7 +161,7 @@ export const VENUES = Object.freeze({
   meilun: Object.freeze({
     size: 700,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: 132.9, chute: 20 }),
-    colors: Object.freeze({ track: 0x7d2a2e, dZone: 0x74272b, apron: 0x2a8a58, band: 0x2a8a58 }),
+    colors: Object.freeze({ track: 0x7d2a2e, dZone: 0x74272b, apron: 0x3b7656, band: 0x3b7656 }),
     infield: Object.freeze({ surface: "meadow", length: 105, pitch: Object.freeze({ length: 100, width: 64 }) }),
     apron: Object.freeze({ width: 7, band: 0, verge: 15 }),
     start: Object.freeze({ lane: 4, along: 6 }),
@@ -169,8 +169,8 @@ export const VENUES = Object.freeze({
       Object.freeze({ style: "county", at: Object.freeze([0.5, -(OUTER + 11.4)]), faceDeg: 90, wing: 28.7, centre: 13, rows: 14, title: "美崙田徑場" }),
     ]),
     arcs: Object.freeze([
-      Object.freeze({ from: 81, to: 186, rows: 4, color: 0x2f62b0 }),
-      Object.freeze({ from: 306, to: 405, rows: 4, color: 0x2f62b0 }),
+      Object.freeze({ from: 81, to: 186, rows: 4, color: 0x38629f }),
+      Object.freeze({ from: 306, to: 405, rows: 4, color: 0x38629f }),
     ]),
     kit: Object.freeze([
       item("goal", [-50, 0], 0),

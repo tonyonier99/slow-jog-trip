@@ -2,18 +2,18 @@ const look = (tint, roughness = 0.85, metalness = 0) => Object.freeze({ tint, ro
 const textured = (texture, tint, meters) => Object.freeze({ texture, tint, meters });
 
 export const VENUE_LOOK = Object.freeze({
-  concrete: textured("brushed_concrete", 0xb9b8b0, 3),
+  concrete: textured("concrete_wall_008", 0xd2d0c8, 3),
   terrace: textured("brushed_concrete", 0xb9c0b6, 3),
-  terraceShade: textured("brushed_concrete", 0x8d948b, 3),
+  terraceShade: textured("concrete_wall_008", 0xa9aea4, 3),
   brick: textured("brick_4", 0xe6c2b4, 1.6),
-  roof: textured("brushed_concrete", 0xdedcd4, 4),
-  lattice: look(0xe9e7e0, 0.7),
-  beige: textured("white_stucco_02", 0xf2efe6, 2.5),
+  roof: textured("concrete_wall_008", 0xe0ded6, 4),
+  lattice: look(0xd5d2c9, 0.8),
+  beige: textured("concrete_wall_008", 0xe4e0d6, 3),
   white: look(0xeeede8, 0.6),
   wallWhite: textured("white_stucco_02", 0xe2e0d8, 2.5),
   wallGrey: textured("concrete_wall_008", 0xd6d3ca, 3),
   slab: textured("concrete_slab_wall", 0xc9c6be, 3),
-  column: textured("brushed_concrete", 0xb07a62, 3),
+  column: textured("concrete_wall_008", 0xc08a70, 3),
   shutter: textured("painted_metal_shutter", 0xd4d8db, 2.2),
   glassDoor: look(0x24303a, 0.15, 0.6),
   window: look(0x2a3238, 0.25, 0.4),
@@ -46,7 +46,7 @@ export const VENUE_LOOK = Object.freeze({
 const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });
 
 export const NETTING = Object.freeze({
-  goal: netting(0xf1f1ec, 0.12, 0.1),
+  goal: netting(0xd9d8d2, 0.12, 0.1),
   cage: netting(0x2b2f2c, 0.1, 0.09),
   rail: netting(0x8b4f33, 0.12, 0.3, { bars: true, roughness: 0.7 }),
   rungs: netting(0x9aa1a6, 0.3, 0.16, { bars: true, roughness: 0.45, metalness: 0.6 }),

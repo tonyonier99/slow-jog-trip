@@ -10,10 +10,12 @@ export const CLIMB_TOWER = Object.freeze({
   sides: 8,
 });
 
-export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 1.6, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "glassGrey", arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
+export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 1.6, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
 
-export const GYM_SKIN = Object.freeze({ upper: "glassGrey", inset: 0.35, fins: Object.freeze({ every: 1.4, thick: 0.16, out: 0.75, from: 1.2 }) });
+export const GYM_SKIN = Object.freeze({ upper: "skinCurtain", inset: 0.35, fins: Object.freeze({ every: 1.4, thick: 0.16, out: 0.75, from: 1.2 }) });
 
 export const TOWER_CREAM = 0xddd0b0;
 
 export const TOWER_SHAPE = Object.freeze({ floors: 14 });
+
+export const TOWER_AIRCON = Object.freeze({ share: 0.28, size: Object.freeze([0.62, 0.42, 0.36]), drop: 0.15, salt: 41, color: 0xd6d7d2 });

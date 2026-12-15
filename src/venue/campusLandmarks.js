@@ -1,13 +1,25 @@
 import { footprintBox } from "../city/landmarkPick.js";
 import * as THREE from "three";
 import { box, frustum, piece, posed, post } from "../city/landmarkParts.js";
-import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT, TOWER_CREAM, TOWER_SHAPE } from "./campusLookConfig.js";
+import { CLIMB_TOWER, GYM_SKIN, GYM_VAULT, TOWER_AIRCON, TOWER_CREAM, TOWER_SHAPE } from "./campusLookConfig.js";
 import { paintKey } from "./venueMaterials.js";
 import { CAMPUS } from "./venueKitConfig.js";
 import { gymDress, towerDress } from "./landmarkDress.js";
+import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
+import { hash } from "../city/planMath.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const CREAM = paintKey(TOWER_CREAM);
+
+const AIRCON = paintKey(TOWER_AIRCON.color);
+
+function coolers(panes, level, { redAt, red, depth, stripe, side }) {
+  const { share, size, drop, salt } = TOWER_AIRCON;
+  const [wide, tall, deep] = size;
+  return Array.from({ length: panes }, (_, pane) => pane)
+    .filter((pane) => hash(Math.round(level * panes + pane + (side + 1) * panes * panes), salt) < share)
+    .flatMap((pane) => [-1, 1].map((face) => box(AIRCON, [wide, tall, deep], [redAt - red / 2 + (red * (pane + 0.5)) / panes, level + stripe + drop, face * (depth / 2 + deep / 2)])));
+}
 
 function towerWing(fit, side, { floor, base, endPier, striped, glass, stripe, sill, mullionEvery, paneEvery, paneShare, crown }, height) {
   const [end, red, bay] = [fit.width * endPier, fit.width * striped, fit.width * glass];
@@ -19,13 +31,14 @@ function towerWing(fit, side, { floor, base, endPier, striped, glass, stripe, si
   const panes = Math.round(red / paneEvery);
   const paneWidth = (red / panes) * paneShare;
   return [
-    box(CREAM, [end, height + crown.end, fit.depth + 0.5], [side * (fit.width / 2 - end / 2), 0, 0]),
+    box(SKIN.cream, [end, height + crown.end, fit.depth + 0.5], [side * (fit.width / 2 - end / 2), 0, 0]),
     ...rows.flatMap((level) => [
-      box(CREAM, [red, stripe, fit.depth + 0.24], [redAt, level, 0]),
-      ...Array.from({ length: panes }, (_, pane) => box("windowBand", [paneWidth, floor - stripe - sill, fit.depth + 0.14], [redAt - red / 2 + (red * (pane + 0.5)) / panes, level + stripe + sill / 2, 0])),
+      box(SKIN.cream, [red, stripe, fit.depth + 0.24], [redAt, level, 0]),
+      ...Array.from({ length: panes }, (_, pane) => box(SKIN.window, [paneWidth, floor - stripe - sill, fit.depth + 0.14], [redAt - red / 2 + (red * (pane + 0.5)) / panes, level + stripe + sill / 2, 0])),
+      ...coolers(panes, level, { redAt, red, depth: fit.depth, stripe, side }),
     ]),
-    box("glassGrey", [bay, glazed, fit.depth + 0.2], [bayAt, base * floor, 0]),
-    ...Array.from({ length: mullions + 1 }, (_, index) => box(CREAM, [0.3, glazed, fit.depth + 0.36], [bayAt - bay / 2 + (bay * index) / mullions, base * floor, 0])),
+    box(SKIN.curtain, [bay, glazed, fit.depth + 0.2], [bayAt, base * floor, 0]),
+    ...Array.from({ length: mullions + 1 }, (_, index) => box(SKIN.cream, [0.3, glazed, fit.depth + 0.36], [bayAt - bay / 2 + (bay * index) / mullions, base * floor, 0])),
   ];
 }
 
@@ -36,12 +49,12 @@ function tower(fit, landmark) {
   const middle = fit.width * (1 - 2 * (endPier + striped + glass));
   const shopfront = fit.width * (1 - 2 * endPier) - 1;
   return [
-    box("brickRed", [fit.width, height, fit.depth], [0, 0, 0]),
-    ...Array.from({ length: base }, (_, index) => box("windowBand", [shopfront, floor - sill, fit.depth + 0.12], [0, index * floor + sill / 2, 0])),
+    box(SKIN.brick, [fit.width, height, fit.depth], [0, 0, 0]),
+    ...Array.from({ length: base }, (_, index) => box(SKIN.shopfront, [shopfront, floor - sill, fit.depth + 0.12], [0, index * floor + sill / 2, 0])),
     ...SIDES.flatMap((side) => towerWing(fit, side, spec, height)),
-    box(CREAM, [middle, height + crown.middle, fit.depth + 0.6], [0, 0, 0]),
+    box(SKIN.cream, [middle, height + crown.middle, fit.depth + 0.6], [0, 0, 0]),
     frustum(CREAM, [middle, fit.depth + 0.6], [middle * 0.12, fit.depth * 0.3], crown.gable, [0, height + crown.middle, 0]),
-    box("brickRed", [fit.width + 0.4, 0.6, fit.depth + 0.4], [0, height, 0]),
+    box(SKIN.brick, [fit.width + 0.4, 0.6, fit.depth + 0.4], [0, height, 0]),
     ...towerDress(fit, height),
   ];
 }
@@ -90,9 +103,9 @@ function gym(fit) {
   const count = Math.max(2, Math.round(fit.width / columnEvery));
   const columns = Array.from({ length: count + 1 }, (_, index) => post("columnGrey", column, glass, [-fit.width / 2 + column + ((fit.width - 2 * column) * index) / count, 0, fit.depth / 2 - column], 14));
   return [
-    box("glassDark", [fit.width - 1, glass, fit.depth - 4 * column], [0, 0, 0]),
+    box(SKIN.shopfront, [fit.width - 1, glass, fit.depth - 4 * column], [0, 0, 0]),
     ...skin(fit, CAMPUS.gym),
-    box("glassBlue", [fit.width * 0.9, (height - glass) * 0.35, fit.depth + 0.1], [0, glass + (height - glass) * 0.3, 0]),
+    box(SKIN.curtain, [fit.width * 0.9, (height - glass) * 0.35, fit.depth + 0.1], [0, glass + (height - glass) * 0.3, 0]),
     ...columns,
     box("wallWhite", [fit.width + eave, 0.6, fit.depth + eave], [0, glass - 0.6, 0]),
     ...vault(fit, height),

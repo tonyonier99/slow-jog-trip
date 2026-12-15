@@ -4,6 +4,7 @@ import { AREAS, CITY, FIELDS, RIVER } from "./cityConfig.js";
 import { createFieldMaterial } from "./fields.js";
 import { areaTexture, areaTile, areaTint } from "./areaMaterial.js";
 import { withGroundNoise } from "./groundNoise.js";
+import { withSlabJoints } from "./groundWear.js";
 import { hash } from "./planMath.js";
 import { ribbonMesh } from "./ribbon.js";
 import { openRing } from "./planMath.js";
@@ -59,7 +60,7 @@ function tiledPlane(side, tile) {
 
 function baseGround(side, surface, pits) {
   const plain = () => new THREE.MeshStandardMaterial({ color: CITY.groundColor, roughness: 1 });
-  const material = CITY.groundSetts ? surface : withGroundNoise(CITY.groundPaved ? tintedCopy(surface, CITY.groundColor) : plain());
+  const material = CITY.groundSetts ? surface : withGroundNoise(CITY.groundPaved ? withSlabJoints(tintedCopy(surface, CITY.groundColor)) : plain());
   const ground = new THREE.Mesh(tiledPlane(side, surface.userData.tile), cutPits(material, pits, "ground"));
   ground.rotation.x = FLAT_TURN;
   ground.receiveShadow = true;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { box, piece } from "../city/landmarkParts.js";
 import { hash } from "../city/planMath.js";
 import { JUMP_PIT, KIT } from "./venueKitConfig.js";
-import { paintKey } from "./venueMaterials.js";
+import { paintKey, rubberKey } from "./venueMaterials.js";
 
 const SIDES = Object.freeze([-1, 1]);
 
@@ -54,7 +54,7 @@ export function longJump(item) {
   const { runway, width, pit, lift } = KIT.longJump;
   const strip = (material, size, x) => box(material, [size[0], 0.012, size[1]], [x, lift, 0]);
   return [
-    strip(paintKey(item.runwayColor), [runway, width], -runway / 2),
+    strip(rubberKey(item.runwayColor), [runway, width], -runway / 2),
     ...SIDES.map((side) => box("white", [runway, 0.014, 0.05], [-runway / 2, lift, (side * width) / 2])),
     ...takeoff(width, lift + 0.002),
     ...rim(pit, lift + JUMP_PIT.rim.proud),

@@ -1,0 +1,48 @@
+// 規則見 docs/技術規範.md 第 4 節第 12、13 條。
+import { QUALITY } from "../quality.js";
+
+export const FACADE_LOOK = Object.freeze({
+  rooms: QUALITY.id === "high",
+  room: Object.freeze({
+    depth: 4.2,
+    spill: 0.9,
+    ceiling: 2.75,
+    dayLight: 0.07,
+    nightLight: 1.5,
+    backFade: 0.45,
+    sideShade: 0.72,
+    floorShade: 0.55,
+    ceilingTone: 0.85,
+    furnitureTone: 0x3a342d,
+    furnitureHeight: Object.freeze([0.75, 1.9]),
+    furnitureHalfWidth: Object.freeze([0.35, 1.3]),
+    tubeEvery: 1.6,
+    tubeHalf: 0.05,
+    tubeGlow: 3,
+    walls: Object.freeze([0xe8e4da, 0xd9d4c6, 0xcfd5d6, 0xe9dcc4, 0xc7c2b6, 0xf0eee8]),
+    floors: Object.freeze([0x8d8478, 0x6e5a45, 0xa7a39a, 0x5c5f61]),
+  }),
+  glass: Object.freeze({
+    clear: Object.freeze([0x3c4246, 0x3a4040, 0x40454a]),
+    coated: Object.freeze([0x6f8a94, 0x7d8a80, 0x8a9098]),
+    coatedShare: 0.3,
+    coatedRoom: 0.35,
+    roughness: Object.freeze([0.02, 0.14]),
+    tilt: 0.04,
+    frameRoughness: 0.45,
+  }),
+  weather: Object.freeze({
+    dripDepth: 0.32,
+    dripReach: 1.6,
+    dripColumns: 7,
+    topDepth: 0.28,
+    topReach: 2.4,
+    patchDepth: 0.09,
+    patchMeters: 11,
+    soffitShade: 0.68,
+    ledgeDirt: 0.25,
+    streakDepth: 0.22,
+    seamShade: 0.82,
+    seamHeight: 0.025,
+  }),
+});

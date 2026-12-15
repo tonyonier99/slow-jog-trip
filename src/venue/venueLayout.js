@@ -7,6 +7,7 @@ import { fieldPropsOf } from "./fieldPropsPlace.js";
 import { grabSetOf } from "./grabPlace.js";
 import { standStops } from "./standStops.js";
 import { movedKit } from "./kitMoves.js";
+import { rubberShadeOf, rubberTone } from "./rubberTone.js";
 
 const DEG = Math.PI / 180;
 const FENCE_STEP = 1;
@@ -69,14 +70,15 @@ const FOOTPRINTS = Object.freeze({
   cauldron: () => along(KIT.cauldron.base[0] - 4, 2.5, KIT.cauldron.radius * 0.65),
 });
 
-function kitOf(venue, track) {
+function kitOf(venue, track, venueId) {
+  const runwayColor = rubberTone(venue.colors.track, rubberShadeOf(venueId, "track"));
   return venue.kit.map((item) => {
     const place = placed(track, item.at, item.faceDeg, false);
     const circles = (FOOTPRINTS[item.kind]?.(item) ?? []).map(([lx, lz, radius]) => {
       const [x, z] = place.spot(lx, lz);
       return { x, z, radius };
     });
-    return { ...item, runwayColor: venue.colors.track, x: place.x, z: place.z, yaw: place.yaw, circles };
+    return { ...item, runwayColor, x: place.x, z: place.z, yaw: place.yaw, circles };
   });
 }
 
@@ -125,7 +127,7 @@ export function layoutOf(venueId) {
   const track = trackShape(venue.track);
   const stands = [...venue.stands, ...(venue.terraces ?? []).map((spec) => terraceSpec(venue, track, spec))].map((spec) => standOf(track, spec));
   const arcs = (venue.arcs ?? []).map((spec) => arcOf(venue, track, spec));
-  const kit = kitOf({ ...venue, kit: movedKit(venueId, venue.kit) }, track);
+  const kit = kitOf({ ...venue, kit: movedKit(venueId, venue.kit) }, track, venueId);
   const palms = (venue.palms ?? []).map(([u, w]) => track.world(u, w));
   const props = fieldPropsOf(venueId, track);
   const things = grabSetOf(venueId, track);

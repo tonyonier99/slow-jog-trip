@@ -6,6 +6,7 @@ import { hash } from "./planMath.js";
 import { injectAfter, injectInstead } from "../shaderInject.js";
 import { loadTexture } from "./textureLoad.js";
 import { TREE_SHAPE as SHAPE } from "./treeConfig.js";
+import { LEAF_GLOW, LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD } from "./leafLight.js";
 
 const { cards: CARDS } = TREE_LOOK;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -26,11 +27,12 @@ function cardMaterial(map) {
   map.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.MeshStandardMaterial({ map, alphaTest: CARDS.alphaTest, alphaToCoverage: true, side: THREE.DoubleSide, roughness: SHAPE.cardRoughness });
   material.onBeforeCompile = (shader) => {
-    const vertex = injectAfter(shader.vertexShader, "#include <common>", "varying float vCardUp;");
+    const vertex = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "varying float vCardUp;\nvarying vec3 vLeafWorld;"), "#include <begin_vertex>", LEAF_WORLD);
     shader.vertexShader = injectAfter(vertex, "#include <beginnormal_vertex>", "vCardUp = objectNormal.y;");
     const declared = injectAfter(shader.fragmentShader, "#include <common>", "varying float vCardUp;");
-    const shaded = injectInstead(declared, "#include <map_fragment>", CARD_SHADE);
-    shader.fragmentShader = injectAfter(shaded, "#include <normal_fragment_begin>", "normal = normalize( vNormal );");
+    const shaded = injectInstead(injectAfter(declared, "#include <common>", LEAF_LIGHT_HEAD), "#include <map_fragment>", `${CARD_SHADE}\n${LEAF_TINT}`);
+    const lit = injectAfter(shaded, "#include <lights_fragment_end>", LEAF_GLOW);
+    shader.fragmentShader = injectAfter(lit, "#include <normal_fragment_begin>", "normal = normalize( vNormal );");
   };
   material.customProgramCacheKey = () => "city-leaf-cards";
   return material;

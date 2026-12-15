@@ -1,0 +1,30 @@
+import { LEAF_LIGHT as L } from "./treeConfig.js";
+
+const f = (value) => value.toFixed(3);
+const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
+
+export const LEAF_WORLD = `
+#ifdef USE_INSTANCING
+vLeafWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+#else
+vLeafWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#endif
+`;
+
+export const LEAF_LIGHT_HEAD = `
+varying vec3 vLeafWorld;
+float leafHash(vec3 p) { return fract(sin(dot(floor(p), vec3(12.99, 78.23, 37.72))) * 43758.55); }
+`;
+
+export const LEAF_TINT = `
+diffuseColor.rgb *= mix(${v3(L.tintCool)}, ${v3(L.tintWarm)}, leafHash(vLeafWorld * ${f(L.tintScale)})) * ${f(L.tintShare)} + ${f(1 - L.tintShare)};
+`;
+
+export const LEAF_GLOW = `
+#if NUM_DIR_LIGHTS > 0
+{
+  float behind = pow(clamp(dot(directLight.direction, -normalize(vViewPosition)), 0.0, 1.0), ${f(L.backlitPower)});
+  reflectedLight.directDiffuse += diffuseColor.rgb * ${v3(L.throughTint)} * directLight.color * (${f(L.through)} + ${f(L.backlit)} * behind) * RECIPROCAL_PI;
+}
+#endif
+`;

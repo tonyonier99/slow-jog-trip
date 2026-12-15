@@ -2,9 +2,10 @@ import * as THREE from "three";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { FRAME_GLSL, frameUniforms, glsl, glslVec3 } from "./groundFrame.js";
 import { GRASS_LOOK, GROUND_LOOK } from "./groundLookConfig.js";
+import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 
 const FAR = 1e4;
-const { dry, soil, edge, stripe, clover, maxSpots } = GRASS_LOOK;
+const { dry, soil, edge, stripe, clover, patchwork, maxSpots } = GRASS_LOOK;
 
 export const GRASS_GLSL = `${FRAME_GLSL}
 uniform vec4 uGrassSpots[${maxSpots}];
@@ -30,6 +31,8 @@ float grassWear(vec2 p, vec2 uw) {
 const SHADE = `
 {
   vec2 grassUW = venueLocal(vGround);
+  float grassPatch = texNoise(vGround / ${glsl(patchwork.meters)}) * 0.6 + texNoise(vGround / ${glsl(patchwork.fineMeters)} + 13.0) * 0.4;
+  diffuseColor.rgb *= mix(${glslVec3(patchwork.cool)}, ${glslVec3(patchwork.warm)}, smoothstep(0.2, 0.8, grassPatch));
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(dry.tint)}, grassDry(vGround));
   float grassTri = abs(fract(grassUW.x / ${glsl(stripe.width * 2)}) - 0.5) * 2.0;
   float grassSoft = max(${glsl(stripe.soft)}, fwidth(grassTri) * 1.5);
@@ -58,7 +61,7 @@ export function grassUniforms(venueId, venue, track) {
 
 export function withGrassLook(material, uniforms) {
   return extendShader(material, "venue-grass-look", (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", GRASS_GLSL), "#include <color_fragment>", SHADE);
+    Object.assign(shader.uniforms, uniforms, { uNoiseTexture: noiseUniform });
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", `${GRASS_GLSL}${NOISE_TEXTURE_GLSL}`), "#include <color_fragment>", SHADE);
   });
 }

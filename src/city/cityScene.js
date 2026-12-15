@@ -17,7 +17,8 @@ import { buildShopSigns } from "./shopSigns.js";
 import { localeFor } from "../street/locale.js";
 import { TIMES } from "../street/timeOfDay.js";
 import { createCityLamps } from "./cityLamps.js";
-import { createPaving } from "./paving.js";
+import { createPaving, tintedCopy } from "./paving.js";
+import { wornGround } from "./groundWear.js";
 import { treeTexturesReady } from "./treeKit.js";
 import { buildRoads } from "./roadGeometry.js";
 import { buildFurniture } from "./streetFurniture.js";
@@ -71,7 +72,7 @@ function createRenderer(container) {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = SKY.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.AgXToneMapping;
   container.appendChild(renderer.domElement);
   return renderer;
 }
@@ -112,7 +113,7 @@ function preferredStart(collision) {
 function buildWorld(prepared, loaded, renderer, troupe) {
   const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy());
-  const mats = { ...createGroundMaterials(textures), paving: createPaving(textures) };
+  const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
   const facade = createFacadeMaterials(textures);
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...(prepared.venue?.glows ?? [])]);
   const water = createWater();

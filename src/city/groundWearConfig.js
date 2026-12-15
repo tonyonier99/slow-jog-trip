@@ -1,0 +1,33 @@
+// 規則見 docs/技術規範.md 第 4 節第 14 條。
+export const GROUND_WEAR = Object.freeze({
+  asphaltTint: 0xd2d2d2,
+  asphalt: Object.freeze({
+    patchCell: 7.5,
+    patchShare: 0.3,
+    patchSize: Object.freeze([0.3, 0.85]),
+    patchTone: 0.68,
+    seamWidth: 0.05,
+    seamDepth: 0.4,
+    oilScale: 0.7,
+    oilDepth: 0.4,
+    oilRough: 0.55,
+    crackScale: 0.35,
+    crackWidth: 0.018,
+    crackDepth: 0.6,
+    crackFade: Object.freeze([12, 35]),
+    ageScale: 0.025,
+    age: Object.freeze([0.86, 1.12]),
+  }),
+  slab: Object.freeze({
+    size: Object.freeze([4, 4]),
+    joint: 0.012,
+    jointDepth: 0.45,
+    jointFade: Object.freeze([10, 45]),
+    tone: Object.freeze([0.88, 1.08]),
+    keepColour: 0.45,
+    stainScale: 0.4,
+    stainDepth: 0.25,
+  }),
+  paint: Object.freeze({ scale: 1.6, wornFrom: 0.42, wornTo: 0.75, worn: 0.62, dirt: 0.12 }),
+  curb: Object.freeze({ tone: 1.35, foot: 0.06, footShade: 0.6 }),
+});

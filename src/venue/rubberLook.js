@@ -2,12 +2,14 @@ import * as THREE from "three";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { BOX_GLSL, FRAME_GLSL, frameUniforms, glsl, glslVec3 } from "./groundFrame.js";
 import { RUBBER_LOOK } from "./groundLookConfig.js";
+import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 
-const { worn, stride, patch, stain, bendRadius } = RUBBER_LOOK;
+const { worn, stride, patch, stain, dust, scuff, bendRadius } = RUBBER_LOOK;
 
-const FUNCTIONS = `${FRAME_GLSL}${BOX_GLSL}
+const FUNCTIONS = `${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
 uniform vec2 uRubberLane;
 float rubberWet;
+float rubberDust;
 float rubberAlong(vec2 uw) {
   float straightHalf = uVenueTrack.x;
   if (abs(uw.x) <= straightHalf) return uw.y < 0.0 ? uw.x + straightHalf : 5000.0 - uw.x;
@@ -38,14 +40,20 @@ const SHADE = `
   float rubberField = venueNoise(vGround / ${glsl(stain.meters)}) * 0.7 + venueNoise(vGround / ${glsl(stain.fineMeters)}) * 0.3;
   rubberWet = smoothstep(${glsl(stain.from)}, ${glsl(stain.to)}, rubberField) * (1.0 - rubberPatch);
   diffuseColor.rgb *= mix(1.0, ${glsl(stain.tint)}, rubberWet);
+  float rubberSun = texNoise(vGround / ${glsl(dust.meters)} + 21.0) * 0.6 + texNoise(vGround / ${glsl(dust.fineMeters)} + 9.0) * 0.4;
+  rubberDust = smoothstep(${glsl(dust.from)}, ${glsl(dust.to)}, rubberSun) * ${glsl(dust.depth)};
+  float rubberGrey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(rubberGrey) * ${glsl(dust.lift)} + ${glslVec3(dust.color)}, rubberDust);
+  float rubberScuff = smoothstep(${glsl(scuff.from)}, ${glsl(scuff.to)}, texNoise(vGround / ${glsl(scuff.meters)} + 4.0));
+  diffuseColor.rgb *= 1.0 - ${glsl(scuff.depth)} * rubberScuff;
 }`;
 
 const grainOf = (shade) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(RUBBER_LOOK.detail)});`;
 
-const ROUGH = `roughnessFactor *= mix(1.0, ${glsl(stain.roughness)}, rubberWet);`;
+const ROUGH = `roughnessFactor = min(1.0, roughnessFactor * mix(1.0, ${glsl(stain.roughness)}, rubberWet) + rubberDust * ${glsl(dust.roughness)});`;
 
 export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade }) {
-  const uniforms = { ...frameUniforms(track), uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) } };
+  const uniforms = { ...frameUniforms(track), uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform };
   return extendShader(material, `venue-rubber-look-${shade.join(",")}`, (shader) => {
     Object.assign(shader.uniforms, uniforms);
     const head = injectAfter(shader.fragmentShader, "#include <common>", FUNCTIONS);

@@ -4,6 +4,7 @@ import { tintedCopy } from "./paving.js";
 import { spreadBands } from "./pavingSpread.js";
 import { segmentsOf } from "./planMath.js";
 import { createStrip } from "./ribbon.js";
+import { withCurbFace, withPaintWear } from "./groundWear.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -55,7 +56,7 @@ function sidewalks(roads, probe, mats) {
       });
     });
   });
-  const material = tintedCopy(mats.concrete, ROAD_DETAIL.sidewalkTint);
+  const material = withCurbFace(tintedCopy(mats.concrete, ROAD_DETAIL.sidewalkTint));
   material.side = THREE.DoubleSide;
   return strip.mesh(material);
 }
@@ -107,6 +108,6 @@ export function buildRoads(plan, probe, mats) {
   const paint = markings(roads, probe);
   crosswalks(plan, probe, paint);
   const group = new THREE.Group();
-  group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   return group;
 }

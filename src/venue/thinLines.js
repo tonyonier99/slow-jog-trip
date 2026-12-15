@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
 import { THIN_LINE } from "./venueConfig.js";
+import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 
 // 出處：docs/技術規範.md 第 1.2 節「地上的線」。
 const viewport = { value: new THREE.Vector2(1, 1) };
@@ -8,7 +9,7 @@ const glsl = (value) => value.toFixed(4);
 const TINY = "0.000001";
 const IN_FRONT = "0.0001";
 
-const VERTEX_HEAD = "attribute vec3 across;\nuniform vec2 uLineViewport;\nvarying float vLineShare;\nvarying float vLineSide;\nvarying float vLineInner;";
+const VERTEX_HEAD = "attribute vec3 across;\nuniform vec2 uLineViewport;\nvarying float vLineShare;\nvarying float vLineSide;\nvarying float vLineInner;\nvarying vec2 vLineWorld;";
 const VERTEX_BODY = `
 {
   float lineWide = length( across.xy );
@@ -30,18 +31,29 @@ const VERTEX_BODY = `
   vLineSide = across.z;
   vLineInner = lineGrow / lineReach;
   transformed = lineCentre - lineHalf * lineReach;
+  vLineWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;
 }`;
-const FRAGMENT_HEAD = "varying float vLineShare;\nvarying float vLineSide;\nvarying float vLineInner;";
+const { wear } = THIN_LINE;
+const FRAGMENT_HEAD = `varying float vLineShare;
+varying float vLineSide;
+varying float vLineInner;
+varying vec2 vLineWorld;
+${NOISE_TEXTURE_GLSL}`;
 const FRAGMENT_BODY = `
 {
   float lineSlope = max( length( vec2( dFdx( vLineSide ), dFdy( vLineSide ) ) ), ${TINY} );
   diffuseColor.a *= vLineShare * clamp( ( vLineInner - abs( vLineSide ) ) / lineSlope + 0.5, 0.0, 1.0 );
+  vec2 lineWearAt = vLineWorld / ${glsl(wear.meters)};
+  float lineWorn = smoothstep( ${glsl(wear.from)}, ${glsl(wear.to)}, texNoise( lineWearAt ) * 0.6 + texNoise( vLineWorld / ${glsl(wear.fineMeters)} ) * 0.4 );
+  diffuseColor.a *= 1.0 - ${glsl(wear.alpha)} * lineWorn;
+  diffuseColor.rgb *= mix( 1.0, ${glsl(wear.dirt)}, smoothstep( 0.3, 0.7, texNoise( vLineWorld / ${glsl(wear.dirtMeters)} + 3.0 ) ) );
 }`;
 
 function thinLineMaterial(color, roughness) {
   const material = new THREE.MeshStandardMaterial({ color, roughness, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uLineViewport = viewport;
+    shader.uniforms.uNoiseTexture = noiseUniform;
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
     shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", FRAGMENT_BODY);
   };

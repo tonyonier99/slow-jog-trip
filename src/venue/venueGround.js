@@ -11,6 +11,7 @@ import { GRASS_LOOK, GROUND_LOOK, RUBBER_LOOK } from "./groundLookConfig.js";
 import { venueIdOf } from "./groundFrame.js";
 import { grassUniforms, withGrassLook } from "./grassLook.js";
 import { withRubberLook } from "./rubberLook.js";
+import { rubberShadeOf } from "./rubberTone.js";
 import { grassBlades } from "./grassBlades.js";
 import { QUALITY } from "../quality.js";
 
@@ -75,10 +76,7 @@ function dZone(track, fromU, sign) {
 }
 
 const RELIEF = new THREE.Vector2(TRACK.relief, TRACK.relief);
-function shadeOf(venue, surfaceName) {
-  const look = RUBBER_LOOK.venues[venueIdOf(venue)];
-  return look && look.surfaces.includes(surfaceName) ? look.shade : RUBBER_LOOK.shade;
-}
+const shadeOf = (venue, surfaceName) => rubberShadeOf(venueIdOf(venue), surfaceName);
 
 const rubber = (textures, venue, surfaceName, track, lanes = false) =>
   withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint: venue.colors[surfaceName] }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes, shade: shadeOf(venue, surfaceName) });
