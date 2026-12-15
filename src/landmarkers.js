@@ -3,8 +3,12 @@ import { handRegion } from "./handRegion.js";
 
 export const HAND_SIDES = Object.freeze(Object.keys(HANDS.points));
 
-export function createPoseLandmarker({ PoseLandmarker }, fileset, modelUrl, delegate = "GPU") {
+// 在背景程式裡要自己給繪圖畫布：MediaPipe 把 iPhone 版 Chrome（識別字串有 Safari、沒有 Version/）當成舊 Safari，會改用 document.createElement 而失敗（技術規範 §13 第 1b 條）
+const withCanvas = (glCanvas) => (glCanvas ? { canvas: glCanvas() } : {});
+
+export function createPoseLandmarker({ PoseLandmarker }, fileset, modelUrl, delegate = "GPU", glCanvas = null) {
   return PoseLandmarker.createFromOptions(fileset, {
+    ...withCanvas(glCanvas),
     baseOptions: { modelAssetPath: modelUrl, delegate },
     runningMode: "VIDEO",
     numPoses: 1,
@@ -17,8 +21,9 @@ export function bodyFrom(result) {
   return points && world ? { points, world } : null;
 }
 
-async function loadSide({ HandLandmarker }, fileset, modelUrl, makeCanvas, delegate) {
+async function loadSide({ HandLandmarker }, fileset, modelUrl, makeCanvas, delegate, glCanvas) {
   const landmarker = await HandLandmarker.createFromOptions(fileset, {
+    ...withCanvas(glCanvas),
     baseOptions: { modelAssetPath: modelUrl, delegate },
     runningMode: "VIDEO",
     numHands: 1,
@@ -27,8 +32,8 @@ async function loadSide({ HandLandmarker }, fileset, modelUrl, makeCanvas, deleg
   return { landmarker, canvas, pen: canvas.getContext("2d") };
 }
 
-export async function createHandLandmarkers(vision, fileset, modelUrl, makeCanvas, delegate = "GPU") {
-  const loaded = await Promise.all(HAND_SIDES.map(() => loadSide(vision, fileset, modelUrl, makeCanvas, delegate)));
+export async function createHandLandmarkers(vision, fileset, modelUrl, makeCanvas, delegate = "GPU", glCanvas = null) {
+  const loaded = await Promise.all(HAND_SIDES.map(() => loadSide(vision, fileset, modelUrl, makeCanvas, delegate, glCanvas)));
   return Object.fromEntries(HAND_SIDES.map((side, index) => [side, loaded[index]]));
 }
 
