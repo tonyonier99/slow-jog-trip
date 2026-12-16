@@ -240,7 +240,7 @@ export async function createCity(container, report) {
   const troupe = castTroupe();
   const world = buildWorld(prepared, loaded, renderer, troupe);
   scene.add(...world.parts);
-  const lighting = { scene, renderer, sun, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
+  const lighting = { scene, renderer, sun, composer, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
   let sunOffset = await applyTime(lighting, SKY.defaultTime);
   world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
   world.extras.night.set(TIMES[SKY.defaultTime].windows);

@@ -50,8 +50,8 @@ export async function createStreet(container) {
 
   const lamps = createLampLights();
   scene.add(lamps.group);
-  let sunOffset = await applyTime({ scene, renderer, sun, lamps }, SKY.defaultTime);
   const composer = createComposer(renderer, scene, camera);
+  let sunOffset = await applyTime({ scene, renderer, sun, lamps, composer }, SKY.defaultTime);
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -70,7 +70,7 @@ export async function createStreet(container) {
       composer.render();
     },
     async setTime(timeId) {
-      const offset = await applyTime({ scene, renderer, sun, lamps }, timeId);
+      const offset = await applyTime({ scene, renderer, sun, lamps, composer }, timeId);
       if (offset) sunOffset = offset;
     },
   };

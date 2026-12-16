@@ -46,7 +46,7 @@ const SEAT = profile({
   ...PAINT,
   macro: Object.freeze({ meters: 1.6, depth: 0.14 }),
   fade: Object.freeze({ meters: 3, depth: 0.3 }),
-  dust: Object.freeze({ depth: 0.14, color: Object.freeze([0.44, 0.4, 0.34]) }),
+  dust: Object.freeze({ depth: 0.04, color: Object.freeze([0.44, 0.4, 0.34]) }),
   speck: Object.freeze({ meters: 0.025, from: 0.7, to: 0.92, depth: 0.3, tint: Object.freeze([0.72, 0.72, 0.72]) }),
 });
 

@@ -11,11 +11,14 @@ uniform float uOcclusion;
 uniform float uBloom;
 uniform float uContrast;
 uniform float uSaturation;
+uniform float uBrightSaturation;
 uniform float uVignette;
 uniform float uVignetteStart;
 varying vec2 vUv;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 const float CORNER = 1.414;
+const float BRIGHT_FROM = ${POST.grade.brightFrom.toFixed(3)};
+const float BRIGHT_TO = ${POST.grade.brightTo.toFixed(3)};
 
 void main() {
   vec3 lit = texture2D(tScene, vUv).rgb * mix(1.0, texture2D(tOcclusion, vUv).r, uOcclusion);
@@ -24,22 +27,33 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   vec3 color = (gl_FragColor.rgb - 0.5) * uContrast + 0.5;
-  color = mix(vec3(dot(color, LUMA)), color, uSaturation);
+  float luma = dot(color, LUMA);
+  color = mix(vec3(luma), color, uSaturation + uBrightSaturation * smoothstep(BRIGHT_FROM, BRIGHT_TO, luma));
   color *= 1.0 - uVignette * smoothstep(uVignetteStart, 1.0, distance(vUv, vec2(0.5)) * CORNER);
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`;
 
+export function setFinishLook(material, { contrast, saturation, brightSaturation, bloom }) {
+  const { uniforms } = material;
+  uniforms.uContrast.value = contrast;
+  uniforms.uSaturation.value = saturation;
+  uniforms.uBrightSaturation.value = brightSaturation;
+  uniforms.uBloom.value = uniforms.tBloom.value ? bloom : 0;
+}
+
 export function createFinishMaterial({ scene, occlusion, bloom }) {
-  const { contrast, saturation, vignette, vignetteStart } = POST.grade;
+  const { vignette, vignetteStart } = POST.grade;
+  const { contrast, saturation, brightSaturation, bloom: glow } = POST.looks.soft;
   return new THREE.ShaderMaterial({
     uniforms: {
       tScene: { value: scene },
       tOcclusion: { value: occlusion },
       tBloom: { value: bloom },
       uOcclusion: { value: occlusion ? 1 : 0 },
-      uBloom: { value: bloom ? 1 : 0 },
+      uBloom: { value: bloom ? glow : 0 },
       uContrast: { value: contrast },
       uSaturation: { value: saturation },
+      uBrightSaturation: { value: brightSaturation },
       uVignette: { value: vignette },
       uVignetteStart: { value: vignetteStart },
     },

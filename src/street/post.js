@@ -3,7 +3,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { CopyShader } from "three/addons/shaders/CopyShader.js";
-import { createFinishMaterial } from "./finishShader.js";
+import { createFinishMaterial, setFinishLook } from "./finishShader.js";
 import { createSceneTarget } from "./scenePass.js";
 import { POST, STREET } from "./streetConfig.js";
 
@@ -79,5 +79,6 @@ export function createComposer(renderer, scene, camera, { occlusion = POST.occlu
       view = { ...view, ratio };
       fit();
     },
+    setLook: (look) => setFinishLook(finish.material, look),
   };
 }
