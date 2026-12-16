@@ -1,6 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 52、53 條。
 import * as THREE from "three";
-import { prepareCity } from "./cityPlan.js";
 import { buildGround } from "./cityGeometry.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";
 import { buildRiverbank } from "./riverbank.js";
@@ -19,13 +18,19 @@ import { startFacadeDetail } from "./facadeDetail.js";
 import { ringRefresher } from "./instances.js";
 import { frameOf } from "./planFrame.js";
 import { buildBridgePlates } from "./bridgePlates.js";
-import { planPromenade } from "./promenadePlan.js";
 import { buildPromenade } from "./riverPromenade.js";
-import { buildPavilion, pavilionStops } from "./riverPavilion.js";
+import { buildPavilion } from "./riverPavilion.js";
 import { buildTreeGround } from "./treeGround.js";
 import { buildRoadMarks } from "./riverRoadMarks.js";
-import { buildFixtures, fixtureStops } from "./riverFixtures.js";
-import { withObstacles } from "./cityCollision.js";
+import { buildFixtures } from "./riverFixtures.js";
+import { prepareSegment } from "./segmentPrepare.js";
+import { areaTile } from "./areaMaterial.js";
+import { buildRiverCars } from "./riverCarMesh.js";
+import { buildTufts } from "./riverTufts.js";
+import { buildGreenhouses, isGreenhouse } from "./greenhouses.js";
+import { plantHedges, plantWoods } from "./plantPlanting.js";
+import { WOODS } from "./riverDressConfig.js";
+import { QUALITY } from "../quality.js";
 
 const GROUND_ORDER = -1;
 
@@ -36,13 +41,36 @@ function underneath(group) {
   return group;
 }
 
+const HIGH = QUALITY.id === "high";
+const MEADOW = "meadow";
+
+function meadowOf(plan, kit) {
+  return plan.reaches?.length > 0 ? { material: kit.look.slope(MEADOW), tile: areaTile(MEADOW) } : null;
+}
+
+function beltParts(prepared, kit) {
+  const { belts } = prepared;
+  if (!HIGH || !belts) return [];
+  return [() => groupOf(plantWoods(kit.loaded.plants, [...belts.trees, ...belts.woods], WOODS.meshRange)), () => groupOf(plantHedges(kit.loaded.plants, belts.hedges))];
+}
+
+function groupOf(children) {
+  const group = new THREE.Group();
+  children.forEach((child) => group.add(child));
+  return group;
+}
+
 function partMakers(prepared, kit, pits) {
-  const { plan, buildings, clutter, placed, parked, collision, canopies, waterside, promenade } = prepared;
+  const { plan, clutter, placed, parked, collision, canopies, waterside, promenade } = prepared;
+  const buildings = prepared.buildings.filter((building) => !isGreenhouse(building));
   const frame = frameOf(plan);
   const probe = collision.probe;
   const shown = { ...plan, roads: plan.roads.filter((road) => !road.ghost) };
   return [
-    () => underneath(buildGround(plan, kit.water.material, waterside, pits, kit.groundSurface, kit.look)),
+    () => underneath(buildGround(plan, kit.water.material, waterside, pits, kit.groundSurface, kit.look, meadowOf(plan, kit))),
+    () => buildTufts(promenade, plan, waterside, probe),
+    () => buildGreenhouses(prepared.buildings, kit.detailMaterial),
+    ...beltParts(prepared, kit),
     () => buildRiverbank(waterside, buildings, probe, { side: frame.side, centre: frame.centre, textures: kit.textures, trim: kit.detailMaterial, look: kit.look, reaches: plan.reaches }),
     () => buildPromenade(promenade, kit),
     () => buildPavilion(plan, kit.detailMaterial),
@@ -56,6 +84,7 @@ function partMakers(prepared, kit, pits) {
     () => buildPoles(placed.poles, placed.wires),
     () => buildClutter(clutter.byKind, kit.loaded),
     () => buildCars(parked.cars),
+    () => buildRiverCars(prepared.riverCars ?? [], kit.detailMaterial),
     () => buildBuildings(buildings, kit.facade.materials, kit.roofs),
     () => buildShopSigns(buildings, kit.locale),
     () => buildCanopies(canopies, shown.roads, kit.labels),
@@ -63,11 +92,6 @@ function partMakers(prepared, kit, pits) {
   ];
 }
 
-function withPromenade(prepared) {
-  const promenade = planPromenade(prepared.waterside, prepared.collision.probe, prepared.plan.reaches);
-  const stops = [...(promenade?.obstacles ?? []), ...pavilionStops(prepared.plan), ...fixtureStops(prepared.plan, promenade)];
-  return { ...prepared, promenade, collision: stops.length > 0 ? withObstacles(prepared.collision, stops) : prepared.collision };
-}
 
 function released(group, pits, keep) {
   const materials = new Set();
@@ -85,7 +109,7 @@ function released(group, pits, keep) {
 }
 
 function finishedWorld(prepared, group, pits, kit) {
-  const details = createDetailCells(prepared.buildings, (nearby) => startFacadeDetail(nearby, kit.detailMaterial, kit.labels, prepared.collision.probe, kit.roofs), prepared.live);
+  const details = createDetailCells(prepared.buildings.filter((building) => !isGreenhouse(building)), (nearby) => startFacadeDetail(nearby, kit.detailMaterial, kit.labels, prepared.collision.probe, kit.roofs), prepared.live);
   group.add(details.group);
   const refresh = ringRefresher(group);
   return {
@@ -106,7 +130,7 @@ export function startSegmentWorld(plan, kit) {
   const made = { prepared: null, pits: null, world: null };
   const steps = [
     () => {
-      made.prepared = withPromenade(prepareCity(plan));
+      made.prepared = prepareSegment(plan);
     },
     () => {
       const frame = frameOf(made.prepared.plan);

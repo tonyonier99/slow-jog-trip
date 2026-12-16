@@ -1,7 +1,7 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_LOOKS } from "./campusLooks.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
-import { BACKDROP_RANGES, BACKDROP_UPSTREAM, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
+import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 
 
 export const CITIES = Object.freeze({
@@ -312,7 +312,9 @@ export const CITIES = Object.freeze({
       gravel: Object.freeze({ color: 0x8c8b85, lift: 0.018, texture: "river_small_rocks", tile: 4.2, tint: 0x9ea2a4, relief: 1.2 }),
       park: Object.freeze({ color: 0x4f6b34, lift: 0.024, variety: true }),
       green: Object.freeze({ color: 0x56733a, lift: 0.02, variety: true }),
-      scrub: Object.freeze({ color: 0x55603a, lift: 0.02, variety: true }),
+      scrub: Object.freeze({ color: 0x55603a, lift: 0.02, variety: true, texture: "grass_004", tile: 2.2, tint: 0xc8d4a4, matte: true }),
+      verge: Object.freeze({ color: 0x6b7f3c, lift: 0.03, variety: true, texture: "grass_004", tile: 1.8, tint: 0xe4f0c4, matte: true }),
+      meadow: Object.freeze({ color: 0x5f6f38, lift: 0, variety: true, texture: "grass_004", tile: 2.6, tint: 0xd6dfb0, matte: true }),
     }),
     groundVariety: true,
     pathLook: true,
@@ -322,7 +324,8 @@ export const CITIES = Object.freeze({
     river: RIVER_SEGMENTS,
     houseWear: true,
     lampClasses: Object.freeze(["avenue"]),
-    timeTune: Object.freeze({ night: Object.freeze({ sunIntensity: 0.9, environment: 0.1, sunColor: 0x9db0d8 }) }),
+    facadeGain: Object.freeze({ rectangular_facade_tiles: 3.4 }),
+    timeTune: Object.freeze({ day: DAY_TUNE, night: Object.freeze({ sunIntensity: 0.9, environment: 0.1, sunColor: 0x9db0d8 }) }),
     fieldLooks: Object.freeze([
       Object.freeze({ at: Object.freeze([-372, 90]), tint: 0x584a2d, rows: Object.freeze([0.57, 0.82]), spacing: 0, kind: "weeds" }),
       Object.freeze({ at: Object.freeze([-55, -397]), tint: 0x5b6239, rows: Object.freeze([0.18, 0.98]), spacing: 0, kind: "weeds" }),

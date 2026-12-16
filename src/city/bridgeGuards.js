@@ -45,13 +45,29 @@ function pushBalusterGuard(buffers, frame, [from, to], centre, guard) {
   stepsAlong([from, to], every).forEach((s) => pushSolidBox(buffers, frame, [s - size / 2, s + size / 2], [top, top + height], [centre - size / 2, centre + size / 2], cap));
 }
 
+function pushArches(buffers, frame, [from, to], centre, guard, foot) {
+  const { width, rise, segments, thick } = guard.arches;
+  const white = tone(guard.archColor);
+  for (let s = from; s + width <= to; s += width) {
+    const at = (k) => {
+      const angle = Math.PI - (k / segments) * Math.PI;
+      return [s + width / 2 + Math.cos(angle) * (width / 2), foot + Math.sin(angle) * rise];
+    };
+    Array.from({ length: segments }, (_, k) => [at(k), at(k + 1)]).forEach(([a, b]) => {
+      pushSolidBox(buffers, frame, [Math.min(a[0], b[0]) - thick / 2, Math.max(a[0], b[0]) + thick / 2], [Math.min(a[1], b[1]) - thick / 2, Math.max(a[1], b[1]) + thick / 2], [centre - thick / 2, centre + thick / 2], white);
+    });
+  }
+}
+
 function pushWave(buffers, frame, reach, centre, guard) {
   const { top } = WATERSIDE.deck;
   const half = guard.post / 2;
+  const panelTop = top + guard.height - guard.arches.rise;
   pushSolidBox(buffers, frame, reach, [top, top + guard.base], [centre - half, centre + half], tone(guard.baseColor));
-  pushSolidBox(buffers, frame, reach, [top + guard.base, top + guard.height - guard.arch * 2], [centre - guard.panel / 2, centre + guard.panel / 2], tone(guard.grille));
-  pushSolidBox(buffers, frame, reach, [top + guard.height - guard.arch, top + guard.height], [centre - guard.arch / 2, centre + guard.arch / 2], tone(guard.archColor));
-  stepsAlong(reach, guard.step).forEach((s) => pushSolidBox(buffers, frame, [s - half, s + half], [top, top + guard.height - guard.arch * 2], [centre - half, centre + half], tone(guard.baseColor)));
+  pushSolidBox(buffers, frame, reach, [top + guard.base, panelTop - guard.arch], [centre - guard.panel / 2, centre + guard.panel / 2], tone(guard.grille));
+  pushSolidBox(buffers, frame, reach, [panelTop - guard.arch, panelTop], [centre - guard.arch / 2, centre + guard.arch / 2], tone(guard.archColor));
+  pushArches(buffers, frame, reach, centre, guard, panelTop);
+  stepsAlong(reach, guard.step).forEach((s) => pushSolidBox(buffers, frame, [s - half, s + half], [top, panelTop], [centre - half, centre + half], tone(guard.baseColor)));
 }
 
 const KINDS = Object.freeze({ parapet: pushParapet, pickets: pushPickets, balusters: pushBalusterGuard, wave: pushWave });

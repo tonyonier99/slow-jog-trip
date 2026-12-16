@@ -121,7 +121,7 @@ async function loadModel(loader, spec) {
   return [...bodyParts(body, fit, pixelsOf(body.material.map.image)), ...wheelParts(meshes.filter(({ name }) => name.startsWith(LOT_CAR.wheelPrefix)), fit)];
 }
 
-async function loadModels(models) {
+export async function loadModels(models) {
   const loader = new GLTFLoader();
   const loaded = await Promise.all(models.map((model) => loadModel(loader, LOT_CAR.models[model])));
   return models.map((model, index) => [model, loaded[index]]);

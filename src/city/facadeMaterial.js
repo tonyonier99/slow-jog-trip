@@ -179,7 +179,7 @@ const FRAGMENT_GLOW = `${roomGlow(WARM, FACADE.windowGlow.toFixed(2))}\n${recess
 function wallMaterial(textures, name, night) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
   const tile = { value: 1 / (FACADE.tileMeters[name] ?? FACADE.textureTile) };
-  material.color.setScalar(FACADE.gain[name] ?? 1);
+  material.color.setScalar(CITY.facadeGain?.[name] ?? FACADE.gain[name] ?? 1);
   const wear = houseWearOf(name);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = night;

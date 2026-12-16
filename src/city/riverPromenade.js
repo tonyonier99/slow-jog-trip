@@ -8,6 +8,9 @@ import { buildPoles } from "./utilityPoles.js";
 import { POLES } from "./cityConfig.js";
 import { createStrip } from "./ribbon.js";
 import { areaTile } from "./areaMaterial.js";
+import { QUALITY } from "../quality.js";
+
+const ROUND_POSTS = QUALITY.id === "high";
 
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
 const UP = Object.freeze([0, 1, 0]);
@@ -36,7 +39,7 @@ function quadMesh(rows, material) {
   return mesh;
 }
 
-const VERGE_KIND = "green";
+const VERGE_KIND = "verge";
 
 function walkQuad(piece) {
   const [t0, t1] = [P.walk.from, piece.walkTo];
@@ -50,7 +53,7 @@ function walkQuad(piece) {
 
 function barQuad(piece) {
   const t = P.rail.back;
-  const [low, high] = [P.rail.panelFoot, P.rail.height - piece.style.rail.top[1]];
+  const [low, high] = [piece.style.rail.barFoot ?? P.rail.panelFoot, P.rail.height - piece.style.rail.top[1]];
   const corner = (s, y) => {
     const [x, z] = spot(piece.frame, s, t);
     return [x, y, z, piece.start + s, y];
@@ -78,7 +81,8 @@ function pushRail(buffers, piece) {
   const frame = piece.frame;
   const [topWide, topTall] = rail.top;
   pushSolidBox(buffers, frame, [0, piece.length], [height - topTall, height], [back - topWide / 2, back + topWide / 2], color(look.top));
-  if (rail.mid) pushSolidBox(buffers, frame, [0, piece.length], [height * rail.mid - topTall / 2, height * rail.mid + topTall / 2], [back - topWide / 2, back + topWide / 2], color(look.top));
+  [rail.mid].flat().filter(Boolean).forEach((mid) => pushSolidBox(buffers, frame, [0, piece.length], [height * mid - topTall / 2, height * mid + topTall / 2], [back - topWide / 2, back + topWide / 2], color(look.top)));
+  if (rail.round && ROUND_POSTS) return;
   const first = Math.ceil(piece.start / rail.step) * rail.step - piece.start;
   for (let s = first; s < piece.length; s += rail.step) {
     pushSolidBox(buffers, frame, [s - rail.post / 2, s + rail.post / 2], [0, height + (rail.wood ? 0.06 : 0)], [back - rail.post / 2, back + rail.post / 2], color(look.post));
@@ -115,7 +119,7 @@ function vergeMesh(pieces, look) {
     const t = (from + to) / 2;
     strip.quad(spot(piece.frame, 0, t), spot(piece.frame, piece.length, t), to - from, P.verge.lift);
   });
-  return strip.mesh(look.strip(VERGE_KIND, P.verge.tint));
+  return strip.mesh(look.strip(VERGE_KIND));
 }
 
 function pushBollards(buffers, bollards) {
@@ -153,6 +157,25 @@ function classicParts() {
 
 const yawOf = (out) => Math.atan2(out[0], out[1]);
 
+function roundPosts(pieces, textures) {
+  const posts = pieces.filter((piece) => ROUND_POSTS && piece.style.rail.round).flatMap((piece) => {
+    const { step } = piece.style.rail;
+    const first = Math.ceil(piece.start / step) * step - piece.start;
+    return Array.from({ length: Math.max(0, Math.ceil((piece.length - first) / step)) }, (_, index) => first + index * step)
+      .filter((s) => s < piece.length)
+      .map((s) => {
+        const [x, z] = spot(piece.frame, s, P.rail.back);
+        return { x, z, yaw: ((piece.start + s) * P.roundPost.twist) % (Math.PI * 2), tint: piece.style.rail[piece.side].post };
+      });
+  });
+  if (posts.length === 0) return new THREE.Group();
+  const { radius, sides, cap } = P.roundPost;
+  const bark = textures.set(P.roundPost.texture);
+  const material = new THREE.MeshStandardMaterial({ map: bark.map, normalMap: bark.normalMap, roughness: P.roundPost.roughness });
+  const height = P.rail.height + cap;
+  return placeInstances([{ ...part(new THREE.CylinderGeometry(radius, radius * P.roundPost.flare, height, sides), material, [0, height / 2, 0]), tinted: true, loaded: true }], posts, { castShadow: true });
+}
+
 function instanced(plan) {
   const poles = plan.poles.map((pole) => ({ x: pole.at[0], z: pole.at[1], yaw: yawOf(pole.out), piece: pole.piece, at: pole.at }));
   const wires = poles.slice(1).map((pole, index) => [poles[index], pole]).filter(([a, b]) => a.piece.side === b.piece.side && Math.hypot(a.x - b.x, a.z - b.z) < P.pole.step * 1.6);
@@ -178,6 +201,6 @@ export function buildPromenade(plan, kit) {
   pushBollards(buffers, plan.bollards);
   const details = detailMesh(buffers, kit.detailMaterial);
   details.castShadow = true;
-  group.add(details, instanced(plan), vergeMesh(walks, kit.look));
+  group.add(details, instanced(plan), roundPosts(railed, kit.textures), vergeMesh(walks, kit.look));
   return group;
 }

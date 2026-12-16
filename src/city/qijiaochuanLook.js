@@ -152,6 +152,23 @@ export const BACKDROP_RANGES = Object.freeze([
   Object.freeze({ from: 248, to: 300, height: 0.019, color: 0x8e8f88, haze: 0.42, single: true, layer: -3, town: Object.freeze({ block: 0.9, step: 0.45, low: 0.3, gaps: 0.3, taper: 4 }) }),
 ]);
 
+export const DAY_TUNE = Object.freeze({
+  environment: 1.5,
+  background: 2.1,
+  exposure: 0.76,
+  look: Object.freeze({ contrast: 1.32, saturation: 0.86, brightSaturation: 0.35, bloom: 0.3 }),
+});
+
+const UPSTREAM_INNER = Object.freeze([
+  Object.freeze({ from: 196, to: 338, height: 0.46, color: 0x3e5646, haze: 0.08, single: true, layer: -6, ravine: Object.freeze([0.25, 0.02, 0.32]) }),
+  Object.freeze({ from: 318, to: 376, height: 0.3, color: 0x3a5240, haze: 0.1, single: true, layer: -5, ravine: Object.freeze([0.25, 0.02, 0.32]) }),
+  Object.freeze({ from: 336, to: 384, height: 0.3, color: 0x2b452f, haze: 0.06, single: true, layer: -4, ravine: Object.freeze([0.25, 0.02, 0.32]), peak: Object.freeze({ at: 358, half: 18, floor: 0.35, rough: 0.12, grain: 3 }) }),
+  Object.freeze({ from: 184, to: 352, height: 0.22, color: 0x2d4733, haze: 0.06, layer: -4, ravine: Object.freeze([0.25, 0.02, 0.32]) }),
+  Object.freeze({ from: 40, to: 150, height: 0.028, color: 0x9c9d97, haze: 0.4, single: true, layer: -3, town: Object.freeze({ block: 1.0, step: 0.5, low: 0.25, gaps: 0.2, taper: 4 }) }),
+]);
+const MIDSTREAM_SHARE = 0.62;
+const lowered = (list, share) => Object.freeze(list.map((range) => (range.town ? range : Object.freeze({ ...range, height: range.height * share }))));
+
 export const BACKDROP_UPSTREAM = Object.freeze({
   westOf: -1500,
   ranges: Object.freeze([
@@ -162,13 +179,8 @@ export const BACKDROP_UPSTREAM = Object.freeze({
   ]),
   inner: Object.freeze({
     westOf: -1790,
-    ranges: Object.freeze([
-      Object.freeze({ from: 196, to: 338, height: 0.32, color: 0x52665a, haze: 0.18, single: true, layer: -6 }),
-      Object.freeze({ from: 318, to: 376, height: 0.2, color: 0x4b604f, haze: 0.2, single: true, layer: -5 }),
-      Object.freeze({ from: 336, to: 384, height: 0.24, color: 0x2b452f, haze: 0.06, single: true, layer: -4, peak: Object.freeze({ at: 358, half: 18, floor: 0.35, rough: 0.12, grain: 3 }) }),
-      Object.freeze({ from: 184, to: 352, height: 0.15, color: 0x304c37, haze: 0.08, layer: -4 }),
-      Object.freeze({ from: 40, to: 150, height: 0.028, color: 0x9c9d97, haze: 0.4, single: true, layer: -3, town: Object.freeze({ block: 1.0, step: 0.5, low: 0.25, gaps: 0.2, taper: 4 }) }),
-    ]),
+    ranges: lowered(UPSTREAM_INNER, MIDSTREAM_SHARE),
+    inner: Object.freeze({ westOf: -3200, ranges: UPSTREAM_INNER }),
   }),
 });
 

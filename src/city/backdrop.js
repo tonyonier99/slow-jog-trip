@@ -7,6 +7,7 @@ const OUTLINE_WAVES = Object.freeze([[0.11, 1], [0.23, 0.55], [0.47, 0.3], [0.9,
 const OUTLINE_TOTAL = OUTLINE_WAVES.reduce((sum, [, weight]) => sum + weight, 0);
 const glsl = (value) => value.toFixed(3);
 const BEHIND_EVERYTHING = -1;
+const NO_RAVINE = Object.freeze([0, 0, 0]);
 
 const VERTEX_HEAD = "varying vec3 vRidge;";
 const VERTEX_BODY = "vRidge = position;";
@@ -14,6 +15,7 @@ const VERTEX_BODY = "vRidge = position;";
 const FRAGMENT_HEAD = `
 uniform float uHaze;
 uniform float uTown;
+uniform vec3 uRavine;
 varying vec3 vRidge;
 float ridgeHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ridgeNoise(vec2 p) {
@@ -31,6 +33,8 @@ const FRAGMENT_COLOR = `
   float block = ridgeHash(vec2(floor(atan(vRidge.x, -vRidge.z) * ${glsl(BACKDROP.townBlocks)}), 5.0));
   diffuseColor.rgb *= mix(mix(${glsl(BACKDROP.crownTone[0])}, ${glsl(BACKDROP.crownTone[1])}, clump), mix(${glsl(BACKDROP.townTone[0])}, ${glsl(BACKDROP.townTone[1])}, block), uTown);
   diffuseColor.rgb *= mix(${glsl(BACKDROP.footShade)}, 1.0, smoothstep(0.0, ${glsl(BACKDROP.footRise)}, vRidge.y));
+  float ravine = ridgeNoise(vec2(crown.x * uRavine.x, vRidge.y * uRavine.y)) * 0.7 + ridgeNoise(vec2(crown.x * uRavine.x * 2.9, vRidge.y * uRavine.y * 1.7)) * 0.3;
+  diffuseColor.rgb *= 1.0 - uRavine.z * (smoothstep(0.45, 0.85, ravine) - 0.6 * (1.0 - smoothstep(0.1, 0.4, ravine)));
 }
 `;
 
@@ -58,11 +62,12 @@ function ridgeHeight(range, bearing, seed) {
   return BACKDROP.radius * range.height * shape * taper * taper * (3 - 2 * taper);
 }
 
-function hillsideMaterial(colorHex, darken, haze, town) {
+function hillsideMaterial(colorHex, darken, haze, town, ravine) {
   const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(colorHex).multiplyScalar(darken * BACKDROP.tone), roughness: 1, side: THREE.DoubleSide, depthWrite: false });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uHaze = { value: haze };
     shader.uniforms.uTown = { value: town ? 1 : 0 };
+    shader.uniforms.uRavine = { value: new THREE.Vector3(...ravine) };
     shader.vertexShader = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
     const fragment = after(after(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", FRAGMENT_COLOR);
     shader.fragmentShader = fragment.replace("#include <fog_fragment>", FRAGMENT_HAZE);
@@ -90,7 +95,7 @@ function ridge(range, { radius, share, seed, darken, haze }) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-  const mesh = new THREE.Mesh(geometry, hillsideMaterial(range.color, darken, haze, Boolean(range.town)));
+  const mesh = new THREE.Mesh(geometry, hillsideMaterial(range.color, darken, haze, Boolean(range.town), range.ravine ?? NO_RAVINE));
   mesh.frustumCulled = false;
   mesh.renderOrder = range.layer ?? BEHIND_EVERYTHING;
   return mesh;

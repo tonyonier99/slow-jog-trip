@@ -49,8 +49,8 @@ function spotsOf(placements) {
   const size = new THREE.Vector3();
   const at = new THREE.Vector3();
   const color = new THREE.Color();
-  placements.forEach(({ x, z, yaw = 0, scale = 1, tint }, index) => {
-    base.compose(at.set(x, 0, z), turn.setFromAxisAngle(UP, yaw), size.setScalar(scale)).toArray(matrices, index * MATRIX_SIZE);
+  placements.forEach(({ x, y = 0, z, yaw = 0, scale = 1, squash = 1, tint }, index) => {
+    base.compose(at.set(x, y, z), turn.setFromAxisAngle(UP, yaw), size.set(scale * squash, scale, scale * squash)).toArray(matrices, index * MATRIX_SIZE);
     if (tint !== undefined) color.setHex(tint).toArray(colors, index * COLOR_SIZE);
   });
   const layers = Float32Array.from(placements, ({ layer = 0 }) => layer);

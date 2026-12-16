@@ -54,7 +54,7 @@ const SHRUB_RANGES = () => ({ meshRange: PLANT_LOD.shrubMesh, far: PLANT_LOD.shr
 function chosenKit(kits, item) {
   const wanted = item.look?.kit;
   if (!wanted) return null;
-  if (kits[wanted]) return { id: wanted, item };
+  if (kits[wanted]) return { id: wanted, item: wanted === PLANT_KITS.young.id ? { ...item, squash: PLANT_KITS.young.squash } : item };
   const { standIn, standInScale } = PLANT_KITS.young;
   return wanted === PLANT_KITS.young.id ? { id: standIn, item: { ...item, scale: (item.scale ?? 1) * standInScale } } : null;
 }
@@ -101,4 +101,10 @@ export function plantHedges(kits, runs) {
   if (modules.length === 0) return [];
   const leaves = { geometry: kit.meshes.leaves, material: leafMaterial(kit, MESH_ONLY), tinted: false, loaded: true };
   return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar })];
+}
+
+export function plantWoods(kits, placements, meshRange) {
+  const ids = [...new Set(placements.map((item) => item.look.kit))].filter((id) => kits[id]);
+  const groups = ids.map((id) => ({ id, placements: resized(placements.filter((item) => item.look.kit === id), PLANT_SIZES.streetScale) }));
+  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar });
 }

@@ -78,12 +78,13 @@ function framedPlane(frame, tile) {
   return geometry;
 }
 
-function baseGround(frame, surface, pits) {
+function baseGround(frame, surface, pits, cover) {
   const flat = () => new THREE.MeshStandardMaterial({ color: CITY.groundColor, roughness: 1 });
   const plain = () => (CITY.groundVariety ? withGrassVariety(flat()) : flat());
-  const material = CITY.groundSetts ? surface : withGroundNoise(CITY.groundPaved ? withSlabJoints(tintedCopy(surface, CITY.groundColor)) : plain());
+  const material = cover?.material ?? (CITY.groundSetts ? surface : withGroundNoise(CITY.groundPaved ? withSlabJoints(tintedCopy(surface, CITY.groundColor)) : plain()));
+  const tile = cover?.tile ?? surface.userData.tile;
   const framed = frame.ground !== null;
-  const ground = new THREE.Mesh(framed ? framedPlane(frame, surface.userData.tile) : tiledPlane(frame.side, surface.userData.tile), cutPits(material, pits, "ground"));
+  const ground = new THREE.Mesh(framed ? framedPlane(frame, tile) : tiledPlane(frame.side, tile), cutPits(material, pits, "ground"));
   if (!framed) ground.rotation.x = FLAT_TURN;
   ground.receiveShadow = true;
   return ground;
@@ -152,10 +153,10 @@ function waterMeshes({ water }, waterMaterial, frame) {
   ];
 }
 
-export function buildGround(plan, waterMaterial, waterside, pits, surface, look) {
+export function buildGround(plan, waterMaterial, waterside, pits, surface, look, cover = null) {
   const group = new THREE.Group();
   const frame = frameOf(plan);
-  group.add(baseGround(frame, surface, pits));
+  group.add(baseGround(frame, surface, pits, cover));
 
   areaMeshes(plan, look, pits, frame.ground).forEach((mesh) => group.add(mesh));
   const plots = fieldPlots(plan).filter(({ ring }) => shownRing(ring, frame.ground).length >= MIN_RING_POINTS);

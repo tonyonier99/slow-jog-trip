@@ -76,6 +76,33 @@ function pushChecker(sheet, piece, gate, tones) {
   }
 }
 
+function pushLines(sheet, pieces, tones) {
+  const { centre, red } = M;
+  pieces.forEach((piece) => {
+    const lane = laneOf(piece);
+    const marks = piece.style.roadMarks;
+    if (!lane) return;
+    if (marks.centre === piece.side) [-1, 1].forEach((side) => {
+      const t = lane.mid + side * (centre.gap / 2 + centre.width / 2);
+      sheet.rect(piece.frame, [0, piece.length], [t - centre.width / 2, t + centre.width / 2], tones.yellow);
+    });
+    (marks.red ?? []).forEach((where) => {
+      const t = where === "outer" ? piece.edge - red.inset - red.width : piece.near + red.inset;
+      sheet.rect(piece.frame, [0, piece.length], [t, t + red.width], tones.red);
+    });
+  });
+}
+
+function nameWord({ text, at, heading, width, length }, font) {
+  const material = roadText([...text].reverse().join(""), width, length, font);
+  material.userData.ownMap = true;
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(width, length), material);
+  const turn = (heading * Math.PI) / 180;
+  mark.rotation.set(-Math.PI / 2, Math.atan2(-Math.sin(turn), Math.cos(turn)), 0, "YXZ");
+  mark.position.set(at[0], M.lift, at[1]);
+  return mark;
+}
+
 function slowWord(piece, gate, material) {
   const lane = laneOf(piece);
   const { width, length, before } = M.slow;
@@ -95,9 +122,11 @@ function slowWord(piece, gate, material) {
 export function buildRoadMarks(plan, gates, font) {
   const group = new THREE.Group();
   if (!plan) return group;
-  const tones = { white: new THREE.Color(M.white), yellow: new THREE.Color(M.yellow) };
+  const tones = { white: new THREE.Color(M.white), yellow: new THREE.Color(M.yellow), red: new THREE.Color(M.red.color) };
   const sheet = paintSheet();
   pushCrosses(sheet, plan.pieces, tones.white);
+  pushLines(sheet, plan.pieces, tones);
+  M.names.filter(({ at }) => plan.pieces.some((piece) => Math.hypot(piece.frame.origin[0] - at[0], piece.frame.origin[1] - at[1]) < M.nameReach)).forEach((name) => group.add(nameWord(name, font)));
   const material = roadText(M.slow.text, M.slow.width, M.slow.length, font);
   material.userData.ownMap = true;
   gates.forEach((gate) => {

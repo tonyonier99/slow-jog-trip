@@ -58,7 +58,7 @@ function pieceOf(bank, reaches, context) {
   const { near, far } = roadEdges(frame, length, context.probe);
   const walkTo = walkEnd(style, near);
   const walk = walkOpen(frame, length, context.probe, context.inPit, walkTo);
-  return { frame, length, start: bank.start, side, style, styleId: reach.style, railed, walk, walkTo, verge: walk ? vergeOf(style, walkTo, near) : null, near, edge: far };
+  return { frame, length, start: bank.start, side, style, styleId: reach.style, brush: Boolean(reach.brush), railed, walk, walkTo, verge: walk ? vergeOf(style, walkTo, near) : null, near, edge: far };
 }
 
 function bollardsOf(piece, probe) {
