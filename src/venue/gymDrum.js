@@ -24,14 +24,16 @@ export function railTube(material, radius, [low, high], [x, y, z], sides) {
 }
 
 function storeyKit(radius, level, [x, z]) {
-  const { slab, rail, planter } = GYM_DRUM;
+  const { slab, rail, planter, band } = GYM_DRUM;
   const edge = radius + slab.out;
   const floor = post(slab.material, edge, slab.thick, [x, level - slab.thick, z], GYM_DRUM.sides);
+  const parapet = post(band.material, radius + band.out, band.height, [x, level, z], GYM_DRUM.sides);
   return GYM_DRUM.fine ? [
+    parapet,
     floor,
     ring(planter.material, edge - rail.back, [0, planter.height], planter.width, [x, level, z]),
     railTube(rail.material, edge - rail.back, [planter.height, rail.height], [x, level, z], GYM_DRUM.sides),
-  ] : [floor];
+  ] : [floor, parapet];
 }
 
 export function drumLevels() {

@@ -47,7 +47,7 @@ export const RUBBER_LOOK = Object.freeze({
   grain: Object.freeze({ meters: 0.0045, depth: 0.28, mottleMeters: 0.32, mottleDepth: 0.07 }),
   bendRadius: 40,
   venues: Object.freeze({
-    fengchia: Object.freeze({ shade: Object.freeze([0.36, 0.215, 0.29]), dust: 0.15, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
+    fengchia: Object.freeze({ shade: Object.freeze([0.38, 0.17, 0.3]), dust: 0.15, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
     meilun: Object.freeze({ shade: Object.freeze([0.19, 0.3, 0.24]), dust: 0.25, surfaces: Object.freeze(["track", "dZone"]) }),
   }),
 });

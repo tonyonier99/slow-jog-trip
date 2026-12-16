@@ -14,7 +14,8 @@ export const CLIMB_TOWER = Object.freeze({
   holds: Object.freeze({ faces: Object.freeze([0, Math.PI / 2, Math.PI, -Math.PI / 2]), count: 110, from: 0.4, to: 12.5, margin: 0.6, proud: 0.12, size: Object.freeze([0.12, 0.3]), tall: 0.8, materials: Object.freeze(["frameRed", "blueStep", "cone", "hurdleBlack"]) }),
 });
 
-export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 4.2, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
+// 西端山牆照北門照片：玻璃外一層一道灰色混凝土深陽台（第 9 節第 60 條）。
+export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 4.2, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", endBars: Object.freeze({ from: 4.6, every: 3.6, thick: 0.9, out: 1.4, material: "skinStained" }), arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
 
 export const GYM_DRUM = Object.freeze({
   fine: QUALITY.id === "high",
@@ -26,6 +27,7 @@ export const GYM_DRUM = Object.freeze({
   recess: 1.6,
   sides: QUALITY.id === "high" ? 40 : 16,
   slab: Object.freeze({ thick: 0.38, out: 1.5, material: "roofWhite" }),
+  band: Object.freeze({ height: 1.0, out: 0.12, material: "skinStained" }),
   rail: Object.freeze({ height: 1.05, thick: 0.06, back: 0.12, material: "gridRail" }),
   planter: Object.freeze({ height: 0.45, width: 0.5, material: "concrete" }),
   columns: Object.freeze({ count: QUALITY.id === "high" ? 9 : 6, sides: QUALITY.id === "high" ? 12 : 8, radius: 0.42, material: "concrete" }),
@@ -109,7 +111,7 @@ export const RENYAN = Object.freeze({
     towerPanes: Object.freeze({ columns: 2, width: 1.5, height: 2.0, sill: 0.9 }),
     endStrips: Object.freeze({ count: 3, width: 0.55, from: 2, inset: 0.3 }),
   }),
-  endRoof: Object.freeze({ rise: 1.7, eave: 0.35, material: "skinPodium" }),
+  endRoof: Object.freeze({ rise: 3.0, eave: 0.45, material: "frameRed" }),
   endCornice: Object.freeze({ storey: 10, height: 0.45, out: 0.18, material: "skinPodium" }),
   podium: Object.freeze({ bay: 3.5, glass: 2.6, band: 0.5, bandMaterial: "roofWhite", from: 0.4 }),
   coping: Object.freeze({ height: 0.55, out: 0.25 }),

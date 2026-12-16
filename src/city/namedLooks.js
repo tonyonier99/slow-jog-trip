@@ -1,4 +1,5 @@
-// 出處：docs/技術規範.md 第 9 節第 25、29、30、32 條（操場周邊建築照實景照片）。
+// 出處：docs/技術規範.md 第 9 節第 25、29、30、32、60 條（操場周邊建築照實景照片）。
+import { ELEC_MODELS } from "./campusModelConfig.js";
 const look = (spec) => Object.freeze(spec);
 
 const FENGCHIA_BRICK = 0x9b4b3b;
@@ -12,7 +13,7 @@ const MEILUN_TEAL = 0x4fc4c4;
 export const NAMED_LOOKS = Object.freeze({
   fengchia: Object.freeze([
     look({ name: "人文社會館", shop: false, tone: FENGCHIA_WHITE, window: Object.freeze({ wide: 0.86, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2]), color: FENGCHIA_BRICK, share: 0.32, out: 0.06 }) }),
-    look({ name: "電子通訊館", shop: false, tone: FENGCHIA_STRIPED, window: Object.freeze({ wide: 0.62, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2, 3, 4, 5]), color: FENGCHIA_CREAM_LINE, share: 0.08, out: 0.03 }) }),
+    look({ name: "電子通訊館", shop: false, tone: FENGCHIA_STRIPED, window: Object.freeze({ wide: 0.62, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2, 3, 4, 5]), color: FENGCHIA_CREAM_LINE, share: 0.08, out: 0.03 }), models: ELEC_MODELS }),
     look({ name: "資訊電機館", shop: false, levels: 8, tone: 0xdcdcd7, window: Object.freeze({ wide: 0.92, tall: 0.46 }) }),
     look({
       name: "理學大樓",

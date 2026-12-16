@@ -17,7 +17,7 @@ export const GROUND_LOOK = Object.freeze({
   redTile: look(0x9a5a48, 0.75, "masonry", { texture: "brick_4", meters: 1.2, gain: 1.1 }),
   blocks: look(0x9fb3ae, 0.18, null, { metalness: 0.15 }),
   boardFace: look(0xd8d6ce, 0.6, null),
-  pondWater: look(0x3e4a30, 0.45, null, { metalness: 0 }),
+  pondWater: look(0x2a3320, 0.82, null, { metalness: 0 }),
 });
 
 export const POND = Object.freeze({ water: 0.05, rim: Object.freeze([0.45, 0.4]) });
@@ -66,7 +66,8 @@ export const SIGN_LETTERS = Object.freeze({
   pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([1.5, 6.66]), lift: 9.05, across: 0, gap: 0.015, ink: 0xc09a4e }),
   wallName: letters({ text: "人言大樓", upright: false, rtl: true, size: Object.freeze([4.43, 0.66]), lift: 0.925, across: 0, gap: 0.01, ink: 0xb89048 }),
   qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([6.2, 0.5]), lift: 4.6, across: 0, gap: 0.02, ink: 0x57524b, metalness: 0.15 }),
-  adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: 8.9, across: 0, gap: 0.03, ink: 0xb8913f }),
+  adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: 9.3, across: 0, gap: 0.03, ink: 0xb8913f }),
+  sciName: letters({ text: "科學與航太館", upright: false, rtl: false, size: Object.freeze([4.6, 0.62]), lift: 4.75, across: 0, gap: 0.02, ink: 0x5b5e60, metalness: 0.2 }),
   hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: 2.97, across: 4.65, gap: 0.2, ink: 0xb8913f }),
   hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.62, 5.2]), lift: 4.35, across: 0, gap: 0.015, ink: 0xc09a4e }),
   libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.6, 2.5]), lift: 8.2, across: 2.2, gap: 0.015, ink: 0xc09a4e }),
@@ -122,7 +123,8 @@ export const GROUND_SITES = Object.freeze({
       lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
     },
     { view: 120, plates: list({ key: "qiuName", at: at(-97, 278.66), yaw: NORTH }) },
-    { view: 120, plates: list({ key: "adminName", at: at(-223.4, 252.55), yaw: NORTH }) },
+    { view: 120, plates: list({ key: "adminName", at: at(-223.4, 251.3), yaw: NORTH }), pavings: list({ ring: Object.freeze([at(-234, 238.5), at(-212.5, 238.5), at(-212.5, 252.8), at(-234, 252.8)]), look: "redTile" }) },
+    { view: 120, plates: list({ key: "sciName", at: at(-6, 292.45), yaw: NORTH }) },
   ),
 });
 

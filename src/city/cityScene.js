@@ -38,6 +38,9 @@ import { buildBeach } from "./beach.js";
 import { buildSiteExtras, extraGlows } from "./qijiaochuanExtras.js";
 import { buildCanals } from "./canals.js";
 import { buildCanopies } from "./canopies.js";
+import { createMarketCrowd } from "./marketCrowd.js";
+import { buildNightMarket } from "./nightMarket.js";
+import { stallGlows } from "./nightMarketPlan.js";
 import { createDetailCells } from "./detailCells.js";
 import { loadModels } from "./models.js";
 import { loadPlantKits } from "./plantAssets.js";
@@ -156,7 +159,8 @@ function keptMaterials(parts, kit) {
 function buildWorld(prepared, kit, troupe) {
   const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
   const { textures, mats, facade, water, look, detailMaterial, roofs, locale, labels, loaded } = kit;
-  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan)], prepared.venue?.glows ?? []);
+  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan), ...stallGlows(prepared.market.stalls)], prepared.venue?.glows ?? []);
+  const market = buildNightMarket(prepared, kit);
   const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
   const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs), live);
   const backdrop = buildZonedBackdrop(CITY.backdrop, CITY.backdropZone ?? null, prepared.venue ? null : loaded.terrain);
@@ -187,8 +191,9 @@ function buildWorld(prepared, kit, troupe) {
     buildCanopies(canopies, plan.roads, labels),
     details.group,
     backdrop.group,
+    ...(market ? [market.group] : []),
   ];
-  return { parts, facade, lamps, water, details, backdrop, rice, venue, extras, kit: { ...kit, keep: keptMaterials(parts, kit) } };
+  return { parts, facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
 const castTroupe = () => loadCast().then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
@@ -309,6 +314,13 @@ export async function createCity(container, report, startHint = null) {
   world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
   world.extras.night.set(TIMES[SKY.defaultTime].windows);
   const people = createPeople(scene, prepared, troupe, report, { probe: collision.probe, river: Boolean(river) });
+  const crowd = world.market ? createMarketCrowd(world.market.look, world.market.stalls, world.market.ways, collision, troupe, (list) => people.pedestrians.setExtra("market", list)) : null;
+  if (crowd) scene.add(crowd.group);
+  const marketTime = (timeId) => {
+    world.market?.setTime(TIMES[timeId].windows);
+    crowd?.setOpen(world.market?.isOpen() ?? false);
+  };
+  marketTime(SKY.defaultTime);
   hooks.attach(people.pedestrians);
   const showTags = createNameTags(document.getElementById("name-tags"));
   const refreshInstances = ringRefresher(scene);
@@ -322,6 +334,8 @@ export async function createCity(container, report, startHint = null) {
     const handsOnScreen = onScreen(camera, hands);
     drawTags(showTags, camera, people.remotes, body, crown);
     people.pedestrians.update(player, body.dt);
+    crowd?.update(player, body.dt);
+    world.market?.follow(player);
     const { blows, bumps } = world.venue?.update(player, body.dt, hands, body.arms) ?? QUIET_FIELD;
     sun.target.position.set(player.x, 0, player.z);
     sun.position.set(player.x + sunOffset[0], sunOffset[1], player.z + sunOffset[2]);
@@ -355,6 +369,7 @@ export async function createCity(container, report, startHint = null) {
       sunOffset = offset;
       world.facade.setNight(TIMES[timeId].windows, TIMES[timeId].windowSpill);
       world.extras.night.set(TIMES[timeId].windows);
+      marketTime(timeId);
     },
   };
 }

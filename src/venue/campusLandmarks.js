@@ -14,12 +14,10 @@ function vaultEnd(radius, half, x, centre) {
   const { end, segments, arch } = GYM_VAULT;
   const pane = new THREE.CircleGeometry(radius, segments, Math.PI / 2 - half, 2 * half).rotateY(Math.PI / 2 * Math.sign(x)).translate(x, centre, 0);
   const rib = new THREE.TorusGeometry(radius, arch.tube, arch.sides, segments, 2 * half).rotateZ(Math.PI / 2 - half).rotateY(Math.PI / 2).translate(x, centre, 0);
-  const { every, thick, out } = GYM_SKIN.fins;
-  const rise = radius * (1 - Math.cos(half));
-  const bars = Array.from({ length: Math.floor(rise / every) }, (_, index) => radius - rise + (index + 1) * every).map((height) => {
-    const chord = 2 * Math.sqrt(radius * radius - height * height);
-    return box("roofWhite", [out, thick, chord], [x + (Math.sign(x) * out) / 2, centre + height, 0]);
-  });
+  const { every, thick, out, material, from } = GYM_VAULT.endBars;
+  const top = centre + radius;
+  const widthAt = (y) => 2 * Math.min(Math.sqrt(Math.max(0, radius * radius - (y - centre) ** 2)), (y - centre) * Math.tan(half));
+  const bars = Array.from({ length: Math.max(0, Math.floor((top - from) / every)) }, (_, index) => from + index * every).map((y) => box(material, [out, thick, widthAt(y)], [x + (Math.sign(x) * out) / 2, y, 0]));
   return [piece(end, pane), piece(arch.material, rib), ...bars];
 }
 

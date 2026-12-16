@@ -1,4 +1,5 @@
-// 規則見 docs/技術規範.md 第 9 節第 49 條（逢甲校舍逐棟照維基共享資源照片）。
+// 規則見 docs/技術規範.md 第 9 節第 49、60 條（逢甲校舍逐棟照維基共享資源照片；專屬模型在 campusModelConfig.js）。
+import { ADMIN_MODELS, LIBRARY_MODELS, QIU_MODELS, SCI_MODELS } from "./campusModelConfig.js";
 const CAMPUS_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const BARE_DETAIL = Object.freeze({ ...CAMPUS_DETAIL, cooler: 0 });
 const look = (spec) => Object.freeze({ shop: false, grille: false, detail: CAMPUS_DETAIL, ...spec });
@@ -6,9 +7,9 @@ const list = (...items) => Object.freeze(items.map((item) => (typeof item === "o
 const range = (count, start, step) => list(...Array.from({ length: count }, (_, index) => start + index * step));
 
 const QIU = Object.freeze({ concrete: 0xb7b1a5, fin: 0xbcb6aa, panel: 0xa48a68, band: 0xc0bbb0, sign: 0xd2cdc2, soffit: 0xc8c3b8 });
-const ADMIN = Object.freeze({ white: 0xe8e6df, bay: 0xeceae4, pilaster: 0xe3e1da, glass: 0x4c5a63 });
+const ADMIN = Object.freeze({ white: 0xe8e6df, pilaster: 0xe3e1da });
 const ANNEX = Object.freeze({ wall: 0x8e877c, mint: 0xa8c2b0, screen: 0xe4e6e0, hole: 0x3c4146, canopy: 0xa9aaa5 });
-const LIBRARY = Object.freeze({ concrete: 0xa7a8a4, pier: 0xabaca8, brim: 0xb6b7b3, canopy: 0x8c9196 });
+const LIBRARY = Object.freeze({ concrete: 0xa7a8a4, brim: 0xb6b7b3 });
 
 const porch = (near, { color, width, depth, low, high, post, sign }) =>
   Object.freeze({
@@ -39,6 +40,7 @@ export const CAMPUS_LOOKS = Object.freeze({
       pilasters: Object.freeze({ every: 4.6, width: 0.42, out: 0.45, above: -3.4, color: QIU.fin }),
       brim: Object.freeze({ out: 0.65, thick: 1.2, drop: 2.9, color: QIU.band, back: 0.2 }),
       porch: porch(list(-97, 282), { color: QIU.soffit, width: 9.5, depth: 3.2, low: 4.2, high: 5.1, post: 0.45, sign: { share: 0.9, color: QIU.sign } }),
+      models: QIU_MODELS,
     }),
     look({
       name: "行政大樓",
@@ -49,8 +51,7 @@ export const CAMPUS_LOOKS = Object.freeze({
       roof: "paleBlue",
       window: Object.freeze({ wide: 0.84, tall: 0.5 }),
       pilasters: Object.freeze({ every: 4.4, width: 0.35, out: 0.12, above: 0, color: ADMIN.pilaster }),
-      blocks: list({ near: list(-223.4, 254.3), width: 11, low: 0, high: 9.9, out: 1.6, color: ADMIN.bay, windows: Object.freeze({ rows: list(3.2, 6.4), cols: 7, size: list(0.95, 1.75), color: ADMIN.glass, proud: 0.04, sill: 0.6, margin: 1.2 }) }),
-      porch: porch(list(-223.4, 254.3), { color: ADMIN.bay, width: 13, depth: 5.5, low: 3.3, high: 3.75, post: 0.45, sign: { share: 0.02, color: ADMIN.bay } }),
+      models: ADMIN_MODELS,
     }),
     look({
       name: "行政二館",
@@ -73,15 +74,14 @@ export const CAMPUS_LOOKS = Object.freeze({
       wall: "brushed_concrete",
       tone: LIBRARY.concrete,
       window: Object.freeze({ wide: 0.95, tall: 0.9 }),
-      pilasters: Object.freeze({ every: 5.2, width: 0.7, out: 0.35, above: 0, color: LIBRARY.pier }),
       brim: Object.freeze({ out: 2.2, thick: 0.35, drop: 0, color: LIBRARY.brim, back: 0.3 }),
       roofTower: Object.freeze({ size: list(26, 6.5, 16), along: 0.5, color: LIBRARY.concrete, mast: null }),
-      blocks: list({ near: list(-26, 221.5), width: 14, low: 4.6, high: 5.0, out: 4.5, color: LIBRARY.canopy }),
+      models: LIBRARY_MODELS,
     }),
     look({ name: "忠勤樓", corridor: false, wall: "white_stucco_02", tone: 0xdcdad3, window: Object.freeze({ wide: 0.55, tall: 0.5 }) }),
-    look({ name: "科學與航太館", detail: BARE_DETAIL, levels: 5, corridor: false, wall: "white_stucco_02", tone: 0xe9e9e5, window: Object.freeze({ wide: 0.5, tall: 0.32 }) }),
+    look({ name: "科學與航太館", detail: BARE_DETAIL, levels: 5, corridor: false, wall: "white_stucco_02", tone: 0xf1f1ed, window: Object.freeze({ wide: 0.34, tall: 0.26 }), models: SCI_MODELS }),
     look({ name: "學思樓", wall: "brushed_concrete", tone: 0xa9a8a3, window: Object.freeze({ wide: 0.92, tall: 0.55 }) }),
     look({ name: "文華創意中心", wall: "brushed_concrete", tone: 0xa3a29d }),
-    look({ name: "共善樓", levels: 3, clutter: false, corridor: false, wall: "brushed_concrete", tone: 0x5d666d, ramp: VIRTUOS, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: BARE_DETAIL }),
+    look({ name: "共善樓", levels: 3, clutter: false, corridor: false, wall: "brushed_concrete", tone: 0x4a5258, ramp: VIRTUOS, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: BARE_DETAIL }),
   ),
 });

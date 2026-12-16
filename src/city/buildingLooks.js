@@ -5,6 +5,7 @@ import { frameOf, pushBox, pushSolidBox } from "./detailBuffers.js";
 import { pushSawtooth } from "./namedSawtooth.js";
 import { pushCorridorDrips, pushCorridorPosts, pushEave, pushStairCore } from "./namedDetails.js";
 import { pushBlocks, pushBrim } from "./namedBlocks.js";
+import { pushCampusModels } from "./campusModels.js";
 import { QUALITY } from "../quality.js";
 
 const byName = (look, name) => Boolean(name) && (look.name === name || Boolean(look.names?.includes(name)));
@@ -162,6 +163,7 @@ export function pushNamedDress(out, building, top, corridor) {
   if (look.porch) pushPorch(out, building, look.porch);
   if (look.blocks) pushBlocks(out, building, look.blocks);
   if (look.brim) pushBrim(out, building, top, look.brim);
+  if (look.models) pushCampusModels(out, building, look.models);
   if (look.railSlots && corridor && QUALITY.id === "high") pushRailSlots(out, building, look.railSlots, [corridor]);
   if (corridor) pushCorridorExtras(out, building, top, corridor);
 }

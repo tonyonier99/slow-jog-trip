@@ -51,6 +51,11 @@ export const COCONUT_PALM = Object.freeze({
 const row = (from, to, count, scale = 1, fullOnly = false) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly });
 
 export const PALM_ROWS = Object.freeze({
+  fengchia: Object.freeze({
+    coconut: Object.freeze([row([-183, -51.6], [-151, -51.2], 5)]),
+    fan: Object.freeze([]),
+    jitter: 0.8,
+  }),
   meilun: Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
     fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.42, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),

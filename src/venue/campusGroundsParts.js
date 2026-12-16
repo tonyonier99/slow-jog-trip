@@ -197,7 +197,7 @@ export function routePieces(route) {
   return [...segments.map((segment) => routeStrip(segment, route.width)), ...route.curbs.flatMap((side) => segments.map((segment) => routeCurb(segment, route.width, side))), ...routeGrates(route)];
 }
 
-export const pavingPieces = ({ ring }) => [piece("paving", metricShape(ring, ROUTE.lift, 1))];
+export const pavingPieces = ({ ring, look = "paving" }) => [piece(look, metricShape(ring, ROUTE.lift, 1))];
 
 const signedArea = (ring) => ring.reduce((sum, [x, z], index) => {
   const [nx, nz] = ring[(index + 1) % ring.length];
