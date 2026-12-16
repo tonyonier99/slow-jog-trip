@@ -13,7 +13,11 @@ const FRAGMENT_BODY = `{
   ${RIVER.waves.map(wave).join("\n  ")}
   normal = normalize((viewMatrix * vec4(normalize(vec3(-slope.x, 1.0, -slope.y)), 0.0)).xyz);
 }`;
-const FRAGMENT_SKY = `reflectedLight.indirectSpecular *= ${RIVER.skyShare.toFixed(3)};`;
+const glslColor = (hex) => new THREE.Color(hex).toArray().map((value) => value.toFixed(4)).join(", ");
+const shallowBody = ({ fromX, toX, fade, color, share }, below) => `float shallowAt = smoothstep(${fromX.toFixed(1)}, ${(fromX + fade).toFixed(1)}, vWaterAt.x) * (1.0 - smoothstep(${(toX - fade).toFixed(1)}, ${toX.toFixed(1)}, vWaterAt.x)) * step(vWaterY, ${below.toFixed(3)});
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(color)}), shallowAt * ${share.toFixed(3)});`;
+const skyShareOf = (shallow) => (shallow ? `mix(${RIVER.skyShare.toFixed(3)}, ${shallow.sky.toFixed(3)}, shallowAt)` : RIVER.skyShare.toFixed(3));
+const fragmentSky = (shallow) => `reflectedLight.indirectSpecular *= ${skyShareOf(shallow)};`;
 const FLOW_HEAD = `varying float vWaterY;
 float flowHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float flowNoise(vec2 p) {
@@ -34,11 +38,13 @@ export function createWater() {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWaterTime = time;
     shader.vertexShader = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
-    const flowing = BANK.flow ? after(after(shader.fragmentShader, "#include <common>", FLOW_HEAD), "#include <color_fragment>", flowBody(BANK.flow)) : shader.fragmentShader;
+    const shallow = BANK.flow && BANK.shallow ? BANK.shallow : null;
+    const streaked = BANK.flow ? after(after(shader.fragmentShader, "#include <common>", FLOW_HEAD), "#include <color_fragment>", flowBody(BANK.flow)) : shader.fragmentShader;
+    const flowing = shallow ? after(streaked, "#include <color_fragment>", shallowBody(shallow, BANK.flow.below)) : streaked;
     if (BANK.flow) shader.vertexShader = after(after(shader.vertexShader, "#include <common>", "varying float vWaterY;"), "#include <begin_vertex>", "vWaterY = (modelMatrix * vec4(transformed, 1.0)).y;");
     const shaped = after(after(flowing, "#include <common>", FRAGMENT_HEAD), "#include <normal_fragment_maps>", FRAGMENT_BODY);
-    shader.fragmentShader = after(shaped, "#include <lights_fragment_end>", FRAGMENT_SKY);
+    shader.fragmentShader = after(shaped, "#include <lights_fragment_end>", fragmentSky(shallow));
   };
-  material.customProgramCacheKey = () => (BANK.flow ? "city-water-flow" : "city-water");
+  material.customProgramCacheKey = () => (BANK.flow ? `city-water-flow${BANK.shallow ? "-shallow" : ""}` : "city-water");
   return { material, time, setTime: (seconds) => { time.value = seconds; } };
 }

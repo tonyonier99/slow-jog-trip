@@ -143,6 +143,8 @@ export const CROPS = Object.freeze({
 
 export const RIVER_FLOW = Object.freeze({ direction: Object.freeze([1, 0]), speed: 0.45, scale: Object.freeze([0.18, 1.1]), strength: 0.14, below: -1 });
 
+export const SHALLOW_STREAM = Object.freeze({ fromX: -4700, toX: -1745, fade: 40, color: 0x4f6254, share: 0.85, sky: 0.24 });
+
 export const BACKDROP_RANGES = Object.freeze([
   Object.freeze({ from: 200, to: 344, height: 0.24, color: 0x5f7689, haze: 0.52, single: true, layer: -6 }),
   Object.freeze({ from: 342, to: 384, height: 0.075, color: 0x5b7186, haze: 0.5, single: true, layer: -5 }),
