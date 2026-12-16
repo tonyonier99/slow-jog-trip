@@ -62,6 +62,7 @@ import { frameOf } from "./planFrame.js";
 import { createRiverSegments } from "./riverSegments.js";
 import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createVenue } from "../venue/venueScene.js";
+import { routeFrom } from "../session/tourRoute.js";
 
 const MS_PER_SECOND = 1000;
 const PLAN_LISTS = Object.freeze(["roads", "buildings", "areas", "points"]);
@@ -75,6 +76,18 @@ async function loadRiverIndex() {
   });
   if (!index?.base?.own || !Array.isArray(index.segments)) throw new Error("溪流分段索引缺少出海口段範圍或分段清單");
   return index;
+}
+
+async function loadTourRoute(report) {
+  if (!CITY.tourRoute) return null;
+  try {
+    const response = await fetch(CITY.tourRoute);
+    if (!response.ok) throw new Error(`下載失敗（${response.status}）`);
+    return routeFrom(await response.json());
+  } catch (error) {
+    report(`首頁演示路線載入失敗，角色改成站著環視（${error.message}）`);
+    return null;
+  }
 }
 
 function loadTerrain(report) {
@@ -298,7 +311,7 @@ async function riverFor(index, { kit, scene, base, report, startHint, warm, hook
 }
 
 export async function createCity(container, report, startHint = null) {
-  const [measured, models, plants, riverIndex, terrain] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report)]);
+  const [measured, models, plants, riverIndex, terrain, tourRoute] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report), loadTourRoute(report)]);
   const loaded = { ...models, plants, terrain };
   const prepared = prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured);
   const { plan } = prepared;
@@ -361,6 +374,7 @@ export async function createCity(container, report, startHint = null) {
     peopleReady: Promise.all([people.pedestrians.ready, world.venue?.athletes.ready, people.remotesReady]),
     freeStart: world.venue?.freeStart,
     bendOf: world.venue?.bendOf,
+    tourRoute,
     sceneryReady: Promise.all([world.rice.ready, treeTexturesReady()]),
     setLook: (entry, colors) => people.avatar.setLook(entry, colors),
     async setTime(timeId) {

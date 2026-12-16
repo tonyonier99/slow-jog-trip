@@ -333,6 +333,7 @@ export const CITIES = Object.freeze({
     shoreLook: SHORE_LOOK,
     siteExtras: true,
     river: RIVER_SEGMENTS,
+    tourRoute: "assets/city/qijiaochuan/tour.json",
     houseWear: true,
     lampClasses: Object.freeze(["avenue"]),
     facadeGain: Object.freeze({ rectangular_facade_tiles: 3.4 }),
@@ -351,7 +352,7 @@ export const CITIES = Object.freeze({
       Object.freeze({ at: Object.freeze([-278, 148]), tint: 0x506130, rows: Object.freeze([0.51, 0.86]), spacing: 1.2, kind: "beds" }),
       Object.freeze({ at: Object.freeze([-186, 182]), tint: 0x4d622f, rows: Object.freeze([0.06, -1]), spacing: 1.2, kind: "beds" }),
     ]),
-    start: Object.freeze([-4663.6, -2569.9, -101]),
+    start: Object.freeze([-3723.8, -2176.7, -121]),
     levelBands: Object.freeze([
       Object.freeze({ maxArea: 60, levels: Object.freeze([1, 1]) }),
       Object.freeze({ maxArea: 250, levels: Object.freeze([1, 3]) }),

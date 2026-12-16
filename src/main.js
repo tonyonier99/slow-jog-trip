@@ -184,7 +184,7 @@ function frame(street, previousMs, nowMs) {
   player = stepPlayer(player, { cadence: live ? cadence : 0, mode, targetTurnRate }, dt, street.resolveMove, street.bendOf);
   session.tick({ cadence, distanceDelta: player.distance - distanceBefore, dt, turning: targetTurnRate !== 0 });
 
-  tour = session.phase() === "home" ? stepTour(tour ?? tourFrom(startPlayer), dt, street) : null;
+  tour = session.phase() === "home" ? stepTour(tour ?? tourFrom(startPlayer, street), dt, street) : null;
   const shown = tour ? tourLook(tour, view, street) : { player, mode, cadence: live ? cadence : 0, swivel: 0 };
   const arms = embodied ? armTracking.follow(dt) : armTracking.rest();
   const others = meetOthers(nowMs, { arms, mode, cadence: live ? cadence : 0 });
