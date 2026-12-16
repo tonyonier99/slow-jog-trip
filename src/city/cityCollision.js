@@ -3,6 +3,8 @@ import { closestOnSegment, distanceToSegment, insideRing, openRing, segmentsOf }
 import { profileOf, reachOf } from "./roadProfile.js";
 import { addRing, createBoxIndex } from "./spatialIndex.js";
 import { surveyWater } from "./waterPlan.js";
+import { insideConvex } from "./convexClip.js";
+import { frameOf } from "./planFrame.js";
 
 const ROAD_RANK = Object.freeze(["walk", "paved", "avenue", "street", "lane", "path"]);
 const NEIGHBOURS = Object.freeze([-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dz) => Object.freeze([dx, dz]))));
@@ -91,6 +93,8 @@ export function withSolids(collision, rings) {
 export function createCityCollision(plan, waterside = NO_WATERSIDE) {
   const { solids, opens, waters, rivers, roads } = buildGrids(plan);
   const limit = plan.size / 2 - CITY.edgeMargin;
+  const own = frameOf(plan).own;
+  const outside = own ? (x, z) => !insideConvex(own, [x, z]) : (x, z) => Math.abs(x) > limit || Math.abs(z) > limit;
   const near = (grid, x, z) => grid.at(x, z).filter((item) => distanceToSegment(x, z, item.a, item.b) <= item.reach);
   const onRoad = (x, z) => near(roads, x, z).length > 0;
   const onSpan = spanFinder(waterside.spans);
@@ -98,7 +102,7 @@ export function createCityCollision(plan, waterside = NO_WATERSIDE) {
   const crossable = (x, z) => (waterside.inPit(x, z) ? onSpan(x, z) : onRoad(x, z));
 
   function pointFree(x, z) {
-    if (Math.abs(x) > limit || Math.abs(z) > limit) return false;
+    if (outside(x, z)) return false;
     if (solids.at(x, z).some((ring) => insideRing(x, z, ring))) return false;
     return !inWater(x, z) || crossable(x, z);
   }

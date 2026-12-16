@@ -39,6 +39,8 @@ function withoutAbsent(plan, spots, lots) {
   return { ...plan, buildings: plan.buildings.map((building, order) => ({ ...building, order: building.order ?? order })).filter((building) => !absent(building)) };
 }
 
+const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...plan, roads: plan.roads.filter((road) => !road.ghost) } : plan);
+
 export function prepareCity(measured) {
   const surveyed = withAdditions(measured, CITY.additions ?? []);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
@@ -57,7 +59,8 @@ export function prepareCity(measured) {
   const buildings = describeBuildings(plan, base.probe);
   const placing = withCover(base.probe, landmarks.cover);
   const clutter = placeClutter(buildings, placing);
-  const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(withEdgeTrees(plan, edge), perimeter) : plan, placing), placeCars(plan, placing));
+  const shown = withoutGhosts(plan);
+  const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(withEdgeTrees(shown, edge), perimeter) : shown, placing), placeCars(shown, placing));
   const live = createLiveObstacles();
   const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : [])], live);
   return { plan: perimeter ? { ...plan, perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };

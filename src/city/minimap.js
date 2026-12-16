@@ -18,7 +18,7 @@ function dotsIn(frame) {
   };
 }
 
-export function createMinimap(planSize) {
+export function createMinimap({ size: planSize, centre: [cx, cz] }) {
   const box = document.getElementById("minimap");
   const map = document.getElementById("minimap-map");
   const arrow = document.getElementById("minimap-arrow");
@@ -32,8 +32,8 @@ export function createMinimap(planSize) {
   const showDots = dotsIn(map.parentElement);
   return {
     update(player, streetName, others) {
-      const x = (player.x + planSize / 2) * MINIMAP.pixelsPerMeter;
-      const y = (player.z + planSize / 2) * MINIMAP.pixelsPerMeter;
+      const x = (player.x - cx + planSize / 2) * MINIMAP.pixelsPerMeter;
+      const y = (player.z - cz + planSize / 2) * MINIMAP.pixelsPerMeter;
       map.style.transform = `translate(${-x}px, ${-y}px)`;
       arrow.style.transform = `translate(-50%, -50%) rotate(${-player.yaw * RAD_TO_DEG}deg)`;
       street.textContent = streetName;

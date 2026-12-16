@@ -142,8 +142,8 @@ function fillFinder(fills) {
   return (x, z) => index.at(x, z).some((ring) => insideRing(x, z, ring));
 }
 
-export function surveyQuays(plan, water, inPit, limit, joined) {
-  const within = (run) => run.some(({ mid }) => Math.abs(mid[0]) <= limit && Math.abs(mid[1]) <= limit);
+export function surveyQuays(plan, water, inPit, inLimit, joined) {
+  const within = (run) => run.some(({ mid }) => inLimit(mid[0], mid[1]));
   const quays = plan.roads.flatMap((road) => {
     const profile = profileOf(road);
     if (!profile?.walkable || road.deck) return [];

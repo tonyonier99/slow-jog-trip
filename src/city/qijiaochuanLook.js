@@ -1,4 +1,6 @@
-// 規則見 docs/技術規範.md 第 9 節第 44 條（七腳川溪第二輪：護岸、步道、草地、農地、植物、夜晚）、第 46 條（第三輪：礫石灘、農地、草叢、護岸、橋、遠景、房屋近看）與第 48 條（第四輪：洄瀾橋東端、房屋、農路水溝、遠景聚落、夜間）。
+import { QUALITY } from "../quality.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 44 條（七腳川溪第二輪：護岸、步道、草地、農地、植物、夜晚）、第 46 條（第三輪：礫石灘、農地、草叢、護岸、橋、遠景、房屋近看）、第 48 條（第四輪：洄瀾橋東端、房屋、農路水溝、遠景聚落、夜間）與第 52 條（整條溪分段載入）。
 
 export const BANK_WEAR = Object.freeze({
   panel: 6,
@@ -267,3 +269,8 @@ export const FIELD_LINES = Object.freeze({
 });
 
 export const BRIDGE_SHADE = Object.freeze({ names: Object.freeze(["吉安溪橋"]), half: 6, feather: 3.5, extend: 4, lift: 0.03, opacity: 0.42, order: 1 });
+
+const RIVER_REACH = Object.freeze({ high: Object.freeze({ load: 420, drop: 620 }), low: Object.freeze({ load: 300, drop: 480 }) });
+export const RIVER_SEGMENTS = Object.freeze({ index: "assets/city/qijiaochuan/segments.json", ...RIVER_REACH[QUALITY.id] });
+
+export const BRIDGE_PLATES = Object.freeze({ width: 0.9, height: 0.3, lift: 0.55, gap: 0.03, inset: 0.6, ground: 0xd9d6cc, ink: 0x2b2b2b, aspect: 3, roughness: 0.8, font: '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif' });

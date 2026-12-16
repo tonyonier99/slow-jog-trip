@@ -11,6 +11,7 @@ import { areaTile } from "./areaMaterial.js";
 import { SHORE } from "./cityConfig.js";
 import { pushRailDress } from "./riverRails.js";
 
+const NO_SHIFT = Object.freeze([0, 0]);
 const FLAT_TURN = -Math.PI / 2;
 const SKIRT_PROBE = 0.5;
 const VERGE_KIND = "green";
@@ -97,17 +98,17 @@ function sandMesh(waterside, look) {
   return strip.mesh(look.slope(SAND_KIND));
 }
 
-function bedMesh(side, deepest) {
+function bedMesh(side, deepest, centre) {
   const bed = new THREE.Mesh(new THREE.PlaneGeometry(side, side), new THREE.MeshStandardMaterial({ color: WATERSIDE.bed.color, roughness: 1 }));
   bed.rotation.x = FLAT_TURN;
-  bed.position.y = -(deepest + WATERSIDE.bed.below);
+  bed.position.set(centre[0], -(deepest + WATERSIDE.bed.below), centre[1]);
   return bed;
 }
 
-export function buildRiverbank(waterside, buildings, probe, { side, textures, trim, look }) {
+export function buildRiverbank(waterside, buildings, probe, { side, centre = NO_SHIFT, textures, trim, look }) {
   const group = new THREE.Group();
   if (waterside.banks.length === 0) return group;
-  group.add(bedMesh(side, waterside.deepest), splitIntoTiles(stoneMesh(waterside, buildings, probe, textures)), splitIntoTiles(trimMesh(waterside, probe, trim)));
+  group.add(bedMesh(side, waterside.deepest, centre), splitIntoTiles(stoneMesh(waterside, buildings, probe, textures)), splitIntoTiles(trimMesh(waterside, probe, trim)));
   if (BANK.verge) group.add(vergeMesh(waterside, probe, look));
   if (waterside.banks.some((bank) => bank.sand)) group.add(sandMesh(waterside, look));
   return group;

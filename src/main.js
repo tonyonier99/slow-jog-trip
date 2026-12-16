@@ -236,7 +236,7 @@ async function start() {
   let street;
   try {
     if (!Object.hasOwn(SCENE_BUILDERS, sceneName)) throw new Error(`沒有「${sceneName}」這個場景`);
-    street = await SCENE_BUILDERS[sceneName](document.getElementById("stage"), showNotice);
+    street = await SCENE_BUILDERS[sceneName](document.getElementById("stage"), showNotice, startOverride());
   } catch (error) {
     stopFollowing();
     showStatus(loadFailure(error));

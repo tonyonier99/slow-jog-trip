@@ -110,8 +110,8 @@ export const FIRST_PERSON = Object.freeze({
 export const CREDITS = Object.freeze([
   Object.freeze({ item: "地圖資料", author: "OpenStreetMap contributors", license: "ODbL", url: "https://www.openstreetmap.org/copyright" }),
   Object.freeze({ item: "逢甲周邊建物外框與樓層數（臺中市建物GIS圖資，114年版本）", author: "臺中市政府數位發展局", license: "政府資料開放授權條款第1版", url: "https://data.gov.tw/license" }),
-  Object.freeze({ item: "美崙周邊補充建物外框（Overture Maps 建物主題 2026-11-18 版）", author: "Overture Maps Foundation", license: "ODbL", url: "https://docs.overturemaps.org/attribution/" }),
-  Object.freeze({ item: "美崙周邊補充建物外框的原始資料 A First High-quality Vector Data of Buildings in East Asian Countries（doi:10.5281/zenodo.8174931）", author: "Qian Shi 等", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
+  Object.freeze({ item: "美崙與七腳川溪沿岸補充建物外框（Overture Maps 建物主題 2026-11-18 版）", author: "Overture Maps Foundation", license: "ODbL", url: "https://docs.overturemaps.org/attribution/" }),
+  Object.freeze({ item: "美崙與七腳川溪沿岸補充建物外框的原始資料 A First High-quality Vector Data of Buildings in East Asian Countries（doi:10.5281/zenodo.8174931）", author: "Qian Shi 等", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
   Object.freeze({ item: "角色與動作 Universal Animation Library", author: "Quaternius", license: "CC0", url: "https://quaternius.com/packs/universalanimationlibrary.html" }),
   Object.freeze({ item: "街道物件模型、材質與天空", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
   Object.freeze({ item: "操場材質（橡膠跑道、草地、泥土、鍍鋅鋼、漆面金屬、塑膠、擋風布、落葉、樹皮）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),

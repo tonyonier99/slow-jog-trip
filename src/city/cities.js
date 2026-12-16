@@ -1,7 +1,7 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_LOOKS } from "./campusLooks.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
-import { BACKDROP_RANGES, SHORE_LOOK } from "./qijiaochuanLook.js";
+import { BACKDROP_RANGES, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 
 
 export const CITIES = Object.freeze({
@@ -317,6 +317,7 @@ export const CITIES = Object.freeze({
     huilan: true,
     shoreLook: SHORE_LOOK,
     siteExtras: true,
+    river: RIVER_SEGMENTS,
     houseWear: true,
     lampClasses: Object.freeze(["avenue"]),
     timeTune: Object.freeze({ night: Object.freeze({ sunIntensity: 0.9, environment: 0.1, sunColor: 0x9db0d8 }) }),

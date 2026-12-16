@@ -53,10 +53,23 @@ import { createAreaLook } from "./areaMaterial.js";
 import { createWater } from "./water.js";
 import { createRiceField } from "./riceField.js";
 import { createMinimap } from "./minimap.js";
+import { frameOf } from "./planFrame.js";
+import { createRiverSegments } from "./riverSegments.js";
 import { createVenue } from "../venue/venueScene.js";
 
 const MS_PER_SECOND = 1000;
 const PLAN_LISTS = Object.freeze(["roads", "buildings", "areas", "points"]);
+
+async function loadRiverIndex() {
+  if (!CITY.river) return null;
+  const response = await fetch(CITY.river.index);
+  if (!response.ok) throw new Error(`溪流分段索引下載失敗（${response.status}）`);
+  const index = await response.json().catch(() => {
+    throw new Error("溪流分段索引讀不出來（不是合法的 JSON）");
+  });
+  if (!index?.base?.own || !Array.isArray(index.segments)) throw new Error("溪流分段索引缺少出海口段範圍或分段清單");
+  return index;
+}
 
 async function loadPlan() {
   const response = await fetch(CITY.planUrl);
@@ -115,29 +128,35 @@ function preferredStart(collision) {
   return collision.isWalkable({ x, z }) ? { x, z, yaw: (yawDeg * Math.PI) / 180 } : null;
 }
 
-function buildWorld(prepared, loaded, renderer, troupe) {
-  const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
+function createKit(renderer, loaded) {
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
   const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
-  const facade = createFacadeMaterials(textures);
-  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan)], prepared.venue?.glows ?? []);
-  const water = createWater();
-  const look = createAreaLook(textures);
-  const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
-  const detailMaterial = createDetailMaterial();
-  const roofs = createRoofMaterials(textures);
   const locale = localeFor(CITY.country);
-  const labels = createLabelAtlas(locale);
+  const kit = { textures, mats, loaded, locale, facade: createFacadeMaterials(textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale) };
+  return { ...kit, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
+}
+
+function keptMaterials(parts, kit) {
+  const keep = new Set([kit.detailMaterial, kit.water.material]);
+  parts.forEach((part) => part.traverse((node) => [node.material].flat().filter(Boolean).forEach((material) => keep.add(material))));
+  return keep;
+}
+
+function buildWorld(prepared, kit, troupe) {
+  const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
+  const { textures, mats, facade, water, look, detailMaterial, roofs, locale, labels, loaded } = kit;
+  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan)], prepared.venue?.glows ?? []);
+  const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
   const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs), live);
   const backdrop = buildBackdrop(CITY.backdrop);
   const rice = createRiceField(plan);
-  const pits = createPitMask(waterside, groundSide(plan));
+  const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
   const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants) : null;
   const parts = [
     ...(venue?.parts ?? []),
     rice.group,
     lamps.group,
-    buildGround(plan, water.material, waterside, pits, CITY.groundSetts ? mats.paving : mats.concrete, look),
+    buildGround(plan, water.material, waterside, pits, kit.groundSurface, look),
     buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }),
     buildTerraces(plan, look),
     buildReedBeds(plan),
@@ -157,7 +176,7 @@ function buildWorld(prepared, loaded, renderer, troupe) {
     details.group,
     backdrop.group,
   ];
-  return { parts, facade, lamps, water, details, backdrop, rice, venue, extras };
+  return { parts, facade, lamps, water, details, backdrop, rice, venue, extras, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
 const castTroupe = () => loadCast().then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
@@ -231,15 +250,24 @@ function createStage(container) {
   return { scene, camera, renderer, sun, composer };
 }
 
-export async function createCity(container, report) {
-  const [measured, models, plants] = await Promise.all([loadPlan(), loadModels(), loadPlantKits()]);
+async function riverFor(index, { kit, scene, base, report, startHint, warm }) {
+  if (!index) return { river: null, collision: base };
+  const river = createRiverSegments({ index, kit, scene, base, report, reach: CITY.river, warm });
+  if (startHint) await river.prime(startHint);
+  return { river, collision: { ...base, ...river.collision, probe: { ...base.probe, ...river.collision.probe } } };
+}
+
+export async function createCity(container, report, startHint = null) {
+  const [measured, models, plants, riverIndex] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex()]);
   const loaded = { ...models, plants };
-  const prepared = prepareCity(measured);
-  const { plan, collision } = prepared;
+  const prepared = prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured);
+  const { plan } = prepared;
   const { scene, camera, renderer, sun, composer } = createStage(container);
   const troupe = castTroupe();
-  const world = buildWorld(prepared, loaded, renderer, troupe);
+  const world = buildWorld(prepared, createKit(renderer, loaded), troupe);
   scene.add(...world.parts);
+  const warm = (group) => renderer.compileAsync(group, camera, scene);
+  const { river, collision } = await riverFor(riverIndex, { kit: world.kit, scene, base: prepared.collision, report, startHint, warm });
   const lighting = { scene, renderer, sun, composer, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
   let sunOffset = await applyTime(lighting, SKY.defaultTime);
   world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
@@ -247,7 +275,7 @@ export async function createCity(container, report) {
   const people = createPeople(scene, prepared, troupe, report);
   const showTags = createNameTags(document.getElementById("name-tags"));
   const refreshInstances = ringRefresher(scene);
-  const minimap = createMinimap(plan.size);
+  const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] });
   const aim = createChaseCamera(camera, collision.probe);
   const keepSmooth = createResolutionGovernor(renderer, composer);
 
@@ -267,6 +295,7 @@ export async function createCity(container, report) {
     world.water.setTime(seconds);
     world.rice.follow(player, seconds);
     refreshInstances(player);
+    river?.update(player);
     minimap.update(player, world.venue?.nameAt(player.x, player.z) ?? collision.streetNameAt(player.x, player.z), body.others);
     if (body.live) keepSmooth();
     composer.render();

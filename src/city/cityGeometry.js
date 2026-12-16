@@ -13,6 +13,8 @@ import { ribbonMesh } from "./ribbon.js";
 import { openRing } from "./planMath.js";
 import { tintedCopy } from "./paving.js";
 import { cutPits } from "./pitMask.js";
+import { keptRing } from "./convexClip.js";
+import { frameOf, onGround } from "./planFrame.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
 
 const FLAT_TURN = -Math.PI / 2;
@@ -43,12 +45,16 @@ function colouredShape(ring, lift, colorHex, tile = 1) {
   return geometry;
 }
 
-function areaMeshes(plan, look, pits) {
+const shownRing = (ring, ground) => keptRing(openRing(ring), ground);
+
+function areaMeshes(plan, look, pits, ground) {
   const groups = new Map();
   plan.areas.filter((area) => AREAS[area.kind] && usable(area)).forEach((area) => {
+    const ring = shownRing(area.ring, ground);
+    if (ring.length < MIN_RING_POINTS) return;
     const key = `${areaTexture(area.kind)}|${Boolean(AREAS[area.kind].variety)}`;
     if (!groups.has(key)) groups.set(key, { kind: area.kind, shapes: [] });
-    groups.get(key).shapes.push(colouredShape(area.ring, AREAS[area.kind].lift, areaTint(area.kind), areaTile(area.kind)));
+    groups.get(key).shapes.push(colouredShape(ring, AREAS[area.kind].lift, areaTint(area.kind), areaTile(area.kind)));
   });
   return [...groups.values()].map(({ kind, shapes }) => mergedMesh(shapes, cutPits(look.flats(kind), pits, "ground")));
 }
@@ -61,12 +67,24 @@ function tiledPlane(side, tile) {
   return geometry;
 }
 
-function baseGround(side, surface, pits) {
+function framedPlane(frame, tile) {
+  const [cx, cz] = frame.centre;
+  const half = frame.side / 2;
+  const square = [[cx - half, cz - half], [cx + half, cz - half], [cx + half, cz + half], [cx - half, cz + half]];
+  const geometry = flatShape(keptRing(square, frame.ground), 0);
+  const position = geometry.getAttribute("position");
+  const uv = Float32Array.from({ length: position.count * 2 }, (_, index) => (index % 2 === 0 ? position.getX(index >> 1) : position.getZ(index >> 1)) / tile);
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return geometry;
+}
+
+function baseGround(frame, surface, pits) {
   const flat = () => new THREE.MeshStandardMaterial({ color: CITY.groundColor, roughness: 1 });
   const plain = () => (CITY.groundVariety ? withGrassVariety(flat()) : flat());
   const material = CITY.groundSetts ? surface : withGroundNoise(CITY.groundPaved ? withSlabJoints(tintedCopy(surface, CITY.groundColor)) : plain());
-  const ground = new THREE.Mesh(tiledPlane(side, surface.userData.tile), cutPits(material, pits, "ground"));
-  ground.rotation.x = FLAT_TURN;
+  const framed = frame.ground !== null;
+  const ground = new THREE.Mesh(framed ? framedPlane(frame, surface.userData.tile) : tiledPlane(frame.side, surface.userData.tile), cutPits(material, pits, "ground"));
+  if (!framed) ground.rotation.x = FLAT_TURN;
   ground.receiveShadow = true;
   return ground;
 }
@@ -104,15 +122,15 @@ function stackOf(plot, plots) {
   return plots.filter((other) => other !== plot && Math.abs(ringArea(other.ring)) > area && insideRing(x, z, other.ring)).length;
 }
 
-function rowedShape({ ring, tint, rows, spacing, kind }, index, plots) {
+const rowedShape = (ground) => ({ ring, tint, rows, spacing, kind }, index, plots) => {
   const lift = kind === undefined ? FIELDS.lift : FIELD_LOOK.lift + stackOf(plots[index], plots) * FIELD_LOOK.stack;
-  const geometry = colouredShape(ring, lift, tint);
+  const geometry = colouredShape(shownRing(ring, ground), lift, tint);
   const count = geometry.getAttribute("position").count;
   const row = Float32Array.from({ length: count * 3 }, (_, index) => [rows[0], rows[1], spacing][index % 3]);
   geometry.setAttribute("fieldRow", new THREE.BufferAttribute(row, 3));
   if (kind !== undefined) geometry.setAttribute("fieldKind", new THREE.BufferAttribute(new Float32Array(count).fill(FIELD_KINDS[kind] ?? FIELD_KINDS.plain), 1));
   return geometry;
-}
+};
 
 function fieldMaterial(plots) {
   const plain = createFieldMaterial();
@@ -120,12 +138,13 @@ function fieldMaterial(plots) {
   return plots.some((plot) => plot.kind !== undefined) ? withFieldKinds(varied) : varied;
 }
 
-export const groundSide = (plan) => plan.size + CITY.groundMargin * 2;
+export const groundSide = (plan) => frameOf(plan).side;
 
-function waterMeshes({ water }, waterMaterial) {
+function waterMeshes({ water }, waterMaterial, frame) {
   const levelOf = (pool) => (pool.sea ? RIVER.pondLift : -(pool.pond ? WATERSIDE.pondDrop : BANK.drop));
-  const pools = water.pools.map((pool) => flatShape(pool.ring, levelOf(pool)));
-  const lines = (wash) => water.streams.filter((stream) => stream.wash === wash).map(({ a, b }) => [a, b]);
+  const pools = water.pools.map((pool) => [shownRing(pool.ring, frame.ground), levelOf(pool)]).filter(([ring]) => ring.length >= MIN_RING_POINTS).map(([ring, level]) => flatShape(ring, level));
+  const shown = ({ a, b }) => onGround(frame, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  const lines = (wash) => water.streams.filter((stream) => stream.wash === wash && shown(stream)).map(({ a, b }) => [a, b]);
   return [
     ...(pools.length > 0 ? [mergedMesh(pools, waterMaterial)] : []),
     ...(lines(true).length > 0 ? [ribbonMesh(lines(true), water.half * 2, RIVER.lift, waterMaterial)] : []),
@@ -135,11 +154,12 @@ function waterMeshes({ water }, waterMaterial) {
 
 export function buildGround(plan, waterMaterial, waterside, pits, surface, look) {
   const group = new THREE.Group();
-  group.add(baseGround(groundSide(plan), surface, pits));
+  const frame = frameOf(plan);
+  group.add(baseGround(frame, surface, pits));
 
-  areaMeshes(plan, look, pits).forEach((mesh) => group.add(mesh));
-  const plots = fieldPlots(plan);
-  if (plots.length > 0) group.add(mergedMesh(plots.map(rowedShape), fieldMaterial(plots)));
-  waterMeshes(waterside, waterMaterial).forEach((mesh) => group.add(mesh));
+  areaMeshes(plan, look, pits, frame.ground).forEach((mesh) => group.add(mesh));
+  const plots = fieldPlots(plan).filter(({ ring }) => shownRing(ring, frame.ground).length >= MIN_RING_POINTS);
+  if (plots.length > 0) group.add(mergedMesh(plots.map(rowedShape(frame.ground)), fieldMaterial(plots)));
+  waterMeshes(waterside, waterMaterial, frame).forEach((mesh) => group.add(mesh));
   return group;
 }

@@ -3,6 +3,7 @@ import { deadEnds, junctionCounter, offsetPieces, profileOf, reachOf, runsOf } f
 import { SHORE } from "./cityConfig.js";
 import { cutLine, pitTests, poolLook, SAND_LOOK, STREAM_LOOK, surveyWater } from "./waterPlan.js";
 import { WATERSIDE } from "./watersideConfig.js";
+import { withinLimit } from "./planFrame.js";
 
 const SIDES = Object.freeze([1, -1]);
 const AROUND = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]);
@@ -34,11 +35,11 @@ function streamEdges({ a, b }, half) {
   return [...sides, ...ends];
 }
 
-function sortEdges(edges, { inPit, inSea, inSand }, limit) {
+function sortEdges(edges, { inPit, inSea, inSand }, within) {
   const sandy = (mid, out, sea) => inSand(...shifted(mid, out, SHORE.probe)) || (sea && AROUND.some((way) => inSand(...shifted(mid, way, SHORE.bankReach))));
   const tagged = edges
     .map((edge) => ({ edge, mid: midOf(edge.a, edge.b) }))
-    .filter(({ mid }) => Math.abs(mid[0]) <= limit && Math.abs(mid[1]) <= limit)
+    .filter(({ mid }) => within(mid[0], mid[1]))
     .filter(({ edge, mid }) => inPit(...shifted(mid, edge.out, -WATERSIDE.probes[0])))
     .map(({ edge, mid }) => ({ edge, mid, beyond: WATERSIDE.probes.map((reach) => shifted(mid, edge.out, reach)) }))
     .map(({ edge, mid, beyond }) => ({ edge, mid, wet: beyond.some(([x, z]) => inPit(x, z)), sea: inSea(...beyond.at(-1)) }));
@@ -62,11 +63,10 @@ function straighten(run) {
   }));
 }
 
-function spansOf(road, index, inPit, limit, joined) {
+function spansOf(road, index, inPit, within, joined) {
   const profile = profileOf(road);
   if (!profile?.walkable) return [];
-  const within = (run) => run.some(({ mid }) => Math.abs(mid[0]) <= limit && Math.abs(mid[1]) <= limit);
-  const runs = runsOf(offsetPieces(road.line, 0, WATERSIDE.span.step), (piece) => inPit(...piece.mid)).filter(within);
+  const runs = runsOf(offsetPieces(road.line, 0, WATERSIDE.span.step), (piece) => inPit(...piece.mid)).filter((run) => run.some(({ mid }) => within(mid[0], mid[1])));
   return runs.map((run) => ({ index, name: road.name ?? null, half: reachOf(profile), beams: straighten(run), gates: [run[0].a, run.at(-1).b], dead: deadEnds(road, run, joined) }));
 }
 
@@ -74,12 +74,13 @@ export function surveyWaterside(plan) {
   const water = surveyWater(plan);
   const raw = pitTests(water);
   const limit = plan.size / 2 + WATERSIDE.reach;
+  const within = withinLimit(plan, limit);
   const joined = junctionCounter(plan.roads);
-  const quays = surveyQuays(plan, water, raw.inPit, limit, joined);
+  const quays = surveyQuays(plan, water, raw.inPit, within, joined);
   const inPit = (x, z) => raw.inPit(x, z) && !quays.inFill(x, z);
   const edges = [...water.pools.filter((pool) => !pool.sea).flatMap(poolEdges), ...water.streams.filter((stream) => !stream.wash).flatMap((stream) => streamEdges(stream, water.half)), ...quays.edges];
-  const { banks, seams } = sortEdges(edges, { inPit, inSea: raw.inSea, inSand: raw.inSand }, limit);
-  const spans = banks.length > 0 ? plan.roads.flatMap((road, index) => spansOf(road, index, inPit, limit, joined)) : [];
+  const { banks, seams } = sortEdges(edges, { inPit, inSea: raw.inSea, inSand: raw.inSand }, within);
+  const spans = banks.length > 0 ? plan.roads.flatMap((road, index) => spansOf(road, index, inPit, within, joined)) : [];
   const gates = [...spans.flatMap((span) => span.gates.map((at) => ({ at, half: span.half }))), ...quays.gates];
   const deepest = banks.reduce((most, bank) => Math.max(most, bank.drop), 0);
   return { water, inPit, inFill: quays.inFill, fills: quays.fills, banks, seams, spans, gates, deepest };

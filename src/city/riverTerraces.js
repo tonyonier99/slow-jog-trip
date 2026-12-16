@@ -5,8 +5,11 @@ import { areaTile } from "./areaMaterial.js";
 import { openRing, segmentsOf } from "./planMath.js";
 import { createStrip } from "./ribbon.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
+import { keptRing } from "./convexClip.js";
+import { frameOf } from "./planFrame.js";
 
 const KIND = "terrace";
+const MIN_POINTS = 3;
 
 function withWorldUv(geometry, tile) {
   const position = geometry.getAttribute("position");
@@ -31,7 +34,8 @@ function edgeMesh(rings, kind, look, top) {
 
 export function buildTerraces(plan, look) {
   const group = new THREE.Group();
-  const terraces = plan.areas.filter((area) => area.kind === KIND);
+  const { ground } = frameOf(plan);
+  const terraces = plan.areas.filter((area) => area.kind === KIND).map((area) => ({ ...area, ring: keptRing(openRing(area.ring), ground) })).filter((area) => area.ring.length >= MIN_POINTS);
   const top = -BANK.drop + WATERSIDE.terrace.lift;
   const kinds = [...new Set(terraces.map((area) => WATERSIDE.terrace.kinds[area.surface]))];
   kinds.forEach((kind) => {
