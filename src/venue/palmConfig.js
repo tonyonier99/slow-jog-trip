@@ -32,7 +32,8 @@ export const COCONUT_PALM = Object.freeze({
     length: Object.freeze([4.2, 5.6]),
     elevationDeg: Object.freeze([58, -22]),
     droop: 0.55,
-    segments: 10,
+    hang: 0.55,
+    segments: 8,
     leaflets: 3,
     leaflet: Object.freeze({ length: 1.05, width: 0.07, hang: 0.62 }),
     young: 0x4d7533,
@@ -42,7 +43,7 @@ export const COCONUT_PALM = Object.freeze({
     rachis: 0x9a9a55,
   }),
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
-  low: Object.freeze({ fronds: 9, segments: 5, leaflets: 1, sides: 5 }),
+  low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
   roughness: 0.8,
   radius: 0.3,
 });

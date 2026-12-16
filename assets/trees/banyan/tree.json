@@ -1,0 +1,33 @@
+{
+ "id": "banyan",
+ "source": "island_tree_02",
+ "height": 9.0,
+ "triangles": {
+  "bark": 1900,
+  "leaves": 1040
+ },
+ "impostor": {
+  "size": 18.259705460753516,
+  "bottom": -0.36519410921507034,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  0.09864255371876356,
+  5.904371128901127,
+  3.231411342761057
+ ],
+ "reach": 8.77870454843919,
+ "shadow": {
+  "span": 21.946761371097978
+ },
+ "bytes": {
+  "bark.jpg": 209668,
+  "bark_nor.jpg": 330170,
+  "impostor.webp": 82526,
+  "impostor_nor.webp": 95942,
+  "leaves.webp": 240988,
+  "shadow.webp": 1602,
+  "mesh.glb": 176004
+ }
+}

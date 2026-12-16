@@ -95,8 +95,8 @@ export const EDGE = Object.freeze({
       tints: Object.freeze([0x55743b, 0x67853f, 0x4b6834, 0x5f7d45]),
       trees: Object.freeze([
         Object.freeze({ from: Object.freeze([-125.3, 43.0]), to: Object.freeze([-41.1, 109.0]), every: 6, scale: 1.25 }),
-        Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.5, fullOnly: true }),
-        Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.6, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.1, fullOnly: true, kit: "banyan" }),
+        Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.2, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -5.5, every: 7, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -12, every: 9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),

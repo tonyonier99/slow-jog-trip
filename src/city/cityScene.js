@@ -41,6 +41,8 @@ import { buildCanopies } from "./canopies.js";
 import { createDetailCells } from "./detailCells.js";
 import { loadModels } from "./models.js";
 import { loadPlantKits } from "./plantAssets.js";
+import { loadTerrain as loadTerrainData } from "./terrainRing.js";
+import { buildRoadside } from "./roadsideKit.js";
 import { buildCars } from "./parkedCars.js";
 import { ringRefresher } from "./instances.js";
 import { createDetailMaterial, startFacadeDetail } from "./facadeDetail.js";
@@ -70,6 +72,14 @@ async function loadRiverIndex() {
   });
   if (!index?.base?.own || !Array.isArray(index.segments)) throw new Error("溪流分段索引缺少出海口段範圍或分段清單");
   return index;
+}
+
+function loadTerrain(report) {
+  if (!CITY.terrain) return Promise.resolve(null);
+  return loadTerrainData(CITY.terrain).catch((error) => {
+    report(error.message);
+    return null;
+  });
 }
 
 async function loadPlan() {
@@ -149,10 +159,10 @@ function buildWorld(prepared, kit, troupe) {
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan)], prepared.venue?.glows ?? []);
   const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
   const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs), live);
-  const backdrop = buildZonedBackdrop(CITY.backdrop, CITY.backdropZone ?? null);
+  const backdrop = buildZonedBackdrop(CITY.backdrop, CITY.backdropZone ?? null, prepared.venue ? null : loaded.terrain);
   const rice = createRiceField(plan);
   const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
-  const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants) : null;
+  const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants, loaded.terrain) : null;
   const parts = [
     ...(venue?.parts ?? []),
     rice.group,
@@ -165,6 +175,7 @@ function buildWorld(prepared, kit, troupe) {
     buildFurniture(plan, placed, loaded),
     buildPoles(placed.poles, placed.wires),
     buildClutter(clutter.byKind, loaded),
+    buildRoadside(prepared.roadside),
     buildCars(parked.cars),
     buildBuildings(buildings, facade.materials, roofs),
     buildShopSigns(buildings, locale),
@@ -282,8 +293,8 @@ async function riverFor(index, { kit, scene, base, report, startHint, warm, hook
 }
 
 export async function createCity(container, report, startHint = null) {
-  const [measured, models, plants, riverIndex] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex()]);
-  const loaded = { ...models, plants };
+  const [measured, models, plants, riverIndex, terrain] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report)]);
+  const loaded = { ...models, plants, terrain };
   const prepared = prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured);
   const { plan } = prepared;
   const { scene, camera, renderer, sun, composer } = createStage(container);

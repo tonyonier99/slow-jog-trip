@@ -5,7 +5,7 @@ import { BELTS, WOODS } from "./riverDressConfig.js";
 import { FURNITURE, OBSTACLES } from "./cityConfig.js";
 
 const AROUND = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-const NOTHING = Object.freeze({ trees: Object.freeze([]), woods: Object.freeze([]), bushes: Object.freeze([]), hedges: Object.freeze([]), obstacles: Object.freeze([]) });
+const NOTHING = Object.freeze({ trees: Object.freeze([]), woods: Object.freeze([]), bushes: Object.freeze([]), hedges: Object.freeze([]), palms: Object.freeze([]), obstacles: Object.freeze([]) });
 
 const between = ([low, high], share) => low + (high - low) * share;
 const leafOf = (seed) => FURNITURE.leafColors[Math.floor(hash(seed, BELTS.salt + 5) * FURNITURE.leafColors.length)];
@@ -42,6 +42,20 @@ function treesOf(piece, look, ground) {
       const reach = { house: BELTS.clear.house, road: BELTS.clear.road + BELTS.clear.tree };
       if (!clearAt(ground, at, reach)) return [];
       return [{ x: at[0], z: at[1], scale: between(kind.scale, hash(seed, BELTS.salt + 4)), yaw: hash(seed, BELTS.salt + 6) * Math.PI * 2, tint: leafOf(seed), look: { kit: kind.kit, stake: false, pit: null, face: 0 } }];
+    }),
+  );
+}
+
+function palmsOf(piece, look, ground) {
+  if (!look.palms) return [];
+  const { step, rows, jitter, pick } = look.palms;
+  return rows.flatMap((row, rowIndex) =>
+    marksOf(piece, step, BELTS.salt + 20 + rowIndex).flatMap(({ mark, s }) => {
+      const seed = mark * 13 + rowIndex * 173 + (piece.side === "left" ? 0 : 9011);
+      const at = spot(piece.frame, s + (hash(seed, BELTS.salt + 21) - 0.5) * jitter, piece.edge + BELTS.from + row + (hash(seed, BELTS.salt + 22) - 0.5) * jitter * 2);
+      const kind = pick[Math.floor(hash(seed, BELTS.salt + 23) * pick.length)];
+      if (!clearAt(ground, at, { house: BELTS.clear.house, road: BELTS.clear.road + BELTS.clear.palm })) return [];
+      return [{ x: at[0], z: at[1], kind: kind.kind, variant: 0, scale: between(kind.scale, hash(seed, BELTS.salt + 24)), yaw: hash(seed, BELTS.salt + 25) * Math.PI * 2 }];
     }),
   );
 }
@@ -108,6 +122,7 @@ export function planBelts(promenade, plan, probe, inPit) {
   const woods = woodsOf(plan, ground);
   const bushes = [...pick(bushesOf), ...underWoods(woods, ground)];
   const hedges = pick(hedgeOf);
-  const obstacles = [...asStops([...trees, ...woods], OBSTACLES.trees), ...asStops(bushes, OBSTACLES.bushes), ...hedgeStops(hedges)];
-  return { trees, woods: woods.map(({ seed, ...item }) => item), bushes, hedges, obstacles };
+  const palms = pick(palmsOf);
+  const obstacles = [...asStops([...trees, ...woods], OBSTACLES.trees), ...asStops(bushes, OBSTACLES.bushes), ...hedgeStops(hedges), ...palms.map(({ x, z }) => ({ x, z, radius: BELTS.palmStop }))];
+  return { trees, woods: woods.map(({ seed, ...item }) => item), bushes, hedges, palms, obstacles };
 }

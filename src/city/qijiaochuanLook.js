@@ -154,9 +154,9 @@ export const BACKDROP_RANGES = Object.freeze([
 
 export const DAY_TUNE = Object.freeze({
   environment: 1.5,
-  background: 2.1,
-  exposure: 0.76,
-  look: Object.freeze({ contrast: 1.32, saturation: 0.86, brightSaturation: 0.35, bloom: 0.3 }),
+  background: 3.0,
+  exposure: 0.66,
+  look: Object.freeze({ contrast: 1.32, saturation: 0.8, brightSaturation: 0.35, bloom: 0.3 }),
 });
 
 const UPSTREAM_INNER = Object.freeze([

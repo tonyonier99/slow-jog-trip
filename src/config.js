@@ -120,6 +120,9 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
   Object.freeze({ item: "人體與手部偵測模型 MediaPipe", author: "Google", license: "Apache-2.0", url: "https://ai.google.dev/edge/mediapipe/solutions/guide" }),
   Object.freeze({ item: "中華民國國旗圖檔", author: "Wikimedia Commons", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_China.svg" }),
+  Object.freeze({ item: "遠山地形高程 Terrain Tiles（AWS 開放資料，2026-12-16 取用自 https://registry.opendata.aws/terrain-tiles）：SRTM 與 GMTED2010 地形資料由 U.S. Geological Survey 提供；ETOPO1 地形資料來自 U.S. National Oceanic and Atmospheric Administration", author: "Mapzen／Tilezen（joerd）", license: "依各資料來源標示", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md" }),
+  Object.freeze({ item: "椰子樹與檳榔的羽狀葉貼圖 Free palm treeZ v3", author: "Nobiax（Yughues）", license: "CC0", url: "https://opengameart.org/node/6731" }),
+  Object.freeze({ item: "香蕉葉貼圖 Tropical Environment Pack v2.0", author: "3 Tier Digital Studios（Ron Kapaun）", license: "CC0", url: "https://opengameart.org/content/3td-tropical-environment-pack-v20" }),
 ]);
 
 export const LOADING = Object.freeze({ refreshMs: 500, expectedMB: Object.freeze({ low: 11, high: 42 }), maxPercent: 99, estimateFromShare: 0.1, estimateAfterSeconds: 3, roundAbove: 10, roundTo: 5 });

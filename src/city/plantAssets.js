@@ -56,7 +56,8 @@ async function loadKit(id, withMesh) {
 }
 
 const youngWanted = () => PLANT_LOD.treeMesh > 0 && PLANT_KITS.young.cities.includes(ACTIVE_CITY);
-const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PLANT_KITS.shrub, PLANT_KITS.hedge, ...(youngWanted() ? [PLANT_KITS.young.id] : [])])];
+const localIds = () => Object.entries(PLANT_KITS.local).filter(([, cities]) => cities.includes(ACTIVE_CITY)).map(([id]) => id);
+const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PLANT_KITS.shrub, PLANT_KITS.hedge, ...(youngWanted() ? [PLANT_KITS.young.id] : []), ...localIds()])];
 
 const needsMesh = (id) => id === PLANT_KITS.hedge || (id === PLANT_KITS.shrub ? PLANT_LOD.shrubMesh > 0 : PLANT_LOD.treeMesh > 0);
 

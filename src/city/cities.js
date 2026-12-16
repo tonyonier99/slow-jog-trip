@@ -285,7 +285,8 @@ export const CITIES = Object.freeze({
       Object.freeze({ maxArea: Infinity, levels: Object.freeze([3, 4]) }),
     ]),
     backdrop: null,
-    timeTune: Object.freeze({ day: Object.freeze({ sunOffset: Object.freeze([-33, 40, 14]), look: Object.freeze({ contrast: 1.3, saturation: 0.74, brightSaturation: 0.2, bloom: 0.3 }) }) }),
+    terrain: "assets/city/meilun/terrain",
+    timeTune: Object.freeze({ day: Object.freeze({ sunOffset: Object.freeze([-33, 40, 14]), exposure: 1.0, background: 1.8, look: Object.freeze({ contrast: 1.3, saturation: 0.74, brightSaturation: 0.2, bloom: 0.3 }) }) }),
   }),
   qijiaochuan: Object.freeze({
     absent: Object.freeze([Object.freeze([-76.3, 121.2]), Object.freeze([-306.3, 212.2]), Object.freeze([-342.2, 150.8]), Object.freeze([-352.9, 165.7])]),
@@ -358,5 +359,6 @@ export const CITIES = Object.freeze({
     ]),
     backdrop: BACKDROP_RANGES,
     backdropZone: BACKDROP_UPSTREAM,
+    terrain: "assets/city/qijiaochuan/terrain",
   }),
 });

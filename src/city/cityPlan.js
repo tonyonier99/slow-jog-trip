@@ -20,6 +20,7 @@ import { perimeterOf, withPerimeterTrees } from "../venue/perimeterPlace.js";
 import { edgeOf, withEdgeAreas, withEdgeGreens, withEdgeTrees } from "../venue/edgePlace.js";
 import { gateObstacles, gateSolids, withoutHidden } from "../venue/campusGatePlan.js";
 import { huilanStops } from "./huilanPlan.js";
+import { planRoadside, withRoadsideScooters } from "./roadsidePlan.js";
 
 function withAdditions(plan, additions) {
   const covered = ({ ring }) => additions.some((added) => insideRing(ring[0][0], ring[0][1], added.ring));
@@ -59,10 +60,11 @@ export function prepareCity(source) {
   const base = withSolids(createCityCollision(blocking, waterside), venue ? [...venue.solids, ...surroundSolids(measured), ...perimeter.solids, ...(edge?.solids ?? []), ...gateSolids(CITY.venue)] : []);
   const buildings = describeBuildings(plan, base.probe);
   const placing = withCover(base.probe, landmarks.cover);
-  const clutter = placeClutter(buildings, placing);
   const shown = withoutGhosts(plan);
+  const roadside = planRoadside(shown, placing);
+  const clutter = withRoadsideScooters(placeClutter(buildings, placing), roadside.scooters);
   const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(withEdgeTrees(shown, edge), perimeter) : shown, placing), placeCars(shown, placing));
   const live = createLiveObstacles();
-  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : [])], live);
-  return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };
+  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : [])], live);
+  return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue, roadside };
 }

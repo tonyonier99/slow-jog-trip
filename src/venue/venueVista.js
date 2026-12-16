@@ -5,6 +5,7 @@ import { VISTA, VISTAS } from "./vistaConfig.js";
 import { cityRingGeometry } from "./vistaCity.js";
 import { buildClouds } from "./vistaClouds.js";
 import { FOLLOW, NOISE, glsl } from "./vistaGlsl.js";
+import { buildTerrainRing } from "../city/terrainRing.js";
 
 const DEG = Math.PI / 180;
 const BEHIND_EVERYTHING = -10;
@@ -115,11 +116,12 @@ function placed(geometry, material, order) {
   return mesh;
 }
 
-export function buildVista(venueId) {
+export function buildVista(venueId, terrain = null) {
   const spec = VISTAS[venueId];
   const group = new THREE.Group();
   if (!spec) return group;
-  const ranges = [...spec.ranges].sort((a, b) => b.radius - a.radius);
+  if (terrain) group.add(buildTerrainRing(terrain));
+  const ranges = [...(terrain && spec.terrainRanges ? spec.terrainRanges : spec.ranges)].sort((a, b) => b.radius - a.radius);
   ranges.forEach((range, index) => {
     const { geometry, peak } = rangeGeometry(range);
     group.add(placed(geometry, hazeMaterial({ haze: range.haze, peak, detail: VISTA.gully.contrast, canopy: range.canopy ?? 0 }), BEHIND_EVERYTHING + index * 2));

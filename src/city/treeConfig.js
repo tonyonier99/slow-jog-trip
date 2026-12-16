@@ -81,6 +81,8 @@ export const PLANT_KITS = Object.freeze({
   decal: "canopy",
   pickSalt: 31,
   young: Object.freeze({ id: "young", cities: Object.freeze(["qijiaochuan"]), standIn: "canopy", standInScale: 0.74, squash: 0.62 }),
+  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun"]) }),
+  grandByCity: Object.freeze({ meilun: Object.freeze({ kit: "banyan", scale: 1.15 }) }),
 });
 
 export const PLANT_LOOK = Object.freeze({

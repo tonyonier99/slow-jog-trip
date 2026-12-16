@@ -30,19 +30,22 @@ export const TUFTS = Object.freeze({
 });
 
 const tree = (kit, scale) => Object.freeze({ kit, scale: Object.freeze(scale) });
+const palm = (kind, scale) => Object.freeze({ kind, scale: Object.freeze(scale) });
+const palms = (step, rows, jitter, pick) => Object.freeze({ step, rows: Object.freeze(rows), jitter, pick: Object.freeze(pick) });
 
 export const BELTS = Object.freeze({
   from: 1.4,
-  clear: Object.freeze({ house: 2.2, road: 1.6, tree: 1.4 }),
+  clear: Object.freeze({ house: 2.2, road: 1.6, tree: 1.4, palm: 0.6 }),
   stopScale: 1.2,
+  palmStop: 0.25,
   kinds: Object.freeze({
-    grove: Object.freeze({ trees: Object.freeze({ step: 7, rows: Object.freeze([1.2, 7.5]), jitter: 1.2, pick: Object.freeze([tree("canopy", [1.35, 1.8]), tree("round", [1.4, 1.8]), tree("spread", [1.0, 1.35])]) }), shrubs: Object.freeze({ step: 3, depth: Object.freeze([0.6, 5.5]), scale: Object.freeze([1.2, 2.2]) }) }),
+    grove: Object.freeze({ trees: Object.freeze({ step: 7, rows: Object.freeze([1.2, 7.5]), jitter: 1.2, pick: Object.freeze([tree("canopy", [1.35, 1.8]), tree("round", [1.4, 1.8]), tree("spread", [1.0, 1.35]), tree("banyan", [0.9, 1.15])]) }), shrubs: Object.freeze({ step: 3, depth: Object.freeze([0.6, 5.5]), scale: Object.freeze([1.2, 2.2]) }) }),
     hedge: Object.freeze({ hedge: Object.freeze({ at: 0.9 }), trees: Object.freeze({ step: 13, rows: Object.freeze([5.5]), jitter: 3, pick: Object.freeze([tree("round", [0.9, 1.3]), tree("canopy", [0.9, 1.2])]) }), shrubs: Object.freeze({ step: 3.5, depth: Object.freeze([2.2, 6]), scale: Object.freeze([0.9, 1.6]) }) }),
-    orchard: Object.freeze({ trees: Object.freeze({ step: 9, rows: Object.freeze([5, 13]), jitter: 2.5, pick: Object.freeze([tree("round", [0.45, 0.62])]) }), shrubs: Object.freeze({ step: 4.5, depth: Object.freeze([0.4, 3]), scale: Object.freeze([0.8, 1.4]) }) }),
-    field: Object.freeze({ trees: Object.freeze({ step: 14, rows: Object.freeze([4, 16]), jitter: 5, pick: Object.freeze([tree("canopy", [1.0, 1.4]), tree("round", [1.0, 1.4])]) }), shrubs: Object.freeze({ step: 3.2, depth: Object.freeze([0.3, 4]), scale: Object.freeze([1.0, 2.0]) }) }),
+    orchard: Object.freeze({ palms: palms(7, [3.2, 17], 1.2, [palm("areca", [0.8, 1.15]), palm("banana", [0.85, 1.2]), palm("banana", [0.9, 1.25])]), trees: Object.freeze({ step: 9, rows: Object.freeze([5, 13]), jitter: 2.5, pick: Object.freeze([tree("round", [0.45, 0.62])]) }), shrubs: Object.freeze({ step: 4.5, depth: Object.freeze([0.4, 3]), scale: Object.freeze([0.8, 1.4]) }) }),
+    field: Object.freeze({ palms: palms(10, [7, 19], 2.5, [palm("areca", [0.85, 1.2]), palm("banana", [0.85, 1.25]), palm("banana", [0.8, 1.1])]), trees: Object.freeze({ step: 14, rows: Object.freeze([4, 16]), jitter: 5, pick: Object.freeze([tree("canopy", [1.0, 1.4]), tree("round", [1.0, 1.4])]) }), shrubs: Object.freeze({ step: 3.2, depth: Object.freeze([0.3, 4]), scale: Object.freeze([1.0, 2.0]) }) }),
     row: Object.freeze({ trees: Object.freeze({ step: 9, rows: Object.freeze([2.4]), jitter: 0.8, pick: Object.freeze([tree("canopy", [1.0, 1.25]), tree("round", [1.0, 1.3])]) }), shrubs: Object.freeze({ step: 3, depth: Object.freeze([0.3, 2.5]), scale: Object.freeze([0.9, 1.6]) }) }),
     wall: Object.freeze({ trees: Object.freeze({ step: 10, rows: Object.freeze([3]), jitter: 1.5, pick: Object.freeze([tree("round", [1.0, 1.35]), tree("canopy", [1.0, 1.3])]) }), shrubs: Object.freeze({ step: 1.1, depth: Object.freeze([0.2, 1.4]), scale: Object.freeze([2.6, 3.4]) }) }),
-    scatter: Object.freeze({ trees: Object.freeze({ step: 15, rows: Object.freeze([3.5, 11, 20]), jitter: 4, pick: Object.freeze([tree("canopy", [1.1, 1.5]), tree("round", [1.1, 1.5]), tree("spread", [0.9, 1.2])]) }), shrubs: Object.freeze({ step: 4, depth: Object.freeze([0.3, 4]), scale: Object.freeze([0.9, 1.7]) }) }),
+    scatter: Object.freeze({ palms: palms(16, [9, 24], 4, [palm("areca", [0.85, 1.2])]), trees: Object.freeze({ step: 15, rows: Object.freeze([3.5, 11, 20]), jitter: 4, pick: Object.freeze([tree("canopy", [1.1, 1.5]), tree("round", [1.1, 1.5]), tree("spread", [0.9, 1.2])]) }), shrubs: Object.freeze({ step: 4, depth: Object.freeze([0.3, 4]), scale: Object.freeze([0.9, 1.7]) }) }),
   }),
   zones: Object.freeze([
     Object.freeze({ x: Object.freeze([-4900, -4600]), side: "left", kind: "hedge" }),

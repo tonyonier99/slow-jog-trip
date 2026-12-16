@@ -29,6 +29,7 @@ export const VISTA = Object.freeze({
 
 export const VISTAS = Object.freeze({
   meilun: Object.freeze({
+    terrainRanges: Object.freeze([]),
     ranges: Object.freeze([
       range({ from: 184, to: 358, radius: 545, depth: 34, height: Object.freeze([0.12, 0.31]), crestMeters: 210, octaves: 6, sharp: 1.6, rows: 22, spurShare: 0.75, spurMeters: 40, canopy: 0.16, color: 0x26394a, haze: 0.17, seed: 3, clouds: true }),
       range({ from: 192, to: 350, radius: 470, depth: 40, height: Object.freeze([0.06, 0.16]), crestMeters: 150, octaves: 5, sharp: 1.4, rows: 16, canopy: 0.26, color: 0x1e3326, haze: 0.09, seed: 11, clouds: false }),

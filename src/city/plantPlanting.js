@@ -4,6 +4,7 @@ import { hash } from "./planMath.js";
 import { decalGeometry, impostorGeometry, impostorMaterial } from "./plantImpostor.js";
 import { MESH_ONLY, barkMaterial, decalMaterial, fadeBand, leafMaterial } from "./plantMaterials.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK, PLANT_SIZES } from "./treeConfig.js";
+import { ACTIVE_CITY } from "./cityConfig.js";
 
 const WHITE = new THREE.Color(0xffffff);
 
@@ -71,7 +72,8 @@ export function plantStreetTrees(kits, placements) {
 }
 
 export function plantGrandTrees(kits, placements) {
-  const { kit, scale } = PLANT_KITS.grand;
+  const local = PLANT_KITS.grandByCity[ACTIVE_CITY];
+  const { kit, scale } = local && kits[local.kit] ? local : PLANT_KITS.grand;
   const sized = resized(placements, scale);
   const groups = [{ id: kit, placements: sized }];
   return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];

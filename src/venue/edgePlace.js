@@ -100,7 +100,7 @@ function rowPoints(row, space, clear, plan) {
 }
 
 const keptRows = (rows) => (QUALITY.id === "low" ? rows.filter((row) => !row.fullOnly) : rows);
-const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null]));
+const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null, row.kit ?? null]));
 
 function rowShrubs(plantings, space, plan) {
   return keptRows(plantings?.shrubs ?? []).flatMap((row, index) => rowPoints(row, space, plantings.shrubClear, plan).map(([x, z], at) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale: row.scale, tint: plantings.tints[at % plantings.tints.length] })));
@@ -229,7 +229,7 @@ function medianOf(near, far, space, [from, to]) {
   return { rings, trees: spots };
 }
 
-export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...plan.points, ...edge.trees.map(([x, z, scale]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}) }))] } : plan);
+export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...plan.points, ...edge.trees.map(([x, z, scale, kit]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}), ...(kit ? { kit } : {}) }))] } : plan);
 
 export const withEdgeAreas = (plan, venueId) => (EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...EDGE[venueId].areas] } : plan);
 

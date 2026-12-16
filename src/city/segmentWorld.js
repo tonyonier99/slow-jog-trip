@@ -29,6 +29,8 @@ import { buildRiverCars } from "./riverCarMesh.js";
 import { buildTufts } from "./riverTufts.js";
 import { buildGreenhouses, isGreenhouse } from "./greenhouses.js";
 import { plantHedges, plantWoods } from "./plantPlanting.js";
+import { plantFarmPalms } from "./farmPalms.js";
+import { buildRoadside } from "./roadsideKit.js";
 import { WOODS } from "./riverDressConfig.js";
 import { QUALITY } from "../quality.js";
 
@@ -51,7 +53,7 @@ function meadowOf(plan, kit) {
 function beltParts(prepared, kit) {
   const { belts } = prepared;
   if (!HIGH || !belts) return [];
-  return [() => groupOf(plantWoods(kit.loaded.plants, [...belts.trees, ...belts.woods], WOODS.meshRange)), () => groupOf(plantHedges(kit.loaded.plants, belts.hedges))];
+  return [() => groupOf(plantWoods(kit.loaded.plants, [...belts.trees, ...belts.woods], WOODS.meshRange)), () => groupOf(plantHedges(kit.loaded.plants, belts.hedges)), () => plantFarmPalms(belts.palms)];
 }
 
 function groupOf(children) {
@@ -83,6 +85,7 @@ function partMakers(prepared, kit, pits) {
     () => buildRoadMarks(promenade, waterside.gates, kit.locale.font),
     () => buildPoles(placed.poles, placed.wires),
     () => buildClutter(clutter.byKind, kit.loaded),
+    () => buildRoadside(prepared.roadside),
     () => buildCars(parked.cars),
     () => buildRiverCars(prepared.riverCars ?? [], kit.detailMaterial),
     () => buildBuildings(buildings, kit.facade.materials, kit.roofs),
