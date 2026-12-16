@@ -7,7 +7,7 @@ import { metricPlane } from "./chainLink.js";
 import { apronMaterial, createGateMaterials } from "./campusGateLooks.js";
 import { GROUND_LOW_SKIP, GROUND_SHADELESS, GROUND_VIEW, SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { siteHedgeMeshes } from "./campusGroundsHedges.js";
-import { boardPieces, entrancePieces, floodPieces, letterPlate, nameWallPieces, pavingPieces, planterPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
+import { boardPieces, entrancePieces, floodPieces, letterPlate, nameWallPieces, pavingPieces, planterPieces, pondPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
 import { metricShape } from "./courtSurface.js";
 import { buildSchoolFront } from "./schoolFront.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -28,8 +28,8 @@ export function pylonPieces() {
   const near = -base[0] / 2;
   return [
     box("concrete", [base[0] + plinth.grow * 2, plinth.height, base[1] + plinth.grow * 2], [0, 0, 0]),
-    frustum("sandstone", base, top, height, [0, plinth.height, 0]),
-    slopedWall("sandstone", [near - wing.length, near], [wing.high, wing.low], wing.thick, -wing.back),
+    frustum("ashlar", base, top, height, [0, plinth.height, 0]),
+    slopedWall("ashlar", [near - wing.length, near], [wing.high, wing.low], wing.thick, -wing.back),
     pylonName(),
   ];
 }
@@ -173,6 +173,7 @@ function groundPieces(site) {
     ...site.planters.flatMap(planterPieces),
     ...site.routes.flatMap(routePieces),
     ...site.pavings.flatMap(pavingPieces),
+    ...site.ponds.flatMap(pondPieces),
     ...site.floods.flatMap(floodPieces),
     ...site.plates.flatMap(({ key, at, yaw }) => set([letterPlate(key, 0)], { at, yaw })),
   ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
@@ -197,7 +198,7 @@ function siteGroup(site, materials, textures, plants) {
 function siteCentre(site) {
   const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
-  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring)];
+  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.ponds.flatMap(({ ring }) => ring)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }

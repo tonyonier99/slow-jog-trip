@@ -45,7 +45,7 @@ export function porchPosts(spot) {
 }
 
 export function groundSolids(gates) {
-  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring)];
+  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring)];
 }
 
 export function groundObstacles(gates) {

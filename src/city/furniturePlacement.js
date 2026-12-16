@@ -1,4 +1,6 @@
 import { CITY, CITY_LIGHTS, FURNITURE, OBSTACLES, PARKS, POLES } from "./cityConfig.js";
+import { pondRingsOf } from "./pondConfig.js";
+import { QUALITY } from "../quality.js";
 import { FURNITURE_PLACING as PLACING } from "./furnitureConfig.js";
 import { hash, insideRing, openRing, pointsAlong } from "./planMath.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
@@ -62,7 +64,9 @@ function parkSpots(plan, spacing, salt, kinds = PARKS.kinds) {
     });
 }
 
-const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z);
+const inPond = (x, z) => pondRingsOf(CITY.venue).some((ring) => insideRing(x, z, ring));
+
+const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z) && !inPond(x, z);
 
 function bushPlacements(plan, probe) {
   const { least, spread } = PLACING.bushScale;
@@ -80,7 +84,7 @@ function treePlacements(plan, probe) {
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
   return [...mapped, ...planted]
     .map(({ at: [x, z], scale, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
-    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z));
+    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z));
 }
 
 const grandTreePlacements = () => (CITY.featureTrees ?? []).map(([x, z], index) => ({ x, z, yaw: hash(index, 15) * Math.PI * 2, tint: FURNITURE.grandLeaf }));
@@ -108,12 +112,14 @@ function polesAlong(road, index, probe) {
   const edge = profile.carriage / 2 + (profile.sidewalk ? POLES.inset : -POLES.inset);
   return offsetPieces(road.line, side * edge, POLES.spacing)
     .map((piece) => ({ x: piece.a[0], z: piece.a[1], yaw: yawOf(piece.dir), transformer: hash(index * 17 + piece.order, 9) < POLES.transformerShare }))
-    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z, index) && !probe.inWater(x, z))
+    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z, index) && !probe.inWater(x, z) && !poleFree(x, z))
     .filter(({ x, z }) => probe.offFootway(x, z, OBSTACLES.poles + CITY.bodyRadius + FURNITURE.footwayGap)[0] === x);
 }
 
+const poleFree = (x, z) => (CITY.poleFree ?? []).some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+
 function polePlacements(plan, probe) {
-  if (!CITY.poles) return { poles: [], wires: [] };
+  if (!CITY.poles || (QUALITY.id === "low" && CITY.polesLow === false)) return { poles: [], wires: [] };
   const runs = plan.roads.map((road, index) => (POLES.classes.includes(road.class) ? polesAlong(road, index, probe) : []));
   const wires = runs.flatMap((run) => run.slice(1).map((pole, at) => [run[at], pole])).filter(([from, to]) => Math.hypot(to.x - from.x, to.z - from.z) <= POLES.maxSpan);
   return { poles: runs.flat(), wires };

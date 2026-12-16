@@ -9,6 +9,7 @@ const NORTH = Math.PI;
 
 export const GATE_LOOK = Object.freeze({
   sandstone: look(0xf0dcc0, 0.9, "masonry", { texture: "large_sandstone_blocks", meters: 2.2, gain: 2.3 }),
+  ashlar: look(0xfaeedb, 0.85, "masonry", { texture: "granite_tile_04", meters: 2.6, gain: 3.3 }),
   concrete: look(0xcfccc3, 0.9, "masonry", { texture: "concrete_wall_008", meters: 3 }),
   plaster: look(0xe4e1d8, 0.85, "masonry", { texture: "white_stucco_02", meters: 2.5 }),
   glass: look(0x3a4852, 0.12, null, { metalness: 0.45 }),
@@ -68,7 +69,7 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds"]);
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({

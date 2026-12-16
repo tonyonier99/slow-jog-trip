@@ -12,6 +12,7 @@ import { ROW, rowBays, rowOpening } from "./rowLayout.js";
 import { hash, insideRing } from "./planMath.js";
 import { QUALITY } from "../quality.js";
 import { rampOf } from "./rampRoof.js";
+import { createSignGlowMaterial } from "./signGlow.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -134,13 +135,34 @@ function pushAwning(buffers, edge, frame, color) {
 
 function pushBlades(buffers, building, edge, frame) {
   const { share, thick, out, from, reach, colors } = ROW.blade;
+  const target = buffers.glow ?? buffers;
   const top = from + (building.levels * CITY.levelHeight - from) * reach;
   if (building.levels < 2 || !edge.shop) return;
   const width = edge.length / edge.rowUnits;
   for (let unit = 0; unit < edge.rowUnits; unit += 1) {
     if (hash(building.index * 7 + unit, 90) >= share) continue;
     const at = unit * width + thick * 2;
-    pushBox(buffers, frame, [at, at + thick], [from, top], out, tone(pick(colors, building.index + unit, 91)));
+    pushBox(target, frame, [at, at + thick], [from, top], out, tone(pick(colors, building.index + unit, 91)));
+  }
+}
+
+function pushArcadeLamps(buffers, edge, frame) {
+  const { every, size, color } = ROW.arcadeLamps;
+  const count = Math.floor(edge.length / every);
+  const depth = CITY.arcade.depth;
+  for (let index = 0; index < count; index += 1) {
+    const at = (index + 0.5) * every;
+    pushBox(buffers, frame, [at - size[0] / 2, at + size[0] / 2], [CITY.arcade.clear - size[1], CITY.arcade.clear - 0.01], [-depth / 2 - size[2] / 2, -depth / 2 + size[2] / 2], tone(color));
+  }
+}
+
+function pushShopGlow(buffers, edge, frame) {
+  const { bay, gap, low, high, inset, color } = ROW.shopGlow;
+  const count = Math.max(1, Math.floor(edge.length / bay));
+  const pitch = edge.length / count;
+  const back = -CITY.arcade.depth + inset;
+  for (let index = 0; index < count; index += 1) {
+    pushBox(buffers, frame, [index * pitch + gap / 2, (index + 1) * pitch - gap / 2], [low, high], [back, back + 0.02], tone(color));
   }
 }
 
@@ -155,6 +177,8 @@ function pushEdge(buffers, building, edge, edgeIndex, traits) {
     if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits);
   }
   const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
+  if (arcade && buffers.glow && ROW?.arcadeLamps) pushArcadeLamps(buffers.glow, edge, frame);
+  if (arcade && buffers.shopGlow) pushShopGlow(buffers.shopGlow, edge, frame);
   if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < traits.share.awning) pushAwning(buffers, edge, frame, pick(traits.awnings, building.index, 51 + edgeIndex));
 }
 
@@ -199,7 +223,7 @@ function pushBuilding(buffers, building) {
 export function startFacadeDetail(buildings, material, labels, probe, roofs) {
   const sheet = createLabelSheet();
   const obstacles = [];
-  const buffers = { ...createDetailBuffers(), ...createDetailOut(sheet, labels, obstacles, probe) };
+  const buffers = { ...createDetailBuffers(), ...createDetailOut(sheet, labels, obstacles, probe), ...(ROW?.blade?.glow ? { glow: createDetailBuffers() } : {}), ...(ROW?.shopGlow ? { shopGlow: createDetailBuffers() } : {}) };
   let next = 0;
   return {
     advance(deadline) {
@@ -212,6 +236,8 @@ export function startFacadeDetail(buildings, material, labels, probe, roofs) {
     finish() {
       const group = new THREE.Group();
       group.add(detailMesh(buffers, material), ...tiledMeshes(buffers, roofs));
+      if (buffers.glow?.position.length > 0) group.add(detailMesh(buffers.glow, createSignGlowMaterial(ROW.blade.glow)));
+      if (buffers.shopGlow?.position.length > 0) group.add(detailMesh(buffers.shopGlow, createSignGlowMaterial(ROW.shopGlow.material)));
       if (labels && !sheet.isEmpty()) group.add(sheet.mesh(labels.material));
       return { object: group, obstacles };
     },

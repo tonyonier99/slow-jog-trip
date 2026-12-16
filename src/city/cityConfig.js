@@ -546,8 +546,9 @@ export const CLUTTER = Object.freeze({
   slot: 3.2,
   jitter: 0.5,
   arcadeExtra: 0.2,
-  standoff: Object.freeze({ bin: 0.5, bicycle: 0.55, scooter: 0.6, planter: 0.45, standSign: 0.7, cone: 0.9, cafe: 0.95 }),
-  radius: Object.freeze({ bin: 0.32, bicycle: 0.35, scooter: 0.4, planter: 0.3, standSign: 0.3, cone: 0.18, cafe: 0.55 }),
+  standoff: Object.freeze({ bin: 0.5, bicycle: 0.55, scooter: 0.6, moto: 0.95, planter: 0.45, standSign: 0.7, cone: 0.9, cafe: 0.95 }),
+  radius: Object.freeze({ bin: 0.32, bicycle: 0.35, scooter: 0.4, moto: 0.4, planter: 0.3, standSign: 0.3, cone: 0.18, cafe: 0.55 }),
+  moto: Object.freeze({ wheel: 0.21, base: 1.28, tail: Object.freeze([0.42, 0.2, 0.85]), tailLight: 0x8a1a14, tints: Object.freeze([0xe8e8e4, 0x1c1d20, 0x8e9196, 0x24324a, 0xd9dcdf, 0x2a2b2e, 0x9a2a22, 0xb8b2a4]) }),
   tints: Object.freeze([0xc8372d, 0x2f5fa8, 0x2f7d4f, 0xe0e0dc, 0x2a2c30, 0xd9a520, 0x7a4a8a, 0x4f6f3a]),
   look: Object.freeze({ rubber: 0x1b1c1e, steel: 0x9a9da0, lamp: 0xf4f0d8, pot: 0x9a5a3c, board: 0x3a2c22, cone: 0xe8571c, table: 0xd8d4cc }),
 });

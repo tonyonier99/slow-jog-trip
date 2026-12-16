@@ -48,12 +48,12 @@ export const VISTAS = Object.freeze({
     ]),
     city: Object.freeze({
       rings: Object.freeze([
-        Object.freeze({ radius: 440, levels: Object.freeze([2, 7]), lean: 2, width: Object.freeze([12, 30]), depth: 14, gap: Object.freeze([2, 10]), haze: 0.3, seed: 7, color: 0x979895, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 2]) }) }),
-        Object.freeze({ radius: 505, levels: Object.freeze([3, 11]), lean: 2.4, width: Object.freeze([14, 34]), depth: 16, gap: Object.freeze([2, 12]), haze: 0.42, seed: 19, color: 0x8f9392, crown: Object.freeze({ share: 0.3, shrink: 0.6, levels: Object.freeze([1, 3]) }) }),
-        Object.freeze({ radius: 570, levels: Object.freeze([5, 17]), lean: 2.8, width: Object.freeze([10, 22]), depth: 14, gap: Object.freeze([8, 34]), haze: 0.54, seed: 31, color: 0x8b9094 }),
+        Object.freeze({ radius: 440, levels: Object.freeze([2, 7]), lean: 2, width: Object.freeze([12, 30]), depth: 14, gap: Object.freeze([2, 10]), haze: 0.3, seed: 7, color: 0xb2b1aa, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 2]) }) }),
+        Object.freeze({ radius: 505, levels: Object.freeze([3, 11]), lean: 2.4, width: Object.freeze([14, 34]), depth: 16, gap: Object.freeze([2, 12]), haze: 0.42, seed: 19, color: 0xa9abaa, crown: Object.freeze({ share: 0.3, shrink: 0.6, levels: Object.freeze([1, 3]) }) }),
+        Object.freeze({ radius: 570, levels: Object.freeze([5, 17]), lean: 2.8, width: Object.freeze([10, 22]), depth: 14, gap: Object.freeze([8, 34]), haze: 0.54, seed: 31, color: 0xa3a8ac }),
       ]),
       levelHeight: 3.1,
-      tones: Object.freeze([1, 0.9, 1.08, 0.84, 0.96]),
+      tones: Object.freeze([1, 0.86, 1.12, 0.8, 0.96, 1.06]),
     }),
   }),
 });

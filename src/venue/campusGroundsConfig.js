@@ -1,4 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
+import { PONDS } from "../city/pondConfig.js";
+
 const at = (x, z) => Object.freeze([x, z]);
 const look = (tint, roughness, weather, extra = {}) => Object.freeze({ tint, roughness, metalness: 0, weather, ...extra });
 const NORTH = Math.PI;
@@ -15,7 +17,10 @@ export const GROUND_LOOK = Object.freeze({
   redTile: look(0x9a5a48, 0.75, "masonry", { texture: "brick_4", meters: 1.2, gain: 1.1 }),
   blocks: look(0x9fb3ae, 0.18, null, { metalness: 0.15 }),
   boardFace: look(0xd8d6ce, 0.6, null),
+  pondWater: look(0x3e4a30, 0.45, null, { metalness: 0 }),
 });
+
+export const POND = Object.freeze({ water: 0.05, rim: Object.freeze([0.45, 0.4]) });
 
 export const GLOWING = Object.freeze({
   lamp: Object.freeze({ tint: 0xfff1d6, roughness: 0.4, glow: 0.25, aimedGlow: 6 }),
@@ -97,6 +102,7 @@ export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp"]);
 
 export const GROUND_SITES = Object.freeze({
   fengchia: list(
+    { view: 150, ponds: list(...PONDS.fengchia.map((ring) => ({ ring }))) },
     {
       view: 110,
       entrances: list({ at: at(-114.5, -32.03), yaw: NORTH }),

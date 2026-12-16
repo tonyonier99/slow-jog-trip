@@ -3,7 +3,7 @@ import { beam, box, metricGrid, piece, plate, posed, post } from "../city/landma
 import { pointsAlong, segmentsOf } from "../city/planMath.js";
 import { metricPlane } from "./chainLink.js";
 import { metricShape } from "./courtSurface.js";
-import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, PORCH, ROUTE, SCREEN, SIGN_LETTERS, STONE_POST } from "./campusGroundsConfig.js";
+import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, POND, PORCH, ROUTE, SCREEN, SIGN_LETTERS, STONE_POST } from "./campusGroundsConfig.js";
 import { entranceSpan, screenFrame } from "./campusGroundsPlan.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37、43 條。
@@ -198,6 +198,21 @@ export function routePieces(route) {
 }
 
 export const pavingPieces = ({ ring }) => [piece("paving", metricShape(ring, ROUTE.lift, 1))];
+
+const signedArea = (ring) => ring.reduce((sum, [x, z], index) => {
+  const [nx, nz] = ring[(index + 1) % ring.length];
+  return sum + x * nz - nx * z;
+}, 0);
+
+export function pondPieces({ ring }) {
+  const [wide, high] = POND.rim;
+  const edges = ring.map((point, index) => [point, ring[(index + 1) % ring.length]]);
+  const surface = signedArea(ring) < 0 ? ring : [...ring].reverse();
+  return [
+    piece("pondWater", metricShape(surface, POND.water, 1)),
+    ...edges.map(([a, b]) => beam("granite", [a[0], high / 2, a[1]], [b[0], high / 2, b[1]], [wide, high])),
+  ];
+}
 
 export function floodPieces({ at, yaw, y }) {
   const [w, h, d] = FLOOD_LAMP.size;

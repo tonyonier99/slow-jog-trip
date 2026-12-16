@@ -17,7 +17,7 @@ const SHED = Object.freeze({ cage: 0, cageBays: 0, cooler: 0, balcony: 0, laundr
 
 const FENGCHIA_ROSE = 0xe2c0ba;
 const FENGCHIA_ROSE_TRIM = 0xe7e4dd;
-const DORM_GREY = 0xbfc4c6;
+const DORM_GREY = 0xe6e8e4;
 const CAMPUS_SHED_GREY = 0xc5c7c4;
 const DORM_LEDGE = Object.freeze({ storeys: list(1, 2, 3, 4), color: 0xb3b0a8, share: 0.05, out: 0.32 });
 const dorm = (at, levels) => look({ at: list(...at), within: 9, levels, grille: false, wall: "brushed_concrete", tone: DORM_GREY, window: Object.freeze({ wide: 0.55, tall: 0.38 }), spandrels: DORM_LEDGE, detail: Object.freeze({ cooler: 0.25, cage: 0.45, cageBays: 0.5, hood: 0.2, balcony: 0, laundry: 0 }) });

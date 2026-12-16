@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { box, disc, frustum, piece, post } from "../city/landmarkParts.js";
 import { RENYAN } from "./campusLookConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
+import { renyanSouth } from "./renyanSouth.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
@@ -23,6 +24,11 @@ function zonesOf(width) {
   return { e, r, g, centre: width - 2 * (e + r + g), red: [half - e - r, half - e], glass: [half - e - r - g, half - e - r] };
 }
 
+function jambs(x, y, deep) {
+  const { jambs: j, window: win } = RENYAN;
+  return SIDES.map((side) => box(j.material, [j.width, win.height + 2 * j.over, deep + 2 * j.proud], [x + side * (win.width + j.width) / 2, y - j.over, 0]));
+}
+
 function punched(depth, [from, to], [low, high]) {
   const { floor, proud, window: win } = RENYAN;
   const span = to - from;
@@ -38,7 +44,10 @@ function punched(depth, [from, to], [low, high]) {
   const rows = range(low, high).flatMap((storey) => [
     box(SKIN.brick, [span, win.sill, deep], [(from + to) / 2, storey * floor, 0]),
     box(SKIN.brick, [span, floor - win.sill - win.height, deep], [(from + to) / 2, storey * floor + win.sill + win.height, 0]),
-    ...range(0, count).map((index) => paneBox([win.width, win.height, depth + T.glassGap], [from + (index + 0.5) * pitch, storey * floor + win.sill, 0])),
+    ...range(0, count).flatMap((index) => [
+      paneBox([win.width, win.height, depth + T.glassGap], [from + (index + 0.5) * pitch, storey * floor + win.sill, 0]),
+      ...jambs(from + (index + 0.5) * pitch, storey * floor + win.sill, deep),
+    ]),
   ]);
   return [...piers, ...rows];
 }
@@ -154,5 +163,6 @@ export function renyanTower(fit) {
     ...wings,
     ...centreTower(fit.depth, zones, height),
     ...roofKit(fit, height),
+    ...renyanSouth(fit, zones, paneBox),
   ];
 }

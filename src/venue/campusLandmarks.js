@@ -99,12 +99,27 @@ function pavilion(side) {
   ];
 }
 
+function climbingHolds(side) {
+  const { holds } = CLIMB_TOWER;
+  const seed = (index, salt) => {
+    const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  return holds.faces.flatMap((yaw, face) => Array.from({ length: holds.count }, (_, index) => {
+    const key = face * holds.count + index;
+    const [across, up, size] = [(seed(key, 1) - 0.5) * (side - holds.margin), holds.from + seed(key, 2) * (holds.to - holds.from), holds.size[0] + seed(key, 3) * (holds.size[1] - holds.size[0])];
+    const [x, z] = [Math.cos(yaw) * across + Math.sin(yaw) * (side / 2 + holds.proud / 2), -Math.sin(yaw) * across + Math.cos(yaw) * (side / 2 + holds.proud / 2)];
+    return box(holds.materials[Math.floor(seed(key, 4) * holds.materials.length)], [size, size * holds.tall, size], [x, up, z]);
+  }));
+}
+
 function climbing(fit) {
-  const { height, plinth } = CLIMB_TOWER;
+  const { height, plinth, wall } = CLIMB_TOWER;
   const side = Math.max(fit.width, fit.depth);
   return [
     box("concrete", [side + plinth.out * 2, plinth.height, side + plinth.out * 2], [0, 0, 0]),
-    box("rock", [side, height, side], [0, 0, 0]),
+    box(wall, [side, height, side], [0, 0, 0]),
+    ...climbingHolds(side),
     ...pavilion(side),
   ];
 }

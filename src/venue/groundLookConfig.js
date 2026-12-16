@@ -14,9 +14,9 @@ export const GRASS_LOOK = Object.freeze({
 
 export const GROUND_LOOK = Object.freeze({
   fengchia: Object.freeze({
-    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0x94b47a }),
-    dryShare: 0.1,
-    stripeShare: 0.8,
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xf2f4a4 }),
+    dryShare: 0.45,
+    stripeShare: 0.45,
     edgeShare: 0.55,
     spots: Object.freeze([spot(-44, 0, 6, 4, 0.2), spot(44, 0, 6, 4, 0.2), spot(22.5, 16, 15, 5, 0.12), spot(-8, -22, 9, 6, 0.1)]),
   }),
@@ -47,7 +47,7 @@ export const RUBBER_LOOK = Object.freeze({
   grain: Object.freeze({ meters: 0.0045, depth: 0.28, mottleMeters: 0.32, mottleDepth: 0.07 }),
   bendRadius: 40,
   venues: Object.freeze({
-    fengchia: Object.freeze({ shade: Object.freeze([0.29, 0.19, 0.2]), dust: 0.15, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
+    fengchia: Object.freeze({ shade: Object.freeze([0.36, 0.215, 0.29]), dust: 0.15, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
     meilun: Object.freeze({ shade: Object.freeze([0.19, 0.3, 0.24]), dust: 0.25, surfaces: Object.freeze(["track", "dZone"]) }),
   }),
 });

@@ -37,6 +37,25 @@ function scooter() {
   ];
 }
 
+function moto() {
+  const body = paint();
+  const M = CLUTTER.moto;
+  const tail = new THREE.CapsuleGeometry(M.tail[1], M.tail[0], 2, 8).rotateZ(Math.PI / 2).scale(1, 1, M.tail[2]);
+  const motoWheel = (x) => part(new THREE.TorusGeometry(M.wheel, M.wheel * 0.3, 4, 10), rubber, [x, M.wheel, 0]);
+  return [
+    motoWheel(-M.base / 2), motoWheel(M.base / 2),
+    part(tail, body, [-0.3, 0.6, 0], true),
+    part(new THREE.CapsuleGeometry(0.05, 0.6, 2, 6).rotateZ(Math.PI / 2).scale(1, 1, 2.6), rubber, [-0.28, 0.83, 0]),
+    part(new THREE.BoxGeometry(0.46, 0.08, 0.3), rubber, [0.14, 0.3, 0]),
+    part(new THREE.BoxGeometry(0.1, 0.6, 0.34).rotateZ(-0.3), body, [0.47, 0.58, 0], true),
+    part(new THREE.BoxGeometry(0.22, 0.18, 0.28), body, [0.6, 0.98, 0], true),
+    part(new THREE.CylinderGeometry(0.018, 0.018, 0.68, 6).rotateX(Math.PI / 2), steel, [0.58, 1.06, 0]),
+    part(new THREE.BoxGeometry(0.3, 0.07, 0.15), body, [0.66, 0.46, 0], true),
+    part(new THREE.BoxGeometry(0.05, 0.06, 0.18), mat(M.tailLight, 0.4), [-0.82, 0.66, 0]),
+    part(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 6).rotateZ(0.25), steel, [-0.62, 0.36, 0.14]),
+  ];
+}
+
 function planter() {
   const leaves = createFoliageMaterial();
   return [
@@ -79,7 +98,7 @@ function cafe() {
   ];
 }
 
-const MODELS = Object.freeze({ bicycle, scooter, planter, standSign, cone, cafe });
+const MODELS = Object.freeze({ bicycle, scooter, moto, planter, standSign, cone, cafe });
 
 export const clutterParts = (kind) => MODELS[kind]();
 
