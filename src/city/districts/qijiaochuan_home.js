@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { frameOf, pushBox, pushSolidBox } from "../detailBuffers.js";
-import { HOUSE_DRESS as D, HOUSE_YARD as Y } from "../qijiaochuanLook.js";
+import { HOUSE_DRESS as D, HOUSE_YARD as Y, TIN_CAP as T } from "../qijiaochuanLook.js";
+import { CITY } from "../cityConfig.js";
+import { insideRing } from "../planMath.js";
 import { hash } from "../planMath.js";
 import { pushSlope } from "./dadaocheng_shapes.js";
 import { PALETTE, frontEdges, pick, roomAt } from "./chishang_parts.js";
@@ -116,4 +118,26 @@ export function pushHouseYard(buffers, building) {
     centres.forEach((c) => buffers.block?.({ frame, s: c, t, radius }));
     s += used + Y.gap;
   }
+}
+
+function capBox(building, edge) {
+  const frame = frameOf(edge);
+  const [dx, dz] = [building.center[0] - edge.a[0], building.center[1] - edge.a[1]];
+  const behind = -2 * (dx * edge.normal[0] + dz * edge.normal[1]);
+  const t = [-behind * T.depthShare, -T.inset];
+  const s = [T.inset, edge.length - T.inset];
+  if (behind < T.minDepth || s[1] - s[0] < T.minFront) return null;
+  const corners = [[s[0], t[0]], [s[1], t[0]], [s[0], t[1]], [s[1], t[1]]].map(([along, across]) => [frame.origin[0] + frame.along[0] * along + frame.out[0] * across, frame.origin[1] + frame.along[1] * along + frame.out[1] * across]);
+  return corners.every(([x, z]) => insideRing(x, z, building.ring)) ? { frame, s, t } : null;
+}
+
+export function pushTinCap(buffers, building) {
+  if (building.levels < T.minLevels || hash(building.index, T.salts.show) > T.share) return;
+  const [front] = frontEdges(building);
+  const box = front ? capBox(building, front) : null;
+  if (!box) return;
+  const roof = building.levels * CITY.levelHeight;
+  const { frame, s, t } = box;
+  pushBox(buffers, frame, s, [roof, roof + T.wall], t, tone(T.walls, building.index, T.salts.wall));
+  pushSlope(buffers, frame, [s[0] - T.overhang, s[1] + T.overhang], [t[0] - T.overhang, roof + T.wall + T.fall], [t[1] + T.overhang, roof + T.wall], tone(T.roofs, building.index, T.salts.roof));
 }

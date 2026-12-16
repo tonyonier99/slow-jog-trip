@@ -1,39 +1,40 @@
-import { box, plate } from "../city/landmarkParts.js";
+import { box, disc, metricGrid, plate } from "../city/landmarkParts.js";
 import { letteringKey } from "./venueMaterials.js";
 import { STAND_BACK } from "./edgeConfig.js";
 
+// 規則見 docs/技術規範.md 第 9 節第 36、41、54 條。
 const SIDES = Object.freeze([-1, 1]);
 const FACE_GAP = 0.01;
 const spread = (count, from, to) => Array.from({ length: count }, (_, index) => from + ((to - from) * index) / (count - 1));
+const podiumTop = () => STAND_BACK.steps.count * STAND_BACK.steps.rise;
+
+function stepPieces(centre, front) {
+  const { count, rise, tread, podium } = STAND_BACK.steps;
+  return [
+    box("concrete", [centre, podiumTop(), podium], [0, 0, front + podium / 2]),
+    ...Array.from({ length: count - 1 }, (_, index) => box("concrete", [centre, (count - 1 - index) * rise, tread], [0, 0, front + podium + tread * (index + 0.5)])),
+  ];
+}
 
 function shutterPieces(front) {
-  const { from, to, height, proud, housing } = STAND_BACK.shutter;
-  const [width, middle] = [to - from, (from + to) / 2];
+  const { width, height, proud, housing } = STAND_BACK.shutter;
+  const floor = podiumTop();
   return [
-    box("shutter", [width, height, proud], [middle, 0, front + proud / 2]),
-    box("steel", [width + housing[0] / 2, housing[1], housing[0]], [middle, height, front + housing[0] / 2]),
-    ...SIDES.map((side) => box("steel", [proud * 2, height, proud * 2], [middle + side * (width / 2 + proud), 0, front + proud])),
+    box("shutter", [width, height, proud], [0, floor, front + proud / 2]),
+    box("steel", [width + housing[0] / 2, housing[1], housing[0]], [0, floor + height, front + housing[0] / 2]),
+    ...SIDES.map((side) => box("steel", [proud * 2, height, proud * 2], [side * (width / 2 + proud), floor, front + proud])),
   ];
 }
 
-function entryPieces(front) {
-  const { from, to, steps, rise, tread, door, lintel } = STAND_BACK.entry;
-  const [width, middle, top] = [to - from, (from + to) / 2, steps * rise];
-  return [
-    ...Array.from({ length: steps }, (_, index) => box("concrete", [width, (steps - index) * rise, tread], [middle, 0, front + tread * (index + 0.5)])),
-    box("glassDoor", [door[0], door[1], FACE_GAP * 4], [middle, top, front + FACE_GAP * 2]),
-    box("steel", [door[0] + lintel[0], lintel[1], lintel[2]], [middle, top + door[1], front + lintel[2] / 2]),
-  ];
+function portholePieces(front) {
+  const { xs, radius, glass, lift, ring, sides } = STAND_BACK.portholes;
+  const y = podiumTop() + lift;
+  return xs.flatMap((x) => [disc("archDark", radius, ring, [x, y, front + ring / 2], sides), disc("window", glass, ring * 1.4, [x, y, front + ring / 2], sides)]);
 }
 
-function vendingPieces(front) {
-  const { x, size, glass, glassShift, glassLift, band } = STAND_BACK.vending;
-  const ahead = front + size[2] + FACE_GAP;
-  return [
-    box("white", size, [x, 0, front + size[2] / 2]),
-    box("glassDoor", [glass[0], glass[1], FACE_GAP * 2], [x - size[0] * glassShift, size[1] * glassLift, ahead]),
-    box("frameRed", [size[0], size[1] * band[1], FACE_GAP * 2], [x, size[1] * band[0], ahead]),
-  ];
+function signPieces(front) {
+  const { x, size } = STAND_BACK.sign;
+  return [box("frameRed", size, [x, podiumTop(), front + STAND_BACK.steps.podium / 2])];
 }
 
 function letteringPlate(centre) {
@@ -44,23 +45,49 @@ function letteringPlate(centre) {
   return plate(letteringKey({ text, ground, ink, aspect }), [wide, tall], [0, band.lift + band.height / 2, face + band.proud + gap]);
 }
 
-function upperPieces(centre) {
-  const { face, band, pilasters } = STAND_BACK;
-  const bandTop = band.lift + band.height;
+function bandPieces(centre) {
+  const { face, band } = STAND_BACK;
+  const [depth, tall] = band.groove;
   return [
     box("wallWhite", [centre + band.proud * 2, band.height, band.proud], [0, band.lift, face + band.proud / 2]),
+    ...band.grooves.map((share) => box("steel", [centre + band.proud * 2, tall, depth], [0, band.lift + band.height * share, face + band.proud])),
     letteringPlate(centre),
-    ...spread(pilasters.count, -centre / 2 + pilasters.width / 2, centre / 2 - pilasters.width / 2).map((x) => box("column", [pilasters.width, pilasters.top - bandTop, pilasters.proud], [x, bandTop, face + pilasters.proud / 2])),
   ];
 }
 
+function muralPieces(centre) {
+  const { face, mural } = STAND_BACK;
+  const { low, high, inset, frame, proud } = mural;
+  const half = centre / 2 - inset;
+  const z = face + proud;
+  return [
+    box("concrete", [centre - inset, high - low + frame * 2, proud], [0, low - frame, face + proud / 2]),
+    metricGrid("mosaic", [[[-half + frame, low, z + FACE_GAP], [half - frame, low, z + FACE_GAP]], [[-half + frame, high, z + FACE_GAP], [half - frame, high, z + FACE_GAP]]], [0, 0, 1]),
+  ];
+}
+
+function columnXs(total, centre) {
+  const { width, every } = STAND_BACK.columns;
+  const first = centre / 2 + width / 2;
+  const count = Math.floor((total / 2 - first) / every) + 1;
+  return Array.from({ length: count }, (_, index) => first + index * every).flatMap((x) => [-x, x]);
+}
+
+function columnPieces(total, centre) {
+  const { face, columns, eave } = STAND_BACK;
+  return columnXs(total, centre).map((x) => {
+    const top = Math.abs(x) <= eave.span / 2 ? eave.lift : columns.low;
+    return box("column", [columns.width, top, columns.proud + columns.back], [x, 0, face + (columns.proud - columns.back) / 2]);
+  });
+}
+
 function eavePieces() {
-  const { span, from, depth, lift, thick, fascia, rafterEvery, rafter } = STAND_BACK.eave;
+  const { span, from, depth, lift, thick, fascia, rafterEvery, rafter, material } = STAND_BACK.eave;
   const count = Math.round(span / rafterEvery) + 1;
   return [
-    box("concrete", [span, thick, depth], [0, lift, from + depth / 2]),
-    box("concrete", [span, fascia, rafter[0]], [0, lift + thick - fascia, from + depth - rafter[0] / 2]),
-    ...spread(count, -span / 2 + rafter[0], span / 2 - rafter[0]).map((x) => box("concrete", [rafter[0], rafter[1], depth], [x, lift - rafter[1], from + depth / 2])),
+    box(material, [span, thick, depth], [0, lift, from + depth / 2]),
+    box(material, [span, fascia, rafter[0]], [0, lift + thick - fascia, from + depth - rafter[0] / 2]),
+    ...spread(count, -span / 2 + rafter[0], span / 2 - rafter[0]).map((x) => box(material, [rafter[0], rafter[1], depth], [x, lift - rafter[1], from + depth / 2])),
   ];
 }
 
@@ -72,15 +99,19 @@ function planterPieces() {
   ]);
 }
 
-export function standBackPieces({ centre }) {
+export function standBackPieces({ centre, length }) {
   const { face, skin } = STAND_BACK;
   const front = face + skin.proud;
   return [
     box("wallWhite", [centre, skin.height, skin.proud], [0, 0, face + skin.proud / 2]),
+    box("wallWhite", [centre, STAND_BACK.eave.lift - STAND_BACK.mural.high, skin.proud], [0, STAND_BACK.mural.high, face + skin.proud / 2]),
+    ...stepPieces(centre, front),
     ...shutterPieces(front),
-    ...entryPieces(front),
-    ...vendingPieces(front),
-    ...upperPieces(centre),
+    ...portholePieces(front),
+    ...signPieces(front),
+    ...bandPieces(centre),
+    ...muralPieces(centre),
+    ...columnPieces(length, centre),
     ...eavePieces(),
     ...planterPieces(),
   ];

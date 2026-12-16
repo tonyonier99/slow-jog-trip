@@ -46,10 +46,15 @@ function townShape(town, bearing, seed) {
   return pick < town.gaps ? town.low : town.low + (1 - town.low) * pick * pick;
 }
 
+function peakShape(peak, bearing, seed) {
+  const cone = Math.max(0, 1 - Math.abs(bearing - peak.at) / peak.half);
+  return Math.max(peak.floor * (0.5 + 0.5 * outline(bearing, seed)), cone * (1 - peak.rough + peak.rough * outline(bearing * peak.grain, seed)));
+}
+
 function ridgeHeight(range, bearing, seed) {
   const edge = Math.min(bearing - range.from, range.to - bearing) / (range.town ? range.town.taper : BACKDROP.taperDeg);
   const taper = Math.min(1, Math.max(0, edge));
-  const shape = range.town ? townShape(range.town, bearing, seed) : 0.5 + 0.5 * outline(bearing, seed);
+  const shape = range.town ? townShape(range.town, bearing, seed) : range.peak ? peakShape(range.peak, bearing, seed) : 0.5 + 0.5 * outline(bearing, seed);
   return BACKDROP.radius * range.height * shape * taper * taper * (3 - 2 * taper);
 }
 

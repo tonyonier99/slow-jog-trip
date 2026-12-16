@@ -63,6 +63,8 @@ export const SIGN_LETTERS = Object.freeze({
   qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([6.2, 0.5]), lift: 4.6, across: 0, gap: 0.02, ink: 0x57524b, metalness: 0.15 }),
   adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: 8.9, across: 0, gap: 0.03, ink: 0xb8913f }),
   hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: 2.97, across: 4.65, gap: 0.2, ink: 0xb8913f }),
+  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.62, 5.2]), lift: 4.35, across: 0, gap: 0.015, ink: 0xc09a4e }),
+  libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.6, 2.5]), lift: 8.2, across: 2.2, gap: 0.015, ink: 0xc09a4e }),
 });
 
 export const BOARD = Object.freeze({
@@ -131,6 +133,12 @@ export const GATE_EXTRAS = Object.freeze({
     north: Object.freeze({
       floods: list({ at: at(-93.5, -107.9), yaw: NORTH, y: 3.35 }),
       lights: list({ at: at(-93.5, -108.6), y: 3.2 }),
+    }),
+  }),
+  meilun: Object.freeze({
+    gate: Object.freeze({
+      view: 170,
+      plates: list({ key: "hualienName", at: at(106.67, -267.5), yaw: -0.6634 }, { key: "libraryName", at: at(121.42, -264.26), yaw: -0.62 }),
     }),
   }),
 });

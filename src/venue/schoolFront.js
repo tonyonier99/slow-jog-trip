@@ -4,9 +4,11 @@ import { chainLinkMaterial } from "./chainLink.js";
 import { fencePieces, hutPieces, parkedPieces, pillarPieces } from "./schoolFence.js";
 import { hallPieces } from "./schoolHalls.js";
 import { SCHOOL_BARS, SCHOOL_PAINT } from "./schoolFrontConfig.js";
-import { schoolOf } from "./schoolFrontPlan.js";
+import { hedgeRuns, schoolOf } from "./schoolFrontPlan.js";
+import { plantHedges } from "../city/plantPlanting.js";
+import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 const BARS = "bars";
 
 function painted({ material, geometry }) {
@@ -38,11 +40,11 @@ function barsMesh(pieces) {
   return mesh;
 }
 
-export function buildSchoolFront(venueId, textures) {
+export function buildSchoolFront(venueId, textures, plants) {
   const group = new THREE.Group();
   const school = schoolOf(venueId);
   if (!school) return group;
   const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces)];
-  group.add(paintMesh(pieces.filter((item) => item.material !== BARS), textures), barsMesh(pieces.filter((item) => item.material === BARS)));
+  group.add(paintMesh(pieces.filter((item) => item.material !== BARS), textures), barsMesh(pieces.filter((item) => item.material === BARS)), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
   return group;
 }

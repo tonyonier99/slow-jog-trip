@@ -33,7 +33,7 @@ const clearOfTrees = (plan, x, z) => plan.points.every((point) => point.kind !==
 export function lotParkingOf(plan) {
   const odds = share();
   if (!odds) return { cars: [], scooters: [] };
-  const filled = stallsOf(plan).map((stall, index) => ({ ...stallFrame(stall, index), index, roll: hash(index, LOT_PARKED.salt) })).filter(({ x, z }) => clearOfTrees(plan, x, z));
+  const filled = stallsOf(plan).filter((stall) => QUALITY.id !== "low" || stall.lowCars).map((stall, index) => ({ ...stallFrame(stall, index), index, roll: hash(index, LOT_PARKED.salt) })).filter(({ x, z }) => clearOfTrees(plan, x, z));
   const cars = thinned(filled.filter((spot) => spot.roll < odds.car), QUALITY.id === "low" ? QUALITY.crowd : 1).map(({ x, z, yaw, index }) => ({
     x, z, yaw, salt: index, model: modelOf(hash(index, LOT_PARKED.salt + 2)), tint: LOT_CAR_LOOK.tints[Math.floor(hash(index, LOT_PARKED.salt + 3) * LOT_CAR_LOOK.tints.length)],
   }));

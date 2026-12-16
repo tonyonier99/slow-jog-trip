@@ -96,7 +96,7 @@ function countyWing(spec, style, side) {
   const edge = (index) => inner + side * (spec.wing - band * index);
   return [
     ...style.bands.flatMap((color, index) => slope([paintKey(color), shaded(color)], { ...shape, length: band }, (edge(index) + edge(index + 1)) / 2)),
-    box("wallGrey", [spec.wing, top + STANDS.rail.height, 0.3], [inner + (side * spec.wing) / 2, 0, run + 0.15]),
+    box(STANDS.county.backWall, [spec.wing, top + STANDS.rail.height, 0.3], [inner + (side * spec.wing) / 2, 0, run + 0.15]),
     sideWall("wallGrey", inner + side * spec.wing, [style.base, top + STANDS.rail.height], run),
     ...rustRail([Math.min(inner, inner + side * spec.wing), Math.max(inner, inner + side * spec.wing)], style.base, -0.1),
   ];
@@ -151,7 +151,7 @@ function countyCentre(spec, style) {
     box("slab", [spec.centre, body - style.base, run - steps.run], [0, style.base, (run + steps.run) / 2]),
     box("wallGrey", [spec.centre - 2 * corner, floorHeight, depth * upperShare], [0, body, run - (depth * upperShare) / 2]),
     ...posts,
-    box("slab", [span, thick, roofDepth], [0, height, run - roofDepth / 2 + STAND_DETAIL.county.roofLip - overhang / 2]),
+    box(paintKey(STAND_DETAIL.county.truss.color), [span, thick, roofDepth], [0, height, run - roofDepth / 2 + STAND_DETAIL.county.roofLip - overhang / 2]),
     deckBanner(spec.title, style.banner, run - depth - DRESS.county.walkway.depth),
   ];
 }

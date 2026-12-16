@@ -21,10 +21,11 @@ export function createDetailOut(sheet, labels, obstacles, probe) {
     });
   };
   const clearAt = (frame, s, t = 0) => probe.centreGap(...pointOn(frame, s, t));
+  const laneAt = (frame, s, t = 0) => probe.laneGap(...pointOn(frame, s, t));
   const write = labels ? labelWriter(sheet, labels) : QUIET;
   const label = (spec) => {
     const out = Array.isArray(spec.t) ? meanOf(spec.t) : (spec.t ?? 0) + DETAIL.labelStandoff;
     if (!solidAt(spec.frame, meanOf(spec.s), out)) write(spec);
   };
-  return { label, block, clearAt, solidAt };
+  return { label, block, clearAt, laneAt, solidAt };
 }

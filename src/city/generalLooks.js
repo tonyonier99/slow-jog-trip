@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 33、43、45 條（兩個操場周邊的一般建築逐棟對照街景）。
+// 規則見 docs/技術規範.md 第 9 節第 33、43、45、54 條（兩個操場周邊的一般建築逐棟對照街景）。
 const look = (spec) => Object.freeze(spec);
 const list = (...items) => Object.freeze(items);
 
@@ -27,6 +27,17 @@ const DORM_ZONE = list(list(-60, -150), list(0, -150), list(55, -150));
 const HUALIEN_SALMON = list(0xe6c2b6, 0xeac9bd, 0xe0b9ac);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
+const HUALIEN_LIBRARY = Object.freeze({
+  wall: 0xc9cbc8,
+  brim: Object.freeze({ out: 1.1, thick: 0.3, drop: 0, color: 0xb4b6b5, back: 0.2 }),
+  tower: Object.freeze({ near: list(122.3, -265.5), width: 7, low: 0, high: 11.6, out: 1.5, color: 0x8e5847 }),
+  detail: Object.freeze({ cooler: 0, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 }),
+});
+const HUALIEN_SCIENCE = Object.freeze({
+  bay: 0xc98f6e,
+  pier: 0xe2d3b4,
+  piers: Object.freeze({ every: 4.6, width: 1.5, out: 0.35, above: 0, color: 0xe2d3b4 }),
+});
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
 
 const MEILUN_LANE = Object.freeze({
@@ -67,6 +78,9 @@ export const GENERAL_LOOKS = Object.freeze({
     look({ uses: list("house", "terrace", "apartments"), walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
   ),
   meilun: list(
+    look({ name: "圖資大樓", shop: false, levels: 3, roof: "metal", wall: "white_stucco_02", tone: HUALIEN_LIBRARY.wall, grille: false, window: Object.freeze({ wide: 0.6, tall: 0.55 }), roofBands: list(), detail: HUALIEN_LIBRARY.detail, brim: HUALIEN_LIBRARY.brim, blocks: list(HUALIEN_LIBRARY.tower) }),
+    look({ name: "科學館", shop: false, levels: 3, wall: "white_stucco_02", tone: HUALIEN_SCIENCE.bay, grille: false, window: Object.freeze({ wide: 0.36, tall: 0.42 }), pilasters: HUALIEN_SCIENCE.piers, roofBands: list(Object.freeze({ color: HUALIEN_SCIENCE.pier, height: 1.3 })), detail: HUALIEN_SCHOOL_DETAIL }),
+    look({ at: list(-70.6, -161.3), within: 4, levels: 3, wall: "white_stucco_02", tone: 0xeeece6, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "藝能大樓", wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(Object.freeze({ color: HUALIEN_ARTS_PARAPET, height: 0.9 })), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ names: HUALIEN_SCHOOL, wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-150, -120), within: 150, ...MEILUN_LANE }),

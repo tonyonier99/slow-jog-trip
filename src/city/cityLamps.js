@@ -48,20 +48,39 @@ function aimedLights() {
 export function createCityLamps(lamps, glows, floodPoles) {
   const poleTop = FURNITURE.lampHeight - CITY_LIGHTS.lampDrop;
   const street = [...lamps.map(({ x, z }) => ({ x, z, y: poleTop, share: 1 })), ...glows];
-  const looks = { round: { ...roundLights(), cells: cellsOf([...street, ...floodPoles]) }, aimed: { ...aimedLights(), cells: cellsOf(street) } };
+  const extras = new Map();
+  const looks = { round: roundLights(), aimed: aimedLights() };
+  const fillCells = () => {
+    const added = [...extras.values()].flat();
+    looks.round.cells = cellsOf([...street, ...added, ...floodPoles]);
+    looks.aimed.cells = cellsOf([...street, ...added]);
+  };
+  fillCells();
   const group = new THREE.Group();
   group.visible = false;
   group.add(looks.round.group, looks.aimed.group);
 
   let look = looks.round;
   let aimedAt = null;
+  let level = 0;
+  const showIf = () => {
+    group.visible = level > 0 && look.cells.size > 0;
+  };
   return {
     group,
     setIntensity(intensity, lookId) {
       look = looks[lookId];
+      level = intensity;
       looks.round.group.visible = look === looks.round;
       looks.aimed.group.visible = look === looks.aimed;
-      group.visible = intensity > 0 && look.cells.size > 0;
+      showIf();
+      aimedAt = null;
+    },
+    setExtra(key, spots) {
+      if (spots && spots.length > 0) extras.set(key, spots);
+      else extras.delete(key);
+      fillCells();
+      showIf();
       aimedAt = null;
     },
     follow(player) {

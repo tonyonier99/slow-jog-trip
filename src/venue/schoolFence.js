@@ -1,16 +1,16 @@
 import { beam, box, piece, posed } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
 import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE } from "./schoolFrontConfig.js";
-import { fenceSegments } from "./schoolFrontPlan.js";
+import { fenceSegments, inward } from "./schoolFrontPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 function postsOn([a, b]) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const count = Math.max(1, Math.round(length / SCHOOL_FENCE.postEvery));
   return Array.from({ length: count + 1 }, (_, index) => index / count).map((share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
 }
 
-function segmentPieces([a, b]) {
+function barsSegment([a, b]) {
   const { curb, height, post, rail } = SCHOOL_FENCE;
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const yaw = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
@@ -24,14 +24,31 @@ function segmentPieces([a, b]) {
   ];
 }
 
-export const fencePieces = (fence) => fenceSegments(fence).flatMap(segmentPieces);
+function lowSegment([a, b]) {
+  const { wall, cap, color } = SCHOOL_FENCE.low;
+  return [beam(color, [a[0], wall[1] / 2, a[1]], [b[0], wall[1] / 2, b[1]], wall), beam("concrete", [a[0], wall[1] + cap[1] / 2, a[1]], [b[0], wall[1] + cap[1] / 2, b[1]], cap)];
+}
 
-export function pillarPieces({ at, yaw, plate }) {
+function planterSegment([a, b]) {
+  const { wall, width, soil, color } = SCHOOL_FENCE.planter;
+  const [nx, nz] = inward([a, b]);
+  const shift = (point, by) => [point[0] + nx * by, point[1] + nz * by];
+  const [a2, b2] = [shift(a, width), shift(b, width)];
+  return [
+    beam(color, [a[0], wall[1] / 2, a[1]], [b[0], wall[1] / 2, b[1]], wall),
+    beam(color, [a2[0], wall[1] / 2, a2[1]], [b2[0], wall[1] / 2, b2[1]], wall),
+    beam("soil", [(a[0] + a2[0]) / 2, soil / 2, (a[1] + a2[1]) / 2], [(b[0] + b2[0]) / 2, soil / 2, (b[1] + b2[1]) / 2], [width - wall[0], soil]),
+  ];
+}
+
+const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment });
+
+export const fencePieces = (fence) => fenceSegments(fence).flatMap(SEGMENTS[fence.kind]);
+
+export function pillarPieces({ at, yaw }) {
   const [width, height, depth] = GATE_PILLAR.size;
-  const { cap } = GATE_PILLAR;
-  const [plateWide, plateTall, plateThick] = GATE_PILLAR.plate.size;
-  const face = plate ? [box("white", [plateThick, plateTall, plateWide], [width / 2 + plateThick / 2, GATE_PILLAR.plate.lift, 0])] : [];
-  const local = [box("salmon", [width, height, depth], [0, 0, 0]), box("concrete", [width + cap.out * 2, cap.thick, depth + cap.out * 2], [0, height, 0]), ...face];
+  const { base } = GATE_PILLAR;
+  const local = [box("stone", [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("brick", [width, height - base.height, depth], [0, base.height, 0])];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
@@ -41,7 +58,7 @@ export function hutPieces({ at, yaw }) {
   const local = [
     box("concrete", [width, base, depth], [0, 0, 0]),
     box("glass", [width, glass, depth], [0, base, 0]),
-    box("salmon", [width, band, depth], [0, base + glass, 0]),
+    box(GUARD_HUT.color, [width, band, depth], [0, base + glass, 0]),
     box("concrete", [width + roof.out * 2, roof.thick, depth + roof.out * 2], [0, base + glass + band, 0]),
   ];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));

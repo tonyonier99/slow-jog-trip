@@ -17,7 +17,7 @@ import { lotParkingBlockers } from "../venue/lotCars.js";
 import { poolBlockers } from "../venue/poolDetail.js";
 import { layoutOf, surroundSolids, wallStops } from "../venue/venueLayout.js";
 import { perimeterOf, withPerimeterTrees } from "../venue/perimeterPlace.js";
-import { edgeOf, withEdgeTrees } from "../venue/edgePlace.js";
+import { edgeOf, withEdgeAreas, withEdgeGreens, withEdgeTrees } from "../venue/edgePlace.js";
 import { gateObstacles, gateSolids, withoutHidden } from "../venue/campusGatePlan.js";
 import { huilanStops } from "./huilanPlan.js";
 
@@ -41,7 +41,8 @@ function withoutAbsent(plan, spots, lots) {
 
 const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...plan, roads: plan.roads.filter((road) => !road.ghost) } : plan);
 
-export function prepareCity(measured) {
+export function prepareCity(source) {
+  const measured = withEdgeAreas(source, CITY.venue);
   const surveyed = withAdditions(measured, CITY.additions ?? []);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);
@@ -63,5 +64,5 @@ export function prepareCity(measured) {
   const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(withEdgeTrees(shown, edge), perimeter) : shown, placing), placeCars(shown, placing));
   const live = createLiveObstacles();
   const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : [])], live);
-  return { plan: perimeter ? { ...plan, perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };
+  return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue };
 }

@@ -152,6 +152,26 @@ export const BACKDROP_RANGES = Object.freeze([
   Object.freeze({ from: 248, to: 300, height: 0.019, color: 0x8e8f88, haze: 0.42, single: true, layer: -3, town: Object.freeze({ block: 0.9, step: 0.45, low: 0.3, gaps: 0.3, taper: 4 }) }),
 ]);
 
+export const BACKDROP_UPSTREAM = Object.freeze({
+  westOf: -1500,
+  ranges: Object.freeze([
+    Object.freeze({ from: 226, to: 330, height: 0.36, color: 0x5d7488, haze: 0.42, single: true, layer: -6 }),
+    Object.freeze({ from: 318, to: 392, height: 0.27, color: 0x587089, haze: 0.4, single: true, layer: -5 }),
+    Object.freeze({ from: 188, to: 404, height: 0.2, color: 0x3d5a43, layer: -4 }),
+    Object.freeze({ from: 40, to: 150, height: 0.028, color: 0x9c9d97, haze: 0.4, single: true, layer: -3, town: Object.freeze({ block: 1.0, step: 0.5, low: 0.25, gaps: 0.2, taper: 4 }) }),
+  ]),
+  inner: Object.freeze({
+    westOf: -1790,
+    ranges: Object.freeze([
+      Object.freeze({ from: 196, to: 338, height: 0.32, color: 0x52665a, haze: 0.18, single: true, layer: -6 }),
+      Object.freeze({ from: 318, to: 376, height: 0.2, color: 0x4b604f, haze: 0.2, single: true, layer: -5 }),
+      Object.freeze({ from: 336, to: 384, height: 0.24, color: 0x2b452f, haze: 0.06, single: true, layer: -4, peak: Object.freeze({ at: 358, half: 18, floor: 0.35, rough: 0.12, grain: 3 }) }),
+      Object.freeze({ from: 184, to: 352, height: 0.15, color: 0x304c37, haze: 0.08, layer: -4 }),
+      Object.freeze({ from: 40, to: 150, height: 0.028, color: 0x9c9d97, haze: 0.4, single: true, layer: -3, town: Object.freeze({ block: 1.0, step: 0.5, low: 0.25, gaps: 0.2, taper: 4 }) }),
+    ]),
+  }),
+});
+
 export const HOUSE_DRESS = Object.freeze({
   plate: Object.freeze({ color: 0x1f4f9c, at: 0.35, size: Object.freeze([0.3, 0.17]), lift: 1.9, proud: 0.02 }),
   mailbox: Object.freeze({ share: 0.65, at: 0.85, size: Object.freeze([0.32, 0.38, 0.13]), lift: 1.05, colors: Object.freeze([0xc9ccce, 0x2f6a3e, 0xa83a2e, 0x34383c, 0xc9ccce]) }),
@@ -232,6 +252,31 @@ export const HOUSE_WEAR = Object.freeze({
     splash: Object.freeze({ height: 0.4, rag: 0.25, depth: 0.25 }),
     repaint: Object.freeze({ share: 0.4, reach: 6, width: 2.2, height: 2.6, tone: Object.freeze([0.88, 1.08]) }),
   }),
+});
+
+export const REACH_HOUSES = Object.freeze({
+  look: "tile",
+  bigLook: "shed",
+  bigKinds: Object.freeze(["factoryWhite", "factoryGrey", "tinWhite"]),
+  salt: 944,
+  walls: Object.freeze(["white_stucco_02", "rectangular_facade_tiles", "white_stucco_02", "white_stucco_02"]),
+  tones: Object.freeze([0xf4f3ef, 0xeaebe9, 0xe1e3e4, 0xf1ece2, 0xe6e8ea, 0xd9dcdd]),
+  detail: Object.freeze({ cage: 0.8, cageBays: 0.6, cooler: 0.7, balcony: 0.35 }),
+});
+
+export const TIN_CAP = Object.freeze({
+  share: 0.45,
+  minLevels: 2,
+  depthShare: 0.55,
+  inset: 0.4,
+  minDepth: 6,
+  minFront: 4,
+  wall: 2.3,
+  fall: 0.5,
+  overhang: 0.35,
+  walls: Object.freeze([0xcfd2d3, 0xbfc4c6, 0xd9d6cf]),
+  roofs: Object.freeze([0x8b4433, 0x7c3d2f, 0x9a5236, 0x8b4433, 0x4f7398]),
+  salts: Object.freeze({ show: 941, wall: 942, roof: 943 }),
 });
 
 export const HOUSE_YARD = Object.freeze({

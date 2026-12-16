@@ -97,7 +97,7 @@ export const CAMPUS_GATES = Object.freeze({
     replaces: SCHOOL_REPLACES.meilun,
     noInfill: NONE,
     palms: null,
-    sites: NONE,
+    sites: Object.freeze([site(GATE_EXTRAS.meilun.gate)]),
   }),
 });
 

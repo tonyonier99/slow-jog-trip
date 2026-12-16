@@ -28,15 +28,17 @@ float pathNoise(vec2 p) {
 
 const herringbone = (brick) => `
 {
+  float along = vPath.x;
+  float across = vPath.y * vPath.z;
   vec2 rotated = vec2(along + across, along - across) * 0.70710678 / ${f(brick)};
   vec2 cellAt = floor(rotated);
   vec2 inCell = fract(rotated);
   float r = mod(cellAt.x - cellAt.y, 4.0);
-  float flat = step(r, 1.5);
+  float flatRow = step(r, 1.5);
   float mortarFlat = max(max(step(inCell.y, 0.08), step(0.92, inCell.y)), max(step(r, 0.5) * step(inCell.x, 0.08), step(0.5, r) * step(r, 1.5) * step(0.92, inCell.x)));
   float mortarUp = max(max(step(inCell.x, 0.08), step(0.92, inCell.x)), max(step(2.5, r) * step(inCell.y, 0.08), step(1.5, r) * step(r, 2.5) * step(0.92, inCell.y)));
-  float mortar = mix(mortarUp, mortarFlat, flat);
-  vec2 brickId = mix(vec2(cellAt.x, cellAt.y - step(1.5, r) * step(r, 2.5)), vec2(cellAt.x - step(0.5, r), cellAt.y), flat);
+  float mortar = mix(mortarUp, mortarFlat, flatRow);
+  vec2 brickId = mix(vec2(cellAt.x, cellAt.y - step(1.5, r) * step(r, 2.5)), vec2(cellAt.x - step(0.5, r), cellAt.y), flatRow);
   float near = 1.0 - smoothstep(${f(P.fade[0])}, ${f(P.fade[1])}, length(vViewPosition));
   diffuseColor.rgb *= mix(1.0, mix(0.82, 1.14, pathHash(brickId + 3.0)), near);
   diffuseColor.rgb *= 1.0 - 0.45 * mortar * near;

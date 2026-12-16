@@ -2,7 +2,7 @@ import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
 import { GYM_HALL, POOL_HALL } from "./schoolFrontConfig.js";
 import { hallFrame } from "./schoolFrontPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
 
@@ -61,12 +61,24 @@ function gymPieces(length, depth) {
   ];
 }
 
+function windowRow(from, to, lift, face, out, curtain) {
+  const { height, width, every, mullion } = POOL_HALL.rows;
+  const length = to - from;
+  const glassFrom = from + length * curtain[0];
+  const xs = stations(from + every / 2, glassFrom - every / 2, every);
+  const pane = (x, wide) => [box("sash", [wide + mullion * 2, height + mullion * 2, out / 2], [x, lift - mullion, face]), box("glass", [wide, height, out], [x, lift, face + Math.sign(out) * 0.01])];
+  return [...xs.flatMap((x) => pane(x, width)), ...pane((glassFrom + to) / 2, to - glassFrom - mullion * 4)];
+}
+
 function poolWalls([x0, x1], [z0, z1]) {
-  const { wall, wallThick, panel, girt, eave, column, columnEvery } = POOL_HALL;
-  const along = (z) => [box("concrete", [size([x0, x1]), wall, wallThick], [mid([x0, x1]), 0, z]), box("poolPanel", [size([x0, x1]), panel.high - panel.low, panel.out], [mid([x0, x1]), panel.low, z]), box("metal", [size([x0, x1]), girt.size, girt.size * 2], [mid([x0, x1]), girt.at, z])];
-  const across = (x) => [box("concrete", [wallThick, wall, size([z0, z1])], [x, 0, mid([z0, z1])]), box("poolPanel", [panel.out, panel.high - panel.low, size([z0, z1])], [x, panel.low, mid([z0, z1])])];
-  const columns = [z0, z1].flatMap((z) => stations(x0, x1, columnEvery).map((x) => box("metal", [column, eave, column], [x, 0, z])));
-  return [...along(z0), ...along(z1), ...across(x0), ...across(x1), ...columns];
+  const { wall, wallThick, panel, rows } = POOL_HALL;
+  const along = (z, side) => [
+    box("concrete", [size([x0, x1]), wall, wallThick], [mid([x0, x1]), 0, z]),
+    box("tile", [size([x0, x1]), panel.high - panel.low, panel.out], [mid([x0, x1]), panel.low, z]),
+    ...rows.lifts.flatMap((lift) => windowRow(x0, x1, lift, z + side * panel.out, side * rows.out, rows.curtain)),
+  ];
+  const across = (x) => [box("concrete", [wallThick, wall, size([z0, z1])], [x, 0, mid([z0, z1])]), box("tile", [panel.out, panel.high - panel.low, size([z0, z1])], [x, panel.low, mid([z0, z1])])];
+  return [...along(z0, -1), ...along(z1, 1), ...across(x0), ...across(x1)];
 }
 
 function poolRoof([x0, x1], [z0, z1]) {

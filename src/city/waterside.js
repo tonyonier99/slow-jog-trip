@@ -4,6 +4,7 @@ import { SHORE } from "./cityConfig.js";
 import { cutLine, pitTests, poolLook, SAND_LOOK, STREAM_LOOK, surveyWater } from "./waterPlan.js";
 import { WATERSIDE } from "./watersideConfig.js";
 import { withinLimit } from "./planFrame.js";
+import { uprightBanks } from "./riverReaches.js";
 
 const SIDES = Object.freeze([1, -1]);
 const AROUND = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]);
@@ -79,7 +80,8 @@ export function surveyWaterside(plan) {
   const quays = surveyQuays(plan, water, raw.inPit, within, joined);
   const inPit = (x, z) => raw.inPit(x, z) && !quays.inFill(x, z);
   const edges = [...water.pools.filter((pool) => !pool.sea).flatMap(poolEdges), ...water.streams.filter((stream) => !stream.wash).flatMap((stream) => streamEdges(stream, water.half)), ...quays.edges];
-  const { banks, seams } = sortEdges(edges, { inPit, inSea: raw.inSea, inSand: raw.inSand }, within);
+  const sorted = sortEdges(edges, { inPit, inSea: raw.inSea, inSand: raw.inSand }, within);
+  const [banks, seams] = [uprightBanks(sorted.banks, plan.reaches), sorted.seams];
   const spans = banks.length > 0 ? plan.roads.flatMap((road, index) => spansOf(road, index, inPit, within, joined)) : [];
   const gates = [...spans.flatMap((span) => span.gates.map((at) => ({ at, half: span.half }))), ...quays.gates];
   const deepest = banks.reduce((most, bank) => Math.max(most, bank.drop), 0);

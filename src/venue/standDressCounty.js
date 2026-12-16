@@ -59,10 +59,11 @@ function roofTop(spec) {
   const centre = spec.rows * STANDS.tread - depth / 2 + STAND_DETAIL.county.roofLip - overhang / 2;
   const top = height + thick;
   const { height: rise, thick: wall } = DRESSING.parapet;
+  const steel = paintKey(STAND_DETAIL.county.truss.color);
   const [front, back] = [centre - depth / 2, centre + depth / 2];
   return [
-    ...[front + wall / 2, back - wall / 2].map((z) => box("slab", [span, rise, wall], [0, top, z])),
-    ...SIDES.map((side) => box("slab", [wall, rise, depth], [side * (span / 2 - wall / 2), top, centre])),
+    ...[front + wall / 2, back - wall / 2].map((z) => box(steel, [span, rise, wall], [0, top, z])),
+    ...SIDES.map((side) => box(steel, [wall, rise, depth], [side * (span / 2 - wall / 2), top, centre])),
     ...roofLamps(span, top + rise, front + wall / 2),
   ];
 }

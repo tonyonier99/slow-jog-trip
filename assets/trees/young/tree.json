@@ -1,0 +1,33 @@
+{
+ "id": "young",
+ "source": "tree_small_02",
+ "height": 5.2,
+ "triangles": {
+  "bark": 1399,
+  "leaves": 438
+ },
+ "impostor": {
+  "size": 6.967421442331005,
+  "bottom": -0.1393484288466201,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  0.1867351610009956,
+  3.8705715496671007,
+  0.4477122797355099
+ ],
+ "reach": 3.3497218472745214,
+ "shadow": {
+  "span": 8.374304618186304
+ },
+ "bytes": {
+  "bark.jpg": 245381,
+  "bark_nor.jpg": 345785,
+  "impostor.webp": 109246,
+  "impostor_nor.webp": 96636,
+  "leaves.webp": 244500,
+  "shadow.webp": 1490,
+  "mesh.glb": 124892
+ }
+}

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { plaqueMap } from "../city/landmarkText.js";
 import { muralMaterial } from "./standMural.js";
+import { mosaicMaterial } from "./standMosaic.js";
 import { DIGITS, digitsMaterial } from "./scoreDigits.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { landmarkSkins } from "./landmarkSkins.js";
@@ -15,6 +16,9 @@ import { castWearFor, seatMarks } from "./standWear.js";
 import { NET_WEAR, SEAT_MARKS } from "./fieldWearConfig.js";
 
 const SAND_KEY = "sand";
+const LETTER_CUT = 0.5;
+const LETTER_METAL = 0.4;
+const LETTER_ROUGH = 0.45;
 
 export const TITLE = "title:";
 export const LETTERING = "lettering:";
@@ -38,8 +42,14 @@ function textured(textures, { texture, tint, meters }) {
 
 const see = (color, opacity) => new THREE.MeshStandardMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, roughness: 1 });
 
+function letteringMaterial(sign) {
+  const map = plaqueMap({ ...sign, upright: sign.upright ?? false, frame: false });
+  const cut = sign.ground === null;
+  return new THREE.MeshStandardMaterial({ map, roughness: cut ? LETTER_ROUGH : 0.6, metalness: cut ? LETTER_METAL : 0, alphaTest: cut ? LETTER_CUT : 0 });
+}
+
 function special(key) {
-  if (key.startsWith(LETTERING)) return new THREE.MeshStandardMaterial({ map: plaqueMap({ ...JSON.parse(key.slice(LETTERING.length)), upright: false, frame: false }), roughness: 0.6 });
+  if (key.startsWith(LETTERING)) return letteringMaterial(JSON.parse(key.slice(LETTERING.length)));
   if (key.startsWith(TITLE)) return new THREE.MeshStandardMaterial({ map: plaqueMap({ text: key.slice(TITLE.length), ...STANDS.title, upright: false }), roughness: 0.7 });
   if (key.startsWith(PAINT)) return plain({ tint: Number.parseInt(key.slice(PAINT.length), COLOR_BASE), roughness: 0.85, metalness: 0 });
   if (key.startsWith(RUBBERY)) return plain({ tint: Number.parseInt(key.slice(RUBBERY.length), COLOR_BASE), roughness: WEATHER.rubberRoughness, metalness: 0 });
@@ -108,5 +118,5 @@ export function createVenueMaterials(textures, pieces) {
   const flagMap = new THREE.TextureLoader().load(FLAG.url);
   flagMap.colorSpace = THREE.SRGBColorSpace;
   const flag = new THREE.MeshStandardMaterial({ map: flagMap, roughness: 0.85 });
-  return Object.fromEntries([...shared, ...Object.entries(NETTED).map(([key, name]) => [key, netted(name)]), ["frond", frond], ["flag", flag], ["mural", muralMaterial()], ...landmarkSkins(textures), ...extra]);
+  return Object.fromEntries([...shared, ...Object.entries(NETTED).map(([key, name]) => [key, netted(name)]), ["frond", frond], ["flag", flag], ["mural", muralMaterial()], ["mosaic", mosaicMaterial()], ...landmarkSkins(textures), ...extra]);
 }

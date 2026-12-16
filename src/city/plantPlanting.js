@@ -51,10 +51,22 @@ function decals(kits, groups) {
 const TREE_RANGES = () => ({ meshRange: PLANT_LOD.treeMesh, far: PLANT_LOD.treeFar });
 const SHRUB_RANGES = () => ({ meshRange: PLANT_LOD.shrubMesh, far: PLANT_LOD.shrubFar });
 
+function chosenKit(kits, item) {
+  const wanted = item.look?.kit;
+  if (!wanted) return null;
+  if (kits[wanted]) return { id: wanted, item };
+  const { standIn, standInScale } = PLANT_KITS.young;
+  return wanted === PLANT_KITS.young.id ? { id: standIn, item: { ...item, scale: (item.scale ?? 1) * standInScale } } : null;
+}
+
 export function plantStreetTrees(kits, placements) {
   const ids = PLANT_KITS.street;
   const sized = resized(placements, PLANT_SIZES.streetScale);
-  const groups = ids.map((id, number) => ({ id, placements: sized.filter((_, index) => Math.floor(hash(index, PLANT_KITS.pickSalt) * ids.length) === number) }));
+  const chosen = sized.map((item) => chosenKit(kits, item));
+  const picked = (id, number) => sized.filter((_, index) => !chosen[index] && Math.floor(hash(index, PLANT_KITS.pickSalt) * ids.length) === number);
+  const named = (id) => chosen.filter((entry) => entry?.id === id).map((entry) => entry.item);
+  const allIds = [...new Set([...ids, ...chosen.filter(Boolean).map((entry) => entry.id)])];
+  const groups = allIds.map((id) => ({ id, placements: [...picked(id, ids.indexOf(id)), ...named(id)] }));
   return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];
 }
 

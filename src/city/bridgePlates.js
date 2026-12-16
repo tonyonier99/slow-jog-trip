@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plaqueMap } from "./landmarkText.js";
 import { BRIDGE_PLATES } from "./qijiaochuanLook.js";
 import { WATERSIDE } from "./watersideConfig.js";
+import { reachAt } from "./riverReaches.js";
 
 const P = BRIDGE_PLATES;
 
@@ -33,9 +34,11 @@ function plateMesh(name, spans) {
   return mesh;
 }
 
-export function buildBridgePlates(waterside) {
+const inReach = (reaches, span) => Boolean(reachAt(reaches, ...span.beams[0].a)?.style);
+
+export function buildBridgePlates(waterside, reaches = null) {
   const group = new THREE.Group();
-  const named = waterside.spans.filter((span) => span.name);
+  const named = waterside.spans.filter((span) => span.name && !inReach(reaches, span));
   [...new Set(named.map((span) => span.name))].forEach((name) => group.add(plateMesh(name, named.filter((span) => span.name === name))));
   return group;
 }

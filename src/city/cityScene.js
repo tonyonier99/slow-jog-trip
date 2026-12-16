@@ -28,7 +28,7 @@ import { buildFurniture } from "./streetFurniture.js";
 import { createGroundMaterials } from "../street/materials.js";
 import { createTextureBank } from "../street/textureBank.js";
 import { buildClutter } from "./streetClutter.js";
-import { buildBackdrop } from "./backdrop.js";
+import { buildZonedBackdrop } from "./backdropZones.js";
 import { createAvatar } from "../avatar.js";
 import { castFor, loadCast, troupeFor, wardrobeFor } from "../people/cast.js";
 import { createNameTags } from "../net/nameTags.js";
@@ -55,6 +55,7 @@ import { createRiceField } from "./riceField.js";
 import { createMinimap } from "./minimap.js";
 import { frameOf } from "./planFrame.js";
 import { createRiverSegments } from "./riverSegments.js";
+import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createVenue } from "../venue/venueScene.js";
 
 const MS_PER_SECOND = 1000;
@@ -132,12 +133,12 @@ function createKit(renderer, loaded) {
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
   const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
   const locale = localeFor(CITY.country);
-  const kit = { textures, mats, loaded, locale, facade: createFacadeMaterials(textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale) };
+  const kit = { textures, mats, loaded, locale, facade: createFacadeMaterials(textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale), promenade: CITY.river ? createPromenadeMaterials(mats.concrete) : null };
   return { ...kit, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
 }
 
 function keptMaterials(parts, kit) {
-  const keep = new Set([kit.detailMaterial, kit.water.material]);
+  const keep = new Set([kit.detailMaterial, kit.water.material, ...(kit.promenade?.list ?? [])]);
   parts.forEach((part) => part.traverse((node) => [node.material].flat().filter(Boolean).forEach((material) => keep.add(material))));
   return keep;
 }
@@ -148,7 +149,7 @@ function buildWorld(prepared, kit, troupe) {
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan)], prepared.venue?.glows ?? []);
   const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
   const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs), live);
-  const backdrop = buildBackdrop(CITY.backdrop);
+  const backdrop = buildZonedBackdrop(CITY.backdrop, CITY.backdropZone ?? null);
   const rice = createRiceField(plan);
   const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
   const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants) : null;
@@ -181,9 +182,9 @@ function buildWorld(prepared, kit, troupe) {
 
 const castTroupe = () => loadCast().then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
 
-function createPeople(scene, prepared, troupe, report) {
+function createPeople(scene, prepared, troupe, report, { probe, river }) {
   const avatar = createAvatar(scene);
-  const pedestrians = createPedestrians(prepared.plan, prepared.collision.probe, troupe);
+  const pedestrians = createPedestrians(prepared.plan, probe, troupe, { always: river });
   const remotes = createRemoteRunners(scene, report);
   const remotesReady = loadCast().then((list) => remotes.offer(list, wardrobeFor(list, ACTIVE_CITY, CITY.people)[0]));
   scene.add(pedestrians.group);
@@ -250,9 +251,32 @@ function createStage(container) {
   return { scene, camera, renderer, sun, composer };
 }
 
-async function riverFor(index, { kit, scene, base, report, startHint, warm }) {
+function segmentHooks(lamps) {
+  const ways = new Map();
+  let walkers = null;
+  return {
+    added(id, world) {
+      lamps.setExtra(id, world.lamps);
+      ways.set(id, world.ways);
+      walkers?.setExtra(id, world.ways);
+    },
+    removed(id) {
+      lamps.setExtra(id, null);
+      ways.delete(id);
+      walkers?.setExtra(id, null);
+    },
+    attach(pedestrians) {
+      walkers = pedestrians;
+      ways.forEach((list, id) => pedestrians.setExtra(id, list));
+    },
+  };
+}
+
+const startPoint = () => (CITY.start ? { x: CITY.start[0], z: CITY.start[1] } : null);
+
+async function riverFor(index, { kit, scene, base, report, startHint, warm, hooks }) {
   if (!index) return { river: null, collision: base };
-  const river = createRiverSegments({ index, kit, scene, base, report, reach: CITY.river, warm });
+  const river = createRiverSegments({ index, kit, scene, base, report, reach: CITY.river, warm, hooks });
   if (startHint) await river.prime(startHint);
   return { river, collision: { ...base, ...river.collision, probe: { ...base.probe, ...river.collision.probe } } };
 }
@@ -267,12 +291,14 @@ export async function createCity(container, report, startHint = null) {
   const world = buildWorld(prepared, createKit(renderer, loaded), troupe);
   scene.add(...world.parts);
   const warm = (group) => renderer.compileAsync(group, camera, scene);
-  const { river, collision } = await riverFor(riverIndex, { kit: world.kit, scene, base: prepared.collision, report, startHint, warm });
+  const hooks = segmentHooks(world.lamps);
+  const { river, collision } = await riverFor(riverIndex, { kit: world.kit, scene, base: prepared.collision, report, startHint: startHint ?? startPoint(), warm, hooks });
   const lighting = { scene, renderer, sun, composer, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
   let sunOffset = await applyTime(lighting, SKY.defaultTime);
   world.facade.setNight(TIMES[SKY.defaultTime].windows, TIMES[SKY.defaultTime].windowSpill);
   world.extras.night.set(TIMES[SKY.defaultTime].windows);
-  const people = createPeople(scene, prepared, troupe, report);
+  const people = createPeople(scene, prepared, troupe, report, { probe: collision.probe, river: Boolean(river) });
+  hooks.attach(people.pedestrians);
   const showTags = createNameTags(document.getElementById("name-tags"));
   const refreshInstances = ringRefresher(scene);
   const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] });

@@ -1,10 +1,11 @@
 import * as THREE from "three";
-import { openRing } from "../planMath.js";
+import { hash, openRing } from "../planMath.js";
 import { pushTownhouse, pushFarmhouse } from "./chishang_farm.js";
 import { pushBarn } from "./chishang_shed.js";
 import { LOT_REACH, QJC_LOTS } from "./qijiaochuan_lots.js";
 import { pushHallDress } from "./qijiaochuan_hall.js";
-import { pushFrontAwning, pushHouseDress, pushHouseYard } from "./qijiaochuan_home.js";
+import { pushFrontAwning, pushHouseDress, pushHouseYard, pushTinCap } from "./qijiaochuan_home.js";
+import { REACH_HOUSES } from "../qijiaochuanLook.js";
 
 const RISE = Object.freeze({ farmhouse: 1.5, tin: 1.0, factory: 1.5, hall: 1.9 });
 const NO_WINDOWS = Object.freeze({ windows: false, windowWide: Object.freeze([0.01, 0.01]), windowTall: Object.freeze([0.01, 0.01]) });
@@ -42,6 +43,7 @@ const homeLook = Object.freeze({
   detail: HOME_DETAIL,
 });
 const farmLook = Object.freeze({ ...homeLook, levels: Object.freeze([1, 2]), pitchedRoof: gable(RISE.farmhouse) });
+const tileLook = Object.freeze({ ...homeLook, wallTextures: REACH_HOUSES.walls, tones: REACH_HOUSES.tones, detail: Object.freeze({ ...HOME_DETAIL, ...REACH_HOUSES.detail }) });
 const FARM_ROOFS = Object.freeze({
   farmRed: Object.freeze({ roofColor: 0xa2432f, roofTexture: "clay_roof_tiles_02", roofTint: 0xb0623c }),
   farmDark: Object.freeze({ roofColor: 0x5b4a44, roofTexture: "grey_roof_01", roofTint: 0x6f625c }),
@@ -93,6 +95,12 @@ function home(buffers, building) {
   pushHouseDress(buffers, building);
   pushHouseYard(buffers, building);
 }
+function tileHome(buffers, building) {
+  home(buffers, building);
+  pushTinCap(buffers, building);
+}
+const facadeIs = (facade) => (source) => source.facade === facade;
+const shedPick = (kinds) => (source) => source.facade === REACH_HOUSES.bigLook && kinds[Math.floor(hash(source.order ?? 0, REACH_HOUSES.salt) * kinds.length)];
 function farm(buffers, building, look) {
   pushFarmhouse(buffers, building, look, { windows: false });
   pushHouseDress(buffers, building);
@@ -110,6 +118,8 @@ const DISTRICTS = Object.freeze([
   ...shedKinds.map((kind) => define({ ...shedLook, ...TIN[kind], id: kind, only: isKind(kind) }, shed)),
   ...factoryKinds.map((kind) => define({ ...factoryLook, ...TIN[kind], id: kind, only: isKind(kind) }, pushBarn)),
   ...Object.keys(FARM_ROOFS).map((kind) => define({ ...farmLook, ...FARM_ROOFS[kind], id: kind, only: isKind(kind) }, farm)),
+  ...REACH_HOUSES.bigKinds.map((kind) => define({ ...factoryLook, ...TIN[kind], id: `reach-${kind}`, only: (source) => shedPick(REACH_HOUSES.bigKinds)(source) === kind }, pushBarn)),
+  define({ ...tileLook, id: "reach-tile", only: facadeIs(REACH_HOUSES.look) }, tileHome),
   define({ ...homeLook, id: "house" }, home),
 ]);
 

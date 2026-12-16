@@ -160,10 +160,11 @@ export function pushRibs(buffers, frame, [s0, s1], [y0, y1], t, color, spacing) 
   for (let s = s0 + spacing / 2; s < s1 - width; s += spacing) pushBox(buffers, frame, [s, s + width], [y0, y1], [t, t + depth], color);
 }
 
-const FOOTING = Object.freeze({ clearance: 0.75 });
+const FOOTING = Object.freeze({ clearance: 0.75, laneMargin: 0.3 });
 
 export function roomAt(buffers, frame, s, t, radius) {
-  return (buffers.clearAt?.(frame, s, t) ?? Infinity) >= radius + FOOTING.clearance;
+  const offCentre = (buffers.clearAt?.(frame, s, t) ?? Infinity) >= radius + FOOTING.clearance;
+  return offCentre && (buffers.laneAt?.(frame, s, t) ?? Infinity) >= radius + FOOTING.laneMargin;
 }
 
 export function placeSolid(buffers, frame, s, t, radius) {

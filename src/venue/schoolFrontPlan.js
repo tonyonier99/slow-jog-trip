@@ -1,6 +1,6 @@
 import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT } from "./schoolFrontConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 const circle = ([x, z], radius) => ({ x, z, radius });
 
 export function hallFrame({ at, toward }) {
@@ -29,7 +29,28 @@ export function fenceSegments({ line }) {
   return line.slice(1).map((point, index) => [line[index], point]);
 }
 
-export const fenceStops = (fence) => fenceSegments(fence).flatMap((segment) => stopsOn(segment));
+export function inward([a, b]) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+}
+
+const shifted = ([a, b], by) => {
+  const [nx, nz] = inward([a, b]);
+  return [[a[0] + nx * by, a[1] + nz * by], [b[0] + nx * by, b[1] + nz * by]];
+};
+
+const fenceDepth = (fence) => (fence.kind === "planter" ? SCHOOL_FENCE.planter.width : 0);
+
+export const fenceStops = (fence) => fenceSegments(fence).flatMap((segment) => [...stopsOn(segment), ...(fenceDepth(fence) > 0 ? stopsOn(shifted(segment, fenceDepth(fence))) : [])]);
+
+export function hedgeRuns(venueId) {
+  const school = schoolOf(venueId);
+  if (!school) return [];
+  return school.fences.filter((fence) => fence.kind !== "bars").map((fence) => {
+    const inset = fenceDepth(fence) > 0 ? fenceDepth(fence) / 2 : SCHOOL_FENCE.hedge.inset;
+    return fenceSegments(fence).map((segment) => shifted(segment, inset)).flatMap(([a, b], index) => (index === 0 ? [a, b] : [b]));
+  });
+}
 
 const pillarStops = (pillar) => [circle(pillar.at, GATE_PILLAR.radius)];
 

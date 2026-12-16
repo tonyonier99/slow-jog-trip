@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
 import { withBankWear } from "./bankWear.js";
+import { UPRIGHT_WALL } from "./qijiaochuanBanks.js";
 
 const DRY = Object.freeze([1, 1, 1]);
+const UPRIGHT_TONE = UPRIGHT_WALL.tone;
 const TRIANGLES = Object.freeze([0, 1, 2, 0, 2, 3]);
 const BOX_FACES = Object.freeze([
   Object.freeze({ corners: [0, 1, 2, 3], axes: ["s", "y"] }),
@@ -14,21 +16,21 @@ const BOX_FACES = Object.freeze([
 
 export const createMasonry = () => ({ position: [], uv: [], color: [] });
 
-const shadeAt = (y, waterline) => (y <= waterline ? WATERSIDE.wall.wet : DRY);
+const shadeAt = (y, waterline, tone) => (y <= waterline ? WATERSIDE.wall.wet.map((wet, index) => wet * tone[index]) : tone);
 
-export function pushQuad(buffers, corners, uvs, waterline) {
+export function pushQuad(buffers, corners, uvs, waterline, tone = DRY) {
   TRIANGLES.forEach((corner) => {
     buffers.position.push(...corners[corner]);
     buffers.uv.push(uvs[corner][0] / BANK.tile, uvs[corner][1] / BANK.tile);
-    buffers.color.push(...shadeAt(corners[corner][1], waterline));
+    buffers.color.push(...shadeAt(corners[corner][1], waterline, tone));
   });
 }
 
-export function pushWall(buffers, { a, b, out, start }, [top, bottom], lean, waterline) {
+export function pushWall(buffers, { a, b, out, start, upright }, [top, bottom], lean, waterline) {
   const slant = Math.hypot(top - bottom, lean);
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const foot = ([x, z]) => [x - out[0] * lean, bottom, z - out[1] * lean];
-  pushQuad(buffers, [[a[0], top, a[1]], [b[0], top, b[1]], foot(b), foot(a)], [[start, 0], [start + length, 0], [start + length, -slant], [start, -slant]], waterline);
+  pushQuad(buffers, [[a[0], top, a[1]], [b[0], top, b[1]], foot(b), foot(a)], [[start, 0], [start + length, 0], [start + length, -slant], [start, -slant]], waterline, upright ? UPRIGHT_TONE : DRY);
 }
 
 export function pushBlock(buffers, frame, [s0, s1], [y0, y1], [t0, t1], waterline) {

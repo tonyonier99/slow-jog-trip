@@ -44,7 +44,9 @@ export function compositeCollision(base, live) {
   return Object.freeze({ isWalkable, resolveMove, probe, streetNameAt });
 }
 
-function createBuilder(scene, kit, warm, report) {
+const NO_HOOKS = Object.freeze({ added: () => null, removed: () => null });
+
+function createBuilder(scene, kit, warm, report, hooks) {
   const queue = [];
   const warming = new Set();
   let job = null;
@@ -65,6 +67,7 @@ function createBuilder(scene, kit, warm, report) {
       else {
         state.world = world;
         scene.add(world.group);
+        hooks.added(state.entry.id, world);
       }
     });
     warming.add(warmed);
@@ -90,24 +93,25 @@ function createRequests(states, builder, report) {
   };
 }
 
-function dropper(states, scene) {
+function dropper(states, scene, hooks) {
   return (state) => {
     state.dropped = true;
     states.delete(state.entry.id);
     if (!state.world) return;
+    hooks.removed(state.entry.id);
     scene.remove(state.world.group);
     state.world.dispose();
   };
 }
 
-export function createRiverSegments({ index, kit, scene, base, report, reach, warm }) {
+export function createRiverSegments({ index, kit, scene, base, report, reach, warm, hooks = NO_HOOKS }) {
   const states = new Map();
   const entries = index.segments.filter((entry) => entry.built);
   const ready = () => [...states.values()].filter((state) => state.world);
   const collision = compositeCollision({ own: index.base.own, collision: base }, () => ready().map(({ entry, world }) => ({ own: entry.own, collision: world.collision })));
-  const builder = createBuilder(scene, kit, warm, report);
+  const builder = createBuilder(scene, kit, warm, report, hooks);
   const request = createRequests(states, builder, report);
-  const drop = dropper(states, scene);
+  const drop = dropper(states, scene, hooks);
 
   function update(player) {
     entries.forEach((entry) => {

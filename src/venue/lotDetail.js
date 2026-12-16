@@ -62,7 +62,7 @@ export function stallsOf(plan) {
   return plan.areas.filter((area) => area.kind === "lot").flatMap((lot) => {
     const ring = openRing(lot.ring);
     const box = orientedBox(ring);
-    return rowsAcross(box.width).flatMap((row) => rowStalls(box, ring, row)).map((stall) => ({ ...stall, at: (lx, lz) => boxPoint(box, [stall.centre[0] + lx, stall.centre[1] + stall.facing * lz]) }));
+    return rowsAcross(box.width).flatMap((row) => rowStalls(box, ring, row)).map((stall) => ({ ...stall, lowCars: lot.lowCars !== false, at: (lx, lz) => boxPoint(box, [stall.centre[0] + lx, stall.centre[1] + stall.facing * lz]) }));
   });
 }
 

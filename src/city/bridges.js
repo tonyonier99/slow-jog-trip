@@ -4,6 +4,7 @@ import { pushBlock } from "./masonry.js";
 import { runsOf } from "./roadProfile.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
 import { pushBalusters, pushBarrierRail, pushJoints, styleOf } from "./bridgeStyles.js";
+import { pushGuard } from "./bridgeGuards.js";
 
 const SIDES = Object.freeze([1, -1]);
 const walled = (span) => Boolean(styleOf(span)?.barrier) || (BANK.bridge.solid && span.half >= WATERSIDE.deck.solidFrom);
@@ -81,6 +82,9 @@ export function pushBridgeRails(buffers, waterside, probe) {
   });
   waterside.spans.filter((span) => walled(span) && styleOf(span)?.barrier?.rail).forEach((span) => {
     eachBeam(span, (frame, length) => guardPieces(frame, length, span.half, waterside, probe).forEach(({ reach, centre }) => pushBarrierRail(buffers, frame, reach, centre, styleOf(span).barrier.rail)));
+  });
+  waterside.spans.filter((span) => styleOf(span)?.guard).forEach((span) => {
+    eachBeam(span, (frame, length) => guardPieces(frame, length, span.half, waterside, probe).forEach(({ reach, centre }) => pushGuard(buffers, frame, reach, centre, styleOf(span).guard)));
   });
   waterside.spans.filter((span) => !walled(span) && !styleOf(span)?.custom).forEach((span) => {
     const tone = new THREE.Color(railColor(span));

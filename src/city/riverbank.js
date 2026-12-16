@@ -10,6 +10,7 @@ import { BANK, WATERSIDE } from "./watersideConfig.js";
 import { areaTile } from "./areaMaterial.js";
 import { SHORE } from "./cityConfig.js";
 import { pushRailDress } from "./riverRails.js";
+import { styledReachOf } from "./riverReaches.js";
 
 const NO_SHIFT = Object.freeze([0, 0]);
 const FLAT_TURN = -Math.PI / 2;
@@ -42,24 +43,25 @@ function pushWalls(buffers, waterside, buildings) {
 
 const gated = (bank, gates) => gates.some(({ at, half, quay }) => !(quay && bank.quay) && distanceToSegment(at[0], at[1], bank.a, bank.b) < half + WATERSIDE.rail.gateGap);
 
-function pushTrim(buffers, bank, tones, gates, probe) {
+function pushTrim(buffers, bank, tones, gates, probe, reaches) {
   const length = lengthOf(bank);
   if (length === 0) return;
   const frame = { origin: bank.a, along: [(bank.b[0] - bank.a[0]) / length, (bank.b[1] - bank.a[1]) / length], out: bank.out };
   if (bank.sand || gated(bank, gates) || probe.onDeck(...shifted(midOf(bank.a, bank.b), bank.out, -WATERSIDE.probes[0]))) return;
   const { width, shift, lift, lip } = WATERSIDE.coping;
-  pushSolidBox(buffers, frame, [0, length], [-lip, lift], [shift - width / 2, shift + width / 2], tones.coping);
+  const promenade = bank.rail && !bank.sea && styledReachOf(reaches, bank);
+  if (!promenade) pushSolidBox(buffers, frame, [0, length], [-lip, lift], [shift - width / 2, shift + width / 2], tones.coping);
   const { height, postStep, post, bar, back, mid } = WATERSIDE.rail;
-  if (!tones.rail || !bank.rail || bank.sea || probe.inBuilding(...shifted(midOf(bank.a, bank.b), bank.out, back))) return;
+  if (!tones.rail || !bank.rail || bank.sea || styledReachOf(reaches, bank) || probe.inBuilding(...shifted(midOf(bank.a, bank.b), bank.out, back))) return;
   [height, height * mid].forEach((y) => pushSolidBox(buffers, frame, [0, length], [y - bar, y], [back, back + bar], tones.rail));
   for (let s = 0; s < length; s += postStep) pushSolidBox(buffers, frame, [s, s + post], [lift, height], [back, back + post], tones.rail);
   if (BANK.railDress) pushRailDress(buffers, frame, length, { ...WATERSIDE.rail, lift }, Math.abs(Math.round(bank.a[0] * 7 + bank.a[1] * 13)));
 }
 
-function trimMesh(waterside, probe, material) {
+function trimMesh(waterside, probe, material, reaches) {
   const buffers = createDetailBuffers();
   const tones = { coping: new THREE.Color(BANK.coping), rail: BANK.rail ? new THREE.Color(BANK.rail.color) : null };
-  waterside.banks.forEach((bank) => pushTrim(buffers, bank, tones, waterside.gates, probe));
+  waterside.banks.forEach((bank) => pushTrim(buffers, bank, tones, waterside.gates, probe, reaches));
   pushBridgeRails(buffers, waterside, probe);
   const mesh = detailMesh(buffers, material);
   mesh.castShadow = true;
@@ -105,10 +107,10 @@ function bedMesh(side, deepest, centre) {
   return bed;
 }
 
-export function buildRiverbank(waterside, buildings, probe, { side, centre = NO_SHIFT, textures, trim, look }) {
+export function buildRiverbank(waterside, buildings, probe, { side, centre = NO_SHIFT, textures, trim, look, reaches = null }) {
   const group = new THREE.Group();
   if (waterside.banks.length === 0) return group;
-  group.add(bedMesh(side, waterside.deepest, centre), splitIntoTiles(stoneMesh(waterside, buildings, probe, textures)), splitIntoTiles(trimMesh(waterside, probe, trim)));
+  group.add(bedMesh(side, waterside.deepest, centre), splitIntoTiles(stoneMesh(waterside, buildings, probe, textures)), splitIntoTiles(trimMesh(waterside, probe, trim, reaches)));
   if (BANK.verge) group.add(vergeMesh(waterside, probe, look));
   if (waterside.banks.some((bank) => bank.sand)) group.add(sandMesh(waterside, look));
   return group;

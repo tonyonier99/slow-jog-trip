@@ -110,7 +110,7 @@ export const BENCH_FACING = Object.freeze({ reach: 30 });
 
 export const LOT_PARKED = Object.freeze({
   fengchia: Object.freeze({ car: 0.62, scooter: 0.18 }),
-  meilun: Object.freeze({ car: 0.5, scooter: 0.15 }),
+  meilun: Object.freeze({ car: 0.3, scooter: 0.05 }),
   scooters: 3,
   scooterGap: 0.78,
   flip: 0.3,

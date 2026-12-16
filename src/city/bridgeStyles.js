@@ -2,7 +2,15 @@ import * as THREE from "three";
 import { pushSolidBox } from "./detailBuffers.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
 
-export const styleOf = (span) => BANK.bridge.styles?.[span.name] ?? null;
+function placedStyle(span) {
+  const placed = BANK.bridge.placed;
+  if (!placed) return null;
+  const beam = span.beams[Math.floor(span.beams.length / 2)];
+  const mid = [(beam.a[0] + beam.b[0]) / 2, (beam.a[1] + beam.b[1]) / 2];
+  return placed.list.find((look) => Math.hypot(look.near[0] - mid[0], look.near[1] - mid[1]) <= placed.reach)?.style ?? null;
+}
+
+export const styleOf = (span) => placedStyle(span) ?? BANK.bridge.styles?.[span.name] ?? null;
 
 function postsAlong([from, to], step, post) {
   const count = Math.max(1, Math.round((to - from) / step));

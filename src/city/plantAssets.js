@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
+import { ACTIVE_CITY } from "./cityConfig.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
 const FAR_FILES = Object.freeze({ impostor: "impostor.webp", impostorNormal: "impostor_nor.webp", shadow: "shadow.webp" });
@@ -54,7 +55,8 @@ async function loadKit(id, withMesh) {
   return { id, manifest, meshes, textures: Object.fromEntries(textures) };
 }
 
-const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PLANT_KITS.shrub, PLANT_KITS.hedge])];
+const youngWanted = () => PLANT_LOD.treeMesh > 0 && PLANT_KITS.young.cities.includes(ACTIVE_CITY);
+const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PLANT_KITS.shrub, PLANT_KITS.hedge, ...(youngWanted() ? [PLANT_KITS.young.id] : [])])];
 
 const needsMesh = (id) => id === PLANT_KITS.hedge || (id === PLANT_KITS.shrub ? PLANT_LOD.shrubMesh > 0 : PLANT_LOD.treeMesh > 0);
 

@@ -76,10 +76,10 @@ function treePlacements(plan, probe) {
   const [small, large] = FURNITURE.treeScale;
   const famous = CITY.featureTrees ?? [];
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
-  const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => point.at);
-  const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => spot.at).filter(([x, z]) => !probe.onRoadSurface(x, z));
+  const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
+  const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
   return [...mapped, ...planted]
-    .map(([x, z], index) => ({ x, z, scale: small + hash(index, SALT.treeScale) * (large - small), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)] }))
+    .map(({ at: [x, z], scale, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
     .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z));
 }
 

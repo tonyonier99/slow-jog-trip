@@ -220,7 +220,7 @@ function distant(site, materials, textures, plants) {
 }
 
 export function buildCampusGates(venueId, textures, plants) {
-  const group = new THREE.Group().add(buildSchoolFront(venueId, textures));
+  const group = new THREE.Group().add(buildSchoolFront(venueId, textures, plants));
   const sites = sitesOf(venueId);
   if (sites.length === 0) return group;
   const materials = createGateMaterials(textures);

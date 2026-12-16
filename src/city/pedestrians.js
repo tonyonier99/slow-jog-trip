@@ -79,19 +79,27 @@ async function castWalkers(troupe, group) {
   return { walkers, trouble: failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null };
 }
 
-export function createPedestrians(plan, probe, troupe) {
+export function createPedestrians(plan, probe, troupe, { always = false } = {}) {
   const group = new THREE.Group();
-  const ways = walkways(plan);
+  const own = walkways(plan);
+  const extras = new Map();
+  let ways = own;
   let walkers = [];
   let around = [];
   let sinceLook = Infinity;
-  const ready = (ways.length === 0 ? Promise.resolve({ walkers: [], trouble: null }) : castWalkers(troupe, group)).then((cast) => {
+  const ready = (ways.length === 0 && !always ? Promise.resolve({ walkers: [], trouble: null }) : castWalkers(troupe, group)).then((cast) => {
     walkers = cast.walkers;
     if (cast.trouble) throw cast.trouble;
   });
   return {
     group,
     ready,
+    setExtra(key, list) {
+      if (list && list.length > 0) extras.set(key, list);
+      else extras.delete(key);
+      ways = [...own, ...[...extras.values()].flat()];
+      sinceLook = Infinity;
+    },
     update(player, dt) {
       if (walkers.length === 0) return;
       sinceLook += dt;

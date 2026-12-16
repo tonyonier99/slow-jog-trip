@@ -80,6 +80,7 @@ export const PLANT_KITS = Object.freeze({
   hedge: "hedge",
   decal: "canopy",
   pickSalt: 31,
+  young: Object.freeze({ id: "young", cities: Object.freeze(["qijiaochuan"]), standIn: "canopy", standInScale: 0.74 }),
 });
 
 export const PLANT_LOOK = Object.freeze({
