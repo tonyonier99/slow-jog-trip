@@ -98,11 +98,13 @@ function shadows(model, on) {
 }
 
 function shown(athlete, pose, player) {
-  const { behind, slowBeyond, hideBeyond, shadowWithin } = ATHLETES.cull;
+  const { behind, slowBeyond, shadowWithin } = ATHLETES.cull;
+  const hideBeyond = QUALITY.id === "low" ? ATHLETES.cull.lowHideBeyond : ATHLETES.cull.hideBeyond;
   const [dx, dz] = [pose.x - player.x, pose.z - player.z];
   const far = Math.hypot(dx, dz);
   const ahead = -dx * Math.sin(player.yaw) - dz * Math.cos(player.yaw);
-  return { visible: far <= hideBeyond && ahead > -behind, slow: far > slowBeyond, shadowed: far <= shadowWithin };
+  const thinnedOut = athlete.sparse && far > ATHLETES.cull.thinBeyond;
+  return { visible: far <= hideBeyond && ahead > -behind && !thinnedOut, slow: far > slowBeyond, shadowed: far <= shadowWithin };
 }
 
 function struck(athlete, kind, pose) {
@@ -191,7 +193,7 @@ export function createAthletes(layout, troupe) {
     .then((results) => {
       const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
       if (characters.length === 0) throw new Error("場上的人一個都沒載入");
-      athletes = rolesOf(layout, strollRules(layout)).map((make, index) => make(characters[index % characters.length], group));
+      athletes = rolesOf(layout, strollRules(layout)).map((make, index) => ({ ...make(characters[index % characters.length], group), sparse: index % ATHLETES.cull.thinKeep !== 0 }));
       const failed = results.filter((result) => result.status === "rejected");
       if (failed.length > 0) throw new Error(`場上有 ${failed.length} 位人物沒載入（${failed[0].reason.message}）`);
     });

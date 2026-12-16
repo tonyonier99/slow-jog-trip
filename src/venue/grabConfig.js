@@ -46,7 +46,7 @@ export const GRAB_LOOKS = Object.freeze({
   bottle: Object.freeze({ shape: "bottle", height: 0.2, color: 0x9fc4e8, capColor: 0x2f62b0, capShare: 0.14, roughness: 0.3 }),
 });
 
-export const GRAB_DRAW = Object.freeze({ ballSides: 20, ballRings: 14, seamSides: 28, tubeSides: 12 });
+export const GRAB_DRAW = Object.freeze({ ballSides: 20, ballRings: 14, seamSides: 28, tubeSides: 12, showWithin: 40 });
 
 export const SHELF = Object.freeze({ width: 2.6, depth: 0.5, height: 1.1, board: 0.04, leg: 0.05, lowBoard: 0.45, front: 0.12, footprint: 0.2, footprintStep: 0.65 });
 

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { batchedEntries } from "./colorBatch.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const QUARTER_TURN = Math.PI / 2;
@@ -116,23 +117,28 @@ export function posed(item, { tip = 0, tilt = 0, yaw = 0, at = [0, 0, 0] }) {
   return piece(item.material, item.geometry.clone().rotateX(tip).rotateZ(tilt).rotateY(yaw).translate(...at));
 }
 
-function mergedMesh(items, material) {
+function mergedGeometry(items, material) {
   const geometry = mergeGeometries(items.map((item) => item.geometry));
   const scale = 1 / (material.userData.meters ?? 1);
   const uv = geometry.getAttribute("uv");
   for (let index = 0; index < uv.count; index += 1) uv.setXY(index, uv.getX(index) * scale, uv.getY(index) * scale);
+  return geometry;
+}
+
+function meshOf({ geometry, material, castShadow }) {
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true;
+  mesh.castShadow = castShadow;
   mesh.receiveShadow = true;
   return mesh;
 }
 
-export function assemble(pieces, materials) {
+export function assemble(pieces, materials, { shadeless = [] } = {}) {
   const groups = pieces.reduce((found, item) => found.set(item.material, [...(found.get(item.material) ?? []), item]), new Map());
-  const group = new THREE.Group();
-  groups.forEach((items, key) => {
+  const entries = [...groups].map(([key, items]) => {
     if (!materials[key]) throw new Error(`地標零件用了沒有定義的材質「${key}」`);
-    group.add(mergedMesh(items, materials[key]));
+    return { geometry: mergedGeometry(items, materials[key]), material: materials[key], castShadow: !shadeless.includes(key) };
   });
+  const group = new THREE.Group();
+  batchedEntries(entries).forEach((entry) => group.add(meshOf(entry)));
   return group;
 }

@@ -6,6 +6,7 @@ import { SURROUNDS } from "./venueKitConfig.js";
 import { POOL, SURROUND_FLAT } from "./surroundConfig.js";
 import { boxPoint, edgesOf, offsetRing, orientedBox, yawOf } from "./courtFrame.js";
 import { surroundMaterials } from "./courtMaterials.js";
+import { nearOnly } from "./farDetail.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const lift = (point, y) => [point[0], y, point[1]];
@@ -99,7 +100,7 @@ export function buildPoolDetail(plan) {
     deck.fan(ringCenter(rim), rim, SURROUND_FLAT.deck.lift);
   });
   group.add(deck.mesh(deckMaterial(SURROUND_FLAT.deck)));
-  group.add(assemble(shapes.flatMap(poolPieces), surroundMaterials()));
+  group.add(nearOnly(assemble(shapes.flatMap(poolPieces), surroundMaterials())));
   return group;
 }
 

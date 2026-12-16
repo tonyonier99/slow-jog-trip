@@ -9,6 +9,7 @@ import { BENCH_FACING, LOT, SURROUND_FLAT } from "./surroundConfig.js";
 import { boxPoint, orientedBox, yawOf } from "./courtFrame.js";
 import { surroundMaterials } from "./courtMaterials.js";
 import { lineMesh } from "./thinLines.js";
+import { nearOnly } from "./farDetail.js";
 
 const LINE = SURROUND_FLAT.lotLine;
 
@@ -85,7 +86,7 @@ export function buildLotDetail(plan) {
     group.add(lineMesh(flat, LINE.color, { roughness: LINE.roughness }));
   }
   const seats = benches(plan).flatMap(({ at, yaw }) => kitPieces({ kind: "bench" }).map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] })));
-  if (seats.length > 0) group.add(assemble(seats, surroundMaterials()));
+  if (seats.length > 0) group.add(nearOnly(assemble(seats, surroundMaterials())));
   return group;
 }
 

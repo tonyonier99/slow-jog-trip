@@ -9,11 +9,19 @@ import { dresserFor, loadMasks } from "./tint.js";
 const loader = new GLTFLoader();
 const loaded = new Map();
 
+function poseSafeSphere(geometry) {
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  const sphere = geometry.boundingSphere.clone();
+  sphere.radius = Math.max(sphere.radius * PEOPLE.cullSphereScale, PEOPLE.cullMinRadius);
+  return sphere;
+}
+
 function prepare(scene) {
   scene.traverse((node) => {
     if (!node.isMesh) return;
     node.castShadow = true;
-    node.frustumCulled = false;
+    if (node.isSkinnedMesh) node.boundingSphere = poseSafeSphere(node.geometry);
+    else node.frustumCulled = false;
     node.material.envMapIntensity = PEOPLE.envMapIntensity;
   });
   return scene;

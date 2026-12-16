@@ -6,6 +6,7 @@ import { part, placeInstances } from "../city/instances.js";
 import { clutterParts } from "../city/streetClutter.js";
 import { lotParkingOf } from "./lotCars.js";
 import { LOT_CAR } from "./surroundConfig.js";
+import { QUALITY } from "../quality.js";
 
 const TRIANGLE = 3;
 const RGBA = 4;
@@ -138,7 +139,7 @@ function buildLotCars(cars) {
   const models = [...new Set(cars.map((car) => car.model))];
   loadModels(models).then((loaded) => {
     loaded.forEach(([model, parts]) => {
-      const placed = placeInstances(parts, cars.filter((car) => car.model === model), { castShadow: true, range: INSTANCES.farRange });
+      const placed = placeInstances(parts, cars.filter((car) => car.model === model), { castShadow: true, range: QUALITY.id === "low" ? LOT_CAR.lowRange : INSTANCES.farRange });
       rebuilds.push(placed.userData.rebuild);
       delete placed.userData.rebuild;
       group.add(placed);

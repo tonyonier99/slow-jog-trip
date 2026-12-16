@@ -49,7 +49,22 @@ function createWalker(character, group) {
   action.play();
   model.visible = false;
   group.add(model);
-  return { model, mixer, pace, route: null };
+  return { model, mixer, pace, route: null, shadowed: true };
+}
+
+function castsShadow(model, player) {
+  const [dx, dz] = [model.position.x - player.x, model.position.z - player.z];
+  const ahead = -dx * Math.sin(player.yaw) - dz * Math.cos(player.yaw);
+  return Math.hypot(dx, dz) <= PEDESTRIANS.shadowWithin && ahead > -PEDESTRIANS.shadowBehind;
+}
+
+function shaded(walker, player) {
+  const wanted = castsShadow(walker.model, player);
+  if (wanted === walker.shadowed) return walker;
+  walker.model.traverse((node) => {
+    if (node.isMesh) node.castShadow = wanted;
+  });
+  return { ...walker, shadowed: wanted };
 }
 
 function advanced(route, pace, dt) {
@@ -68,7 +83,7 @@ function stepped(walker, ways, player, probe, dt) {
   model.position.set(route.from[0] + route.dir[0] * route.at, 0, route.from[1] + route.dir[1] * route.at);
   model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
   mixer.update(dt);
-  return { ...walker, route };
+  return shaded({ ...walker, route }, player);
 }
 
 async function castWalkers(troupe, group) {

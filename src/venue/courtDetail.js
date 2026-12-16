@@ -11,6 +11,7 @@ import { courtLines } from "./courtLines.js";
 import { fenceAlong, hoopUnit, tennisNetUnit, volleyballNetUnit } from "./courtGear.js";
 import { surroundMaterials, withoutSeeThroughShadows } from "./courtMaterials.js";
 import { lineMesh } from "./thinLines.js";
+import { nearOnly } from "./farDetail.js";
 
 const ENDS = Object.freeze([-1, 1]);
 const LINE = SURROUND_FLAT.courtLine;
@@ -62,7 +63,7 @@ export function buildCourtDetail(plan) {
   const group = new THREE.Group();
   if (courts.length + others(plan).length > 0) group.add(drawLines(plan, courts));
   const pieces = [...courts.flatMap(gearOf), ...fenced(plan).flatMap(({ ring }) => tennisSides(ring))];
-  if (pieces.length > 0) group.add(withoutSeeThroughShadows(assemble(pieces, surroundMaterials())));
+  if (pieces.length > 0) group.add(nearOnly(withoutSeeThroughShadows(assemble(pieces, surroundMaterials()))));
   return group;
 }
 

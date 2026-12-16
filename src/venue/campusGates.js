@@ -186,10 +186,7 @@ function apronMesh(rings, textures) {
 }
 
 function siteGroup(site, materials, textures, plants) {
-  const group = assemble(sitePieces(site), materials);
-  group.children.filter((mesh) => SHADELESS.some((key) => materials[key] === mesh.material)).forEach((mesh) => {
-    mesh.castShadow = false;
-  });
+  const group = assemble(sitePieces(site), materials, { shadeless: SHADELESS });
   if (site.aprons.length > 0) group.add(apronMesh(site.aprons, textures));
   siteHedgeMeshes(site, plants).forEach((mesh) => group.add(mesh));
   return group;

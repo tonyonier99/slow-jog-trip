@@ -60,7 +60,7 @@ export const TREE_LITTER = Object.freeze({
 });
 
 const PLANT_TIERS = Object.freeze({
-  high: Object.freeze({ treeMesh: 70, shrubMesh: 36, fade: 8, decals: false, alphaToCoverage: true, hedgeShadow: true }),
+  high: Object.freeze({ treeMesh: 50, shrubMesh: 36, fade: 8, decals: false, alphaToCoverage: true, hedgeShadow: true }),
   low: Object.freeze({ treeMesh: 0, shrubMesh: 0, fade: 0, decals: true, alphaToCoverage: false, hedgeShadow: false }),
 });
 

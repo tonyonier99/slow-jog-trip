@@ -128,9 +128,10 @@ export function placeInstances(parts, placements, { castShadow = false, range = 
   if (placements.length === 0) return group;
   const merged = [...mergedParts(parts.filter((piece) => !piece.loaded)), ...parts.filter((piece) => piece.loaded)];
   const spots = spotsOf(placements);
-  const reach = { near: castShadow ? shadowReach + INSTANCES.refreshStep : 0, far: range + INSTANCES.refreshStep, inner: Math.max(0, from - INSTANCES.refreshStep) };
+  const casts = castShadow && SKY.shadows;
+  const reach = { near: casts ? shadowReach + INSTANCES.refreshStep : 0, far: range + INSTANCES.refreshStep, inner: Math.max(0, from - INSTANCES.refreshStep) };
   let slots = merged.flatMap((piece) =>
-    Array.from({ length: INSTANCES.sectors + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, castShadow && zone === NEAR_ZONE, spots) })),
+    Array.from({ length: INSTANCES.sectors + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, casts && zone === NEAR_ZONE, spots) })),
   );
   slots.forEach((slot) => group.add(slot.mesh));
   group.userData.rebuild = (center) => {

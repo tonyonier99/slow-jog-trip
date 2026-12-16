@@ -52,7 +52,7 @@ export const ATHLETES = Object.freeze({
   }),
   seat: Object.freeze({ in: 0.25, margin: 2 }),
   body: 0.35,
-  cull: Object.freeze({ behind: 8, slowBeyond: 70, hideBeyond: 210, slowEvery: 3, shadowWithin: 45, lookEvery: 0.4 }),
+  cull: Object.freeze({ behind: 8, slowBeyond: 70, hideBeyond: 210, lowHideBeyond: 120, thinBeyond: 100, thinKeep: 2, slowEvery: 3, shadowWithin: 45, lookEvery: 0.4 }),
 });
 
 export const HITS = Object.freeze({

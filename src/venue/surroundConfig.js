@@ -124,10 +124,13 @@ export const LOT_CAR_LOOK = Object.freeze({
   tints: Object.freeze([0xd9dadb, 0xbfc2c4, 0x2a2c30, 0x6f7479, 0x1f2b44, 0x7a1f1f, 0xb4ab98, 0x3b4740, 0xe9e8e3, 0x4b4f54, 0xd5d0c4, 0x8e2f26]),
 });
 
+export const FAR_DETAIL = Object.freeze({ lowView: 120 });
+
 // 車輛模型：Kenney Car Kit（CC0，https://kenney.nl/assets/car-kit）。
 export const LOT_CAR = Object.freeze({
   folder: "assets/models/kenney_car_kit",
   bodyNode: "body",
+  lowRange: 150,
   wheelPrefix: "wheel",
   models: Object.freeze({
     sedan: Object.freeze({ file: "sedan.glb", size: Object.freeze([4.3, 1.72, 1.42]), weight: 0.42 }),

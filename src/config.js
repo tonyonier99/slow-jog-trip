@@ -145,6 +145,8 @@ export const PEOPLE = Object.freeze({
     forearmTwistShare: 0.6,
   }),
   envMapIntensity: 0.6,
+  cullSphereScale: 2,
+  cullMinRadius: 1.2,
   lookOrder: Object.freeze(["local", "sport", "swim", "casual", "party", "business", "work"]),
   playerLooks: Object.freeze(["local", "sport", "swim", "casual", "party"]),
   wardrobeSize: 12,
@@ -173,7 +175,7 @@ export const PEOPLE = Object.freeze({
   }),
 });
 
-export const PEDESTRIANS = Object.freeze({ count: 14, pace: Object.freeze([0.95, 1.45]), spawnNear: 18, spawnFar: 75, despawn: 95, tries: 12, minSegment: 12, edgeInset: 0.7, lookSeconds: 1 });
+export const PEDESTRIANS = Object.freeze({ count: 14, pace: Object.freeze([0.95, 1.45]), spawnNear: 18, spawnFar: 75, despawn: 95, tries: 12, minSegment: 12, edgeInset: 0.7, lookSeconds: 1, shadowWithin: 45, shadowBehind: 8 });
 
 export const AVATAR = Object.freeze({
   url: "assets/characters/mannequin/mannequin_slim.glb",

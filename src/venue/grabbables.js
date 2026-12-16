@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { ARM_POSE } from "../config.js";
 import { box } from "../city/landmarkParts.js";
-import { GRAB, GRAB_KINDS, SHELF } from "./grabConfig.js";
+import { GRAB, GRAB_DRAW, GRAB_KINDS, SHELF } from "./grabConfig.js";
 import { emptyGrips, handled } from "./grabHands.js";
 import { meshFor, rolls } from "./grabMeshes.js";
 import { flying, kicked, moved, rebounded, returned } from "./grabPhysics.js";
@@ -34,9 +34,10 @@ function handsFrom(before, hands, arms, player, dt) {
   return { reach, kept };
 }
 
-function drawn(meshes, items, dt) {
+function drawn(meshes, items, dt, player) {
   items.forEach((item) => {
     const mesh = meshes.get(item.id);
+    mesh.visible = !player || Math.hypot(item.x - player.x, item.z - player.z) <= GRAB_DRAW.showWithin;
     mesh.position.set(item.x, item.y, item.z);
     const pace = Math.hypot(item.vx, item.vz);
     if (item.state === "free" && rolls(item) && pace > 0) mesh.rotateOnWorldAxis(new THREE.Vector3(item.vz, 0, -item.vx).normalize(), (pace * dt) / GRAB_KINDS[item.kind].radius);
@@ -61,7 +62,7 @@ export function createGrabbables(set) {
       const held = handled(items, grips, reach, player, dt);
       grips = held.grips;
       items = held.items.map((item) => returned(kicked(moved(item, dt), player), player));
-      drawn(meshes, items, dt);
+      drawn(meshes, items, dt, player);
       return { thrown: flying(items), bumps: items.filter((item) => item.bumped).length };
     },
     struck(ids) {
