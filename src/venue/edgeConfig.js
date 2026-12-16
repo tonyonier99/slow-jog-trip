@@ -27,41 +27,56 @@ export const PALISADE = Object.freeze({
 });
 
 export const WALK = Object.freeze({
-  pavers: Object.freeze({ texture: "concrete_pavers", tint: 0xb4b4b0, tile: 1.8, roughness: 0.9 }),
+  pavers: Object.freeze({ texture: "concrete_pavers", tint: 0xdcdcd8, tile: 1.8, roughness: 0.9 }),
   lift: 0.055,
+  shoulderLift: 0.041,
   edgeFromLane: 2.5,
+  shoulder: 2.1,
   width: 4.2,
   kerb: Object.freeze({ width: 0.18, height: 0.14 }),
   plazaReach: 2.5,
   median: Object.freeze({ kind: "green", edge: 2.9, every: 6, minWidth: 1.5, trees: Object.freeze({ step: 2, clear: 1.6 }) }),
-  verge: Object.freeze({ reach: 2.75, depth: 1.5, clear: 10, shrubEvery: 1.1, shrubScale: 0.55, tints: Object.freeze([0x56763c, 0x6b8a45, 0x4f6b35]) }),
+  verge: Object.freeze({ reach: 4.85, depth: 1.5, clear: 10, shrubEvery: 0.85, shrubScale: 1.05, tints: Object.freeze([0x56763c, 0x6b8a45, 0x4f6b35]) }),
 });
 
 export const STAND_BACK = Object.freeze({
   face: 11.2,
   wingFace: 11.5,
-  skin: Object.freeze({ proud: 0.1, height: 4.4 }),
+  block: 16,
+  wall: "facadeTile",
+  trim: "facadeCream",
+  skin: Object.freeze({ proud: 0.1, height: 3.75 }),
   steps: Object.freeze({ count: 6, rise: 0.16, tread: 0.36, podium: 2.2 }),
-  band: Object.freeze({ lift: 4.4, height: 1.25, proud: 0.35, grooves: Object.freeze([0.3, 0.62, 0.94]), groove: Object.freeze([0.025, 0.02]) }),
-  lettering: Object.freeze({ text: "花蓮縣美崙田徑場", ground: null, ink: 0xb08a3e, share: 0.86, height: 0.8, gap: 0.01 }),
-  shutter: Object.freeze({ width: 4, height: 2.9, proud: 0.05, housing: Object.freeze([0.4, 0.38]) }),
-  portholes: Object.freeze({ xs: Object.freeze([-5, -3.2, 3.2, 5]), radius: 0.4, glass: 0.3, lift: 1.75, ring: 0.12, sides: 20 }),
-  sign: Object.freeze({ x: 7.6, size: Object.freeze([0.62, 1.75, 0.14]) }),
-  mural: Object.freeze({ low: 5.85, high: 11, inset: 0.15, frame: 0.16, proud: 0.14 }),
-  columns: Object.freeze({ width: 0.75, proud: 0.4, back: 0.45, every: 5.6, low: 10.6 }),
-  eave: Object.freeze({ span: 32, from: 10.7, depth: 2.2, lift: 13.2, thick: 0.32, fascia: 0.55, rafterEvery: 1.3, rafter: Object.freeze([0.24, 0.6]), material: "terraceShade" }),
-  planters: Object.freeze([span(8, 20), span(-20, -8)]),
+  band: Object.freeze({ lift: 3.75, height: 1.75, proud: 0.35, soffit: Object.freeze([0.12, 0.45]) }),
+  lettering: Object.freeze({ text: "花蓮縣美崙田徑場", ground: null, ink: 0xecc666, share: 0.64, shift: -0.9, height: 0.52, gap: 0.012, shadow: Object.freeze({ ink: 0x4a3a22, drop: Object.freeze([0.03, -0.035]), gap: 0.004 }) }),
+  shutter: Object.freeze({ material: "shutterWarm", width: 4, height: 2.6, proud: 0.05, housing: Object.freeze([0.4, 0.38]) }),
+  portholes: Object.freeze({ xs: Object.freeze([-6, -4.2, 3.8, 5.6]), radius: 0.36, ring: 0.13, depth: 0.12, lift: 1.75, sides: 24, bar: 0.035 }),
+  sign: Object.freeze({ x: 6.9, size: Object.freeze([0.9, 1.9, 0.14]) }),
+  mural: Object.freeze({ low: 5.65, high: 9.3, inset: 0.6, frame: 0.2, proud: 0.18 }),
+  columns: Object.freeze({ material: "pinkColumn", width: 0.75, proud: 0.4, back: 0.45, every: 5.6, low: 6.85, flank: Object.freeze({ x: 2.45, width: 0.55, proud: 0.12 }) }),
+  eave: Object.freeze({ span: 32, from: 10.7, depth: 2.2, lift: 10, thick: 0.32, fascia: 0.75, rafterEvery: 1.3, rafter: Object.freeze([0.24, 0.6]), material: "terraceShade", face: "concrete" }),
+  planters: Object.freeze([span(8.5, 20), span(-20, -8.5)]),
+  shelter: Object.freeze({ from: 9, to: 24, reach: 2.1, high: 2.45, low: 2.1, ribs: 6, rib: 0.06, material: "archDark" }),
   planter: Object.freeze({ depth: 0.9, height: 0.42, rim: 0.12, shrubEvery: 1.6, shrubScale: 0.62, tints: Object.freeze([0x5f7a3e, 0x6b8442, 0x56703a]) }),
 });
+
+export const LOW_MATERIALS = Object.freeze({ facadeTile: "wallWhite", facadeCream: "wallWhite", pinkColumn: "column", shutterWarm: "shutter" });
 
 export const MOSAIC = Object.freeze({
   tile: 0.05,
   joint: 0.12,
-  jitter: 0.2,
+  jitter: 0.22,
   patchScale: 0.6,
   roughness: 0.62,
-  band: Object.freeze({ origin: Object.freeze([6, 2.4]), normal: Object.freeze([-0.34, 1]), half: 0.75, laneEvery: 0.19, wobble: 0.25, wobbleScale: 0.45 }),
-  colors: Object.freeze({ green: 0x5a7848, greenDeep: 0x47633b, pale: 0xc9c6bc, grey: 0x9c978e, grout: 0xb3afa6 }),
+  lines: Object.freeze({
+    sky: Object.freeze([0, 0.42, 0.25, 1]),
+    bandTop: Object.freeze([0, 0.23, 0.34, 1]),
+    bandLow: Object.freeze([0.25, 0, 0.87, 1]),
+    sand: Object.freeze([0.66, 0, 1, 0.55]),
+  }),
+  lanes: Object.freeze({ count: 7, width: 0.012, wobble: 0.012, wobbleScale: 0.8 }),
+  edgeWobble: Object.freeze({ amount: 0.012, scale: 1.3 }),
+  colors: Object.freeze({ sky: 0x7891ab, skyPale: 0x9fb0bf, hill: 0x5d7a55, field: 0x718c62, fieldDeep: 0x60795a, band: 0xd0cbc0, lane: 0xaaa499, sand: 0xc8b996, grout: 0xb9b4a9 }),
 });
 
 export const EDGE = Object.freeze({
@@ -72,7 +87,30 @@ export const EDGE = Object.freeze({
     ]),
     terraceRails: true,
     palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([95, 53.76]) }),
-    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42 }),
+    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150 }),
+    bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1 }),
+    plantings: Object.freeze({
+      treeClear: 2,
+      shrubClear: 0.8,
+      tints: Object.freeze([0x55743b, 0x67853f, 0x4b6834, 0x5f7d45]),
+      trees: Object.freeze([
+        Object.freeze({ from: Object.freeze([-125.3, 43.0]), to: Object.freeze([-41.1, 109.0]), every: 6, scale: 1.25 }),
+        Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.5, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.6, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: -5.5, every: 7, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: -12, every: 9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: 6, every: 6.5, clip: Object.freeze([-40, 215, -90, 180]) }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: 12.5, every: 8, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
+      ]),
+      shrubs: Object.freeze([
+        Object.freeze({ from: Object.freeze([-126.1, 44.1]), to: Object.freeze([-41.9, 110.1]), every: 1.9, scale: 1.45 }),
+        Object.freeze({ from: Object.freeze([-123.7, 41.1]), to: Object.freeze([-39.5, 107.1]), every: 2.3, scale: 1.8, fullOnly: true }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: -2.8, every: 2.6, scale: 0.9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: 2.9, every: 1.9, scale: 1.25, clip: Object.freeze([-40, 215, -90, 180]) }),
+        Object.freeze({ road: "美崙海濱公園健走步道", offset: 4.4, every: 2.3, scale: 1.5, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
+      ]),
+    }),
     areas: Object.freeze([Object.freeze({ kind: "lot", ring: Object.freeze([[-55.7, -98.9], [-103.4, -47.6], [-133.8, -75.9], [-86.1, -127.1], [-55.7, -98.9]].map((point) => Object.freeze(point))), lowCars: false })]),
     standBack: 0,
     stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([25.2, -202.8]), Object.freeze([-37.5, -122.8])]), size: Object.freeze([0.45, 1.25]), hedge: 0.9 })]),

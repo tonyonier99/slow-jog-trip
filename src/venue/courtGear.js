@@ -71,8 +71,8 @@ export function volleyballNetUnit(halfWidth) {
   ];
 }
 
-export function fenceAlong(edge) {
-  const { height, postEvery, post: thick, rail } = TENNIS.fence;
+export function fenceAlong(edge, height = TENNIS.fence.height) {
+  const { postEvery, post: thick, rail } = TENNIS.fence;
   const [from, to] = [edge.from, edge.to];
   const count = Math.max(1, Math.round(edge.length / postEvery));
   const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);

@@ -235,7 +235,7 @@ export const CITIES = Object.freeze({
       Object.freeze([-110.8, -313.2]), Object.freeze([-98.1, -254.1]), Object.freeze([-98.6, 10.1]), Object.freeze([-60.3, -306.8]), Object.freeze([294.2, -355.1]), Object.freeze([282.7, 162.6]), Object.freeze([318.9, 138.3]), Object.freeze([300.0, 151.0]), Object.freeze([310.0, -91.4]), Object.freeze([308.2, 167.0]), Object.freeze([364.9, 15.6])]),
     dress: true,
     openSides: true,
-    featureTrees: Object.freeze([[142.6, -308.4], [147.8, -315.1], [153.0, -321.8], [158.3, -328.5], [163.5, -335.2]].map((at) => Object.freeze(at))),
+    featureTrees: Object.freeze([[142.6, -308.4], [147.8, -315.1], [153.0, -321.8], [158.3, -328.5], [163.5, -335.2], [-2, -112], [12, -114]].map((at) => Object.freeze(at))),
     looks: Object.freeze([...NAMED_LOOKS.meilun, ...GENERAL_LOOKS.meilun]),
     people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.06, looks: Object.freeze({ sport: 6, casual: 6, local: 3, work: 0.5 }) }),
     country: "taiwan",
@@ -276,6 +276,7 @@ export const CITIES = Object.freeze({
       Object.freeze({ maxArea: Infinity, levels: Object.freeze([3, 4]) }),
     ]),
     backdrop: null,
+    timeTune: Object.freeze({ day: Object.freeze({ sunOffset: Object.freeze([-33, 40, 14]), look: Object.freeze({ contrast: 1.3, saturation: 0.74, brightSaturation: 0.2, bloom: 0.3 }) }) }),
   }),
   qijiaochuan: Object.freeze({
     absent: Object.freeze([Object.freeze([-76.3, 121.2]), Object.freeze([-306.3, 212.2]), Object.freeze([-342.2, 150.8]), Object.freeze([-352.9, 165.7])]),

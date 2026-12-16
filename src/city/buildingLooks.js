@@ -58,16 +58,29 @@ function pushColonnade(out, building, { infill, column, height, every, width, ou
   });
 }
 
-function pushPilasters(out, building, top, { every, width, out: reach, above, color, deepFacing }) {
+function pushArch(out, frame, [left, right], top, { steps: fine, lowSteps, drop, depth }, paint) {
+  const steps = QUALITY.id === "low" ? lowSteps : fine;
+  const radius = (right - left) / 2;
+  const middle = (left + right) / 2;
+  const spring = top - drop - radius;
+  pushSolidBox(out, frame, [left, right], [spring + radius, top], [0, depth], paint);
+  Array.from({ length: steps }, (_, step) => {
+    const [low, high] = [spring + (radius * step) / steps, spring + (radius * (step + 1)) / steps];
+    const half = Math.sqrt(Math.max(0, radius * radius - (high - spring) ** 2));
+    pushSolidBox(out, frame, [left, middle - half], [low, high], [0, depth], paint);
+    pushSolidBox(out, frame, [middle + half, right], [low, high], [0, depth], paint);
+  });
+}
+
+function pushPilasters(out, building, top, { every, width, out: reach, above, color, deepFacing, arches }) {
   const paint = new THREE.Color(color);
   longEdges(building).forEach((edge) => {
     const depth = facingField(edge) ? deepFacing ?? reach : reach;
     const frame = frameOf(edge);
     const count = Math.max(1, Math.round(edge.length / every));
-    for (let index = 0; index <= count; index += 1) {
-      const at = Math.min(edge.length - width / 2, Math.max(width / 2, (edge.length * index) / count));
-      pushSolidBox(out, frame, [at - width / 2, at + width / 2], [0, top + above], [0, depth], paint);
-    }
+    const spots = Array.from({ length: count + 1 }, (_, index) => Math.min(edge.length - width / 2, Math.max(width / 2, (edge.length * index) / count)));
+    spots.forEach((at) => pushSolidBox(out, frame, [at - width / 2, at + width / 2], [0, top + above], [0, depth], paint));
+    if (arches) spots.slice(1).forEach((at, index) => pushArch(out, frame, [spots[index] + width / 2, at - width / 2], top + above, { ...arches, depth: depth * arches.depth }, paint));
   });
 }
 

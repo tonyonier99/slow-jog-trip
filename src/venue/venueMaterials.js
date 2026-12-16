@@ -17,8 +17,9 @@ import { NET_WEAR, SEAT_MARKS } from "./fieldWearConfig.js";
 
 const SAND_KEY = "sand";
 const LETTER_CUT = 0.5;
-const LETTER_METAL = 0.4;
-const LETTER_ROUGH = 0.45;
+const LETTER_METAL = 0.55;
+const LETTER_ROUGH = 0.32;
+const MATTE_ROUGH = 0.9;
 
 export const TITLE = "title:";
 export const LETTERING = "lettering:";
@@ -33,9 +34,9 @@ function plain({ tint, roughness, metalness, glow = 0, aimedGlow = 1 }) {
   return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glow > 0 ? tint : 0x000000, emissiveIntensity: glow, userData: { aimedGlow } });
 }
 
-function textured(textures, { texture, tint, meters }) {
+function textured(textures, { texture, tint, meters, gain = 1 }) {
   const relief = WEATHER.relief[texture] ?? 1;
-  const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint, normalScale: new THREE.Vector2(relief, relief) });
+  const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: new THREE.Color(tint).multiplyScalar(gain), normalScale: new THREE.Vector2(relief, relief) });
   material.userData.meters = meters;
   return material;
 }
@@ -45,7 +46,8 @@ const see = (color, opacity) => new THREE.MeshStandardMaterial({ color, transpar
 function letteringMaterial(sign) {
   const map = plaqueMap({ ...sign, upright: sign.upright ?? false, frame: false });
   const cut = sign.ground === null;
-  return new THREE.MeshStandardMaterial({ map, roughness: cut ? LETTER_ROUGH : 0.6, metalness: cut ? LETTER_METAL : 0, alphaTest: cut ? LETTER_CUT : 0 });
+  const shiny = cut && !sign.matte;
+  return new THREE.MeshStandardMaterial({ map, roughness: shiny ? LETTER_ROUGH : sign.matte ? MATTE_ROUGH : 0.6, metalness: shiny ? LETTER_METAL : 0, alphaTest: cut ? LETTER_CUT : 0 });
 }
 
 function special(key) {

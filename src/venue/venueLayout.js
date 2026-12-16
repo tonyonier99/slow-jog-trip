@@ -10,6 +10,7 @@ import { movedKit } from "./kitMoves.js";
 import { rubberShadeOf, rubberTone } from "./rubberTone.js";
 import { landmarkSolids } from "./landmarkFootprint.js";
 import { palmSpots } from "./campusGatePlan.js";
+import { palmRowSpots } from "./palmRows.js";
 
 const DEG = Math.PI / 180;
 const FENCE_STEP = 1;
@@ -130,7 +131,9 @@ export function layoutOf(venueId) {
   const stands = [...venue.stands, ...(venue.terraces ?? []).map((spec) => terraceSpec(venue, track, spec))].map((spec) => standOf(track, spec));
   const arcs = (venue.arcs ?? []).map((spec) => arcOf(venue, track, spec));
   const kit = kitOf({ ...venue, kit: movedKit(venueId, venue.kit) }, track, venueId);
-  const palms = [...(venue.palms ?? []).map(([u, w]) => track.world(u, w)), ...palmSpots(venueId)];
+  const rows = palmRowSpots(venueId);
+  const palms = [...(venue.palms ?? []).map(([u, w]) => track.world(u, w)), ...palmSpots(venueId), ...rows.fan];
+  const coconuts = rows.coconut;
   const props = fieldPropsOf(venueId, track);
   const things = grabSetOf(venueId, track);
   const shelves = things.shelves.flatMap((shelf) => shelf.circles);
@@ -142,14 +145,15 @@ export function layoutOf(venueId) {
     arcs,
     kit,
     palms,
+    coconuts,
     props,
     things,
     spots: [...standing, ...seatsOf(venue, stands)],
     shuttles: venue.people.shuttles.map(({ from, to }) => ({ from: track.world(...from), to: track.world(...to) })),
     solids: [...[...stands, ...arcs].map((item) => item.ring), ...stands.flatMap(standStops)],
-    fixtures: [...kit.flatMap((item) => item.circles.map((circle) => ({ ...circle, kind: item.kind }))), ...palms.map(([x, z]) => ({ x, z, radius: PALM.radius, kind: "palm" })), ...props.flatMap((item) => item.circles), ...shelves],
+    fixtures: [...kit.flatMap((item) => item.circles.map((circle) => ({ ...circle, kind: item.kind }))), ...[...palms, ...coconuts].map(([x, z]) => ({ x, z, radius: PALM.radius, kind: "palm" })), ...props.flatMap((item) => item.circles), ...shelves],
     glows: kit.filter((item) => item.kind === "lightPole").map(({ x, z }) => ({ x, z, y: KIT.lightPole.height, share: KIT.lightPole.glowShare })),
-    obstacles: [...kit.flatMap((item) => item.circles), ...palms.map(([x, z]) => ({ x, z, radius: PALM.radius })), ...props.flatMap((item) => item.circles), ...shelves, ...standing.map(({ x, z }) => ({ x, z, radius: ATHLETES.body }))],
+    obstacles: [...kit.flatMap((item) => item.circles), ...[...palms, ...coconuts].map(([x, z]) => ({ x, z, radius: PALM.radius })), ...props.flatMap((item) => item.circles), ...shelves, ...standing.map(({ x, z }) => ({ x, z, radius: ATHLETES.body }))],
     roads: venue.surroundings.loops.map(({ name, offset, kind }) => roadOf(name, kind, closed(track.ring(offset, TRACK.stepMeters * 2)))),
   });
 }

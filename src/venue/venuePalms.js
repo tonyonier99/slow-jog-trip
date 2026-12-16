@@ -39,7 +39,7 @@ function tube(sink, axis, radii, sides, tintAt) {
 
 function trunk(sink, base, seed, sides) {
   const { trunk: spec, boot } = FAN_PALM;
-  const height = between(spec.height, hash(seed, 1));
+  const height = between(spec.height, hash(seed, 1)) * (base[2] ?? 1);
   const lean = between(spec.lean, hash(seed, 2));
   const heading = hash(seed, 3) * TAU;
   const axisAt = (share) => [base[0] + Math.cos(heading) * lean * share * share, height * share, base[1] + Math.sin(heading) * lean * share * share];

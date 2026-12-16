@@ -96,8 +96,8 @@ function countyWing(spec, style, side) {
   const edge = (index) => inner + side * (spec.wing - band * index);
   return [
     ...style.bands.flatMap((color, index) => slope([paintKey(color), shaded(color)], { ...shape, length: band }, (edge(index) + edge(index + 1)) / 2)),
-    box(STANDS.county.backWall, [spec.wing, top + STANDS.rail.height, 0.3], [inner + (side * spec.wing) / 2, 0, run + 0.15]),
-    sideWall("wallGrey", inner + side * spec.wing, [style.base, top + STANDS.rail.height], run),
+    box(STANDS.county.backWall, [spec.wing, top, 0.3], [inner + (side * spec.wing) / 2, 0, run + 0.15]),
+    sideWall("wallGrey", inner + side * spec.wing, [style.base, top], run),
     ...rustRail([Math.min(inner, inner + side * spec.wing), Math.max(inner, inner + side * spec.wing)], style.base, -0.1),
   ];
 }

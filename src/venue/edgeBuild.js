@@ -1,23 +1,62 @@
 import * as THREE from "three";
 import { plantHedges, plantShrubs } from "../city/plantPlanting.js";
 import { chainLinkMaterial, metricPlane } from "./chainLink.js";
-import { PALISADE, WALK } from "./edgeConfig.js";
+import { EDGE, PALISADE, WALK } from "./edgeConfig.js";
+import { offsetLine } from "./edgePlace.js";
+import { segmentsOf } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { QUALITY } from "../quality.js";
+import { CITY } from "../city/cityConfig.js";
+import { createGroundMaterials } from "../street/materials.js";
+import { wornGround } from "../city/groundWear.js";
+import { tintedCopy } from "../city/paving.js";
+import { buildStreetPaint } from "./streetPaint.js";
+import { GROUND_WEAR } from "../city/groundWearConfig.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+const EDGE_BIKE = () => EDGE[CITY.venue].bikePath;
+const WHITE = 0xffffff;
 
 function paverMaterial(textures) {
   const { texture, tint, roughness } = WALK.pavers;
   return new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint, roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 }
 
-function walkMesh(walk, textures) {
-  const flat = createFlat(WALK.pavers.tile);
-  walk.strip.slice(1).forEach(([inner, outer], index) => {
-    const [lastInner, lastOuter] = walk.strip[index];
-    flat.quad([lastInner, inner, outer, lastOuter], WALK.lift);
+function stripQuads(flat, strip, lift) {
+  strip.slice(1).forEach(([inner, outer], index) => {
+    const [lastInner, lastOuter] = strip[index];
+    flat.quad([lastInner, inner, outer, lastOuter], lift);
   });
+  return flat;
+}
+
+function walkMesh(walk, textures) {
+  const flat = stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift);
   flat.quad(walk.plaza, WALK.lift);
   return flat.mesh(paverMaterial(textures));
+}
+
+function painted(geometry, hex) {
+  const color = new THREE.Color(hex);
+  const copy = geometry.clone();
+  copy.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: copy.getAttribute("position").count }, () => [color.r, color.g, color.b]).flat(), 3));
+  return copy;
+}
+
+function roadsideMesh(walk, paths, textures) {
+  const asphalt = tintedCopy(wornGround(createGroundMaterials(textures), tintedCopy).asphalt, WHITE);
+  Object.assign(asphalt, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const tile = asphalt.userData.tile;
+  const shoulder = walk ? [painted(stripQuads(createFlat(tile), walk.shoulder, WALK.shoulderLift).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
+  const bike = paths.length > 0 ? [painted(paths.reduce((flat, line) => flat.path(line, EDGE_BIKE().width, EDGE_BIKE().lift), createFlat(tile)).mesh(asphalt).geometry, EDGE_BIKE().tint)] : [];
+  const mesh = new THREE.Mesh(mergeGeometries([...shoulder, ...bike]), asphalt);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function bikePathLines(paths) {
+  const { width, lineInset, lineWidth } = EDGE_BIKE();
+  return paths.flatMap((line) => [-1, 1].flatMap((side) => segmentsOf(offsetLine(line, side * (width / 2 - lineInset))).map(([from, to]) => ({ kind: "line", from, to, width: lineWidth, pitch: 0 }))));
 }
 
 function barsMesh({ from, to, length, yaw }) {
@@ -39,6 +78,9 @@ export function buildEdgeGround(edge, textures, plants) {
   const group = new THREE.Group();
   if (!edge) return group;
   if (edge.walk) group.add(walkMesh(edge.walk, textures));
+  if (edge.walk || edge.bikePaths.length > 0) group.add(roadsideMesh(edge.walk, edge.bikePaths, textures));
+  const paint = buildStreetPaint(CITY.venue, bikePathLines(edge.bikePaths));
+  if (paint) group.add(paint);
   if (edge.palisade) group.add(barsMesh(edge.palisade));
   if (edge.shrubs.length > 0) group.add(...plantShrubs(plants, edge.shrubs, 1));
   const hedges = edge.stoneWalls.map(({ line, hedge }) => behind(line, hedge));

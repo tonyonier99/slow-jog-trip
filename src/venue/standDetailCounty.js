@@ -18,7 +18,7 @@ function wing(spec, style, shape, side) {
     aisle(inner + (side * STAND_DETAIL.aisle.width) / 2, shape),
     ...Array.from({ length: style.bands.length - 1 }, (_, index) => aisle(inner + side * band * (index + 1), shape)).flat(),
     ...blocksOf(middle, spec.wing, DETAIL.doors.wing).middles.flatMap((x) => doorway(x, onWall(STAND_DETAIL.frontFace), { leaf: "shutter", frame: "wallGrey" })),
-    ...straightRail(spec.wing, middle, top + STANDS.rail.height, run + DETAIL.backWall.rail, STAND_DETAIL.topRail),
+    ...straightRail(spec.wing, middle, top, run + DETAIL.backWall.rail, STAND_DETAIL.topRail),
     ...backWindows(middle, spec.wing, run + DETAIL.backWall.windows),
   ].flat();
 }

@@ -1,7 +1,18 @@
-import { beam, box, posed } from "../city/landmarkParts.js";
+import { beam, box, plate, posed } from "../city/landmarkParts.js";
 import { segmentsOf } from "../city/planMath.js";
 import { PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { standBackPieces } from "./standBackCounty.js";
+import { letteringKey } from "./venueMaterials.js";
+import { ROAD_TEXT, ROAD_TEXT_LOOK } from "./streetPaintConfig.js";
+import { QUALITY } from "../quality.js";
+
+const GROUND_TILT = -Math.PI / 2;
+
+function roadTextPieces(venueId) {
+  if (QUALITY.id === "low") return [];
+  const { size, aspect, ink, lift } = ROAD_TEXT_LOOK;
+  return (ROAD_TEXT[venueId] ?? []).map(({ text, at: [x, z], yaw }) => plate(letteringKey({ text, ground: null, ink, aspect, upright: true, matte: true }), size, [x, lift, z], yaw, GROUND_TILT));
+}
 
 const yawOf = ([ax, az], [bx, bz]) => Math.atan2(-(bz - az), bx - ax);
 
@@ -47,9 +58,10 @@ function vergePieces({ line: [a, b] }) {
   ];
 }
 
-export function edgePieces(edge) {
+export function edgePieces(edge, venueId) {
   if (!edge) return [];
   return [
+    ...roadTextPieces(venueId),
     ...edge.rails.flatMap(railRun),
     ...(edge.palisade ? palisadeFrame(edge.palisade) : []),
     ...edge.stoneWalls.flatMap(stoneWallPieces),

@@ -23,3 +23,36 @@ export const FAN_PALM = Object.freeze({
   low: Object.freeze({ leaves: 16, rays: 9, sides: 7 }),
   roughness: 0.82,
 });
+
+// 出處：docs/技術規範.md 第 9 節第 57 條（海岸路邊的椰子樹）。
+export const COCONUT_PALM = Object.freeze({
+  trunk: Object.freeze({ height: Object.freeze([8, 12.5]), base: 0.26, foot: 0.06, mid: 0.17, top: 0.14, lean: Object.freeze([1.2, 4.2]), sides: 8, rings: 18, color: 0x8d8576, scar: 0.84 }),
+  crown: Object.freeze({
+    fronds: 20,
+    length: Object.freeze([4.2, 5.6]),
+    elevationDeg: Object.freeze([58, -22]),
+    droop: 0.55,
+    segments: 10,
+    leaflets: 3,
+    leaflet: Object.freeze({ length: 1.05, width: 0.07, hang: 0.62 }),
+    young: 0x4d7533,
+    old: 0x8d8a45,
+    under: 0.78,
+    jitter: 0.14,
+    rachis: 0x9a9a55,
+  }),
+  nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
+  low: Object.freeze({ fronds: 9, segments: 5, leaflets: 1, sides: 5 }),
+  roughness: 0.8,
+  radius: 0.3,
+});
+
+const row = (from, to, count, scale = 1, fullOnly = false) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly });
+
+export const PALM_ROWS = Object.freeze({
+  meilun: Object.freeze({
+    coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
+    fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.42, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
+    jitter: 2.6,
+  }),
+});

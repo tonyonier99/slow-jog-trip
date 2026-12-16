@@ -8,6 +8,7 @@ import { freeStartOf, startOf } from "./venueLayout.js";
 import { createFloods } from "./venueFloods.js";
 import { createVenueMaterials, quietNets } from "./venueMaterials.js";
 import { buildPalms } from "./venuePalms.js";
+import { withCoconuts } from "./coconutPalms.js";
 import { arcPieces, standPieces } from "./venueStands.js";
 import { landmarkPieces } from "./campusLandmarks.js";
 import { buildLandmarkGreens } from "./landmarkGreens.js";
@@ -23,6 +24,8 @@ import { CITY } from "../city/cityConfig.js";
 import { edgePieces } from "./edgeParts.js";
 import { buildEdgeGround } from "./edgeBuild.js";
 import { buildCampusGates } from "./campusGates.js";
+import { LOW_MATERIALS } from "./edgeConfig.js";
+import { QUALITY } from "../quality.js";
 
 const set = (pieces, { x, z, yaw }) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 
@@ -36,13 +39,14 @@ function structures(layout, textures, plan, grounded) {
   const pieces = [
     ...plan.landmarks.flatMap(landmarkPieces),
     ...wallPieces(plan),
-    ...edgePieces(plan.edge),
+    ...edgePieces(plan.edge, CITY.venue),
     ...layout.stands.flatMap((stand) => set(standPieces(stand), stand)),
     ...layout.arcs.flatMap((arc) => arcPieces(layout.track, arc)),
     ...grounded,
     ...kerbPieces(layout.track),
   ];
-  return quietNets(assemble(pieces, createVenueMaterials(textures, pieces)));
+  const kept = QUALITY.id === "low" ? pieces.map((item) => (LOW_MATERIALS[item.material] ? { ...item, material: LOW_MATERIALS[item.material] } : item)) : pieces;
+  return quietNets(assemble(kept, createVenueMaterials(textures, kept)));
 }
 
 export function createVenue(layout, textures, troupe, plan, plants) {
@@ -63,7 +67,7 @@ export function createVenue(layout, textures, troupe, plan, plants) {
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), buildPalms(layout.palms), buildCampusGates(CITY.venue, textures, plants)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue), withCoconuts(buildPalms(layout.palms), layout.coconuts), buildCampusGates(CITY.venue, textures, plants)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

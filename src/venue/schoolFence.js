@@ -1,9 +1,10 @@
 import { beam, box, piece, posed } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
-import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE } from "./schoolFrontConfig.js";
+import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE } from "./schoolFrontConfig.js";
+import { hash } from "../city/planMath.js";
 import { fenceSegments, inward } from "./schoolFrontPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54、57 條。
 function postsOn([a, b]) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const count = Math.max(1, Math.round(length / SCHOOL_FENCE.postEvery));
@@ -41,14 +42,50 @@ function planterSegment([a, b]) {
   ];
 }
 
-const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment });
+function bedSegment([a, b]) {
+  const { curb, color } = SCHOOL_FENCE.bed;
+  return [beam(color, [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb)];
+}
 
-export const fencePieces = (fence) => fenceSegments(fence).flatMap(SEGMENTS[fence.kind]);
+const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment });
+
+function bannerRun([a, b], salt) {
+  const { low, high, width, gap, thick, out, post, colors } = SCHOOL_BANNERS;
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [dx, dz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  const [nx, nz] = inward([a, b]);
+  const yaw = Math.atan2(-dz, dx);
+  const spans = [];
+  for (let at = gap, index = 0; at < length - width[0]; index += 1) {
+    const wide = Math.min(length - at - gap, width[0] + (width[1] - width[0]) * hash(salt + index, 3));
+    spans.push({ at, wide, top: high[0] + (high[1] - high[0]) * hash(salt + index, 4), color: colors[(salt + index) % colors.length] });
+    at += wide + gap;
+  }
+  const spot = (along) => [a[0] + dx * along + nx * out, a[1] + dz * along + nz * out];
+  return spans.flatMap(({ at, wide, top, color }) => {
+    const [x, z] = spot(at + wide / 2);
+    return [posed(box(color, [wide, top - low, thick], [0, 0, 0]), { yaw, at: [x, low, z] }), ...[at, at + wide].map((along) => posed(box("white", [post[0], post[1], post[0]], [0, 0, 0]), { yaw, at: [spot(along)[0], 0, spot(along)[1]] }))];
+  });
+}
+
+export const fencePieces = (fence) => [...fenceSegments(fence).flatMap(SEGMENTS[fence.kind]), ...(fence.banners ? fenceSegments(fence).flatMap((segment, index) => bannerRun(segment, index * 7)) : [])];
+
+function pillarJoints([width, height, depth], low) {
+  const { every, columns, width: line, proud } = GATE_PILLAR.joints;
+  const rows = Math.floor((height - low) / every);
+  const shell = [width + proud * 2, line, depth + proud * 2];
+  const courses = Array.from({ length: rows }, (_, index) => box("grout", shell, [0, low + every * (index + 1), 0]));
+  const verticals = Array.from({ length: columns - 1 }, (_, index) => (index + 1) / columns - 0.5).flatMap((share) => [
+    box("grout", [line, height - low, depth + proud * 2], [share * width, low, 0]),
+    box("grout", [width + proud * 2, height - low, line], [0, low, share * depth]),
+  ]);
+  return [...courses, ...verticals];
+}
 
 export function pillarPieces({ at, yaw }) {
   const [width, height, depth] = GATE_PILLAR.size;
   const { base } = GATE_PILLAR;
-  const local = [box("stone", [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("brick", [width, height - base.height, depth], [0, base.height, 0])];
+  const local = [box("stone", [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("brick", [width, height - base.height, depth], [0, base.height, 0]), ...pillarJoints(GATE_PILLAR.size, base.height)];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 

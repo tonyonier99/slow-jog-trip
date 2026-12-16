@@ -79,6 +79,8 @@ export const TENNIS = Object.freeze({
 });
 
 // 規則見 docs/技術規範.md 第 9 節第 35 條。
+export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5 }) });
+
 export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06 }) });
 
 export const VOLLEYBALL = Object.freeze({
@@ -110,7 +112,7 @@ export const BENCH_FACING = Object.freeze({ reach: 30 });
 
 export const LOT_PARKED = Object.freeze({
   fengchia: Object.freeze({ car: 0.62, scooter: 0.18 }),
-  meilun: Object.freeze({ car: 0.3, scooter: 0.05 }),
+  meilun: Object.freeze({ car: 0.14, scooter: 0.05 }),
   scooters: 3,
   scooterGap: 0.78,
   flip: 0.3,

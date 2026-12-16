@@ -3,7 +3,7 @@ import { assemble, beam, posed } from "../city/landmarkParts.js";
 import { pointsAlong } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { SURROUNDS } from "./venueKitConfig.js";
-import { BASKETBALL, COURT_LAYOUT, SURROUND_FLAT, TENNIS, TENNIS_SCREEN, VOLLEYBALL } from "./surroundConfig.js";
+import { BASKETBALL, COURT_FENCES, COURT_LAYOUT, SURROUND_FLAT, TENNIS, TENNIS_SCREEN, VOLLEYBALL } from "./surroundConfig.js";
 import { CITY } from "../city/cityConfig.js";
 import { closeRing, courtPoint, edgesOf, offsetRing, yawOf } from "./courtFrame.js";
 import { laidOutCourts, SPECS } from "./courtLayout.js";
@@ -32,7 +32,8 @@ function gearOf(court) {
   return place(unit, yawOf(court.axis), court.center);
 }
 
-const fenced = (plan) => plan.courts.filter((court) => court.sport === "tennis");
+const fencedSports = () => COURT_FENCES[CITY.venue]?.sports ?? ["tennis"];
+const fenced = (plan) => plan.courts.filter((court) => fencedSports().includes(court.sport));
 const others = (plan) => plan.courts.filter((court) => !Object.hasOwn(SPECS, court.sport));
 
 function drawLines(plan, courts) {
@@ -52,7 +53,8 @@ function screenAlong(edge, screen) {
 
 function tennisSides(ring) {
   const screen = TENNIS_SCREEN[CITY.venue] ?? null;
-  return edgesOf(ring).flatMap((edge) => [...fenceAlong(edge), ...(screen ? screenAlong(edge, screen) : [])]);
+  const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
+  return edgesOf(ring).flatMap((edge) => [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]);
 }
 
 export function buildCourtDetail(plan) {

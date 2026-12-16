@@ -1,7 +1,8 @@
-import { closestOnSegment, segmentsOf } from "../city/planMath.js";
+import { closestOnSegment, pointsAlong, segmentsOf } from "../city/planMath.js";
 import { EDGE, PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { createSpace } from "./perimeterSpace.js";
 import { STANDS } from "./venueKitConfig.js";
+import { QUALITY } from "../quality.js";
 
 const circle = (x, z, radius) => ({ x, z, radius });
 const lerp = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
@@ -48,12 +49,12 @@ export function standFrame(stand) {
 
 const localBox = (frame, [x0, x1], [z0, z1]) => [frame.spot(x0, z0), frame.spot(x1, z0), frame.spot(x1, z1), frame.spot(x0, z1)];
 
-function standBackSolids(frame, centre) {
+function standBackSolids(frame, block) {
   const { face, wingFace, skin, steps, sign, planters, planter } = STAND_BACK;
   const front = face + skin.proud;
   const signAt = front + steps.podium / 2;
   return [
-    localBox(frame, [-centre / 2, centre / 2], [face, front + steps.podium + (steps.count - 1) * steps.tread]),
+    localBox(frame, [-block / 2, block / 2], [face, front + steps.podium + (steps.count - 1) * steps.tread]),
     localBox(frame, [sign.x - sign.size[0] / 2, sign.x + sign.size[0] / 2], [signAt - sign.size[2], signAt + sign.size[2]]),
     ...planters.map(({ from, to }) => localBox(frame, [from, to], [wingFace, wingFace + planter.depth])),
   ];
@@ -80,6 +81,31 @@ function vergeShrubs(verges) {
   });
 }
 
+export function offsetLine(line, by) {
+  return line.map((point, index) => {
+    const [a, b] = [line[Math.max(0, index - 1)], line[Math.min(line.length - 1, index + 1)]];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [point[0] - ((b[1] - a[1]) / length) * by, point[1] + ((b[0] - a[0]) / length) * by];
+  });
+}
+
+function rowLine(row, plan) {
+  if (row.road) return offsetLine(plan.roads.find((road) => road.name === row.road)?.line ?? [], row.offset ?? 0);
+  return [row.from, row.to];
+}
+
+function rowPoints(row, space, clear, plan) {
+  const line = rowLine(row, plan).filter(([x, z]) => !row.clip || (x >= row.clip[0] && x <= row.clip[1] && z >= row.clip[2] && z <= row.clip[3]));
+  return line.length < 2 ? [] : pointsAlong(line, row.every).filter(([x, z]) => !space.blocked(x, z, clear));
+}
+
+const keptRows = (rows) => (QUALITY.id === "low" ? rows.filter((row) => !row.fullOnly) : rows);
+const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null]));
+
+function rowShrubs(plantings, space, plan) {
+  return keptRows(plantings?.shrubs ?? []).flatMap((row, index) => rowPoints(row, space, plantings.shrubClear, plan).map(([x, z], at) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale: row.scale, tint: plantings.tints[at % plantings.tints.length] })));
+}
+
 export function edgeOf(venueId, layout, plan, gates) {
   const spec = EDGE[venueId];
   if (!spec) return null;
@@ -90,14 +116,15 @@ export function edgeOf(venueId, layout, plan, gates) {
   const stand = layout.stands[spec.standBack] ?? null;
   const frame = stand ? standFrame(stand) : null;
   const walk = frame && spec.lane ? walkOf(plan, spec.lane, stand, frame, space) : null;
-  const solids = frame ? [...standBackSolids(frame, stand.centre), ...(walk ? walk.verges.map(({ ring }) => ring) : [])] : [];
+  const solids = frame ? [...standBackSolids(frame, STAND_BACK.block), ...(walk ? walk.verges.map(({ ring }) => ring) : [])] : [];
   return Object.freeze({
     rails: [...ground, ...(spec.terraceRails ? terraceRails(track, layout.arcs) : [])],
     palisade,
     stand: frame ? { x: frame.x, z: frame.z, yaw: frame.yaw, length: stand.length, centre: stand.centre } : null,
     walk,
-    shrubs: frame ? [...shrubsOf(frame), ...(walk ? vergeShrubs(walk.verges) : [])] : [],
-    trees: walk ? walk.trees : [],
+    shrubs: [...(frame ? [...shrubsOf(frame), ...(walk ? vergeShrubs(walk.verges) : [])] : []), ...rowShrubs(spec.plantings, space, plan)],
+    trees: [...(walk ? walk.trees : []), ...rowTrees(spec.plantings, space, plan)],
+    bikePaths: spec.bikePath ? plan.roads.filter((road) => road.name === spec.bikePath.name).map((road) => road.line) : [],
     solids,
     stoneWalls: spec.stoneWalls ?? [],
     obstacles: [
@@ -171,12 +198,15 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const side = Math.sign(probe.dir[0] * toStand[1] - probe.dir[1] * toStand[0]) || 1;
   const offsetAt = offsetter(near, side);
   const steps = [...new Set([from, ...sums.filter((sum) => sum > from && sum < to), to])];
-  const { edgeFromLane, width } = WALK;
-  const strip = steps.map((at) => [offsetAt(at, edgeFromLane), offsetAt(at, edgeFromLane + width)]);
-  const plaza = [ends[0], ends[1], ...[1, 0].map((index) => offsetAt(endMarks[index], edgeFromLane + width - WALK.plazaReach))];
-  const median = far ? medianOf(near, far, space, [from, to]) : { rings: [], trees: [] };
+  const { edgeFromLane, shoulder, width } = WALK;
+  const kerbAt = edgeFromLane + shoulder;
+  const strip = steps.map((at) => [offsetAt(at, kerbAt), offsetAt(at, kerbAt + width)]);
+  const verge = steps.map((at) => [offsetAt(at, edgeFromLane), offsetAt(at, kerbAt)]);
+  const plaza = [ends[0], ends[1], ...[1, 0].map((index) => offsetAt(endMarks[index], kerbAt + width - WALK.plazaReach))];
+  const treeReach = QUALITY.id === "low" ? laneSpec.beyond : laneSpec.treesBeyond ?? laneSpec.beyond;
+  const median = far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] };
   const verges = vergeOf(offsetAt, endMarks, project(near.line, sums, [frame.x, frame.z]));
-  return { strip, plaza, kerb: steps.map((at) => offsetAt(at, edgeFromLane)), trees: median.trees, median: median.rings, verges };
+  return { strip, shoulder: verge, plaza, kerb: steps.map((at) => offsetAt(at, kerbAt)), trees: median.trees, median: median.rings, verges };
 }
 
 function medianOf(near, far, space, [from, to]) {
@@ -199,7 +229,7 @@ function medianOf(near, far, space, [from, to]) {
   return { rings, trees: spots };
 }
 
-export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...plan.points, ...edge.trees.map((at) => ({ kind: "tree", at }))] } : plan);
+export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...plan.points, ...edge.trees.map(([x, z, scale]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}) }))] } : plan);
 
 export const withEdgeAreas = (plan, venueId) => (EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...EDGE[venueId].areas] } : plan);
 

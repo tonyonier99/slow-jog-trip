@@ -4,6 +4,7 @@ import { hash } from "../city/planMath.js";
 import { QUALITY, thinned } from "../quality.js";
 import { stallsOf } from "./lotDetail.js";
 import { LOT_CAR, LOT_CAR_LOOK, LOT_PARKED } from "./surroundConfig.js";
+import { curbParkingOf } from "./curbParking.js";
 
 const share = () => LOT_PARKED[CITY.venue] ?? null;
 const MODELS = Object.entries(LOT_CAR.models);
@@ -42,7 +43,8 @@ export function lotParkingOf(plan) {
       const offset = (slot - (LOT_PARKED.scooters - 1) / 2) * LOT_PARKED.scooterGap;
       return { x: x + across[0] * offset, z: z + across[1] * offset, yaw: yaw + (hash(index * 7 + slot, LOT_PARKED.salt + 4) - 0.5) * 0.2, tint: CLUTTER.tints[Math.floor(hash(index * 7 + slot, LOT_PARKED.salt + 5) * CLUTTER.tints.length)] };
     }));
-  return { cars, scooters };
+  const curb = curbParkingOf(CITY.venue);
+  return { cars: [...cars, ...curb.cars], scooters: [...scooters, ...curb.scooters] };
 }
 
 export const lotParkingBlockers = (plan) => {

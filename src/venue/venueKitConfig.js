@@ -1,6 +1,6 @@
 const look = (tint, roughness = 0.85, metalness = 0) => Object.freeze({ tint, roughness, metalness });
-const textured = (texture, tint, meters) => Object.freeze({ texture, tint, meters });
-const MEILUN_COURT_GREY = 0x9a9284;
+const textured = (texture, tint, meters, gain = 1) => Object.freeze({ texture, tint, meters, gain });
+const MEILUN_COURT_BLUE = 0x3e6b9e;
 
 export const VENUE_LOOK = Object.freeze({
   concrete: textured("concrete_wall_008", 0xd2d0c8, 3),
@@ -16,6 +16,7 @@ export const VENUE_LOOK = Object.freeze({
   slab: textured("concrete_slab_wall", 0xc9c6be, 3),
   column: textured("concrete_wall_008", 0xd8c4b8, 3),
   shutter: textured("painted_metal_shutter", 0xd4d8db, 2.2),
+  shutterWarm: textured("painted_metal_shutter", 0x9d978a, 1.4),
   glassDoor: look(0x24303a, 0.15, 0.6),
   window: look(0x2a3238, 0.25, 0.4),
   blueStep: look(0x2f62b0, 0.85),
@@ -42,6 +43,9 @@ export const VENUE_LOOK = Object.freeze({
   columnGrey: look(0xa7a8a4, 0.8),
   roofWhite: look(0xe9e8e2, 0.7),
   rock: textured("japanese_stone_wall", 0xb4b1aa, 2.2),
+  pinkColumn: textured("white_stucco_02", 0xdcc0b8, 2.5),
+  facadeTile: textured("rectangular_facade_tiles", 0xfff9ee, 1.6, 4.4),
+  facadeCream: textured("rectangular_facade_tiles", 0xfff5e0, 1.2, 5.2),
 });
 
 const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });
@@ -81,16 +85,16 @@ export const STANDS = Object.freeze({
     banner: Object.freeze({ width: 14, height: 2.4, lift: 9.4 }),
   }),
   county: Object.freeze({
-    riser: 0.45,
-    base: 3.2,
+    riser: 0.31,
+    base: 2.5,
     back: 4.3,
     bands: Object.freeze([0xc08400, 0xa83a1e, 0x900a06]),
-    windows: Object.freeze({ every: 2.6, size: 0.5, lift: 2.2 }),
-    centre: Object.freeze({ floors: 3, floorHeight: 3.4, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.45, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
-    roof: Object.freeze({ height: 13.2, thick: 0.9, span: 32, depth: 15, overhang: 4 }),
+    windows: Object.freeze({ every: 2.6, size: 0.5, lift: 1.5 }),
+    centre: Object.freeze({ floors: 3, floorHeight: 3.42, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
+    roof: Object.freeze({ height: 10, thick: 1.1, span: 32, depth: 15, overhang: 4 }),
     columns: Object.freeze({ size: 1, inset: 1.5 }),
     stairs: Object.freeze({ width: 4, run: 5 }),
-    backWall: "wallWhite",
+    backWall: "facadeTile",
     banner: Object.freeze({ width: 4.2, height: 0.7, lift: 3.35, x: -4.25, ahead: 0.08 }),
   }),
   terrace: Object.freeze({ tread: 0.75, riser: 0.38, gap: 1.5, stepMeters: 2.5 }),
@@ -166,7 +170,7 @@ export const JUMP_PIT = Object.freeze({
 });
 
 export const SURROUNDS = Object.freeze({
-  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: 0x4a8a6a }), meilun: Object.freeze({ basketball: MEILUN_COURT_GREY }) }) }),
+  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: 0x4a8a6a }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
   pool: Object.freeze({ lift: 0.03, color: 0x3aa6cf, roughness: 0.12, rim: 0.5 }),
   line: Object.freeze({ width: 0.1, lift: 0.01, color: 0xf2f0ea }),
   wall: Object.freeze({ height: 1.5, thick: 0.2, radius: 0.3, step: 0.8 }),

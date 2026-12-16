@@ -1,3 +1,4 @@
+import { QUALITY } from "../quality.js";
 import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
 import { GYM_HALL, POOL_HALL } from "./schoolFrontConfig.js";
 import { hallFrame } from "./schoolFrontPlan.js";
@@ -66,7 +67,16 @@ function windowRow(from, to, lift, face, out, curtain) {
   const length = to - from;
   const glassFrom = from + length * curtain[0];
   const xs = stations(from + every / 2, glassFrom - every / 2, every);
-  const pane = (x, wide) => [box("sash", [wide + mullion * 2, height + mullion * 2, out / 2], [x, lift - mullion, face]), box("glass", [wide, height, out], [x, lift, face + Math.sign(out) * 0.01])];
+  const bars = (x, wide) => {
+    if (QUALITY.id === "low") return [];
+    const count = Math.max(1, Math.round(wide / POOL_HALL.rows.light));
+    const front = face + Math.sign(out) * (Math.abs(out) + 0.015);
+    return [
+      ...Array.from({ length: count - 1 }, (_, index) => box("sash", [mullion, height, 0.03], [x - wide / 2 + (wide * (index + 1)) / count, lift, front])),
+      box("sash", [wide, mullion, 0.03], [x, lift + height * POOL_HALL.rows.transom, front]),
+    ];
+  };
+  const pane = (x, wide) => [box("sash", [wide + mullion * 2, height + mullion * 2, out / 2], [x, lift - mullion, face]), box("glass", [wide, height, out], [x, lift, face + Math.sign(out) * 0.01]), ...bars(x, wide)];
   return [...xs.flatMap((x) => pane(x, width)), ...pane((glassFrom + to) / 2, to - glassFrom - mullion * 4)];
 }
 

@@ -26,12 +26,19 @@ function pushWindows(out, frame, [s0, s1], front, { rows, cols, size: [wide, tal
   });
 }
 
-function pushBlock(out, building, { near, width, low, high, out: reach, back = 0, color, windows, fullOnly }) {
+function pushFlutes(out, frame, [s0, s1], [low, high], front, { every, width, proud, color }) {
+  const paint = new THREE.Color(color);
+  const count = Math.floor((s1 - s0) / every);
+  Array.from({ length: count - 1 }, (_, index) => s0 + every * (index + 1)).forEach((at) => pushBox(out, frame, [at - width / 2, at + width / 2], [low, high], [front, front + proud], paint));
+}
+
+function pushBlock(out, building, { near, width, low, high, out: reach, back = 0, color, windows, fullOnly, flutes }) {
   if (fullOnly && !FULL) return;
   const { frame, s } = anchorOf(building, near);
   const span = [s - width / 2, s + width / 2];
   pushSolidBox(out, frame, span, [low, high], [-back, reach], new THREE.Color(color));
   if (windows && (FULL || !windows.fullOnly)) pushWindows(out, frame, [span[0] + windows.margin, span[1] - windows.margin], reach, windows);
+  if (flutes && FULL) pushFlutes(out, frame, span, [low, high], reach, flutes);
 }
 
 export function pushBlocks(out, building, blocks) {
