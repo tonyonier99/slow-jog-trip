@@ -1,0 +1,54 @@
+// 規則見 docs/技術規範.md 第 9 節第 68 條（成排停放的機車）。
+const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) });
+const zone = (name, where, shares) => Object.freeze({ name, area: where, fronts: 0, homes: 0, ...shares });
+const clear = (x, z, r) => Object.freeze({ x, z, r });
+const EVERYWHERE = area([-1e5, 1e5], [-1e5, 1e5]);
+
+export const SCOOTER_ROWS = Object.freeze({
+  pitch: 0.82,
+  pitchJitter: 0.12,
+  gap: 0.09,
+  skew: 0.07,
+  skewTurn: 0.42,
+  wobble: 0.06,
+  out: 1.05,
+  margin: 0.6,
+  minEdge: 2.4,
+  ends: 0.5,
+  radius: 0.38,
+  spacing: 0.12,
+  door: Object.freeze({ unitWidth: 5, from: 0.08, to: 0.74, margin: 0.3 }),
+  angled: Object.freeze({ out: 0.85, turn: Math.PI / 4 }),
+  parallel: Object.freeze({ out: 0.5, turn: Math.PI / 2 }),
+  low: 0.4,
+  cell: 4,
+  twoWheelers: Object.freeze(["scooter", "moto"]),
+  salt: 9301,
+  sites: Object.freeze({
+    fengchia: Object.freeze({
+      zones: Object.freeze([
+        zone("逢甲夜市（文華路一帶）", area([-312, -240], [60, 300]), { fronts: 1, homes: 0.95 }),
+        zone("文華路南段與巷弄店面", area([-312, -160], [-300, 60]), { fronts: 0.45, homes: 0.25 }),
+        zone("西安街住宅區", area([-160, 100], [-300, -100]), { fronts: 0.4, homes: 0.2 }),
+        zone("其他", EVERYWHERE, { fronts: 0.3, homes: 0.15 }),
+      ]),
+      keepClear: Object.freeze([clear(-262, 236, 12)]),
+    }),
+    meilun: Object.freeze({
+      zones: Object.freeze([
+        zone("花中校門與民權路", area([-120, 175], [-352, -20]), { fronts: 0.7, homes: 0.45 }),
+        zone("海岸路店面", area([-352, -150], [40, 260]), { fronts: 0.6, homes: 0.3 }),
+        zone("民權五街與民德一帶住宅", area([-352, -30], [-352, 130]), { fronts: 0.5, homes: 0.3 }),
+        zone("其他", EVERYWHERE, { fronts: 0.25, homes: 0.12 }),
+      ]),
+      keepClear: Object.freeze([clear(106, -266, 11), clear(-62, -55, 9)]),
+    }),
+    qijiaochuan: Object.freeze({
+      zones: Object.freeze([
+        zone("七腳川溪沿岸住家", area([-3892, -2600], [-2452, -1000]), { fronts: 0.7, homes: 0.55 }),
+        zone("其他", EVERYWHERE, { fronts: 0.35, homes: 0.15 }),
+      ]),
+      keepClear: Object.freeze([]),
+    }),
+  }),
+});

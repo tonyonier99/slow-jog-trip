@@ -16,6 +16,9 @@ import { createSignGlowMaterial } from "./signGlow.js";
 import { createKitBuffers, hinted, houseMesh } from "./houseKitParts.js";
 import { kitAwning, kitBalcony, kitHomeFront, kitPipe, kitShopFront, kitTank, kitWindow } from "./houseKitDress.js";
 import { HOUSE_KIT } from "./houseKitConfig.js";
+import { pushGroundKit } from "./groundKit.js";
+import { pushStreetSigns } from "./streetSigns.js";
+import { pushRooftop } from "./rooftopKit.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -177,17 +180,19 @@ function pushEdge(buffers, building, edge, edgeIndex, traits) {
   const bays = rowBays(edge.length, edge.rowUnits ?? 0) ?? baysOf(edge.length);
   if (bays.count < 1) return;
   const frame = frameOf(edge);
-  if (FULL && edge.rowUnits) pushBlades(buffers, building, edge, frame);
+  if (FULL && edge.rowUnits && !buffers.kit) pushBlades(buffers, building, edge, frame);
   for (let storey = 1; storey < Math.min(building.levels, DETAIL.frameLevels); storey += 1) {
     if (building.district?.windows === false) continue;
     for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, rowOpening(building.opening, bay, bays, building.variant)), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
     if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits, building.index * 31 + storey);
   }
   const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
+  const grounded = Boolean(buffers.kit) && pushGroundKit(buffers.kit, building, edge, arcade);
   if (arcade && buffers.glow && ROW?.arcadeLamps) pushArcadeLamps(buffers.glow, edge, frame);
-  if (arcade && buffers.shopGlow) pushShopGlow(buffers.shopGlow, edge, frame);
+  if (arcade && buffers.shopGlow && !grounded) pushShopGlow(buffers.shopGlow, edge, frame);
   if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < traits.share.awning) pushAwning(buffers, edge, frame, pick(traits.awnings, building.index, 51 + edgeIndex));
-  if (buffers.kit && STYLE.districts.length === 0) pushKitFront(buffers.kit, building, edge, frame, arcade);
+  if (buffers.kit) pushStreetSigns(buffers.kit, building, edge, frame, arcade);
+  if (buffers.kit && !grounded && STYLE.districts.length === 0) pushKitFront(buffers.kit, building, edge, frame, arcade);
 }
 
 const FRONTS = new WeakMap();
@@ -211,6 +216,7 @@ function pushRoofKit(buffers, building, share) {
   const pitched = roofOf(building) !== null;
   const [x, z] = building.center;
   if (pitched || !insideRing(x, z, building.ring)) return;
+  if (buffers.kit && pushRooftop(buffers.kit, building, share)) return;
   if (hinted(buffers, roofTin(building), () => pushRoofExtras(buffers, building, share))) return;
   const { hut } = DETAIL.roof;
   if (building.district?.roofKit === false || hash(building.index, 60) > DETAIL.roof.share) return;

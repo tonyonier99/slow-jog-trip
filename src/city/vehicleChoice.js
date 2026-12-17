@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 66 條。
+// 規則見 docs/技術規範.md 第 9 節第 66、68 條。
 import { hash } from "./planMath.js";
 import { VEHICLES } from "./vehicleConfig.js";
 
@@ -19,8 +19,12 @@ export function withCarModel(car, salt) {
   return { ...car, model, length, width, tint };
 }
 
+const ACCESSORY_ODDS = Object.values(VEHICLES.accessories);
+
+const accessoriesOf = (salt) => ACCESSORY_ODDS.reduce((mask, odds, bit) => (hash(salt, VEHICLES.salt + 4 + bit) < odds ? mask + 2 ** bit : mask), 0);
+
 export function withScooterModel(scooter) {
   const salt = Math.round(scooter.x * 7.1) * 131 + Math.round(scooter.z * 5.3);
   const model = weighted(SCOOTER_ENTRIES, hash(salt, VEHICLES.salt + 2));
-  return { ...scooter, model, tint: pick(VEHICLES.scooterTints, hash(salt, VEHICLES.salt + 3)) };
+  return { ...scooter, model, tint: pick(VEHICLES.scooterTints, hash(salt, VEHICLES.salt + 3)), layer: accessoriesOf(salt) };
 }

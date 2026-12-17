@@ -11,6 +11,8 @@ import { DRESS } from "./dressConfig.js";
 import { namedLookOf } from "./buildingLooks.js";
 import { ROW, roofKindOf, rowVariant, rowWindowCode, withRowUnits } from "./rowLayout.js";
 import { rampEaves, rampHeight, rampOf, rampRoofTriangles } from "./rampRoof.js";
+import { groundOpenings } from "./groundLayout.js";
+import { pushGroundStrip } from "./groundWalls.js";
 
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -18,6 +20,7 @@ const NOT_FACADE = Object.freeze([0, 0, 0]);
 const NO_WINDOW = Object.freeze([0, 0, 0]);
 const UP = Object.freeze([0, 1, 0]);
 const NO_GRILLE = 2;
+const NO_GROUND = Object.freeze([-1, 0, 0, 0]);
 
 function levelsFor(building, index, area) {
   if (building.levels) return building.levels;
@@ -45,6 +48,8 @@ function walledIn(probe, mid, normal) {
   return Boolean(reached) && probe.inBuilding(...reached);
 }
 
+const arcadeAllowed = (named, use) => !CITY.arcade?.uses || (CITY.arcade.uses.includes(use) && !named?.name && !named?.names && named?.shop !== false);
+
 const pickOf = (list, index, salt) => (list?.length ? list[Math.floor(hash(index, salt) * list.length)] : null);
 
 export function describeBuildings(plan, probe) {
@@ -67,9 +72,9 @@ export function describeBuildings(plan, probe) {
         const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         const walled = walledIn(probe, mid, normal);
         const kind = walled ? null : probe.roadKindAt(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe);
-        const street = CITY.arcade?.streets && kind !== null ? probe.streetNameAt(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe) : null;
-        const shop = district?.shopFront === false || named?.shop === false ? false : (Boolean(district?.shopFront) && kind !== null) || FACADE.shopKinds.includes(kind) || Boolean(CITY.arcade?.streets?.includes(street)) || (kind === "lane" && hash(index, 11) < FACADE.laneShopShare);
-        return { a, b, length, normal, mid, shop, kind, street, faces: kind !== null, open: !walled && !probe.inBuilding(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe) };
+        const street = (CITY.arcade?.streets || CITY.houseKit) && kind !== null ? probe.streetNameAt(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe) : null;
+        const shop = district?.shopFront === false || named?.shop === false ? false : (Boolean(district?.shopFront) && kind !== null) || FACADE.shopKinds.includes(kind) || (Boolean(CITY.arcade?.streets?.includes(street)) && arcadeAllowed(named, building.use)) || (kind === "lane" && hash(index, 11) < FACADE.laneShopShare);
+        return { a, b, length, normal, mid, shop, kind, street, arcadeOk: arcadeAllowed(named, building.use), faces: kind !== null, open: !walled && !probe.inBuilding(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe) };
       });
       const opening = named?.window ? { ...windowOf(index, look), ...named.window } : windowOf(index, look);
       const wall = named?.wall ?? pickOf(named?.walls, index, 4) ?? district?.wallFor?.(building, index) ?? pickOf(look.wallTextures, index, 4);
@@ -81,7 +86,7 @@ export function describeBuildings(plan, probe) {
 }
 
 function createBuffers() {
-  return { position: [], normal: [], uv: [], color: [], aFacade: [], aSeed: [], aWindow: [] };
+  return { position: [], normal: [], uv: [], color: [], aFacade: [], aSeed: [], aWindow: [], ...(CITY.houseKit ? { aGround: [] } : {}) };
 }
 
 function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, seed) {
@@ -92,6 +97,7 @@ function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, see
   buffers.aFacade.push(...facade);
   buffers.aSeed.push(seed.value ?? seed);
   buffers.aWindow.push(...(seed.window ?? NO_WINDOW));
+  buffers.aGround?.push(...(seed.ground ?? NO_GROUND));
 }
 
 function ridgeAxis(building) {
@@ -117,8 +123,8 @@ function wallTop(building) {
   return building.levels * CITY.levelHeight + rim;
 }
 
-function wallQuad(buffers, { a, b, length, normal }, [low, high, highB = high], paint) {
-  const corners = [[a[0], low, a[1], 0, low], [b[0], low, b[1], length, low], [b[0], highB, b[1], length, highB], [a[0], high, a[1], 0, high]];
+function wallQuad(buffers, { a, b, length, normal, from = 0 }, [low, high, highB = high], paint) {
+  const corners = [[a[0], low, a[1], from, low], [b[0], low, b[1], from + length, low], [b[0], highB, b[1], from + length, highB], [a[0], high, a[1], from, high]];
   QUAD.forEach((corner) => {
     const [x, y, z, u, v] = corners[corner];
     pushVertex(buffers, [x, y, z], [normal[0], 0, normal[1]], [u, v], paint.color, paint.facade, paint.seed);
@@ -143,12 +149,15 @@ function pushWalls(buffers, building, color, seed) {
       wallQuad(buffers, edge, [0, rampHeight(ramp, edge.a), rampHeight(ramp, edge.b)], paint);
       return;
     }
+    const openings = groundOpenings(building, edge);
     if (!hasArcade(edge)) {
-      wallQuad(buffers, edge, [0, top], paint);
+      if (openings) pushGroundStrip(buffers, edge, [0, CITY.levelHeight], openings, paint, wallQuad);
+      wallQuad(buffers, edge, [openings ? CITY.levelHeight : 0, top], paint);
       return;
     }
     wallQuad(buffers, edge, [CITY.arcade.clear, top], paint);
-    wallQuad(buffers, arcadeBack(edge), [0, CITY.arcade.clear], paint);
+    if (openings) pushGroundStrip(buffers, arcadeBack(edge), [0, CITY.arcade.clear], openings, paint, wallQuad);
+    else wallQuad(buffers, arcadeBack(edge), [0, CITY.arcade.clear], paint);
     pushArcade(buffers, edge, { color: color.clone().multiplyScalar(CITY.arcade.shade), seed: paint.seed, facade: NOT_FACADE });
   });
 }
@@ -280,7 +289,7 @@ function pushDress(buffers, building, seed) {
 
 function toMesh(buffers, material) {
   const geometry = new THREE.BufferGeometry();
-  const sizes = { position: 3, normal: 3, uv: 2, color: 3, aFacade: 3, aSeed: 1, aWindow: 3 };
+  const sizes = { position: 3, normal: 3, uv: 2, color: 3, aFacade: 3, aSeed: 1, aWindow: 3, ...(buffers.aGround ? { aGround: 4 } : {}) };
   Object.entries(sizes).forEach(([name, size]) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(buffers[name], size)));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = true;

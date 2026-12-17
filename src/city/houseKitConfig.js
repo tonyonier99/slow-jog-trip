@@ -7,6 +7,8 @@ export const HOUSE_KIT = Object.freeze({
   models: "house_kit.glb",
   texture: "house_kit",
   alphaCut: 0.5,
+  signSurface: Object.freeze({ rough: 0.5, glow: 1.6 }),
+  stretchEdge: 0.003,
   legacyTile: "paint",
   homeUses: list("house", "terrace", "apartments", "residential", "detached", "semidetached_house", "yes"),
   frame: Object.freeze({ light: "aluminum", dark: "darkFrame", tint: 0xffffff }),

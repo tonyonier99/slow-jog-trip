@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 66 條。
+// 規則見 docs/技術規範.md 第 9 節第 66、68 條。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { INSTANCES } from "./cityConfig.js";
@@ -13,7 +13,9 @@ function prepared(geometry) {
   const flipped = Float32Array.from(uv.array, (value, index) => (index % 2 === 1 ? 1 - value : value));
   const color = geometry.getAttribute("color");
   const shade = color ? Float32Array.from({ length: color.count * 3 }, (_, index) => color.getComponent(Math.floor(index / 3), index % 3)) : null;
-  const copy = new THREE.BufferGeometry().setIndex(geometry.index).setAttribute("position", geometry.getAttribute("position")).setAttribute("normal", geometry.getAttribute("normal")).setAttribute("uv", new THREE.BufferAttribute(flipped, 2));
+  const tags = geometry.getAttribute("uv1");
+  const accessory = tags ? Float32Array.from({ length: tags.count }, (_, index) => tags.getX(index)) : new Float32Array(uv.count);
+  const copy = new THREE.BufferGeometry().setIndex(geometry.index).setAttribute("position", geometry.getAttribute("position")).setAttribute("normal", geometry.getAttribute("normal")).setAttribute("uv", new THREE.BufferAttribute(flipped, 2)).setAttribute("accessory", new THREE.BufferAttribute(accessory, 1));
   return shade ? copy.setAttribute("color", new THREE.BufferAttribute(shade, 3)) : copy;
 }
 
@@ -41,11 +43,23 @@ function bands(kind, range) {
   return VEHICLES.levels[kind][QUALITY.id].map(({ level, upTo }, index, tiers) => ({ level, from: index === 0 ? 0 : tiers[index - 1].upTo + gap, range: Math.min(upTo, range) })).filter(({ from, range: to }) => to > from);
 }
 
-function modelPieces(kit, model, list, kind, options) {
-  return bands(kind, options.range).map(({ level, from, range }) => {
+const meshModel = (kind, model, level) => VEHICLES.shared[kind]?.[QUALITY.id][level]?.[model] ?? model;
+const sizesOf = (kind) => (kind === "scooter" ? VEHICLES.scooters : VEHICLES.cars);
+
+function standIn(kind, item, mesh) {
+  if (mesh === item.model) return item;
+  const sizes = sizesOf(kind);
+  return { ...item, scale: sizes[item.model].length / sizes[mesh].length };
+}
+
+function bandPieces(kit, list, kind, { level, from, range }, options) {
+  const models = [...new Set(list.map(({ model }) => meshModel(kind, model, level)))];
+  return models.map((model) => {
+    const members = list.filter((item) => meshModel(kind, item.model, level) === model).map((item) => standIn(kind, item, model));
     const geometry = kit.meshes[`${model}_${level}`];
     if (!geometry) throw new Error(`車輛模型檔裡找不到 ${model}_${level}`);
-    return placeInstances([{ geometry, material: kit.body, tinted: true, loaded: true }], list, { castShadow: options.castShadow && level === 0, range, from, shadowReach: options.shadowReach });
+    const piece = kind === "scooter" ? { geometry, material: kit.body, tinted: true, loaded: true, layered: true } : { geometry, material: kit.body, tinted: true, loaded: true };
+    return placeInstances([piece], members, { castShadow: options.castShadow && VEHICLES.castShadow[kind] && level === 0, range, from, shadowReach: options.shadowReach });
   });
 }
 
@@ -56,8 +70,7 @@ function shadowPiece(kit, list, kind) {
 }
 
 function fill(group, kit, list, kind, options) {
-  const models = [...new Set(list.map(({ model }) => model))];
-  const pieces = [...models.flatMap((model) => modelPieces(kit, model, list.filter((item) => item.model === model), kind, options)), shadowPiece(kit, list, kind)];
+  const pieces = [...bands(kind, options.range).flatMap((band) => bandPieces(kit, list, kind, band, options)), shadowPiece(kit, list, kind)];
   pieces.forEach((piece) => group.add(piece));
   return pieces.map((piece) => piece.userData.rebuild);
 }

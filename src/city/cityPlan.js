@@ -21,6 +21,7 @@ import { edgeOf, withEdgeAreas, withEdgeGreens, withEdgeTrees } from "../venue/e
 import { gateObstacles, gateSolids, withoutHidden } from "../venue/campusGatePlan.js";
 import { huilanStops } from "./huilanPlan.js";
 import { planRoadside, withRoadsideScooters } from "./roadsidePlan.js";
+import { parkedTwoWheelers, planScooterRows, withScooterRows } from "./scooterRows.js";
 import { marketEdges, shedObstacles, stallObstacles, stallSpots, withoutMarketSheds } from "./nightMarketPlan.js";
 
 function withAdditions(plan, additions) {
@@ -69,6 +70,8 @@ export function prepareCity(source) {
   const fronts = marketEdges(buildings, plan.roads, placing);
   const stalls = stallSpots(plan.roads, placing, base.isWalkable, [...placed.obstacles, ...clutter.obstacles, ...parked.obstacles, ...posts]);
   const live = createLiveObstacles();
-  const collision = withObstacles(base, [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : []), ...stallObstacles(stalls), ...posts], live);
-  return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside, venue, roadside, market: { sheds, stalls, fronts } };
+  const others = [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : []), ...stallObstacles(stalls), ...posts];
+  const rows = planScooterRows(buildings, shown.roads, placing, [...others, ...parkedTwoWheelers(clutter)]);
+  const collision = withObstacles(base, [...others, ...rows.obstacles], live);
+  return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter: withScooterRows(clutter, rows), placed, parked, landmarks, collision, live, canopies, waterside, venue, roadside, market: { sheds, stalls, fronts } };
 }

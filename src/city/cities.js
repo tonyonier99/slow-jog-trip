@@ -263,7 +263,7 @@ export const CITIES = Object.freeze({
     windowWide: Object.freeze([0.46, 0.8]),
     windowTall: Object.freeze([0.42, 0.6]),
     pitchedRoof: null,
-    arcade: null,
+    arcade: Object.freeze({ depth: 3, clear: 3, column: 0.45, spacing: 4.5, minLength: 4.5, shade: 0.72, streets: Object.freeze(["民權路", "中美路", "府前路"]), uses: Object.freeze(["house", "yes", "terrace", "apartments", "residential"]) }),
     paving: Object.freeze({ texture: "concrete_pavement", tile: 3, tint: 0xb4b8bd }),
     groundPaved: true,
     settLanes: false,

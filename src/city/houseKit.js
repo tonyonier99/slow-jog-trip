@@ -1,9 +1,10 @@
-// 規則見 docs/技術規範.md 第 9 節第 67 條。
+// 規則見 docs/技術規範.md 第 9 節第 67、69 條。
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CITY } from "./cityConfig.js";
 import { HOUSE_KIT } from "./houseKitConfig.js";
 import { injectAfter, injectInstead } from "../shaderInject.js";
+import { FACADE_NIGHT } from "./facadeNight.js";
 
 async function fetchLayout() {
   const response = await fetch(`${HOUSE_KIT.folder}/${HOUSE_KIT.layout}`);
@@ -11,7 +12,7 @@ async function fetchLayout() {
   const layout = await response.json().catch(() => {
     throw new Error("房子零件圖集說明讀不出來（不是合法的 JSON）");
   });
-  if (!layout?.tiles || !Array.isArray(layout.models) || !Number.isFinite(layout.pad) || !Number.isFinite(layout.atlas)) throw new Error("房子零件圖集說明缺少格子或模型清單");
+  if (!layout?.tiles || !Array.isArray(layout.models) || !Number.isFinite(layout.pad) || !Number.isFinite(layout.atlas) || !Number.isFinite(layout.width)) throw new Error("房子零件圖集說明缺少格子、尺寸或模型清單");
   return layout;
 }
 
@@ -41,11 +42,14 @@ export async function loadHouseKit() {
   return Object.freeze({ layout, tiles: tilesOf(layout), models: Object.freeze(models) });
 }
 
-const SAMPLE_HEAD = (cap) => `
+const SAMPLE_HEAD = (cap, glow) => `
 varying vec4 vKitTile;
+uniform sampler2D kitSigns;
+uniform float uNight;
+bool kitSigned() { return vKitTile.z < 0.0; }
 vec4 kitSample(sampler2D atlas, vec2 uv) {
   bool tiled = vKitTile.z > 0.0;
-  vec2 span = tiled ? vKitTile.zw : vec2(1.0);
+  vec2 span = tiled ? vec2(vKitTile.z, abs(vKitTile.w)) : vec2(1.0);
   vec2 dx = dFdx(uv) * span;
   vec2 dy = dFdy(uv) * span;
   float widest = max(length(dx), length(dy));
@@ -53,13 +57,21 @@ vec4 kitSample(sampler2D atlas, vec2 uv) {
   vec2 at = tiled ? vKitTile.xy + fract(uv) * span : uv;
   return textureGrad(atlas, at, dx * keep, dy * keep);
 }
+vec4 kitMap(sampler2D atlas, vec2 uv) {
+  if (!kitSigned()) return kitSample(atlas, uv);
+  return texture(kitSigns, vKitTile.xy + clamp(uv, 0.0, 1.0) * vec2(-vKitTile.z, abs(vKitTile.w)));
+}
+vec4 kitPlain(sampler2D atlas, vec2 uv, vec4 sign) {
+  return kitSigned() ? sign : kitSample(atlas, uv);
+}
+float kitGlow() { return vKitTile.w < 0.0 ? uNight * ${glow} : 0.0; }
 `;
 
 const SAMPLED = Object.freeze([
-  ["map_fragment", "texture2D( map, vMapUv )", "kitSample( map, vMapUv )"],
-  ["normal_fragment_maps", "texture2D( normalMap, vNormalMapUv )", "kitSample( normalMap, vNormalMapUv )"],
-  ["roughnessmap_fragment", "texture2D( roughnessMap, vRoughnessMapUv )", "kitSample( roughnessMap, vRoughnessMapUv )"],
-  ["metalnessmap_fragment", "texture2D( metalnessMap, vMetalnessMapUv )", "kitSample( metalnessMap, vMetalnessMapUv )"],
+  ["map_fragment", "texture2D( map, vMapUv )", "kitMap( map, vMapUv )"],
+  ["normal_fragment_maps", "texture2D( normalMap, vNormalMapUv )", "kitPlain( normalMap, vNormalMapUv, vec4(0.5, 0.5, 1.0, 1.0) )"],
+  ["roughnessmap_fragment", "texture2D( roughnessMap, vRoughnessMapUv )", `kitPlain( roughnessMap, vRoughnessMapUv, vec4(1.0, ${HOUSE_KIT.signSurface.rough.toFixed(2)}, 0.0, 1.0) )`],
+  ["metalnessmap_fragment", "texture2D( metalnessMap, vMetalnessMapUv )", "kitPlain( metalnessMap, vMetalnessMapUv, vec4(1.0, 1.0, 0.0, 1.0) )"],
 ]);
 
 function resampled(chunk, from, to) {
@@ -68,22 +80,26 @@ function resampled(chunk, from, to) {
   return source.split(from).join(to);
 }
 
-const ALPHA_FROM_PACKED = "\ndiffuseColor.a *= kitSample( roughnessMap, vRoughnessMapUv ).r;";
+const ALPHA_FROM_PACKED = "\ndiffuseColor.a *= kitPlain( roughnessMap, vRoughnessMapUv, vec4(1.0) ).r;";
+const GLOW = "\ntotalEmissiveRadiance += diffuseColor.rgb * kitGlow();";
 
-function patchShader(shader, cap) {
+function patchShader(shader, cap, signs) {
+  shader.uniforms.kitSigns = { value: signs };
+  shader.uniforms.uNight = FACADE_NIGHT;
   shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "attribute vec4 kitTile;\nvarying vec4 vKitTile;"), "#include <begin_vertex>", "vKitTile = kitTile;");
-  let fragment = injectAfter(shader.fragmentShader, "#include <common>", SAMPLE_HEAD(cap));
+  let fragment = injectAfter(shader.fragmentShader, "#include <common>", SAMPLE_HEAD(cap, HOUSE_KIT.signSurface.glow.toFixed(2)));
   SAMPLED.forEach(([chunk, from, to]) => {
     fragment = injectInstead(fragment, `#include <${chunk}>`, resampled(chunk, from, to));
   });
+  fragment = injectAfter(fragment, "#include <emissivemap_fragment>", GLOW);
   shader.fragmentShader = injectAfter(fragment, "#include <alphamap_fragment>", ALPHA_FROM_PACKED);
 }
 
-export function createHouseMaterial(textures, house) {
+export function createHouseMaterial(textures, house, signs) {
   const set = textures.set(HOUSE_KIT.texture);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, map: set.map, normalMap: set.normalMap, roughnessMap: set.roughnessMap, metalnessMap: set.roughnessMap, roughness: 1, metalness: 1, alphaTest: HOUSE_KIT.alphaCut });
-  const cap = (house.layout.pad / house.layout.atlas / 2).toFixed(6);
-  material.onBeforeCompile = (shader) => patchShader(shader, cap);
+  const cap = (house.layout.pad / Math.max(house.layout.atlas, house.layout.width) / 2).toFixed(6);
+  material.onBeforeCompile = (shader) => patchShader(shader, cap, signs);
   material.customProgramCacheKey = () => "house-kit";
   return material;
 }

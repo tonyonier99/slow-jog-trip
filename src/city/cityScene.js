@@ -65,6 +65,9 @@ import { createBakedShade } from "./bakedShade.js";
 import { createVenue } from "../venue/venueScene.js";
 import { routeFrom } from "../session/tourRoute.js";
 import { createHouseMaterial, loadHouseKit } from "./houseKit.js";
+import { createSignAtlas } from "./signAtlas.js";
+import { SIGN_ATLAS } from "./signConfig.js";
+import { QUALITY } from "../quality.js";
 
 const MS_PER_SECOND = 1000;
 const PLAN_LISTS = Object.freeze(["roads", "buildings", "areas", "points"]);
@@ -163,7 +166,8 @@ export function createKit(renderer, loaded) {
   const mats = { ...worn, asphalt: CITY.roadTracks ? withRoadTracks(worn.asphalt) : worn.asphalt, paving: createPaving(textures) };
   const locale = localeFor(CITY.country);
   const kit = { textures, mats, loaded, locale, facade: createFacadeMaterials(textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale), promenade: CITY.river ? createPromenadeMaterials(mats.concrete) : null };
-  const house = loaded.house ? { ...loaded.house, material: createHouseMaterial(textures, loaded.house) } : null;
+  const signs = loaded.house ? createSignAtlas(SIGN_ATLAS.size[QUALITY.id] ?? SIGN_ATLAS.size.high) : null;
+  const house = loaded.house ? { ...loaded.house, signs: signs.cells, material: createHouseMaterial(textures, loaded.house, signs.texture) } : null;
   return { ...kit, house, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
 }
 

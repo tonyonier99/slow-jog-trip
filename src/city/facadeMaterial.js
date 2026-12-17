@@ -8,6 +8,8 @@ import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
 import { houseWearOf } from "./houseWear.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
+import { GROUND_FRAGMENT_HEAD, GROUND_GATE, GROUND_KEY, GROUND_PAINT, GROUND_VERTEX_BODY, GROUND_VERTEX_HEAD } from "./groundShader.js";
+import { AGE_SILL, houseAgeOf } from "./houseAge.js";
 import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
 
 const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
@@ -23,6 +25,7 @@ varying vec2 vWall;
 varying vec3 vFacade;
 varying float vSeed;
 ${ROOM_VERTEX_HEAD}
+${GROUND_VERTEX_HEAD}
 `;
 
 const VERTEX_TILE = `
@@ -37,6 +40,7 @@ vFacade = aFacade;
 vSeed = aSeed;
 vWindow = aWindow;
 ${ROOM_VERTEX_BODY}
+${GROUND_VERTEX_BODY}
 `;
 
 const FRAGMENT_HEAD = `
@@ -61,6 +65,7 @@ float vnoise(vec2 p) {
 float inside(float v, float lo, float hi) { return step(lo, v) * step(v, hi); }
 ${ROOM_FRAGMENT_HEAD}
 ${ROW_HEAD}
+${GROUND_FRAGMENT_HEAD}
 `;
 
 const FRAGMENT_COLOR = `
@@ -78,7 +83,7 @@ if (vFacade.x > 0.0) {
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.9, 0.8), 0.5 * smoothstep(0.62, 0.95, vnoise(vWall.xy * vec2(0.5, 0.9) + vSeed * 7.0)) * (1.0 - grimeBase * 0.6));
   ${WALL_PATCH}
   ${ROW_WALL}
-  if (bays >= 1.0 && storeyId < vFacade.z) {
+  if (bays >= 1.0 && storeyId < vFacade.z ${GROUND_GATE}) {
     float bx = vWall.x / (vFacade.x / bays);
     float bayId = floor(bx);
     float lx = fract(bx);
@@ -150,6 +155,7 @@ if (vFacade.x > 0.0) {
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.7), sill);
     diffuseColor.rgb *= 1.0 - 0.22 * sillShade;
     ${SILL_DRIPS}
+    ${AGE_SILL}
     ${RECESS_SLAB}
     ${ROW_SIGN}
     vec3 wallTone = diffuseColor.rgb;
@@ -163,6 +169,7 @@ if (vFacade.x > 0.0) {
     facadeLit = facadeGlass * awake;
     facadeAwake = awake;
   }
+  ${GROUND_PAINT}
 }
 ${ROOF_LOOK}
 ${TRIM_WEATHER}
@@ -181,6 +188,7 @@ function wallMaterial(textures, name, night) {
   const tile = { value: 1 / (FACADE.tileMeters[name] ?? FACADE.textureTile) };
   material.color.setScalar(CITY.facadeGain?.[name] ?? FACADE.gain[name] ?? 1);
   const wear = houseWearOf(name);
+  const age = houseAgeOf(name);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = night;
     shader.uniforms.uSpill = FACADE_SPILL;
@@ -189,13 +197,13 @@ function wallMaterial(textures, name, night) {
     shader.vertexShader = after(vertex, "#include <begin_vertex>", VERTEX_BODY);
     let fragment = after(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD);
     fragment = after(fragment, "#include <clipping_planes_pars_fragment>", RECESS_HEAD);
-    fragment = after(fragment, "#include <color_fragment>", FRAGMENT_COLOR + wear.glsl);
+    fragment = after(fragment, "#include <color_fragment>", FRAGMENT_COLOR + wear.glsl + age.glsl);
     fragment = after(fragment, "#include <roughnessmap_fragment>", GLASS_ROUGH);
     fragment = after(fragment, "#include <metalnessmap_fragment>", GLASS_METAL);
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}`;
   return material;
 }
 

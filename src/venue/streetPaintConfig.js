@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 57 條。
+// 規則見 docs/技術規範.md 第 9 節第 57、68 條。
 const at = (x, z) => Object.freeze([x, z]);
 const mark = (kind, from, to, width, pitch = 0, tone = null) => Object.freeze({ kind, from: at(...from), to: at(...to), width, pitch, tone });
 
@@ -6,7 +6,7 @@ export const CURB_PARKING = Object.freeze({
   salt: 61,
   wobble: 0.25,
   kinds: Object.freeze({
-    scooter: Object.freeze({ pitch: 1, vehicle: "scooter", share: 0.45 }),
+    scooter: Object.freeze({ pitch: 1, vehicle: "scooter", share: 0.8 }),
     taxi: Object.freeze({ pitch: 6, vehicle: "car", share: 0.7, model: "sedan", tint: 0xe5b52a }),
   }),
 });
@@ -52,5 +52,7 @@ export const STREET_PAINT = Object.freeze({
     mark("zebra", [91.4, -251.7], [87.4, -254.7], 4),
     mark("zebra", [80.2, -260.5], [76.2, -263.5], 4),
     mark("bays", [127.5, -301.7], [161.9, -345.5], 2.2, 6),
+    mark("bays", [77.8, -234.1], [88.9, -248.3], 1.9, 1),
+    mark("bays", [109.8, -275.1], [127.0, -297.2], 1.9, 1),
   ]),
 });

@@ -7,6 +7,7 @@ import { frameOf as frameOfEdge } from "./detailBuffers.js";
 import { hash } from "./planMath.js";
 import { QUALITY } from "../quality.js";
 import { pushModel, pushTiledBox, pushTiledPanel, pushTwoSided, tileOf } from "./houseKitParts.js";
+import { WEAR } from "./houseFrontConfig.js";
 
 const FULL = QUALITY.id === "high";
 const tone = (hex) => new THREE.Color(hex);
@@ -70,6 +71,17 @@ export function kitCooler(kit, frame, rect, seed) {
   const { width, height } = sizeOf(kit, name);
   const top = rect.low - K.cooler.drop;
   pushModel(kit, name, frame, [rect.right - width / 2, top - height, K.cooler.gap], pickTone(K.cooler.tints, seed, K.salts.coolerTone));
+  if (CITY.houseKit) pushDrip(kit, frame, rect.right - width / 2, top - height, width, seed);
+}
+
+function pushDrip(kit, frame, middle, top, width, seed) {
+  const { tile: name, length, widen, proud, shade, edge } = WEAR.stain;
+  const tile = tileOf(kit, name);
+  const reach = length[0] + (length[1] - length[0]) * hash(seed, WEAR.salts.stain);
+  const [from, to, low] = [middle - (width * widen) / 2, middle + (width * widen) / 2, top - reach];
+  const at = atFrame(frame);
+  const [u0, u1] = [edge * tile.meters, (1 - edge) * tile.meters];
+  pushTiledPanel(kit, [at(from, low, proud), at(to, low, proud), at(to, top, proud), at(from, top, proud)], outOf(frame), WHITE.clone().multiplyScalar(shade), tile, [[u0, u0], [u1, u0], [u1, u1], [u0, u1]]);
 }
 
 export function kitHood(kit, frame, rect, color) {

@@ -5,6 +5,7 @@ import { frameOf, pushBox } from "./detailBuffers.js";
 import { hinted } from "./houseKitParts.js";
 import { HOUSE_KIT } from "./houseKitConfig.js";
 import { hash } from "./planMath.js";
+import { solidSpans } from "./groundLayout.js";
 
 const tone = (hex) => new THREE.Color(hex);
 const CLOTHES = EXTRAS.laundry.colors.map(tone);
@@ -78,7 +79,8 @@ export function pushExtras(buffers, building, balcony) {
     const frame = frameOf(edge);
     if (flat) hinted(buffers, HOUSE_KIT.roof.copingTile, () => pushParapet(buffers, frame, edge, building));
     if (!edge.faces) return;
-    hinted(buffers, HOUSE_KIT.plinth.tile, () => pushBox(buffers, frame, [0, edge.length], [0, EXTRAS.plinth.height], [0, EXTRAS.plinth.out], PLINTH));
+    const spans = buffers.kit ? solidSpans(building, edge) : [[0, edge.length]];
+    hinted(buffers, HOUSE_KIT.plinth.tile, () => spans.forEach((span) => pushBox(buffers, frame, span, [0, EXTRAS.plinth.height], [0, EXTRAS.plinth.out], PLINTH)));
     if (banded && !balcony) pushBands(buffers, frame, edge, building);
     if (!balcony || edge.length < DETAIL.balcony.minLength) return;
     for (let storey = 1; storey < building.levels; storey += 1) {

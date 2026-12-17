@@ -56,7 +56,7 @@ function pushParapets(buffers, building, roof) {
   building.edges.forEach((edge) => hinted(buffers, HOUSE_KIT.roof.copingTile, () => pushBox(buffers, frameOf(edge), [0, edge.length], [roof, roof + height], [-thick, nudge], PALETTE.parapet)));
 }
 
-function doorSpan(building, edge) {
+export function doorSpan(building, edge) {
   if (edge.length < PARTS.roller.minFront) return null;
   const width = Math.min(PARTS.roller.width, edge.length * FARM.door.share);
   const fromEnd = hash(building.index, FARM.salts.doorSide) < 0.5;

@@ -6,7 +6,7 @@ const SIDES = Object.freeze([[1, 0], [0, 1], [-1, 0], [0, -1]]);
 const shifted = ([x, z], [nx, nz], distance) => [x + nx * distance, z + nz * distance];
 const inward = (edge) => [-edge.normal[0], -edge.normal[1]];
 
-export const hasArcade = (edge) => Boolean(CITY.arcade) && edge.shop && edge.length >= CITY.arcade.minLength && (!CITY.arcade.streets || CITY.arcade.streets.includes(edge.street));
+export const hasArcade = (edge) => Boolean(CITY.arcade) && edge.shop && edge.arcadeOk !== false && edge.length >= CITY.arcade.minLength && (!CITY.arcade.streets || CITY.arcade.streets.includes(edge.street));
 
 export function arcadeBack(edge) {
   return { ...edge, a: shifted(edge.a, inward(edge), CITY.arcade.depth), b: shifted(edge.b, inward(edge), CITY.arcade.depth) };
@@ -35,6 +35,7 @@ function pushFlat(buffers, corners, normal, paint) {
     buffers.aFacade.push(...paint.facade);
     buffers.aSeed.push(paint.seed.value);
     buffers.aWindow.push(0, 0, 0);
+    buffers.aGround?.push(-1, 0, 0, 0);
   });
 }
 

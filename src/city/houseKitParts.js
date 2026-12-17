@@ -14,7 +14,7 @@ const BOX_FACES = Object.freeze([
 const SOLID_FACES = Object.freeze([...BOX_FACES, Object.freeze({ corners: [0, 1, 2, 3], normal: [0, 0, -1], plane: "front" })]);
 
 export function createKitBuffers(house) {
-  return { position: [], normal: [], color: [], uv: [], tile: [], tiles: house.tiles, models: house.models };
+  return { position: [], normal: [], color: [], uv: [], tile: [], tiles: house.tiles, models: house.models, signs: house.signs ?? null };
 }
 
 export const tileOf = (kit, name) => kit.tiles[name] ?? kit.tiles[HOUSE_KIT.legacyTile];
@@ -37,6 +37,18 @@ function windingMatches(points, normal) {
 export function pushTiledPanel(kit, points, normal, color, tile, uvs) {
   const order = windingMatches(points, normal) ? [0, 1, 2, 3] : [0, 3, 2, 1];
   QUAD.forEach((corner) => pushVertex(kit, points[order[corner]], normal, color, uvs[order[corner]].map((value) => value / tile.meters), tile.rect));
+}
+
+const LOW = HOUSE_KIT.stretchEdge;
+const HIGH = 1 - HOUSE_KIT.stretchEdge;
+const STRETCH = Object.freeze([[LOW, LOW], [HIGH, LOW], [HIGH, HIGH], [LOW, HIGH]]);
+
+export const litRect = (rect, lit) => (lit ? [rect[0], rect[1], rect[2], -rect[3]] : rect);
+export const signRect = (cell, lit) => [cell.u0, cell.v0, -(cell.u1 - cell.u0), (lit ? -1 : 1) * (cell.v1 - cell.v0)];
+
+export function pushStretched(kit, points, normal, color, rect) {
+  const order = windingMatches(points, normal) ? [0, 1, 2, 3] : [0, 3, 2, 1];
+  QUAD.forEach((corner) => pushVertex(kit, points[order[corner]], normal, color, STRETCH[order[corner]], rect));
 }
 
 export function pushTwoSided(kit, points, normal, color, tile, uvs) {
