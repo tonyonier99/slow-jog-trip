@@ -61,6 +61,13 @@ function slotsOf(length, seed) {
   return slots;
 }
 
+function clusterOf(slots, seed, most) {
+  if (!most || slots.length <= 1) return slots;
+  const count = Math.min(slots.length, 1 + Math.floor(hash(seed, R.salt + 9) * most));
+  const start = Math.floor(hash(seed, R.salt + 10) * (slots.length - count + 1));
+  return slots.slice(start, start + count);
+}
+
 function rowOnEdge(building, edge, edgeIndex, zone) {
   const seed = building.index * 41 + edgeIndex;
   const share = edge.shop ? zone.fronts : zone.homes;
@@ -68,8 +75,8 @@ function rowOnEdge(building, edge, edgeIndex, zone) {
   if (QUALITY.id === "low" && hash(seed, R.salt + 2) >= R.low) return [];
   const along = [(edge.b[0] - edge.a[0]) / edge.length, (edge.b[1] - edge.a[1]) / edge.length];
   const heading = hash(seed, R.salt + 3) < 0.5 ? edge.normal : [-edge.normal[0], -edge.normal[1]];
-  return slotsOf(edge.length, seed)
-    .filter(({ s, salt }) => hash(salt, R.salt + 4) >= R.gap && (edge.shop || doorFree(edge, s)))
+  const open = slotsOf(edge.length, seed).filter(({ s, salt }) => hash(salt, R.salt + 4) >= R.gap && (edge.shop || doorFree(edge, s)));
+  return clusterOf(open, seed, zone.most)
     .map(({ s, salt }) => {
       const skew = hash(salt, R.salt + 5) < R.skew ? (hash(salt, R.salt + 6) < 0.5 ? -1 : 1) * R.skewTurn : 0;
       const yaw = yawOf(heading) + (hash(salt, R.salt + 7) - 0.5) * 2 * R.wobble + skew;

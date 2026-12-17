@@ -3,6 +3,7 @@ import { createArmRig } from "../people/armRig.js";
 import { armsFromSpec } from "../people/armSpec.js";
 import { SWING, swingingArms } from "../people/armSwing.js";
 import { loadCharacter, spawn } from "../people/character.js";
+import { farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
 import { blowOf, clipTime, landed, reactionLength } from "./athleteHits.js";
 import { laneRunner, laneStep, shuttleRunner, shuttleStep, stroller, strollStep } from "./athleteMoves.js";
@@ -12,7 +13,9 @@ import { ATHLETES, HITS } from "./venueConfig.js";
 const between = ([low, high], roll) => low + (high - low) * roll;
 
 function cast(character, group, moves) {
-  const model = spawn(character, randomWear(character.entry, Math.random));
+  const wear = randomWear(character.entry, Math.random);
+  const model = spawn(character, wear);
+  const look = farBodyFor(model, character, wear);
   const rig = createArmRig(model);
   const mixer = new THREE.AnimationMixer(model);
   const actions = moves.map(({ clip, fullSpeed }, index) => {
@@ -23,7 +26,7 @@ function cast(character, group, moves) {
   });
   model.visible = false;
   group.add(model);
-  return { model, mixer, rig, actions, character, owed: 0, shadowed: true, hittable: true, hits: [], reaction: null };
+  return { model, look, mixer, rig, actions, character, owed: 0, hittable: true, hits: [], reaction: null };
 }
 
 const gaitMove = (character, name) => ({ clip: character.gait(name).moving, fullSpeed: character.gait(name).fullSpeed });
@@ -91,12 +94,6 @@ function fixedOf(character, group, spot) {
   };
 }
 
-function shadows(model, on) {
-  model.traverse((node) => {
-    if (node.isMesh) node.castShadow = on;
-  });
-}
-
 function shown(athlete, pose, player) {
   const { behind, slowBeyond, shadowWithin } = ATHLETES.cull;
   const hideBeyond = QUALITY.id === "low" ? ATHLETES.cull.lowHideBeyond : ATHLETES.cull.hideBeyond;
@@ -142,12 +139,12 @@ function stepped(athlete, world, dt, frame) {
   if (!visible) return { ...next, owed: 0 };
   next.model.position.set(pose.x, pose.y, pose.z);
   next.model.rotation.y = pose.yaw;
-  if (shadowed !== next.shadowed) shadows(next.model, shadowed);
+  placeBody(next.look, next.model, world.sight, shadowed);
   const owed = next.owed + dt;
-  if (slow && frame % ATHLETES.cull.slowEvery !== 0) return { ...next, owed, shadowed };
+  if (slow && frame % ATHLETES.cull.slowEvery !== 0) return { ...next, owed };
   next.mixer.update(owed);
   if (posed) next.after?.(next.state);
-  return { ...next, owed: 0, shadowed };
+  return { ...next, owed: 0 };
 }
 
 function startSpots(layout, count, rules) {
@@ -201,10 +198,10 @@ export function createAthletes(layout, troupe) {
     group,
     ready,
     count: () => athletes.length,
-    update(player, dt, fists) {
+    update(player, dt, fists, sight) {
       frame += 1;
       seconds += dt;
-      const world = { player, fists, seconds };
+      const world = { player, fists, seconds, sight };
       const before = athletes;
       athletes = athletes.map((athlete) => stepped(athlete, world, dt, frame));
       return athletes.filter((athlete, index) => athlete.reaction && !before[index].reaction).map(({ reaction }) => ({ kind: reaction.kind, by: reaction.by }));

@@ -45,8 +45,8 @@ export const SCOOTER_ROWS = Object.freeze({
     }),
     qijiaochuan: Object.freeze({
       zones: Object.freeze([
-        zone("七腳川溪沿岸住家", area([-3892, -2600], [-2452, -1000]), { fronts: 0.7, homes: 0.55 }),
-        zone("其他", EVERYWHERE, { fronts: 0.35, homes: 0.15 }),
+        zone("七腳川溪沿岸住家", area([-3892, -2600], [-2452, -1000]), { fronts: 0.35, homes: 0.22, most: 3 }),
+        zone("其他", EVERYWHERE, { fronts: 0.15, homes: 0.06, most: 2 }),
       ]),
       keepClear: Object.freeze([]),
     }),

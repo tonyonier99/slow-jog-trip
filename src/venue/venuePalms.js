@@ -12,7 +12,10 @@ const unit = (v) => {
   return v.map((value) => value / length);
 };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const detail = () => (QUALITY.id === "low" ? { ...FAN_PALM.crown, ...FAN_PALM.low } : { ...FAN_PALM.crown, sides: FAN_PALM.trunk.sides });
+const detail = (level) => {
+  if (QUALITY.id === "low") return { ...FAN_PALM.crown, ...FAN_PALM.low };
+  return level === "far" ? { ...FAN_PALM.crown, ...FAN_PALM.far } : { ...FAN_PALM.crown, sides: FAN_PALM.trunk.sides };
+};
 
 function createSink() {
   const position = [];
@@ -93,21 +96,28 @@ function leaf(sink, top, index, seed, spec) {
   }
 }
 
-export function buildPalms(spots) {
-  const sink = createSink();
-  const spec = detail();
-  spots.forEach((base, index) => {
+export function fanPalmPieces(spots, level = "near") {
+  const spec = detail(level);
+  return spots.map((base, index) => {
+    const sink = createSink();
     const seed = index + 1;
     const top = trunk(sink, base, seed, spec.sides);
     Array.from({ length: spec.leaves }, (_, leafIndex) => leaf(sink, top, leafIndex, seed, spec));
+    return { root: [base[0], base[1]], position: sink.position, color: sink.color };
   });
+}
+
+export const fanPalmMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FAN_PALM.roughness, side: THREE.DoubleSide });
+
+export function buildPalms(spots) {
+  const pieces = fanPalmPieces(spots);
   const group = new THREE.Group();
   if (spots.length === 0) return group;
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(sink.position, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(sink.color, 3));
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(pieces.flatMap((piece) => piece.position), 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(pieces.flatMap((piece) => piece.color), 3));
   geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: FAN_PALM.roughness, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(geometry, fanPalmMaterial());
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);

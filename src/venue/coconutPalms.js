@@ -10,7 +10,10 @@ const TAU = 2 * Math.PI;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const between = ([low, high], share) => low + (high - low) * share;
 const add = (a, b, scale = 1) => [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale];
-const detail = () => (QUALITY.id === "low" ? { ...COCONUT_PALM.crown, ...COCONUT_PALM.low } : { ...COCONUT_PALM.crown, sides: COCONUT_PALM.trunk.sides });
+const detail = (level) => {
+  if (QUALITY.id === "low") return { ...COCONUT_PALM.crown, ...COCONUT_PALM.low };
+  return level === "far" ? { ...COCONUT_PALM.crown, ...COCONUT_PALM.far } : { ...COCONUT_PALM.crown, sides: COCONUT_PALM.trunk.sides };
+};
 
 function createSink() {
   const position = [];
@@ -65,27 +68,33 @@ function nuts(sink, top, seed) {
   });
 }
 
-function coconutGeometry(spots) {
-  const sink = createSink();
-  const spec = detail();
-  const crowns = spots.map((base, index) => {
+export function coconutPieces(spots, level = "near") {
+  const spec = detail(level);
+  return spots.map((base, index) => {
+    const sink = createSink();
     const seed = index + 101;
     const top = trunk(sink, base, seed, spec.sides);
-    if (QUALITY.id !== "low") nuts(sink, top, seed);
-    return { top, seed, crown: spec };
+    if (QUALITY.id !== "low" && level !== "far") nuts(sink, top, seed);
+    return { root: [base[0], base[1]], position: sink.position, color: sink.color, crown: { top, seed, crown: spec } };
   });
+}
+
+export const coconutMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: COCONUT_PALM.roughness, side: THREE.DoubleSide });
+
+function coconutGeometry(spots) {
+  const pieces = coconutPieces(spots);
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(sink.position, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(sink.color, 3));
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(pieces.flatMap((piece) => piece.position), 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(pieces.flatMap((piece) => piece.color), 3));
   geometry.computeVertexNormals();
-  return { geometry, crowns };
+  return { geometry, crowns: pieces.map((piece) => piece.crown) };
 }
 
 export function withCoconuts(palms, spots) {
   if (spots.length === 0) return palms;
   const { geometry, crowns } = coconutGeometry(spots);
   const fan = palms.children[0] ?? null;
-  const mesh = fan ? new THREE.Mesh(mergeGeometries([fan.geometry, geometry]), fan.material) : new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: COCONUT_PALM.roughness, side: THREE.DoubleSide }));
+  const mesh = fan ? new THREE.Mesh(mergeGeometries([fan.geometry, geometry]), fan.material) : new THREE.Mesh(geometry, coconutMaterial());
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return new THREE.Group().add(mesh, leafCardMesh(crowns, "frond"));

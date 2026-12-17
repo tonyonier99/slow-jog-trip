@@ -8,17 +8,9 @@ const LUMA = Object.freeze([0.2126, 0.7152, 0.0722]);
 const MAP_ANCHOR = "#include <map_fragment>";
 const loader = new THREE.TextureLoader();
 
-const DECLARE = `
-uniform sampler2D tintMask;
-uniform vec3 tintTo[${parts.length}];
-uniform vec3 tintFrom;
-uniform vec3 tintOn;
-`;
-
-const APPLY = `
-${MAP_ANCHOR}
+export const tintMath = (wornColor) => `
 {
-  vec3 worn = texture2D( tintMask, vMapUv ).rgb * tintOn;
+  vec3 worn = ${wornColor} * tintOn;
   float light = dot( diffuseColor.rgb, vec3( ${LUMA.join(", ")} ) );
   vec3 shade = min( vec3( light ) / tintFrom, vec3( ${maxShade.toFixed(2)} ) );
   diffuseColor.rgb = mix( diffuseColor.rgb, min( tintTo[ 0 ] * shade.r, vec3( 1.0 ) ), worn.r );
@@ -26,6 +18,14 @@ ${MAP_ANCHOR}
   diffuseColor.rgb = mix( diffuseColor.rgb, min( tintTo[ 2 ] * shade.b, vec3( 1.0 ) ), worn.b );
 }
 `;
+
+export const TINT_DECLARE = `
+uniform vec3 tintTo[${parts.length}];
+uniform vec3 tintFrom;
+uniform vec3 tintOn;
+`;
+
+const APPLY = `${MAP_ANCHOR}\n${tintMath("texture2D( tintMask, vMapUv ).rgb")}`;
 
 function lightOf(hex) {
   const color = new THREE.Color(hex);
@@ -50,18 +50,21 @@ export const wearable = (entry) => parts.filter((part) => Object.keys(masksOf(en
 
 export const isRecolored = (entry, colors) => wearable(entry).some((part) => colors?.[part]);
 
-function tinted(source, mask, entry, colors) {
-  const material = source.clone();
+export function tintUniforms(entry, colors) {
   const changed = parts.map((part) => (entry.tint?.[part] && colors[part] ? 1 : 0));
-  const uniforms = {
-    tintMask: { value: mask },
+  return {
     tintTo: { value: parts.map((part) => new THREE.Color(colors[part] ?? entry.tint?.[part] ?? 0xffffff)) },
     tintFrom: { value: new THREE.Vector3(...parts.map((part) => lightOf(entry.tint?.[part] ?? 0xffffff))) },
     tintOn: { value: new THREE.Vector3(...changed) },
   };
+}
+
+function tinted(source, mask, entry, colors) {
+  const material = source.clone();
+  const uniforms = { ...tintUniforms(entry, colors), tintMask: { value: mask } };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.fragmentShader = DECLARE + injectInstead(shader.fragmentShader, MAP_ANCHOR, APPLY);
+    shader.fragmentShader = `uniform sampler2D tintMask;\n${TINT_DECLARE}` + injectInstead(shader.fragmentShader, MAP_ANCHOR, APPLY);
   };
   material.customProgramCacheKey = () => "people-tint";
   material.userData = { ...material.userData, tinted: true };

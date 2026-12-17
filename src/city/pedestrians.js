@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { AVATAR, PEDESTRIANS } from "../config.js";
 import { loadCharacter, spawn } from "../people/character.js";
+import { farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
 import { distanceToSegment, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
@@ -40,7 +41,9 @@ function routeNear(ways, player, probe) {
 }
 
 function createWalker(character, group) {
-  const model = spawn(character, randomWear(character.entry, Math.random));
+  const wear = randomWear(character.entry, Math.random);
+  const model = spawn(character, wear);
+  const look = farBodyFor(model, character, wear);
   const mixer = new THREE.AnimationMixer(model);
   const pace = PEDESTRIANS.pace[0] + Math.random() * (PEDESTRIANS.pace[1] - PEDESTRIANS.pace[0]);
   const action = mixer.clipAction(character.clip(AVATAR.clips.walk.clip));
@@ -49,7 +52,7 @@ function createWalker(character, group) {
   action.play();
   model.visible = false;
   group.add(model);
-  return { model, mixer, pace, route: null, shadowed: true };
+  return { model, look, mixer, pace, route: null };
 }
 
 function castsShadow(model, player) {
@@ -58,22 +61,13 @@ function castsShadow(model, player) {
   return Math.hypot(dx, dz) <= PEDESTRIANS.shadowWithin && ahead > -PEDESTRIANS.shadowBehind;
 }
 
-function shaded(walker, player) {
-  const wanted = castsShadow(walker.model, player);
-  if (wanted === walker.shadowed) return walker;
-  walker.model.traverse((node) => {
-    if (node.isMesh) node.castShadow = wanted;
-  });
-  return { ...walker, shadowed: wanted };
-}
-
 function advanced(route, pace, dt) {
   const next = route.at + route.heading * pace * dt;
   const turned = next < 0 || next > route.length;
   return { ...route, heading: turned ? -route.heading : route.heading, at: Math.max(0, Math.min(route.length, next)) };
 }
 
-function stepped(walker, ways, player, probe, dt) {
+function stepped(walker, ways, player, probe, dt, sight) {
   const { model, mixer, pace } = walker;
   const gone = !walker.route || Math.hypot(model.position.x - player.x, model.position.z - player.z) > PEDESTRIANS.despawn;
   const current = gone ? routeNear(ways, player, probe) : walker.route;
@@ -83,7 +77,8 @@ function stepped(walker, ways, player, probe, dt) {
   model.position.set(route.from[0] + route.dir[0] * route.at, 0, route.from[1] + route.dir[1] * route.at);
   model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
   mixer.update(dt);
-  return shaded({ ...walker, route }, player);
+  placeBody(walker.look, model, sight, castsShadow(model, player));
+  return { ...walker, route };
 }
 
 async function castWalkers(troupe, group) {
@@ -115,14 +110,14 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
       ways = [...own, ...[...extras.values()].flat()];
       sinceLook = Infinity;
     },
-    update(player, dt) {
+    update(player, dt, sight) {
       if (walkers.length === 0) return;
       sinceLook += dt;
       if (sinceLook >= PEDESTRIANS.lookSeconds) {
         around = waysAround(ways, player);
         sinceLook = 0;
       }
-      walkers = walkers.map((walker) => stepped(walker, around, player, probe, dt));
+      walkers = walkers.map((walker) => stepped(walker, around, player, probe, dt, sight));
     },
   };
 }

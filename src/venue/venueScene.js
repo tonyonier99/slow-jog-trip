@@ -9,6 +9,7 @@ import { createFloods } from "./venueFloods.js";
 import { createVenueMaterials, quietNets } from "./venueMaterials.js";
 import { buildPalms } from "./venuePalms.js";
 import { withCoconuts } from "./coconutPalms.js";
+import { createPalmGrove } from "./palmLod.js";
 import { arcPieces, standPieces } from "./venueStands.js";
 import { landmarkPieces } from "./campusLandmarks.js";
 import { buildLandmarkGreens } from "./landmarkGreens.js";
@@ -26,6 +27,7 @@ import { buildEdgeGround } from "./edgeBuild.js";
 import { buildCampusGates } from "./campusGates.js";
 import { LOW_MATERIALS } from "./edgeConfig.js";
 import { QUALITY } from "../quality.js";
+import { withShadowProxy } from "../city/shadowProxy.js";
 
 const set = (pieces, { x, z, yaw }) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 
@@ -46,7 +48,7 @@ function structures(layout, textures, plan, grounded) {
     ...kerbPieces(layout.track),
   ];
   const kept = QUALITY.id === "low" ? pieces.map((item) => (LOW_MATERIALS[item.material] ? { ...item, material: LOW_MATERIALS[item.material] } : item)) : pieces;
-  return quietNets(assemble(kept, createVenueMaterials(textures, kept)));
+  return withShadowProxy(quietNets(assemble(kept, createVenueMaterials(textures, kept))));
 }
 
 export function createVenue(layout, textures, troupe, plan, plants, terrain = null) {
@@ -55,11 +57,13 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
   const fists = createFists();
   const things = createGrabbables(layout.things);
   const grounded = groundedPieces(layout);
+  const grove = QUALITY.id === "low" ? { group: withCoconuts(buildPalms(layout.palms), layout.coconuts), follow: () => {} } : createPalmGrove(layout.palms, layout.coconuts);
 
-  function update(player, dt, hands, arms) {
+  function update(player, dt, hands, arms, sight) {
     floods.follow(player);
+    grove.follow(player);
     const { thrown, bumps } = things.update(player, dt, hands, arms);
-    const blows = athletes.update(player, dt, [...fists(hands, arms, player, dt), ...thrown]);
+    const blows = athletes.update(player, dt, [...fists(hands, arms, player, dt), ...thrown], sight);
     things.struck(blows.map((blow) => blow.by).filter(Boolean));
     return { blows: blows.map((blow) => blow.kind), bumps };
   }
@@ -67,7 +71,7 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), withCoconuts(buildPalms(layout.palms), layout.coconuts), buildCampusGates(CITY.venue, textures, plants)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), grove.group, buildCampusGates(CITY.venue, textures, plants)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

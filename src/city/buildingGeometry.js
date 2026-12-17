@@ -12,6 +12,9 @@ import { namedLookOf } from "./buildingLooks.js";
 import { ROW, roofKindOf, rowVariant, rowWindowCode, withRowUnits } from "./rowLayout.js";
 import { rampEaves, rampHeight, rampOf, rampRoofTriangles } from "./rampRoof.js";
 import { groundOpenings } from "./groundLayout.js";
+import { withShadowProxy } from "./shadowProxy.js";
+import { splitIntoTiles } from "./tileSplit.js";
+import { QUALITY } from "../quality.js";
 import { pushGroundStrip } from "./groundWalls.js";
 
 const MIN_RING_POINTS = 3;
@@ -316,7 +319,8 @@ export function buildBuildings(buildings, materials, roofs) {
     if (CITY.dress) pushDress(buffersFor(byWall, DRESS.wall), building, seed);
   });
   const group = new THREE.Group();
-  byWall.forEach((buffers, wall) => group.add(toMesh(buffers, materials[wall])));
+  const wallTiles = CITY.wallTileTiers.includes(QUALITY.id);
+  byWall.forEach((buffers, wall) => group.add(wallTiles ? splitIntoTiles(toMesh(buffers, materials[wall])) : toMesh(buffers, materials[wall])));
   tiledMeshes(tiled, roofs).forEach((mesh) => group.add(mesh));
-  return group;
+  return withShadowProxy(group, { tiled: true });
 }

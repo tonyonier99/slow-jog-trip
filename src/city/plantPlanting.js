@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { placeInstances } from "./instances.js";
+import { placeViewedPlants } from "./plantView.js";
+import { SKY } from "../street/streetConfig.js";
 import { hash } from "./planMath.js";
 import { decalGeometry, impostorGeometry, impostorMaterial } from "./plantImpostor.js";
 import { MESH_ONLY, barkMaterial, decalMaterial, fadeBand, leafMaterial } from "./plantMaterials.js";
@@ -31,11 +33,16 @@ function impostors(kits, groups, { meshRange, far }, band) {
   return placeInstances([piece], spots, { range: far, from: meshRange > 0 ? band[0] : 0 });
 }
 
+function meshTier(kit, placements, band, range) {
+  if (SKY.shadows) return placeViewedPlants(meshParts(kit, band), placements, kit.manifest, range);
+  return placeInstances(meshParts(kit, band), placements, { castShadow: true, range });
+}
+
 function plantSet(kits, groups, ranges) {
   const live = groups.filter(({ placements }) => placements.length > 0);
   if (live.length === 0) return [];
   const band = fadeBand(ranges.meshRange);
-  const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => placeInstances(meshParts(kits[id], band), placements, { castShadow: true, range: ranges.meshRange })) : [];
+  const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => meshTier(kits[id], placements, band, ranges.meshRange)) : [];
   return [...meshes, impostors(live.map(({ id }) => kits[id]), live, ranges, band)];
 }
 

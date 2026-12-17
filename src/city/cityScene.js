@@ -39,6 +39,7 @@ import { buildSiteExtras, extraGlows } from "./qijiaochuanExtras.js";
 import { buildCanals } from "./canals.js";
 import { buildCanopies } from "./canopies.js";
 import { createMarketCrowd } from "./marketCrowd.js";
+import { createPeopleSight } from "../people/peopleSight.js";
 import { buildNightMarket } from "./nightMarket.js";
 import { stallGlows } from "./nightMarketPlan.js";
 import { createDetailCells } from "./detailCells.js";
@@ -48,6 +49,7 @@ import { loadTerrain as loadTerrainData } from "./terrainRing.js";
 import { buildRoadside } from "./roadsideKit.js";
 import { buildCars } from "./parkedCars.js";
 import { ringRefresher } from "./instances.js";
+import { viewPlants } from "./plantView.js";
 import { createDetailMaterial, startFacadeDetail } from "./facadeDetail.js";
 import { createRoofMaterials } from "./roofTiles.js";
 import { createLabelAtlas } from "./labels.js";
@@ -348,6 +350,7 @@ export async function createCity(container, report, startHint = null) {
   const refreshInstances = ringRefresher(scene);
   const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] });
   const aim = createChaseCamera(camera, collision.probe);
+  const sight = createPeopleSight(camera);
   const keepSmooth = createResolutionGovernor(renderer, composer);
 
   function render(player, body = NO_BODY) {
@@ -355,10 +358,12 @@ export async function createCity(container, report, startHint = null) {
     aim(player, body, headRise);
     const handsOnScreen = onScreen(camera, hands);
     drawTags(showTags, camera, people.remotes, body, crown);
-    people.pedestrians.update(player, body.dt);
-    crowd?.update(player, body.dt);
+    const castingSun = sun.castShadow ? sunOffset : null;
+    sight.follow(castingSun);
+    people.pedestrians.update(player, body.dt, sight);
+    crowd?.update(player, body.dt, sight);
     world.market?.follow(player);
-    const { blows, bumps } = world.venue?.update(player, body.dt, hands, body.arms) ?? QUIET_FIELD;
+    const { blows, bumps } = world.venue?.update(player, body.dt, hands, body.arms, sight) ?? QUIET_FIELD;
     sun.target.position.set(player.x, 0, player.z);
     sun.position.set(player.x + sunOffset[0], sunOffset[1], player.z + sunOffset[2]);
     world.lamps.follow(player);
@@ -370,6 +375,7 @@ export async function createCity(container, report, startHint = null) {
     refreshInstances(player);
     river?.update(player);
     minimap.update(player, world.venue?.nameAt(player.x, player.z) ?? collision.streetNameAt(player.x, player.z), body.others);
+    viewPlants(camera, castingSun);
     if (body.live) keepSmooth();
     composer.render();
     return { handsOnScreen, blows, bumps };

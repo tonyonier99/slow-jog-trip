@@ -64,6 +64,9 @@ const PLANT_TIERS = Object.freeze({
   low: Object.freeze({ treeMesh: 0, shrubMesh: 0, fade: 0, decals: true, alphaToCoverage: false, hedgeShadow: false }),
 });
 
+// 規則見 docs/技術規範.md 第 9 節第 70 條。
+export const PLANT_VIEW = Object.freeze({ radiusShare: 0.75, margin: 2 });
+
 export const PLANT_LOD = Object.freeze({
   ...(PLANT_TIERS[QUALITY.id] ?? PLANT_TIERS.low),
   treeFar: INSTANCES.farRange,

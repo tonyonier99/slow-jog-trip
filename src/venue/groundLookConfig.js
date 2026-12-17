@@ -68,6 +68,7 @@ export const BLADES = Object.freeze({
   tipTint: Object.freeze([1.08, 1.04, 0.86]),
   mipLevel: 3,
   roughness: 0.9,
+  viewMarginDeg: 20,
 });
 
 export const COURT_LOOK = Object.freeze({

@@ -21,6 +21,7 @@ export const FAN_PALM = Object.freeze({
     petioleWidth: 0.07,
   }),
   low: Object.freeze({ leaves: 16, rays: 9, sides: 7 }),
+  far: Object.freeze({ rays: 7, sides: 5 }),
   roughness: 0.82,
 });
 
@@ -44,9 +45,13 @@ export const COCONUT_PALM = Object.freeze({
   }),
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
   low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
+  far: Object.freeze({ segments: 4, sides: 5 }),
   roughness: 0.8,
   radius: 0.3,
 });
+
+// 規則見 docs/技術規範.md 第 9 節第 70 條。
+export const PALM_LOD = Object.freeze({ near: 40, band: 6, margin: 4, refreshStep: 4, shadowReach: 110 });
 
 const row = (from, to, count, scale = 1, fullOnly = false) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly });
 

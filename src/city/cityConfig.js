@@ -12,6 +12,7 @@ export const CITY = Object.freeze({
   attribution: "© OpenStreetMap contributors",
   tileSize: 150,
   tileSplitFloor: 12000,
+  wallTileTiers: Object.freeze(["high"]),
   levelHeight: 3.2,
   groundMargin: 300,
   edgeMargin: 8,
