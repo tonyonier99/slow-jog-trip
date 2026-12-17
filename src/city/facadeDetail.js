@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CITY, DETAIL, FACADE } from "./cityConfig.js";
 import { createDetailBuffers, detailMesh, frameOf, pushBox, pushPanel, tiledMeshes } from "./detailBuffers.js";
-import { roofOf } from "./districts/index.js";
+import { STYLE, roofOf } from "./districts/index.js";
 import { pushExtras } from "./facadeExtras.js";
 import { pushCoolerFace, pushHood, pushRoofExtras, pushTankOnHut } from "./facadeKit.js";
 import { createDetailOut } from "./detailOut.js";
@@ -13,6 +13,9 @@ import { hash, insideRing } from "./planMath.js";
 import { QUALITY } from "../quality.js";
 import { rampOf } from "./rampRoof.js";
 import { createSignGlowMaterial } from "./signGlow.js";
+import { createKitBuffers, hinted, houseMesh } from "./houseKitParts.js";
+import { kitAwning, kitBalcony, kitHomeFront, kitPipe, kitShopFront, kitTank, kitWindow } from "./houseKitDress.js";
+import { HOUSE_KIT } from "./houseKitConfig.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -49,6 +52,7 @@ function traitsOf(building) {
     awnings: canopies ?? COLORS.awnings,
     hood: FULL && hash(building.index, 36) < (share.hood ?? 0) ? pick(canopies ?? COLORS.awnings, building.index, 37) : null,
     frame: building.opening.lightFrame ? COLORS.lightFrame : COLORS.darkFrame,
+    lightFrame: building.opening.lightFrame,
     balcony: building.levels >= DETAIL.balcony.fromLevels && hash(building.index, 31) < share.balcony,
     cage: hash(building.index, 32) < share.cage,
     juliet: hash(building.index, 33) < share.juliet,
@@ -101,6 +105,7 @@ function pushShutters(buffers, frame, rect, color) {
 }
 
 function pushWindow(buffers, frame, rect, traits, roll) {
+  if (buffers.kit) return kitWindow(buffers.kit, frame, rect, traits, roll);
   pushFrame(buffers, frame, rect, traits.frame);
   if (traits.shutter) pushShutters(buffers, frame, rect, traits.shutter);
   if (traits.juliet) pushBars(buffers, frame, [rect.left - TRIM.julietOverhang, rect.right + TRIM.julietOverhang], [rect.low, rect.low + DETAIL.juliet.height], DETAIL.juliet.depth, DETAIL.juliet.bars, COLORS.darkFrame);
@@ -109,7 +114,8 @@ function pushWindow(buffers, frame, rect, traits, roll) {
   else if (!traits.balcony && roll > 1 - traits.share.cooler) pushCooler(buffers, frame, rect);
 }
 
-function pushBalcony(buffers, frame, length, storey, traits) {
+function pushBalcony(buffers, frame, length, storey, traits, seed) {
+  if (buffers.kit) return kitBalcony(buffers.kit, frame, length, storey, traits, seed);
   const { depth, slab, rail, panel, inset } = DETAIL.balcony;
   const floor = storey * CITY.levelHeight;
   const span = [inset, length - inset];
@@ -122,6 +128,7 @@ function pushBalcony(buffers, frame, length, storey, traits) {
 }
 
 function pushAwning(buffers, edge, frame, color) {
+  if (buffers.kit) return kitAwning(buffers.kit, edge, frame, color);
   const { top, drop, reach, valance, inset } = DETAIL.awning;
   const at = (s, y, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, y, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
   const [from, to] = [inset, edge.length - inset];
@@ -174,29 +181,51 @@ function pushEdge(buffers, building, edge, edgeIndex, traits) {
   for (let storey = 1; storey < Math.min(building.levels, DETAIL.frameLevels); storey += 1) {
     if (building.district?.windows === false) continue;
     for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, rowOpening(building.opening, bay, bays, building.variant)), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
-    if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits);
+    if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits, building.index * 31 + storey);
   }
   const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
   if (arcade && buffers.glow && ROW?.arcadeLamps) pushArcadeLamps(buffers.glow, edge, frame);
   if (arcade && buffers.shopGlow) pushShopGlow(buffers.shopGlow, edge, frame);
   if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < traits.share.awning) pushAwning(buffers, edge, frame, pick(traits.awnings, building.index, 51 + edgeIndex));
+  if (buffers.kit && STYLE.districts.length === 0) pushKitFront(buffers.kit, building, edge, frame, arcade);
+}
+
+const FRONTS = new WeakMap();
+
+function frontOf(building) {
+  if (!FRONTS.has(building)) {
+    const open = building.edges.filter((edge) => edge.faces || edge.open);
+    const longest = (best, edge) => (edge.length > (best?.length ?? 0) ? edge : best);
+    FRONTS.set(building, building.edges.filter((edge) => edge.faces).reduce(longest, null) ?? open.reduce(longest, null));
+  }
+  return FRONTS.get(building);
+}
+
+function pushKitFront(kit, building, edge, frame, arcade) {
+  if (arcade || (!edge.faces && frontOf(building) !== edge)) return;
+  if (edge.shop) kitShopFront(kit, building, edge, frame);
+  else if (HOUSE_KIT.homeUses.includes(building.use)) kitHomeFront(kit, building, edge, frame);
 }
 
 function pushRoofKit(buffers, building, share) {
   const pitched = roofOf(building) !== null;
   const [x, z] = building.center;
   if (pitched || !insideRing(x, z, building.ring)) return;
-  if (pushRoofExtras(buffers, building, share)) return;
+  if (hinted(buffers, roofTin(building), () => pushRoofExtras(buffers, building, share))) return;
   const { hut } = DETAIL.roof;
   if (building.district?.roofKit === false || hash(building.index, 60) > DETAIL.roof.share) return;
   const roof = building.levels * CITY.levelHeight;
   const frame = { origin: [x, z], along: [1, 0], out: [0, 1] };
   pushBox(buffers, frame, [-hut[0] / 2, hut[0] / 2], [roof, roof + hut[1]], [-hut[2] / 2, hut[2] / 2], COLORS.concrete);
   pushBox(buffers, frame, [-hut[0] / 2, hut[0] / 2], [roof, roof + hut[1]], [-hut[2] / 2, -hut[2] / 2 + TRIM.hutDoor], COLORS.concrete);
-  if (share.tank) pushTankOnHut(buffers, [x, z], roof + hut[1], COLORS.steel);
+  if (share.tank && buffers.kit) kitTank(buffers.kit, [x, z], roof + hut[1]);
+  else if (share.tank) pushTankOnHut(buffers, [x, z], roof + hut[1], COLORS.steel);
 }
 
+const roofTin = (building) => (hash(building.index, HOUSE_KIT.salts.rust) < HOUSE_KIT.shed.rustShare ? HOUSE_KIT.shed.rustTile : HOUSE_KIT.shed.wallTile);
+
 function pushPipe(buffers, building) {
+  if (buffers.kit) return kitPipe(buffers.kit, building);
   const edge = building.edges.find((candidate) => candidate.faces);
   if (!edge) return;
   const { inset, size } = DETAIL.pipe;
@@ -220,10 +249,11 @@ function pushBuilding(buffers, building) {
   pushRoofKit(buffers, building, traits.share);
 }
 
-export function startFacadeDetail(buildings, material, labels, probe, roofs) {
+export function startFacadeDetail(buildings, material, labels, probe, roofs, house = null) {
   const sheet = createLabelSheet();
   const obstacles = [];
-  const buffers = { ...createDetailBuffers(), ...createDetailOut(sheet, labels, obstacles, probe), ...(ROW?.blade?.glow ? { glow: createDetailBuffers() } : {}), ...(ROW?.shopGlow ? { shopGlow: createDetailBuffers() } : {}) };
+  const kit = house ? { kit: createKitBuffers(house), hints: [] } : {};
+  const buffers = { ...createDetailBuffers(), ...createDetailOut(sheet, labels, obstacles, probe), ...(ROW?.blade?.glow ? { glow: createDetailBuffers() } : {}), ...(ROW?.shopGlow ? { shopGlow: createDetailBuffers() } : {}), ...kit };
   let next = 0;
   return {
     advance(deadline) {
@@ -235,7 +265,7 @@ export function startFacadeDetail(buildings, material, labels, probe, roofs) {
     },
     finish() {
       const group = new THREE.Group();
-      group.add(detailMesh(buffers, material), ...tiledMeshes(buffers, roofs));
+      group.add(house ? houseMesh(buffers, house.material) : detailMesh(buffers, material), ...tiledMeshes(buffers, roofs));
       if (buffers.glow?.position.length > 0) group.add(detailMesh(buffers.glow, createSignGlowMaterial(ROW.blade.glow)));
       if (buffers.shopGlow?.position.length > 0) group.add(detailMesh(buffers.shopGlow, createSignGlowMaterial(ROW.shopGlow.material)));
       if (labels && !sheet.isEmpty()) group.add(sheet.mesh(labels.material));

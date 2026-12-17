@@ -1,9 +1,10 @@
 // 規則見 docs/技術規範.md 第 9 節第 56 條。
-import { CARS } from "./cityConfig.js";
+import { CARS, CITY } from "./cityConfig.js";
 import { bumpers } from "./parkedCars.js";
 import { hash } from "./planMath.js";
 import { promenadeSpot as spot } from "./promenadePlan.js";
 import { RIVER_CARS as R } from "./riverDressConfig.js";
+import { withCarModel } from "./vehicleChoice.js";
 
 const yawAlong = ([dx, dz]) => Math.atan2(-dz, dx);
 
@@ -20,7 +21,8 @@ function carsOf(piece, share, probe) {
     if (hash(salt, R.salt) >= share) return [];
     const [x, z] = spot(piece.frame, s, t);
     const flip = hash(salt, R.salt + 1) < R.flipShare ? Math.PI : 0;
-    const car = { x, z, yaw: yawAlong(piece.frame.along) + flip, tint: R.tints[Math.floor(hash(salt, R.salt + 2) * R.tints.length)], model: R.models[Math.floor(hash(salt, R.salt + 3) * R.models.length)] };
+    const base = { x, z, yaw: yawAlong(piece.frame.along) + flip, tint: R.tints[Math.floor(hash(salt, R.salt + 2) * R.tints.length)], model: R.models[Math.floor(hash(salt, R.salt + 3) * R.models.length)] };
+    const car = CITY.vehicles ? withCarModel(base, salt) : base;
     const clear = bumpers(car).every((bumper) => probe.onRoadSurface(bumper.x, bumper.z) && !probe.inBuilding(bumper.x, bumper.z) && !probe.onDeck(bumper.x, bumper.z));
     return clear ? [car] : [];
   });

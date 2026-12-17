@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";
 import { RIVER_CARS as R } from "./riverDressConfig.js";
+import { CITY } from "./cityConfig.js";
+import { placeVehicles } from "./vehicleKit.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const shared = { models: null };
@@ -44,7 +46,8 @@ function chunkMesh(chunk, models, material) {
   return mesh;
 }
 
-export function buildRiverCars(cars, material) {
+export function buildRiverCars(cars, material, textures = null) {
+  if (CITY.vehicles && textures && R.on) return placeVehicles(cars, textures, "car");
   const group = new THREE.Group();
   if (cars.length === 0 || !R.on) return group;
   modelsReady().then((models) => chunksOf(cars).forEach((chunk) => group.add(chunkMesh(chunk, models, material))), (error) => {

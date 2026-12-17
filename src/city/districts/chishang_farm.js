@@ -7,6 +7,8 @@ import { PALETTE, PARTS, depthToCenter, frontEdges, meter, pick, pushGableTrim, 
 import { hasShopBoard, pushShopBoard } from "./chishang_signs.js";
 import { pushBalcony, pushWindows } from "./chishang_facade.js";
 import { pushFrontLife, pushSideYard } from "./chishang_yard.js";
+import { hinted } from "../houseKitParts.js";
+import { HOUSE_KIT } from "../houseKitConfig.js";
 
 const FARM = Object.freeze({
   shed: Object.freeze({ inset: 0.6, maxDepth: 9, depthShare: 0.8, minDepth: 3.5, minLength: 4, wall: 2.4, rise: 0.9, over: 0.35, share: 0.75 }),
@@ -51,7 +53,7 @@ const ARCADE_TILE = new THREE.Color(FARM.arcade.tile);
 
 function pushParapets(buffers, building, roof) {
   const { height, thick, nudge } = PARTS.parapet;
-  building.edges.forEach((edge) => pushBox(buffers, frameOf(edge), [0, edge.length], [roof, roof + height], [-thick, nudge], PALETTE.parapet));
+  building.edges.forEach((edge) => hinted(buffers, HOUSE_KIT.roof.copingTile, () => pushBox(buffers, frameOf(edge), [0, edge.length], [roof, roof + height], [-thick, nudge], PALETTE.parapet)));
 }
 
 function doorSpan(building, edge) {
@@ -97,7 +99,7 @@ export function pushTownhouse(buffers, building, { arcade = true, board = true, 
   const [front] = frontEdges(building);
   pushParapets(buffers, building, roof);
   const shed = hash(building.index, FARM.salts.shed) < FARM.shed.share ? shedBox(building, front) : null;
-  const tankAt = shed ? pushTinShed(buffers, building, shed, roof) : { top: roof, spot: [building.center[0], 0, building.center[1]] };
+  const tankAt = shed ? hinted(buffers, HOUSE_KIT.shed.wallTile, () => pushTinShed(buffers, building, shed, roof)) : { top: roof, spot: [building.center[0], 0, building.center[1]] };
   const { radius, height, roofLegs, sides } = FARM.tank;
   pushTank(buffers, [tankAt.spot[0], tankAt.spot[2]], tankAt.top, { radius, height, legs: shed ? 0 : roofLegs, sides });
   const door = doorSpan(building, front);

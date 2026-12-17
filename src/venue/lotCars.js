@@ -5,6 +5,7 @@ import { QUALITY, thinned } from "../quality.js";
 import { stallsOf } from "./lotDetail.js";
 import { LOT_CAR, LOT_CAR_LOOK, LOT_PARKED } from "./surroundConfig.js";
 import { curbParkingOf } from "./curbParking.js";
+import { withCarModel } from "../city/vehicleChoice.js";
 
 const share = () => LOT_PARKED[CITY.venue] ?? null;
 const MODELS = Object.entries(LOT_CAR.models);
@@ -15,8 +16,8 @@ function modelOf(roll) {
   return (MODELS.find(([, spec]) => (left -= spec.weight) < 0) ?? MODELS[MODELS.length - 1])[0];
 }
 
-function bumpers({ x, z, yaw, model }) {
-  const [length, width] = LOT_CAR.models[model].size;
+function bumpers({ x, z, yaw, model, length: fixedLength, width: fixedWidth }) {
+  const [length, width] = fixedLength ? [fixedLength, fixedWidth] : LOT_CAR.models[model].size;
   const reach = length / 2 - width / 2;
   return [-1, 1].map((end) => ({ x: x + Math.cos(yaw) * end * reach, z: z - Math.sin(yaw) * end * reach, radius: width / 2 }));
 }
@@ -44,7 +45,8 @@ export function lotParkingOf(plan) {
       return { x: x + across[0] * offset, z: z + across[1] * offset, yaw: yaw + (hash(index * 7 + slot, LOT_PARKED.salt + 4) - 0.5) * 0.2, tint: CLUTTER.tints[Math.floor(hash(index * 7 + slot, LOT_PARKED.salt + 5) * CLUTTER.tints.length)] };
     }));
   const curb = curbParkingOf(CITY.venue);
-  return { cars: [...cars, ...curb.cars], scooters: [...scooters, ...curb.scooters] };
+  const all = [...cars, ...curb.cars];
+  return { cars: CITY.vehicles ? all.map((car) => withCarModel(car, car.salt)) : all, scooters: [...scooters, ...curb.scooters] };
 }
 
 export const lotParkingBlockers = (plan) => {

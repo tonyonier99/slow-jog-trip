@@ -4,13 +4,16 @@ import { yawOf } from "./furniturePlacement.js";
 import { part, placeInstances } from "./instances.js";
 import { hash } from "./planMath.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
+import { withCarModel } from "./vehicleChoice.js";
+import { placeVehicles } from "./vehicleKit.js";
 
 const mat = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
 function carAt(piece, index, side) {
   const salt = index * 53 + piece.order;
   const reverse = side < 0 ? Math.PI : 0;
-  return { x: piece.mid[0], z: piece.mid[1], yaw: yawOf(piece.dir) + reverse, tint: CARS.tints[Math.floor(hash(salt, 61) * CARS.tints.length)], model: hash(salt, 62) < CARS.vanShare ? "van" : "sedan", salt };
+  const car = { x: piece.mid[0], z: piece.mid[1], yaw: yawOf(piece.dir) + reverse, tint: CARS.tints[Math.floor(hash(salt, 61) * CARS.tints.length)], model: hash(salt, 62) < CARS.vanShare ? "van" : "sedan", salt };
+  return CITY.vehicles ? withCarModel(car, salt) : car;
 }
 
 function alongRoad(road, index, probe) {
@@ -26,9 +29,9 @@ function alongRoad(road, index, probe) {
     .filter((car) => bumpers(car).every((bumper) => probe.offFootway(bumper.x, bumper.z, bumper.radius + CITY.bodyRadius)[0] === bumper.x));
 }
 
-export function bumpers({ x, z, yaw }) {
-  const reach = CARS.length / 2 - CARS.width / 2;
-  return [-1, 1].map((end) => ({ x: x + Math.cos(yaw) * end * reach, z: z - Math.sin(yaw) * end * reach, radius: CARS.width / 2 }));
+export function bumpers({ x, z, yaw, length = CARS.length, width = CARS.width }) {
+  const reach = length / 2 - width / 2;
+  return [-1, 1].map((end) => ({ x: x + Math.cos(yaw) * end * reach, z: z - Math.sin(yaw) * end * reach, radius: width / 2 }));
 }
 
 export function placeCars(plan, probe) {
@@ -70,7 +73,8 @@ function carParts(model) {
   ];
 }
 
-export function buildCars(cars) {
+export function buildCars(cars, textures = null) {
+  if (CITY.vehicles && textures) return placeVehicles(cars, textures, "car", { range: INSTANCES.farRange });
   const group = new THREE.Group();
   Object.keys(CARS.models).forEach((model) => group.add(placeInstances(carParts(model), cars.filter((car) => car.model === model), { castShadow: true, range: INSTANCES.farRange })));
   return group;

@@ -4,6 +4,7 @@ import { frameOf, pushBox, pushPanel } from "../detailBuffers.js";
 import { hash } from "../planMath.js";
 import { at, pushPrism, pushSlope } from "./dadaocheng_shapes.js";
 import { pushSlattedDoor } from "./chishang_facade.js";
+import { kitRoller, kitStandTank } from "../houseKitDress.js";
 
 const tone = (hex) => new THREE.Color(hex);
 const tones = (list) => Object.freeze(list.map(tone));
@@ -96,6 +97,7 @@ export function pushGableTrim(buffers, building, look) {
 }
 
 export function pushRollerDoor(buffers, edge, [s0, width, height = PARTS.roller.height], roll) {
+  if (buffers.kit) return kitRoller(buffers.kit, edge, [s0, width, height], roll);
   const { box, boxOut, boxWiden } = PARTS.roller;
   pushSlattedDoor(buffers, edge, [s0, width, height], roll);
   pushBox(buffers, frameOf(edge), [s0 - boxWiden, s0 + width + boxWiden], [height, height + box], [0, boxOut], PALETTE.rollerBox);
@@ -112,6 +114,7 @@ export function pushYard(buffers, edge) {
 }
 
 export function pushTank(buffers, [x, z], base, { radius, height, legs, sides }) {
+  if (buffers.kit) return kitStandTank(buffers.kit, [x, z], base, legs);
   const frame = { origin: [x, z], along: [1, 0], out: [0, 1] };
   const { legSpread, leg, deck, lid, lidHeight } = PARTS.tank;
   const span = radius * legSpread;

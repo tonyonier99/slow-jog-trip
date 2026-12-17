@@ -88,10 +88,10 @@ function segmentParts(prepared, kit, pits) {
     ["treeGround", () => buildTreeGround(placed.trees)],
     ["roadMarks", () => buildRoadMarks(promenade, waterside.gates, kit.locale.font)],
     ["poles", () => buildPoles(placed.poles, placed.wires)],
-    ["clutter", () => buildClutter(clutter.byKind, kit.loaded)],
+    ["clutter", () => buildClutter(clutter.byKind, kit.loaded, kit.textures)],
     ["roadside", () => buildRoadside(prepared.roadside)],
-    ["cars", () => buildCars(parked.cars)],
-    ["riverCars", () => buildRiverCars(prepared.riverCars ?? [], kit.detailMaterial)],
+    ["cars", () => buildCars(parked.cars, kit.textures)],
+    ["riverCars", () => buildRiverCars(prepared.riverCars ?? [], kit.detailMaterial, kit.textures)],
     ["buildings", () => buildBuildings(buildings, kit.facade.materials, kit.roofs)],
     ["shopSigns", () => buildShopSigns(buildings, kit.locale)],
     ["canopies", () => buildCanopies(canopies, shown.roads, kit.labels)],
@@ -121,7 +121,7 @@ function released(group, pits, keep, shade) {
 }
 
 function finishedWorld(prepared, group, pits, kit) {
-  const details = createDetailCells(prepared.buildings.filter((building) => !isGreenhouse(building)), (nearby) => startFacadeDetail(nearby, kit.detailMaterial, kit.labels, prepared.collision.probe, kit.roofs), prepared.live);
+  const details = createDetailCells(prepared.buildings.filter((building) => !isGreenhouse(building)), (nearby) => startFacadeDetail(nearby, kit.detailMaterial, kit.labels, prepared.collision.probe, kit.roofs, kit.house), prepared.live);
   group.add(details.group);
   const refresh = ringRefresher(group);
   return {

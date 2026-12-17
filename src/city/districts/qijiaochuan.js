@@ -6,6 +6,8 @@ import { LOT_REACH, QJC_LOTS } from "./qijiaochuan_lots.js";
 import { pushHallDress } from "./qijiaochuan_hall.js";
 import { pushFrontAwning, pushHouseDress, pushHouseYard, pushTinCap } from "./qijiaochuan_home.js";
 import { REACH_HOUSES } from "../qijiaochuanLook.js";
+import { hinted } from "../houseKitParts.js";
+import { HOUSE_KIT } from "../houseKitConfig.js";
 
 const RISE = Object.freeze({ farmhouse: 1.5, tin: 1.0, factory: 1.5, hall: 1.9 });
 const NO_WINDOWS = Object.freeze({ windows: false, windowWide: Object.freeze([0.01, 0.01]), windowTall: Object.freeze([0.01, 0.01]) });
@@ -34,7 +36,7 @@ const homeLook = Object.freeze({
   signs: false,
   shopFront: false,
   levels: Object.freeze([2, 3]),
-  wallTextures: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001", "pebble_embedded_concrete"]),
+  wallTextures: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001", "pebble_embedded_concrete", "tw_small_tile"]),
   tones: Object.freeze([0xf2efe6, 0xe8e2d4, 0xd9d6cf, 0xe6d6c2, 0xd8cfc6, 0xcfd4d2]),
   windowWide: Object.freeze([0.42, 0.62]),
   windowTall: Object.freeze([0.42, 0.52]),
@@ -91,13 +93,13 @@ function define(look, handler) {
 }
 function home(buffers, building) {
   pushTownhouse(buffers, building, { arcade: false, board: false, windows: false });
-  pushFrontAwning(buffers, building);
+  hinted(buffers, HOUSE_KIT.shed.wallTile, () => pushFrontAwning(buffers, building));
   pushHouseDress(buffers, building);
   pushHouseYard(buffers, building);
 }
 function tileHome(buffers, building) {
   home(buffers, building);
-  pushTinCap(buffers, building);
+  hinted(buffers, HOUSE_KIT.shed.wallTile, () => pushTinCap(buffers, building));
 }
 const facadeIs = (facade) => (source) => source.facade === facade;
 const shedPick = (kinds) => (source) => source.facade === REACH_HOUSES.bigLook && kinds[Math.floor(hash(source.order ?? 0, REACH_HOUSES.salt) * kinds.length)];

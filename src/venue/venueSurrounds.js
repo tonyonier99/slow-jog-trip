@@ -42,7 +42,7 @@ function buildWallFences(plan) {
   return pieces.length > 0 ? withoutSeeThroughShadows(assemble(pieces, surroundMaterials())) : new THREE.Group();
 }
 
-export function buildSurrounds(plan, plants) {
+export function buildSurrounds(plan, plants, textures = null) {
   const group = new THREE.Group();
   const { courts, pool, line } = SURROUNDS;
   if (plan.pools.length > 0) group.add(flats(plan.pools, pool.lift, paint(pool.color, pool.roughness)));
@@ -50,7 +50,7 @@ export function buildSurrounds(plan, plants) {
   plan.courts.forEach(({ ring }) => outlines.path(closed(ring), line.width, courts.lift + line.lift));
   plan.pools.forEach(({ ring }) => outlines.path(closed(ring), pool.rim, pool.lift + line.lift));
   if (plan.courts.length + plan.pools.length > 0) group.add(lineMesh(outlines, line.color));
-  group.add(buildCourtDetail(plan), buildPoolDetail(plan), buildLotDetail(plan), buildLotParking(plan), buildPerimeterPlants(plan.perimeter, plants), buildWallFences(plan));
+  group.add(buildCourtDetail(plan), buildPoolDetail(plan), buildLotDetail(plan), buildLotParking(plan, textures), buildPerimeterPlants(plan.perimeter, plants), buildWallFences(plan));
   return group;
 }
 

@@ -9,7 +9,7 @@ const SHED_ROOFS = list(0x4d6f8c, 0x5d7f6a, 0x9a9e9f, 0x8a5a44, 0xc6c8c4);
 const CAMPUS = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const TAIWAN_LANE = Object.freeze({ cage: 0.75, cageBays: 0.7, cooler: 0.55, balcony: 0.2, laundry: 0.3, hood: 0.45, shed: 0.45, awning: 0.85, juliet: 0, shutter: 0 });
 
-const HOME_WALLS = list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "brushed_concrete", "white_stucco_02");
+const HOME_WALLS = list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "brushed_concrete", "white_stucco_02", "tw_small_tile");
 const HOME_TONES = list(0xe4ddd0, 0xd6cfc2, 0xc9c6be, 0xece8df, 0xd8c3ae, 0xe6e2d8, 0xd9ceba, 0xc4c8c2);
 const HOME_SHEDS = Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS });
 const TOWER = Object.freeze({ cage: 0.3, cageBays: 0.4, cooler: 0.5, balcony: 0.35, laundry: 0.15, hood: 0.15, shed: 0.15, awning: 0.4, juliet: 0, shutter: 0 });
@@ -47,7 +47,7 @@ const HUALIEN_SCIENCE = Object.freeze({
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
 
 const MEILUN_LANE = Object.freeze({
-  walls: list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "white_stucco_02", "pebble_embedded_concrete"),
+  walls: list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "white_stucco_02", "pebble_embedded_concrete", "tw_small_tile"),
   tones: list(0xe8e3d7, 0xdcd3c2, 0xcfcbc1, 0xf0ede6, 0xd6c0ab, 0xd5dad1, 0xc8c7c0, 0xe1d7c4),
   roofBands: list(),
   canopies: METAL_CANOPIES,

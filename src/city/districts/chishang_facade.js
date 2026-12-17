@@ -3,6 +3,7 @@ import { CITY } from "../cityConfig.js";
 import { frameOf, pushBox } from "../detailBuffers.js";
 import { baysOf, windowRect } from "../facadeLayout.js";
 import { hash } from "../planMath.js";
+import { kitHouseBalcony } from "../houseKitDress.js";
 
 const tone = (hex) => new THREE.Color(hex);
 const tones = (list) => Object.freeze(list.map(tone));
@@ -80,11 +81,8 @@ function pushLaundry(buffers, frame, [from, to], floor, seed) {
   }
 }
 
-export function pushBalcony(buffers, building, edge, storey, depth = FACADE.balcony.depth) {
-  const { slab, rail, post, spacing, rails, inset } = FACADE.balcony;
-  const frame = frameOf(edge);
-  const floor = storey * CITY.levelHeight;
-  const span = [inset, edge.length - inset];
+function pushRails(buffers, frame, span, floor, depth) {
+  const { slab, rail, post, spacing, rails } = FACADE.balcony;
   pushBox(buffers, frame, span, [floor - slab, floor], [0, depth], COLORS.slab);
   rails.forEach((y) => pushBox(buffers, frame, span, [floor + y * rail - post, floor + y * rail], [depth - post, depth], COLORS.stainless));
   const posts = Math.max(2, Math.round((span[1] - span[0]) / spacing) + 1);
@@ -93,6 +91,14 @@ export function pushBalcony(buffers, building, edge, storey, depth = FACADE.balc
     pushBox(buffers, frame, [s, s + post], [floor, floor + rail], [depth - post, depth], COLORS.stainless);
   }
   [span[0], span[1] - post].forEach((s) => pushBox(buffers, frame, [s, s + post], [floor + rail - post, floor + rail], [0, depth], COLORS.stainless));
+}
+
+export function pushBalcony(buffers, building, edge, storey, depth = FACADE.balcony.depth) {
+  const frame = frameOf(edge);
+  const floor = storey * CITY.levelHeight;
+  const span = [FACADE.balcony.inset, edge.length - FACADE.balcony.inset];
+  if (buffers.kit) kitHouseBalcony(buffers.kit, building, edge, storey, depth);
+  else pushRails(buffers, frame, span, floor, depth);
   const seed = building.index * 7 + storey;
   if (hash(seed, FACADE.salts.laundry) < FACADE.laundry.share) pushLaundry(buffers, frame, [span[0] + FACADE.laundry.margin, span[1] - FACADE.laundry.margin], floor, seed);
 }

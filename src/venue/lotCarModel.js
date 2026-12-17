@@ -1,12 +1,14 @@
 // 車輛模型：Kenney Car Kit（CC0，https://kenney.nl/assets/car-kit）。
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { CARS, INSTANCES } from "../city/cityConfig.js";
+import { CARS, CITY, INSTANCES } from "../city/cityConfig.js";
 import { part, placeInstances } from "../city/instances.js";
 import { clutterParts } from "../city/streetClutter.js";
 import { lotParkingOf } from "./lotCars.js";
 import { LOT_CAR } from "./surroundConfig.js";
 import { QUALITY } from "../quality.js";
+import { withScooterModel } from "../city/vehicleChoice.js";
+import { placeVehicles } from "../city/vehicleKit.js";
 
 const TRIANGLE = 3;
 const RGBA = 4;
@@ -151,8 +153,16 @@ function buildLotCars(cars) {
   return group;
 }
 
-export function buildLotParking(plan) {
+function buildKitParking({ cars, scooters }, textures) {
+  const group = new THREE.Group();
+  group.add(placeVehicles(cars, textures, "car", { range: QUALITY.id === "low" ? LOT_CAR.lowRange : INSTANCES.farRange }));
+  group.add(placeVehicles(scooters.map(withScooterModel), textures, "scooter", { range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));
+  return group;
+}
+
+export function buildLotParking(plan, textures = null) {
   const { cars, scooters } = lotParkingOf(plan);
+  if (CITY.vehicles && textures) return buildKitParking({ cars, scooters }, textures);
   const group = new THREE.Group();
   if (cars.length > 0) group.add(buildLotCars(cars));
   if (scooters.length > 0) group.add(placeInstances(clutterParts("scooter"), scooters, { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));

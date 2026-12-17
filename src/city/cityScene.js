@@ -64,6 +64,7 @@ import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createBakedShade } from "./bakedShade.js";
 import { createVenue } from "../venue/venueScene.js";
 import { routeFrom } from "../session/tourRoute.js";
+import { createHouseMaterial, loadHouseKit } from "./houseKit.js";
 
 const MS_PER_SECOND = 1000;
 const PLAN_LISTS = Object.freeze(["roads", "buildings", "areas", "points"]);
@@ -162,22 +163,23 @@ export function createKit(renderer, loaded) {
   const mats = { ...worn, asphalt: CITY.roadTracks ? withRoadTracks(worn.asphalt) : worn.asphalt, paving: createPaving(textures) };
   const locale = localeFor(CITY.country);
   const kit = { textures, mats, loaded, locale, facade: createFacadeMaterials(textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale), promenade: CITY.river ? createPromenadeMaterials(mats.concrete) : null };
-  return { ...kit, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
+  const house = loaded.house ? { ...loaded.house, material: createHouseMaterial(textures, loaded.house) } : null;
+  return { ...kit, house, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
 }
 
 function keptMaterials(parts, kit) {
-  const keep = new Set([kit.detailMaterial, kit.water.material, ...(kit.promenade?.list ?? [])]);
+  const keep = new Set([kit.detailMaterial, kit.water.material, ...(kit.house ? [kit.house.material] : []), ...(kit.promenade?.list ?? [])]);
   parts.forEach((part) => part.traverse((node) => [node.material].flat().filter(Boolean).forEach((material) => keep.add(material))));
   return keep;
 }
 
 function buildWorld(prepared, kit, troupe) {
   const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
-  const { textures, mats, facade, water, look, detailMaterial, roofs, locale, labels, loaded } = kit;
+  const { textures, mats, facade, water, look, detailMaterial, roofs, locale, labels, loaded, house } = kit;
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan), ...stallGlows(prepared.market.stalls)], prepared.venue?.glows ?? []);
   const market = buildNightMarket(prepared, kit);
   const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
-  const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs), live);
+  const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs, house), live);
   const backdrop = buildZonedBackdrop(CITY.backdrop, CITY.backdropZone ?? null, prepared.venue ? null : loaded.terrain);
   const rice = createRiceField(plan);
   const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
@@ -193,9 +195,9 @@ function buildWorld(prepared, kit, troupe) {
     cutMeshes(buildRoads(plan, collision.probe, mats), pits, "road"),
     buildFurniture(plan, placed, loaded),
     buildPoles(placed.poles, placed.wires),
-    buildClutter(clutter.byKind, loaded),
+    buildClutter(clutter.byKind, loaded, textures),
     buildRoadside(prepared.roadside),
-    buildCars(parked.cars),
+    buildCars(parked.cars, textures),
     buildBuildings(buildings, facade.materials, roofs),
     buildShopSigns(buildings, locale),
     buildLandmarks(landmarks.found, textures),
@@ -313,8 +315,8 @@ async function riverFor(index, { kit, scene, base, report, startHint, warm, hook
 }
 
 export async function createCity(container, report, startHint = null) {
-  const [measured, models, plants, riverIndex, terrain, tourRoute] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report), loadTourRoute(report)]);
-  const loaded = { ...models, plants, terrain };
+  const [measured, models, plants, riverIndex, terrain, tourRoute, house] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report), loadTourRoute(report), loadHouseKit()]);
+  const loaded = { ...models, plants, terrain, house };
   const prepared = prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured);
   const { plan } = prepared;
   const { scene, camera, renderer, sun, composer } = createStage(container);

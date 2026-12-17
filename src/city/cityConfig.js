@@ -416,8 +416,8 @@ export const BUILDING_LEVELS = Object.freeze([
 export const MINIMAP = Object.freeze({ pixelsPerMeter: 0.5 });
 
 export const FACADE = Object.freeze({
-  tileMeters: Object.freeze({ rectangular_facade_tiles: 1.0,  brick_wall_001: 1.1, church_bricks_03: 1.2 }),
-  gain: Object.freeze({ white_planks_clean: 1.5, corrugated_iron: 1.8, white_stucco_02: 1.3, rectangular_facade_tiles: 1.7, pebble_embedded_concrete: 1.75, large_sandstone_blocks: 1.9, red_sandstone_wall: 1.2, concrete_floor_01: 1.9, concrete_tile_facade: 2.1, dark_wooden_planks: 1.35, brushed_concrete: 1.3, painted_concrete: 1.4 }),
+  tileMeters: Object.freeze({ rectangular_facade_tiles: 1.0, tw_small_tile: 1.0,  brick_wall_001: 1.1, church_bricks_03: 1.2 }),
+  gain: Object.freeze({ white_planks_clean: 1.5, corrugated_iron: 1.8, white_stucco_02: 1.3, rectangular_facade_tiles: 1.7, tw_small_tile: 1.5, pebble_embedded_concrete: 1.75, large_sandstone_blocks: 1.9, red_sandstone_wall: 1.2, concrete_floor_01: 1.9, concrete_tile_facade: 2.1, dark_wooden_planks: 1.35, brushed_concrete: 1.3, painted_concrete: 1.4 }),
   texture: "beige_wall_001",
   textureTile: 2.5,
   bay: 2.6,

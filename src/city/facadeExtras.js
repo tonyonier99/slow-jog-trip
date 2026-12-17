@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { CITY, DETAIL, EXTRAS } from "./cityConfig.js";
 import { STYLE, roofOf } from "./districts/index.js";
 import { frameOf, pushBox } from "./detailBuffers.js";
+import { hinted } from "./houseKitParts.js";
+import { HOUSE_KIT } from "./houseKitConfig.js";
 import { hash } from "./planMath.js";
 
 const tone = (hex) => new THREE.Color(hex);
@@ -74,9 +76,9 @@ export function pushExtras(buffers, building, balcony) {
   const banded = hash(building.index, 90) < EXTRAS.band.share;
   building.edges.forEach((edge) => {
     const frame = frameOf(edge);
-    if (flat) pushParapet(buffers, frame, edge, building);
+    if (flat) hinted(buffers, HOUSE_KIT.roof.copingTile, () => pushParapet(buffers, frame, edge, building));
     if (!edge.faces) return;
-    pushBox(buffers, frame, [0, edge.length], [0, EXTRAS.plinth.height], [0, EXTRAS.plinth.out], PLINTH);
+    hinted(buffers, HOUSE_KIT.plinth.tile, () => pushBox(buffers, frame, [0, edge.length], [0, EXTRAS.plinth.height], [0, EXTRAS.plinth.out], PLINTH));
     if (banded && !balcony) pushBands(buffers, frame, edge, building);
     if (!balcony || edge.length < DETAIL.balcony.minLength) return;
     for (let storey = 1; storey < building.levels; storey += 1) {

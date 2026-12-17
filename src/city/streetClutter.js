@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import { CLUTTER, INSTANCES } from "./cityConfig.js";
+import { CITY, CLUTTER, INSTANCES } from "./cityConfig.js";
 import { createFoliageMaterial, leafBlob } from "./foliage.js";
 import { part, placeInstances } from "./instances.js";
+import { withScooterModel } from "./vehicleChoice.js";
+import { placeVehicles } from "./vehicleKit.js";
 
 const mat = (color, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const LOOK = CLUTTER.look;
@@ -102,9 +104,13 @@ const MODELS = Object.freeze({ bicycle, scooter, moto, planter, standSign, cone,
 
 export const clutterParts = (kind) => MODELS[kind]();
 
-export function buildClutter(byKind, loaded) {
+const TWO_WHEELERS = Object.freeze(["scooter", "moto"]);
+
+export function buildClutter(byKind, loaded, textures = null) {
   const group = new THREE.Group();
-  const usable = Object.keys(byKind).filter((kind) => loaded[kind] || Object.hasOwn(MODELS, kind));
+  const kit = CITY.vehicles && textures !== null;
+  if (kit) group.add(placeVehicles(TWO_WHEELERS.flatMap((kind) => byKind[kind] ?? []).map(withScooterModel), textures, "scooter", { range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));
+  const usable = Object.keys(byKind).filter((kind) => (loaded[kind] || Object.hasOwn(MODELS, kind)) && !(kit && TWO_WHEELERS.includes(kind)));
   usable.forEach((kind) => group.add(placeInstances(loaded[kind] ?? MODELS[kind](), byKind[kind], { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach })));
   return group;
 }

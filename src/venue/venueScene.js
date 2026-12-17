@@ -67,7 +67,7 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), withCoconuts(buildPalms(layout.palms), layout.coconuts), buildCampusGates(CITY.venue, textures, plants)],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), structures(layout, textures, plan, grounded), contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), withCoconuts(buildPalms(layout.palms), layout.coconuts), buildCampusGates(CITY.venue, textures, plants)],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,
