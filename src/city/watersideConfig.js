@@ -3,6 +3,7 @@ import { RIVER_FLOW, SHALLOW_STREAM } from "./qijiaochuanLook.js";
 import { BRIDGE_LOOK_REACH, BRIDGE_LOOKS } from "./qijiaochuanBanks.js";
 
 const CONCRETE = Object.freeze({ texture: "brushed_concrete", tile: 3, tint: 0xb4b5b0, coping: 0x5f605c });
+const CHANNEL_CONCRETE = Object.freeze({ texture: "concrete_wall_007", tile: 3.5 });
 const PIPE_RAIL = Object.freeze({ color: 0x9aa1a6 });
 const WHITE_RAIL = Object.freeze({ color: 0xe4e6e2 });
 const GREY_BRIDGE = Object.freeze({ guard: 0x8c9398, solid: false });
@@ -16,7 +17,7 @@ const STYLES = Object.freeze({
   chishang: Object.freeze({ water: 0x2f4034, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
   fengchia: Object.freeze({ water: 0x2f4a5a, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
   meilun: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: GREY_BRIDGE }),
-  qijiaochuan: Object.freeze({ water: 0x34453a, ...CONCRETE, wear: true, railDress: true, flow: RIVER_FLOW, shallow: SHALLOW_STREAM, drop: 3, streamDrop: 3, run: 1.5, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({
+  qijiaochuan: Object.freeze({ water: 0x34453a, ...CONCRETE, ...CHANNEL_CONCRETE, wear: true, railDress: true, flow: RIVER_FLOW, shallow: SHALLOW_STREAM, drop: 3, streamDrop: 3, run: 1.5, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({
       ...GREY_BRIDGE,
       placed: Object.freeze({ list: BRIDGE_LOOKS, reach: BRIDGE_LOOK_REACH }),
       styles: Object.freeze({

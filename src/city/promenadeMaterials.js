@@ -80,6 +80,13 @@ const walkBody = (look) => `
   float mortar = max(max(step(inCell.x, ${f(look.mortar)}), step(1.0 - ${f(look.mortar)}, inCell.x)), max(step(inCell.y, ${f(look.mortar)}), step(1.0 - ${f(look.mortar)}, inCell.y)));
   vec3 far = mix(${v3(look.tones[0])}, ${v3(look.tones[1])}, 0.5);
   diffuseColor.rgb *= mix(mix(far, tone, 0.5), tone, near) * ${f(P.pavingLook.gain)};
+  vec2 toEdge = min(inCell, 1.0 - inCell) * vec2(${f(look.brick[0])}, ${f(look.brick[1])});
+  float rim = 1.0 - smoothstep(0.0, ${f(P.pavingLook.bevel.width)}, min(toEdge.x, toEdge.y));
+  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.bevel.depth)} * rim * near;
+  float grime = smoothstep(0.35, 0.8, walkNoise(vWalk * ${f(P.pavingLook.grime.scale)}));
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${v3(P.pavingLook.grime.tone)} * 1.6, mortar * near * mix(0.4, 1.0, grime) * ${f(P.pavingLook.grime.share)});
+  float acrossMid = abs(vWalk.y - (${f(P.walk.from)} + vWalkEnd) * 0.5) / max(vWalkEnd - ${f(P.walk.from)}, 0.01);
+  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.scuff.depth)} * (1.0 - smoothstep(0.0, ${f(P.pavingLook.scuff.reach)}, acrossMid)) * walkNoise(vWalk * ${f(P.pavingLook.scuff.scale)} + 17.0);
   diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.mortarDepth)} * mortar * near;
   diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.stain.depth)} * smoothstep(0.6, 0.95, walkHash(floor(vWalk * ${f(P.pavingLook.stain.scale)})));
 }

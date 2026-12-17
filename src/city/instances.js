@@ -41,7 +41,7 @@ function mergedParts(parts) {
   });
 }
 
-function spotsOf(placements) {
+export function spotsOf(placements) {
   const matrices = new Float32Array(placements.length * MATRIX_SIZE);
   const colors = new Float32Array(placements.length * COLOR_SIZE).fill(1);
   const base = new THREE.Matrix4();
@@ -134,6 +134,7 @@ export function placeInstances(parts, placements, { castShadow = false, range = 
     Array.from({ length: INSTANCES.sectors + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, casts && zone === NEAR_ZONE, spots) })),
   );
   slots.forEach((slot) => group.add(slot.mesh));
+  group.userData.source = Object.freeze({ parts: merged, placements, from });
   group.userData.rebuild = (center) => {
     const zones = sortIntoZones(placements, center, reach);
     slots = slots.map((slot) => roomy(group, slot, zones[slot.zone].length, spots));

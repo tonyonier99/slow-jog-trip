@@ -108,7 +108,16 @@ export const PROMENADE = Object.freeze({
     greyConcrete: Object.freeze({ brick: Object.freeze([0.4, 0.4]), tones: Object.freeze([Object.freeze([0.6, 0.6, 0.58]), Object.freeze([0.55, 0.55, 0.53])]), dark: 0.5, mortar: 0.03, mottle: Object.freeze({ scale: 0.6, tone: Object.freeze([0.46, 0.5, 0.45]), share: 0.25 }) }),
     greenPaint: Object.freeze({ brick: Object.freeze([0.4, 0.4]), tones: Object.freeze([Object.freeze([0.33, 0.45, 0.4]), Object.freeze([0.3, 0.42, 0.37])]), dark: 0.5, mortar: 0.03, mottle: Object.freeze({ scale: 0.8, tone: Object.freeze([0.55, 0.56, 0.54]), share: 0.4 }) }),
   }),
-  pavingLook: Object.freeze({ fade: Object.freeze([12, 60]), mortarDepth: 0.5, stain: Object.freeze({ scale: 0.3, depth: 0.15 }), roughness: 0.85, gain: 1.6 }),
+  pavingLook: Object.freeze({
+    fade: Object.freeze([12, 60]),
+    mortarDepth: 0.5,
+    stain: Object.freeze({ scale: 0.3, depth: 0.15 }),
+    roughness: 0.85,
+    gain: 1.6,
+    bevel: Object.freeze({ width: 0.018, depth: 0.15 }),
+    grime: Object.freeze({ tone: Object.freeze([0.42, 0.4, 0.34]), share: 0.5, scale: 2.3 }),
+    scuff: Object.freeze({ scale: 0.9, depth: 0.1, reach: 0.35 }),
+  }),
   pavilion: Object.freeze({
     at: Object.freeze([-4618, -2552]),
     yaw: 0.05,

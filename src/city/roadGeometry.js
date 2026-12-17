@@ -23,7 +23,7 @@ function footStrip(roads, roadClass, spec, tile, probe) {
 }
 
 function surfaces(roads, mats, probe) {
-  const asphalt = createStrip(mats.asphalt.userData.tile);
+  const asphalt = createStrip(mats.asphalt.userData.tile, { across: Boolean(CITY.roadTracks) });
   const stone = createStrip(mats.paving.userData.tile);
   const group = new THREE.Group();
   roads.forEach(({ road, profile }) => {

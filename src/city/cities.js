@@ -2,6 +2,7 @@ import { NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_LOOKS } from "./campusLooks.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
+import { BAKED_SHADE } from "./bakedShadeConfig.js";
 
 
 export const CITIES = Object.freeze({
@@ -333,6 +334,8 @@ export const CITIES = Object.freeze({
     shoreLook: SHORE_LOOK,
     siteExtras: true,
     river: RIVER_SEGMENTS,
+    bakedShade: BAKED_SHADE,
+    roadTracks: true,
     tourRoute: "assets/city/qijiaochuan/tour.json",
     houseWear: true,
     lampClasses: Object.freeze(["avenue"]),

@@ -2,13 +2,16 @@ import * as THREE from "three";
 import { segmentsOf } from "./planMath.js";
 
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
+const NO_SIDE = Object.freeze([0, 0]);
 
-export function createStrip(tile = 1) {
+export function createStrip(tile = 1, { across = false } = {}) {
   const positions = [];
   const uvs = [];
-  const corner = (x, y, z) => {
+  const sides = [];
+  const corner = (x, y, z, side = NO_SIDE) => {
     positions.push(x, y, z);
     uvs.push(x / tile, z / tile);
+    sides.push(...side);
   };
   return {
     quad([ax, az], [bx, bz], width, lift, cap = 0) {
@@ -22,7 +25,7 @@ export function createStrip(tile = 1) {
         [bx + cx - sx, bz + cz - sz],
         [bx + cx + sx, bz + cz + sz],
       ];
-      QUAD.forEach((index) => corner(corners[index][0], lift, corners[index][1]));
+      QUAD.forEach((index) => corner(corners[index][0], lift, corners[index][1], [index === 0 || index === 3 ? width / 2 : -width / 2, width / 2]));
     },
     band([ax, az], [bx, bz], [minus, plus], lift) {
       const length = Math.hypot(bx - ax, bz - az);
@@ -41,6 +44,7 @@ export function createStrip(tile = 1) {
       QUAD.forEach((index) => {
         positions.push(...corners[index]);
         uvs.push((corners[index][0] + corners[index][2]) / tile, corners[index][1] / tile);
+        sides.push(...NO_SIDE);
       });
     },
     ramp([ax, az], [bx, bz], [ox, oz], reach, high, low) {
@@ -48,12 +52,14 @@ export function createStrip(tile = 1) {
       QUAD.forEach((index) => {
         positions.push(...corners[index]);
         uvs.push(corners[index][0] / tile, corners[index][2] / tile);
+        sides.push(...NO_SIDE);
       });
     },
     mesh(material) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
       geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      if (across) geometry.setAttribute("aAcross", new THREE.Float32BufferAttribute(sides, 2));
       geometry.computeVertexNormals();
       const mesh = new THREE.Mesh(geometry, material);
       mesh.receiveShadow = true;

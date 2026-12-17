@@ -2,7 +2,8 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { GROUND_WEAR } from "./groundWearConfig.js";
 
 const f = (value) => value.toFixed(4);
-const { asphalt: A, slab: S, paint: P, curb: C } = GROUND_WEAR;
+const { asphalt: A, slab: S, paint: P, curb: C, tracks: T } = GROUND_WEAR;
+const hex = (value) => `vec3(${[16, 8, 0].map((shift) => f(((value >> shift) & 255) / 255)).join(", ")})`;
 
 const HEAD = `
 varying vec3 vWearPos;
@@ -74,6 +75,32 @@ function wear(material, key, body, rough = "") {
     const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}\nfloat wearOil = 0.0;`);
     const shaded = injectAfter(head, "#include <color_fragment>", body);
     shader.fragmentShader = rough ? injectAfter(shaded, "#include <roughnessmap_fragment>", rough) : shaded;
+  });
+}
+
+const TRACK_BODY = `
+if (vAcross.y > 0.5) {
+  vec2 wp = vWearPos.xz;
+  float roadHalf = vAcross.y;
+  float lane = roadHalf * 2.0 > ${f(T.twoWay)} ? roadHalf * 0.5 : 0.0;
+  float side = abs(vAcross.x) + (wearNoise(wp * ${f(T.wanderScale)}) - 0.5) * ${f(T.wander)} * 2.0;
+  float wheel = min(abs(side - lane - ${f(T.gauge / 2)}), abs(side - lane + ${f(T.gauge / 2)}));
+  float near = 1.0 - smoothstep(${f(T.fade[0])}, ${f(T.fade[1])}, length(vViewPosition));
+  float patchy = mix(${f(T.patchy[0])}, ${f(T.patchy[1])}, wearNoise(wp * ${f(T.patchyScale)} + 31.0));
+  trackWorn = (1.0 - smoothstep(0.0, ${f(T.width / 2)}, wheel)) * patchy;
+  diffuseColor.rgb *= 1.0 - ${f(T.darken)} * trackWorn;
+  float toEdge = roadHalf - abs(vAcross.x) + (wearNoise(wp * ${f(T.gritScale)}) - 0.5) * ${f(T.edge * 0.6)};
+  float grit = (1.0 - smoothstep(0.0, ${f(T.edge)}, toEdge)) * (0.6 + 0.4 * wearNoise(wp * ${f(T.gritScale * 5)}));
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${hex(T.grit)} * (0.85 + 0.3 * wearNoise(wp * 9.0)), grit * ${f(T.gritShare)} * mix(0.6, 1.0, near));
+}
+`;
+
+export function withRoadTracks(material) {
+  return extendShader(material, "road-tracks", (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "attribute vec2 aAcross;\nvarying vec2 vAcross;"), "#include <begin_vertex>", "vAcross = aAcross;");
+    const head = injectAfter(shader.fragmentShader, "#include <common>", "varying vec2 vAcross;\nfloat trackWorn = 0.0;");
+    const shaded = injectAfter(head, "#include <color_fragment>", TRACK_BODY);
+    shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor *= mix(1.0, ${f(T.polish)}, trackWorn);`);
   });
 }
 

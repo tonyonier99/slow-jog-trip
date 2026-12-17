@@ -21,7 +21,7 @@ import { TIMES } from "../street/timeOfDay.js";
 import { createCityLamps } from "./cityLamps.js";
 import { gateGlows } from "../venue/campusGatePlan.js";
 import { createPaving, tintedCopy } from "./paving.js";
-import { wornGround } from "./groundWear.js";
+import { withRoadTracks, wornGround } from "./groundWear.js";
 import { treeTexturesReady } from "./treeKit.js";
 import { buildRoads } from "./roadGeometry.js";
 import { buildFurniture } from "./streetFurniture.js";
@@ -61,6 +61,7 @@ import { createMinimap } from "./minimap.js";
 import { frameOf } from "./planFrame.js";
 import { createRiverSegments } from "./riverSegments.js";
 import { createPromenadeMaterials } from "./promenadeMaterials.js";
+import { createBakedShade } from "./bakedShade.js";
 import { createVenue } from "../venue/venueScene.js";
 import { routeFrom } from "../session/tourRoute.js";
 
@@ -155,9 +156,10 @@ function preferredStart(collision) {
   return collision.isWalkable({ x, z }) ? { x, z, yaw: (yawDeg * Math.PI) / 180 } : null;
 }
 
-function createKit(renderer, loaded) {
+export function createKit(renderer, loaded) {
   const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
-  const mats = { ...wornGround(createGroundMaterials(textures), tintedCopy), paving: createPaving(textures) };
+  const worn = wornGround(createGroundMaterials(textures), tintedCopy);
+  const mats = { ...worn, asphalt: CITY.roadTracks ? withRoadTracks(worn.asphalt) : worn.asphalt, paving: createPaving(textures) };
   const locale = localeFor(CITY.country);
   const kit = { textures, mats, loaded, locale, facade: createFacadeMaterials(textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale), promenade: CITY.river ? createPromenadeMaterials(mats.concrete) : null };
   return { ...kit, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
@@ -317,7 +319,8 @@ export async function createCity(container, report, startHint = null) {
   const { plan } = prepared;
   const { scene, camera, renderer, sun, composer } = createStage(container);
   const troupe = castTroupe();
-  const world = buildWorld(prepared, createKit(renderer, loaded), troupe);
+  const shade = CITY.bakedShade ? createBakedShade(CITY.bakedShade, report) : null;
+  const world = buildWorld(prepared, { ...createKit(renderer, loaded), shade }, troupe);
   scene.add(...world.parts);
   const warm = (group) => renderer.compileAsync(group, camera, scene);
   const hooks = segmentHooks(world.lamps);
