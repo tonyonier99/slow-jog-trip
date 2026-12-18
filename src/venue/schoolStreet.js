@@ -1,0 +1,89 @@
+import * as THREE from "three";
+import { box, beam, piece, posed, post } from "../city/landmarkParts.js";
+import { clipRing } from "../city/convexClip.js";
+import { palmRowOf } from "./palmRows.js";
+import { CHEVRON, CONE, LAMP_POST, PALM_PIT, STREET_COLORS, STREET_SKINS, TIN_FENCE } from "./schoolStreetConfig.js";
+import { postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
+import { paintMesh } from "./schoolPaint.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 86 條。
+
+function conePieces([x, z]) {
+  const { foot, height, base, top, band, bandGrow, sides } = CONE;
+  const radiusAt = (y) => base + (top - base) * (y / height);
+  const bandPiece = post("coneBand", radiusAt(band[0]) + bandGrow, band[1] - band[0], [x, foot[1] + band[0], z], sides, radiusAt(band[1]) + bandGrow);
+  return [box("coneFoot", [foot[0], foot[1], foot[0]], [x, 0, z]), post("cone", base, height, [x, foot[1], z], sides, top), bandPiece];
+}
+
+function stripeShape(ring, depth) {
+  const shape = new THREE.Shape(ring.map(([x, y]) => new THREE.Vector2(x, y)));
+  return new THREE.ShapeGeometry(shape).translate(0, 0, depth);
+}
+
+function chevronStripes() {
+  const [width, height] = CHEVRON.panel;
+  const { stripe, slope, proud } = CHEVRON;
+  const frame = [[-width / 2, 0], [width / 2, 0], [width / 2, height], [-width / 2, height]];
+  const count = Math.ceil((height + width * slope) / (stripe * 2)) + 1;
+  return Array.from({ length: count }, (_, index) => {
+    const low = -width * slope + index * stripe * 2;
+    const band = [[-width / 2, low], [width / 2, low + width * slope], [width / 2, low + width * slope + stripe], [-width / 2, low + stripe]];
+    return clipRing(band, frame);
+  })
+    .filter((ring) => ring.length >= 3)
+    .map((ring) => piece("chevronBlack", stripeShape(ring, CHEVRON.panel[2] / 2 + proud)));
+}
+
+function chevronPieces({ at, yaw }) {
+  const { cabinet, cabinetShift, panel, lift, leg } = CHEVRON;
+  const legs = [-1, 1].map((side) => box("chevronBlack", [leg, lift, leg], [side * (panel[0] / 2 - leg), 0, 0]));
+  const face = [box("chevronYellow", panel, [0, 0, 0]), ...chevronStripes()].map((item) => posed(item, { at: [0, lift, 0] }));
+  return [box("cabinet", cabinet, [cabinetShift, 0, 0]), ...legs, ...face].map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
+}
+
+function lampPieces({ at, yaw }) {
+  const { height, yellow, radius, sides, arm, head } = LAMP_POST;
+  const share = yellow / height;
+  const waist = radius[0] + (radius[1] - radius[0]) * share;
+  const local = [
+    post("poleYellow", radius[0], yellow, [0, 0, 0], sides, waist),
+    post("poleGrey", waist, height - yellow, [0, yellow, 0], sides, radius[1]),
+    beam("poleGrey", [0, height - arm.rise, 0], [arm.reach, height, 0], [arm.thick, arm.thick]),
+    box("lampHead", head, [arm.reach, height - head[1], 0]),
+  ];
+  return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
+}
+
+function tinSegment([a, b]) {
+  const { height, thick, curb, post: size } = TIN_FENCE;
+  const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
+  return { sheet: [beam("tin", [a[0], curb[1] + height / 2, a[1]], [b[0], curb[1] + height / 2, b[1]], [thick, height])], frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
+}
+
+function pitPieces([x, z], yaw) {
+  const { size, curb } = PALM_PIT;
+  const [thick, high] = curb;
+  const sides = [[0, (size - thick) / 2, size, thick], [0, -(size - thick) / 2, size, thick], [(size - thick) / 2, 0, thick, size - thick * 2], [-(size - thick) / 2, 0, thick, size - thick * 2]];
+  return sides.map(([lx, lz, w, d]) => posed(box("pitCurb", [w, high, d], [lx, 0, lz]), { yaw, at: [x, 0, z] }));
+}
+
+function pitGrass(spots, yaw, textures) {
+  const { size, curb, soilLift, grass } = PALM_PIT;
+  const inner = size - curb[0] * 2;
+  const pieces = spots.map(([x, z]) => piece("grass", new THREE.PlaneGeometry(inner, inner).rotateX(-Math.PI / 2).rotateY(yaw).translate(x, soilLift, z)));
+  return paintMesh(pieces, textures, { palette: { grass: grass.tint }, texture: grass.texture, meters: grass.meters, roughness: grass.roughness, shadow: false });
+}
+
+const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => palmRowOf(venueId, "fan", index)).map(([x, z]) => [x, z]);
+
+export function buildSchoolStreet(venueId, textures) {
+  const street = streetOf(venueId);
+  if (!street) return [];
+  const tins = street.tins.flatMap(segmentsOf).map(tinSegment);
+  const pits = pitSpots(venueId, street);
+  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...street.lamps.flatMap(lampPieces), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
+  const meshes = [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
+  if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
+  if (pits.length > 0) meshes.push(pitGrass(pits, street.palmPits.yaw, textures));
+  return meshes;
+}

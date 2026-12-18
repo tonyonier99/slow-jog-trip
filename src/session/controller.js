@@ -1,8 +1,8 @@
 import { SESSION } from "../config.js";
 import { firstVisit } from "./guide.js";
 import { loadRecords, saveRecord, totalsOf } from "./records.js";
-import { renderHome, renderRecords, renderSummary, showCountdown, showPanel, showPauseReason, showRecordsError } from "./screens.js";
-import { begin, finish, goHome, initialSession, openMenu, pause, resume, tick, toRecord } from "./sessionState.js";
+import { renderHome, renderRecords, renderSummary, showCountdown, showPanel, showPauseReason, showPlay, showRecordsError } from "./screens.js";
+import { begin, beginNow, finish, goHome, initialSession, openMenu, pause, resume, tick, toRecord } from "./sessionState.js";
 
 const PANEL_FOR_PHASE = Object.freeze({ home: "home", countdown: "countdown", running: null, paused: "pause", summary: "summary" });
 const HOME_BUTTONS = Object.freeze(["summary-home-button", "records-home-button", "guide-close-button"]);
@@ -32,9 +32,11 @@ function closeSession(session) {
   }
 }
 
-export function createSessionController({ onBegin, onRecalibrate, onTimeChange, onSceneChange, sceneId }) {
+export function createSessionController({ onBegin, onRecalibrate, onTimeChange, onSceneChange, onPlayChange, onStartChange, sceneId, playId, starts, startId }) {
   let session = initialSession;
-  let choice = { sceneId: sceneId ?? firstAvailable(SESSION.scenes), goalId: firstAvailable(SESSION.goals), timeId: SESSION.defaultTime };
+  let choice = { sceneId: sceneId ?? firstAvailable(SESSION.scenes), goalId: firstAvailable(SESSION.goals), timeId: SESSION.defaultTime, playId, startId };
+  const scenic = () => choice.playId === "scenic";
+  const goalOf = (goalId) => SESSION.goals.find((goal) => goal.id === goalId);
 
   const apply = (next) => {
     const previous = session;
@@ -48,15 +50,26 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
   const drawHome = () =>
     renderHome(choice, (picked) => {
       if (picked.timeId !== choice.timeId) onTimeChange(picked.timeId);
-      if (picked.sceneId !== choice.sceneId) onSceneChange(picked.sceneId);
+      if (picked.sceneId !== choice.sceneId) onSceneChange(picked.sceneId, picked.playId);
+      if (picked.playId !== choice.playId) onPlayChange(picked.playId);
+      if (picked.startId !== choice.startId) onStartChange(picked.startId);
       choice = picked;
+      showPlay(choice.playId);
       drawHome();
-    });
+    }, starts);
   const start = () => {
     onBegin();
-    apply(begin(SESSION.goals.find((goal) => goal.id === choice.goalId), choice.sceneId, new Date().toISOString()));
+    const startedAt = new Date().toISOString();
+    apply(scenic() ? beginNow(goalOf(SESSION.scenicGoal), choice.sceneId, startedAt) : begin(goalOf(choice.goalId), choice.sceneId, startedAt));
   };
   const home = () => { apply(goHome()); showPanel("home"); };
+  const pickPlay = (picked) => {
+    choice = { ...choice, playId: picked };
+    onPlayChange(picked);
+    showPlay(picked);
+    drawHome();
+    showPanel(picked === "jog" && firstVisit() ? "guide" : "home");
+  };
 
   byId("start-button").addEventListener("click", start);
   byId("guide-button").addEventListener("click", () => showPanel("guide"));
@@ -64,11 +77,14 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
   byId("resume-button").addEventListener("click", () => apply(resume(session)));
   byId("menu-button").addEventListener("click", () => apply(openMenu(session)));
   byId("recalibrate-button").addEventListener("click", () => { onRecalibrate(); apply(resume(session)); });
-  byId("finish-button").addEventListener("click", () => apply(finish(session, "manual")));
+  byId("finish-button").addEventListener("click", () => (scenic() ? home() : apply(finish(session, "manual"))));
+  SESSION.plays.forEach((play) => byId(`mode-${play.id}-button`).addEventListener("click", () => pickPlay(play.id)));
   HOME_BUTTONS.forEach((id) => byId(id).addEventListener("click", home));
   byId("summary-records-button").addEventListener("click", openRecords);
   drawHome();
-  showPanel(firstVisit() ? "guide" : "home");
+  showPlay(choice.playId);
+  if (!choice.playId) showPanel("mode");
+  else showPanel(choice.playId === "jog" && firstVisit() ? "guide" : "home");
 
   return {
     phase: () => session.phase,

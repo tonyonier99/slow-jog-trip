@@ -1,4 +1,4 @@
-import { INSTANCES } from "./cityConfig.js";
+import { CITY, INSTANCES } from "./cityConfig.js";
 import { QUALITY } from "../quality.js";
 
 export const TREE_LOD = Object.freeze({
@@ -69,6 +69,7 @@ export const PLANT_VIEW = Object.freeze({ radiusShare: 0.75, margin: 2 });
 
 export const PLANT_LOD = Object.freeze({
   ...(PLANT_TIERS[QUALITY.id] ?? PLANT_TIERS.low),
+  ...(CITY.plantMesh?.[QUALITY.id] ?? {}),
   treeFar: INSTANCES.farRange,
   shrubFar: INSTANCES.nearRange,
   hedgeFar: INSTANCES.nearRange,
@@ -84,7 +85,7 @@ export const PLANT_KITS = Object.freeze({
   decal: "canopy",
   pickSalt: 31,
   young: Object.freeze({ id: "young", cities: Object.freeze(["qijiaochuan"]), standIn: "canopy", standInScale: 0.74, squash: 0.62 }),
-  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun"]) }),
+  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun", "meilunshan", "fengchia"]), tall: Object.freeze(["meilunshan"]), pine: Object.freeze(["meilunshan"]), willow: Object.freeze(["fengchia"]), araucaria: Object.freeze(["fengchia"]) }),
   grandByCity: Object.freeze({ meilun: Object.freeze({ kit: "banyan", scale: 1.15 }) }),
 });
 

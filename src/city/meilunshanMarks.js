@@ -1,0 +1,55 @@
+// 地點 meilunshan 的路面標線、路面磨損與路肩落葉。規則見 docs/技術規範.md 第 9 節第 75、84、87 條。
+const point = (x, z) => Object.freeze([x, z]);
+const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
+
+const HILL_ROAD = line([111.8, 54.5], [94.8, 47.7], [75.2, 50], [13.4, 97.5], [4.6, 98], [-2.9, 93.7], [-7.3, 89.5], [-11.7, 81.5], [-16.5, 72], [-18.3, 61.3], [-16.8, 47.6], [-16, 27.9], [-11.8, -29.7], [-11.1, -35.6], [-6.8, -58.2], [-1.7, -66.3], [1, -73.8], [9.3, -111.5], [14.9, -142.9], [14, -162.4]);
+
+const LOT_STALLS = Object.freeze({
+  salt: 4211,
+  share: 0.45,
+  line: 0.1,
+  lift: 0.03,
+  rows: Object.freeze([
+    Object.freeze({ from: point(-2.5, 22), along: point(0, 1), depth: point(-1, 0), count: 13, width: 2.5, length: 5 }),
+    Object.freeze({ from: point(15, 23), along: point(0, 1), depth: point(1, 0), count: 12, width: 2.5, length: 5 }),
+    Object.freeze({ from: point(-75.6, 79.6), along: point(0.57, 0.82), depth: point(-0.82, 0.57), count: 6, width: 2.5, length: 5, paint: "yellow" }),
+  ]),
+});
+
+export const ROAD_MARKS = Object.freeze({
+  stalls: LOT_STALLS,
+  white: 0xe8e6df,
+  yellow: 0xd9a628,
+  step: 4,
+  lane: Object.freeze({ width: 0.1, inset: 0.3, along: HILL_ROAD, reach: 3 }),
+  street: Object.freeze({ edge: Object.freeze({ width: 0.12, inset: 0.35 }), centre: Object.freeze({ width: 0.1, gap: 0.12 }) }),
+  grid: Object.freeze({ width: 0.12, spacing: 1.6 }),
+  grids: Object.freeze([
+    Object.freeze({ road: point(87.7, 65.1), length: 15, width: 6 }),
+    Object.freeze({ road: point(-45.5, 161.1), length: 11, width: 6 }),
+  ]),
+  words: Object.freeze([Object.freeze({ text: "新興路", at: point(57, 85), toward: point(0.835, -0.551), across: 1.5, length: 3.6, width: 1.3 })]),
+  word: Object.freeze({ font: '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", sans-serif', ink: 0xe8e6df, alphaTest: 0.4, lift: 0.014 }),
+});
+
+export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.32, patchTone: 0.72, seamDepth: 0.35, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, age: Object.freeze([0.86, 1.1]) });
+
+export const VERGE = Object.freeze({
+  classes: Object.freeze(["lane", "path"]),
+  step: 1.5,
+  inner: 0.45,
+  outer: 0.6,
+  lift: 0.05,
+  tile: 2.2,
+  texture: "scattered_leaves_009",
+  tint: 0x9c9a7c,
+  moss: 0x5d6b3a,
+  mossShare: 0.35,
+  qualities: Object.freeze(["high"]),
+  edgeNoise: 0.55,
+  noise: Object.freeze({ coarse: 1.2, fine: 3.4, blend: 0.7, moss: 0.7, mossShift: 17, mossBoost: 2 }),
+  cut: 0.5,
+  roughness: 0.95,
+  area: line([112, 50], [50, 86], [-28, 144], [-60, 160], [-125, 90], [-125, -175], [40, -200], [120, -30]),
+  skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 })]),
+});

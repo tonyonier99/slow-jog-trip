@@ -7,6 +7,7 @@ import { withGroundNoise } from "../city/groundNoise.js";
 import { LOT_STAIN, LOT_SURFACE } from "./groundLookConfig.js";
 import { metricShape } from "./courtSurface.js";
 import { stallsOf } from "./lotDetail.js";
+import { campusFloors } from "../city/campusFloors.js";
 
 const CORNERS = Object.freeze([[-1, -1], [1, -1], [1, 1], [-1, 1]]);
 const { tyre } = LOT_STAIN;
@@ -50,7 +51,7 @@ export function buildLotStains(plan) {
 export function buildLotSurface(plan, textures) {
   const lots = plan.areas.filter((area) => area.kind === "lot");
   if (lots.length === 0) return null;
-  const material = withGroundNoise(new THREE.MeshStandardMaterial({ ...textures.set(LOT_SURFACE.texture), color: LOT_SURFACE.tint, roughness: LOT_SURFACE.roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  const material = campusFloors(textures, "lot")(withGroundNoise(new THREE.MeshStandardMaterial({ ...textures.set(LOT_SURFACE.texture), color: LOT_SURFACE.tint, roughness: LOT_SURFACE.roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
   const mesh = new THREE.Mesh(mergeGeometries(lots.map(({ ring }) => metricShape(ring, LOT_SURFACE.lift, LOT_SURFACE.tile))), material);
   mesh.receiveShadow = true;
   return mesh;

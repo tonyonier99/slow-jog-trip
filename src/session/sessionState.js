@@ -29,6 +29,8 @@ export const begin = (goal, sceneId, startedAt) => ({
   countdownLeft: SESSION.countdownSeconds,
 });
 
+export const beginNow = (goal, sceneId, startedAt) => ({ ...initialSession, phase: "running", goal, sceneId, startedAt });
+
 export const pause = (state) => (state.phase === "running" ? { ...state, phase: "paused", autoPaused: false } : state);
 export const openMenu = (state) => (state.phase === "running" || (state.phase === "paused" && state.autoPaused) ? { ...state, phase: "paused", autoPaused: false } : state);
 export const resume = (state) => (state.phase === "paused" ? { ...state, phase: "running", autoPaused: false, idleSeconds: 0 } : state);

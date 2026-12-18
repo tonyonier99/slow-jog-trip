@@ -21,5 +21,6 @@ export function createKeyboard() {
       (held.has("ArrowLeft") ? KEYBOARD.simulatedOffsetDeg : 0) -
       (held.has("ArrowRight") ? KEYBOARD.simulatedOffsetDeg : 0),
     consume: (code) => pressed.delete(code),
+    isHeld: (code) => held.has(code),
   };
 }

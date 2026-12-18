@@ -3,6 +3,7 @@ import { injectAfter as after, injectInstead as instead } from "../shaderInject.
 import { hash } from "../city/planMath.js";
 import { VISTA, VISTAS } from "./vistaConfig.js";
 import { cityRingGeometry } from "./vistaCity.js";
+import { fringeGeometry } from "./vistaFringe.js";
 import { buildClouds } from "./vistaClouds.js";
 import { FOLLOW, NOISE, glsl } from "./vistaGlsl.js";
 import { buildTerrainRing } from "../city/terrainRing.js";
@@ -97,15 +98,15 @@ const GULLIES = `
   diffuseColor.rgb *= 1.0 - uWindows * rows * (1.0 - smoothstep(${glsl(cityLook.fade[0])}, ${glsl(cityLook.fade[1])}, fwidth(storey)));
 }`;
 
-function hazeMaterial({ haze, peak, detail = 0, floor = 0, windows = 0, canopy: grain = 0 }) {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, depthWrite: false });
+function hazeMaterial({ haze, peak, detail = 0, floor = 0, windows = 0, canopy: grain = 0, follow = true }) {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, depthWrite: !follow });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uHaze: { value: haze }, uPeak: { value: peak }, uDetail: { value: detail }, uFloor: { value: floor }, uWindows: { value: windows }, uCanopy: { value: grain } });
-    shader.vertexShader = after(after(shader.vertexShader, "#include <common>", "varying vec3 vSpot;"), "#include <begin_vertex>", `vSpot = position; ${FOLLOW}`);
+    shader.vertexShader = after(after(shader.vertexShader, "#include <common>", "varying vec3 vSpot;"), "#include <begin_vertex>", `vSpot = position; ${follow ? FOLLOW : ""}`);
     const head = after(shader.fragmentShader, "#include <common>", `uniform float uHaze; uniform float uPeak; uniform float uDetail; uniform float uFloor; uniform float uWindows; uniform float uCanopy; varying vec3 vSpot; ${NOISE}`);
     shader.fragmentShader = instead(after(head, "#include <color_fragment>", GULLIES), "#include <fog_fragment>", `float vRise = vSpot.y; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, clamp(uHaze + ${VISTA.footMist.add.toFixed(3)} * (1.0 - smoothstep(0.0, ${VISTA.footMist.rise.toFixed(3)} * uPeak, vRise)), 0.0, 1.0));`);
   };
-  material.customProgramCacheKey = () => "venue-vista";
+  material.customProgramCacheKey = () => (follow ? "venue-vista" : "venue-vista-fixed");
   return material;
 }
 
@@ -113,6 +114,12 @@ function placed(geometry, material, order) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.renderOrder = order;
+  return mesh;
+}
+
+function fringeMesh(fringe, city) {
+  const mesh = new THREE.Mesh(fringeGeometry(fringe, city), hazeMaterial({ haze: fringe.haze, peak: 1, floor: city.levelHeight, windows: VISTA.city.windows, follow: false }));
+  mesh.receiveShadow = false;
   return mesh;
 }
 
@@ -131,5 +138,6 @@ export function buildVista(venueId, terrain = null) {
   });
   const rings = [...(spec.city?.rings ?? [])].sort((a, b) => b.radius - a.radius);
   rings.forEach((ring, index) => group.add(placed(cityRingGeometry(ring, spec.city), hazeMaterial({ haze: ring.haze, peak: 1, floor: spec.city.levelHeight, windows: VISTA.city.windows }), BEHIND_EVERYTHING + ranges.length * 2 + index)));
+  if (spec.fringe) group.add(fringeMesh(spec.fringe, spec.city));
   return group;
 }

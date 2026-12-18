@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 68 條（成排停放的機車）。
+// 規則見 docs/技術規範.md 第 9 節第 68、79 條（成排停放的機車）。
 const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) });
 const zone = (name, where, shares) => Object.freeze({ name, area: where, fronts: 0, homes: 0, ...shares });
 const clear = (x, z, r) => Object.freeze({ x, z, r });
@@ -27,6 +27,7 @@ export const SCOOTER_ROWS = Object.freeze({
   sites: Object.freeze({
     fengchia: Object.freeze({
       zones: Object.freeze([
+        zone("文華創意中心", area([-276, -262], [-98, 14]), { fronts: 1, homes: 1, shift: 2.1 }),
         zone("逢甲夜市（文華路一帶）", area([-312, -240], [60, 300]), { fronts: 1, homes: 0.95 }),
         zone("文華路南段與巷弄店面", area([-312, -160], [-300, 60]), { fronts: 0.45, homes: 0.25 }),
         zone("西安街住宅區", area([-160, 100], [-300, -100]), { fronts: 0.4, homes: 0.2 }),

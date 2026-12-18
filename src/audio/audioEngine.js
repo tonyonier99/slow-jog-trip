@@ -1,4 +1,5 @@
 import { AUDIO, BLOW_VOICES, VOICES } from "./audioConfig.js";
+import { ambientFileFor, createAmbient } from "./ambientPlayer.js";
 import { beatsUntil, initialBeat } from "./beatClock.js";
 import { createMusic } from "./musicPlayer.js";
 import { settingsFrom } from "./soundSettings.js";
@@ -27,16 +28,16 @@ const varied = (spread) => 1 + (Math.random() * 2 - 1) * spread;
 const QUIET = Object.freeze({ beat: initialBeat, flashes: Object.freeze([]), counted: null, phaseBefore: "home" });
 
 // iOS Safari：網頁聲音預設歸成環境音，側邊靜音鍵一開就全部沒聲音（技術規範第 12 節第 2a 條）。
-function claimSession(music) {
-  if (navigator.audioSession) navigator.audioSession.type = music ? AUDIO.session.music : AUDIO.session.quiet;
+function claimSession({ backdrop }) {
+  if (navigator.audioSession) navigator.audioSession.type = backdrop !== "none" ? AUDIO.session.music : AUDIO.session.quiet;
 }
 
-function build(report) {
+function build(report, cityId) {
   const context = new AudioContext();
   const out = context.createGain();
   out.gain.value = AUDIO.master;
   out.connect(context.destination);
-  return { context, out, noise: noiseBuffer(context), music: createMusic(context, out, report) };
+  return { context, out, noise: noiseBuffer(context), music: createMusic(context, out, report), ambient: createAmbient(context, out, ambientFileFor(cityId), report) };
 }
 
 function countdownCues(cue, heard, phase, countdownLeft) {
@@ -54,7 +55,7 @@ function beatCues(cue, heard, bpm, now, audible) {
   return { beat: due.state, flashes: waiting.filter((when) => when > now), flashed: waiting.some((when) => when <= now) };
 }
 
-export function createAudio(report) {
+export function createAudio(report, cityId) {
   let settings = settingsFrom(recall(report));
   let sound = null;
   let heard = QUIET;
@@ -62,9 +63,9 @@ export function createAudio(report) {
 
   function unlock() {
     try {
-      sound ??= build(report);
-      claimSession(settings.music);
-      if (settings.music) sound.music.prime();
+      sound ??= build(report, cityId);
+      claimSession(settings);
+      if (settings.backdrop === "music") sound.music.prime();
       if (sound.context.state !== "running") sound.context.resume().catch((error) => report(`聲音無法啟動（${error.message}）`));
     } catch (error) {
       report(`這個瀏覽器無法播放聲音（${error.message}）`);
@@ -78,10 +79,12 @@ export function createAudio(report) {
     const counted = settings.effects ? countdownCues(cue, heard, input.phase, input.countdownLeft) : null;
     if (settings.effects) input.blows.forEach((kind) => cue(BLOW_VOICES[kind]));
     if (settings.effects) Array.from({ length: Math.min(input.bumps, AUDIO.bumpsPerFrame) }, () => cue("bounce", now, { level: varied(AUDIO.vary), pitch: varied(AUDIO.vary) }));
-    const clicking = settings.beat && input.phase === "running";
+    const clicking = settings.beat && !input.scenic && input.phase === "running";
     const beats = beatCues(cue, heard, settings.bpm, now, clicking);
     if (beats.flashed && clicking) onBeat();
-    sound.music.frame({ on: settings.music, stepsPerMinute: settings.bpm, nextStepAt: beats.beat.nextAt, now });
+    const backdrop = input.scenic && settings.backdrop === "music" ? "ambient" : settings.backdrop;
+    sound.ambient.frame({ on: backdrop === "ambient", now });
+    sound.music.frame({ on: backdrop === "music", stepsPerMinute: settings.bpm, nextStepAt: beats.beat.nextAt, now });
     heard = { beat: beats.beat, flashes: beats.flashes, counted, phaseBefore: input.phase };
   }
 
@@ -92,7 +95,7 @@ export function createAudio(report) {
     set(changes) {
       settings = Object.freeze({ ...settings, ...changes });
       remember(settings, report);
-      if (sound) claimSession(settings.music);
+      if (sound) claimSession(settings);
     },
     listenBeat(handler) {
       onBeat = handler;

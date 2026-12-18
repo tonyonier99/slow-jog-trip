@@ -1,4 +1,7 @@
-import { BOARD, ENTRANCE, NAME_WALL, PLANTER, PORCH, SCREEN, STONE_POST } from "./campusGroundsConfig.js";
+import { BOARD, ENTRANCE, NAME_WALL, PAVILION, PLANTER, PORCH, SCREEN, STONE_POST } from "./campusGroundsConfig.js";
+import { boundHedges, boundStops } from "./campusBounds.js";
+import { mosGateEdgeStops, mosGateHedges, mosGatePads, mosGateSolids, mosGateStops } from "./mosGate.js";
+import { frameStops, kioskStops, mirrorStops } from "./gateBits.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
 const STOP_PAD = 0.1;
@@ -25,6 +28,8 @@ function entranceRing(spot) {
 
 const nameWallRing = (spot) => rect(spot, [-NAME_WALL.plinth[0] / 2, NAME_WALL.plinth[0] / 2], [-NAME_WALL.plinth[2] / 2, NAME_WALL.plinth[2] / 2]);
 
+const pavilionRing = (spot) => rect(spot, [-PAVILION.size[0] / 2 - PAVILION.deck.out, PAVILION.size[0] / 2 + PAVILION.deck.out], [-PAVILION.size[1] / 2 - PAVILION.deck.out, PAVILION.size[1] / 2 + PAVILION.deck.out]);
+
 const boardRing = (spot) => rect(spot, [-BOARD.bed[0] / 2, BOARD.bed[0] / 2], [-BOARD.bed[2] / 2, BOARD.bed[2] / 2]);
 
 export function screenFrame({ from, to }) {
@@ -44,14 +49,22 @@ export function porchPosts(spot) {
   return [-1, 1].map((side) => localToWorld(spot, [side * x, PORCH.depth - PORCH.post / 2]));
 }
 
+export const groundPads = (gates) => gates.mosGates.flatMap(mosGatePads);
+
 export function groundSolids(gates) {
-  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring)];
+  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids)];
 }
 
 export function groundObstacles(gates) {
   return [
     ...gates.porches.flatMap(porchPosts).map((point) => circle(point, PORCH.post / 2 + STOP_PAD)),
     ...gates.stones.map((point) => circle(point, (STONE_POST.size / 2) * Math.SQRT2 + STOP_PAD)),
+    ...gates.bounds.flatMap(boundStops),
+    ...gates.mosGates.flatMap(mosGateStops),
+    ...gates.mosGates.flatMap(mosGateEdgeStops),
+    ...gates.kiosks.flatMap(kioskStops),
+    ...gates.frames.flatMap(frameStops),
+    ...gates.mirrors.flatMap(mirrorStops),
   ];
 }
 
@@ -94,5 +107,5 @@ function planterHedge({ ring }) {
 }
 
 export function hedgeRuns(gates) {
-  return [...gates.entrances.map(entranceHedge), ...gates.nameWalls.map(bedHedge), ...gates.boards.map(boardHedge), ...gates.planters.map(planterHedge), ...gates.hedges];
+  return [...gates.entrances.map(entranceHedge), ...gates.nameWalls.map(bedHedge), ...gates.boards.map(boardHedge), ...gates.planters.map(planterHedge), ...gates.hedges, ...gates.bounds.flatMap(boundHedges), ...gates.mosGates.flatMap(mosGateHedges)];
 }

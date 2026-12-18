@@ -7,10 +7,12 @@ import { createStrip } from "./ribbon.js";
 import { withCurbFace, withPaintWear } from "./groundWear.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
 import { buildRiverPaths } from "./riverPaths.js";
+import { markedRoads } from "./hillRoadMarks.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const lineY = (profile) => profile.lift + ROAD_DETAIL.lineLift;
 const setts = (road) => CITY.settLanes && road.class === "lane";
+const calmAt = ([x, z]) => Boolean(CITY.calmLanes) && x > CITY.calmLanes.rect[0] && z > CITY.calmLanes.rect[1] && x < CITY.calmLanes.rect[2] && z < CITY.calmLanes.rect[3];
 
 function footStrip(roads, roadClass, spec, tile, probe) {
   const strip = createStrip(tile);
@@ -80,7 +82,7 @@ function markings(roads, probe) {
     lineOffsets(profile).forEach(({ offset, dashed }) => {
       offsetPieces(road.line, offset, ROAD_DETAIL.lineStep).forEach((piece) => {
         if (dashed && piece.order % 2 === 1) return;
-        if (probe.inCarriageway(...piece.mid, index)) return;
+        if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid))) return;
         strip.quad(piece.a, piece.b, ROAD_DETAIL.lineWidth, lineY(profile));
       });
     });
@@ -89,7 +91,7 @@ function markings(roads, probe) {
 }
 
 function crosswalks(plan, probe, strip) {
-  plan.points.filter((point) => point.kind === "crossing").forEach(({ at: [x, z] }) => {
+  plan.points.filter((point) => point.kind === "crossing" && !calmAt(point.at)).forEach(({ at: [x, z] }) => {
     const road = probe.drivableRoadAt(x, z);
     if (!road) return;
     const [dx, dz] = road.dir;
@@ -106,10 +108,12 @@ function crosswalks(plan, probe, strip) {
 
 export function buildRoads(plan, probe, mats) {
   const roads = plan.roads.map((road, index) => ({ road, index, profile: profileOf(road) })).filter(({ profile }) => profile);
-  const paint = markings(roads, probe);
+  const marked = CITY.roadMarks ? markedRoads(roads, probe, CITY.roadMarks, withPaintWear) : null;
+  const paint = marked?.white ?? markings(roads, probe);
   crosswalks(plan, probe, paint);
   const group = new THREE.Group();
   if (CITY.pathLook) group.add(buildRiverPaths(plan, mats.concrete));
   group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
+  if (marked) group.add(...marked.extra);
   return group;
 }

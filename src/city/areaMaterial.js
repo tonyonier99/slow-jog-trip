@@ -3,6 +3,7 @@ import { cloneWithHooks } from "../shaderInject.js";
 import { AREAS } from "./cityConfig.js";
 import { withGroundNoise } from "./groundNoise.js";
 import { withGrassVariety } from "./grassVariety.js";
+import { withHillFloor, withHillSlab } from "./hillFloor.js";
 
 const PLAIN = "plain";
 const PLAIN_ROUGHNESS = 0.95;
@@ -18,12 +19,14 @@ export function createAreaLook(textures) {
   const made = new Map();
   const base = (kind) => {
     const texture = areaTexture(kind);
-    const key = `${texture}|${Boolean(AREAS[kind].variety)}|${Boolean(AREAS[kind].matte)}`;
+    const key = `${texture}|${Boolean(AREAS[kind].variety)}|${Boolean(AREAS[kind].matte)}|${AREAS[kind].floor || AREAS[kind].slab ? kind : ""}`;
     if (!made.has(key)) {
       const maps = texture === PLAIN ? { roughness: PLAIN_ROUGHNESS } : mattened(textures.set(texture), AREAS[kind].matte);
       const relief = new THREE.Vector2(1, 1).multiplyScalar(AREAS[kind].relief ?? 1);
       const noisy = withGroundNoise(new THREE.MeshStandardMaterial({ ...maps, vertexColors: true, normalScale: relief }));
-      made.set(key, AREAS[kind].variety ? withGrassVariety(noisy) : noisy);
+      const varied = AREAS[kind].variety ? withGrassVariety(noisy) : noisy;
+      const floored = AREAS[kind].floor ? withHillFloor(varied, AREAS[kind].floor, textures) : varied;
+      made.set(key, AREAS[kind].slab ? withHillSlab(floored, AREAS[kind].slab) : floored);
     }
     return made.get(key);
   };

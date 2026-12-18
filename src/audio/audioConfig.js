@@ -3,8 +3,9 @@ const tone = (wave, from, to, gain, decay, delay = 0) => Object.freeze({ kind: "
 
 export const AUDIO = Object.freeze({
   storageKey: "sound",
-  defaults: Object.freeze({ beat: true, music: true, effects: true, bpm: 150 }),
-  switches: Object.freeze([Object.freeze({ id: "beat", label: "節拍器" }), Object.freeze({ id: "music", label: "音樂" }), Object.freeze({ id: "effects", label: "音效" })]),
+  defaults: Object.freeze({ beat: true, effects: true, backdrop: "music", bpm: 150 }),
+  switches: Object.freeze([Object.freeze({ id: "beat", label: "節拍器" }), Object.freeze({ id: "effects", label: "音效" })]),
+  backdrops: Object.freeze([Object.freeze({ id: "music", label: "音樂" }), Object.freeze({ id: "ambient", label: "環境音" }), Object.freeze({ id: "none", label: "都不要" })]),
   tempos: Object.freeze([150, 160, 170, 180, 190]),
   master: 0.8,
   lookaheadSeconds: 0.12,
@@ -28,6 +29,18 @@ export const MUSIC = Object.freeze({
   fadeSeconds: 0.5,
   bufferWhen: "(pointer: coarse)",
   lock: Object.freeze({ everySeconds: 0.25, lockSeconds: 1.5, maxTrim: 0.06, deadSeconds: 0.025, minChange: 0.01 }),
+});
+
+export const AMBIENT = Object.freeze({
+  folder: "assets/audio/ambient/",
+  byCity: Object.freeze({ fengchia: "campus", meilun: "field", qijiaochuan: "stream", meilunshan: "forest", kamogawa: "stream", yuigahama: "beach", chishang: "farm" }),
+  fallback: "town",
+  level: 0.6,
+  fadeSeconds: 0.8,
+  overlapSeconds: 4,
+  padSeconds: 0.15,
+  aheadSeconds: 1,
+  curveSteps: 32,
 });
 
 export const VOICES = Object.freeze({

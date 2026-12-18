@@ -57,26 +57,56 @@
   </div>
   <p id="hint" class="dev">上半身往左或右轉就會轉向・雙手舉過頭約 1.5 秒或按空白鍵暫停・按 C 重新校正・按 V 換視角・按 B 露出或收起身體・按 O 換服裝・按 R 錄 20 秒樣本・方向鍵可代替鏡頭測試（按住 Shift 是散步）</p>
 
+  <div id="key-hints">
+    <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移動</span>
+    <span class="keys"><kbd>Shift</kbd></span><span id="pace-label"></span>
+    <span class="keys"><kbd>滑鼠</kbd><kbd>方向鍵</kbd></span><span>轉視角</span>
+    <span class="keys"><kbd>Esc</kbd></span><span>選單</span>
+  </div>
+  <div id="touch-pad">
+    <div id="move-stick" class="stick"><span class="knob"></span></div>
+    <button id="pace-button" type="button"></button>
+    <div id="look-stick" class="stick"><span class="knob"></span></div>
+  </div>
+
+  <section id="mode" class="panel" hidden>
+    <h1>今天想怎麼玩</h1>
+    <div class="actions">
+      <button id="mode-jog-button" type="button" class="primary large">超慢跑</button>
+      <button id="mode-scenic-button" type="button" class="primary large">享受風景</button>
+    </div>
+  </section>
+
   <section id="home" class="panel side">
     <div class="title-row">
       <h1>原地旅行</h1>
       <a id="donate-button" href="https://portaly.cc/yasac/support" target="_blank" rel="noopener noreferrer">支持作者</a>
     </div>
     <p class="lead">在家也能出門跑步！</p>
+    <h2>怎麼玩</h2>
+    <div id="play-choices" class="choices"></div>
     <h2>你的暱稱</h2>
     <input id="nickname-field" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="你的暱稱">
     <h2>聲音</h2>
     <div id="sound-choices" class="choices"></div>
+    <h2>背景聲</h2>
+    <div id="backdrop-choices" class="choices"></div>
     <div id="tempo-row">
       <h2>節拍器每分鐘幾拍</h2>
       <div id="tempo-choices" class="choices"></div>
     </div>
     <h2>今天去哪裡</h2>
     <div id="scene-choices" class="tickets"></div>
+    <div id="start-row" hidden>
+      <h2>從哪裡出發</h2>
+      <div id="start-choices" class="choices"></div>
+    </div>
     <h2>什麼時候</h2>
     <div id="time-choices" class="choices"></div>
-    <h2>跑多久</h2>
-    <div id="goal-choices" class="choices"></div>
+    <div id="goal-row">
+      <h2>跑多久</h2>
+      <div id="goal-choices" class="choices"></div>
+    </div>
     <h2>視角</h2>
     <div id="view-choices" class="choices"></div>
     <div id="body-row">

@@ -117,10 +117,12 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "操場與七腳川溪的材質（橡膠跑道、草地、泥土、鍍鋅鋼、漆面金屬、塑膠、擋風布、落葉、樹皮）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
   Object.freeze({ item: "備用車輛模型 Car Kit（目前畫面上的汽車與機車都是本專案用 Blender 自製）", author: "Kenney", license: "CC0", url: "https://kenney.nl/assets/car-kit" }),
   Object.freeze({ item: "音樂 Surf Shimmy（已轉檔，播放速度隨步頻調整）", author: "Kevin MacLeod（incompetech.com）", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
+  Object.freeze({ item: "環境音（已裁剪、調整音量與轉檔）：Forest、Forest and Stream #1、Countryside、Birds in the City #1／#2、Small waves and beach #2、Campaign Morning、Outside Talks #1", author: "Joseph SARDIN（BigSoundBank.com）", license: "CC0", url: "https://bigsoundbank.com/licenses.html" }),
   Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
   Object.freeze({ item: "人體與手部偵測模型 MediaPipe", author: "Google", license: "Apache-2.0", url: "https://ai.google.dev/edge/mediapipe/solutions/guide" }),
   Object.freeze({ item: "中華民國國旗圖檔", author: "Wikimedia Commons", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_China.svg" }),
   Object.freeze({ item: "遠山地形高程 Terrain Tiles（AWS 開放資料，2026-12-16 取用自 https://registry.opendata.aws/terrain-tiles）：SRTM 與 GMTED2010 地形資料由 U.S. Geological Survey 提供；ETOPO1 地形資料來自 U.S. National Oceanic and Atmospheric Administration", author: "Mapzen／Tilezen（joerd）", license: "依各資料來源標示", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md" }),
+  Object.freeze({ item: "花蓮迪士尼（美崙山）近處地面高程：20公尺網格數值地形模型資料（政府資料開放平臺資料集 35430，花蓮縣圖幅 97204004、97204005）", author: "內政部", license: "政府資料開放授權條款第1版", url: "https://data.gov.tw/dataset/35430" }),
   Object.freeze({ item: "椰子樹與檳榔的羽狀葉貼圖 Free palm treeZ v3", author: "Nobiax（Yughues）", license: "CC0", url: "https://opengameart.org/node/6731" }),
   Object.freeze({ item: "香蕉葉貼圖 Tropical Environment Pack v2.0", author: "3 Tier Digital Studios（Ron Kapaun）", license: "CC0", url: "https://opengameart.org/content/3td-tropical-environment-pack-v20" }),
 ]);
@@ -252,6 +254,22 @@ export const KEYBOARD = Object.freeze({
   simulatedOffsetDeg: 13,
 });
 
+export const SCENIC = Object.freeze({
+  queryKey: "play",
+  startKey: "start",
+  walk: Object.freeze({ mode: "walk", cadence: 110, label: "散步" }),
+  run: Object.freeze({ mode: "jog", cadence: 210, label: "奔跑" }),
+  backShare: 0.6,
+  keyTurnDegPerSecond: 110,
+  keyPitchDegPerSecond: 60,
+  mouseDegPerPixel: 0.12,
+  stickTurnDegPerSecond: 150,
+  stickPitchDegPerSecond: 80,
+  pitchLimitDeg: 55,
+  stickDeadZone: 0.12,
+  faceTurnPerSecond: 9,
+});
+
 export const ACTIVE_SCENE = "city";
 
 const SCENE_PRESETS = Object.freeze({
@@ -305,9 +323,10 @@ export const SESSION = Object.freeze({
     Object.freeze({ listed: false, id: "kamogawa", label: "京都・鴨川", code: "JPN", caption: "河岸步道、先斗町與祇園", available: true }),
     Object.freeze({ listed: false, id: "yuigahama", label: "鎌倉・由比濱", code: "JPN", caption: "沙灘、海岸公路與若宮大路", available: true }),
     Object.freeze({ listed: false, id: "chishang", label: "台東・池上", code: "TWN", caption: "伯朗大道、稻田與縱谷山景", available: true }),
-    Object.freeze({ id: "fengchia", label: "台中・逢甲大學操場", code: "TWN", caption: "紅色跑道、草地、看台與校園大樓", available: true }),
+    Object.freeze({ id: "fengchia", label: "台中・逢甲大學", code: "TWN", caption: "操場、學思湖、圖書館與各校門", available: true }),
     Object.freeze({ id: "meilun", label: "花蓮・美崙田徑場", code: "TWN", caption: "標準田徑場、大看台與中央山脈", available: true }),
     Object.freeze({ id: "qijiaochuan", label: "花蓮・七腳川溪", code: "TWN", caption: "吉安溪慶豐段、沿溪人行道與遠山", available: true }),
+    Object.freeze({ id: "meilunshan", label: "花蓮迪士尼", code: "TWN", caption: "新興路擋土牆、上坡步道與忠烈祠", available: true }),
   ]),
   times: Object.freeze([
     Object.freeze({ id: "morning", label: "清晨" }),
@@ -315,6 +334,11 @@ export const SESSION = Object.freeze({
     Object.freeze({ id: "night", label: "夜晚" }),
   ]),
   defaultTime: "day",
+  plays: Object.freeze([
+    Object.freeze({ id: "jog", label: "超慢跑", startLabel: "開始跑步" }),
+    Object.freeze({ id: "scenic", label: "享受風景", startLabel: "出發" }),
+  ]),
+  scenicGoal: "free",
   goals: Object.freeze([
     Object.freeze({ id: "free", kind: "free", label: "自由跑" }),
     Object.freeze({ id: "time-10", kind: "time", seconds: 600, label: "10 分鐘" }),

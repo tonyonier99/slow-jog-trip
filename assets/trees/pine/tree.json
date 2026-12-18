@@ -1,0 +1,33 @@
+{
+ "id": "pine",
+ "source": "pine_src",
+ "height": 7.5,
+ "triangles": {
+  "bark": 856,
+  "leaves": 1040
+ },
+ "impostor": {
+  "size": 7.800000000000001,
+  "bottom": -0.15600000000000003,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.23661330675035874,
+  4.735319817328975,
+  -0.32523643058330653
+ ],
+ "reach": 3.6464745053345444,
+ "shadow": {
+  "span": 9.116186263336362
+ },
+ "bytes": {
+  "bark.jpg": 311829,
+  "bark_nor.jpg": 199931,
+  "impostor.webp": 181766,
+  "impostor_nor.webp": 153094,
+  "leaves.webp": 252202,
+  "shadow.webp": 2416,
+  "mesh.glb": 124528
+ }
+}

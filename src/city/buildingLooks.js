@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { DRESS } from "./dressConfig.js";
+import { baysOf, windowRect } from "./facadeLayout.js";
 import { frameOf, pushBox, pushSolidBox } from "./detailBuffers.js";
 import { pushSawtooth } from "./namedSawtooth.js";
 import { pushCorridorDrips, pushCorridorPosts, pushEave, pushStairCore } from "./namedDetails.js";
@@ -20,9 +21,25 @@ export function namedLookOf(building, center) {
 const longEdges = (building) => building.edges.filter((edge) => edge.length >= DRESS.band.minEdge);
 const facingField = (edge) => edge.normal[0] * edge.mid[0] + edge.normal[1] * edge.mid[1] < 0;
 
-function pushSpandrels(out, building, { storeys, color, share, out: reach, away }) {
+function pushSills(out, building, edge, { storeys, out: reach, under }, paint) {
+  const frame = frameOf(edge);
+  const bays = baysOf(edge.length);
+  storeys.filter((storey) => storey < building.levels).forEach((storey) => {
+    for (let bay = 0; bay < bays.count; bay += 1) {
+      const rect = windowRect(bay, storey, bays, building.opening);
+      pushBox(out, frame, [rect.left - under.wider, rect.right + under.wider], [rect.low - under.gap - under.height, rect.low - under.gap], [0, reach], paint);
+    }
+  });
+}
+
+function pushSpandrels(out, building, spec) {
+  const { storeys, color, share, out: reach, away, under } = spec;
   const paint = new THREE.Color(color);
   longEdges(building).filter((edge) => !away || !facingField(edge)).forEach((edge) => {
+    if (under) {
+      pushSills(out, building, edge, spec, paint);
+      return;
+    }
     const frame = frameOf(edge);
     storeys.filter((storey) => storey < building.levels).forEach((storey) => {
       const floor = storey * CITY.levelHeight;

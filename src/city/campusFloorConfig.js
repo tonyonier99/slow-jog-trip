@@ -1,0 +1,72 @@
+// 規則見 docs/技術規範.md 第 9 節第 82 條（校內地面分區鋪面）。
+const rect = (west, north, east, south) => Object.freeze([west, north, east, south]);
+const tones = (...items) => Object.freeze(items.map(([color, share]) => Object.freeze({ color, share })));
+const CRACKS = Object.freeze({ meters: 3.2, keep: 0.45, depth: 0.7, color: 0x3a3733 });
+const pattern = (spec) => Object.freeze({ grain: 0.9, stain: 0.3, joint: Object.freeze({ color: 0x5f5d59, width: 0.008 }), ...spec });
+
+export const FLOOR_KINDS = Object.freeze({
+  greyRun: pattern({ layout: "run", size: Object.freeze([0.3, 0.15]), axis: "x", tones: tones([0x9e9d98, 0.55], [0x8b8a86, 0.3], [0xb3b1ab, 0.15]) }),
+  slabMix: pattern({ layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xbdbcb6, 0.5], [0xaeada7, 0.4], [0x6f6e6a, 0.1]), joint: Object.freeze({ color: 0x77756f, width: 0.006 }) }),
+  planks: pattern({ layout: "run", size: Object.freeze([0.9, 0.15]), axis: "x", tones: tones([0x9a8b7a, 0.5], [0x857767, 0.3], [0xaa9c8b, 0.2]), joint: Object.freeze({ color: 0x55504a, width: 0.005 }) }),
+  bands: pattern({ layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xaaa9a3, 0.6], [0x9d9c96, 0.4]), band: Object.freeze({ every: 9.6, width: 1.2, color: 0xdcc78c, axes: Object.freeze([1, 0]) }) }),
+  redGrid: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xc56a55, 0.5], [0xb55f4c, 0.35], [0xd27c66, 0.15]), joint: Object.freeze({ color: 0x8a5a4e, width: 0.006 }), band: Object.freeze({ every: 3.0, width: 0.3, color: 0x7c3a30, axes: Object.freeze([1, 1]) }) }),
+  checker: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x8f8480, 0.6], [0x7f7470, 0.4]), checker: Object.freeze({ cell: 1.5, border: 0.3, colors: Object.freeze([0xa44a44, 0xd59a92]) }) }),
+  purpleHerring: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x958784, 0.5], [0x857774, 0.35], [0xa39794, 0.15]) }),
+  libGrey: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x9a9995, 0.55], [0x878683, 0.45]), field: Object.freeze({ cell: 6, dark: 0.78 }) }),
+  redPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), cracks: CRACKS, tones: tones([0x9c5848, 0.5], [0x8a4b3e, 0.3], [0xae6a57, 0.2]) }),
+  strips: pattern({ layout: "run", size: Object.freeze([0.6, 0.15]), axis: "z", tones: tones([0xa7a6a1, 0.35], [0x8c8b87, 0.3], [0x71706d, 0.15], [0xc0bfba, 0.2]) }),
+  laneBrick: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "x", cracks: CRACKS, stain: 0.45, tones: tones([0x9a5546, 0.5], [0x87493c, 0.3], [0xa9624f, 0.2]), band: Object.freeze({ every: 6, width: 0.4, color: 0x7d7a74, axes: Object.freeze([1, 0]) }) }),
+  lotPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), stain: 0.5, cracks: CRACKS, tones: tones([0x8d8b85, 0.5], [0x7a7873, 0.3], [0x9e9c96, 0.2]) }),
+  eastTile: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xc6c5bf, 0.6], [0xb8b7b1, 0.4]), joint: Object.freeze({ color: 0x8d8b85, width: 0.005 }) }),
+});
+
+// 依序套用，後面的蓋掉前面的；only 限定只套在底層地面（ground）、人字磚步道（paving）或停車場面（lot，停車場只吃寫明 lot 的區）；範圍是照街景與平面圖估的（推測）。
+export const CAMPUS_FLOORS = Object.freeze({
+  fengchia: Object.freeze({
+    zones: Object.freeze([
+      Object.freeze({ kind: "greyRun", rect: rect(-270, -108, 92, 300), only: "ground" }),
+      Object.freeze({ kind: "strips", rect: rect(92, -110, 260, 240) }),
+      Object.freeze({ kind: "slabMix", rect: rect(-265, -100, -185, 15) }),
+      Object.freeze({ kind: "slabMix", rect: rect(-200, -62, -100, -28) }),
+      Object.freeze({ kind: "planks", rect: rect(-263, -43.5, -232, -36.5) }),
+      Object.freeze({ kind: "bands", rect: rect(-193, 105, -88, 150) }),
+      Object.freeze({ kind: "purpleHerring", rect: rect(-250, 205, -150, 258) }),
+      Object.freeze({ kind: "checker", rect: rect(-250, 213, -108, 250) }),
+      Object.freeze({ kind: "redGrid", rect: rect(-84, 142, -22, 195) }),
+      Object.freeze({ kind: "libGrey", rect: rect(-92, 195, 8, 292) }),
+      Object.freeze({ kind: "purpleHerring", rect: rect(-62, 205, -45, 218) }),
+      Object.freeze({ kind: "redPaver", rect: rect(-15, 133, 92, 156) }),
+      Object.freeze({ kind: "strips", rect: rect(60, 30, 108, 205) }),
+      Object.freeze({ kind: "eastTile", rect: rect(88, 235, 124, 305) }),
+      Object.freeze({ kind: "lotPaver", rect: rect(-10, 137, 89, 160), only: "lot" }),
+      Object.freeze({ kind: "redPaver", rect: rect(-266, 273, -180, 303), only: "lot" }),
+      Object.freeze({ kind: "laneBrick", rect: rect(-22, 146, 93, 153.5), only: "road" }),
+    ]),
+    fade: Object.freeze({ tone: Object.freeze([25, 90]), joint: 0.6 }),
+    stainMeters: Object.freeze([9, 2.3]),
+    grainMeters: 1.7,
+    grainMean: 0.42,
+    albedo: 0.21,
+    grainTexture: "white_stucco_02",
+    lotPaints: Object.freeze([rect(-188.1, 279.8, -183.1, 284.9), rect(-188.0, 290.8, -183.0, 295.9), rect(-8.2, 141.7, -3.1, 146.7)].map((area) => Object.freeze({ rect: area, fill: 0x1d5fc4, border: 0x2a6fd6, width: 0.12, share: 0.6 }))),
+    lotPatches: Object.freeze({ cell: Object.freeze([5.2, 2.6]), share: 0.18, fill: Object.freeze([0.45, 0.9]), tone: 0.8, seam: Object.freeze({ width: 0.03, tone: 0.62 }) }),
+  }),
+});
+
+// 見 docs/技術規範.md 第 9 節第 85 條：水湳校區那一大塊草地只留這些長方形，挖掉的是資電館東側與共善樓北側的灰磚廣場（照 sv/ 街景 B08、B56、A46～A48 目測，範圍是推測）。
+export const LAWN_CUTS = Object.freeze({
+  fengchia: Object.freeze([
+    Object.freeze({
+      name: "逢甲大學水湳校區",
+      keep: Object.freeze([rect(107, -109, 253, 40), rect(107, 40, 130, 85), rect(107, 85, 253, 135), rect(150, 135, 253, 200), rect(107, 200, 253, 238)]),
+    }),
+  ]),
+});
+
+// 見 docs/技術規範.md 第 9 節第 85 條：逢甲球場比預設更舊（褪色、鞋印磨損加深），數值是照街景 B26、G16 目測（推測）。
+export const COURT_WEAR = Object.freeze({
+  fengchia: Object.freeze({
+    fade: Object.freeze({ meters: 7, from: 0.38, to: 0.75, depth: 0.62, lift: 1.3 }),
+    scuff: Object.freeze({ meters: 0.3, broadMeters: 1.1, zoneMeters: 5, from: 0.55, to: 0.78, depth: 0.5 }),
+  }),
+});

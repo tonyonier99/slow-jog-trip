@@ -106,6 +106,20 @@ function rowShrubs(plantings, space, plan) {
   return keptRows(plantings?.shrubs ?? []).flatMap((row, index) => rowPoints(row, space, plantings.shrubClear, plan).map(([x, z], at) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale: row.scale, tint: plantings.tints[at % plantings.tints.length] })));
 }
 
+const inClip = (clip, holes = []) => ([x, z]) => x >= clip[0] && x <= clip[1] && z >= clip[2] && z <= clip[3] && holes.every(([hx, hz, radius]) => Math.hypot(x - hx, z - hz) > radius);
+
+function sideWalksOf(specs, plan) {
+  return (specs ?? []).flatMap(({ road, from, to, clip, holes }) =>
+    plan.roads
+      .filter((item) => item.name === road)
+      .flatMap((item) => splitRuns([...pointsAlong(item.line, WALK.sideStep), item.line[item.line.length - 1]], inClip(clip, holes)))
+      .map((run) => {
+        const [inner, outer] = [offsetLine(run, from), offsetLine(run, to)];
+        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: inner };
+      }),
+  );
+}
+
 export function edgeOf(venueId, layout, plan, gates) {
   const spec = EDGE[venueId];
   if (!spec) return null;
@@ -122,6 +136,7 @@ export function edgeOf(venueId, layout, plan, gates) {
     palisade,
     stand: frame ? { x: frame.x, z: frame.z, yaw: frame.yaw, length: stand.length, centre: stand.centre } : null,
     walk,
+    sideWalks: sideWalksOf(spec.walks, plan),
     shrubs: [...(frame ? [...shrubsOf(frame), ...(walk ? vergeShrubs(walk.verges) : [])] : []), ...rowShrubs(spec.plantings, space, plan)],
     trees: [...(walk ? walk.trees : []), ...rowTrees(spec.plantings, space, plan)],
     bikePaths: spec.bikePath ? plan.roads.filter((road) => road.name === spec.bikePath.name).map((road) => road.line) : [],

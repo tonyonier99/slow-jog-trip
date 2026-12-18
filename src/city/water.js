@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { injectAfter as after } from "../shaderInject.js";
-import { RIVER } from "./cityConfig.js";
+import { CITY, RIVER } from "./cityConfig.js";
 import { BANK } from "./watersideConfig.js";
+import { aimMirror, createMirrorUniforms, MIRROR_VERTEX, mirrorHead, mirrorReflect, mirrorShallow, mirrorTapHead } from "./pondMirror.js";
 
 const VERTEX_HEAD = "varying vec2 vWaterAt;";
 const VERTEX_BODY = "vWaterAt = (modelMatrix * vec4(transformed, 1.0)).xz;";
@@ -16,7 +17,8 @@ const FRAGMENT_BODY = `{
 const glslColor = (hex) => new THREE.Color(hex).toArray().map((value) => value.toFixed(4)).join(", ");
 const shallowBody = ({ fromX, toX, fade, color, share }, below) => `float shallowAt = smoothstep(${fromX.toFixed(1)}, ${(fromX + fade).toFixed(1)}, vWaterAt.x) * (1.0 - smoothstep(${(toX - fade).toFixed(1)}, ${toX.toFixed(1)}, vWaterAt.x)) * step(vWaterY, ${below.toFixed(3)});
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(color)}), shallowAt * ${share.toFixed(3)});`;
-const skyShareOf = (shallow) => (shallow ? `mix(${RIVER.skyShare.toFixed(3)}, ${shallow.sky.toFixed(3)}, shallowAt)` : RIVER.skyShare.toFixed(3));
+const SKY_SHARE = BANK.mirror ? BANK.mirror.sky : RIVER.skyShare;
+const skyShareOf = (shallow) => (shallow ? `mix(${SKY_SHARE.toFixed(3)}, ${shallow.sky.toFixed(3)}, shallowAt)` : SKY_SHARE.toFixed(3));
 const fragmentSky = (shallow) => `reflectedLight.indirectSpecular *= ${skyShareOf(shallow)};`;
 const FLOW_HEAD = `varying float vWaterY;
 float flowHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -34,7 +36,8 @@ const flowBody = ({ direction: [dx, dz], speed, scale: [along, across], strength
 
 export function createWater() {
   const time = { value: 0 };
-  const material = new THREE.MeshStandardMaterial({ color: BANK.water, roughness: RIVER.roughness, metalness: RIVER.metalness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const mirror = BANK.mirror ? createMirrorUniforms(BANK.mirror) : null;
+  const material = new THREE.MeshStandardMaterial({ color: BANK.water, roughness: BANK.mirror?.roughness ?? RIVER.roughness, metalness: RIVER.metalness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWaterTime = time;
     shader.vertexShader = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
@@ -44,7 +47,17 @@ export function createWater() {
     if (BANK.flow) shader.vertexShader = after(after(shader.vertexShader, "#include <common>", "varying float vWaterY;"), "#include <begin_vertex>", "vWaterY = (modelMatrix * vec4(transformed, 1.0)).y;");
     const shaped = after(after(flowing, "#include <common>", FRAGMENT_HEAD), "#include <normal_fragment_maps>", FRAGMENT_BODY);
     shader.fragmentShader = after(shaped, "#include <lights_fragment_end>", fragmentSky(shallow));
+    if (mirror) withMirror(shader, mirror, fragmentSky(shallow));
   };
-  material.customProgramCacheKey = () => (BANK.flow ? `city-water-flow${BANK.shallow ? "-shallow" : ""}` : "city-water");
-  return { material, time, setTime: (seconds) => { time.value = seconds; } };
+  material.customProgramCacheKey = () => (BANK.flow ? `city-water-flow${BANK.shallow ? "-shallow" : ""}` : mirror ? "city-water-mirror" : "city-water");
+  const aim = mirror ? (scene) => aimMirror(mirror, BANK.mirror, scene) : () => {};
+  return { material, time, setTime: (seconds) => { time.value = seconds; }, aim };
+}
+
+function withMirror(shader, uniforms, skyLine) {
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = after(after(shader.vertexShader, "#include <common>", MIRROR_VERTEX.head), "#include <begin_vertex>", MIRROR_VERTEX.body);
+  const headed = after(shader.fragmentShader, "#include <common>", `${mirrorHead()}\n${mirrorTapHead(BANK.mirror, CITY.levelHeight)}`);
+  const tinted = after(headed, "#include <color_fragment>", mirrorShallow(BANK.mirror));
+  shader.fragmentShader = after(tinted, skyLine, mirrorReflect(BANK.mirror));
 }

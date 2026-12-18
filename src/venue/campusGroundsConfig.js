@@ -1,16 +1,16 @@
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
-import { PONDS } from "../city/pondConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
 const look = (tint, roughness, weather, extra = {}) => Object.freeze({ tint, roughness, metalness: 0, weather, ...extra });
 const NORTH = Math.PI;
 const SOUTH = 0;
+const NONE_LIST = Object.freeze([]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 
 export const GROUND_LOOK = Object.freeze({
   granite: look(0xb3afa7, 0.7, "masonry", { texture: "granite_tile_04", meters: 1.6, gain: 1.35 }),
   paving: look(0x9a9c9b, 0.85, null, { texture: "granite_tile_04", meters: 2, gain: 1.2, flat: true }),
-  terrazzo: look(0x7a604c, 0.6, "masonry", { texture: "concrete_wall_008", meters: 2.4, gain: 1.05 }),
+  terrazzo: look(0x94704f, 0.6, "masonry", { texture: "concrete_wall_008", meters: 2.4, gain: 1.05 }),
   steel: look(0xd4d7d9, 0.28, "metal", { metalness: 0.85 }),
   grate: look(0x2c2d2e, 0.6, "metal", { metalness: 0.55 }),
   darkStone: look(0x3a3634, 0.3, null, { texture: "granite_tile_04", meters: 4, gain: 0.55 }),
@@ -18,6 +18,38 @@ export const GROUND_LOOK = Object.freeze({
   blocks: look(0x9fb3ae, 0.18, null, { metalness: 0.15 }),
   boardFace: look(0xd8d6ce, 0.6, null),
   pondWater: look(0x2a3320, 0.82, null, { metalness: 0 }),
+  timber: look(0x4a3b30, 0.7, null, { texture: "dark_wooden_planks", meters: 1.5, gain: 0.9 }),
+  roofTile: look(0x5b5c5a, 0.8, null, { texture: "grey_roof_tiles", meters: 1.6, gain: 0.95 }),
+  slab: look(0x7a5045, 0.82, null, { texture: "granite_tile_04", meters: 1.4, gain: 1.15, flat: true }),
+  pebble: look(0xcbc9c1, 0.9, null, { texture: "pebble_embedded_concrete", meters: 1.1, gain: 1.25, flat: true }),
+  lotus: look(0x4d6a2c, 0.55, null),
+  shoreRock: look(0x9a958a, 0.85, "masonry", { texture: "japanese_stone_wall", meters: 1.3, gain: 1.1 }),
+  shoreRockDark: look(0x6e695f, 0.9, "masonry", { texture: "japanese_stone_wall", meters: 1.1, gain: 1.0 }),
+  trodden: look(0xa29274, 0.95, null, { texture: "sand_01", meters: 2.2, gain: 0.85 }),
+  worn: look(0xc9c48e, 0.95, null, { texture: "grass_006", meters: 2.5, gain: 1.0 }),
+  mosaicLight: look(0xc4c3be, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.3 }),
+  mosaicDark: look(0x6b6a67, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.0, flat: true }),
+});
+
+export const LAKE_DRESS = Object.freeze({
+  corridor: Object.freeze({ post: 0.2, height: 2.75, every: 2.9, beam: 0.24, roof: Object.freeze({ out: 0.45, thick: 0.22 }) }),
+  deck: Object.freeze({ height: 0.14, material: "granite" }),
+  stones: Object.freeze({ every: 3.2, keep: 0.42, inset: Object.freeze([0.5, 2.4]), size: Object.freeze([0.32, 0.72]), squash: 0.55, rough: 0.35, above: 0.35, segments: Object.freeze([9, 6]), materials: Object.freeze(["granite"]), tilt: 0, run: 1, gaps: 0 }),
+  edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.22, 0.5]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 5, gaps: 0.18, salt: 70000 }),
+  lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
+});
+
+export const SLAB_GRID = Object.freeze({ cell: 3.6, band: 0.8, raise: 0.004, look: "slab", joint: "pebble" });
+
+export const BOX_JUNCTION = Object.freeze({ material: "yellow", line: 0.15, thick: 0.01, y: 0.09, step: 2.2 });
+
+export const PAVILION = Object.freeze({
+  size: Object.freeze([8, 6]),
+  deck: Object.freeze({ height: 0.45, out: 0.3 }),
+  column: Object.freeze({ radius: 0.15, height: 2.9, across: 3, inset: 0.45, sides: 10 }),
+  beam: 0.3,
+  seat: Object.freeze({ height: 0.45, depth: 0.4 }),
+  roof: Object.freeze({ eave: 1.1, fascia: 0.25, rise: 2.1, ridgeShare: 0.42, ridgeDepth: 0.2, ridgeCap: 0.3, tiles: Object.freeze({ gap: 0.3, width: 0.12, height: 0.08, lift: 0.05 }) }),
 });
 
 export const POND = Object.freeze({ water: 0.05, rim: Object.freeze([0.45, 0.4]) });
@@ -33,7 +65,7 @@ export const BLOCK_GRID = Object.freeze({ color: 0xe8eae5, pitch: 0.2, wire: 0.1
 export const ENTRANCE = Object.freeze({
   podium: Object.freeze({ width: 12.5, depth: 3.4, height: 0.6 }),
   steps: Object.freeze({ count: 3, tread: 0.35, lip: 0.4 }),
-  canopy: Object.freeze({ width: 13.5, depth: 4.6, lift: 3.9, thick: 0.28, lip: Object.freeze([0.42, 0.14]), lights: 3, light: Object.freeze([0.5, 0.06, 0.5]) }),
+  canopy: Object.freeze({ width: 13.5, depth: 4.6, lift: 3.9, thick: 0.45, lip: Object.freeze([0.95, 0.18]), lights: 3, light: Object.freeze([0.5, 0.06, 0.5]) }),
   door: Object.freeze({ width: 9, height: 3.4, out: 0.06, mullions: 7, mullion: Object.freeze([0.1, 0.08]), transom: 2.5 }),
   ramp: Object.freeze({ length: 7.5, width: 1.5, inset: 0.2, low: 0.04, thick: 0.18 }),
   rail: Object.freeze({ height: 0.9, radius: 0.025, every: 1.25, tube: 0.045, sides: 8 }),
@@ -60,17 +92,48 @@ export const NAME_WALL = Object.freeze({
 });
 
 const LETTER_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
+const SIGN_FONT = '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", sans-serif';
 const letters = (spec) => Object.freeze({ font: LETTER_FONT, roughness: 0.4, metalness: 0.45, ...spec });
 
 export const SIGN_LETTERS = Object.freeze({
   pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([1.5, 6.66]), lift: 9.05, across: 0, gap: 0.015, ink: 0xc09a4e }),
   wallName: letters({ text: "人言大樓", upright: false, rtl: true, size: Object.freeze([4.43, 0.66]), lift: 0.925, across: 0, gap: 0.01, ink: 0xb89048 }),
-  qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([6.2, 0.5]), lift: 4.6, across: 0, gap: 0.02, ink: 0x57524b, metalness: 0.15 }),
+  qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([7.6, 0.66]), lift: 4.65, across: 0, gap: 0.025, ink: 0x2a2826, ground: 0xf1f0eb, roughness: 0.6, metalness: 0 }),
   adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: 9.3, across: 0, gap: 0.03, ink: 0xb8913f }),
   sciName: letters({ text: "科學與航太館", upright: false, rtl: false, size: Object.freeze([4.6, 0.62]), lift: 4.75, across: 0, gap: 0.02, ink: 0x5b5e60, metalness: 0.2 }),
   hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: 2.97, across: 4.65, gap: 0.2, ink: 0xb8913f }),
   hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.62, 5.2]), lift: 4.35, across: 0, gap: 0.015, ink: 0xc09a4e }),
+  parkGate: letters({ text: "出口 Exit　入口 Entrance", panels: true, upright: false, rtl: false, size: Object.freeze([5.4, 0.42]), lift: 2.85, across: 0, gap: 0.01, ink: 0x1b1b1b, ground: 0xe2b72e, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
+  parkName: letters({ text: "體育館停車場", upright: true, rtl: false, size: Object.freeze([0.6, 2.4]), lift: 1.75, across: 5.2, gap: 0.01, ink: 0x1f4f8f, ground: 0xf2f1ec, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
+  xuesiName: letters({ text: "學思樓", upright: true, rtl: false, size: Object.freeze([0.9, 3.4]), lift: 24, across: 0, gap: 0.02, ink: 0x6d6c68, metalness: 0.1 }),
+  wenhwaName: letters({ text: "FCU Wenhwa Innovation Center", upright: false, rtl: false, size: Object.freeze([5.0, 0.4]), lift: 8.6, across: 0, gap: 0.01, ink: 0x55585a, metalness: 0.2 }),
   libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.6, 2.5]), lift: 8.2, across: 2.2, gap: 0.015, ink: 0xc09a4e }),
+});
+
+// 見 docs/技術規範.md 第 9 節第 76 條；尺寸是派工定的推測值（照片 r05 目測）。
+export const PARKING_GATE = Object.freeze({
+  width: 6.2,
+  length: 6,
+  wall: Object.freeze({ thick: 0.3, height: 1.0 }),
+  opening: Object.freeze({ height: 2.4, deep: 2.2, proud: 0.9 }),
+  lintel: Object.freeze({ over: 0.5, height: 0.9, deep: 0.5, out: 0.15 }),
+  floor: Object.freeze({ material: "concrete", thick: 0.03 }),
+  pylon: Object.freeze({ size: Object.freeze([0.9, 3.0, 0.3]), at: Object.freeze([5.2, 3.4]) }),
+});
+
+// 見 docs/技術規範.md 第 9 節第 76 條；位置與尺寸是派工定的推測值（照片 r15 目測）。
+export const LAWN_DRESS = Object.freeze({
+  salt: Object.freeze([12.9898, 43758.5453]),
+  circle: Object.freeze({ thick: 0.05, sides: 40, material: "granite" }),
+  stones: Object.freeze({ size: Object.freeze([0.95, 0.45]), thick: 0.04, material: "granite", jitter: 0.25 }),
+  path: Object.freeze({
+    step: 0.8,
+    grow: 0.5,
+    wiggle: Object.freeze({ pace: 0.37, reach: 0.35 }),
+    worn: Object.freeze({ material: "worn", scale: 1.9, sides: 11, rough: 0.55, lift: 0.06 }),
+    core: Object.freeze({ material: "trodden", gaps: 0.2, sides: 9, rough: 0.6, lift: 0.07 }),
+    crumbs: Object.freeze({ share: 0.4, reach: Object.freeze([0.9, 1.6]), size: 0.32, sides: 7, rough: 0.6, lift: 0.07 }),
+  }),
 });
 
 export const BOARD = Object.freeze({
@@ -89,7 +152,7 @@ export const SCREEN = Object.freeze({ height: 2.3, thick: 0.26, base: 0.22, cap:
 
 export const STONE_POST = Object.freeze({ size: 0.42, height: 0.85, cap: 0.06 });
 
-export const PLANTER = Object.freeze({ wall: 0.25, height: 0.55, hedge: Object.freeze({ scale: 0.58, lift: 0.348 }) });
+export const PLANTER = Object.freeze({ wall: 0.25, height: 0.55, hedge: Object.freeze({ scale: 0.58, lift: 0.348 }), cap: Object.freeze({ height: 0.06, over: 0.03, look: "granite" }) });
 
 export const ROUTE = Object.freeze({ lift: 0.05, curb: Object.freeze([0.15, 0.13]), grate: Object.freeze({ size: Object.freeze([0.5, 0.5]), thick: 0.03, from: 0.45 }) });
 
@@ -97,18 +160,23 @@ export const FLOOD_LAMP = Object.freeze({ size: Object.freeze([0.42, 0.24, 0.2])
 
 export const GROUND_VIEW = Object.freeze({ low: 60 });
 
-export const GROUND_SHADELESS = Object.freeze(["paving", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
+export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "mosaicLight", "mosaicDark", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
 
-export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp"]);
+export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp", "mosaicDark"]);
+
+// 見 docs/技術規範.md 第 9 節第 85 條：工學館東側（人言西）草坪改成紅磚廣場後的紅磚花台，位置與大小照街景 G03 目測（推測）。
+const brickPlanter = (x0, z0, x1, z1) => Object.freeze({ look: "redTile", capped: true, ring: Object.freeze([at(x0, z0), at(x0, z1), at(x1, z1), at(x1, z0)]) });
+const RENYAN_PLAZA_PLANTERS = list(brickPlanter(-84, 163.4, -58, 166.1), brickPlanter(-80, 174, -74, 176.4), brickPlanter(-69, 174, -63, 176.4), brickPlanter(-80, 186, -74, 188.4), brickPlanter(-69, 186, -63, 188.4));
 
 export const GROUND_SITES = Object.freeze({
   fengchia: list(
-    { view: 150, ponds: list(...PONDS.fengchia.map((ring) => ({ ring }))) },
     {
       view: 110,
       entrances: list({ at: at(-114.5, -32.03), yaw: NORTH }),
       routes: list({ line: Object.freeze([at(-160, -44.6), at(-109.8, -45.6), at(-104.9, -46.3)]), width: 6, curbs: Object.freeze([1, -1]), grates: 16 }),
       pavings: list({ ring: Object.freeze([at(-125.5, -32.2), at(-103.5, -31.9), at(-103.6, -42.6), at(-125.6, -42.6)]) }),
+      planters: list({ ring: Object.freeze([at(-127.6, -33.4), at(-127.6, -35.6), at(-121.4, -35.6), at(-121.4, -33.4)]) }, { ring: Object.freeze([at(-125.2, -39.4), at(-125.2, -41.6), at(-121.6, -41.6), at(-121.6, -39.4)]) }),
+      hedges: list({ line: Object.freeze([at(-135, -33.2), at(-128.4, -33.2)]), scale: 0.85, lift: 0 }, { line: Object.freeze([at(-100.6, -33.4), at(-94, -33.4)]), scale: 0.85, lift: 0 }),
       lights: list({ at: at(-114.5, -34.4), y: 3.7 }),
     },
     {
@@ -118,13 +186,19 @@ export const GROUND_SITES = Object.freeze({
     {
       view: 130,
       porches: list({ at: at(-52.15, 141.2), yaw: SOUTH }),
-      nameWalls: list({ at: at(-60.2, 158.5), yaw: SOUTH }),
+      nameWalls: list({ at: at(-63.5, 167.5), yaw: SOUTH }),
       hedges: list({ line: Object.freeze([at(-78.5, 143.2), at(-57.5, 142.9)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-46.8, 142.8), at(-26, 142.5)]), scale: 0.75, lift: 0 }),
+      planters: RENYAN_PLAZA_PLANTERS,
       lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
     },
-    { view: 120, plates: list({ key: "qiuName", at: at(-97, 278.66), yaw: NORTH }) },
-    { view: 120, plates: list({ key: "adminName", at: at(-223.4, 251.3), yaw: NORTH }), pavings: list({ ring: Object.freeze([at(-234, 238.5), at(-212.5, 238.5), at(-212.5, 252.8), at(-234, 252.8)]), look: "redTile" }) },
+    { view: 140, pavilions: list({ at: at(-196, -54), yaw: SOUTH }) },
+    { view: 75, lakeDress: list({ venue: "fengchia", corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
+    { view: 120, plates: list({ key: "qiuName", at: at(-97, 278.66), yaw: NORTH }), lawnDress: list({ circles: list({ at: at(-90, 257.2), radius: 2.3 }), stones: list({ from: at(-101.8, 254.7), to: at(-92.8, 256.5), count: 7 }), paths: NONE_LIST }), hedges: list({ line: Object.freeze([at(-127, 279.6), at(-106, 279.6)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-88, 279.6), at(-67, 279.6)]), scale: 0.75, lift: 0 }) },
+    { view: 120, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: list({ line: Object.freeze([at(-100, 27), at(-136, 61), at(-181, 101)]), width: 1.1, seed: 3 }, { line: Object.freeze([at(-96.5, 80), at(-128, 95), at(-140, 105.5)]), width: 0.9, seed: 41 }) }) },
+    { view: 120, plates: list({ key: "adminName", at: at(-223.4, 252.85), yaw: NORTH }), slabGrids: list({ from: at(-236, 230.8), to: at(-210.8, 252.4) }) },
     { view: 120, plates: list({ key: "sciName", at: at(-6, 292.45), yaw: NORTH }) },
+    { view: 160, plates: list({ key: "xuesiName", at: at(-222, -72.25), yaw: SOUTH }) },
+    { view: 160, hedges: list({ line: Object.freeze([at(-242.5, 208.4), at(-235.5, 208.2)]), scale: 0.9, lift: 16 }, { line: Object.freeze([at(-214.5, 207.9), at(-207.5, 207.7)]), scale: 0.9, lift: 16 }) },
   ),
 });
 
@@ -135,12 +209,13 @@ export const GATE_EXTRAS = Object.freeze({
       stones: Object.freeze([at(-271.3, 240.6), at(-271.3, 244.2), at(-271.3, 247.8)]),
       planters: list({ ring: Object.freeze([at(-273.6, 214.2), at(-271.2, 214.2), at(-271.2, 225.6), at(-273.6, 225.6)]) }),
       boards: list({ at: at(-247, 249.8), yaw: NORTH }),
-      floods: list({ at: at(-269.6, 238.4), yaw: -Math.PI / 2, y: 3.95 }, { at: at(-269.6, 241.2), yaw: -Math.PI / 2, y: 3.95 }),
-      lights: list({ at: at(-270.5, 239.8), y: 3.6 }),
+      lights: list({ at: at(-268.6, 243.4), y: 2.9 }),
     }),
     north: Object.freeze({
+      boxJunctions: list({ at: at(-100.5, -115.6), yaw: 0, size: Object.freeze([12, 7]) }),
       floods: list({ at: at(-93.5, -107.9), yaw: NORTH, y: 3.35 }),
       lights: list({ at: at(-93.5, -108.6), y: 3.2 }),
+      parkings: list({ at: at(-66, -104.2), yaw: NORTH }),
     }),
   }),
   meilun: Object.freeze({

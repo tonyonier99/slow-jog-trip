@@ -1,0 +1,51 @@
+// 規則見 docs/技術規範.md 第 9 節第 72 條：哪些地方的地面要整平（建築、水面）、哪些要做成擋土牆上的平台、橋面怎麼接。不引入 three。
+import { GROUND } from "./groundConfig.js";
+import { ROADS } from "./cityConfig.js";
+import { insideRing, openRing } from "./planMath.js";
+
+const roadWidth = (road) => road.width ?? ROADS[road.class]?.width ?? ROADS.path.width;
+
+export function groundFeatures(plan, config) {
+  const { waterApron, waterBlend } = GROUND.pads;
+  const water = plan.areas.filter((area) => area.kind === "water").map(({ ring }) => ({ ring, level: "low", apron: waterApron, blend: waterBlend }));
+  const causeways = plan.roads.filter((road) => road.deck).map((road) => ({ line: road.line, half: roadWidth(road) / 2 + GROUND.pads.apron }));
+  const grades = config.grade ? plan.roads.filter((road) => !road.deck && !road.steps && config.grade.limit.includes(road.class)).map((road) => ({ line: road.line, half: roadWidth(road) / 2, kind: road.class })) : [];
+  return { pads: water, ledges: config.ledges ?? [], causeways, grades, grade: config.grade ?? null };
+}
+
+export const stairWidth = (road) => roadWidth(road);
+
+function inwardAt(ring, [ax, az], [bx, bz]) {
+  const length = Math.hypot(bx - ax, bz - az) || 1;
+  const normal = [-(bz - az) / length, (bx - ax) / length];
+  const probe = [(ax + bx) / 2 + normal[0] * 0.5, (az + bz) / 2 + normal[1] * 0.5];
+  return insideRing(probe[0], probe[1], ring) ? normal : [-normal[0], -normal[1]];
+}
+
+const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4 });
+
+function edgeSamples(a, b, inward, heightAt) {
+  const { minDrop, step, outside, inset, highProbe } = GROUND.terraceWall;
+  const count = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+  return Array.from({ length: count + 1 }, (_, k) => {
+    const [x, z] = [a[0] + ((b[0] - a[0]) * k) / count, a[1] + ((b[1] - a[1]) * k) / count];
+    const high = heightAt(x + inward[0] * (inset + highProbe), z + inward[1] * (inset + highProbe));
+    const low = heightAt(x - inward[0] * outside, z - inward[1] * outside);
+    return { x, z, high, low, walled: Math.abs(high - low) > minDrop };
+  });
+}
+
+export function ledgeEdges(ledges, heightAt) {
+  return ledges.flatMap(({ ring, faces = [], rail = false }) => {
+    const open = openRing(ring);
+    return open.map((a, index) => {
+      const b = open[(index + 1) % open.length];
+      const inward = inwardAt(open, a, b);
+      return { inward, rail, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt) };
+    });
+  });
+}
+
+export function wallObstacles(edges, radius) {
+  return edges.flatMap(({ samples }) => samples.filter((sample) => sample.walled).map(({ x, z }) => ({ x, z, radius })));
+}

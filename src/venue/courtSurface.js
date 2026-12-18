@@ -8,8 +8,9 @@ import { COURT_LOOK } from "./groundLookConfig.js";
 import { NOISE_GLSL, glsl } from "./groundFrame.js";
 import { CITY } from "../city/cityConfig.js";
 
+// 規則見 docs/技術規範.md 第 9 節第 85 條（CITY.courtLook 調舊化程度、CITY.mergeCourts 把各色球場併成一次繪製；沒設就照舊）。
 const LUMA = "vec3(0.2126, 0.7152, 0.0722)";
-const { fade, scuff } = COURT_LOOK;
+const { fade, scuff } = { ...COURT_LOOK, ...(CITY.courtLook ?? {}) };
 
 const DETAIL = `diffuseColor.rgb = diffuse * ${glsl(COURT_LOOK.shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, ${LUMA}) / ${glsl(COURT_LOOK.meanLuma)}, ${glsl(COURT_LOOK.detail)});`;
 
@@ -43,7 +44,28 @@ export function metricShape(ring, lift, tile = COURT_LOOK.tile) {
 const sportOf = (court) => (Object.hasOwn(SURROUNDS.courts.colors, court.sport) ? court.sport : "multi");
 const colorsOf = (venueId) => ({ ...SURROUNDS.courts.colors, ...(SURROUNDS.courts.venues[venueId] ?? {}) });
 
+function tinted(geometry, color) {
+  const tint = new THREE.Color(color);
+  const count = geometry.getAttribute("position").count;
+  const colors = new Float32Array(count * 3);
+  for (let index = 0; index < count; index += 1) tint.toArray(colors, index * 3);
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
+
+function mergedCourts(plan, textures) {
+  const parts = Object.entries(colorsOf(CITY.venue)).flatMap(([sport, color]) => plan.courts.filter((court) => sportOf(court) === sport).map(({ ring }) => tinted(metricShape(ring, SURROUNDS.courts.lift), color)));
+  const group = new THREE.Group();
+  if (parts.length === 0) return group;
+  const material = courtMaterial(textures, 0xffffff);
+  material.vertexColors = true;
+  const mesh = new THREE.Mesh(mergeGeometries(parts), material);
+  mesh.receiveShadow = true;
+  return group.add(mesh);
+}
+
 export function buildCourtSurfaces(plan, textures) {
+  if (CITY.mergeCourts) return mergedCourts(plan, textures);
   const group = new THREE.Group();
   Object.entries(colorsOf(CITY.venue)).forEach(([sport, color]) => {
     const mine = plan.courts.filter((court) => sportOf(court) === sport);

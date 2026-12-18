@@ -3,6 +3,8 @@ import { injectAfter } from "../shaderInject.js";
 import { THIN_LINE } from "./venueConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 import { LINE_PAINT } from "./fieldWearConfig.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { CITY } from "../city/cityConfig.js";
 
 // 出處：docs/技術規範.md 第 1.2 節「地上的線」。
 const viewport = { value: new THREE.Vector2(1, 1) };
@@ -91,4 +93,26 @@ export function lineMesh(flat, color, { roughness = THIN_LINE.roughness, order =
   mesh.renderOrder = order;
   mesh.onBeforeRender = measureViewport;
   return mesh;
+}
+
+function painted(flat, color) {
+  const geometry = flat.geometry();
+  const tint = new THREE.Color(color);
+  const count = geometry.getAttribute("position").count;
+  const colors = new Float32Array(count * 3);
+  for (let index = 0; index < count; index += 1) tint.toArray(colors, index * 3);
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
+
+// 見 docs/技術規範.md 第 9 節第 85 條：CITY.mergeLines 設了就把同一組、只差顏色的線併成一次繪製；沒設就照舊一色一個網格。
+export function lineMeshes(parts, options = {}) {
+  if (!CITY.mergeLines) return parts.map(({ flat, color }) => lineMesh(flat, color, options));
+  const filled = parts.filter(({ flat }) => flat.geometry().getAttribute("position").count > 0);
+  if (filled.length < 2) return filled.map(({ flat, color }) => lineMesh(flat, color, options));
+  const merged = mergeGeometries(filled.map(({ flat, color }) => painted(flat, color)));
+  const mesh = lineMesh({ mesh: (material) => new THREE.Mesh(merged, material) }, 0xffffff, options);
+  mesh.material.vertexColors = true;
+  mesh.receiveShadow = true;
+  return [mesh];
 }

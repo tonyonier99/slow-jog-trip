@@ -1,5 +1,5 @@
 import { coverRing, landmarkObstacles, solidRings } from "./landmarkLayout.js";
-import { openRing, ringCenter } from "./planMath.js";
+import { insideRing, openRing, ringCenter } from "./planMath.js";
 
 function longestEdgeAxis(ring) {
   const best = ring.reduce(
@@ -42,7 +42,7 @@ export function footprintBox(building, front) {
 
 export function pickLandmarks(plan, specs) {
   const found = specs
-    .map((spec) => ({ spec, building: plan.buildings.find((building) => building.name === spec.name) }))
+    .map((spec) => ({ spec, building: plan.buildings.find((building) => building.name === spec.name || (spec.at && insideRing(spec.at[0], spec.at[1], openRing(building.ring)))) }))
     .filter(({ building }) => building)
     .map(({ spec, building }) => ({ spec, building, box: footprintBox(building, spec.front) }));
   const taken = new Set(found.map(({ building }) => building));

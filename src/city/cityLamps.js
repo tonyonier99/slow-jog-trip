@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CITY_LIGHTS, FURNITURE } from "./cityConfig.js";
+import { groundAt } from "./groundHeight.js";
 
 const cellOf = (value) => Math.floor(value / CITY_LIGHTS.cell);
 
@@ -30,7 +31,7 @@ function roundLights() {
   const group = new THREE.Group();
   const lights = Array.from({ length: CITY_LIGHTS.count }, () => new THREE.PointLight(CITY_LIGHTS.color, 0, CITY_LIGHTS.reach, CITY_LIGHTS.decay));
   group.add(...lights);
-  return { group, lights, intensity: CITY_LIGHTS.intensity, place: (light, spot) => light.position.set(spot.x, spot.y, spot.z) };
+  return { group, lights, intensity: CITY_LIGHTS.intensity, place: (light, spot) => light.position.set(spot.x, spot.y + groundAt(spot.x, spot.z), spot.z) };
 }
 
 function aimedLights() {
@@ -39,8 +40,9 @@ function aimedLights() {
   const lights = Array.from({ length: CITY_LIGHTS.count }, () => new THREE.SpotLight(CITY_LIGHTS.color, 0, reach, angle, penumbra, decay));
   group.add(...lights, ...lights.map((light) => light.target));
   const place = (light, spot) => {
-    light.position.set(spot.x, spot.y, spot.z);
-    light.target.position.set(spot.x, 0, spot.z);
+    const ground = groundAt(spot.x, spot.z);
+    light.position.set(spot.x, spot.y + ground, spot.z);
+    light.target.position.set(spot.x, ground, spot.z);
   };
   return { group, lights, intensity, place };
 }

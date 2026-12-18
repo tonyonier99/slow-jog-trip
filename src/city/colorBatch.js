@@ -1,6 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 63 條（同樣光照、只差顏色的材質併成一次繪製）。
+// 規則見 docs/技術規範.md 第 9 節第 63、85 條（同樣光照、只差顏色的材質併成一次繪製；CITY.batchRoughness 設了就把粗糙度相近的也併）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { CITY } from "./cityConfig.js";
 
 const WHITE = 0xffffff;
 const COLOR_SIZE = 3;
@@ -8,8 +9,11 @@ const COLOR_SIZE = 3;
 const batchable = (material) =>
   material.isMeshStandardMaterial && !material.transparent && material.alphaTest === 0 && !material.vertexColors && material.side === THREE.FrontSide && !material.alphaToCoverage;
 
+const roughStep = CITY.batchRoughness ?? 0;
+const roughOf = (material) => (roughStep > 0 ? Math.round(material.roughness / roughStep) : material.roughness);
+
 const lookOf = (material) =>
-  [material.type, material.roughness, material.metalness, material.emissive.getHex(), material.emissiveIntensity, material.flatShading, material.polygonOffset, material.map?.uuid, material.normalMap?.uuid, material.normalScale.x, material.roughnessMap?.uuid, material.bumpMap?.uuid, material.aoMap?.uuid, JSON.stringify({ ...material.userData, meters: null }), material.customProgramCacheKey()].join("|");
+  [material.type, roughOf(material), material.metalness, material.emissive.getHex(), material.emissiveIntensity, material.flatShading, material.polygonOffset, material.map?.uuid, material.normalMap?.uuid, material.normalScale.x, material.roughnessMap?.uuid, material.bumpMap?.uuid, material.aoMap?.uuid, JSON.stringify({ ...material.userData, meters: null }), material.customProgramCacheKey()].join("|");
 
 function painted(geometry, color) {
   const copy = geometry.clone();

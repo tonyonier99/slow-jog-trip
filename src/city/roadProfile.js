@@ -4,6 +4,7 @@ export function profileOf(road) {
   const spec = ROADS[road.class];
   if (!spec) return null;
   if (!spec.drivable) return { ...spec, width: road.width ?? spec.width, carriage: road.width ?? spec.width, sidewalk: 0, lanes: 0 };
+  if (road.width) return { ...spec, width: road.width, laneWidth: road.width, carriage: road.width, sidewalk: 0, lanes: 1 };
   const fallback = road.oneway ? Math.ceil(spec.lanes / 2) : spec.lanes;
   const lanes = Math.min(ROAD_DETAIL.maxLanes, road.lanes ?? fallback);
   return { ...spec, sidewalk: CITY.sidewalk ?? spec.sidewalk, lanes, carriage: lanes * spec.laneWidth };

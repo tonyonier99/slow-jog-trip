@@ -4,15 +4,19 @@ import { GOTHIC_LOOK } from "./landmarkGothicConfig.js";
 import { MINNAN_LOOK } from "./landmarkMinnanConfig.js";
 import { SIGN_PREFIX } from "./landmarkParts.js";
 import { lanternMap, plaqueMap } from "./landmarkText.js";
+import { CITY } from "./cityConfig.js";
+import { withSurfaceGrime } from "./hillWeather.js";
 
-const LOOK = Object.freeze({ ...LANDMARK_LOOK, ...GOTHIC_LOOK, ...MINNAN_LOOK });
+// CITY.landmarkLook 見 docs/技術規範.md 第 9 節第 84 條（只有設定的地點會蓋掉同名外觀）。
+const LOOK = Object.freeze({ ...LANDMARK_LOOK, ...GOTHIC_LOOK, ...MINNAN_LOOK, ...(CITY.landmarkLook ?? {}) });
 
 function plain({ tint, roughness, metalness = 0, glow = 0 }) {
   return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glow > 0 ? tint : 0x000000, emissiveIntensity: glow });
 }
 
-function textured(textures, { texture, tint, meters }) {
-  const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint });
+function textured(textures, { texture, tint, meters, grime }) {
+  const plainLook = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint });
+  const material = grime ? withSurfaceGrime(plainLook, grime, textures.set(grime.grain.texture).map) : plainLook;
   material.userData.meters = meters;
   return material;
 }

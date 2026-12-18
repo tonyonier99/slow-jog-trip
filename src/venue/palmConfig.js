@@ -44,6 +44,9 @@ export const COCONUT_PALM = Object.freeze({
     rachis: 0x9a9a55,
   }),
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
+  styles: Object.freeze({
+    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([12, 15]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.93 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ droop: 0.42, elevationDeg: Object.freeze([62, -10]) }) }),
+  }),
   low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
   far: Object.freeze({ segments: 4, sides: 5 }),
   roughness: 0.8,
@@ -53,17 +56,17 @@ export const COCONUT_PALM = Object.freeze({
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 export const PALM_LOD = Object.freeze({ near: 40, band: 6, margin: 4, refreshStep: 4, shadowReach: 110 });
 
-const row = (from, to, count, scale = 1, fullOnly = false) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly });
+const row = (from, to, count, scale = 1, fullOnly = false, style = null) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly, style });
 
 export const PALM_ROWS = Object.freeze({
   fengchia: Object.freeze({
-    coconut: Object.freeze([row([-183, -51.6], [-151, -51.2], 5)]),
+    coconut: Object.freeze([row([-186, -39.2], [-150, -38.8], 5, 1, false, "royal")]),
     fan: Object.freeze([]),
     jitter: 0.8,
   }),
   meilun: Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
-    fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.42, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
+    fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.42, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.42, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     jitter: 2.6,
   }),
 });

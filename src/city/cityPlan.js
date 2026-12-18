@@ -11,6 +11,8 @@ import { pickLandmarks } from "./landmarkPick.js";
 import { placeCars } from "./parkedCars.js";
 import { insideRing, ringCenter } from "./planMath.js";
 import { surveyWaterside } from "./waterside.js";
+import { withPondWater } from "./pondWater.js";
+import { withCampusLawns } from "./campusLawns.js";
 import { courtBlockers } from "../venue/courtDetail.js";
 import { benchBlockers } from "../venue/lotDetail.js";
 import { lotParkingBlockers } from "../venue/lotCars.js";
@@ -42,10 +44,18 @@ function withoutAbsent(plan, spots, lots) {
   return { ...plan, buildings: plan.buildings.map((building, order) => ({ ...building, order: building.order ?? order })).filter((building) => !absent(building)) };
 }
 
+// 見 docs/技術規範.md 第 9 節第 78 條（CITY.extraAreas，沒設定的地點原樣）。
+const withExtraAreas = (plan) => (CITY.extraAreas ? { ...plan, areas: [...plan.areas, ...CITY.extraAreas] } : plan);
+
+// 見 docs/技術規範.md 第 9 節第 81 條（CITY.roadWidths：指定幾條路的寬度，中心線不動；沒設定的地點原樣）。
+const near = (point, at) => Math.hypot(point[0] - at[0], point[1] - at[1]) < 0.5;
+const widthFor = (road) => (CITY.roadWidths ?? []).find(({ start, next }) => near(road.line[0], start) && near(road.line[1], next))?.width;
+const withRoadWidths = (plan) => (CITY.roadWidths ? { ...plan, roads: plan.roads.map((road) => (widthFor(road) ? { ...road, width: widthFor(road) } : road)) } : plan);
+
 const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...plan, roads: plan.roads.filter((road) => !road.ghost) } : plan);
 
 export function prepareCity(source) {
-  const measured = withEdgeAreas(source, CITY.venue);
+  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withRoadWidths(source)))), CITY.venue);
   const surveyed = withAdditions(measured, CITY.additions ?? []);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { plaqueMap } from "../city/landmarkText.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS, SIGN_LETTERS } from "./campusGroundsConfig.js";
+import { IRON_BARS } from "./campusBoundsConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const shown = ({ text, rtl }) => (rtl ? [...text].reverse().join("") : text);
@@ -9,8 +10,9 @@ const shown = ({ text, rtl }) => (rtl ? [...text].reverse().join("") : text);
 function lettering(spec) {
   const [wide, tall] = spec.size;
   const aspect = spec.upright ? tall / wide : wide / tall;
-  const map = plaqueMap({ text: shown(spec), ground: null, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font });
-  return new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: spec.roughness, metalness: spec.metalness });
+  const ground = spec.ground ?? null;
+  const map = plaqueMap({ text: shown(spec), ground, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font, panels: Boolean(spec.panels) });
+  return new THREE.MeshStandardMaterial({ map, alphaTest: ground === null ? 0.5 : 0, roughness: spec.roughness, metalness: spec.metalness });
 }
 
 function glowing({ tint, glowTint = tint, roughness, metalness = 0, glow, aimedGlow }) {
@@ -30,6 +32,7 @@ export function groundMaterials(makeLook) {
     ["litGlass", glowing(GLOWING.litGlass)],
     ["roofGlass", roofGlass()],
     ["blockGrid", chainLinkMaterial(BLOCK_GRID.color, BLOCK_GRID, "campus-block-grid")],
+    ["ironBars", chainLinkMaterial(IRON_BARS.color, IRON_BARS, "campus-iron-bars")],
     ...Object.entries(SIGN_LETTERS).map(([key, spec]) => [key, lettering(spec)]),
   ]);
 }

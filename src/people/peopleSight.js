@@ -24,6 +24,7 @@ export function createPeopleSight(camera) {
       shade = { x: (-x * stretch) / 2, z: (-z * stretch) / 2, radius: length / 2 + PEOPLE_FAR.bodyRadius };
     },
     distanceTo: (position) => eye.distanceTo(position),
+    eyePoint: () => ({ x: eye.x, y: eye.y, z: eye.z }),
     shadowSeen(position) {
       if (!shade) return true;
       sphere.center.set(position.x + shade.x, position.y + PEOPLE_FAR.lift, position.z + shade.z);

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { box, lathe, piece, post } from "../city/landmarkParts.js";
 import { GYM_DRUM } from "./campusLookConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
+import { bandedBlock, bodyLevels } from "./gymSkin.js";
 
 const range = (count) => Array.from({ length: Math.max(0, count) }, (_, index) => index);
 
@@ -63,7 +64,7 @@ export function drumLink(fit, at, side) {
   const deep = at[1] - back;
   const centre = [side * (from + span / 2), back + deep / 2];
   return span <= 0 ? [] : [
-    box(SKIN.curtain, [span, link.height, deep], [centre[0], 0, centre[1]]),
+    ...bandedBlock({ width: span, depth: deep, bottom: 0, top: link.height, levels: bodyLevels(drumLevels(), 0, link.height), at: centre }),
     box(SKIN.stained, [span, link.crown, deep], [centre[0], link.height, centre[1]]),
   ];
 }

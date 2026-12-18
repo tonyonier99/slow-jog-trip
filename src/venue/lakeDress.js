@@ -1,0 +1,113 @@
+import * as THREE from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { box, piece } from "../city/landmarkParts.js";
+import { hash, insideRing } from "../city/planMath.js";
+import { pondRingsOf } from "../city/pondConfig.js";
+import { WATERSIDE } from "../city/watersideConfig.js";
+import { LAKE_DRESS } from "./campusGroundsConfig.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 76 條（學思湖的迴廊、木平台、池中石塊與荷葉；位置與尺寸照照片推測）。
+const WATER_Y = -WATERSIDE.pondDrop;
+const between = ([low, high], share) => low + (high - low) * share;
+
+function corridorPieces({ from, to, width }) {
+  const { post, height, every, roof, beam } = LAKE_DRESS.corridor;
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const [sx, sz] = [-dz * (width / 2), dx * (width / 2)];
+  const count = Math.max(1, Math.round(length / every));
+  const along = (share) => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+  const posts = Array.from({ length: count + 1 }, (_, index) => along(index / count)).flatMap(([x, z]) => [-1, 1].map((side) => box("timber", [post, height, post], [x + sx * side, 0, z + sz * side])));
+  const yaw = Math.atan2(dx, dz);
+  const mid = along(0.5);
+  const slab = (material, [w, h, d], y) => piece(material, box(material, [w, h, d], [0, y, 0]).geometry.clone().rotateY(yaw).translate(mid[0], 0, mid[1]));
+  return [...posts, slab("timber", [width + beam, beam, length + beam], height - beam), slab("roofTile", [width + roof.out * 2, roof.thick, length + roof.out * 2], height)];
+}
+
+function deckPieces({ ring }) {
+  const xs = ring.map(([x]) => x);
+  const zs = ring.map(([, z]) => z);
+  const [w, d] = [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)];
+  return [box(LAKE_DRESS.deck.material, [w, LAKE_DRESS.deck.height, d], [(Math.max(...xs) + Math.min(...xs)) / 2, 0, (Math.max(...zs) + Math.min(...zs)) / 2])];
+}
+
+function roundStone(size, seed, { squash, rough, segments }) {
+  const geometry = new THREE.SphereGeometry(1, segments[0], segments[1]);
+  const position = geometry.getAttribute("position");
+  for (let index = 0; index < position.count; index += 1) {
+    const bump = 1 + (hash(seed * 31 + Math.round((position.getX(index) + 2) * 7) * 13 + Math.round((position.getZ(index) + 2) * 7), 5) - 0.5) * rough;
+    position.setXYZ(index, position.getX(index) * size * bump, position.getY(index) * size * squash * bump, position.getZ(index) * size * bump * between([0.7, 1.1], hash(seed, 6)));
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function angularStone(size, seed, { squash, rough, detail, stretch }) {
+  const raw = new THREE.IcosahedronGeometry(1, detail);
+  raw.deleteAttribute("normal");
+  raw.deleteAttribute("uv");
+  const rock = mergeVertices(raw);
+  const position = rock.getAttribute("position");
+  const [sx, sz] = [between(stretch, hash(seed, 12)), between(stretch, hash(seed, 13))];
+  for (let index = 0; index < position.count; index += 1) {
+    const bump = 1 + (hash(seed * 131 + index, 14) - 0.5) * 2 * rough;
+    position.setXYZ(index, position.getX(index) * size * sx * bump, position.getY(index) * size * squash * bump, position.getZ(index) * size * sz * bump);
+  }
+  const faceted = rock.toNonIndexed();
+  faceted.computeVertexNormals();
+  const placed = faceted.getAttribute("position");
+  const uv = Float32Array.from({ length: placed.count * 2 }, (_, at) => (at % 2 === 0 ? placed.getX(at >> 1) + placed.getY(at >> 1) : placed.getZ(at >> 1) + placed.getY(at >> 1)));
+  faceted.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return faceted;
+}
+
+function boulder([x, z], size, seed, spec = LAKE_DRESS.stones) {
+  const geometry = spec.detail === undefined ? roundStone(size, seed, spec) : angularStone(size, seed, spec);
+  const material = spec.materials[Math.floor(hash(seed, 15) * spec.materials.length)];
+  const tilt = (hash(seed, 16) - 0.5) * spec.tilt;
+  return piece(material, geometry.rotateZ(tilt).rotateY(hash(seed, 7) * Math.PI * 2).translate(x, WATER_Y + size * spec.squash * spec.above, z));
+}
+
+function inwardOf(ring, a, b) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const normal = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+  const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return insideRing(mid[0] + normal[0] * 0.5, mid[1] + normal[1] * 0.5, ring) ? normal : [-normal[0], -normal[1]];
+}
+
+const stonesAlong = (spec, salt) => (ring, ringIndex) => {
+  const { every, keep, inset, size } = spec;
+  return ring.flatMap((a, index) => {
+    const b = ring[(index + 1) % ring.length];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const normal = inwardOf(ring, a, b);
+    const slots = Math.floor(length / every);
+    return Array.from({ length: slots }, (_, slot) => ({ seed: salt + ringIndex * 1000 + index * 40 + slot, slot }))
+      .filter(({ seed, slot }) => hash(seed, 1) < keep && hash(salt + ringIndex * 1000 + index * 40 + Math.floor(slot / spec.run), 9) >= spec.gaps)
+      .map(({ seed, slot }) => {
+        const share = (slot + hash(seed, 2)) / Math.max(1, slots);
+        const reach = between(inset, hash(seed, 3));
+        const at = [a[0] + (b[0] - a[0]) * share + normal[0] * reach, a[1] + (b[1] - a[1]) * share + normal[1] * reach];
+        return insideRing(at[0], at[1], ring) ? boulder(at, between(size, hash(seed, 4)), seed, spec) : null;
+      })
+      .filter(Boolean);
+  });
+};
+
+function lotusPieces() {
+  const { clusters, count, radius, spread } = LAKE_DRESS.lotus;
+  return clusters.flatMap(([cx, cz], cluster) => Array.from({ length: count }, (_, index) => cluster * 100 + index).map((seed) => {
+    const angle = hash(seed, 8) * Math.PI * 2;
+    const reach = Math.sqrt(hash(seed, 9)) * spread;
+    const size = between(radius, hash(seed, 10));
+    const leaf = new THREE.CircleGeometry(size, 12, hash(seed, 11) * Math.PI * 2, Math.PI * 1.86).rotateX(-Math.PI / 2);
+    return piece("lotus", leaf.translate(cx + Math.cos(angle) * reach, WATER_Y + LAKE_DRESS.lotus.lift, cz + Math.sin(angle) * reach));
+  }));
+}
+
+export function lakeDressPieces(spec) {
+  const rings = pondRingsOf(spec.venue);
+  const scattered = rings.flatMap(stonesAlong(LAKE_DRESS.stones, 0));
+  const edge = rings.flatMap(stonesAlong(LAKE_DRESS.edgeStones, LAKE_DRESS.edgeStones.salt));
+  return [...corridorPieces(spec.corridor), ...deckPieces(spec.deck), ...scattered, ...edge, ...lotusPieces()];
+}

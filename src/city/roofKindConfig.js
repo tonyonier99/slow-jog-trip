@@ -11,6 +11,7 @@ export const ROOF_PATTERN = Object.freeze({
 
 export const ROOF_LOOKS = Object.freeze({
   tile: Object.freeze({ pitch: pitch(0.5, [1.4, 3.2]), colors: list(0x7e3022, 0x74301f, 0x863a28), pattern: "tile", gableTone: true }),
+  greyTile: Object.freeze({ pitch: pitch(0.5, [1.2, 2.6]), colors: list(0x66686a, 0x707274), pattern: "tile", gableTone: true }),
   metalBlue: Object.freeze({ pitch: METAL_PITCH, colors: list(0x4a76a6, 0x5a82ad), pattern: "metal", gableTone: false }),
   paleBlue: Object.freeze({ pitch: METAL_PITCH, colors: list(0xa7b9c4), pattern: "metal", gableTone: false }),
   metal: Object.freeze({ pitch: METAL_PITCH, colors: list(0xd6d5ce, 0xc4c6c2, 0xb3b8b9, 0xcfc8b8, 0x9c6a50), pattern: "metal", gableTone: false }),

@@ -3,6 +3,7 @@ import { eased, lowHands } from "./firstPersonLift.js";
 import { eyeHeightFor, gaitFor } from "./gait.js";
 import { loadCharacter } from "./people/character.js";
 import { embody, headAt, headPlace, leave } from "./people/embodied.js";
+import { groundAt } from "./city/groundHeight.js";
 
 const SIDES = Object.freeze(Object.keys(ARM_POSE.sides));
 const UNSEEN = Object.freeze({ headRise: 0, hands: null, crown: null });
@@ -11,7 +12,7 @@ function seatAtEyes(body, player, head, headRise, low) {
   const { eyeAboveHead, eyeAhead, bodyLift, bodyAhead, swing } = FIRST_PERSON;
   const [side, up, ahead] = [head.x, head.y + eyeAboveHead - bodyLift - swing.lift * low, head.z + eyeAhead - bodyAhead - swing.ahead * low];
   const [sin, cos] = [Math.sin(player.yaw), Math.cos(player.yaw)];
-  body.model.position.set(player.x + side * cos + ahead * sin, eyeHeightFor(headRise) - up, player.z - side * sin + ahead * cos);
+  body.model.position.set(player.x + side * cos + ahead * sin, eyeHeightFor(headRise) - up + groundAt(player.x, player.z), player.z - side * sin + ahead * cos);
 }
 
 const handDrop = (body, head) => Math.min(...SIDES.map((side) => head.y - body.model.worldToLocal(body.arms.handAt(side)).y));
@@ -37,7 +38,7 @@ export function createAvatar(scene) {
     const lift = body.gaits.update({ gait, speed: player.speed, cadence, dt });
     body.model.visible = !inside || bodyShown;
     body.model.rotation.y = player.yaw + Math.PI;
-    body.model.position.set(player.x, lift, player.z);
+    body.model.position.set(player.x, lift + groundAt(player.x, player.z), player.z);
     body.skin.hide(inside);
     const head = headAt(body);
     const headRise = head.y + lift - body.standingHead;

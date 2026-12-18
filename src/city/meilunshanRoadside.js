@@ -1,0 +1,28 @@
+// 地點 meilunshan 順著坡的路邊設施（磚紅矮花台、水泥護欄矮牆、白色雙管欄杆、水泥路緣、新興路南側木欄杆）。規則見 docs/技術規範.md 第 9 節第 73、75、78、81、87 條（HILL_POLE_FREE：山上車道上段與內圈不立電線桿）。
+const point = (x, z) => Object.freeze([x, z]);
+const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
+
+export const ROADSIDE = Object.freeze({
+  step: 1.5,
+  sink: 0.25,
+  kinds: Object.freeze({
+    planter: Object.freeze({ shape: "box", width: 0.7, height: 0.5, color: 0x7a4232, roughness: 0.9, soil: 0x3b2f22 }),
+    parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0xa6a298, roughness: 0.85 }),
+    curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
+    pipeRail: Object.freeze({ shape: "rail", skin: "metal", post: Object.freeze({ size: 0.07, height: 0.95, spacing: 2.2 }), bars: Object.freeze([0.5, 0.9]), radius: 0.03, sides: 6, color: 0xe6e6e2, roughness: 0.4 }),
+    woodRail: Object.freeze({ shape: "rail", skin: "wood", post: Object.freeze({ size: 0.1, height: 0.95, spacing: 2.0 }), bars: Object.freeze([0.45, 0.85]), radius: 0.045, sides: 4, color: 0x8a7660, roughness: 0.85 }),
+  }),
+  runs: Object.freeze([
+    Object.freeze({ kind: "woodRail", side: 1, offset: 4.5, line: line([35, 101.1], [0, 127.1]) }),
+    Object.freeze({ kind: "woodRail", side: 1, offset: 5.4, line: line([-45.5, 161.1], [-58.1, 163.3], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]) }),
+    Object.freeze({ kind: "planter", side: 1, offset: 3.2, line: line([-17, 72], [-18, 61], [-17, 48], [-16, 28]) }),
+    Object.freeze({ kind: "parapet", side: 1, offset: 3.0, line: line([-15.6, 12], [-12, -30], [-11, -36], [-7, -58], [-2, -66], [1, -74], [9, -112], [14.9, -142.9], [14.4, -155]) }),
+    Object.freeze({ kind: "curb", side: -1, offset: 2.65, line: line([-18.3, 61.3], [-16.8, 47.6], [-16, 27.9], [-13.5, 0], [-11.8, -29.7]) }),
+    Object.freeze({ kind: "curb", side: -1, offset: 1.95, line: line([-75, -80.1], [-74.1, -72.5], [-74.6, -61.8], [-76, -48]) }),
+    Object.freeze({ kind: "pipeRail", side: -1, offset: 2.2, line: line([14, -162], [-1, -153], [-17, -140], [-30, -113]) }),
+  ]),
+});
+
+export const HILL_POLE_FREE = Object.freeze([Object.freeze([0, 88, 16, 99]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20])]);
+
+export const NARROW_LANES = Object.freeze([Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);

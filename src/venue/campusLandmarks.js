@@ -1,44 +1,68 @@
 import * as THREE from "three";
-import { box, piece, posed, post } from "../city/landmarkParts.js";
+import { beam, box, piece, posed, post } from "../city/landmarkParts.js";
 import { CLIMB_TOWER, GYM_DRUM, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
 import { CAMPUS } from "./venueKitConfig.js";
 import { gymDress } from "./landmarkDress.js";
 import { renyanTower } from "./renyanTower.js";
-import { drumLink, drumLocal, gymDrum } from "./gymDrum.js";
+import { drumLevels, drumLink, drumLocal, gymDrum } from "./gymDrum.js";
+import { bandedBlock, bodyLevels } from "./gymSkin.js";
 import { gymDecks, gymStair } from "./gymStair.js";
 import { landmarkFit } from "./landmarkFootprint.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 
 const SIDES = Object.freeze([-1, 1]);
-function vaultEnd(radius, half, x, centre) {
+function vaultEnd(radius, half, [pane, edge], centre) {
   const { end, segments, arch } = GYM_VAULT;
-  const pane = new THREE.CircleGeometry(radius, segments, Math.PI / 2 - half, 2 * half).rotateY(Math.PI / 2 * Math.sign(x)).translate(x, centre, 0);
-  const rib = new THREE.TorusGeometry(radius, arch.tube, arch.sides, segments, 2 * half).rotateZ(Math.PI / 2 - half).rotateY(Math.PI / 2).translate(x, centre, 0);
+  const face = new THREE.CircleGeometry(radius, segments, Math.PI / 2 - half, 2 * half).rotateY(Math.PI / 2 * Math.sign(pane)).translate(pane, centre, 0);
+  const rib = new THREE.TorusGeometry(radius, arch.tube, arch.sides, segments, 2 * half).rotateZ(Math.PI / 2 - half).rotateY(Math.PI / 2).translate(edge, centre, 0);
   const { every, thick, out, material, from } = GYM_VAULT.endBars;
   const top = centre + radius;
   const widthAt = (y) => 2 * Math.min(Math.sqrt(Math.max(0, radius * radius - (y - centre) ** 2)), (y - centre) * Math.tan(half));
-  const bars = Array.from({ length: Math.max(0, Math.floor((top - from) / every)) }, (_, index) => from + index * every).map((y) => box(material, [out, thick, widthAt(y)], [x + (Math.sign(x) * out) / 2, y, 0]));
-  return [piece(end, pane), piece(arch.material, rib), ...bars];
+  const bars = Array.from({ length: Math.max(0, Math.floor((top - from) / every)) }, (_, index) => from + index * every).map((y) => box(material, [out, thick, widthAt(y)], [pane + (Math.sign(pane) * out) / 2, y, 0]));
+  return [piece(end, face), piece(arch.material, rib), ...bars];
 }
 
 function skin(fit, { height, glass }) {
-  const { upper, inset, fins } = GYM_SKIN;
-  const count = Math.floor((height - glass - fins.from) / fins.every);
-  return [
-    box(upper, [fit.width - inset * 2, height - glass, fit.depth - inset * 2], [0, glass, 0]),
-    ...Array.from({ length: count }, (_, index) => box("roofWhite", [fit.width + fins.out * 2, fins.thick, fit.depth + fins.out * 2], [0, glass + fins.from + index * fins.every, 0])),
-  ];
+  const top = height - GYM_SKIN.stained.crown.height;
+  return bandedBlock({ width: fit.width, depth: fit.depth, bottom: glass, top, levels: bodyLevels(drumLevels(), glass, top) });
 }
 
 function stainedBands(fit, { height, glass, eave }) {
-  const { parapet, terrace, crown } = GYM_SKIN.stained;
-  const terraceAt = glass + (height - glass) * terrace.at;
+  const { parapet, crown } = GYM_SKIN.stained;
   return [
     box(SKIN.stained, [fit.width + eave, parapet, fit.depth + eave], [0, glass - parapet, 0]),
-    box(SKIN.stained, [fit.width * terrace.share, terrace.height, fit.depth + terrace.out * 2], [0, terraceAt, 0]),
-    box("roofWhite", [fit.width * terrace.share, terrace.rail, fit.depth + terrace.out * 2 + terrace.rail], [0, terraceAt + terrace.height, 0]),
     box(SKIN.stained, [fit.width + crown.out * 2, crown.height, fit.depth + crown.out * 2], [0, height - crown.height, 0]),
   ];
+}
+
+function swapEnds(array, size, first) {
+  for (let item = 0; item < size; item += 1) {
+    const [a, c] = [array.getComponent(first, item), array.getComponent(first + 2, item)];
+    array.setComponent(first, item, c);
+    array.setComponent(first + 2, item, a);
+  }
+}
+
+function underside(geometry) {
+  const flipped = geometry.clone();
+  const normal = flipped.getAttribute("normal");
+  for (let index = 0; index < normal.count; index += 1) normal.setXYZ(index, -normal.getX(index), -normal.getY(index), -normal.getZ(index));
+  if (flipped.index) {
+    const order = flipped.index;
+    for (let first = 0; first < order.count; first += 3) [order.getX(first), order.getX(first + 2)].reverse().forEach((value, step) => order.setX(first + step * 2, value));
+    return flipped;
+  }
+  const attributes = Object.values(flipped.attributes);
+  for (let first = 0; first < normal.count; first += 3) attributes.forEach((attribute) => swapEnds(attribute, attribute.itemSize, first));
+  return flipped;
+}
+
+function eaveRibs(fit, shellY, [length, span]) {
+  const { every, size, drop, material } = GYM_VAULT.ribs;
+  const along = (extent) => Array.from({ length: Math.max(2, Math.round(extent / every) + 1) }, (_, index) => -extent / 2 + (extent * index) / Math.max(1, Math.round(extent / every)));
+  const sides = SIDES.flatMap((side) => along(length).map((x) => beam(material, [x, shellY(fit.depth / 2) - drop, (side * fit.depth) / 2], [x, shellY(span / 2) - drop, (side * span) / 2], size)));
+  const ends = SIDES.flatMap((side) => along(span).map((z) => beam(material, [(side * fit.width) / 2, shellY(z) - drop, z], [(side * length) / 2, shellY(z) - drop, z], size)));
+  return [...sides, ...ends];
 }
 
 function vault(fit, base) {
@@ -47,13 +71,17 @@ function vault(fit, base) {
   const radius = (span * span) / 4 / (2 * rise) + rise / 2;
   const half = Math.asin(span / 2 / radius);
   const length = fit.width + eave;
-  const shell = new THREE.CylinderGeometry(radius, radius, length, segments, 1, true, Math.PI / 2 - half, 2 * half).rotateZ(Math.PI / 2).translate(0, base + rise - radius, 0);
-  const ends = SIDES.flatMap((side) => vaultEnd(radius, half, side * (length / 2), base + rise - radius));
+  const centre = base + rise - radius;
+  const shellY = (z) => centre + Math.sqrt(Math.max(0, radius * radius - z * z));
+  const shell = new THREE.CylinderGeometry(radius, radius, length, segments, 1, true, Math.PI / 2 - half, 2 * half).rotateZ(Math.PI / 2).translate(0, centre, 0);
+  const ends = SIDES.flatMap((side) => vaultEnd(radius, half, [(side * fit.width) / 2, (side * length) / 2], centre));
   const lights = Math.max(1, Math.floor(span / skylight.every));
   const rows = Array.from({ length: lights }, (_, index) => ((index + 0.5) / lights - 0.5) * span * 0.6);
   return [
     piece("roofWhite", shell),
+    piece("roofWhite", underside(shell)),
     ...ends,
+    ...eaveRibs(fit, shellY, [length, span]),
     ...rows.map((z) => box("glassBlue", [fit.width * skylight.share, skylight.lift, skylight.width], [0, base + rise - (z * z) / (2 * radius), z])),
   ];
 }

@@ -435,3 +435,41 @@ body[data-panel="summary"] #name-tags, body[data-panel="records"] #name-tags, bo
   #offset-bar { bottom: 84px; }
   #countdown-number { font-size: 120px; }
 }
+
+body:not([data-play="jog"]) #camera-box,
+body:not([data-play="jog"]) #offset-bar,
+body[data-play="scenic"] #goal-row,
+body[data-play="scenic"] #recalibrate-button,
+body[data-play="scenic"] #stats .main,
+body[data-play="scenic"] #stats div:has(#steps) { display: none; }
+body[data-play="scenic"] #stats .main + div { border-left: 0; }
+#mode .actions { gap: 10px; }
+#touch-pad { display: none; }
+@media (pointer: coarse) {
+  body[data-play="scenic"][data-panel="none"] #touch-pad { display: block; }
+  body[data-play="scenic"][data-panel="none"] #minimap { top: calc(var(--gap) + env(safe-area-inset-top)); right: calc(var(--gap) + env(safe-area-inset-right)); bottom: auto; left: auto; }
+}
+.stick { position: fixed; bottom: calc(28px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: var(--material); border: 0.5px solid var(--separator); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); touch-action: none; user-select: none; -webkit-user-select: none; z-index: 3; }
+#move-stick { left: calc(24px + env(safe-area-inset-left)); }
+#look-stick { right: calc(24px + env(safe-area-inset-right)); }
+.stick .knob { position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255, 255, 255, 0.82); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); pointer-events: none; }
+#pace-button { position: fixed; right: calc(172px + env(safe-area-inset-right)); bottom: calc(28px + env(safe-area-inset-bottom)); min-width: 96px; height: 44px; padding: 0 18px; font: inherit; font-size: 16px; font-weight: 600; color: var(--label); background: var(--material); border: 0.5px solid var(--separator); border-radius: 22px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); touch-action: manipulation; z-index: 3; }
+@media (max-width: 600px) {
+  #pace-button { right: calc(42px + env(safe-area-inset-right)); bottom: calc(178px + env(safe-area-inset-bottom)); }
+  body[data-play="scenic"][data-panel="none"] #stats { display: none; }
+}
+#key-hints { display: none; position: fixed; top: var(--gap); left: 50%; transform: translateX(-50%); align-items: center; gap: 6px; padding: 8px 16px; font-size: 13px; color: var(--label); white-space: nowrap; background: var(--material); border: 0.5px solid var(--separator); border-radius: 999px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); pointer-events: none; z-index: 3; }
+#key-hints .keys { display: inline-flex; gap: 3px; margin-left: 10px; }
+#key-hints .keys:first-child { margin-left: 0; }
+#key-hints kbd { min-width: 14px; padding: 2px 6px; font: inherit; font-size: 12px; font-weight: 600; text-align: center; background: var(--fill); border-radius: 6px; }
+#key-hints #pace-label { min-width: 2em; font-weight: 600; }
+@media (pointer: fine) {
+  body[data-play="scenic"][data-panel="none"] #key-hints { display: flex; }
+}
+@media (pointer: fine) and (max-width: 760px) {
+  #key-hints { top: auto; bottom: 112px; }
+}
+body[data-play="scenic"] #sound-choices button[data-id="beat"],
+body[data-play="scenic"] #backdrop-choices button[data-id="music"],
+body[data-play="scenic"] #tempo-row,
+body[data-play="scenic"] #beat-dot { display: none; }

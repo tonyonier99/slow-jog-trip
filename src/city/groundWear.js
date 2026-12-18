@@ -1,5 +1,6 @@
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { GROUND_WEAR } from "./groundWearConfig.js";
+import { CITY } from "./cityConfig.js";
 
 const f = (value) => value.toFixed(4);
 const { asphalt: A, slab: S, paint: P, curb: C, tracks: T } = GROUND_WEAR;
@@ -19,22 +20,27 @@ float wearNoise(vec2 p) {
 const VERTEX_HEAD = "varying vec3 vWearPos;\nvarying float vWearUp;";
 const VERTEX_BODY = "vWearPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWearUp = normalize(mat3(modelMatrix) * objectNormal).y;";
 
-const ASPHALT = `
+const calmZone = (rect) => (rect ? `float calmZone = step(${f(rect[0])}, wp.x) * step(${f(rect[1])}, wp.y) * step(wp.x, ${f(rect[2])}) * step(wp.y, ${f(rect[3])});\n  ` : "");
+const calm = (rect) => (rect ? " * (1.0 - calmZone)" : "");
+const FLATTEN = A.flatten ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${f(A.flattenTo)}), ${f(A.flatten)});` : "";
+
+const asphaltBody = (rect = null) => `
 {
   vec2 wp = vWearPos.xz;
-  float near = 1.0 - smoothstep(${f(A.crackFade[0])}, ${f(A.crackFade[1])}, length(vViewPosition));
+  ${FLATTEN}
+  ${calmZone(rect)}float near = 1.0 - smoothstep(${f(A.crackFade[0])}, ${f(A.crackFade[1])}, length(vViewPosition));
   vec2 cell = floor(wp / ${f(A.patchCell)});
   vec2 local = fract(wp / ${f(A.patchCell)});
   vec2 size = mix(vec2(${f(A.patchSize[0])}), vec2(${f(A.patchSize[1])}), vec2(wearHash(cell + 7.7), wearHash(cell + 9.2)));
   vec2 corner = (1.0 - size) * vec2(wearHash(cell + 1.3), wearHash(cell + 5.9));
   vec2 edge = min(local - corner, corner + size - local) * ${f(A.patchCell)};
-  float mend = step(0.0, min(edge.x, edge.y)) * step(${f(1 - A.patchShare)}, wearHash(cell + 3.1));
+  float mend = step(0.0, min(edge.x, edge.y)) * step(${f(1 - A.patchShare)}, wearHash(cell + 3.1))${calm(rect)};
   float seam = mend * (1.0 - smoothstep(0.0, ${f(A.seamWidth)}, min(edge.x, edge.y)));
   diffuseColor.rgb *= mix(1.0, ${f(A.patchTone)}, mend) * (1.0 - ${f(A.seamDepth)} * seam * near);
-  wearOil = smoothstep(0.7, 0.86, wearNoise(wp * ${f(A.oilScale)} + 13.0)) * smoothstep(0.6, 0.8, wearNoise(wp * 0.12 + 4.0));
+  wearOil = smoothstep(0.7, 0.86, wearNoise(wp * ${f(A.oilScale)} + 13.0)) * smoothstep(0.6, 0.8, wearNoise(wp * 0.12 + 4.0))${calm(rect)};
   diffuseColor.rgb *= 1.0 - ${f(A.oilDepth)} * wearOil;
   float ridge = abs(wearNoise(wp * ${f(A.crackScale)}) + 0.5 * wearNoise(wp * ${f(A.crackScale * 2.7)} + 5.0) - 0.75);
-  float crack = (1.0 - smoothstep(0.0, ${f(A.crackWidth)}, ridge)) * smoothstep(0.5, 0.72, wearNoise(wp * 0.07 + 21.0)) * near;
+  float crack = (1.0 - smoothstep(0.0, ${f(A.crackWidth)}, ridge)) * smoothstep(0.5, 0.72, wearNoise(wp * 0.07 + 21.0)) * near${calm(rect)};
   diffuseColor.rgb *= 1.0 - ${f(A.crackDepth)} * crack * (1.0 - mend);
   diffuseColor.rgb *= mix(${f(A.age[0])}, ${f(A.age[1])}, wearNoise(wp * ${f(A.ageScale)} + 40.0));
 }
@@ -104,7 +110,9 @@ export function withRoadTracks(material) {
   });
 }
 
-export const withAsphaltWear = (material) => wear(material, "asphalt-wear", ASPHALT, `roughnessFactor = mix(roughnessFactor, roughnessFactor * ${f(A.oilRough)}, wearOil);`);
+// 見 docs/技術規範.md 第 9 節第 74 條（CITY.calmLanes）。
+const calmRect = CITY.calmLanes?.rect ?? null;
+export const withAsphaltWear = (material) => wear(material, calmRect ? "asphalt-wear-calm" : "asphalt-wear", asphaltBody(calmRect), `roughnessFactor = mix(roughnessFactor, roughnessFactor * ${f(A.oilRough)}, wearOil);`);
 export const withSlabJoints = (material) => wear(material, "slab-joints", SLAB);
 export const withPaintWear = (material) => wear(material, "paint-wear", PAINT);
 export const withCurbFace = (material) => wear(material, "curb-face", CURB);

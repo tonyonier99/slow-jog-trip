@@ -1,6 +1,6 @@
 import { beam, box, piece, posed } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
-import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE } from "./schoolFrontConfig.js";
+import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE, SCHOOL_SIGN } from "./schoolFrontConfig.js";
 import { hash } from "../city/planMath.js";
 import { fenceSegments, inward } from "./schoolFrontPlan.js";
 
@@ -49,22 +49,43 @@ function bedSegment([a, b]) {
 
 const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment });
 
+function bannerFace({ wide, top, pattern }) {
+  const { low, thick } = SCHOOL_BANNERS;
+  const { head, foot, block, proud } = SCHOOL_BANNERS.layout;
+  const tall = top - low;
+  const front = -(thick + proud) / 2;
+  const layer = (color, [w, h], y, x = 0) => box(color, [w, h, proud], [x, y, front]);
+  const halves = (block.split * (1 - block.inset * 2) * wide) - block.gap / 2;
+  const blockX = (side) => side * (halves / 2 + block.gap / 2);
+  return [
+    layer(pattern.head, [wide, tall * head], tall * (1 - head)),
+    ...(pattern.foot ? [layer(pattern.foot, [wide, tall * foot], 0)] : []),
+    ...(pattern.block ? [-1, 1].map((side) => layer(pattern.block, [halves, tall * (block.high - block.low)], tall * block.low, blockX(side))) : []),
+  ];
+}
+
+function bannerSpans(length, salt) {
+  const { width, gap, high, patterns } = SCHOOL_BANNERS;
+  const spans = [];
+  for (let at = gap, index = 0; at < length - width[0]; index += 1) {
+    const wide = Math.min(length - at - gap, width[0] + (width[1] - width[0]) * hash(salt + index, 3));
+    spans.push({ at, wide, top: high[0] + (high[1] - high[0]) * hash(salt + index, 4), pattern: patterns[(salt + index) % patterns.length] });
+    at += wide + gap;
+  }
+  return spans;
+}
+
 function bannerRun([a, b], salt) {
-  const { low, high, width, gap, thick, out, post, colors } = SCHOOL_BANNERS;
+  const { low, thick, out, post } = SCHOOL_BANNERS;
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const [dx, dz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
   const [nx, nz] = inward([a, b]);
   const yaw = Math.atan2(-dz, dx);
-  const spans = [];
-  for (let at = gap, index = 0; at < length - width[0]; index += 1) {
-    const wide = Math.min(length - at - gap, width[0] + (width[1] - width[0]) * hash(salt + index, 3));
-    spans.push({ at, wide, top: high[0] + (high[1] - high[0]) * hash(salt + index, 4), color: colors[(salt + index) % colors.length] });
-    at += wide + gap;
-  }
   const spot = (along) => [a[0] + dx * along + nx * out, a[1] + dz * along + nz * out];
-  return spans.flatMap(({ at, wide, top, color }) => {
-    const [x, z] = spot(at + wide / 2);
-    return [posed(box(color, [wide, top - low, thick], [0, 0, 0]), { yaw, at: [x, low, z] }), ...[at, at + wide].map((along) => posed(box("white", [post[0], post[1], post[0]], [0, 0, 0]), { yaw, at: [spot(along)[0], 0, spot(along)[1]] }))];
+  return bannerSpans(length, salt).flatMap((span) => {
+    const [x, z] = spot(span.at + span.wide / 2);
+    const cloth = [box(span.pattern.body, [span.wide, span.top - low, thick], [0, 0, 0]), ...bannerFace(span)];
+    return [...cloth.map((item) => posed(item, { yaw, at: [x, low, z] })), ...[span.at, span.at + span.wide].map((along) => posed(box("white", [post[0], post[1], post[0]], [0, 0, 0]), { yaw, at: [spot(along)[0], 0, spot(along)[1]] }))];
   });
 }
 
@@ -108,4 +129,10 @@ export function parkedPieces({ from, to }) {
   const panel = metricPlane(length, height - clearance - tube).rotateY(yaw).translate((from[0] + to[0]) / 2, clearance + (height - clearance) / 2, (from[1] + to[1]) / 2);
   const rail = (y) => beam("white", [from[0], y, from[1]], [to[0], y, to[1]], [tube, tube]);
   return [piece("bars", panel), rail(clearance), rail(height - tube), ...[from, to].map((point) => box("white", [stile, height, stile], [point[0], 0, point[1]])), box("concrete", stand, [to[0], 0, to[1]])];
+}
+
+export function signPieces({ at, yaw }) {
+  const { panel, lift, leg, color } = SCHOOL_SIGN;
+  const legs = [-1, 1].map((side) => box("metal", [leg[0], lift + panel[1] * 0.5, leg[0]], [side * (panel[0] / 2 - leg[1] / 2), 0, 0]));
+  return [box(color, panel, [0, lift, 0]), ...legs].map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }

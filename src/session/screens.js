@@ -1,6 +1,6 @@
 import { SESSION } from "../config.js";
 
-const PANELS = Object.freeze(["home", "guide", "countdown", "pause", "summary", "records"]);
+const PANELS = Object.freeze(["mode", "home", "guide", "countdown", "pause", "summary", "records"]);
 const CHART = Object.freeze({ width: 480, height: 110, floor: 90, ceiling: 240 });
 const SVG_NS = "http://www.w3.org/2000/svg";
 const END_REASONS = Object.freeze({ goal: "達成目標", idle: "停下太久，自動結束", manual: "" });
@@ -55,7 +55,16 @@ function sceneCard(scene, selected, onPick) {
   return card;
 }
 
-export function renderHome(choice, onChange) {
+export function showPlay(playId) {
+  document.body.dataset.play = playId ?? "none";
+  const play = SESSION.plays.find((item) => item.id === playId);
+  if (play) byId("start-button").textContent = play.startLabel;
+}
+
+export function renderHome(choice, onChange, starts) {
+  byId("start-row").hidden = starts.length === 0;
+  choiceButtons(byId("start-choices"), starts, choice.startId, (startId) => onChange({ ...choice, startId }));
+  choiceButtons(byId("play-choices"), SESSION.plays, choice.playId, (playId) => onChange({ ...choice, playId }));
   const pickScene = (sceneId) => onChange({ ...choice, sceneId });
   byId("scene-choices").replaceChildren(...SESSION.scenes.filter((scene) => scene.listed !== false).map((scene) => sceneCard(scene, scene.id === choice.sceneId, pickScene)));
   choiceButtons(byId("time-choices"), SESSION.times, choice.timeId, (timeId) => onChange({ ...choice, timeId }));

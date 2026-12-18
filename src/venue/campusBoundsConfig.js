@@ -1,0 +1,78 @@
+// 規則見 docs/技術規範.md 第 9 節第 80 條（逢甲外圍圍牆、摩斯門與各出入口；照 2025～2026 年街景）。
+const at = (x, z) => Object.freeze([x, z]);
+const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
+const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
+const NORTH = Math.PI;
+const WEST = -Math.PI / 2;
+
+export const IRON_BARS = Object.freeze({ color: 0x1d1e20, pitch: 0.13, wire: 0.22, far: Object.freeze([0.25, 0.6]), opacity: 0.98, roughness: 0.5, metalness: 0.35, diagonal: false, bars: true });
+
+export const BOUND_STYLES = Object.freeze({
+  iron: Object.freeze({ wall: Object.freeze([0.32, 0.42]), wallLook: "concrete", post: Object.freeze({ size: 0.46, height: 2.35, every: 3.4, look: "concrete", cap: 0.06 }), bars: 2.1, rail: 0.06, railLook: "metal" }),
+  stone: Object.freeze({ wall: Object.freeze([0.36, 0.62]), wallLook: "granite", post: Object.freeze({ size: 0.52, height: 1.95, every: 2.9, look: "granite", cap: 0.08 }), bars: 1.8, rail: 0.05, railLook: "metal" }),
+  pier: Object.freeze({ wall: Object.freeze([0.42, 1.05]), wallLook: "concrete", post: Object.freeze({ size: 0.5, height: 1.45, every: 3.2, look: "concrete", cap: 0.06 }), bars: 2.0, rail: 0.05, railLook: "metal" }),
+  low: Object.freeze({ wall: Object.freeze([0.3, 0.85]), wallLook: "concrete", post: null, bars: 0, rail: 0, railLook: "metal" }),
+  hedge: Object.freeze({ wall: null, post: null, bars: 0, rail: 0, railLook: "metal", lowHedge: Object.freeze({ size: Object.freeze([0.8, 1.45]), look: "lotus" }) }),
+});
+
+export const BOUND_STOPS = Object.freeze({ every: 0.9, radius: 0.32 });
+
+export const BOUND_GREENS = Object.freeze({
+  hedge: Object.freeze({ scale: 1.55, lift: 0, inset: 0 }),
+  vines: Object.freeze({ scale: 1.05, lift: 0.55, inset: 0.05 }),
+});
+
+// 摩斯門：在文華創意中心中段開出的通道。座標系：x 沿大樓往南、z 往文華路（外）為正，原點在缺口中心的臨街牆面上。
+export const MOS_GATE = Object.freeze({
+  gap: 15.5,
+  depth: 5.7,
+  steps: Object.freeze({ count: 4, rise: 0.15, run: 0.7, from: 4.7, nose: 0.06 }),
+  plaza: Object.freeze({ cell: 1.2, inlay: 0.55, share: 0.32, salt: 17 }),
+  inner: Object.freeze({ count: 2, rise: 0.15, run: 0.6, door: -5.75, landing: 1.4, ramp: 6.5 }),
+  walkable: true,
+  edgeStop: Object.freeze({ every: 0.8, radius: 0.3 }),
+  walls: Object.freeze({ door: 8.2, thick: 0.55, height: 4.0 }),
+  shutter: Object.freeze({ low: 3.0, box: Object.freeze([0.45, 0.45]), guide: 0.12 }),
+  bridge: Object.freeze({ low: 3.6, glass: Object.freeze([4.2, 7.3]), roof: 7.9, inset: 0.25, mullion: 1.55, bar: 0.07 }),
+  column: Object.freeze({ at: at(-6.9, 1.2), size: 1.0, height: 10.6 }),
+  struts: list({ from: at(6.2, 3.9), to: at(3.6, 0.4), radius: 0.26 }),
+  canopy: Object.freeze({ x: Object.freeze([-8.3, 8.3]), z: Object.freeze([-6.2, 6.2]), low: 10.4, high: 11.4, frame: Object.freeze([0.22, 0.38]), slat: Object.freeze({ every: 0.5, width: 0.05, depth: 0.32 }) }),
+  shops: list({ face: -1, glass: Object.freeze([0.62, 3.3]), band: Object.freeze([3.3, 3.95]), inset: 0.3, mullion: 1.4 }, { face: 1, glass: Object.freeze([0.62, 3.3]), band: Object.freeze([3.3, 3.6]), inset: 0.3, mullion: 1.8 }),
+  planter: Object.freeze({ x: Object.freeze([-13.5, -8.4]), z: Object.freeze([4.4, 7.4]), wall: 0.28, height: 0.9, hedge: Object.freeze({ scale: 0.7, lift: 0.55 }) }),
+  pots: list({ at: at(9.2, 6.3) }, { at: at(11.4, 6.3) }, { at: at(14.2, 6.0) }),
+  pot: Object.freeze({ radius: 0.5, height: 0.8, sides: 14, shrub: Object.freeze({ scale: 0.5, lift: 0.62, length: 0.8 }) }),
+  looks: Object.freeze({ tile: "mosaicLight", inlay: "mosaicDark", concrete: "concrete", metal: "steel", glass: "glass", roof: "roofGlass", shutter: "blockGrid", pot: "concrete" }),
+  stop: 0.15,
+});
+
+export const KIOSK = Object.freeze({ radius: 1.55, sides: 6, base: 1.0, glass: 1.15, band: 0.35, roof: Object.freeze({ out: 0.45, rise: 1.25, look: "redTile" }), wall: "plaster", glassLook: "litGlass", cap: 0.12 });
+
+export const FRAME_GATE = Object.freeze({ width: 4.2, height: 3.6, post: Object.freeze([0.6, 0.6]), beam: 0.7, look: "plaster", wing: Object.freeze({ length: 3.2, height: 0.85, thick: 0.3, look: "redTile" }) });
+
+export const MIRROR = Object.freeze({ pole: 0.045, height: 2.6, radius: 0.42, rim: 0.05, poleLook: "metal", rimLook: "yellow", faceLook: "glass" });
+
+export const EAST_GRID = Object.freeze({ material: "darkStone", line: 0.22, thick: 0.008, y: 0.056, step: 4.8 });
+
+const wenhwaGate = Object.freeze({ at: at(-271.6, -39.25), yaw: -1.5363 });
+
+export const BOUND_SITES = Object.freeze({
+  fengchia: list(
+    {
+      view: 150,
+      mosGates: list(wenhwaGate),
+      plates: list({ key: "wenhwaName", at: at(-268.45, -31.56), yaw: NORTH }),
+      hedges: list({ line: line([-274.9, -90.5], [-273.4, -48.2]), scale: 0.6, lift: 1.05 }),
+    },
+    { view: 120, pavings: list({ ring: line([-277.5, -109.8], [-262, -109], [-262, -98.6], [-273.6, -98.6]), look: "mosaicLight" }), mirrors: list({ at: at(-276.9, -108.9), yaw: Math.PI / 4 }) },
+    { view: 115, bounds: list({ kind: "iron", line: line([-262, -108.4], [-226, -108], [-185, -107.75]) }) },
+    { view: 115, bounds: list({ kind: "iron", line: line([-185, -107.75], [-150, -107.55], [-110.4, -107.3]) }) },
+    { view: 115, bounds: list({ kind: "hedge", line: line([-274.6, 24.4], [-274.5, 28.5]) }, { kind: "hedge", line: line([-274.42, 31.5], [-272.49, 109.5]) }), pavings: list({ ring: line([-281.5, 28.6], [-263, 28.6], [-263, 31.4], [-281.5, 31.4]) }) },
+    { view: 115, bounds: list({ kind: "hedge", line: line([-272.34, 115.5], [-270.1, 205.8], [-269.72, 221]) }), frames: list({ at: at(-270.9, 112.5), yaw: WEST }) },
+    { view: 115, bounds: list({ kind: "low", line: line([-272.6, 251], [-270.6, 300], [-270.2, 318.9]) }) },
+    { view: 115, bounds: list({ kind: "pier", line: line([-262, 319.09], [-200, 317.71], [-145, 316.5]) }) },
+    { view: 115, bounds: list({ kind: "stone", line: line([-145, 316.5], [-133.5, 316.24]) }, { kind: "stone", line: line([-129.8, 316.16], [-60, 314.61]) }) },
+    { view: 115, bounds: list({ kind: "stone", line: line([-60, 314.61], [0, 313.28]), vines: true }) },
+    { view: 115, bounds: list({ kind: "stone", line: line([0, 313.28], [92, 311.24]), vines: true }) },
+    { view: 120, boxJunctions: list({ at: at(100.9, 259.5), yaw: 0, size: Object.freeze([12.4, 24.6]), style: EAST_GRID }), kiosks: list({ at: at(101.6, 266.3), yaw: WEST }) },
+  ),
+});

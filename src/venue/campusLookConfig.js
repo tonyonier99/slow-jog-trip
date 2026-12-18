@@ -14,8 +14,8 @@ export const CLIMB_TOWER = Object.freeze({
   holds: Object.freeze({ faces: Object.freeze([0, Math.PI / 2, Math.PI, -Math.PI / 2]), count: 110, from: 0.4, to: 12.5, margin: 0.6, proud: 0.12, size: Object.freeze([0.12, 0.3]), tall: 0.8, materials: Object.freeze(["frameRed", "blueStep", "cone", "hurdleBlack"]) }),
 });
 
-// 西端山牆照北門照片：玻璃外一層一道灰色混凝土深陽台（第 9 節第 60 條）。
-export const GYM_VAULT = Object.freeze({ rise: 5.5, eave: 4.2, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", endBars: Object.freeze({ from: 4.6, every: 3.6, thick: 0.9, out: 1.4, material: "skinStained" }), arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }) });
+// 見 docs/技術規範.md 第 9 節第 60、74 條。
+export const GYM_VAULT = Object.freeze({ rise: 8.5, eave: 7, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", endBars: Object.freeze({ from: 4.6, every: 3.6, thick: 0.9, out: 1.4, material: "skinStained" }), arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }), ribs: Object.freeze({ every: 2.2, size: Object.freeze([0.28, 0.5]), drop: 0.3, material: "roofWhite" }) });
 
 export const GYM_DRUM = Object.freeze({
   fine: QUALITY.id === "high",
@@ -40,11 +40,12 @@ export const GYM_STAIR = Object.freeze({
   clear: 1.2,
   end: 0.4,
   off: 0.25,
-  lane: 1.5,
+  lane: 2.4,
   gap: 0.12,
   tread: 0.28,
   risers: 13,
   landing: 1.6,
+  storeys: Object.freeze([0, 1]),
   waist: 0.2,
   stringer: Object.freeze([0.16, 0.42]),
   rail: Object.freeze({ height: 1.05, cap: 0.05, post: 0.05, postEvery: 1.6, material: "gridRail", capMaterial: "roofWhite" }),
@@ -62,15 +63,29 @@ export const GYM_DECK = Object.freeze({
   planterMaterial: "concrete",
 });
 
-export const GYM_GREENS = Object.freeze({ scale: 0.6, lift: 0.3, drumSides: 20, terraceShare: 0.6, shadow: false });
+export const GYM_GREENS = Object.freeze({ scale: 0.6, lift: 0.3, drumSides: 20, shadow: false });
 
+// 見 docs/技術規範.md 第 9 節第 76、77 條；高度、下垂長度、一叢的寬度與深淺是推測值（照片 r03、r04 目測）。
+export const GYM_TERRACE_GREEN = Object.freeze({
+  color: 0x5f8a3a,
+  shadow: false,
+  normal: Object.freeze([0, 1, 0]),
+  hedge: Object.freeze({ height: 0.55, depth: 0.55, sink: 0.05 }),
+  curtain: Object.freeze({ hang: 1.7, out: 0.05 }),
+  clumps: Object.freeze({ width: Object.freeze([0.6, 2.2]), gap: Object.freeze([0.6, 1.3]), gapShare: 0.22, hang: Object.freeze([0.4, 2.6]), push: Object.freeze([0.02, 0.2]), taper: 0.3, rows: 3, droop: 0.25, ragged: 0.35, layer: Object.freeze({ shift: 0.35, size: 0.75, out: 0.12, salt: 5 }), tones: Object.freeze([1.25, 1.1, 1.0, 0.92, 1.18, 0.96]), fade: 0.12 }),
+});
+
+// 見 docs/技術規範.md 第 9 節第 74 條。
 export const GYM_SKIN = Object.freeze({
   upper: "skinCurtain",
-  inset: 0.35,
-  fins: Object.freeze({ every: 1.4, thick: 0.16, out: 0.75, from: 1.2 }),
+  inset: 1.4,
+  minGap: 2,
+  band: Object.freeze({ slab: 0.8, planter: 0.45, out: 0.7, material: "skinStained" }),
+  rail: Object.freeze({ height: 1.05, back: 0.15, material: "gridRail", capMaterial: "roofWhite", cap: 0.05 }),
+  louver: Object.freeze({ at: 0.62, thick: 0.14, out: 1.1, material: "concrete" }),
+  greens: Object.freeze({ share: 0.9, levels: 2, sides: Object.freeze([1, -1]) }),
   stained: Object.freeze({
     parapet: 1.3,
-    terrace: Object.freeze({ at: 0.32, share: 0.9, height: 1.15, out: 0.9, rail: 0.08 }),
     crown: Object.freeze({ height: 1.6, out: 0.6 }),
   }),
 });
@@ -87,14 +102,16 @@ export const RENYAN = Object.freeze({
   window: Object.freeze({ pitch: 1.62, width: 1.0, height: 1.5, sill: 1.05, edge: 0.35 }),
   endWindows: Object.freeze({ pairs: 2, width: 0.7, height: 0.85, gap: 0.22, sill: 1.35 }),
   endCorner: 1.3,
+  endFace: Object.freeze({ brickShare: 0.42, strip: 0.9, stripProud: 0.14, stripInset: 0.4 }),
   curtain: Object.freeze({ every: 1.7, mullion: 0.36, proud: 0.42, frame: 0.55 }),
   centre: Object.freeze({
     fins: 6,
     fin: 0.42,
     proud: 0.45,
-    rise: 7.2,
-    gable: 4.4,
-    oculus: Object.freeze({ radius: 0.65, ring: 0.16, lift: 1.6, rim: "skinCream", face: "archDark", sides: 28 }),
+    rise: 9,
+    gable: 3,
+    crownShare: 0.16,
+    oculus: Object.freeze({ radius: 0.55, ring: 0.14, lift: 1.25, rim: "skinCream", face: "archDark", sides: 28 }),
     loggia: Object.freeze({ height: 2.5, openings: 3, pier: 0.7, proud: 0.32, rail: 1.05, railThick: 0.08, material: "archDark", railMaterial: "roofWhite" }),
     slots: Object.freeze({ height: 3, openings: 4, pier: 0.9, proud: 0.32, rail: 0, railThick: 0, gap: 0.4, material: "archDark", railMaterial: "roofWhite" }),
   }),

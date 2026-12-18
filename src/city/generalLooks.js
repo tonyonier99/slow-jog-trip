@@ -15,8 +15,6 @@ const HOME_SHEDS = Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS });
 const TOWER = Object.freeze({ cage: 0.3, cageBays: 0.4, cooler: 0.5, balcony: 0.35, laundry: 0.15, hood: 0.15, shed: 0.15, awning: 0.4, juliet: 0, shutter: 0 });
 const SHED = Object.freeze({ cage: 0, cageBays: 0, cooler: 0, balcony: 0, laundry: 0, hood: 0, shed: 0, awning: 0.3, juliet: 0, shutter: 0 });
 
-const FENGCHIA_ROSE = 0xe2c0ba;
-const FENGCHIA_ROSE_TRIM = 0xe7e4dd;
 const DORM_GREY = 0xe6e8e4;
 const CAMPUS_SHED_GREY = 0xc5c7c4;
 const DORM_LEDGE = Object.freeze({ storeys: list(1, 2, 3, 4), color: 0xb3b0a8, share: 0.05, out: 0.32 });
@@ -34,13 +32,16 @@ const MEILUN_TALL_WEST = Object.freeze([
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
 const HUALIEN_LIBRARY = Object.freeze({
-  wall: 0xc9cbc8,
+  wall: 0xeceeea,
+  texture: "white_stucco_02",
+  window: Object.freeze({ wide: 0.6, tall: 0.55, lightFrame: true }),
   brim: Object.freeze({ out: 1.1, thick: 0.3, drop: 0, color: 0xb4b6b5, back: 0.2 }),
   tower: Object.freeze({ near: list(122.3, -265.5), width: 7, low: 0, high: 11.6, out: 1.5, color: 0x8e5847, flutes: Object.freeze({ every: 0.45, width: 0.06, proud: 0.03, color: 0x76473a }) }),
   detail: Object.freeze({ cooler: 0, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 }),
 });
 const HUALIEN_SCIENCE = Object.freeze({
   bay: 0xc98f6e,
+  window: Object.freeze({ wide: 0.36, tall: 0.42, lightFrame: true }),
   pier: 0xe2d3b4,
   piers: Object.freeze({ every: 4.6, width: 1.2, out: 0.35, above: 0, color: 0xe2d3b4, arches: Object.freeze({ steps: 7, lowSteps: 3, drop: 1.1, depth: 0.85 }) }),
 });
@@ -56,27 +57,18 @@ const MEILUN_LANE = Object.freeze({
 });
 const MEILUN_NORTH_ROW = Object.freeze({ at: list(-75, -265), within: 65 });
 
+const CAMPUS_HALL = Object.freeze({ shop: false, walls: list("white_stucco_02", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xe2e1dc, 0xd6d4cd, 0xe8e6df, 0xcfcac0), grille: false, detail: CAMPUS });
+
 export const GENERAL_LOOKS = Object.freeze({
   fengchia: list(
-    look({
-      name: "逢甲智慧創新港",
-      levels: 3,
-      wall: "white_stucco_02",
-      tone: FENGCHIA_ROSE,
-      window: Object.freeze({ wide: 0.72, tall: 0.5 }),
-      pilasters: Object.freeze({ every: 7.6, width: 0.75, out: 0.14, above: 0, color: FENGCHIA_ROSE_TRIM }),
-      grille: false,
-      detail: Object.freeze({ cooler: 0.6, cage: 0, balcony: 0, hood: 0.12, laundry: 0 }),
-    }),
     dorm([-71, -184], 3),
     dorm([-28, -185], 3),
     dorm([51, -185], 4),
     dorm([8, -185], 3),
     dorm([7, -129], 4),
-    look({ name: "育樂館", shop: false, levels: 2, wall: "white_stucco_02", tone: 0xc9c8c2, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.45 }), detail: CAMPUS }),
     look({ names: list("共善樓"), shop: false, clutter: false, grille: false, levels: 4, wall: "brushed_concrete", tone: 0x6b7074, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: Object.freeze({ cooler: 0, cage: 0, hood: 0, shed: 0 }) }),
     look({ uses: list("university"), upTo: 1, unnamed: true, shop: false, roof: "metal", wall: "brushed_concrete", tone: CAMPUS_SHED_GREY, grille: false, clutter: false, window: Object.freeze({ wide: 0.88, tall: 0.6 }), detail: SHED }),
-    look({ uses: list("university", "school", "library"), shop: false, walls: list("white_stucco_02", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xe2e1dc, 0xd6d4cd, 0xe8e6df, 0xcfcac0), grille: false, detail: CAMPUS }),
+    look({ ...CAMPUS_HALL, uses: list("university", "school", "library") }),
     ...DORM_ZONE.map((at) => look({ ...dorm(at), within: 40, lowDetail: false })),
     look({ uses: list("shed"), wall: "brushed_concrete", tones: list(0x9aa3a6, 0x8c969a, 0xa9ada9, 0x7f8b8f), grille: false, window: Object.freeze({ wide: 0.3, tall: 0.2 }), detail: SHED }),
     look({ uses: list("tower"), walls: list("rectangular_facade_tiles", "brushed_concrete", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xd9d6cf, 0xc7c3ba, 0xb9b8b2, 0xe0d8c8, 0xcfc8bb), window: Object.freeze({ wide: 0.62, tall: 0.5 }), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TOWER }),
@@ -84,9 +76,9 @@ export const GENERAL_LOOKS = Object.freeze({
     look({ uses: list("house", "terrace", "apartments"), walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
   ),
   meilun: list(
-    look({ name: "圖資大樓", shop: false, levels: 3, roof: "metal", wall: "white_stucco_02", tone: HUALIEN_LIBRARY.wall, grille: false, window: Object.freeze({ wide: 0.6, tall: 0.55 }), roofBands: list(), detail: HUALIEN_LIBRARY.detail, brim: HUALIEN_LIBRARY.brim, blocks: list(HUALIEN_LIBRARY.tower) }),
+    look({ name: "圖資大樓", shop: false, levels: 3, roof: "metal", wall: HUALIEN_LIBRARY.texture, tone: HUALIEN_LIBRARY.wall, grille: false, window: HUALIEN_LIBRARY.window, roofBands: list(), detail: HUALIEN_LIBRARY.detail, brim: HUALIEN_LIBRARY.brim, blocks: list(HUALIEN_LIBRARY.tower) }),
     look({ name: "和平樓", shop: false, levels: 5, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
-    look({ name: "科學館", shop: false, levels: 3, wall: "white_stucco_02", tone: HUALIEN_SCIENCE.bay, grille: false, window: Object.freeze({ wide: 0.36, tall: 0.42 }), pilasters: HUALIEN_SCIENCE.piers, roofBands: list(Object.freeze({ color: HUALIEN_SCIENCE.pier, height: 1.3 })), detail: HUALIEN_LIBRARY.detail }),
+    look({ name: "科學館", shop: false, levels: 3, wall: "white_stucco_02", tone: HUALIEN_SCIENCE.bay, grille: false, window: HUALIEN_SCIENCE.window, pilasters: HUALIEN_SCIENCE.piers, roofBands: list(Object.freeze({ color: HUALIEN_SCIENCE.pier, height: 1.3 })), detail: HUALIEN_LIBRARY.detail }),
     look({ at: list(-70.6, -161.3), within: 4, levels: 3, wall: "white_stucco_02", tone: 0xeeece6, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     ...MEILUN_TALL_WEST.map(({ at, levels, wall, tone }) => look({ at, within: 5, levels, wall, tone, grille: false, roofBands: list(), detail: TOWER })),
     look({ at: list(-40, -155), within: 22, levels: 2, wall: "white_stucco_02", tone: 0xefede7, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

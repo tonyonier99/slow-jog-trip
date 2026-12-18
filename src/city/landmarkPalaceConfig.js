@@ -1,0 +1,37 @@
+// 規則見 docs/技術規範.md 第 9 節第 71、81 條：中國宮殿式祠堂（歇山頂、紅橘琉璃瓦、朱紅圓柱、白色台基與石欄杆、正面御路兩側石階）與前方石牌樓。尺寸是照片目測的推測值。
+const both = (items) => Object.freeze(items);
+
+export const PALACE_HALL = Object.freeze({
+  overhang: 2.2,
+  platform: Object.freeze({ height: 2.4, margin: 2 }),
+  columnHeight: 5.2,
+  column: 0.32,
+  bays: 5,
+  doorBays: both([1, 2, 3]),
+  door: 0.72,
+  bracket: 0.9,
+  roof: Object.freeze({ kind: "irimoya", rise: 6, curve: 0.55, lift: 0.8, gableAt: 0.55 }),
+  roofSteps: both([12, 22]),
+  ramp: Object.freeze({ width: 3.6, slope: 0.42, thick: 0.3 }),
+  sideStairs: Object.freeze({ width: 2.4, steps: 14, run: 0.36, gap: 0.3 }),
+  paint: Object.freeze({
+    roof: Object.freeze({ kawara: "clayTile", tile: "gold" }),
+    gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "plaster" }),
+    carving: Object.freeze({ lacquer: "green" }),
+    stone: Object.freeze({ lacquer: "plaster", stone: "plaster" }),
+    base: "plaster",
+  }),
+});
+
+export const PALACE_GATE = Object.freeze({
+  ahead: 9.5,
+  posts: both([-6.3, -2.2, 2.2, 6.3]),
+  post: 0.6,
+  base: Object.freeze({ size: 1.3, height: 0.9 }),
+  heights: both([4.6, 6, 4.6]),
+  beam: Object.freeze({ height: 0.7, depth: 0.5 }),
+  roofOver: 0.5,
+  roofHalfDepth: 1.1,
+  roof: Object.freeze({ kind: "hip", rise: 1.5, curve: 0.5, lift: 0.45 }),
+  roofSteps: both([5, 10]),
+});

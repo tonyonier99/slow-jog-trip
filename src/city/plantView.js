@@ -3,6 +3,7 @@ import { spotsOf } from "./instances.js";
 import { INSTANCES } from "./cityConfig.js";
 import { PLANT_VIEW } from "./treeConfig.js";
 import { setSpan } from "../drawSpan.js";
+import { groundAt } from "./groundHeight.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 const MATRIX_SIZE = 16;
@@ -51,7 +52,10 @@ function fill(mesh, rows, spots) {
 
 function marksOf(placements, manifest) {
   const { size, bottom } = manifest.impostor;
-  return placements.map(({ x, y = 0, z, scale = 1 }) => ({ x, z, ground: y, y: y + (bottom + size / 2) * scale, radius: size * scale * PLANT_VIEW.radiusShare, height: manifest.height * scale }));
+  return placements.map(({ x, y = 0, z, scale = 1 }) => {
+    const ground = y + groundAt(x, z);
+    return { x, z, ground, y: ground + (bottom + size / 2) * scale, radius: size * scale * PLANT_VIEW.radiusShare, height: manifest.height * scale };
+  });
 }
 
 const sameRows = (a, b) => a.length === b.length && a.every((row, slot) => row === b[slot]);

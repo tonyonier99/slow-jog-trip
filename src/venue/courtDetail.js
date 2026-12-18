@@ -34,7 +34,12 @@ function gearOf(court) {
 }
 
 const fencedSports = () => COURT_FENCES[CITY.venue]?.sports ?? ["tennis"];
-const fenced = (plan) => plan.courts.filter((court) => fencedSports().includes(court.sport));
+const shoelace = (ring) => Math.abs(ring.reduce((sum, [x, z], index) => sum + x * ring[(index + 1) % ring.length][1] - ring[(index + 1) % ring.length][0] * z, 0)) / 2;
+const fenceFits = (court) => {
+  const { limited = [], maxArea = Infinity } = COURT_FENCES[CITY.venue]?.small ?? {};
+  return !limited.includes(court.sport) || shoelace(court.ring) <= maxArea;
+};
+const fenced = (plan) => plan.courts.filter((court) => fencedSports().includes(court.sport) && fenceFits(court));
 const others = (plan) => plan.courts.filter((court) => !Object.hasOwn(SPECS, court.sport));
 
 function drawLines(plan, courts) {
@@ -52,8 +57,8 @@ function screenAlong(edge, screen) {
   return [beam("screen", shift(edge.from), shift(edge.to), [thick, height])];
 }
 
-function tennisSides(ring) {
-  const screen = TENNIS_SCREEN[CITY.venue] ?? null;
+function tennisSides({ ring, sport }) {
+  const screen = sport === "tennis" ? TENNIS_SCREEN[CITY.venue] ?? null : null;
   const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
   return edgesOf(ring).flatMap((edge) => [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]);
 }
@@ -62,7 +67,7 @@ export function buildCourtDetail(plan) {
   const courts = laidOutCourts(plan);
   const group = new THREE.Group();
   if (courts.length + others(plan).length > 0) group.add(drawLines(plan, courts));
-  const pieces = [...courts.flatMap(gearOf), ...fenced(plan).flatMap(({ ring }) => tennisSides(ring))];
+  const pieces = [...courts.flatMap(gearOf), ...fenced(plan).flatMap(tennisSides)];
   if (pieces.length > 0) group.add(nearOnly(withoutSeeThroughShadows(assemble(pieces, surroundMaterials()))));
   return group;
 }

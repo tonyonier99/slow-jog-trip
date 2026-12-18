@@ -3,7 +3,7 @@ import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { CURB_PARKING, STREET_PAINT } from "./streetPaintConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 57 條。
+// 規則見 docs/技術規範.md 第 9 節第 57、86 條。
 const EMPTY = Object.freeze({ cars: Object.freeze([]), scooters: Object.freeze([]) });
 
 function slotsOf({ from, to, pitch }) {
@@ -21,7 +21,8 @@ function bayKind(mark) {
 export function curbParkingOf(venueId) {
   if (QUALITY.id === "low") return EMPTY;
   const marks = (STREET_PAINT[venueId] ?? []).filter((mark) => mark.kind === "bays" && bayKind(mark));
-  const filled = marks.flatMap((mark, row) => slotsOf(mark).map((slot, index) => ({ ...slot, kind: bayKind(mark), salt: row * 131 + index })).filter(({ kind, salt }) => hash(salt, CURB_PARKING.salt) < kind.share));
+  const taken = (mark, index, kind, salt) => (mark.filled ? mark.filled.includes(index) : hash(salt, CURB_PARKING.salt) < kind.share);
+  const filled = marks.flatMap((mark, row) => slotsOf(mark).map((slot, index) => ({ ...slot, kind: bayKind(mark), salt: row * 131 + index, index, mark })).filter(({ mark: from, index, kind, salt }) => taken(from, index, kind, salt)));
   const scooters = filled.filter(({ kind }) => kind.vehicle === "scooter").map(({ x, z, yaw, salt }) => ({ x, z, yaw: yaw + Math.PI / 2 + (hash(salt, CURB_PARKING.salt + 1) - 0.5) * CURB_PARKING.wobble, tint: CLUTTER.tints[Math.floor(hash(salt, CURB_PARKING.salt + 2) * CLUTTER.tints.length)] }));
   const cars = filled.filter(({ kind }) => kind.vehicle === "car").map(({ x, z, yaw, salt, kind }) => ({ x, z, yaw, salt, model: kind.model, tint: kind.tint, fixed: true }));
   return { cars, scooters };

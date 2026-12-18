@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { CARS, CITY, INSTANCES } from "./cityConfig.js";
 import { yawOf } from "./furniturePlacement.js";
 import { part, placeInstances } from "./instances.js";
+import { stallCars } from "./lotStalls.js";
 import { hash } from "./planMath.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
 import { withCarModel } from "./vehicleChoice.js";
@@ -35,7 +36,8 @@ export function bumpers({ x, z, yaw, length = CARS.length, width = CARS.width })
 }
 
 export function placeCars(plan, probe) {
-  const cars = CITY.parkedCars > 0 ? plan.roads.flatMap((road, index) => alongRoad(road, index, probe)) : [];
+  const street = CITY.parkedCars > 0 ? plan.roads.flatMap((road, index) => alongRoad(road, index, probe)) : [];
+  const cars = CITY.lotStalls ? [...street, ...stallCars(CITY.lotStalls)] : street;
   return { cars, obstacles: cars.flatMap(bumpers) };
 }
 

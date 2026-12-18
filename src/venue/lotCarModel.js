@@ -155,7 +155,7 @@ function buildLotCars(cars) {
 
 function buildKitParking({ cars, scooters }, textures) {
   const group = new THREE.Group();
-  group.add(placeVehicles(cars, textures, "car", { range: QUALITY.id === "low" ? LOT_CAR.lowRange : INSTANCES.farRange }));
+  group.add(placeVehicles(cars, textures, "car", { range: QUALITY.id === "low" ? LOT_CAR.lowRange : CITY.lotCarRange ?? INSTANCES.farRange }));
   group.add(placeVehicles(scooters.map(withScooterModel), textures, "scooter", { range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));
   return group;
 }

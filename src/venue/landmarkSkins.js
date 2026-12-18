@@ -98,12 +98,14 @@ function dripsOf({ every, sill, reach, depth, columns }) {
 }
 
 function weatherOf(W) {
+  const clump = W.clump ? `runs *= smoothstep(${f(W.clump.from)}, ${f(W.clump.to)}, skinNoise(vec2(face.x * ${f(W.clump.scale)}, face.y * ${f(W.clump.scale * W.clump.stretch)}) + 31.0));` : "";
   const moss = W.moss ? `diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${linear(W.moss.tint)}, ${f(W.moss.share)} * runs * upright);` : "";
   return `
 {
   vec2 face = skinFace();
   float upright = 1.0 - step(0.5, abs(normalize(vSkinNormal).y));
   float runs = smoothstep(0.5, 0.88, skinNoise(vec2(face.x * ${f(W.streakScale)}, face.y * ${f(W.streakStretch)})));
+  ${clump}
   ${moss}
   diffuseColor.rgb *= 1.0 - ${f(W.streak)} * runs * upright;
   diffuseColor.rgb *= 1.0 - ${f(W.base)} * (1.0 - smoothstep(0.0, ${f(W.baseReach)}, vSkinPos.y)) * upright;

@@ -1,0 +1,60 @@
+// 規則見 docs/技術規範.md 第 9 節第 80 條（原本沒有照片的 11 棟，照 2010～2026 年街景逐棟改層數、牆色、窗下牆與入口；看不到的面維持通用外觀）。
+import { BUSINESS_MODELS, CIVIL_MODELS, STEP_COLORS } from "./campusModelConfig.js";
+
+const HALL_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
+const detail = (cooler) => Object.freeze({ ...HALL_DETAIL, cooler });
+const look = (spec) => Object.freeze({ shop: false, grille: false, corridor: false, detail: HALL_DETAIL, ...spec });
+const storeys = (count) => Object.freeze(Array.from({ length: count }, (_, index) => index));
+const window = (wide, tall) => Object.freeze({ wide, tall });
+
+const porch = (near, { color, width, depth, low, high, post, postColor = color }) =>
+  Object.freeze({
+    color, post: postColor, along: 0.5, width, depth, low, high, postSize: post, postInset: 0.3, near: Object.freeze(near),
+    soffit: Object.freeze({ height: 0.15, inset: 0.2, color }),
+    sign: Object.freeze({ share: 0.02, low: 0.2, high: 0.8, proud: 0.02, color }),
+    plinth: Object.freeze({ height: 0.1, out: 0.05, color }),
+  });
+
+const C = Object.freeze({
+  commsWhite: 0xe4e2dc,
+  tile: 0xd9d8d2, rustBand: 0x8a4e3c,
+  frame: 0xb4b5b0, orange: 0xd08848, pier: 0xe7e5df,
+  metalBand: 0x9da1a2, hallWhite: 0xe3e2dc,
+  greyGreen: 0x8f9c8d, gridWhite: 0xe6e5e0,
+  civil: 0xdcdbd5,
+  white: 0xebe9e3, pink: 0xd3a29b, glassCanopy: 0x9fb2b8,
+  redBand: 0xbf7f78,
+  guest: 0xf0efea,
+  arch: 0xebeae4, archRed: 0xa4473c,
+  eng: 0xe6e1d3, sill: 0xf1eee6,
+  rose: 0xf0cdbd, roseTrim: 0xe7e4dd, redTile: 0x9a4a3a,
+});
+
+export const HALL_LOOKS = Object.freeze({
+  fengchia: Object.freeze([
+    look({ name: "商學大樓", levels: 11, wall: "tw_small_tile", tone: C.tile, window: window(0.7, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(3), color: C.rustBand, share: 0.3, out: 0.04 }), models: BUSINESS_MODELS }),
+    look({ name: "資訊電機館", levels: 6, wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0.5), spandrels: Object.freeze({ storeys: storeys(6), color: C.orange, share: 0.3, out: 0.03 }), pilasters: Object.freeze({ every: 4.4, width: 0.45, out: 0.35, above: 0, color: C.pier }), brim: Object.freeze({ out: 1.0, thick: 0.3, drop: 0, color: C.pier, back: 0.2 }), porch: porch([-13.1, 168], { color: 0xa9aaa5, width: 7.5, depth: 2.8, low: 3.2, high: 3.6, post: 0.35 }) }),
+    look({ name: "育樂館", levels: 2, wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: Object.freeze([1]), color: C.metalBand, share: 0.72, out: 0.06 }) }),
+    look({ name: "語文大樓", levels: 5, wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }) }),
+    look({ name: "土木水利館", levels: 5, wall: "brushed_concrete", tone: C.civil, window: window(0.72, 0.5), models: CIVIL_MODELS }),
+    look({ name: "人文社會館", levels: 5, wall: "white_stucco_02", tone: C.white, window: window(0.84, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.pink, share: 0.3, out: 0.04 }), porch: porch([10, 112.4], { color: C.glassCanopy, width: 8, depth: 3, low: 3.1, high: 3.3, post: 0.18 }) }),
+    look({ name: "電子通訊館", levels: 5, wall: "tw_small_tile", tone: C.commsWhite, window: window(0.66, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(5), color: C.redBand, share: 0.3, out: 0.03 }) }),
+    look({ name: "第一招待所", levels: 1, wall: "white_stucco_02", tone: C.guest, roof: "greyTile", window: window(0.6, 0.55), detail: detail(0) }),
+    look({ name: "建築館", levels: 5, wall: "white_stucco_02", tone: C.arch, window: window(0.74, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.archRed, share: 0.28, out: 0.03 }) }),
+    look({ name: "工學館", levels: 5, wall: "tw_small_tile", tone: C.eng, window: window(0.55, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.sill, share: 0.05, out: 0.14 }) }),
+    look({ name: "逢甲智慧創新港", levels: 4, wall: "rectangular_facade_tiles", tone: C.rose, window: window(0.62, 0.52), detail: detail(0.5), pilasters: Object.freeze({ every: 4.6, width: 0.55, out: 0.18, above: 0, color: C.roseTrim }), porch: porch([60, -110.8], { color: C.redTile, width: 4.5, depth: 1.4, low: 3.0, high: 3.5, post: 0.1, postColor: 0x3a3330 }) }),
+  ]),
+});
+
+// 窗下牆與壁柱的面材（顏色要跟上面 spandrels／pilasters 的 color 完全一樣才會套到），見 docs/技術規範.md 第 9 節第 82 條。
+const finish = (colors, spec) => Object.freeze({ colors: Object.freeze(colors), joint: 0.006, grout: 0.62, tone: 0.14, streak: 0.16, ...spec });
+const stone = (colors, rise) => finish(colors, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise, dirt: 0.25, nosing: Object.freeze({ height: 0.035, color: 0x55524d }) });
+export const HALL_FINISHES = Object.freeze({
+  fengchia: Object.freeze([
+    finish([C.rustBand, C.orange, C.pink, C.redBand, C.archRed, C.greyGreen], { size: Object.freeze([0.23, 0.065]) }),
+    finish([C.pier, C.gridWhite], { size: Object.freeze([0.6, 0.3]), joint: 0.006, grout: 0.86, tone: 0.03, streak: 0.22 }),
+    stone(STEP_COLORS.library, 0.155),
+    stone(STEP_COLORS.others, 0.15),
+    finish(STEP_COLORS.podium, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise: 0.15, dirt: 0, nosing: Object.freeze({ height: 0, color: 0x55524d }) }),
+  ]),
+});

@@ -5,7 +5,7 @@ import { MARKS } from "./detailConfig.js";
 import { edgeGrates } from "./trackEdge.js";
 import { breakLine, hurdleMarks, mileLine, relayLines, sprintLines } from "./trackDetailLines.js";
 import { KIT } from "./venueKitConfig.js";
-import { lineMesh } from "./thinLines.js";
+import { lineMeshes } from "./thinLines.js";
 import { THIN_LINE } from "./venueConfig.js";
 import { paintKey } from "./venueMaterials.js";
 import { shotLines, shotMarks } from "./shotMarks.js";
@@ -57,10 +57,9 @@ export function trackDetail(layout) {
   eventLines(layout.track, flats);
   sectorLines(layout, flats[MARKS.sector.color]);
   const group = new THREE.Group().add(shotMarks(layout.kit));
-  Object.entries(flats)
-    .filter(([color]) => color !== "kerb")
-    .forEach(([color, flat]) => {
-      if (flat.geometry().getAttribute("position").count > 0) group.add(lineMesh(flat, MARKS.colors[color], { roughness: MARKS.roughness, order: THIN_LINE.order.marks }));
-    });
+  const parts = Object.entries(flats)
+    .filter(([color, flat]) => color !== "kerb" && flat.geometry().getAttribute("position").count > 0)
+    .map(([color, flat]) => ({ flat, color: MARKS.colors[color] }));
+  lineMeshes(parts, { roughness: MARKS.roughness, order: THIN_LINE.order.marks }).forEach((mesh) => group.add(mesh));
   return group;
 }

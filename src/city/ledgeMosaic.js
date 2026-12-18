@@ -1,0 +1,101 @@
+// 規則見 docs/技術規範.md 第 9 節第 71、78、84、87 條：擋土牆表面的色塊（抽象海浪馬賽克、端頭橫帶、亂石、白底藍色圓塊壁畫、素面）＋灰泥／卵石／石砌貼圖與風化，不畫任何圖案或標誌。
+import * as THREE from "three";
+import { grimeGlsl } from "./hillWeather.js";
+
+const f = (value) => value.toFixed(4);
+const rgb = (hex) => `vec3( ${new THREE.Color(hex).toArray().map(f).join(", ")} )`;
+
+export const MOSAIC_PARS = `varying vec4 vMosaic;
+float mosaicHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float mosaicNoise( vec2 p ) { vec2 i = floor( p ); vec2 u = fract( p ); u = u * u * ( 3.0 - 2.0 * u );
+  return mix( mix( mosaicHash( i ), mosaicHash( i + vec2( 1.0, 0.0 ) ), u.x ), mix( mosaicHash( i + vec2( 0.0, 1.0 ) ), mosaicHash( i + vec2( 1.0, 1.0 ) ), u.x ), u.y ); }
+float mosaicGrout( vec2 p, float size, float line ) { vec2 t = fract( p / size ) * size; return max( step( t.x, line ), step( t.y, line ) ); }
+float mosaicCells( vec2 p ) { vec2 i = floor( p ); vec2 u = fract( p ); float near = 9.0; float next = 9.0;
+  for ( int y = -1; y <= 1; y ++ ) for ( int x = -1; x <= 1; x ++ ) { vec2 o = vec2( float( x ), float( y ) );
+    vec2 c = o + vec2( mosaicHash( i + o ), mosaicHash( i + o + 17.0 ) ) - u; float d = dot( c, c );
+    if ( d < near ) { next = near; near = d; } else if ( d < next ) next = d; }
+  return sqrt( next ) - sqrt( near ); }`;
+
+// 色帶：見 docs/技術規範.md 第 9 節第 87 條。
+function bandTone(B, plaster) {
+  return `
+    float sweep = abs( fract( s / ${f(B.period)} + 0.35 * mosaicNoise( vec2( s / ${f(B.period * 2.0)}, 2.0 ) ) ) * 2.0 - 1.0 );
+    float seg = mosaicNoise( vec2( s / ${f(B.segment)}, 4.0 ) );
+    float pick = mosaicHash( vec2( floor( s / ${f(B.segment)} + 0.5 ), 6.0 ) );
+    float blueTop = foot + mix( ${f(B.blue[0])}, ${f(B.blue[1])}, sweep ) + 0.03 * sin( s * 0.9 );
+    float sageTop = blueTop + mix( ${f(B.sage[0])}, ${f(B.sage[1])}, 1.0 - sweep ) * step( ${f(B.sageFrom)}, seg );
+    float washMid = ${f(B.wash.at)} + ${f(B.wash.tilt)} * ( sweep - 0.5 ) + 0.04 * sin( s * 0.45 + 1.0 );
+    float wash = step( abs( h - washMid ), ${f(B.wash.width)} * ( 0.6 + 0.8 * seg ) ) * step( ${f(B.wash.from)}, mosaicNoise( vec2( s / ${f(B.segment * 0.7)}, 8.0 ) ) );
+    float chip = 1.0 + ( mosaicHash( floor( vMosaic.xy / ${f(B.chip)} ) ) - 0.5 ) * ${f(B.chipDepth)};
+    vec3 washInk = pick < 0.5 ? ${rgb(B.colors.sand)} : ${rgb(B.colors.blush)};
+    tone = mix( tone, washInk * ${plaster} * chip, wash * ${f(B.paint)} );
+    tone = mix( tone, ${rgb(B.colors.sage)} * ${plaster} * chip, step( blueTop, h ) * step( h, sageTop ) * ${f(B.paint)} );
+    tone = mix( tone, ${rgb(B.colors.blue)} * ${plaster} * chip, step( foot, h ) * step( h, blueTop ) * ${f(B.paint)} );`;
+}
+
+function waveTone({ colors: C, wave: W }, K) {
+  return `
+    float s = vMosaic.x;
+    float sw = vMosaic.x / ${f(W.scale)};
+    float h = vMosaic.y / max( vMosaic.z, 0.5 );
+    float swing = ${f(W.swing)} * ( sin( sw * 1.7 ) + 0.6 * sin( sw * 0.63 + 1.3 ) + 0.5 * ( mosaicNoise( vec2( sw * 2.0, 0.0 ) ) - 0.5 ) );
+    float foot = ${f(W.navy)} + swing;
+    ${bandTone(K.bands, "plasterGrain")}
+    float pebble = pow( hwLuma( texture2D( wallPebble, vMosaic.xy / ${f(K.pebble.tile)} ).rgb ) / ${f(K.pebble.mean)}, ${f(K.pebble.contrast)} );
+    float low = step( h, foot );
+    tone = mix( tone, ${rgb(C.navy)} * pebble, low );
+    hwRelief = mix( hwRelief, pebble * ${f(K.relief.pebble)}, low );
+    square = low;`;
+}
+
+function tipTone({ colors: C }) {
+  return `
+    float h = vMosaic.y / max( vMosaic.z, 0.5 );
+    tone = h < 0.28 ? ${rgb(C.ink)} : h < 0.42 ? ${rgb(C.mint)} : h < 0.5 ? ${rgb(C.ink)} : ${rgb(C.white)};
+    square = step( h, 0.5 );`;
+}
+
+function stoneTone(look, K) {
+  return `
+    vec3 rock = texture2D( wallStone, vMosaic.xy / ${f(K.stone.tile)} ).rgb;
+    tone = rock * ${rgb(K.stone.tint)} * ${f(K.stone.gain)};
+    hwRelief = hwLuma( rock ) * ${f(K.relief.stone)};
+    plain = 1.0;`;
+}
+
+function muralTone({ colors: C, mural: M }) {
+  return `
+    float h = vMosaic.y / max( vMosaic.z, 0.5 );
+    tone = ${rgb(C.white)};
+    vec2 spot = vec2( mod( vMosaic.x, ${f(M.spacing)} ) - ${f(M.spacing / 2)}, vMosaic.y - vMosaic.z * ${f(M.at)} );
+    float slot = mosaicHash( vec2( floor( vMosaic.x / ${f(M.spacing)} ), 9.0 ) );
+    tone = mix( tone, slot < ${f(M.grey)} ? ${rgb(C.slate)} : ${rgb(C.blue)}, step( length( spot * vec2( 1.0, 1.1 ) ), ${f(M.radius)} * ( 0.8 + 0.5 * slot ) ) );
+    tone = mix( tone, ${rgb(C.sand)}, step( h, ${f(M.band)} + 0.05 * sin( vMosaic.x * 1.3 ) ) );`;
+}
+
+export const MOSAIC_UNIFORMS = "uniform sampler2D wallPlaster;\nuniform sampler2D wallPebble;\nuniform sampler2D wallStone;";
+
+export function mosaicColor(look, skin, weather, sink) {
+  const { colors: C, tiles: T } = look;
+  const K = skin;
+  return `{
+  float plasterGrain = mix( 1.0, hwLuma( texture2D( wallPlaster, vMosaic.xy / ${f(K.plaster.tile)} ).rgb ) / ${f(K.plaster.mean)}, ${f(K.plaster.depth)} );
+  vec3 tone = ${rgb(C.white)} * plasterGrain * mix( ${f(K.dim[0])}, ${f(K.dim[1])}, mosaicNoise( vMosaic.xy * ${f(K.dimScale)} + 3.0 ) );
+  hwRelief = plasterGrain * ${f(K.relief.plaster)};
+  float square = 0.0;
+  float plain = 0.0;
+  int style = int( vMosaic.w + 0.5 );
+  if ( style == 0 ) { ${waveTone(look, K)} }
+  else if ( style == 1 ) { ${tipTone(look)} tone *= plasterGrain; }
+  else if ( style == 2 ) { ${stoneTone(look, K)} }
+  else if ( style == 3 ) { ${muralTone(look)} tone *= plasterGrain; }
+  vec2 broken = vMosaic.xy / ${f(T.broken)};
+  float fine = 1.0 - smoothstep( 0.25, 0.7, length( fwidth( broken ) ) );
+  float grout = mosaicGrout( vMosaic.xy, ${f(T.square)}, ${f(look.grout)} ) * square * ( 1.0 - plain ) * fine;
+  float jitter = ( mosaicHash( floor( broken ) ) - 0.5 ) * ${f(look.speckle * 2)} * ( 1.0 - plain ) * square;
+  tone = mix( tone + jitter, ${rgb(C.grout)} * 0.55, grout * 0.6 );
+  hwRelief += grout * ${f(K.relief.grout)};
+  ${grimeGlsl(weather, { along: "vMosaic.x", up: `(vMosaic.y - ${f(sink)})`, fromTop: "(vMosaic.z - vMosaic.y)", target: "tone" })}
+  diffuseColor.rgb *= tone;
+}`;
+}

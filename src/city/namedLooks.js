@@ -1,20 +1,14 @@
-// 出處：docs/技術規範.md 第 9 節第 25、29、30、32、60 條（操場周邊建築照實景照片）。
-import { ELEC_MODELS } from "./campusModelConfig.js";
+// 出處：docs/技術規範.md 第 9 節第 25、29、30、32、60、79、80 條（操場周邊建築照實景照片；人文、電通、資電三棟搬到 campusHallLooks.js）。
 const look = (spec) => Object.freeze(spec);
 
 const FENGCHIA_BRICK = 0x9b4b3b;
 const FENGCHIA_TEAL = 0x2f9c8c;
-const FENGCHIA_WHITE = 0xe6e5df;
 const FENGCHIA_MAROON = 0x7a3a30;
-const FENGCHIA_STRIPED = 0xb87260;
-const FENGCHIA_CREAM_LINE = 0xe0d2bd;
+const FENGCHIA_SILL = 0x5a2e27;
 const MEILUN_TEAL = 0x4fc4c4;
 
 export const NAMED_LOOKS = Object.freeze({
   fengchia: Object.freeze([
-    look({ name: "人文社會館", shop: false, tone: FENGCHIA_WHITE, window: Object.freeze({ wide: 0.86, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2]), color: FENGCHIA_BRICK, share: 0.32, out: 0.06 }) }),
-    look({ name: "電子通訊館", shop: false, tone: FENGCHIA_STRIPED, window: Object.freeze({ wide: 0.62, tall: 0.5 }), spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2, 3, 4, 5]), color: FENGCHIA_CREAM_LINE, share: 0.08, out: 0.03 }), models: ELEC_MODELS }),
-    look({ name: "資訊電機館", shop: false, levels: 8, tone: 0xdcdcd7, window: Object.freeze({ wide: 0.92, tall: 0.46 }) }),
     look({
       name: "理學大樓",
       shop: false,
@@ -25,7 +19,7 @@ export const NAMED_LOOKS = Object.freeze({
       corridorAt: Object.freeze([-119, -17.2]),
       railSlots: Object.freeze({ color: FENGCHIA_TEAL, every: 0.95, width: 0.55, low: 0.5, high: 0.72, proud: 0.015 }),
       panels: Object.freeze({ color: FENGCHIA_TEAL, low: 0.28, high: 0.78, out: 0.04, every: 3.2, share: 0.55 }),
-      spandrels: Object.freeze({ storeys: Object.freeze([0, 1, 2, 3, 4, 5]), color: FENGCHIA_MAROON, share: 0.15, out: 0.08, away: true }),
+      spandrels: Object.freeze({ storeys: Object.freeze([1, 2, 3, 4, 5]), color: FENGCHIA_SILL, share: 0.15, out: 0.06, away: true, under: Object.freeze({ height: 0.3, gap: 0.08, wider: 0.12 }) }),
       stairCore: Object.freeze({ at: Object.freeze([-101.5, -17.5]), color: 0x8f918d, width: 5.4, back: 4.2, out: 2.1, above: 1.4, beyond: 0.35, opening: Object.freeze({ color: 0x25292c, size: Object.freeze([0.8, 1.1]), at: 0.3, across: 0.7, sill: 1.6, proud: 0.03 }) }),
       eave: Object.freeze({ out: 0.9, thick: 0.28, color: 0xe9e8e2 }),
       posts: Object.freeze({ every: 7.2, size: 0.38, color: 0xeeede8 }),

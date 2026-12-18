@@ -3,7 +3,7 @@ import { beam, box, metricGrid, piece, plate, posed, post } from "../city/landma
 import { pointsAlong, segmentsOf } from "../city/planMath.js";
 import { metricPlane } from "./chainLink.js";
 import { metricShape } from "./courtSurface.js";
-import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, POND, PORCH, ROUTE, SCREEN, SIGN_LETTERS, STONE_POST } from "./campusGroundsConfig.js";
+import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, POND, PORCH, ROUTE, SCREEN, SIGN_LETTERS, SLAB_GRID, STONE_POST } from "./campusGroundsConfig.js";
 import { entranceSpan, screenFrame } from "./campusGroundsPlan.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37、43 條。
@@ -152,10 +152,13 @@ export function stonePieces([x, z]) {
   return [box("sandstone", [size, height, size], [x, 0, z]), box("concrete", [size + 0.04, cap, size + 0.04], [x, height, z])];
 }
 
-export function planterPieces({ ring }) {
-  const { wall, height } = PLANTER;
+export function planterPieces({ ring, look = "sandstone", capped = false }) {
+  const { wall, height, cap } = PLANTER;
   const edges = ring.map((point, index) => [point, ring[(index + 1) % ring.length]]);
-  return edges.map(([a, b]) => beam("sandstone", [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [wall, height]));
+  const walls = edges.map(([a, b]) => beam(look, [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [wall, height]));
+  if (!capped) return walls;
+  const top = height + cap.height / 2;
+  return [...walls, ...edges.map(([a, b]) => beam(cap.look, [a[0], top, a[1]], [b[0], top, b[1]], [wall + cap.over * 2, cap.height]))];
 }
 
 const normalOf = ([ax, az], [bx, bz]) => {
@@ -198,6 +201,17 @@ export function routePieces(route) {
 }
 
 export const pavingPieces = ({ ring, look = "paving" }) => [piece(look, metricShape(ring, ROUTE.lift, 1))];
+
+const rectRing = ([x0, z0], [x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+
+export function slabGridPieces({ from, to }) {
+  const { cell, band, raise, look, joint } = SLAB_GRID;
+  const [columns, rows] = [Math.round((to[0] - from[0]) / cell), Math.round((to[1] - from[1]) / cell)];
+  const [stepX, stepZ] = [(to[0] - from[0]) / columns, (to[1] - from[1]) / rows];
+  const cells = Array.from({ length: columns * rows }, (_, index) => [from[0] + (index % columns) * stepX, from[1] + Math.floor(index / columns) * stepZ]);
+  const slab = (x, z) => metricShape(rectRing([x + band / 2, z + band / 2], [x + stepX - band / 2, z + stepZ - band / 2]), ROUTE.lift + raise, 1);
+  return [piece(joint, metricShape(rectRing(from, to), ROUTE.lift, 1)), ...cells.map(([x, z]) => piece(look, slab(x, z)))];
+}
 
 const signedArea = (ring) => ring.reduce((sum, [x, z], index) => {
   const [nx, nz] = ring[(index + 1) % ring.length];

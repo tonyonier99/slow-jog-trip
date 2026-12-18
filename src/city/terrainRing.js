@@ -4,6 +4,7 @@ import { QUALITY } from "../quality.js";
 import { TERRAIN } from "./terrainConfig.js";
 import { heightAt, normalAt, ringDistances, crestAlong, loadTerrainField } from "./terrainField.js";
 import { loadTexture } from "./textureLoad.js";
+import { surfaceAt } from "./groundHeight.js";
 import { terrainMaterial } from "./terrainShader.js";
 
 const DEG = Math.PI / 180;
@@ -90,7 +91,7 @@ export function buildTerrainRing({ field, relief }, start = { x: 0, z: 0 }) {
   let retired = [];
   steer.onBeforeRender = (renderer, scene, camera) => {
     const { x, z } = camera.position;
-    material.userData.ground.value = heightAt(field, x, z);
+    material.userData.ground.value = heightAt(field, x, z) - surfaceAt(x, z);
     sectors.forEach((mesh, sector) => {
       mesh.visible = sectorShown(camera, sector, grid.sectors);
     });

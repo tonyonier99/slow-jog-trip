@@ -11,7 +11,7 @@ export function stairPlan(fit, at) {
   const start = far - landing - risers * tread;
   const inner = [at[1] + off, at[1] + off + lane];
   const outer = [inner[1] + gap, inner[1] + gap + lane];
-  return { side, dz: at[1], near: Math.abs(at[0]) + GYM_DRUM.radius + clear, start, turn: far - landing, far, rise: GYM_DRUM.ground, inner, outer, edge: fit.width / 2 };
+  return { side, dz: at[1], near: Math.abs(at[0]) + GYM_DRUM.radius + clear, start, turn: far - landing, far, inner, outer, edge: fit.width / 2 };
 }
 
 function railLine([ax, ay, az], [bx, by, bz], facing) {
@@ -42,9 +42,8 @@ function flight(plan, [from, dir], [low, high], [z0, z1], rails) {
   ];
 }
 
-function landing(plan) {
+function landing(plan, mid) {
   const { landing: deep, waist, material } = GYM_STAIR;
-  const mid = plan.rise / 2;
   const [z0, z1] = [plan.inner[0], plan.outer[1]];
   const x = plan.side * plan.far;
   return [
@@ -54,19 +53,35 @@ function landing(plan) {
   ];
 }
 
+function crossing(plan, y) {
+  const { landing: deep, waist, material } = GYM_STAIR;
+  const [z0, z1] = [plan.inner[0], plan.outer[1]];
+  return [box(material, [deep, waist, z1 - z0], [plan.side * (plan.start - deep / 2), y - waist, (z0 + z1) / 2])];
+}
+
+function storeyRun(plan, [low, high], index) {
+  const mid = (low + high) / 2;
+  return [
+    ...(index > 0 ? crossing(plan, low) : []),
+    ...flight(plan, [plan.start, 1], [low, mid], plan.outer, [plan.outer[1], plan.outer[0]]),
+    ...landing(plan, mid),
+    ...flight(plan, [plan.turn, -1], [mid, high], plan.inner, [plan.inner[1]]),
+  ];
+}
+
+const stairTops = () => [0, ...GYM_STAIR.storeys.map((level) => drumLevels()[level])];
+
+// 見 docs/技術規範.md 第 9 節第 74 條。
 export function gymStair(fit, at) {
   const plan = stairPlan(fit, at);
-  const mid = plan.rise / 2;
-  return [
-    ...flight(plan, [plan.start, 1], [0, mid], plan.outer, [plan.outer[1], plan.outer[0]]),
-    ...landing(plan),
-    ...flight(plan, [plan.turn, -1], [mid, plan.rise], plan.inner, [plan.inner[1]]),
-  ];
+  const tops = stairTops();
+  return tops.slice(1).flatMap((high, index) => storeyRun(plan, [tops[index], high], index));
 }
 
 export function deckRuns(fit, at) {
   const plan = stairPlan(fit, at);
-  return GYM_DECK.levels.map((level, index) => ({ y: drumLevels()[level], from: plan.near - GYM_DECK.into, to: index === 0 ? plan.start : plan.edge, plan }));
+  const reached = GYM_STAIR.storeys.length;
+  return GYM_DECK.levels.map((level, index) => ({ y: drumLevels()[level], from: plan.near - GYM_DECK.into, to: index < reached ? plan.start : plan.edge, plan }));
 }
 
 export function gymDecks(fit, at) {

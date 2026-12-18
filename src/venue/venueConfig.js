@@ -28,6 +28,9 @@ export const INFIELD = Object.freeze({
   sand: Object.freeze({ texture: "sand_01", tile: 2.4, tint: 0xd8c9a4 }),
 });
 
+// 規則見 docs/技術規範.md 第 9 節第 77 條：擋住視線的那棟最矮處當幾公尺高、網格外框往外放幾公尺才算整個躲住。
+export const SCREEN_CULL = Object.freeze({ height: 12, margin: 1 });
+
 export const ATHLETES = Object.freeze({
   jog: Object.freeze({ gait: "jog", pace: Object.freeze([2.2, 3.3]), lanes: Object.freeze([1, 5]) }),
   walk: Object.freeze({ gait: "walk", pace: Object.freeze([1.25, 1.7]), lanes: Object.freeze([5, 8]) }),
@@ -93,7 +96,7 @@ export const VENUES = Object.freeze({
     apron: Object.freeze({ width: 3.6, band: 2, verge: 0 }),
     start: Object.freeze({ lane: 4, along: 6 }),
     stands: Object.freeze([
-      Object.freeze({ style: "campus", at: Object.freeze([0.8, -(OUTER + 5.7)]), faceDeg: 90, wing: 32.35, centre: 30, rows: 14, title: "逢甲大學" }),
+      Object.freeze({ style: "campus", at: Object.freeze([0.8, -(OUTER + 5.7)]), faceDeg: 90, wing: 32.35, centre: 30, rows: 14, title: "Go! 逢甲大學 全校師生運動會" }),
     ]),
     kit: Object.freeze([
       item("rugbyPosts", [-49.4, 0], 0),
@@ -157,6 +160,7 @@ export const VENUES = Object.freeze({
       landmarks: Object.freeze({ 人言大樓: "tower", 體育館: "gym", 攀岩場: "climbing" }),
       lawns: Object.freeze(["way/1094423062"]),
     }),
+    screens: Object.freeze(["gym"]),
   }),
   meilun: Object.freeze({
     size: 700,

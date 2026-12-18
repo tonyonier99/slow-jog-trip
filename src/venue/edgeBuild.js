@@ -30,8 +30,8 @@ function stripQuads(flat, strip, lift) {
   return flat;
 }
 
-function walkMesh(walk, textures) {
-  const flat = stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift);
+function walkMesh(walk, sideWalks, textures) {
+  const flat = sideWalks.reduce((sum, side) => stripQuads(sum, side.strip, WALK.lift), stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift));
   flat.quad(walk.plaza, WALK.lift);
   return flat.mesh(paverMaterial(textures));
 }
@@ -77,7 +77,7 @@ function behind(line, by) {
 export function buildEdgeGround(edge, textures, plants) {
   const group = new THREE.Group();
   if (!edge) return group;
-  if (edge.walk) group.add(walkMesh(edge.walk, textures));
+  if (edge.walk) group.add(walkMesh(edge.walk, edge.sideWalks, textures));
   if (edge.walk || edge.bikePaths.length > 0) group.add(roadsideMesh(edge.walk, edge.bikePaths, textures));
   const paint = buildStreetPaint(CITY.venue, bikePathLines(edge.bikePaths));
   if (paint) group.add(paint);

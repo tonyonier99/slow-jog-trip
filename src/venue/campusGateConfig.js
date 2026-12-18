@@ -1,5 +1,6 @@
 import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
 import { SCHOOL_REPLACES } from "./schoolFrontConfig.js";
+import { BOUND_SITES } from "./campusBoundsConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -50,6 +51,11 @@ export const GUARD_BOOTH = Object.freeze({
   canopy: Object.freeze({ width: 4.2, reach: 2.4, rise: 0.55, thick: 0.07, rib: 0.05, ribs: 4, strut: 0.06 }),
 });
 
+// 見 docs/技術規範.md 第 9 節第 80 條：西門南側是灰色平頂警衛亭（2025-10 街景），尺寸照照片目測。
+export const GUARD_BOOTH_WEST = Object.freeze({ ...GUARD_BOOTH, size: Object.freeze([6.2, 4.4]), base: 1.05, glass: 1.3, band: 0.65, pane: 1.1, roof: Object.freeze({ out: 0.3, thick: 0.22 }), canopy: null });
+
+export const BOOTH_STYLES = Object.freeze({ north: GUARD_BOOTH, west: GUARD_BOOTH_WEST });
+
 export const SLIDING_GATE = Object.freeze({
   height: 1.5,
   tube: 0.07,
@@ -69,7 +75,7 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors"]);
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({
@@ -80,8 +86,7 @@ export const CAMPUS_GATES = Object.freeze({
     sites: Object.freeze([
       site({
         pylons: Object.freeze([Object.freeze({ at: at(-269.6, 223.3), yaw: WEST })]),
-        drums: Object.freeze([Object.freeze({ at: at(-266.5, 243.6), yaw: WEST })]),
-        slides: Object.freeze([Object.freeze({ from: at(-268.3, 229.4), to: at(-263.6, 229.4) })]),
+        booths: Object.freeze([Object.freeze({ at: at(-266.2, 243.4), yaw: WEST, style: "west" })]),
         aprons: Object.freeze([Object.freeze([at(-276.3, 228.7), at(-263.8, 228.7), at(-263.8, 237.2), at(-276.3, 237.2)])]),
         ...GATE_EXTRAS.fengchia.west,
       }),
@@ -92,6 +97,7 @@ export const CAMPUS_GATES = Object.freeze({
         ...GATE_EXTRAS.fengchia.north,
       }),
       ...GROUND_SITES.fengchia.map(site),
+      ...BOUND_SITES.fengchia.map(site),
     ]),
   }),
   meilun: Object.freeze({

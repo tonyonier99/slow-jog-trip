@@ -79,7 +79,7 @@ export const TENNIS = Object.freeze({
 });
 
 // 規則見 docs/技術規範.md 第 9 節第 35 條。
-export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5 }) });
+export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5 }), fengchia: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4, small: Object.freeze({ limited: Object.freeze(["basketball"]), maxArea: 1200 }) }) });
 
 export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06 }) });
 

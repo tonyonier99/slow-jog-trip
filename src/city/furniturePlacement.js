@@ -2,7 +2,7 @@ import { CITY, CITY_LIGHTS, FURNITURE, OBSTACLES, PARKS, POLES } from "./cityCon
 import { pondRingsOf } from "./pondConfig.js";
 import { QUALITY } from "../quality.js";
 import { FURNITURE_PLACING as PLACING } from "./furnitureConfig.js";
-import { hash, insideRing, openRing, pointsAlong } from "./planMath.js";
+import { distanceToSegment, hash, insideRing, openRing, pointsAlong, segmentsOf } from "./planMath.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
 
 const QUARTER = Math.PI / 2;
@@ -45,7 +45,22 @@ function signalPlacements(plan, probe) {
     });
 }
 
-function parkSpots(plan, spacing, salt, kinds = PARKS.kinds) {
+// 見 docs/技術規範.md 第 9 節第 74 條（CITY.openLawns）。
+const OPEN = CITY.openLawns ?? null;
+const isOpen = (area, ring) => Boolean(OPEN) && (OPEN.names.includes(area.name) || OPEN.spots.some(([x, z]) => insideRing(x, z, ring)));
+const nearEdge = (ring, [x, z]) => segmentsOf([...ring, ring[0]]).some(([a, b]) => distanceToSegment(x, z, a, b) <= OPEN.edge);
+
+const nearPond = ([x, z]) => Boolean(OPEN?.pond) && pondRingsOf(CITY.venue).some((ring) => segmentsOf([...ring, ring[0]]).some(([a, b]) => distanceToSegment(x, z, a, b) <= OPEN.pond.near));
+const pondKit = (seed) => OPEN.pond.kits[Math.floor(hash(seed, OPEN.pond.salt) * OPEN.pond.kits.length)];
+const edgeKitOf = (spot) => (nearPond(spot.at) ? pondKit(spot.seed) : OPEN.edgeKit);
+
+function keptSpots(area, ring, spots, kind) {
+  if (!isOpen(area, ring)) return spots;
+  if (kind === "bush" || OPEN.bare.includes(area.name)) return [];
+  return spots.filter(({ at }) => nearEdge(ring, at)).map((spot) => (OPEN.edgeKit ? { ...spot, kit: edgeKitOf(spot) } : spot));
+}
+
+function parkSpots(plan, spacing, salt, kinds = PARKS.kinds, kind = "tree") {
   return plan.areas
     .filter((area) => kinds.includes(area.kind))
     .flatMap((area, areaIndex) => {
@@ -60,18 +75,22 @@ function parkSpots(plan, spacing, salt, kinds = PARKS.kinds) {
           if (hash(seed, salt + 2) < PARKS.fill[area.kind] * (CITY.parkFill ?? 1) && insideRing(at[0], at[1], ring)) spots.push({ at, seed });
         }
       }
-      return spots;
+      return keptSpots(area, ring, spots, kind);
     });
 }
 
 const inPond = (x, z) => pondRingsOf(CITY.venue).some((ring) => insideRing(x, z, ring));
 
-const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z) && !inPond(x, z);
+// 見 docs/技術規範.md 第 9 節第 78 條：CITY.extraAreas 裡標 bare 的範圍不種公園樹與灌木（沒設定的地點原樣）。
+const BARE = (CITY.extraAreas ?? []).filter((area) => area.bare).map((area) => area.ring);
+const inBare = (x, z) => BARE.some((ring) => insideRing(x, z, ring));
+
+const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z);
 
 function bushPlacements(plan, probe) {
   const { least, spread } = PLACING.bushScale;
   const mapped = plan.points.filter((point) => point.kind === "shrub").map(({ at }, index) => ({ at, seed: SEED.mapped + index }));
-  return [...parkSpots(plan, PARKS.bushSpacing, SALT.bushSpot, PARKS.bushKinds), ...mapped]
+  return [...parkSpots(plan, PARKS.bushSpacing, SALT.bushSpot, PARKS.bushKinds, "bush"), ...mapped]
     .map(({ at: [x, z], seed }) => ({ x, z, yaw: hash(seed, SALT.bushYaw) * Math.PI * 2, scale: least + hash(seed, SALT.bushScale) * spread, tint: FURNITURE.leafColors[Math.floor(hash(seed, SALT.bushTint) * FURNITURE.leafColors.length)] }))
     .filter(clearGround(probe));
 }
@@ -81,11 +100,14 @@ function treePlacements(plan, probe) {
   const famous = CITY.featureTrees ?? [];
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
   const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
-  const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
-  return [...mapped, ...planted]
+  const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
+  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale }) => ({ at, scale, look: kitLook(kit) }));
+  return [...mapped, ...planted, ...listed]
     .map(({ at: [x, z], scale, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
-    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z));
+    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z));
 }
+
+const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });
 
 const grandTreePlacements = () => (CITY.featureTrees ?? []).map(([x, z], index) => ({ x, z, yaw: hash(index, 15) * Math.PI * 2, tint: FURNITURE.grandLeaf }));
 

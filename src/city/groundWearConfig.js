@@ -1,4 +1,5 @@
-// 規則見 docs/技術規範.md 第 4 節第 14 條。
+// 規則見 docs/技術規範.md 第 4 節第 14 條；CITY.asphaltWear 見第 9 節第 75 條；CITY.paintWear 見第 84 條。
+import { CITY } from "./cityConfig.js";
 export const GROUND_WEAR = Object.freeze({
   asphaltTint: 0xd2d2d2,
   asphalt: Object.freeze({
@@ -17,6 +18,7 @@ export const GROUND_WEAR = Object.freeze({
     crackFade: Object.freeze([12, 35]),
     ageScale: 0.025,
     age: Object.freeze([0.86, 1.12]),
+    ...(CITY.asphaltWear ?? {}),
   }),
   slab: Object.freeze({
     size: Object.freeze([4, 4]),
@@ -44,6 +46,6 @@ export const GROUND_WEAR = Object.freeze({
     gritShare: 0.55,
     gritScale: 1.7,
   }),
-  paint: Object.freeze({ scale: 1.6, wornFrom: 0.42, wornTo: 0.75, worn: 0.62, dirt: 0.12 }),
+  paint: Object.freeze({ scale: 1.6, wornFrom: 0.42, wornTo: 0.75, worn: 0.62, dirt: 0.12, ...(CITY.paintWear ?? {}) }),
   curb: Object.freeze({ tone: 1.35, foot: 0.06, footShade: 0.6 }),
 });

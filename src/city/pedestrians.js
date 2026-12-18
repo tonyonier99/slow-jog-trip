@@ -5,6 +5,7 @@ import { farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
 import { distanceToSegment, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
+import { groundAt } from "./groundHeight.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
@@ -74,7 +75,8 @@ function stepped(walker, ways, player, probe, dt, sight) {
   model.visible = Boolean(current);
   if (!current) return { ...walker, route: null };
   const route = advanced(current, pace, dt);
-  model.position.set(route.from[0] + route.dir[0] * route.at, 0, route.from[1] + route.dir[1] * route.at);
+  const [x, z] = [route.from[0] + route.dir[0] * route.at, route.from[1] + route.dir[1] * route.at];
+  model.position.set(x, groundAt(x, z), z);
   model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
   mixer.update(dt);
   placeBody(walker.look, model, sight, castsShadow(model, player));

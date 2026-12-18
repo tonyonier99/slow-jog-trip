@@ -2,10 +2,12 @@ import { box } from "../city/landmarkParts.js";
 import { RENYAN } from "./campusLookConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 58 條（人言大樓南面與北面不同）。
+// 規則見 docs/技術規範.md 第 9 節第 58、77 條（人言大樓南面與北面不同；塔頂比下面的中央柱寬）。
 const SIDES = Object.freeze([-1, 1]);
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
 const S = RENYAN.south;
+
+export const crownWidth = (zones) => Math.max(zones.centre, (zones.centre + 2 * (zones.e + zones.r + zones.g)) * RENYAN.centre.crownShare);
 
 function stripWall(half, face, [bottom, top]) {
   const span = 2 * half;
@@ -45,10 +47,11 @@ function towerPanes(depth, zones, height, paneBox) {
   const { columns, width, height: tall, sill } = S.towerPanes;
   const c = RENYAN.centre;
   const face = -(depth / 2 + RENYAN.proud + RENYAN.trim.centreOut);
-  const pitch = zones.centre / columns;
+  const crown = crownWidth(zones);
+  const pitch = crown / columns;
   const rows = Math.floor((c.rise - c.loggia.height) / RENYAN.floor);
   return range(0, rows).flatMap((row) => range(0, columns).map((index) =>
-    paneBox([width, tall, S.band], [-zones.centre / 2 + (index + 0.5) * pitch, height + row * RENYAN.floor + sill, face])));
+    paneBox([width, tall, S.band], [-crown / 2 + (index + 0.5) * pitch, height + row * RENYAN.floor + sill, face])));
 }
 
 function endStrips(depth, zones, height) {

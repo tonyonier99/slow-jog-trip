@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { box, disc, frustum, piece, post } from "../city/landmarkParts.js";
+import { box, disc, frustum, piece, posed, post } from "../city/landmarkParts.js";
 import { RENYAN } from "./campusLookConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
-import { renyanSouth } from "./renyanSouth.js";
+import { crownWidth, renyanSouth } from "./renyanSouth.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
@@ -82,6 +82,18 @@ function endBay(depth, side, zones, height) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 74 條。
+function endFace(depth, side, width, height) {
+  const { floor, floors, base, endWindows: ew, endFace: ef, proud } = RENYAN;
+  const outer = depth + 2 * (proud + T.endOut);
+  const brick = outer * ef.brickShare;
+  const margin = (outer - brick) / 2;
+  const pairs = range(1, floors).flatMap((storey) => SIDES.flatMap((edge) => SIDES.map((half) =>
+    paneBox([ew.width, ew.height, T.paneProud * 2], [edge * (brick / 2 + margin / 2) + half * (ew.width + ew.gap) / 2, storey * floor + ew.sill, 0]))));
+  const strips = SIDES.map((edge) => box(SKIN.brick, [ef.strip, (floors - base) * floor, ef.stripProud * 2], [edge * (brick / 2 + margin - ef.strip / 2 - ef.stripInset), base * floor, 0]));
+  return [...punched(0, [-brick / 2, brick / 2], [base, floors]), ...pairs, ...strips].map((item) => posed(item, { yaw: (side * Math.PI) / 2, at: [side * (width / 2), 0, 0] }));
+}
+
 function centreTower(depth, zones, height) {
   const { floor, base, glassStoreys, centre: c, proud } = RENYAN;
   const outer = depth + 2 * (proud + T.centreOut);
@@ -89,13 +101,15 @@ function centreTower(depth, zones, height) {
   const fins = range(0, c.fins).map((index) => box(SKIN.cream, [c.fin, finTop - foot, outer + 2 * c.proud], [((index + 0.5) / c.fins - 0.5) * (zones.centre - c.fin), foot, 0]));
   const lip = outer + 2 * c.proud + T.lip;
   const { oculus: o } = c;
+  const crown = crownWidth(zones);
   return [
-    box(SKIN.cream, [zones.centre, top - foot, outer], [0, foot, 0]),
+    box(SKIN.cream, [zones.centre, height - foot, outer], [0, foot, 0]),
+    box(SKIN.cream, [crown, top - height, outer], [0, height, 0]),
     ...fins,
-    ...loggia(c.loggia, zones.centre, outer + 2 * c.proud, top - T.cap - c.loggia.height, -1),
+    ...loggia(c.loggia, crown, outer + 2 * c.proud, top - T.cap - c.loggia.height, -1),
     ...loggia(c.slots, zones.centre, outer, finTop + c.slots.gap, 1),
-    box(SKIN.cream, [zones.centre + T.capOver, T.cap, lip], [0, top - T.cap, 0]),
-    frustum(SKIN.cream, [zones.centre + T.capOver, lip], [T.ridge, lip], c.gable, [0, top, 0]),
+    box(SKIN.cream, [crown + T.capOver, T.cap, lip], [0, top - T.cap, 0]),
+    frustum(SKIN.cream, [crown + T.capOver, lip], [T.ridge, lip], c.gable, [0, top, 0]),
     disc(o.rim, o.radius + o.ring, lip + T.oculusRing, [0, top + o.lift, 0], o.sides),
     disc(o.face, o.radius, lip + T.oculusFace, [0, top + o.lift, 0], o.sides),
   ];
@@ -155,6 +169,7 @@ export function renyanTower(fit) {
       ...curtainBay(fit.depth, glass),
       ...punched(fit.depth, glass, [glassStoreys[1], floors]),
       ...endBay(fit.depth, side, zones, height),
+      ...endFace(fit.depth, side, fit.width, height),
     ];
   });
   return [

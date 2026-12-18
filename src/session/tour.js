@@ -5,13 +5,13 @@ import { followerOf, placeOn, progressed } from "./tourRoute.js";
 const DEG_TO_RAD = Math.PI / 180;
 const FULL_TURN = 2 * Math.PI;
 
-const paceOf = (street, tour) => (street.bendOf || tour.onRoute ? TOUR.cadence : 0);
+const paceOf = (street, tour) => (tour.onRoute || (street.bendOf && !tour.offTrack) ? TOUR.cadence : 0);
 
 const NO_STREET = Object.freeze({});
 
-export function tourFrom(start, street = NO_STREET) {
+export function tourFrom(start, street = NO_STREET, offTrack = false) {
   const onRoute = street.tourRoute ? placeOn(street.tourRoute, start, TOUR.follow.joinWithin) : null;
-  return Object.freeze({ player: start, seconds: 0, onRoute });
+  return Object.freeze({ player: start, seconds: 0, onRoute, offTrack });
 }
 
 export function stepTour(tour, dt, street) {
@@ -19,7 +19,7 @@ export function stepTour(tour, dt, street) {
   const bend = route ? followerOf(route, tour.onRoute, TOUR.follow) : street.bendOf;
   const player = stepPlayer(tour.player, { cadence: paceOf(street, tour), mode: TOUR.mode, targetTurnRate: 0 }, dt, street.resolveMove, bend);
   const onRoute = route ? { ...tour.onRoute, along: progressed(route, tour.onRoute, player, TOUR.follow.window) } : null;
-  return { player, seconds: tour.seconds + dt, onRoute };
+  return { player, seconds: tour.seconds + dt, onRoute, offTrack: tour.offTrack };
 }
 
 export function swivelOf(seconds, view) {

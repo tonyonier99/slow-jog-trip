@@ -1,0 +1,58 @@
+// 規則見 docs/技術規範.md 第 9 節第 72 條：有高程的地點（CITY.ground）才走這裡；其他地點 loadGround 回傳 null，後面每一步都原樣跳過。
+import * as THREE from "three";
+import { CITY } from "./cityConfig.js";
+import { withObstacles } from "./cityCollision.js";
+import { GROUND } from "./groundConfig.js";
+import { drapeParts } from "./groundDrape.js";
+import { gridHeight, loadGroundGrid, shapeGround } from "./groundField.js";
+import { useGround } from "./groundHeight.js";
+import { installGroundLift, keepFlat } from "./groundLift.js";
+import { buildFootings, pinBuildings, settleFootprints } from "./groundPins.js";
+import { groundFeatures, ledgeEdges, stairWidth, wallObstacles } from "./groundPlan.js";
+import { buildStairs, buildStatueSite } from "./groundStairs.js";
+import { buildLedgeWalls } from "./ledgeWalls.js";
+import { stairRuns } from "./stairPlan.js";
+import { planForest } from "./forestPlan.js";
+import { buildForest } from "./forestBuild.js";
+import { buildRoadside } from "./roadsideBuild.js";
+import { buildVerge } from "./forestVerge.js";
+import { buildHillProps, propStops } from "./hillProps.js";
+
+export function loadGround(report) {
+  if (!CITY.ground) return Promise.resolve(null);
+  return loadGroundGrid(CITY.ground.grid).catch((error) => {
+    report(`${error.message}，這張地圖先用平的地面`);
+    return null;
+  });
+}
+
+const loadModel = (url) => import("three/addons/loaders/GLTFLoader.js").then(({ GLTFLoader }) => new GLTFLoader().loadAsync(url)).then((gltf) => gltf.scene);
+
+function statueStops(statue) {
+  return statue ? [{ x: statue.at[0], z: statue.at[1], radius: statue.obstacle }] : [];
+}
+
+export function prepareGround(grid, prepared) {
+  if (!grid) return prepared;
+  const rings = [...prepared.buildings.map(({ ring }) => ring), ...prepared.landmarks.found.map(({ building }) => building.ring)];
+  const field = shapeGround(grid, prepared.plan.size, groundFeatures(prepared.plan, CITY.ground));
+  const surface = (x, z) => gridHeight(field, x, z);
+  const runs = stairRuns(prepared.plan.roads, stairWidth, surface);
+  useGround(field, runs);
+  installGroundLift(field);
+  const edges = ledgeEdges(CITY.ground.ledges, surface);
+  const forest = planForest(prepared.plan, prepared.collision.probe, CITY.forest);
+  const collision = withObstacles(prepared.collision, [...wallObstacles(edges, GROUND.wallStop), ...statueStops(CITY.statue), ...propStops(CITY.hillProps), ...(forest?.obstacles ?? [])]);
+  return { ...prepared, collision, ground: Object.freeze({ field, runs, edges, forest, sites: settleFootprints(rings) }) };
+}
+
+export function dressGround(world, prepared, report) {
+  if (!prepared.ground) return null;
+  keepFlat(world.backdrop.group);
+  const parts = world.parts.filter((part) => part !== world.backdrop.group);
+  pinBuildings(parts, prepared.ground.sites);
+  drapeParts(parts, prepared.ground.field);
+  const group = new THREE.Group();
+  group.add(buildFootings(prepared.ground.sites), buildLedgeWalls(prepared.ground.edges, CITY.ground.wall, CITY.ground.rail, world.kit.textures), buildStairs(prepared.ground.runs), buildStatueSite(CITY.statue, loadModel, report, CITY.signFaces), buildForest(prepared.ground.forest, world.kit.loaded.plants, CITY.forest), buildRoadside(CITY.roadside, world.kit.textures), buildVerge(prepared.plan, CITY.verge, world.kit.textures), buildHillProps(CITY.hillSigns, CITY.hillProps, CITY.signFaces, world.kit.textures));
+  return group;
+}

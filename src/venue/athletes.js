@@ -94,14 +94,16 @@ function fixedOf(character, group, spot) {
   };
 }
 
-function shown(athlete, pose, player) {
+function shown(athlete, pose, world) {
+  const { player } = world;
   const { behind, slowBeyond, shadowWithin } = ATHLETES.cull;
   const hideBeyond = QUALITY.id === "low" ? ATHLETES.cull.lowHideBeyond : ATHLETES.cull.hideBeyond;
   const [dx, dz] = [pose.x - player.x, pose.z - player.z];
   const far = Math.hypot(dx, dz);
   const ahead = -dx * Math.sin(player.yaw) - dz * Math.cos(player.yaw);
   const thinnedOut = athlete.sparse && far > ATHLETES.cull.thinBeyond;
-  return { visible: far <= hideBeyond && ahead > -behind && !thinnedOut, slow: far > slowBeyond, shadowed: far <= shadowWithin };
+  const open = far <= hideBeyond && ahead > -behind && !thinnedOut;
+  return { visible: open && !world.screens.screened(world.eye, pose), slow: far > slowBeyond, shadowed: far <= shadowWithin };
 }
 
 function struck(athlete, kind, pose) {
@@ -134,7 +136,7 @@ function routine(athlete, world, dt) {
 
 function stepped(athlete, world, dt, frame) {
   const { next, pose, posed } = athlete.reaction ? reacting(athlete, dt) : routine(athlete, world, dt);
-  const { visible, slow, shadowed } = shown(next, pose, world.player);
+  const { visible, slow, shadowed } = shown(next, pose, world);
   next.model.visible = visible;
   if (!visible) return { ...next, owed: 0 };
   next.model.position.set(pose.x, pose.y, pose.z);
@@ -180,7 +182,7 @@ function strollRules(layout) {
   };
 }
 
-export function createAthletes(layout, troupe) {
+export function createAthletes(layout, troupe, screens) {
   const group = new THREE.Group();
   let athletes = [];
   let frame = 0;
@@ -201,7 +203,7 @@ export function createAthletes(layout, troupe) {
     update(player, dt, fists, sight) {
       frame += 1;
       seconds += dt;
-      const world = { player, fists, seconds, sight };
+      const world = { player, fists, seconds, sight, screens, eye: sight.eyePoint() };
       const before = athletes;
       athletes = athletes.map((athlete) => stepped(athlete, world, dt, frame));
       return athletes.filter((athlete, index) => athlete.reaction && !before[index].reaction).map(({ reaction }) => ({ kind: reaction.kind, by: reaction.by }));

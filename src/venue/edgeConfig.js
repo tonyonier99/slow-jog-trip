@@ -35,6 +35,7 @@ export const WALK = Object.freeze({
   width: 4.2,
   kerb: Object.freeze({ width: 0.18, height: 0.14 }),
   plazaReach: 2.5,
+  sideStep: 4,
   median: Object.freeze({ kind: "green", edge: 2.9, every: 6, minWidth: 1.5, trees: Object.freeze({ step: 2, clear: 1.6 }) }),
   verge: Object.freeze({ reach: 4.85, depth: 1.5, clear: 10, shrubEvery: 0.85, shrubScale: 1.05, tints: Object.freeze([0x56763c, 0x6b8a45, 0x4f6b35]) }),
 });
@@ -83,9 +84,17 @@ export const EDGE = Object.freeze({
   meilun: Object.freeze({
     railings: Object.freeze([
       Object.freeze({ from: 84, to: 186, offset: 32.4, lift: 1.2, wall: Object.freeze([0.3, 1.2]) }),
-      Object.freeze({ from: 306, to: 398.2, offset: 32.4, lift: 0 }),
+      Object.freeze({ from: 306, to: 320, offset: 32.4, lift: 0 }),
+      Object.freeze({ from: 323.5, to: 398.2, offset: 32.4, lift: 0 }),
     ]),
     terraceRails: true,
+    walks: Object.freeze([
+      Object.freeze({ road: "民權路", from: 3.5, to: 5.25, clip: Object.freeze([-60, 175, -345, -269]) }),
+      Object.freeze({ road: "民權路", from: 3.5, to: 5.25, clip: Object.freeze([-60, 175, -260, -140]), holes: Object.freeze([Object.freeze([56, -237, 6])]) }),
+      Object.freeze({ road: "民權八街", from: 2.7, to: 5.75, clip: Object.freeze([150, 304, -345, -240]) }),
+      Object.freeze({ road: "海岸路", from: 3.05, to: 6.95, clip: Object.freeze([190, 320, -260, -30]), holes: Object.freeze([Object.freeze([308.8, -251.9, 5])]) }),
+      Object.freeze({ road: "海岸路", from: 3.05, to: 14, clip: Object.freeze([100, 190, -260, -30]) }),
+    ]),
     palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([95, 53.76]) }),
     lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150 }),
     bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1 }),
@@ -98,6 +107,10 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.1, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.2, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
+        Object.freeze({ from: Object.freeze([104, -256.5]), to: Object.freeze([104.1, -256.6]), every: 5, scale: 1.35 }),
+        Object.freeze({ from: Object.freeze([69.1, -240]), to: Object.freeze([79, -252.5]), every: 7, scale: 1.15 }),
+        Object.freeze({ from: Object.freeze([101, -281]), to: Object.freeze([119.6, -305]), every: 8, scale: 1.2 }),
+        Object.freeze({ from: Object.freeze([-150, -358]), to: Object.freeze([340, -358]), every: 13, scale: 1.25, fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -5.5, every: 7, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -12, every: 9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 6, every: 6.5, clip: Object.freeze([-40, 215, -90, 180]) }),
@@ -106,6 +119,8 @@ export const EDGE = Object.freeze({
       shrubs: Object.freeze([
         Object.freeze({ from: Object.freeze([-126.1, 44.1]), to: Object.freeze([-41.9, 110.1]), every: 1.9, scale: 1.45 }),
         Object.freeze({ from: Object.freeze([-123.7, 41.1]), to: Object.freeze([-39.5, 107.1]), every: 2.3, scale: 1.8, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([109.5, -270.6]), to: Object.freeze([129.4, -295.6]), every: 1.5, scale: 1.3 }),
+        Object.freeze({ from: Object.freeze([71, -236.5]), to: Object.freeze([80, -248]), every: 2.4, scale: 1.2, fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -2.8, every: 2.6, scale: 0.9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 2.9, every: 1.9, scale: 1.25, clip: Object.freeze([-40, 215, -90, 180]) }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 4.4, every: 2.3, scale: 1.5, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),

@@ -1,0 +1,66 @@
+// 規則見 docs/技術規範.md 第 9 節第 71、81 條：中國宮殿式祠堂與石牌樓，零件沿用 landmarkTimber／landmarkRoof，只換材質。
+import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
+import { box, piece, posed } from "./landmarkParts.js";
+import { steps, tiledRoof } from "./landmarkRoof.js";
+import { brackets, ceiling, columns, frieze, friezeDepth, railing, stairs } from "./landmarkTimber.js";
+import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
+
+const T = SHAPES.timber;
+const repaint = (pieces, paint) => pieces.map((item) => (paint[item.material] ? piece(paint[item.material], item.geometry) : item));
+
+function walls([hx, hz], bays, floor, top) {
+  const high = top - friezeDepth();
+  const front = bays.flatMap((bay, index) => {
+    const width = bay.to - bay.from - P.column * 2;
+    const centre = (bay.from + bay.to) / 2;
+    return P.doorBays.includes(index) ? [box("doorRed", [width, (high - floor) * P.door, T.lattice.back], [centre, floor, hz - P.column])] : [];
+  });
+  return [box("plaster", [hx * 2 - P.column, top - floor, hz * 2 - P.column], [0, floor, 0]), ...front];
+}
+
+function approach(platform, floor) {
+  const run = floor / P.ramp.slope;
+  const ramp = box("stone", [P.ramp.width, P.ramp.thick, Math.hypot(run, floor)], [0, -P.ramp.thick / 2, 0]);
+  const tilted = posed(ramp, { tip: Math.atan2(floor, run), at: [0, floor / 2, platform[1] + run / 2] });
+  const side = P.ramp.width / 2 + P.sideStairs.gap + P.sideStairs.width / 2;
+  const flight = stairs(P.paint.base, P.sideStairs, floor, platform[1]);
+  return [tilted, ...[-1, 1].flatMap((sign) => flight.map((item) => posed(item, { at: [sign * side, 0, 0] })))];
+}
+
+function gate(front) {
+  const [beamHeight, beamDepth] = [G.beam.height, G.beam.depth];
+  const z = front + G.ahead;
+  const posts = G.posts.flatMap((x, index) => {
+    const height = Math.max(G.heights[Math.max(0, index - 1)], G.heights[Math.min(G.heights.length - 1, index)]);
+    return [box("granite", [G.post, height, G.post], [x, 0, z]), box("granite", [G.base.size, G.base.height, G.base.size], [x, 0, z])];
+  });
+  const bays = G.posts.slice(1).map((to, index) => ({ from: G.posts[index], to, top: G.heights[index] }));
+  const tops = bays.flatMap(({ from, to, top }) => {
+    const half = [(to - from) / 2 + G.roofOver, G.roofHalfDepth];
+    const centre = (from + to) / 2;
+    const roof = tiledRoof({ ...G.roof, half, base: top + beamHeight - T.eave.drop, body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit: top + beamHeight, steps: G.roofSteps });
+    return [box("lacquer", [to - from, beamHeight, beamDepth], [centre, top, z]), ...roof.map((item) => posed(item, { at: [centre, 0, z] }))];
+  });
+  return repaint([...posts, ...tops], P.paint.gateRoof);
+}
+
+export function palace(fit) {
+  const body = [fit.width / 2 - P.overhang, fit.depth / 2 - P.overhang];
+  const platform = [body[0] + P.platform.margin, body[1] + P.platform.margin];
+  const floor = P.platform.height;
+  const top = floor + P.columnHeight;
+  const wallTop = top + P.bracket;
+  const xs = steps(P.bays, -body[0], body[0]);
+  const bays = xs.slice(1).map((to, index) => ({ from: xs[index], to }));
+  const roof = tiledRoof({ ...P.roof, half: [fit.width / 2, fit.depth / 2], base: wallTop - T.eave.drop, body, soffit: wallTop, steps: P.roofSteps });
+  return [
+    box(P.paint.base, [platform[0] * 2, floor, platform[1] * 2], [0, 0, 0]),
+    ...approach(platform, floor),
+    ...repaint(railing(platform.map((value) => value - T.railing.post), floor, P.ramp.width + 2 * (P.sideStairs.width + P.sideStairs.gap)), P.paint.stone),
+    ...columns(xs, [-body[1], body[1]], floor, P.columnHeight, P.column),
+    ...walls(body, bays, floor, top),
+    ...repaint([...frieze(body, top), ...brackets(body, top, P.bracket), ceiling(body, top)], P.paint.carving),
+    ...repaint(roof, P.paint.roof),
+    ...gate(platform[1] + floor / P.ramp.slope),
+  ];
+}

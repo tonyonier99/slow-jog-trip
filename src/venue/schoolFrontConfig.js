@@ -18,16 +18,20 @@ export const SCHOOL_PAINT = Object.freeze({
     brick: 0x8e5847,
     stone: 0x8f8f8a,
     wallGrey: 0xc9c7c0,
-    tile: 0xeceae4,
+    tile: 0xf6f5f1,
     sash: 0xb9bdbf,
     soil: 0x4a3f33,
     grout: 0xb39f94,
-    bannerBlue: 0x2f5a96,
     bannerWhite: 0xe6e4dc,
-    bannerRed: 0xb44a34,
-    bannerYellow: 0xd6b447,
-    bannerTeal: 0x3d8783,
+    bannerRed: 0xb5574a,
+    bannerTeal: 0x6f9c94,
+    bannerPaleBlue: 0x8fa9c9,
+    bannerCream: 0xe4dcc4,
+    signRed: 0xb3392f,
+    bannerNavy: 0x2f4a7a,
+    bannerGold: 0xd9b25a,
   }),
+  skins: Object.freeze({ tile: Object.freeze({ texture: "rectangular_facade_tiles", meters: 1.6, gain: 3.0 }) }),
 });
 
 export const SCHOOL_BARS = Object.freeze({ color: 0xc9cdd1, pitch: 0.12, wire: 0.28, far: Object.freeze([0.25, 0.6]), opacity: 0.97, roughness: 0.55, metalness: 0.2, diagonal: false, bars: true });
@@ -87,7 +91,16 @@ export const SCHOOL_BANNERS = Object.freeze({
   thick: 0.02,
   out: -0.12,
   post: Object.freeze([0.05, 1.95]),
-  colors: Object.freeze(["bannerBlue", "bannerWhite", "bannerRed", "bannerYellow", "bannerWhite", "bannerTeal", "bannerBlue", "bannerWhite"]),
+  patterns: Object.freeze([
+    Object.freeze({ body: "bannerWhite", head: "bannerRed", foot: "bannerRed", block: null }),
+    Object.freeze({ body: "bannerPaleBlue", head: "bannerNavy", foot: null, block: "bannerWhite" }),
+    Object.freeze({ body: "bannerWhite", head: "bannerNavy", foot: "bannerNavy", block: "bannerPaleBlue" }),
+    Object.freeze({ body: "bannerCream", head: "bannerRed", foot: null, block: "bannerGold" }),
+    Object.freeze({ body: "bannerRed", head: "bannerGold", foot: "bannerGold", block: null }),
+    Object.freeze({ body: "bannerWhite", head: "bannerTeal", foot: "bannerTeal", block: "bannerCream" }),
+    Object.freeze({ body: "bannerNavy", head: "bannerWhite", foot: null, block: "bannerPaleBlue" }),
+  ]),
+  layout: Object.freeze({ head: 0.24, foot: 0.08, block: Object.freeze({ low: 0.16, high: 0.68, inset: 0.12, split: 0.5, gap: 0.06 }), proud: 0.006 }),
 });
 
 export const GATE_PILLAR = Object.freeze({
@@ -98,6 +111,8 @@ export const GATE_PILLAR = Object.freeze({
 });
 
 export const GUARD_HUT = Object.freeze({ size: Object.freeze([2.4, 2.2]), base: 0.9, glass: 1.25, band: 0.35, roof: Object.freeze({ out: 0.25, thick: 0.15 }), color: "white" });
+
+export const SCHOOL_SIGN = Object.freeze({ panel: Object.freeze([0.95, 1.7, 0.08]), lift: 0.45, leg: Object.freeze([0.07, 0.45]), color: "signRed", radius: 0.45 });
 
 export const PARKED_GATE = Object.freeze({ height: 1.5, tube: 0.07, clearance: 0.12, stile: 0.1, stand: Object.freeze([0.35, 1.7, 0.35]), stopEvery: 0.6, radius: 0.15 });
 
@@ -111,12 +126,15 @@ export const SCHOOL_FRONT = Object.freeze({
       Object.freeze({ kind: "bed", line: line([1.6, -133.6], [18.1, -155.8], [45.3, -189.9]) }),
       Object.freeze({ kind: "low", line: line([45.3, -189.9], [72.5, -223.9], [101.4, -260.8]) }),
       Object.freeze({ kind: "low", line: line([106.9, -267.8], [111.8, -274.1]) }),
-      Object.freeze({ kind: "planter", line: line([138.2, -308], [164.4, -341.6]), banners: true }),
+      Object.freeze({ kind: "bed", line: line([111.8, -274.33], [137.71, -307.62]) }),
+      Object.freeze({ kind: "planter", line: line([138.2, -308], [160.8, -337]), banners: true }),
       Object.freeze({ kind: "bars", line: line([182.2, -117], [225.0, -163.1], [299.1, -243.2]) }),
+      Object.freeze({ kind: "bars", line: line([192.2, -334.75], [303.9, -248.4], [299.1, -243.2]) }),
     ]),
     huts: Object.freeze([Object.freeze({ at: at(112, -266.5), yaw: 2.478 })]),
     parked: Object.freeze([Object.freeze({ from: at(106.6, -267.4), to: at(108.9, -265.4) })]),
     pillars: Object.freeze([Object.freeze({ at: at(106.9, -267.8), yaw: 2.478 })]),
+    signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
   }),
 });
 

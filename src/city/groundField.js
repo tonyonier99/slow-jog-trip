@@ -1,0 +1,201 @@
+// 規則見 docs/技術規範.md 第 9 節第 72、78 條（地面高低；載入加速）。不引入 three，檢查與工具也能用。
+import { GROUND } from "./groundConfig.js";
+import { distanceToSegment, insideRing, openRing, ringCenter } from "./planMath.js";
+import { withGrades } from "./groundGrade.js";
+import { edgeDistance, ringTester } from "./ringIndex.js";
+
+const META_FIELDS = Object.freeze(["cell", "west", "north", "columns", "rows", "base"]);
+const BYTES_PER_HEIGHT = 4;
+
+function checkedMeta(meta, bytes) {
+  if (!META_FIELDS.every((field) => Number.isFinite(meta?.[field]))) throw new Error("地面高低資料缺少格網範圍（cell、west、north、columns、rows、base）");
+  if (bytes.byteLength !== meta.columns * meta.rows * BYTES_PER_HEIGHT) throw new Error("地面高低資料大小跟格網範圍對不上");
+  return meta;
+}
+
+export async function loadGroundGrid(base) {
+  const [metaResponse, binResponse] = await Promise.all([fetch(`${base}.json`), fetch(`${base}.bin`)]);
+  if (!metaResponse.ok || !binResponse.ok) throw new Error(`地面高低資料下載失敗（${metaResponse.status}／${binResponse.status}）`);
+  const meta = await metaResponse.json().catch(() => {
+    throw new Error("地面高低資料讀不出來（不是合法的 JSON）");
+  });
+  const bytes = await binResponse.arrayBuffer();
+  const heights = new Float32Array(bytes.slice(0, checkedMeta(meta, bytes).columns * meta.rows * BYTES_PER_HEIGHT));
+  if (!heights.every(Number.isFinite)) throw new Error("地面高低資料有不是數字的高度");
+  return Object.freeze({ ...meta, heights });
+}
+
+export function gridHeight(grid, x, z) {
+  const gx = Math.min(Math.max((x - grid.west) / grid.cell, 0), grid.columns - 1.001);
+  const gz = Math.min(Math.max((z - grid.north) / grid.cell, 0), grid.rows - 1.001);
+  const [cx, cz] = [Math.floor(gx), Math.floor(gz)];
+  const [fx, fz] = [gx - cx, gz - cz];
+  const row = cz * grid.columns + cx;
+  const { heights, columns } = grid;
+  const top = heights[row] * (1 - fx) + heights[row + 1] * fx;
+  const bottom = heights[row + columns] * (1 - fx) + heights[row + columns + 1] * fx;
+  return top * (1 - fz) + bottom * fz;
+}
+
+function fineFrame(side) {
+  const half = side / 2 + GROUND.fineMargin;
+  const columns = Math.round((2 * half) / GROUND.fineCell) + 1;
+  return { cell: GROUND.fineCell, west: -half, north: -half, columns, rows: columns };
+}
+
+const catmull = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+
+function smoothHeight(grid, x, z) {
+  const gx = Math.min(Math.max((x - grid.west) / grid.cell, 0), grid.columns - 1.001);
+  const gz = Math.min(Math.max((z - grid.north) / grid.cell, 0), grid.rows - 1.001);
+  const [cx, cz] = [Math.floor(gx), Math.floor(gz)];
+  const at = (column, row) => grid.heights[Math.min(grid.rows - 1, Math.max(0, row)) * grid.columns + Math.min(grid.columns - 1, Math.max(0, column))];
+  const line = (row) => catmull(at(cx - 1, row), at(cx, row), at(cx + 1, row), at(cx + 2, row), gx - cx);
+  return catmull(line(cz - 1), line(cz), line(cz + 1), line(cz + 2), gz - cz);
+}
+
+function naturalHeights(grid, frame) {
+  const heights = new Float32Array(frame.columns * frame.rows);
+  for (let row = 0; row < frame.rows; row += 1) {
+    for (let column = 0; column < frame.columns; column += 1) heights[row * frame.columns + column] = smoothHeight(grid, frame.west + column * frame.cell, frame.north + row * frame.cell);
+  }
+  return heights;
+}
+
+function ringDistance(x, z, ring) {
+  const edge = ring.reduce((best, point, index) => Math.min(best, distanceToSegment(x, z, point, ring[(index + 1) % ring.length])), Infinity);
+  return insideRing(x, z, ring) ? -edge : edge;
+}
+
+function cellsAround(frame, ring, reach) {
+  const xs = ring.map(([x]) => x);
+  const zs = ring.map(([, z]) => z);
+  const clampColumn = (value) => Math.min(frame.columns - 1, Math.max(0, value));
+  const clampRow = (value) => Math.min(frame.rows - 1, Math.max(0, value));
+  return {
+    first: [clampColumn(Math.floor((Math.min(...xs) - reach - frame.west) / frame.cell)), clampRow(Math.floor((Math.min(...zs) - reach - frame.north) / frame.cell))],
+    last: [clampColumn(Math.ceil((Math.max(...xs) + reach - frame.west) / frame.cell)), clampRow(Math.ceil((Math.max(...zs) + reach - frame.north) / frame.cell))],
+  };
+}
+
+function eachCell(frame, ring, reach, visit) {
+  const { first, last } = cellsAround(frame, ring, reach);
+  for (let row = first[1]; row <= last[1]; row += 1) {
+    for (let column = first[0]; column <= last[0]; column += 1) visit(row * frame.columns + column, frame.west + column * frame.cell, frame.north + row * frame.cell);
+  }
+}
+
+function insideHeights(pad, natural, frame) {
+  const inside = [];
+  const within = ringTester(pad.ring);
+  eachCell(frame, pad.ring, 0, (index, x, z) => {
+    if (within(x, z)) inside.push(natural[index]);
+  });
+  return inside.length ? inside : [gridHeight({ ...frame, heights: natural }, ...ringCenter(pad.ring))];
+}
+
+function levelOf(pad, inside) {
+  if (Number.isFinite(pad.level)) return pad.level;
+  if (pad.level === "low") return [...inside].sort((a, b) => a - b)[Math.floor(inside.length * GROUND.pads.low)];
+  return inside.reduce((sum, value) => sum + value, 0) / inside.length;
+}
+
+const fade = (distance, apron, blend) => {
+  if (distance <= apron) return 1;
+  const t = Math.min(1, (distance - apron) / blend);
+  return 1 - t * t * (3 - 2 * t);
+};
+
+function settledPad(pad, natural, frame) {
+  const ring = openRing(pad.ring);
+  const inside = insideHeights({ ...pad, ring }, natural, frame);
+  const level = levelOf(pad, inside);
+  const span = inside.reduce((most, value) => Math.max(most, Math.abs(value - level)), 0);
+  return { ring, level, apron: pad.apron, blend: Math.max(pad.blend, span / GROUND.pads.maxSlope) };
+}
+
+function padWeights(natural, frame, pads) {
+  const weight = new Float32Array(natural.length);
+  const total = new Float32Array(natural.length);
+  const sum = new Float32Array(natural.length);
+  pads.map((pad) => settledPad(pad, natural, frame)).forEach(({ ring, level, apron, blend }) => {
+    const [within, near] = [ringTester(ring), edgeDistance(ring, apron + blend)];
+    eachCell(frame, ring, apron + blend, (index, x, z) => {
+      const w = fade(within(x, z) ? -near(x, z) : near(x, z), apron, blend);
+      weight[index] = Math.max(weight[index], w);
+      total[index] += w;
+      sum[index] += w * level;
+    });
+  });
+  return { weight, level: sum.map((value, index) => (total[index] > 0 ? value / total[index] : 0)) };
+}
+
+function withPads(natural, frame, pads) {
+  const { weight, level } = padWeights(natural, frame, pads);
+  return natural.map((height, index) => height + (level[index] - height) * weight[index]);
+}
+
+function closestOnLine(x, z, line) {
+  let best = { distance: Infinity, point: line[0], along: 0 };
+  let walked = 0;
+  for (let index = 1; index < line.length; index += 1) {
+    const [a, b] = [line[index - 1], line[index]];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (length * length)));
+    const point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const distance = Math.hypot(x - point[0], z - point[1]);
+    if (distance < best.distance) best = { distance, point, along: walked + length * t };
+    walked += length;
+  }
+  return { ...best, length: walked };
+}
+
+function withLedges(heights, natural, frame, ledges) {
+  const out = Float32Array.from(heights);
+  const ground = { ...frame, heights: natural };
+  ledges.forEach(({ ring, base, rise, flat, blend }) => {
+    const open = openRing(ring);
+    eachCell(frame, open, frame.cell, (index, x, z) => {
+      if (!insideRing(x, z, open) || -ringDistance(x, z, open) < GROUND.terraceWall.inset) return;
+      const { distance, point } = closestOnLine(x, z, base);
+      const w = fade(distance, flat, blend);
+      out[index] += (gridHeight(ground, ...point) + rise - out[index]) * w;
+    });
+  });
+  return out;
+}
+
+function withCauseways(heights, frame, causeways) {
+  const out = Float32Array.from(heights);
+  const shaped = { ...frame, heights };
+  causeways.forEach(({ line, half }) => {
+    const [start, end] = [gridHeight(shaped, ...line[0]), gridHeight(shaped, ...line[line.length - 1])];
+    const box = [[Math.min(...line.map(([x]) => x)), Math.min(...line.map(([, z]) => z))], [Math.max(...line.map(([x]) => x)), Math.max(...line.map(([, z]) => z))]];
+    eachCell(frame, box, half, (index, x, z) => {
+      const { distance, along, length } = closestOnLine(x, z, line);
+      if (distance <= half && length > 0) out[index] = start + ((end - start) * along) / length;
+    });
+  });
+  return out;
+}
+
+function steepest(heights, frame) {
+  let most = 0;
+  for (let row = 0; row < frame.rows - 1; row += 1) {
+    for (let column = 0; column < frame.columns - 1; column += 1) {
+      const index = row * frame.columns + column;
+      most = Math.max(most, Math.abs(heights[index + 1] - heights[index]), Math.abs(heights[index + frame.columns] - heights[index]));
+    }
+  }
+  return most / frame.cell;
+}
+
+export function shapeGround(grid, side, { pads = [], ledges = [], causeways = [], grades = [], grade = null } = {}) {
+  const frame = fineFrame(side);
+  const graded = { ...grid, heights: withGrades(grid.heights, grid, grades, grade) };
+  const natural = naturalHeights(graded, frame);
+  const padded = withPads(natural, frame, pads);
+  const heights = withCauseways(withLedges(padded, padded, frame, ledges), frame, causeways);
+  const rise = heights.reduce((most, height, index) => Math.max(most, Math.abs(height - padded[index])), 0);
+  return Object.freeze({ ...frame, base: grid.base, heights, slope: steepest(padded, frame), rise });
+}

@@ -1,4 +1,5 @@
 const range = (spec) => Object.freeze(spec);
+const at = (x, z) => Object.freeze([x, z]);
 
 export const VISTA = Object.freeze({
   stepDeg: 0.4,
@@ -37,10 +38,23 @@ export const VISTAS = Object.freeze({
     ]),
     city: Object.freeze({
       rings: Object.freeze([
-        Object.freeze({ from: 168, to: 372, radius: 355, levels: Object.freeze([2, 6]), lean: 1.8, width: Object.freeze([10, 26]), depth: 12, gap: Object.freeze([1, 9]), haze: 0.3, seed: 41, color: 0xb4b6b1, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 1]) }) }),
+        Object.freeze({ from: 168, to: 420, radius: 355, levels: Object.freeze([2, 6]), lean: 1.8, width: Object.freeze([10, 26]), depth: 12, gap: Object.freeze([1, 9]), haze: 0.3, seed: 41, color: 0xb4b6b1, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 1]) }) }),
       ]),
       levelHeight: 3.1,
       tones: Object.freeze([1, 0.92, 1.06, 0.86, 0.97]),
+    }),
+    fringe: Object.freeze({
+      rows: Object.freeze([
+        Object.freeze({ from: at(-350, -350), to: at(350, -350), cuts: Object.freeze([-348, -297, -245.3, -222.8, -140.5, -86.2, -31.7, 5.1, 55, 96.5, 145.2, 163.8, 182.3, 283.1, 322.5]) }),
+        Object.freeze({ from: at(-350, -60), to: at(-350, -350), cuts: Object.freeze([-84.1, -114.5, -270.8, -301.7]) }),
+      ]),
+      layers: Object.freeze([
+        Object.freeze({ offset: 30, cut: 5, depth: 12, levels: Object.freeze([2, 5]), lean: 1.4, width: Object.freeze([7, 16]), gap: Object.freeze([0.4, 2.5]), seed: 61, color: 0xb9b4a8, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 1]) }) }),
+        Object.freeze({ offset: 52, cut: 4, depth: 14, levels: Object.freeze([3, 8]), lean: 1.6, width: Object.freeze([9, 20]), gap: Object.freeze([0.5, 4]), seed: 83, color: 0xaeaca4, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 2]) }) }),
+      ]),
+      saltStep: 997,
+      base: -0.5,
+      haze: 0.22,
     }),
   }),
   fengchia: Object.freeze({

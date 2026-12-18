@@ -1,6 +1,6 @@
 import { insideRing, pointsAlong, ringCenter } from "../city/planMath.js";
-import { BOLLARD, CAMPUS_GATES, GATE_STOPS, GUARD_BOOTH, GUARD_DRUM, PYLON, SITE_KINDS, SLIDING_GATE } from "./campusGateConfig.js";
-import { groundGlows, groundObstacles, groundSolids, hedgeRuns } from "./campusGroundsPlan.js";
+import { BOLLARD, BOOTH_STYLES, CAMPUS_GATES, GATE_STOPS, GUARD_DRUM, PYLON, SITE_KINDS, SLIDING_GATE } from "./campusGateConfig.js";
+import { groundGlows, groundObstacles, groundPads, groundSolids, hedgeRuns } from "./campusGroundsPlan.js";
 import { schoolObstacles, schoolSolids } from "./schoolFrontPlan.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
@@ -36,7 +36,7 @@ function pylonRings(spot) {
 const drumRing = (spot) => disc(spot.at, GUARD_DRUM.radius + GUARD_DRUM.cap.out, GATE_STOPS.drumSides);
 
 function boothRing(spot) {
-  const [width, depth] = GUARD_BOOTH.size;
+  const [width, depth] = BOOTH_STYLES[spot.style ?? "north"].size;
   return rect(spot, [-width / 2, width / 2], [-depth / 2, depth / 2]);
 }
 
@@ -71,6 +71,8 @@ export function gateSolids(venueId) {
 }
 
 export const gateGlows = (venueId) => groundGlows(gatesOf(venueId));
+
+export const gatePads = (venueId) => groundPads(gatesOf(venueId));
 
 export const siteHedges = (site) => hedgeRuns(site);
 

@@ -32,8 +32,18 @@ function ringAt(centre, radius, sides) {
   });
 }
 
+const styleOf = (base) => COCONUT_PALM.styles[base[3]] ?? null;
+
+function shaft(sink, top, sides, { length, radius, color }) {
+  const tint = new THREE.Color(color);
+  const [low, high] = [ringAt(top, radius, sides), ringAt([top[0], top[1] + length, top[2]], radius * 0.85, sides)];
+  high.forEach((point, side) => sink.quad(low[side], point, high[(side + 1) % sides], low[(side + 1) % sides], tint));
+  return [top[0], top[1] + length, top[2]];
+}
+
 function trunk(sink, base, seed, sides) {
-  const spec = COCONUT_PALM.trunk;
+  const style = styleOf(base);
+  const spec = style ? { ...COCONUT_PALM.trunk, ...style.trunk } : COCONUT_PALM.trunk;
   const height = between(spec.height, hash(seed, 1));
   const lean = between(spec.lean, hash(seed, 2));
   const heading = hash(seed, 3) * TAU;
@@ -48,7 +58,7 @@ function trunk(sink, base, seed, sides) {
       sink.quad(rings[ring][side], point, upper[next], rings[ring][next], ring % 2 === 0 ? bark : scar);
     });
   });
-  return axisAt(1);
+  return style ? shaft(sink, axisAt(1), sides, style.shaft) : axisAt(1);
 }
 
 function nuts(sink, top, seed) {
@@ -73,9 +83,10 @@ export function coconutPieces(spots, level = "near") {
   return spots.map((base, index) => {
     const sink = createSink();
     const seed = index + 101;
+    const style = styleOf(base);
     const top = trunk(sink, base, seed, spec.sides);
-    if (QUALITY.id !== "low" && level !== "far") nuts(sink, top, seed);
-    return { root: [base[0], base[1]], position: sink.position, color: sink.color, crown: { top, seed, crown: spec } };
+    if (QUALITY.id !== "low" && level !== "far" && style?.nuts !== false) nuts(sink, top, seed);
+    return { root: [base[0], base[1]], position: sink.position, color: sink.color, crown: { top, seed, crown: style ? { ...spec, ...style.crown } : spec } };
   });
 }
 

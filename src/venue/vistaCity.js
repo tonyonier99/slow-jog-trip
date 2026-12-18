@@ -21,7 +21,7 @@ function boxPositions(radius, bearing, [width, depth], [base, height]) {
   return faces.flatMap(([a, b, c, d]) => [a, c, b, a, d, c]).flat();
 }
 
-function blockOf(ring, city, index, width) {
+export function blockOf(ring, city, index, width) {
   const levels = Math.round(between(ring.levels, hash(ring.seed + index, 2) ** (ring.lean ?? DEFAULT_LEAN)));
   const boxes = [{ size: [width, ring.depth], span: [0, levels * city.levelHeight] }];
   if (!ring.crown || hash(ring.seed + index, 5) >= ring.crown.share) return boxes;

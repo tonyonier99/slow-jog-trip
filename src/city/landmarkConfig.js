@@ -1,3 +1,5 @@
+import { SHRINE } from "./meilunshanShrine.js";
+
 const list = (items) => Object.freeze(items.map((item) => Object.freeze(item)));
 
 export const LANDMARKS = Object.freeze({
@@ -21,6 +23,7 @@ export const LANDMARKS = Object.freeze({
   fengchia: Object.freeze([]),
   meilun: Object.freeze([]),
   qijiaochuan: Object.freeze([]),
+  meilunshan: list([{ name: "花蓮縣忠烈祠（推測外框）", kind: "palace", front: SHRINE.front, at: SHRINE.hall }]),
 });
 
 export const LANDMARK_TEXT = Object.freeze({
@@ -33,6 +36,7 @@ export const LANDMARK_TEXT = Object.freeze({
   lanternWide: 0.36,
   plaqueShort: 224,
   plaqueEdge: 0.08,
+  panelBreak: "　",
   glow: 0.22,
   roughness: 0.6,
 });

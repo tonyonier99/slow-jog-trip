@@ -80,7 +80,7 @@ function rowOnEdge(building, edge, edgeIndex, zone) {
     .map(({ s, salt }) => {
       const skew = hash(salt, R.salt + 5) < R.skew ? (hash(salt, R.salt + 6) < 0.5 ? -1 : 1) * R.skewTurn : 0;
       const yaw = yawOf(heading) + (hash(salt, R.salt + 7) - 0.5) * 2 * R.wobble + skew;
-      const at = (out) => ({ x: edge.a[0] + along[0] * s + edge.normal[0] * out, z: edge.a[1] + along[1] * s + edge.normal[1] * out });
+      const at = (out) => ({ x: edge.a[0] + along[0] * s + edge.normal[0] * (out + (zone.shift ?? 0)), z: edge.a[1] + along[1] * s + edge.normal[1] * (out + (zone.shift ?? 0)) });
       const turn = hash(seed, R.salt + 8) < 0.5 ? -1 : 1;
       return [{ kind: "scooter", ...at(R.out), yaw }, { kind: "scooter", ...at(R.angled.out), yaw: yaw + R.angled.turn * turn }, { kind: "scooter", ...at(R.parallel.out), yaw: yaw + R.parallel.turn * turn }];
     });

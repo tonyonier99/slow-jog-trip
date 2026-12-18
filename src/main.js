@@ -5,6 +5,8 @@ import { createArmTracking, troubleWith } from "./armTracking.js";
 import { createDetector } from "./detector.js";
 import { DefaultLoadingManager } from "three";
 import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus } from "./hud.js";
+import { createFreeInput } from "./freeInput.js";
+import { stepFree } from "./freeMove.js";
 import { createKeyboard } from "./keyboard.js";
 import { createIdentity } from "./net/identity.js";
 import { createLink } from "./net/link.js";
@@ -19,7 +21,7 @@ import { createRecorder } from "./recorder.js";
 import { createSessionController } from "./session/controller.js";
 import { stepTour, tourFrom, tourLook } from "./session/tour.js";
 import { startCamera, watchFrames } from "./pose.js";
-import { ACTIVE_SCENE, DETECTION } from "./config.js";
+import { ACTIVE_SCENE, DETECTION, SCENIC, SESSION } from "./config.js";
 import { ACTIVE_CITY, CITY } from "./city/cityConfig.js";
 import { loadCast, wardrobeFor } from "./people/cast.js";
 import { createCity } from "./city/cityScene.js";
@@ -40,6 +42,11 @@ function startOverride() {
   if (parts.length !== 3 || !parts.every(Number.isFinite)) return null;
   return { x: parts[0], z: parts[1], yaw: (parts[2] * Math.PI) / 180 };
 }
+
+const askedPlay = SESSION.plays.find((item) => item.id === query.get(SCENIC.queryKey))?.id ?? (query.has("dev") ? "jog" : null);
+
+const STARTS = CITY.starts ?? Object.freeze([]);
+const askedStart = STARTS.find((item) => item.id === query.get(SCENIC.startKey))?.id ?? STARTS[0]?.id ?? null;
 
 const video = document.getElementById("camera");
 const landmarkCanvas = document.getElementById("landmarks");
@@ -62,6 +69,18 @@ let handsOnScreen = null;
 let link = null;
 let chooseStart = () => startPlayer;
 let tour = null;
+let play = askedPlay;
+let poseAsked = false;
+let streetReady = false;
+let pickedStart = null;
+
+function placeStart(startId) {
+  const at = STARTS.find((item) => item.id === startId)?.at;
+  pickedStart = at ? playerAt({ x: at[0], z: at[1], yaw: (at[2] * Math.PI) / 180 }) : null;
+  if (!streetReady) return;
+  player = pickedStart ?? startPlayer;
+  tour = null;
+}
 
 function wear({ look, colors }) {
   if (!look || !activeStreetForLook?.setLook) return;
@@ -77,8 +96,8 @@ function wear({ look, colors }) {
 const appearance = createAppearance(wear, showNotice);
 const armTracking = createArmTracking(showNotice, { fingers: QUALITY.fingers });
 const identity = createIdentity(showNotice);
-const audio = createAudio(showNotice);
-createAudioPanel(audio);
+const audio = createAudio(showNotice, ACTIVE_CITY);
+const showSoundFor = createAudioPanel(audio, askedPlay === "scenic");
 createQualityPanel(showNotice);
 const showTogether = createTogetherView();
 document.getElementById("pause-view-button").addEventListener("click", () => appearance.toggleView());
@@ -87,23 +106,40 @@ document.getElementById("pause-body-button").addEventListener("click", () => app
 const session = createSessionController({
   onBegin: () => {
     audio.unlock();
-    player = chooseStart();
+    player = pickedStart ?? chooseStart();
     tracking = relearnFacing(tracking);
   },
   onRecalibrate: () => {
     tracking = relearnFacing(tracking);
   },
   sceneId: ACTIVE_CITY,
-  onSceneChange: (cityId) => {
+  playId: askedPlay,
+  starts: STARTS,
+  startId: askedStart,
+  onStartChange: placeStart,
+  onPlayChange: (playId) => {
+    play = playId;
+    showSoundFor(playId === "scenic");
+    if (streetReady) readyToPlay();
+  },
+  onSceneChange: (cityId, playId) => {
     const next = new URL(window.location.href);
     next.search = "";
     next.searchParams.set("city", cityId);
+    if (playId) next.searchParams.set(SCENIC.queryKey, playId);
     window.location.assign(next);
   },
   onTimeChange: (timeId) => {
     activeStreet?.setTime?.(timeId).catch((error) => showNotice(`切換時段失敗：${error.message}`));
   },
 });
+
+const freeInput = createFreeInput(
+  keyboard,
+  { stage: document.getElementById("stage"), moveStick: document.getElementById("move-stick"), lookStick: document.getElementById("look-stick"), paceButton: document.getElementById("pace-button"), paceLabel: document.getElementById("pace-label") },
+  () => play === "scenic" && session.phase() === "running",
+  () => session.openMenu(),
+);
 
 function seeArms({ seen, hand, timeMs }) {
   if (detector.where() === "main") armTracking.look(seen, video, timeMs, handsOnScreen);
@@ -160,6 +196,25 @@ function joinOthers() {
   }
 }
 
+function driveByBody(street, live, nowMs, dt, embodied) {
+  readCamera(nowMs, embodied);
+  const usingKeys = keyboard.isActive();
+  const cadence = usingKeys ? keyboard.cadence() : stepsPerMinute(tracking, nowMs);
+  const offset = usingKeys ? keyboard.offset() : turnOffset(tracking, nowMs);
+  const mode = usingKeys ? keyboard.mode() : modeOf(tracking, nowMs);
+  const targetTurnRate = live ? turnRateFor(offset) : 0;
+  player = stepPlayer(player, { cadence: live ? cadence : 0, mode, targetTurnRate }, dt, street.resolveMove, street.bendOf);
+  return { cadence, mode, offset, counted: cadence, turning: targetTurnRate !== 0, lookPitch: 0, face: 0 };
+}
+
+function driveByHand(street, live, dt, view) {
+  const input = freeInput.read(dt, live);
+  player = stepFree(player, input, dt, street.resolveMove);
+  const moving = input.forward !== 0 || input.strafe !== 0;
+  const face = view === "third" ? player.face : 0;
+  return { cadence: moving ? input.pace.cadence : 0, mode: input.pace.mode, offset: 0, counted: 0, turning: true, lookPitch: input.pitch, face };
+}
+
 function frame(street, previousMs, nowMs) {
   const dt = Math.min(MAX_FRAME_SECONDS, (nowMs - previousMs) / 1000);
   if (keyboard.consume("KeyC")) tracking = relearnFacing(tracking);
@@ -171,27 +226,21 @@ function frame(street, previousMs, nowMs) {
   if (keyboard.consume("KeyR") && detector && !recorder.isRecording()) recorder.start(nowMs);
   const { view, body } = appearance.current();
   const embodied = view === "third" || body === "shown";
-  readCamera(nowMs, embodied);
   if (recorder.isRecording()) showStatus(`錄製樣本中，剩 ${recorder.secondsLeft(nowMs)} 秒`);
 
-  const usingKeys = keyboard.isActive();
-  const cadence = usingKeys ? keyboard.cadence() : stepsPerMinute(tracking, nowMs);
-  const offset = usingKeys ? keyboard.offset() : turnOffset(tracking, nowMs);
-  const mode = usingKeys ? keyboard.mode() : modeOf(tracking, nowMs);
   const live = session.phase() === "running" || (session.phase() === "paused" && session.stats().autoPaused);
   const distanceBefore = player.distance;
-  const targetTurnRate = live ? turnRateFor(offset) : 0;
-  player = stepPlayer(player, { cadence: live ? cadence : 0, mode, targetTurnRate }, dt, street.resolveMove, street.bendOf);
-  session.tick({ cadence, distanceDelta: player.distance - distanceBefore, dt, turning: targetTurnRate !== 0 });
+  const { cadence, mode, offset, counted, turning, lookPitch, face } = play === "scenic" ? driveByHand(street, live, dt, view) : driveByBody(street, live, nowMs, dt, embodied);
+  session.tick({ cadence: counted, distanceDelta: player.distance - distanceBefore, dt, turning });
 
-  tour = session.phase() === "home" ? stepTour(tour ?? tourFrom(startPlayer, street), dt, street) : null;
-  const shown = tour ? tourLook(tour, view, street) : { player, mode, cadence: live ? cadence : 0, swivel: 0 };
+  tour = session.phase() === "home" ? stepTour(tour ?? tourFrom(pickedStart ?? startPlayer, street, pickedStart !== null), dt, street) : null;
+  const shown = tour ? tourLook(tour, view, street) : { player: face === 0 ? player : { ...player, yaw: player.yaw + face }, mode, cadence: live ? cadence : 0, swivel: -face };
   const arms = embodied ? armTracking.follow(dt) : armTracking.rest();
   const others = meetOthers(nowMs, { arms, mode, cadence: live ? cadence : 0 });
-  const drawn = street.render(shown.player, { dt, view, body, arms, mode: shown.mode, cadence: shown.cadence, swivel: shown.swivel, live, others, name: identity.name() });
+  const drawn = street.render(shown.player, { dt, view, body, arms, mode: shown.mode, cadence: shown.cadence, swivel: shown.swivel, lookPitch: tour ? 0 : lookPitch, live, others, name: identity.name() });
   handsOnScreen = drawn?.handsOnScreen ?? null;
   const stats = session.stats();
-  if (drawn) audio.frame({ phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps });
+  if (drawn) audio.frame({ scenic: play === "scenic", phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps });
   showStats({
     cadence,
     mode,
@@ -221,11 +270,29 @@ const onHands = ({ ok, message }) => {
 async function startPose() {
   try {
     await startCamera(video);
-    showStatus("下載人體偵測模型中…");
-    detector = await createDetector({ choice: detectChoice, fingers: QUALITY.fingers, onHands, onSwitch: noteDetector });
+    if (!detector) {
+      showStatus("下載人體偵測模型中…");
+      detector = await createDetector({ choice: detectChoice, fingers: QUALITY.fingers, onHands, onSwitch: noteDetector });
+    }
   } catch (error) {
-    showStatus(`鏡頭或人體偵測無法啟動（${error.message}）。可先用方向鍵測試：上＝跑步，左右＝轉向`);
+    if (play === "jog") showStatus(`鏡頭或人體偵測無法啟動（${error.message}）。可先用方向鍵測試：上＝跑步，左右＝轉向`);
   }
+  if (play !== "jog") stopCamera();
+}
+
+function stopCamera() {
+  video.srcObject?.getTracks().forEach((track) => track.stop());
+  video.srcObject = null;
+  poseAsked = false;
+  showStatus("");
+}
+
+function readyToPlay() {
+  if (play !== "jog") return stopCamera();
+  if (poseAsked) return;
+  poseAsked = true;
+  showStatus("啟動鏡頭中…");
+  startPose();
 }
 
 async function start() {
@@ -258,8 +325,9 @@ async function start() {
   player = startPlayer;
   joinOthers();
   if (startAt === street.start && street.freeStart) chooseStart = () => playerAt(street.freeStart(link ? link.others(performance.now()) : NO_ONE));
-  showStatus("啟動鏡頭中…");
-  startPose();
+  streetReady = true;
+  if (!requestedStart) placeStart(askedStart);
+  readyToPlay();
   requestAnimationFrame((nowMs) => frame(street, nowMs, nowMs));
 }
 

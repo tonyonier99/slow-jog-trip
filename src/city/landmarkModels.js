@@ -4,10 +4,11 @@ import { gate } from "./landmarkGate.js";
 import { hall } from "./landmarkHall.js";
 import { createLandmarkMaterials } from "./landmarkMaterials.js";
 import { pagoda } from "./landmarkPagoda.js";
+import { palace } from "./landmarkPalace.js";
 import { assemble } from "./landmarkParts.js";
 import { temple } from "./landmarkTemple.js";
 
-const MODELS = Object.freeze({ gate, pagoda, hall, temple, cathedral, church });
+const MODELS = Object.freeze({ gate, pagoda, hall, temple, cathedral, church, palace });
 
 export function landmarkPieces(found) {
   return found.map(({ spec, box: fit }) => ({ fit, pieces: MODELS[spec.kind](fit, spec) }));

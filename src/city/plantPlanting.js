@@ -86,8 +86,8 @@ export function plantGrandTrees(kits, placements) {
   return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];
 }
 
-export function plantShrubs(kits, placements, factor) {
-  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], SHRUB_RANGES());
+export function plantShrubs(kits, placements, factor, meshRange = PLANT_LOD.shrubMesh) {
+  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], { ...SHRUB_RANGES(), meshRange: Math.min(meshRange, PLANT_LOD.shrubMesh) });
 }
 
 function modulesAlong(run) {
