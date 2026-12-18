@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 86 條。
+// 規則見 docs/技術規範.md 第 9 節第 86、88、91 條。
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -13,6 +13,7 @@ export const STREET_COLORS = Object.freeze({
   poleYellow: 0xe8c021,
   poleGrey: 0xb7bbbd,
   lampHead: 0x8e9396,
+  lampArm: 0xd8b545,
   tin: 0xc3c6c6,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
@@ -32,7 +33,7 @@ export const CHEVRON = Object.freeze({
   radius: 0.45,
 });
 
-export const LAMP_POST = Object.freeze({ height: 8, yellow: 2.6, radius: Object.freeze([0.1, 0.07]), sides: 10, arm: Object.freeze({ reach: 1.6, rise: 0.35, thick: 0.06 }), head: Object.freeze([0.75, 0.14, 0.3]), radiusStop: 0.25 });
+export const LAMP_POST = Object.freeze({ height: 8, yellow: 2.6, radius: Object.freeze([0.1, 0.07]), sides: 10, arm: Object.freeze({ reach: 2.4, rise: 1.1, thick: 0.08, segments: 6, lowSegments: 3 }), head: Object.freeze([1.1, 0.1, 0.26]), headTilt: 0.12, headShift: 0.3, radiusStop: 0.25 });
 
 export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 1.2, gain: 1.15, stopEvery: 1, radius: 0.3 });
 
@@ -42,9 +43,10 @@ export const PALM_PIT = Object.freeze({ size: 1.4, curb: Object.freeze([0.12, 0.
 
 export const SCHOOL_STREET = Object.freeze({
   meilun: Object.freeze({
-    cones: Object.freeze([at(106.67, -265.78), at(107.93, -264.8), at(103.87, -262.51), at(105.38, -261.2), at(106.9, -259.89), at(108.42, -258.59)]),
+    cones: Object.freeze([at(113.57, -259.88), at(114.83, -258.90), at(110.77, -256.61), at(112.28, -255.30), at(113.80, -253.99), at(115.32, -252.69)]),
     chevrons: list({ at: at(101.03, -261.3), yaw: -2.232 }),
     lamps: list({ at: at(99.69, -259.42), yaw: 2.48 }, { at: at(165.98, -97.87), yaw: -0.749 }, { at: at(133.97, -63.47), yaw: -0.749 }),
+    lampRows: list({ from: at(200.03, -134.47), to: at(297.41, -239.15), every: 32, yaw: -0.749 }, { from: at(142.8, -55.3), to: at(305.8, -231.4), every: 32, yaw: 2.393 }),
     tins: Object.freeze([line([246.28, -311.42], [262.77, -331.52])]),
     palmPits: Object.freeze({ rows: Object.freeze([0, 1]), yaw: -0.749 }),
   }),

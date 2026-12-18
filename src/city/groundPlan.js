@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條：哪些地方的地面要整平（建築、水面）、哪些要做成擋土牆上的平台、橋面怎麼接。不引入 three。
+// 規則見 docs/技術規範.md 第 9 節第 72、92 條：哪些地方的地面要整平（建築、水面）、哪些要做成擋土牆上的平台、橋面怎麼接。不引入 three。
 import { GROUND } from "./groundConfig.js";
 import { ROADS } from "./cityConfig.js";
 import { insideRing, openRing } from "./planMath.js";
@@ -10,7 +10,8 @@ export function groundFeatures(plan, config) {
   const water = plan.areas.filter((area) => area.kind === "water").map(({ ring }) => ({ ring, level: "low", apron: waterApron, blend: waterBlend }));
   const causeways = plan.roads.filter((road) => road.deck).map((road) => ({ line: road.line, half: roadWidth(road) / 2 + GROUND.pads.apron }));
   const grades = config.grade ? plan.roads.filter((road) => !road.deck && !road.steps && config.grade.limit.includes(road.class)).map((road) => ({ line: road.line, half: roadWidth(road) / 2, kind: road.class })) : [];
-  return { pads: water, ledges: config.ledges ?? [], causeways, grades, grade: config.grade ?? null };
+  const swells = config.swells ? { list: config.swells, roads: plan.roads.map((road) => ({ line: road.line, half: roadWidth(road) / 2 })), buildings: plan.buildings.map(({ ring }) => ring) } : null;
+  return { pads: water, ledges: config.ledges ?? [], causeways, grades, grade: config.grade ?? null, swells };
 }
 
 export const stairWidth = (road) => roadWidth(road);
@@ -22,7 +23,7 @@ function inwardAt(ring, [ax, az], [bx, bz]) {
   return insideRing(probe[0], probe[1], ring) ? normal : [-normal[0], -normal[1]];
 }
 
-const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4 });
+const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4, deep: 5, rubble: 6 });
 
 function edgeSamples(a, b, inward, heightAt) {
   const { minDrop, step, outside, inset, highProbe } = GROUND.terraceWall;
@@ -36,12 +37,12 @@ function edgeSamples(a, b, inward, heightAt) {
 }
 
 export function ledgeEdges(ledges, heightAt) {
-  return ledges.flatMap(({ ring, faces = [], rail = false }) => {
+  return ledges.flatMap(({ ring, faces = [], rail = false, coping = true }) => {
     const open = openRing(ring);
     return open.map((a, index) => {
       const b = open[(index + 1) % open.length];
       const inward = inwardAt(open, a, b);
-      return { inward, rail, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt) };
+      return { inward, rail, coping, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt) };
     });
   });
 }

@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 73 條：把 forestPlan 排好的山林做成網格。只有設定了 CITY.forest 的地點會呼叫。
+// 規則見 docs/技術規範.md 第 9 節第 73、92 條：把 forestPlan 排好的山林做成網格。只有設定了 CITY.forest 的地點會呼叫。
 import * as THREE from "three";
 import { placeInstances } from "./instances.js";
 import { placeViewedPlants } from "./plantView.js";
@@ -21,7 +21,7 @@ function overheadCrowns(kits, crowns, range) {
 }
 
 function trees(kits, forest, config) {
-  if (PLANT_LOD.treeMesh > 0) return [...plantWoods(kits, forest.edge, Math.min(PLANT_LOD.treeMesh, config.edge.meshes)), ...plantWoods(kits, forest.deep, 0), ...plantShrubs(kits, forest.shrubs, 1, config.shrub.meshes)];
+  if (PLANT_LOD.treeMesh > 0) return [...plantWoods(kits, forest.edge, Math.min(PLANT_LOD.treeMesh, config.edge.meshes), config.edge.fade), ...plantWoods(kits, forest.deep, 0), ...plantShrubs(kits, forest.shrubs, 1, config.shrub.meshes, config.shrub.fade)];
   const shrubs = forest.shrubs.map((item) => ({ ...item, look: { kit: PLANT_KITS.shrub } }));
   return plantWoods(kits, [...forest.edge, ...forest.deep, ...shrubs], 0);
 }

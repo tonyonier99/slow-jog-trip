@@ -2,8 +2,10 @@ import { QUALITY } from "../quality.js";
 import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
 import { GYM_HALL, POOL_HALL } from "./schoolFrontConfig.js";
 import { hallFrame } from "./schoolFrontPlan.js";
+import { libraryPieces } from "./schoolLibrary.js";
+import { arcadePieces } from "./schoolArcade.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54、88 條。
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
 
@@ -126,8 +128,15 @@ function poolPieces(hall) {
   return [...poolWalls(x, z), ...poolRoof(x, z), ...annexPieces(hall.annex.x, hall.annex.z), ...shedPieces(hall.shed.x, hall.shed.z)];
 }
 
+const BUILDERS = Object.freeze({
+  gym: (frame, hall) => gymPieces(frame.length, hall.depth),
+  pool: (frame, hall) => poolPieces(hall),
+  library: (frame, hall) => libraryPieces(frame.length, hall.depth),
+  arcade: (frame, hall) => arcadePieces(frame.length, hall.depth),
+});
+
 export function hallPieces(hall) {
   const frame = hallFrame(hall);
-  const local = hall.kind === "gym" ? gymPieces(frame.length, hall.depth) : poolPieces(hall);
+  const local = BUILDERS[hall.kind](frame, hall);
   return local.map((item) => posed(item, { yaw: frame.yaw, at: [frame.at[0], 0, frame.at[1]] }));
 }

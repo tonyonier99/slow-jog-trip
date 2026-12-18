@@ -1,0 +1,83 @@
+// 規則見 docs/技術規範.md 第 9 節第 89 條。
+import * as THREE from "three";
+import { pushBox, pushPanel, pushSolidBox } from "./detailBuffers.js";
+
+const tone = (hex) => new THREE.Color(hex);
+const worldOf = (frame) => (s, y, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, y, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const unit = (a) => scale(a, 1 / Math.hypot(...a));
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+function pushBeam(out, from, to, size, color) {
+  const axis = unit(sub(to, from));
+  const side = unit(Math.abs(axis[1]) > 0.95 ? [1, 0, 0] : cross(axis, [0, 1, 0]));
+  const up = unit(cross(side, axis));
+  const corner = (point, a, b) => add(point, add(scale(side, (a * size) / 2), scale(up, (b * size) / 2)));
+  [[side, 1, 0], [scale(side, -1), -1, 0], [up, 0, 1], [scale(up, -1), 0, -1]].forEach(([normal, a, b]) => {
+    const [p, q] = a !== 0 ? [[a, -1], [a, 1]] : [[-1, b], [1, b]];
+    pushPanel(out, [corner(from, ...p), corner(to, ...p), corner(to, ...q), corner(from, ...q)], normal, color);
+  });
+}
+
+function pushLedges(out, frame, span, { levels, thick, out: reach, color }) {
+  levels.forEach((level) => pushSolidBox(out, frame, span, [level, level + thick], reach, tone(color)));
+}
+
+const postSpots = ([s0, s1], every) => {
+  const count = Math.max(1, Math.round((s1 - s0) / every));
+  return Array.from({ length: count + 1 }, (_, index) => s0 + ((s1 - s0) * index) / count);
+};
+
+function pushGuard(out, frame, span, { levels, t, height, bar, post, every, mid, color }) {
+  const paint = tone(color);
+  levels.forEach((y) => {
+    postSpots(span, every).forEach((s) => pushBox(out, frame, [s - post / 2, s + post / 2], [y, y + height], [t - post / 2, t + post / 2], paint));
+    [height, ...(mid ? [height * mid] : [])].forEach((h) => pushSolidBox(out, frame, span, [y + h - bar, y + h], [t - bar / 2, t + bar / 2], paint));
+  });
+}
+
+function pushRampDeck(out, world, frame, span, [y0, y1], [t0, t1], paint) {
+  const [s0, s1] = span;
+  const rise = y1 - y0;
+  const length = s1 - s0;
+  const normal = unit([-frame.along[0] * rise, length, -frame.along[1] * rise]);
+  pushPanel(out, [world(s0, y0, t0), world(s1, y1, t0), world(s1, y1, t1), world(s0, y0, t1)], normal, paint);
+  pushPanel(out, [world(s0, 0, t1), world(s1, 0, t1), world(s1, y1, t1), world(s0, y0, t1)], [frame.out[0], 0, frame.out[1]], paint);
+  const high = y0 > y1 ? s0 : s1;
+  const end = high === s0 ? -1 : 1;
+  pushPanel(out, [world(high, 0, t0), world(high, 0, t1), world(high, Math.max(y0, y1), t1), world(high, Math.max(y0, y1), t0)], [frame.along[0] * end, 0, frame.along[1] * end], paint);
+}
+
+function pushRamp(out, frame, span, { rise, out: reach, color, rail }) {
+  const world = worldOf(frame);
+  pushRampDeck(out, world, frame, span, rise, reach, tone(color));
+  const t = reach[1] - rail.inset;
+  const yAt = (s) => rise[0] + ((rise[1] - rise[0]) * (s - span[0])) / (span[1] - span[0]);
+  const paint = tone(rail.color);
+  postSpots(span, rail.every).forEach((s) => pushBox(out, frame, [s - rail.post / 2, s + rail.post / 2], [yAt(s), yAt(s) + rail.height], [t - rail.post / 2, t + rail.post / 2], paint));
+  [rail.height, rail.height * 0.5].forEach((h) => pushBeam(out, world(span[0], rise[0] + h, t), world(span[1], rise[1] + h, t), rail.bar, paint));
+}
+
+function pushTank(out, frame, span, { t, y, size: [width, height, depth], legs, leg, color, legColor }) {
+  const s = (span[0] + span[1]) / 2;
+  const [s0, s1, t0, t1] = [s - width / 2, s + width / 2, t - depth / 2, t + depth / 2];
+  const paint = tone(legColor);
+  [[s0, t0], [s1 - leg, t0], [s0, t1 - leg], [s1 - leg, t1 - leg]].forEach(([ls, lt]) => pushBox(out, frame, [ls, ls + leg], [y, y + legs], [lt, lt + leg], paint));
+  pushSolidBox(out, frame, [s0, s1], [y + legs, y + legs + height], [t0, t1], tone(color));
+}
+
+function pushStruts(out, frame, span, { struts, size, color }) {
+  const world = worldOf(frame);
+  const paint = tone(color);
+  struts.forEach(({ from, to }) => pushBeam(out, world(span[0] + from[0], from[1], from[2]), world(span[0] + to[0], to[1], to[2]), size, paint));
+}
+
+export const EXTRA_KINDS = Object.freeze({
+  ledges: (out, frame, span, spec) => pushLedges(out, frame, span, spec),
+  guard: (out, frame, span, spec) => pushGuard(out, frame, span, spec),
+  ramp: (out, frame, span, spec) => pushRamp(out, frame, span, spec),
+  tank: (out, frame, span, spec) => pushTank(out, frame, span, spec),
+  struts: (out, frame, span, spec) => pushStruts(out, frame, span, spec),
+});

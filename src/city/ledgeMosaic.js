@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、78、84、87 條：擋土牆表面的色塊（抽象海浪馬賽克、端頭橫帶、亂石、白底藍色圓塊壁畫、素面）＋灰泥／卵石／石砌貼圖與風化，不畫任何圖案或標誌。
+// 規則見 docs/技術規範.md 第 9 節第 71、78、84、87、92 條：擋土牆表面的色塊（抽象海浪馬賽克、端頭橫帶、亂石、白底藍色圓塊壁畫、素面）＋灰泥／卵石／石砌貼圖與風化，不畫任何圖案或標誌。
 import * as THREE from "three";
 import { grimeGlsl } from "./hillWeather.js";
 
@@ -17,12 +17,12 @@ float mosaicCells( vec2 p ) { vec2 i = floor( p ); vec2 u = fract( p ); float ne
   return sqrt( next ) - sqrt( near ); }`;
 
 // 色帶：見 docs/技術規範.md 第 9 節第 87 條。
-function bandTone(B, plaster) {
+function bandTone(B, plaster, blue = B.blue) {
   return `
     float sweep = abs( fract( s / ${f(B.period)} + 0.35 * mosaicNoise( vec2( s / ${f(B.period * 2.0)}, 2.0 ) ) ) * 2.0 - 1.0 );
     float seg = mosaicNoise( vec2( s / ${f(B.segment)}, 4.0 ) );
     float pick = mosaicHash( vec2( floor( s / ${f(B.segment)} + 0.5 ), 6.0 ) );
-    float blueTop = foot + mix( ${f(B.blue[0])}, ${f(B.blue[1])}, sweep ) + 0.03 * sin( s * 0.9 );
+    float blueTop = foot + mix( ${f(blue[0])}, ${f(blue[1])}, sweep ) + 0.03 * sin( s * 0.9 );
     float sageTop = blueTop + mix( ${f(B.sage[0])}, ${f(B.sage[1])}, 1.0 - sweep ) * step( ${f(B.sageFrom)}, seg );
     float washMid = ${f(B.wash.at)} + ${f(B.wash.tilt)} * ( sweep - 0.5 ) + 0.04 * sin( s * 0.45 + 1.0 );
     float wash = step( abs( h - washMid ), ${f(B.wash.width)} * ( 0.6 + 0.8 * seg ) ) * step( ${f(B.wash.from)}, mosaicNoise( vec2( s / ${f(B.segment * 0.7)}, 8.0 ) ) );
@@ -33,17 +33,18 @@ function bandTone(B, plaster) {
     tone = mix( tone, ${rgb(B.colors.blue)} * ${plaster} * chip, step( foot, h ) * step( h, blueTop ) * ${f(B.paint)} );`;
 }
 
-function waveTone({ colors: C, wave: W }, K) {
+// deep：牆腳深色卵石段較高、上面的藍帶較細（街景新興路號誌西側那幾段；見 docs/技術規範.md 第 9 節第 92 條）。
+function waveTone({ colors: C, wave: W }, K, deep = null) {
   return `
     float s = vMosaic.x;
     float sw = vMosaic.x / ${f(W.scale)};
     float h = vMosaic.y / max( vMosaic.z, 0.5 );
-    float swing = ${f(W.swing)} * ( sin( sw * 1.7 ) + 0.6 * sin( sw * 0.63 + 1.3 ) + 0.5 * ( mosaicNoise( vec2( sw * 2.0, 0.0 ) ) - 0.5 ) );
-    float foot = ${f(W.navy)} + swing;
-    ${bandTone(K.bands, "plasterGrain")}
+    float swing = ${f(deep ? W.swing * deep.swing : W.swing)} * ( sin( sw * 1.7 ) + 0.6 * sin( sw * 0.63 + 1.3 ) + 0.5 * ( mosaicNoise( vec2( sw * 2.0, 0.0 ) ) - 0.5 ) );
+    float foot = ${f(deep ? deep.foot : W.navy)} + swing;
+    ${bandTone(K.bands, "plasterGrain", deep ? deep.blue : K.bands.blue)}
     float pebble = pow( hwLuma( texture2D( wallPebble, vMosaic.xy / ${f(K.pebble.tile)} ).rgb ) / ${f(K.pebble.mean)}, ${f(K.pebble.contrast)} );
     float low = step( h, foot );
-    tone = mix( tone, ${rgb(C.navy)} * pebble, low );
+    tone = mix( tone, ${rgb(deep ? deep.color : C.navy)} * pebble, low );
     hwRelief = mix( hwRelief, pebble * ${f(K.relief.pebble)}, low );
     square = low;`;
 }
@@ -60,6 +61,22 @@ function stoneTone(look, K) {
     vec3 rock = texture2D( wallStone, vMosaic.xy / ${f(K.stone.tile)} ).rgb;
     tone = rock * ${rgb(K.stone.tint)} * ${f(K.stone.gain)};
     hwRelief = hwLuma( rock ) * ${f(K.relief.stone)};
+    plain = 1.0;`;
+}
+
+// 亂石坡：石砌貼圖壓暗，加上一片片的攀爬植物（見 docs/技術規範.md 第 9 節第 92 條）。
+function rubbleTone(K) {
+  const R = K.rubble;
+  const G = R.growth;
+  return `
+    vec3 rock = texture2D( wallStone, vMosaic.xy / ${f(R.tile)} ).rgb;
+    tone = rock * ${rgb(R.tint)} * ${f(R.gain)};
+    float rise = vMosaic.y / max( vMosaic.z, 0.5 );
+    float growth = 0.7 * mosaicNoise( vMosaic.xy * ${f(G.scale)} ) + 0.3 * mosaicNoise( vMosaic.xy * ${f(G.scale * 3.1)} + 5.0 ) + rise * ${f(G.top)};
+    float cover = smoothstep( ${f(G.from)}, ${f(G.from + G.edge)}, growth );
+    float leafy = clamp( hwLuma( texture2D( wallStone, vMosaic.xy / ${f(G.leaf)} + 0.37 ).rgb ) * ${f(G.leafGain)}, 0.0, 1.0 );
+    tone = mix( tone, mix( ${rgb(G.dark)}, ${rgb(G.light)}, leafy ), cover );
+    hwRelief = mix( hwLuma( rock ) * ${f(K.relief.stone)}, leafy * ${f(G.relief)}, cover );
     plain = 1.0;`;
 }
 
@@ -89,6 +106,8 @@ export function mosaicColor(look, skin, weather, sink) {
   else if ( style == 1 ) { ${tipTone(look)} tone *= plasterGrain; }
   else if ( style == 2 ) { ${stoneTone(look, K)} }
   else if ( style == 3 ) { ${muralTone(look)} tone *= plasterGrain; }
+  else if ( style == 5 && ${K.deep ? "true" : "false"} ) { ${K.deep ? waveTone(look, K, K.deep) : ""} }
+  else if ( style == 6 && ${K.rubble ? "true" : "false"} ) { ${K.rubble ? rubbleTone(K) : ""} }
   vec2 broken = vMosaic.xy / ${f(T.broken)};
   float fine = 1.0 - smoothstep( 0.25, 0.7, length( fwidth( broken ) ) );
   float grout = mosaicGrout( vMosaic.xy, ${f(T.square)}, ${f(look.grout)} ) * square * ( 1.0 - plain ) * fine;

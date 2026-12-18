@@ -19,6 +19,8 @@ import { boardPieces, entrancePieces, floodPieces, letterPlate, nameWallPieces, 
 import { metricShape } from "./courtSurface.js";
 import { buildSchoolFront } from "./schoolFront.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { plazaPieces, plazaPoints } from "./campusPlaza.js";
+import { plazaModelGroup } from "./plazaModels.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
@@ -196,6 +198,7 @@ function groundPieces(site) {
     ...site.kiosks.flatMap((spot) => set(kioskPieces(), spot)),
     ...site.frames.flatMap((spot) => set(framePieces(), spot)),
     ...site.mirrors.flatMap((spot) => set(mirrorPieces(), spot)),
+    ...plazaPieces(site),
   ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
 }
 
@@ -208,6 +211,7 @@ function apronMesh(rings, textures) {
 function siteGroup(site, materials, textures, plants) {
   const group = assemble(sitePieces(site), materials, { shadeless: SHADELESS });
   if (site.aprons.length > 0) group.add(apronMesh(site.aprons, textures));
+  group.add(plazaModelGroup(site));
   siteHedgeMeshes(site, plants).forEach((mesh) => group.add(mesh));
   return group;
 }
@@ -215,7 +219,7 @@ function siteGroup(site, materials, textures, plants) {
 function siteCentre(site) {
   const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.frames, ...site.mirrors].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
-  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line)]), ...site.lakeDress.flatMap(({ corridor, deck }) => [corridor.from, corridor.to, ...deck.ring])];
+  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line)]), ...site.lakeDress.flatMap(({ corridor, deck }) => [corridor.from, corridor.to, ...deck.ring]), ...plazaPoints(site)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }

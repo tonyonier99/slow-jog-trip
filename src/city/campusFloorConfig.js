@@ -28,6 +28,7 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "strips", rect: rect(92, -110, 260, 240) }),
       Object.freeze({ kind: "slabMix", rect: rect(-265, -100, -185, 15) }),
       Object.freeze({ kind: "slabMix", rect: rect(-200, -62, -100, -28) }),
+      Object.freeze({ kind: "slabMix", rect: rect(-218, -105, -110, -80) }),
       Object.freeze({ kind: "planks", rect: rect(-263, -43.5, -232, -36.5) }),
       Object.freeze({ kind: "bands", rect: rect(-193, 105, -88, 150) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-250, 205, -150, 258) }),
@@ -53,13 +54,14 @@ export const CAMPUS_FLOORS = Object.freeze({
   }),
 });
 
-// 見 docs/技術規範.md 第 9 節第 85 條：水湳校區那一大塊草地只留這些長方形，挖掉的是資電館東側與共善樓北側的灰磚廣場（照 sv/ 街景 B08、B56、A46～A48 目測，範圍是推測）。
+// 見 docs/技術規範.md 第 9 節第 85、89 條：水湳校區那一大塊草地只留這些長方形，挖掉的是資電館東側與共善樓北側的灰磚廣場（照 sv/ 街景 B08、B56、A46～A48 目測，範圍是推測）。
 export const LAWN_CUTS = Object.freeze({
   fengchia: Object.freeze([
     Object.freeze({
       name: "逢甲大學水湳校區",
       keep: Object.freeze([rect(107, -109, 253, 40), rect(107, 40, 130, 85), rect(107, 85, 253, 135), rect(150, 135, 253, 200), rect(107, 200, 253, 238)]),
     }),
+    Object.freeze({ name: "學思園", keep: Object.freeze([rect(-201, -80.5, -111, -53.5), rect(-165, -53.5, -111, -47.7)]) }),
   ]),
 });
 

@@ -9,6 +9,9 @@ const QUARTER = Math.PI / 2;
 const { seed: SEED, salt: SALT } = PLACING;
 export const yawOf = ([dx, dz]) => Math.atan2(-dz, dx);
 
+// 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.lampSkip：這些路段改由場地自己的路燈，沒設定照舊）。
+const lampSkipped = (road, [x, z]) => (CITY.lampSkip ?? []).some(({ name, rect }) => road.name === name && x > rect[0] && z > rect[1] && x < rect[2] && z < rect[3]);
+
 function lampPlacements(plan, probe) {
   const placements = [];
   plan.roads.forEach((road, index) => {
@@ -18,7 +21,7 @@ function lampPlacements(plan, probe) {
     const edge = profile.carriage / 2 + (profile.sidewalk ? FURNITURE.lampOffset : -FURNITURE.lampOffset);
     offsetPieces(road.line, side * edge, FURNITURE.lampSpacing).forEach((piece) => {
       const [x, z] = piece.a;
-      if (probe.inBuilding(x, z) || probe.inCarriageway(x, z, index) || probe.inWater(x, z)) return;
+      if (lampSkipped(road, piece.a) || probe.inBuilding(x, z) || probe.inCarriageway(x, z, index) || probe.inWater(x, z)) return;
       placements.push({ x, z, yaw: yawOf(piece.dir) + side * QUARTER });
     });
   });
@@ -85,6 +88,9 @@ const inPond = (x, z) => pondRingsOf(CITY.venue).some((ring) => insideRing(x, z,
 const BARE = (CITY.extraAreas ?? []).filter((area) => area.bare).map((area) => area.ring);
 const inBare = (x, z) => BARE.some((ring) => insideRing(x, z, ring));
 
+// 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.treeSkip：踩在鋪面上的圖資樹不種，沒設定照舊）。
+const treeSkipped = (x, z) => (CITY.treeSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
+
 const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z);
 
 function bushPlacements(plan, probe) {
@@ -101,10 +107,10 @@ function treePlacements(plan, probe) {
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
   const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
-  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale }) => ({ at, scale, look: kitLook(kit) }));
+  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false }) => ({ at, scale, look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
     .map(({ at: [x, z], scale, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
-    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z));
+    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z) && !treeSkipped(x, z));
 }
 
 const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { storeyLift } from "./storeyLift.js";
 import { CITY } from "./cityConfig.js";
 import { pondRingsOf } from "./pondConfig.js";
 import { distanceToSegment, insideRing, openRing, ringArea, segmentsOf } from "./planMath.js";
@@ -152,7 +153,7 @@ export function aimMirror(uniforms, mirror, { buildings, trees, plants }) {
   const main = rings.reduce((best, ring) => (Math.abs(ringArea(ring)) > Math.abs(ringArea(best)) ? ring : best));
   const centre = [main.reduce((sum, [x]) => sum + x, 0) / main.length, main.reduce((sum, [, z]) => sum + z, 0) / main.length];
   const close = ({ x, z }) => Math.hypot(x - centre[0], z - centre[1]) < mirror.reach;
-  const solids = buildings.map((building) => ({ ring: building.ring, height: building.levels * CITY.levelHeight, tone: building.tone ?? mirror.wall }));
+  const solids = buildings.map((building) => ({ ring: building.ring, height: storeyLift(building)(building.levels * CITY.levelHeight), tone: building.tone ?? mirror.wall }));
   skylineTexture(uniforms.uMirrorSky.value, centre, solids, trees.filter(close).map(treeOf(plants, mirror.treeSize)), mirror);
   const shore = shoreTexture(rings, mirror.shore);
   uniforms.uMirrorShore.value = shore.texture;

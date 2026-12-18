@@ -86,7 +86,7 @@ export const PLANT_KITS = Object.freeze({
   pickSalt: 31,
   young: Object.freeze({ id: "young", cities: Object.freeze(["qijiaochuan"]), standIn: "canopy", standInScale: 0.74, squash: 0.62 }),
   local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun", "meilunshan", "fengchia"]), tall: Object.freeze(["meilunshan"]), pine: Object.freeze(["meilunshan"]), willow: Object.freeze(["fengchia"]), araucaria: Object.freeze(["fengchia"]) }),
-  grandByCity: Object.freeze({ meilun: Object.freeze({ kit: "banyan", scale: 1.15 }) }),
+  grandByCity: Object.freeze({ meilun: Object.freeze({ kit: "banyan", scale: 1.15 }), fengchia: Object.freeze({ kit: "spread", scale: 1.7 }) }),
 });
 
 export const PLANT_LOOK = Object.freeze({

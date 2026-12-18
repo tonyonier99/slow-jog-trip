@@ -19,6 +19,7 @@ import { HOUSE_KIT } from "./houseKitConfig.js";
 import { pushGroundKit } from "./groundKit.js";
 import { pushStreetSigns } from "./streetSigns.js";
 import { pushRooftop } from "./rooftopKit.js";
+import { liftMarked, markOf, storeyLift } from "./storeyLift.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -244,7 +245,20 @@ export function createDetailMaterial() {
 
 const dressed = (edge, building) => edge.faces || (FULL && CITY.openSides === true && Boolean(building.named) && edge.open);
 
+const positionsOf = (buffers) => [buffers, buffers.glow, buffers.shopGlow, buffers.kit, ...buffers.tiled.values()].filter(Boolean).map((part) => part.position);
+
+// 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟照全城樓高畫完，再把這棟新加的頂點高度換算。
 function pushBuilding(buffers, building) {
+  if (!building.storeys) {
+    pushPlainBuilding(buffers, building);
+    return;
+  }
+  const marks = markOf(positionsOf(buffers));
+  pushPlainBuilding(buffers, building);
+  liftMarked(positionsOf(buffers), marks, storeyLift(building));
+}
+
+function pushPlainBuilding(buffers, building) {
   if ((!FULL && building.named?.lowDetail === false) || rampOf(building)) return;
   const traits = traitsOf(building);
   building.edges.forEach((edge, edgeIndex) => {

@@ -26,10 +26,18 @@ import { planRoadside, withRoadsideScooters } from "./roadsidePlan.js";
 import { parkedTwoWheelers, planScooterRows, withScooterRows } from "./scooterRows.js";
 import { marketEdges, shedObstacles, stallObstacles, stallSpots, withoutMarketSheds } from "./nightMarketPlan.js";
 
+// 見 docs/技術規範.md 第 9 節第 90、93 條：設 over 的補充外框疊在原本的棟上、不取代任何一棟；設 inPlace 的補充外框佔被取代那棟的位置（後面各棟的序號與外觀不變），沒設照舊加在最後。
+// CITY.backdrops：地圖範圍外、取代遠景方塊的真建築（見 docs/技術規範.md 第 9 節第 91 條）；沒設定的地點照舊。
 function withAdditions(plan, additions) {
-  const covered = ({ ring }) => additions.some((added) => insideRing(ring[0][0], ring[0][1], added.ring));
-  return { ...plan, buildings: [...plan.buildings.filter((building) => !covered(building)), ...additions] };
+  const coverOf = ({ ring }) => additions.find((added) => !added.over && insideRing(ring[0][0], ring[0][1], added.ring));
+  const placed = plan.buildings.map((building) => ({ building, cover: coverOf(building) }));
+  const kept = placed.reduce((list, { building, cover }) => (!cover ? [...list, building] : cover.inPlace && !list.includes(cover) ? [...list, cover] : list), []);
+  return { ...plan, buildings: [...kept, ...additions.filter((added) => !added.inPlace || !kept.includes(added))] };
 }
+
+// 見 docs/技術規範.md 第 9 節第 90、93 條（CITY.levelsByName：指定名稱的建築層數；CITY.storeysByName：這些棟自己的樓高；沒設定的地點原樣）。
+const named = (table, storeys) => (building) => (Object.hasOwn(table, building.name ?? "") ? { ...building, levels: table[building.name], ...(storeys ? { storeys } : {}) } : building);
+const withLevelsByName = (plan, table, storeys) => (table ? { ...plan, buildings: plan.buildings.map(named(table, storeys)) } : plan);
 
 function withCover(probe, rings) {
   return Object.freeze({ ...probe, inBuilding: (x, z) => probe.inBuilding(x, z) || rings.some((ring) => insideRing(x, z, ring)) });
@@ -56,7 +64,7 @@ const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...pl
 
 export function prepareCity(source) {
   const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withRoadWidths(source)))), CITY.venue);
-  const surveyed = withAdditions(measured, CITY.additions ?? []);
+  const surveyed = withLevelsByName(withAdditions(measured, [...(CITY.additions ?? []), ...(CITY.backdrops ?? [])]), CITY.levelsByName, CITY.storeysByName);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);
   const standing = { ...surveyed, buildings: [...kept, ...landmarks.solid] };

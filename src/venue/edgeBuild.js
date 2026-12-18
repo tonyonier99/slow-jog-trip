@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { plantHedges, plantShrubs } from "../city/plantPlanting.js";
 import { chainLinkMaterial, metricPlane } from "./chainLink.js";
-import { EDGE, PALISADE, WALK } from "./edgeConfig.js";
+import { EDGE, PALISADE, STONE_WALL, WALK } from "./edgeConfig.js";
 import { offsetLine } from "./edgePlace.js";
 import { segmentsOf } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
@@ -71,7 +71,11 @@ function behind(line, by) {
   const [a, b] = [line[0], line[line.length - 1]];
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const [nx, nz] = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
-  return line.map(([x, z]) => [x + nx * by, z + nz * by]);
+  const trim = STONE_WALL.hedgeTrim ?? 0;
+  const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  const last = line.length - 1;
+  const along = (index) => (index === 0 ? trim : index === last ? -trim : 0);
+  return line.map(([x, z], index) => [x + nx * by + ux * along(index), z + nz * by + uz * along(index)]);
 }
 
 export function buildEdgeGround(edge, textures, plants) {

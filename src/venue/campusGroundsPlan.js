@@ -2,6 +2,7 @@ import { BOARD, ENTRANCE, NAME_WALL, PAVILION, PLANTER, PORCH, SCREEN, STONE_POS
 import { boundHedges, boundStops } from "./campusBounds.js";
 import { mosGateEdgeStops, mosGateHedges, mosGatePads, mosGateSolids, mosGateStops } from "./mosGate.js";
 import { frameStops, kioskStops, mirrorStops } from "./gateBits.js";
+import { plazaGlows, plazaObstacles } from "./campusPlaza.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
 const STOP_PAD = 0.1;
@@ -49,10 +50,10 @@ export function porchPosts(spot) {
   return [-1, 1].map((side) => localToWorld(spot, [side * x, PORCH.depth - PORCH.post / 2]));
 }
 
-export const groundPads = (gates) => gates.mosGates.flatMap(mosGatePads);
+export const groundPads = (gates) => [...gates.mosGates.flatMap(mosGatePads), ...gates.stepPads];
 
 export function groundSolids(gates) {
-  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids)];
+  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids), ...gates.solids];
 }
 
 export function groundObstacles(gates) {
@@ -65,11 +66,12 @@ export function groundObstacles(gates) {
     ...gates.kiosks.flatMap(kioskStops),
     ...gates.frames.flatMap(frameStops),
     ...gates.mirrors.flatMap(mirrorStops),
+    ...plazaObstacles(gates),
   ];
 }
 
 export function groundGlows(gates) {
-  return gates.lights.map(({ at, y }) => ({ x: at[0], y, z: at[1], share: 1 }));
+  return [...gates.lights.map(({ at, y }) => ({ x: at[0], y, z: at[1], share: 1 })), ...plazaGlows(gates)];
 }
 
 function entranceHedge(spot) {

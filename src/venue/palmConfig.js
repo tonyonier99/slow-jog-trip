@@ -1,6 +1,6 @@
 // 出處：docs/技術規範.md 第 9 節第 12 條（美崙椰子樹）。
 export const FAN_PALM = Object.freeze({
-  trunk: Object.freeze({ height: Object.freeze([10, 14]), base: 0.32, foot: 0.08, mid: 0.2, top: 0.18, lean: Object.freeze([0, 0.5]), sides: 9, rings: 14, color: 0x8b8173, scar: 0.8 }),
+  trunk: Object.freeze({ height: Object.freeze([10, 14]), base: 0.32, foot: 0.08, mid: 0.2, top: 0.18, lean: Object.freeze([0, 0.5]), sides: 9, rings: 36, color: 0x7b6d5d, scar: 0.74 }),
   boot: Object.freeze({ length: 1.1, radius: 0.27, color: 0x6e5c46 }),
   crown: Object.freeze({
     leaves: 34,
@@ -68,5 +68,6 @@ export const PALM_ROWS = Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
     fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.42, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.42, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     jitter: 2.6,
+    crownVary: Object.freeze({ length: Object.freeze([0.78, 1.18]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]) }),
   }),
 });

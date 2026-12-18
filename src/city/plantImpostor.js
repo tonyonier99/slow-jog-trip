@@ -53,9 +53,45 @@ function picker(name, uniform, count) {
   return `vec4 ${name}(vec2 uv) {\n  ${branches}\n  return texture2D(${uniform}${count - 1}, uv);\n}`;
 }
 
+// 近處放大時顏色在幾個貼圖格內平均、法線改讀較粗的一層，蓋掉壓縮方塊；只有設了 PLANT_LOD.impostorSoft 才用（見 docs/技術規範.md 第 9 節第 92 條）。
+const magnifyOf = ({ from, to }) => `1.0 - smoothstep(${f(from)}, ${f(to)}, max(fwidth(uv).x, fwidth(uv).y) * float(textureSize(uPlantColor0, 0).x))`;
+
+const softColor = (soft) => `
+vec4 plantSoftColorAt(vec2 uv) {
+  vec4 centre = plantColorAt(uv);
+  float magnify = ${magnifyOf(soft)};
+  if (magnify <= 0.0) return centre;
+  vec2 reach = ${f(soft.reach)} / vec2(textureSize(uPlantColor0, 0));
+  vec4 sum = vec4(centre.rgb, 1.0) * centre.a;
+  for (int i = 0; i < 4; i++) {
+    vec2 o = vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0) * reach;
+    vec4 near = plantColorAt(uv + o);
+    vec4 skew = plantColorAt(uv + o + o.yx * vec2(1.0, -1.0));
+    sum += vec4(near.rgb, 1.0) * near.a + vec4(skew.rgb, 1.0) * skew.a;
+  }
+  return vec4(mix(centre.rgb, sum.a > 0.0 ? sum.rgb / sum.a : centre.rgb, magnify), centre.a);
+}`;
+
+const softNormal = (soft, count) => {
+  const branches = Array.from({ length: count - 1 }, (_, index) => `if (vPlantLayer < ${f(index + 0.5)}) return textureLod(uPlantNormal${index}, uv, ${f(soft.normalLod)});`).join("\n  ");
+  return `
+vec4 plantCoarseNormalAt(vec2 uv) {
+  ${branches}
+  return textureLod(uPlantNormal${count - 1}, uv, ${f(soft.normalLod)});
+}
+vec4 plantSoftNormalAt(vec2 uv) {
+  return mix(plantNormalAt(uv), plantCoarseNormalAt(uv), ${magnifyOf(soft)});
+}`;
+};
+
+const SOFT = PLANT_LOD.impostorSoft ?? null;
+const COLOR_AT = SOFT ? "plantSoftColorAt" : "plantColorAt";
+const NORMAL_AT = SOFT ? "plantSoftNormalAt" : "plantNormalAt";
+const softHead = (count) => (SOFT ? `${softColor(SOFT)}\n${softNormal(SOFT, count)}` : "");
+
 const SAMPLE = `
-vec4 plantColor = mix(plantColorAt(vPlantUvA), plantColorAt(vPlantUvB), vPlantBlend);
-vec4 plantNormal = mix(plantNormalAt(vPlantUvA), plantNormalAt(vPlantUvB), vPlantBlend);
+vec4 plantColor = mix(${COLOR_AT}(vPlantUvA), ${COLOR_AT}(vPlantUvB), vPlantBlend);
+vec4 plantNormal = mix(${NORMAL_AT}(vPlantUvA), ${NORMAL_AT}(vPlantUvB), vPlantBlend);
 float plantLeaf = plantNormal.a;
 diffuseColor *= plantColor;`;
 
@@ -69,7 +105,7 @@ diffuseColor.rgb *= ${f(PLANT_LOOK.impostorLight)};`;
 
 function fragmentHead(count) {
   const samplers = Array.from({ length: count }, (_, index) => `uniform sampler2D uPlantColor${index};\nuniform sampler2D uPlantNormal${index};`).join("\n");
-  return `${VARYINGS}\n${samplers}\n${picker("plantColorAt", "uPlantColor", count)}\n${picker("plantNormalAt", "uPlantNormal", count)}\n${PLANT_BAYER}\n${PLANT_LEAF_COLOR}\n${LEAF_LIGHT_HEAD.replace("varying vec3 vLeafWorld;", "")}`;
+  return `${VARYINGS}\n${samplers}\n${picker("plantColorAt", "uPlantColor", count)}\n${picker("plantNormalAt", "uPlantNormal", count)}\n${softHead(count)}\n${PLANT_BAYER}\n${PLANT_LEAF_COLOR}\n${LEAF_LIGHT_HEAD.replace("varying vec3 vLeafWorld;", "")}`;
 }
 
 function fragment(source, count) {
@@ -90,7 +126,7 @@ export function impostorMaterial(kits, band) {
     shader.vertexShader = injectInstead(injectAfter(shader.vertexShader, "#include <common>", vertexHead(kits, layout)), "#include <begin_vertex>", billboard(layout.views, kits.length, band));
     shader.fragmentShader = fragment(shader.fragmentShader, kits.length);
   };
-  material.customProgramCacheKey = () => `plant-impostor-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
+  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
   return material;
 }
 

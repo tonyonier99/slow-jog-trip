@@ -1,19 +1,22 @@
-// 地點 meilunshan 順著坡的路邊設施（磚紅矮花台、水泥護欄矮牆、白色雙管欄杆、水泥路緣、新興路南側木欄杆）。規則見 docs/技術規範.md 第 9 節第 73、75、78、81、87 條（HILL_POLE_FREE：山上車道上段與內圈不立電線桿）。
+// 地點 meilunshan 順著坡的路邊設施（白底藍邊磚紅壓頂的矮花台、水泥護欄矮牆、白色雙管欄杆、水泥路緣、新興路南側木欄杆）。規則見 docs/技術規範.md 第 9 節第 73、75、78、81、87、92 條（HILL_POLE_FREE：山上車道上段與內圈不立電線桿）。
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
+
+// 花台：白底、藍邊、磚紅壓頂，一段約 2.7 公尺、段間留縫（見 docs/技術規範.md 第 9 節第 92 條）。
+const PLANTER_TRIM = Object.freeze({ cap: Object.freeze({ height: 0.1, lip: 0.1, color: 0x8c4632 }), band: Object.freeze({ height: 0.07, color: 0x6f8ec2 }) });
 
 export const ROADSIDE = Object.freeze({
   step: 1.5,
   sink: 0.25,
   kinds: Object.freeze({
-    planter: Object.freeze({ shape: "box", width: 0.7, height: 0.5, color: 0x7a4232, roughness: 0.9, soil: 0x3b2f22 }),
+    planter: Object.freeze({ shape: "box", width: 0.7, height: 0.5, color: 0xe4e2da, roughness: 0.9, soil: 0x3b2f22, trim: PLANTER_TRIM, segment: Object.freeze({ step: 0.45, on: 6, off: 1 }) }),
     parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0xa6a298, roughness: 0.85 }),
     curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
     pipeRail: Object.freeze({ shape: "rail", skin: "metal", post: Object.freeze({ size: 0.07, height: 0.95, spacing: 2.2 }), bars: Object.freeze([0.5, 0.9]), radius: 0.03, sides: 6, color: 0xe6e6e2, roughness: 0.4 }),
     woodRail: Object.freeze({ shape: "rail", skin: "wood", post: Object.freeze({ size: 0.1, height: 0.95, spacing: 2.0 }), bars: Object.freeze([0.45, 0.85]), radius: 0.045, sides: 4, color: 0x8a7660, roughness: 0.85 }),
   }),
   runs: Object.freeze([
-    Object.freeze({ kind: "woodRail", side: 1, offset: 4.5, line: line([35, 101.1], [0, 127.1]) }),
+    Object.freeze({ kind: "woodRail", side: 1, offset: 5.8, line: line([28.4, 106.0], [5.1, 123.3]) }),
     Object.freeze({ kind: "woodRail", side: 1, offset: 5.4, line: line([-45.5, 161.1], [-58.1, 163.3], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]) }),
     Object.freeze({ kind: "planter", side: 1, offset: 3.2, line: line([-17, 72], [-18, 61], [-17, 48], [-16, 28]) }),
     Object.freeze({ kind: "parapet", side: 1, offset: 3.0, line: line([-15.6, 12], [-12, -30], [-11, -36], [-7, -58], [-2, -66], [1, -74], [9, -112], [14.9, -142.9], [14.4, -155]) }),

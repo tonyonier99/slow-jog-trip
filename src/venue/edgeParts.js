@@ -31,7 +31,21 @@ function railRun({ points, lift, wall }) {
 
 function stoneWallPieces({ line, size }) {
   const { material, cap } = STONE_WALL;
-  return segmentsOf(line).flatMap(([a, b]) => [beam(material, [a[0], size[1] / 2, a[1]], [b[0], size[1] / 2, b[1]], size), beam("concrete", [a[0], size[1] + cap[1] / 2, a[1]], [b[0], size[1] + cap[1] / 2, b[1]], cap)]);
+  const walls = segmentsOf(line).flatMap(([a, b]) => [beam(material, [a[0], size[1] / 2, a[1]], [b[0], size[1] / 2, b[1]], size), beam("concrete", [a[0], size[1] + cap[1] / 2, a[1]], [b[0], size[1] + cap[1] / 2, b[1]], cap)]);
+  return [...walls, ...wallPiers(line)];
+}
+
+function wallPiers(line) {
+  const { material, pier } = STONE_WALL;
+  if (!pier) return [];
+  const [a, b] = [line[0], line[line.length - 1]];
+  const yaw = yawOf(a, b);
+  const [width, height] = pier.size;
+  const [capWidth, capHeight] = pier.cap;
+  return [a, b].flatMap(([x, z]) => [
+    posed(box(material, [width, height, width], [0, 0, 0]), { yaw, at: [x, 0, z] }),
+    posed(box("concrete", [capWidth, capHeight, capWidth], [0, 0, 0]), { yaw, at: [x, height, z] }),
+  ]);
 }
 
 function palisadeFrame({ from, to, posts }) {

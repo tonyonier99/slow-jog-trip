@@ -1,4 +1,4 @@
-// 地點 meilunshan 的材質風化數字（擋土牆、路面、地表、小物）。規則見 docs/技術規範.md 第 9 節第 84 條。
+// 地點 meilunshan 的材質風化數字（擋土牆、路面、地表、小物）。規則見 docs/技術規範.md 第 9 節第 84、87、92 條。
 const pair = (a, b) => Object.freeze([a, b]);
 
 export const WALL_WEATHER = Object.freeze({
@@ -14,10 +14,12 @@ export const WALL_SKIN = Object.freeze({
   stone: Object.freeze({ texture: "japanese_stone_wall", tile: 2.2, tint: 0x9c9a94, gain: 2.2 }),
   bands: Object.freeze({
     period: 18, segment: 9, paint: 0.92, chip: 0.05, chipDepth: 0.16,
-    blue: pair(0.07, 0.3), sage: pair(0.08, 0.3), sageFrom: 0.38,
+    blue: pair(0.05, 0.17), sage: pair(0.05, 0.16), sageFrom: 0.62,
     wash: Object.freeze({ at: 0.66, tilt: 0.4, width: 0.16, from: 0.4 }),
-    colors: Object.freeze({ blue: 0x8798cc, sage: 0x95a38f, sand: 0xd6c4a2, blush: 0xd8b3a3 }),
+    colors: Object.freeze({ blue: 0x7488c4, sage: 0xa9b2bd, sand: 0xd6c4a2, blush: 0xd8b3a3 }),
   }),
+  deep: Object.freeze({ foot: 0.38, swing: 0.5, blue: pair(0.03, 0.08), color: 0x3d4245 }),
+  rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.5, growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.55, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
   dim: pair(0.86, 1.0),
   dimScale: 0.12,
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
@@ -99,7 +101,8 @@ const slab = (size, jointDepth) => Object.freeze({
   bump: Object.freeze({ depth: 0.3, fade: pair(3, 10) }),
 });
 
-export const LOT_SLAB = slab(4, 0.35);
+// 停車場切割縫：近看不要發黑（見 docs/技術規範.md 第 9 節第 92 條）。
+export const LOT_SLAB = Object.freeze({ ...slab(4, 0.14), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0.12, fade: pair(3, 10) }) });
 export const PLAZA_SLAB = Object.freeze({ ...slab(1.6, 0), weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 0.5, color: 0x4f5a31 }) });
 
 export const SHRINE_PLASTER = Object.freeze({ plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xf2efe8, meters: 2.4, grime: skin("shrine-stone", { texture: "rock_tile_floor", tile: 3.2, mean: 0.55, depth: 0.45, relief: 0.7 }) }) });

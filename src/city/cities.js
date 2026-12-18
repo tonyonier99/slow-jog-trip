@@ -1,14 +1,17 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_ADDITIONS, CAMPUS_LOOKS } from "./campusLooks.js";
+import { CAMPUS_LEVELS, CAMPUS_STOREYS } from "./campusMassConfig.js";
 import { CAMPUS_FLOORS, COURT_WEAR, LAWN_CUTS } from "./campusFloorConfig.js";
 import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
 import { HALL_SKINS } from "./campusSkinConfig.js";
+import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
+import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { CAMPUS_TREES } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
-import { HILL_NIGHT, MEILUNSHAN_GROUND, STATUE } from "./meilunshanLook.js";
-import { FOREST } from "./meilunshanForest.js";
+import { HILL_NIGHT, MEILUNSHAN_GROUND, START_SLOPE, STATUE, WAREHOUSE_TRIM } from "./meilunshanLook.js";
+import { FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
 import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js";
@@ -219,8 +222,10 @@ export const CITIES = Object.freeze({
     ]),
     dress: true,
     openSides: true,
-    looks: Object.freeze([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia, ...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
-    additions: CAMPUS_ADDITIONS.fengchia,
+    looks: Object.freeze([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia, ...partLooks([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia]), ...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
+    additions: Object.freeze([...CAMPUS_ADDITIONS.fengchia, ...PART_ADDITIONS]),
+    levelsByName: CAMPUS_LEVELS,
+    storeysByName: CAMPUS_STOREYS,
     absent: Object.freeze([Object.freeze([-223.4, 246.3]), Object.freeze([-60.7, 117.6]), Object.freeze([-85.5, 121.4]), Object.freeze([-85, 137.1]), Object.freeze([-196, -54])]),
     people: Object.freeze({ locals: 0.92, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 6, casual: 6, local: 2, swim: 0.3 }) }),
     country: "taiwan",
@@ -286,6 +291,10 @@ export const CITIES = Object.freeze({
       Object.freeze({ id: "school", label: "花蓮高中校門口", at: Object.freeze([92, -272, -125]) }),
     ]),
     venue: "meilun",
+    backdrops: fringeBackdrops("meilun"),
+    lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
+    centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-92.1, -55.4]), radius: 2.5 })]),
     absent: Object.freeze([
       Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2]),
       Object.freeze([-195.0, 200.2]), Object.freeze([-50.6, -191.7]), Object.freeze([-245.2, 151.5]), Object.freeze([178.1, -283.0]), Object.freeze([153.8, -250.7]), Object.freeze([-334.0, -224.2]), Object.freeze([-106.1, 92.1]), Object.freeze([-76.0, 122.0]), Object.freeze([-91.2, 106.8]), Object.freeze([-275.6, 111.9]),
@@ -448,7 +457,7 @@ export const CITIES = Object.freeze({
     groundColor: 0x4a5a2e,
     groundVariety: true,
     parkFill: 0.6,
-    plantMesh: Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14 }) }),
+    plantMesh: HILL_PLANT_MESH,
     riceFields: false,
     beachStalls: false,
     areaLooks: Object.freeze({
@@ -460,7 +469,8 @@ export const CITIES = Object.freeze({
       shrineLawn: SHRINE_LOOKS.lawn,
     }),
     extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true })]),
-    absent: Object.freeze([SHRINE.paifang]),
+    absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone]),
+    additions: Object.freeze([WAREHOUSE_TRIM.building]),
     poleFree: HILL_POLE_FREE,
     roadWidths: NARROW_LANES,
     levelBands: Object.freeze([

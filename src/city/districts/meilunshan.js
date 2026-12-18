@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 75、78、81、87 條：新興路南側照街景是鐵皮廠房與低矮民宅（沿用七腳川溪、池上的鐵皮屋與街屋零件），沿線看得到的幾棟逐棟指定（SOUTH.picks），其他房子照原本。
+// 規則見 docs/技術規範.md 第 9 節第 75、78、81、87、92 條：新興路南側照街景是鐵皮廠房與低矮民宅（沿用七腳川溪、池上的鐵皮屋與街屋零件），沿線看得到的幾棟逐棟指定（SOUTH.picks），其他房子照原本。
 import * as THREE from "three";
 import { hash, insideRing, openRing } from "../planMath.js";
 import { pushTownhouse } from "./chishang_farm.js";
@@ -58,7 +58,13 @@ const lowHomeLook = Object.freeze({ ...homeLook, levels: Object.freeze([1, 1]), 
 const nearPick = (pick) => (source) => Math.hypot(centreOf(source)[0] - pick.at[0], centreOf(source)[1] - pick.at[1]) < SOUTH.pickMatch;
 const shedPick = (pick, id) => ({ ...shedLook(pick.tin, 0), pitchedRoof: gable(pick.look.rise ?? SOUTH.shedRise), id, only: nearPick(pick) });
 const homePick = (pick, id) => Object.freeze({ ...homeLook, ...pick.look, id, only: nearPick(pick) });
-const PICKED = Object.freeze((SOUTH.picks ?? []).map((pick, index) => (pick.kind === "shed" ? define(shedPick(pick, `pick-${index}`), shed) : define(homePick(pick, `pick-${index}`), home))));
+const plainPick = (pick, id) => Object.freeze({ ...homePick(pick, id), detail: NO_DETAIL });
+const picked = (pick, id) => {
+  if (pick.kind === "shed") return define(shedPick(pick, id), shed);
+  if (pick.kind === "plain") return plainPick(pick, id);
+  return define(homePick(pick, id), home);
+};
+const PICKED = Object.freeze((SOUTH.picks ?? []).map((pick, index) => picked(pick, `pick-${index}`)));
 
 const DISTRICTS = Object.freeze([...PICKED, ...ANNEXES, lowHomeLook, ...SOUTH.tins.map((tin, index) => define(shedLook(tin, index), shed)), define(homeLook, home)]);
 

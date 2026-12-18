@@ -1,5 +1,16 @@
-// 規則見 docs/技術規範.md 第 9 節第 76 條（學思湖邊的垂柳與南洋杉；位置照照片推測）、第 79 條（大草坪邊的大樹）。
+// 規則見 docs/技術規範.md 第 9 節第 76、89 條（學思湖邊的垂柳與南洋杉；位置照照片推測）、第 79 條（大草坪邊的大樹）。
 const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale });
+// 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
+const young = (x, z, scale = 0.7) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, pit: "soil", stake: true });
+const PLAZA_TREES = Object.freeze([
+  ...[162, 170, 186, 194].map((z) => young(98.5, z)),
+  ...[145, 165, 185, 205, 225].map((x) => young(x, 50, 0.65)),
+  young(-190, -88, 0.75),
+  young(-154, -88, 0.75),
+  ...[-46, -38, -14, -6].map((x) => tree(x, 211, "banyan", 0.85)),
+  tree(-78, 195, "round", 1.2),
+  tree(-62, 195, "round", 1.2),
+]);
 
 export const CAMPUS_TREES = Object.freeze({
   fengchia: Object.freeze([
@@ -15,5 +26,6 @@ export const CAMPUS_TREES = Object.freeze({
     tree(-158, 100.5, "round", 1.7),
     tree(-117, 100, "round", 1.55),
     tree(-101.5, 58, "round", 1.65),
+    ...PLAZA_TREES,
   ]),
 });

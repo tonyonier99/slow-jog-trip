@@ -26,6 +26,7 @@ export const VISTA = Object.freeze({
     underside: 0.82,
   }),
   city: Object.freeze({ windows: 0.35, band: Object.freeze([0.3, 0.4, 0.75, 0.85]), fade: Object.freeze([0.25, 0.5]) }),
+  fringeGrid: Object.freeze({ columns: 3.1, cols: Object.freeze([0.16, 0.22, 0.78, 0.84]), slab: 0.08, slabLift: 0.14, windows: 0.55 }),
 });
 
 export const VISTAS = Object.freeze({
@@ -49,7 +50,7 @@ export const VISTAS = Object.freeze({
         Object.freeze({ from: at(-350, -60), to: at(-350, -350), cuts: Object.freeze([-84.1, -114.5, -270.8, -301.7]) }),
       ]),
       layers: Object.freeze([
-        Object.freeze({ offset: 30, cut: 5, depth: 12, levels: Object.freeze([2, 5]), lean: 1.4, width: Object.freeze([7, 16]), gap: Object.freeze([0.4, 2.5]), seed: 61, color: 0xb9b4a8, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 1]) }) }),
+        Object.freeze({ offset: 12, cut: 5, depth: 12, asBuildings: true, levels: Object.freeze([2, 5]), lean: 1.4, width: Object.freeze([7, 16]), gap: Object.freeze([0.4, 2.5]), seed: 61, color: 0xb9b4a8, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 1]) }) }),
         Object.freeze({ offset: 52, cut: 4, depth: 14, levels: Object.freeze([3, 8]), lean: 1.6, width: Object.freeze([9, 20]), gap: Object.freeze([0.5, 4]), seed: 83, color: 0xaeaca4, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 2]) }) }),
       ]),
       saltStep: 997,

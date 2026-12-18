@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 73、84、87 條：順著地面坡度的路邊設施。高度是絕對值（GROUND_FIXED），不再被地面抬一次。
+// 規則見 docs/技術規範.md 第 9 節第 73、84、87、92 條：順著地面坡度的路邊設施。高度是絕對值（GROUND_FIXED），不再被地面抬一次。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { groundAt } from "./groundHeight.js";
@@ -32,17 +32,60 @@ function pushQuad(out, corners, color) {
   });
 }
 
+// 側面由下往上分層（look.trim：白底、藍邊、磚紅壓頂）；沒設定 trim 就是整面一色（見 docs/技術規範.md 第 9 節第 92 條）。
+function sideLayers(look, sink) {
+  const base = { from: -sink, to: look.height, color: new THREE.Color(look.color) };
+  if (!look.trim) return [base];
+  const { cap, band } = look.trim;
+  const capFrom = look.height - cap.height;
+  const bandFrom = capFrom - band.height;
+  return [{ ...base, to: bandFrom }, { from: bandFrom, to: capFrom, color: new THREE.Color(band.color) }, { from: capFrom, to: look.height, color: new THREE.Color(cap.color) }];
+}
+
+const between = (p, q, t) => ({ x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, ground: p.ground + (q.ground - p.ground) * t });
+
+function topFace(out, look, [a, b, c, d], at) {
+  const soil = new THREE.Color(look.soil ?? look.color);
+  if (!look.trim) return pushQuad(out, [at(a, look.height), at(b, look.height), at(d, look.height), at(c, look.height)], soil);
+  const lip = look.trim.cap.lip / look.width;
+  const red = new THREE.Color(look.trim.cap.color);
+  const [ai, bi, ci, di] = [between(a, c, lip), between(b, d, lip), between(a, c, 1 - lip), between(b, d, 1 - lip)];
+  pushQuad(out, [at(a, look.height), at(b, look.height), at(bi, look.height), at(ai, look.height)], red);
+  pushQuad(out, [at(ai, look.height), at(bi, look.height), at(di, look.height), at(ci, look.height)], soil);
+  pushQuad(out, [at(ci, look.height), at(di, look.height), at(d, look.height), at(c, look.height)], red);
+}
+
+const segmentOn = (look, index) => !look.segment || index % (look.segment.on + look.segment.off) < look.segment.on;
+const segmentEdge = (look, index, total) => look.segment && (index === total - 1 || !segmentOn(look, index + 1));
+const segmentStart = (look, index) => look.segment && (index === 0 || !segmentOn(look, index - 1));
+
+function boxPiece(out, look, layers, corners) {
+  const [a, b, c, d] = corners;
+  const at = (point, y) => [point.x, point.ground + y, point.z];
+  layers.forEach(({ from, to, color }) => {
+    pushQuad(out, [at(a, from), at(b, from), at(b, to), at(a, to)], color);
+    pushQuad(out, [at(c, from), at(d, from), at(d, to), at(c, to)], color);
+  });
+  topFace(out, look, corners, at);
+}
+
+function boxEnd(out, layers, [p, q]) {
+  const at = (point, y) => [point.x, point.ground + y, point.z];
+  layers.forEach(({ from, to, color }) => pushQuad(out, [at(p, from), at(q, from), at(q, to), at(p, to)], color));
+}
+
 function boxRun(run, look, config) {
   const out = { positions: [], colors: [] };
-  const [inner, outer] = [edgeLine(run, config.step, -look.width / 2), edgeLine(run, config.step, look.width / 2)];
-  const [side, top] = [new THREE.Color(look.color), new THREE.Color(look.soil ?? look.color)];
-  const level = (point, high) => (high ? point.ground + look.height : point.ground - config.sink);
+  const step = look.segment?.step ?? config.step;
+  const [inner, outer] = [edgeLine(run, step, -look.width / 2), edgeLine(run, step, look.width / 2)];
+  const layers = sideLayers(look, config.sink);
+  const total = inner.length - 1;
   inner.slice(1).forEach((b, index) => {
-    const [a, c, d] = [inner[index], outer[index], outer[index + 1]];
-    const at = (point, high) => [point.x, level(point, high), point.z];
-    pushQuad(out, [at(a, false), at(b, false), at(b, true), at(a, true)], side);
-    pushQuad(out, [at(c, false), at(d, false), at(d, true), at(c, true)], side);
-    pushQuad(out, [at(a, true), at(b, true), at(d, true), at(c, true)], top);
+    if (!segmentOn(look, index)) return;
+    const corners = [inner[index], b, outer[index], outer[index + 1]];
+    boxPiece(out, look, layers, corners);
+    if (segmentStart(look, index)) boxEnd(out, layers, [inner[index], outer[index]]);
+    if (segmentEdge(look, index, total)) boxEnd(out, layers, [b, outer[index + 1]]);
   });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(out.positions, 3));

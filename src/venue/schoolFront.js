@@ -4,19 +4,20 @@ import { chainLinkMaterial } from "./chainLink.js";
 import { fencePieces, hutPieces, parkedPieces, pillarPieces, signPieces } from "./schoolFence.js";
 import { hallPieces } from "./schoolHalls.js";
 import { SCHOOL_BARS, SCHOOL_PAINT } from "./schoolFrontConfig.js";
+import { BLOCK_COLORS, BLOCK_SKINS } from "./schoolBlocksConfig.js";
 import { hedgeRuns, schoolOf } from "./schoolFrontPlan.js";
 import { paintMesh } from "./schoolPaint.js";
 import { buildSchoolStreet } from "./schoolStreet.js";
 import { plantHedges } from "../city/plantPlanting.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54、86 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54、86、88 條。
 const BARS = "bars";
 
 function paintMeshes(pieces, textures) {
-  const skins = SCHOOL_PAINT.skins ?? {};
+  const skins = { ...SCHOOL_PAINT.skins, ...BLOCK_SKINS };
   const plain = pieces.filter((item) => !Object.hasOwn(skins, item.material));
-  const base = { palette: SCHOOL_PAINT.colors, texture: SCHOOL_PAINT.texture, meters: SCHOOL_PAINT.meters, roughness: SCHOOL_PAINT.roughness };
+  const base = { palette: { ...SCHOOL_PAINT.colors, ...BLOCK_COLORS }, texture: SCHOOL_PAINT.texture, meters: SCHOOL_PAINT.meters, roughness: SCHOOL_PAINT.roughness };
   const skinned = Object.entries(skins).map(([key, skin]) => [pieces.filter((item) => item.material === key), skin]).filter(([items]) => items.length > 0);
   return [paintMesh(plain, textures, base), ...skinned.map(([items, skin]) => paintMesh(items, textures, { ...base, ...skin }))];
 }

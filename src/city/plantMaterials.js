@@ -22,8 +22,9 @@ mat4 plantPlace = modelMatrix;
 const NEVER = 1e6;
 export const MESH_ONLY = Object.freeze([NEVER, NEVER + 1]);
 
-export function fadeBand(meshRange) {
-  return meshRange > 0 ? [meshRange - PLANT_LOD.fade, meshRange] : [-2, -1];
+// fade 沒給就用 PLANT_LOD.fade（見 docs/技術規範.md 第 9 節第 92 條：山林近處的樹範圍短，過渡帶要跟著縮）。
+export function fadeBand(meshRange, fade = PLANT_LOD.fade) {
+  return meshRange > 0 ? [meshRange - fade, meshRange] : [-2, -1];
 }
 
 export const fadeVertex = ([from, to]) => `

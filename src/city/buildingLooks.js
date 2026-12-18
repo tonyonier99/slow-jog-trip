@@ -165,7 +165,7 @@ function pushRailSlots(out, building, { color, every, width, low, high, proud },
   });
 }
 
-export function pushNamedDress(out, building, top, corridor) {
+export function pushNamedDress(out, building, top, corridor, real = { out, top }) {
   const look = building.named;
   if (!look) return;
   const fronts = corridor ? [corridor] : longEdges(building).filter(facingField);
@@ -177,10 +177,10 @@ export function pushNamedDress(out, building, top, corridor) {
   if (look.roofTower) pushRoofTower(out, building, top, look.roofTower);
   if (look.fascia) pushFascia(out, building, look.fascia);
   if (look.sawtooth) pushSawtooth(out, building, top, look.sawtooth);
-  if (look.porch) pushPorch(out, building, look.porch);
-  if (look.blocks) pushBlocks(out, building, look.blocks);
-  if (look.brim) pushBrim(out, building, top, look.brim);
-  if (look.models) pushCampusModels(out, building, look.models);
+  if (look.porch) pushPorch(real.out, building, look.porch);
+  if (look.blocks) pushBlocks(real.out, building, look.blocks);
+  if (look.brim) pushBrim(real.out, building, real.top, look.brim);
+  if (look.models) pushCampusModels(real.out, building, look.models);
   if (look.railSlots && corridor && QUALITY.id === "high") pushRailSlots(out, building, look.railSlots, [corridor]);
   if (corridor) pushCorridorExtras(out, building, top, corridor);
 }

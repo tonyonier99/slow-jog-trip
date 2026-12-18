@@ -3,10 +3,11 @@ import { box, beam, piece, posed, post } from "../city/landmarkParts.js";
 import { clipRing } from "../city/convexClip.js";
 import { palmRowOf } from "./palmRows.js";
 import { CHEVRON, CONE, LAMP_POST, PALM_PIT, STREET_COLORS, STREET_SKINS, TIN_FENCE } from "./schoolStreetConfig.js";
-import { postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
+import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
 import { paintMesh } from "./schoolPaint.js";
+import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 86 條。
+// 規則見 docs/技術規範.md 第 9 節第 86、91 條。
 
 function conePieces([x, z]) {
   const { foot, height, base, top, band, bandGrow, sides } = CONE;
@@ -41,16 +42,21 @@ function chevronPieces({ at, yaw }) {
   return [box("cabinet", cabinet, [cabinetShift, 0, 0]), ...legs, ...face].map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
+function armPieces() {
+  const { height, arm, head, headTilt } = LAMP_POST;
+  const segments = QUALITY.id === "low" ? arm.lowSegments : arm.segments;
+  const point = (share) => [arm.reach * share, height + arm.rise * Math.sin((share * Math.PI) / 2)];
+  const joints = Array.from({ length: segments + 1 }, (_, index) => point(index / segments));
+  const bends = joints.slice(1).map(([x, y], index) => beam("lampArm", [joints[index][0], joints[index][1], 0], [x, y, 0], [arm.thick, arm.thick]));
+  const [tipX, tipY] = joints[segments];
+  return [...bends, posed(box("lampHead", head, [head[0] * LAMP_POST.headShift, -head[1], 0]), { tilt: headTilt, at: [tipX, tipY, 0] })];
+}
+
 function lampPieces({ at, yaw }) {
-  const { height, yellow, radius, sides, arm, head } = LAMP_POST;
+  const { height, yellow, radius, sides } = LAMP_POST;
   const share = yellow / height;
   const waist = radius[0] + (radius[1] - radius[0]) * share;
-  const local = [
-    post("poleYellow", radius[0], yellow, [0, 0, 0], sides, waist),
-    post("poleGrey", waist, height - yellow, [0, yellow, 0], sides, radius[1]),
-    beam("poleGrey", [0, height - arm.rise, 0], [arm.reach, height, 0], [arm.thick, arm.thick]),
-    box("lampHead", head, [arm.reach, height - head[1], 0]),
-  ];
+  const local = [post("poleYellow", radius[0], yellow, [0, 0, 0], sides, waist), post("poleGrey", waist, height - yellow, [0, yellow, 0], sides, radius[1]), ...armPieces()];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
@@ -81,7 +87,7 @@ export function buildSchoolStreet(venueId, textures) {
   if (!street) return [];
   const tins = street.tins.flatMap(segmentsOf).map(tinSegment);
   const pits = pitSpots(venueId, street);
-  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...street.lamps.flatMap(lampPieces), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
+  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...lampsOf(street).flatMap(lampPieces), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
   const meshes = [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
   if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
   if (pits.length > 0) meshes.push(pitGrass(pits, street.palmPits.yaw, textures));

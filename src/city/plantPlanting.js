@@ -41,7 +41,7 @@ function meshTier(kit, placements, band, range) {
 function plantSet(kits, groups, ranges) {
   const live = groups.filter(({ placements }) => placements.length > 0);
   if (live.length === 0) return [];
-  const band = fadeBand(ranges.meshRange);
+  const band = fadeBand(ranges.meshRange, ranges.fade);
   const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => meshTier(kits[id], placements, band, ranges.meshRange)) : [];
   return [...meshes, impostors(live.map(({ id }) => kits[id]), live, ranges, band)];
 }
@@ -86,8 +86,8 @@ export function plantGrandTrees(kits, placements) {
   return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];
 }
 
-export function plantShrubs(kits, placements, factor, meshRange = PLANT_LOD.shrubMesh) {
-  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], { ...SHRUB_RANGES(), meshRange: Math.min(meshRange, PLANT_LOD.shrubMesh) });
+export function plantShrubs(kits, placements, factor, meshRange = PLANT_LOD.shrubMesh, fade = undefined) {
+  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], { ...SHRUB_RANGES(), meshRange: Math.min(meshRange, PLANT_LOD.shrubMesh), fade });
 }
 
 function modulesAlong(run) {
@@ -112,8 +112,8 @@ export function plantHedges(kits, runs) {
   return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar })];
 }
 
-export function plantWoods(kits, placements, meshRange) {
+export function plantWoods(kits, placements, meshRange, fade = undefined) {
   const ids = [...new Set(placements.map((item) => item.look.kit))].filter((id) => kits[id]);
   const groups = ids.map((id) => ({ id, placements: resized(placements.filter((item) => item.look.kit === id), PLANT_SIZES.streetScale) }));
-  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar });
+  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar, fade });
 }

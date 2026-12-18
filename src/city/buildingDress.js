@@ -7,6 +7,7 @@ import { QUALITY } from "../quality.js";
 import { pushNamedDress } from "./buildingLooks.js";
 import { ROW } from "./rowLayout.js";
 import { hasArcade } from "./arcade.js";
+import { liftFrom, storeyLift } from "./storeyLift.js";
 
 const between = ([low, high], share) => low + (high - low) * share;
 const ledge = () => (CITY.leanDress ? pushSlab : pushBox);
@@ -134,8 +135,18 @@ function pushCanopies(out, building, tone, skip) {
     });
 }
 
+const emptyOut = () => ({ position: [], normal: [], color: [] });
+
+// 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟，照層畫的部分換算高度，照實際公尺寫的模型（real）原樣併上。
+function joined(out, real, building) {
+  if (out === real) return out;
+  liftFrom(out.position, 0, storeyLift(building));
+  return { position: [...out.position, ...real.position], normal: [...out.normal, ...real.normal], color: [...out.color, ...real.color] };
+}
+
 export function dressOf(building, toneHex, { top, flat }) {
-  const out = { position: [], normal: [], color: [] };
+  const out = emptyOut();
+  const real = building.storeys ? emptyOut() : out;
   const tone = new THREE.Color(toneHex);
   const roof = building.levels * CITY.levelHeight;
   const corridor = corridorEdge(building);
@@ -144,10 +155,10 @@ export function dressOf(building, toneHex, { top, flat }) {
   if (corridor) pushShades(out, building, tone, corridor);
   else if (QUALITY.id === "high" && !sloped) pushBands(out, building, tone, corridor);
   if (!sloped) pushCanopies(out, building, tone, corridor);
-  pushNamedDress(out, building, top, corridor);
-  if (!flat) return out;
+  pushNamedDress(out, building, top, corridor, { out: real, top: storeyLift(building)(top) });
+  if (!flat) return joined(out, real, building);
   if (top > roof) pushCoping(out, building, tone, top);
   pushRoofHouse(out, building, tone, roof);
   if (QUALITY.id === "high") pushCondensers(out, building, roof);
-  return out;
+  return joined(out, real, building);
 }

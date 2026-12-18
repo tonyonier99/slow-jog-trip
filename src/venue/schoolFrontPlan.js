@@ -16,7 +16,7 @@ const rectRing = (frame, [x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [
 
 export function hallSolids(hall) {
   const frame = hallFrame(hall);
-  if (hall.kind === "gym") return [rectRing(frame, [0, frame.length], [0, hall.depth])];
+  if (hall.kind !== "pool") return [rectRing(frame, [-(hall.front ?? 0), frame.length], [0, hall.depth])];
   return [hall.hall, hall.annex, hall.shed].map(({ x, z }) => rectRing(frame, x, z));
 }
 

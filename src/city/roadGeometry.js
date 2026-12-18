@@ -1,3 +1,4 @@
+// 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.centreLines：指定路名的中線改黃色；沒設定的地點照舊）。
 import * as THREE from "three";
 import { CITY, CROSSWALK, ROAD_DETAIL, ROADS } from "./cityConfig.js";
 import { tintedCopy } from "./paving.js";
@@ -75,17 +76,28 @@ function lineOffsets(profile) {
   return [...edges, ...dividers];
 }
 
-function markings(roads, probe) {
-  const strip = createStrip();
-  roads.forEach(({ road, profile, index }) => {
-    if (!profile.drivable || setts(road)) return;
-    lineOffsets(profile).forEach(({ offset, dashed }) => {
-      offsetPieces(road.line, offset, ROAD_DETAIL.lineStep).forEach((piece) => {
-        if (dashed && piece.order % 2 === 1) return;
-        if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid))) return;
-        strip.quad(piece.a, piece.b, ROAD_DETAIL.lineWidth, lineY(profile));
-      });
+const CENTRE_SNAP = 0.01;
+const centreRuleOf = (road) => (CITY.centreLines ?? []).find((rule) => rule.name === road.name) ?? null;
+const centreOffsets = (rule) => (rule.gap ? [-rule.gap / 2, rule.gap / 2] : [0]).map((offset) => ({ offset, dashed: rule.dashed }));
+
+function paintLines(entry, lines, strip, probe) {
+  const { road, profile, index } = entry;
+  lines.forEach(({ offset, dashed }) => {
+    offsetPieces(road.line, offset, ROAD_DETAIL.lineStep).forEach((piece) => {
+      if (dashed && piece.order % 2 === 1) return;
+      if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid))) return;
+      strip.quad(piece.a, piece.b, ROAD_DETAIL.lineWidth, lineY(profile));
     });
+  });
+}
+
+function markings(roads, probe, yellow) {
+  const strip = createStrip();
+  roads.forEach((entry) => {
+    if (!entry.profile.drivable || setts(entry.road)) return;
+    const rule = centreRuleOf(entry.road);
+    paintLines(entry, lineOffsets(entry.profile).filter(({ offset }) => !rule || Math.abs(offset) > CENTRE_SNAP), strip, probe);
+    if (rule) paintLines(entry, centreOffsets(rule), yellow, probe);
   });
   return strip;
 }
@@ -109,11 +121,13 @@ function crosswalks(plan, probe, strip) {
 export function buildRoads(plan, probe, mats) {
   const roads = plan.roads.map((road, index) => ({ road, index, profile: profileOf(road) })).filter(({ profile }) => profile);
   const marked = CITY.roadMarks ? markedRoads(roads, probe, CITY.roadMarks, withPaintWear) : null;
-  const paint = marked?.white ?? markings(roads, probe);
+  const yellow = createStrip();
+  const paint = marked?.white ?? markings(roads, probe, yellow);
   crosswalks(plan, probe, paint);
   const group = new THREE.Group();
   if (CITY.pathLook) group.add(buildRiverPaths(plan, mats.concrete));
   group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   if (marked) group.add(...marked.extra);
+  if (!yellow.isEmpty()) group.add(yellow.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.centreYellow, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   return group;
 }

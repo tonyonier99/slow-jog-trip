@@ -1,6 +1,7 @@
 import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
 import { SCHOOL_REPLACES } from "./schoolFrontConfig.js";
 import { BOUND_SITES } from "./campusBoundsConfig.js";
+import { PLAZA_SITES } from "./campusPlazaConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -75,7 +76,7 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "stops", "edgeStops", "solids", "stepPads"]);
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({
@@ -98,6 +99,7 @@ export const CAMPUS_GATES = Object.freeze({
       }),
       ...GROUND_SITES.fengchia.map(site),
       ...BOUND_SITES.fengchia.map(site),
+      ...PLAZA_SITES.fengchia.map(site),
     ]),
   }),
   meilun: Object.freeze({

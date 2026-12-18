@@ -1,4 +1,7 @@
 // 出處：docs/技術規範.md 第 9 節第 25、29、30、32、60、79、80 條（操場周邊建築照實景照片；人文、電通、資電三棟搬到 campusHallLooks.js）。
+import { lifted } from "./campusMassConfig.js";
+import { SCIENCE_EXTRA } from "./campusHallModels.js";
+
 const look = (spec) => Object.freeze(spec);
 
 const FENGCHIA_BRICK = 0x9b4b3b;
@@ -12,7 +15,6 @@ export const NAMED_LOOKS = Object.freeze({
     look({
       name: "理學大樓",
       shop: false,
-      levels: 5,
       tone: 0xebe4d0,
       wall: "white_stucco_02",
       corridor: true,
@@ -24,8 +26,9 @@ export const NAMED_LOOKS = Object.freeze({
       eave: Object.freeze({ out: 0.9, thick: 0.28, color: 0xe9e8e2 }),
       posts: Object.freeze({ every: 7.2, size: 0.38, color: 0xeeede8 }),
       drips: Object.freeze({ every: 2.6, width: 0.55, length: 1.2, stain: 0.64, spread: Object.freeze([0.5, 1.5]), lift: 0.006 }),
+      models: lifted(SCIENCE_EXTRA),
     }),
-    look({ name: "天主教立德中心", levels: 1, tone: 0xf0efea, colonnade: Object.freeze({ infill: FENGCHIA_BRICK, column: 0xf2f1ec, height: 2.9, every: 4.2, width: 0.5, out: 0.25, sill: 0.9 }) }),
+    look({ name: "天主教立德中心", tone: 0xf0efea, colonnade: Object.freeze({ infill: FENGCHIA_BRICK, column: 0xf2f1ec, height: 2.9, every: 4.2, width: 0.5, out: 0.25, sill: 0.9 }) }),
   ]),
   meilun: Object.freeze([
     look({

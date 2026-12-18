@@ -1,4 +1,4 @@
-// 地點 meilunshan（顯示名稱在 src/config.js 的 SESSION.scenes）的地面高低與入口設定。規則見 docs/技術規範.md 第 9 節第 71、72 條。
+// 地點 meilunshan（顯示名稱在 src/config.js 的 SESSION.scenes）的地面高低與入口設定。規則見 docs/技術規範.md 第 9 節第 71、72、92 條。
 import { STATUE_SIGN } from "./meilunshanSigns.js";
 
 const point = (x, z) => Object.freeze([x, z]);
@@ -7,6 +7,31 @@ const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 const XINXING_EDGE = line([106, 54.5], [86, 62.2], [48.1, 87.1], [20, 107.9], [-29.8, 145], [-47.6, 158.4]);
 
 const NORTH_CURVE_EDGE = line([73.4, 47.6], [19.5, 89.0]);
+
+// 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92 條）：沿路一道石砌坡面，往後 7 公尺內全高、再 7 公尺漸回原地面；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
+export const START_SLOPE = Object.freeze({
+  ring: line([75.8, 78.0], [59.7, 88.6], [67.3, 100.1], [83.4, 89.5]),
+  base: line([77.4, 76.7], [58.2, 89.4]),
+  rise: 1.2,
+  flat: 7,
+  blend: 7,
+  bank: Object.freeze({ height: 1.1, scale: 4, seed: 11, clear: 0.4 }),
+  gone: line([68.2, 92.0], [75.4, 85.6]),
+});
+
+// 新興路南側倉庫：前緣往後退 1.5 公尺，木欄杆放在牆前（見 docs/技術規範.md 第 9 節第 92 條）；gone 是原本那棟裡面、新的外面的一點。
+export const WAREHOUSE_TRIM = Object.freeze({
+  gone: point(29.47, 112.44),
+  building: Object.freeze({ use: "yes", levels: null, name: null, ring: line([32.1, 111.7], [33.9, 114.4], [30.8, 116.4], [34.2, 121.4], [22.4, 129.3], [20.7, 126.7], [12.5, 132.2], [9.6, 127.8], [18.5, 121.9], [19.1, 122.9], [27.1, 117.5], [26.0, 115.7], [32.1, 111.7]) }),
+});
+
+// 草地與空地的真高低（見 docs/技術規範.md 第 9 節第 92 條）：雕塑東側草地、新興路西段鐵皮屋前空地。height 是起伏幅度（公尺），離路與房子 clear 公尺內不動，再 edge 公尺漸變。
+const swell = (ring, height, scale, seed) => Object.freeze({ ring, height, scale, seed, clear: 1.2, edge: 3 });
+const SWELLS = Object.freeze([
+  swell(line([89, 66], [111, 56], [150, 40], [134, 66], [110, 90]), 0.55, 7, 3),
+  swell(line([-30, 152], [-8, 137], [6, 127], [10, 131], [-4, 146], [-22, 160]), 0.45, 6, 7),
+  { ...swell(START_SLOPE.ring, START_SLOPE.bank.height, START_SLOPE.bank.scale, START_SLOPE.bank.seed), clear: START_SLOPE.bank.clear, late: true },
+]);
 
 const lowered = (...points) => Object.freeze(points.map((item) => Object.freeze(item)));
 const NORTH_DIPS = Object.freeze([Object.freeze({ reach: 1.5, line: lowered([111.8, 54.5, 0], [94.8, 47.7, 1.0], [75.2, 50, 2.1], [60, 61.7, 2.65], [45, 73.2, 2.75], [30, 84.7, 1.65], [15, 96.3, 0.6], [4.6, 98, 0]) })]);
@@ -29,7 +54,7 @@ export const MOSAIC_WALL = Object.freeze({
   }),
   wave: Object.freeze({ scale: 7, navy: 0.3, swing: 0.1 }),
   stone: Object.freeze({ size: 0.34, mortar: 0.035 }),
-  mural: Object.freeze({ spacing: 4.2, radius: 0.5, at: 0.62, band: 0.22, grey: 0.35 }),
+  mural: Object.freeze({ spacing: 4.2, radius: 0.38, at: 0.62, band: 0.22, grey: 0.8 }),
   speckle: 0.035,
   roughness: 0.55,
   fillTint: 0x55663a,
@@ -42,12 +67,14 @@ export const WALL_RAIL = Object.freeze({
 
 export const MEILUNSHAN_GROUND = Object.freeze({
   grid: "assets/city/meilunshan/ground",
+  swells: SWELLS,
   grade: Object.freeze({ sample: 1, passes: 700, join: 1.5, maxGrade: 0.13, limit: Object.freeze(["lane", "street"]), segment: 4, apron: 2.5, blend: 6, maxSlope: 0.5, reach: 12, bucket: 10, area: Object.freeze([-125, -170, 120, 170]), areaFade: 25, dips: NORTH_DIPS }),
   wall: MOSAIC_WALL,
   rail: WALL_RAIL,
   ledges: Object.freeze([
-    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 1.9, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "wave", "plain", "stone", "stone", "tip"]) }),
-    Object.freeze({ id: "west", ring: line([20, 107.9], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 1.7, flat: 3, blend: 9, rail: true, faces: Object.freeze(["wave", "wave"]) }),
+    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 1.9, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "plain", "stone", "stone", "tip"]) }),
+    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 1.7, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave"]) }),
+    Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
     Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["mural"]) }),
   ]),
 });
@@ -68,15 +95,17 @@ const one = (value) => Object.freeze([value]);
 const pickHome = (at, look) => Object.freeze({ at: point(...at), kind: "home", look: Object.freeze(look) });
 const pickShed = (at, tinLook, extra = {}) => Object.freeze({ at: point(...at), kind: "shed", tin: tinLook, look: Object.freeze(extra) });
 const QUIET = Object.freeze({ ...HOME_DETAIL, balcony: 0, cage: 0, laundry: 0 });
+const pickPlain = (at, look) => Object.freeze({ at: point(...at), kind: "plain", look: Object.freeze(look) });
+const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: one("white_stucco_02"), tones: one(0xe8e5dc), roofColor: 0x9a9c9c, pitchedRoof: null });
 
-// 逐棟指定：見 docs/技術規範.md 第 9 節第 87 條。
+// 逐棟指定：見 docs/技術規範.md 第 9 節第 87、92 條（起跑點遠處兩棟大樓改淺色）。
 const PICKS = Object.freeze([
   pickHome([61.0, 97.0], { levels: Object.freeze([1, 1]), wallTextures: one("dark_wooden_planks"), tones: one(0xe2dacd), roofColor: 0x6d8290, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 0.7 }), detail: Object.freeze({ ...QUIET, cooler: 0, hood: 0 }), windowWide: Object.freeze([0.62, 0.7]), windowTall: Object.freeze([0.55, 0.6]) }),
   pickHome([54.3, 102.5], { levels: Object.freeze([2, 2]), wallTextures: one("beige_wall_001"), tones: one(0xe6dcc0), roofColor: 0x7d5a3c, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 1.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.6 }) }),
   pickHome([86.9, 83.2], { levels: Object.freeze([1, 1]), wallTextures: one("white_stucco_02"), tones: one(0xeeede8), roofColor: 0x9a9c9c, pitchedRoof: null, detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) }),
-  pickShed([68.2, 92.0], tin(0x7e4a36, 0x8f5a42, [0xb9b2a4])),
-  pickShed([75.4, 85.6], tin(0x5f6e70, 0x76868a, [0xc4c8c4])),
   pickShed([21.5, 121.3], tin(0xa3adb2, 0xb4bec3, [0xc6d6df]), { rise: 1.8 }),
+  pickPlain([291.1, -9.8], FAR_EAST),
+  pickPlain([318.6, -34.0], FAR_EAST),
 ]);
 
 export const XINXING_SOUTH = Object.freeze({

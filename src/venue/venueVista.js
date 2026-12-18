@@ -83,7 +83,7 @@ function rangeGeometry(range) {
   return { geometry, peak };
 }
 
-const { gully, canopy, city: cityLook } = VISTA;
+const { gully, canopy, city: cityLook, fringeGrid: grid } = VISTA;
 
 const GULLIES = `
 {
@@ -95,15 +95,26 @@ const GULLIES = `
   diffuseColor.rgb *= 1.0 + uCanopy * (grain - 0.5) * 2.0 * (1.0 - smoothstep(${glsl(canopy.fade[0])}, ${glsl(canopy.fade[1])}, length(fwidth(cg))));
   float storey = vSpot.y / max(uFloor, 0.001);
   float rows = smoothstep(${glsl(cityLook.band[0])}, ${glsl(cityLook.band[1])}, fract(storey)) * (1.0 - smoothstep(${glsl(cityLook.band[2])}, ${glsl(cityLook.band[3])}, fract(storey)));
-  diffuseColor.rgb *= 1.0 - uWindows * rows * (1.0 - smoothstep(${glsl(cityLook.fade[0])}, ${glsl(cityLook.fade[1])}, fwidth(storey)));
+  float cols = 1.0;
+  float slab = 0.0;
+  if (uColumns > 0.0) {
+    vec3 facing = normalize(cross(dFdx(vSpot), dFdy(vSpot)));
+    float side = 1.0 - step(0.5, abs(facing.y));
+    float cell = fract((abs(facing.x) > abs(facing.z) ? vSpot.z : vSpot.x) / uColumns);
+    cols = side * smoothstep(${glsl(grid.cols[0])}, ${glsl(grid.cols[1])}, cell) * (1.0 - smoothstep(${glsl(grid.cols[2])}, ${glsl(grid.cols[3])}, cell));
+    slab = side * (1.0 - smoothstep(0.0, ${glsl(grid.slab)}, fract(storey)));
+  }
+  float near = 1.0 - smoothstep(${glsl(cityLook.fade[0])}, ${glsl(cityLook.fade[1])}, fwidth(storey));
+  diffuseColor.rgb *= 1.0 - uWindows * rows * cols * near;
+  diffuseColor.rgb *= 1.0 + ${glsl(grid.slabLift)} * slab * near;
 }`;
 
-function hazeMaterial({ haze, peak, detail = 0, floor = 0, windows = 0, canopy: grain = 0, follow = true }) {
+function hazeMaterial({ haze, peak, detail = 0, floor = 0, windows = 0, canopy: grain = 0, follow = true, columns = 0 }) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, depthWrite: !follow });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uHaze: { value: haze }, uPeak: { value: peak }, uDetail: { value: detail }, uFloor: { value: floor }, uWindows: { value: windows }, uCanopy: { value: grain } });
+    Object.assign(shader.uniforms, { uHaze: { value: haze }, uPeak: { value: peak }, uDetail: { value: detail }, uFloor: { value: floor }, uWindows: { value: windows }, uCanopy: { value: grain }, uColumns: { value: columns } });
     shader.vertexShader = after(after(shader.vertexShader, "#include <common>", "varying vec3 vSpot;"), "#include <begin_vertex>", `vSpot = position; ${follow ? FOLLOW : ""}`);
-    const head = after(shader.fragmentShader, "#include <common>", `uniform float uHaze; uniform float uPeak; uniform float uDetail; uniform float uFloor; uniform float uWindows; uniform float uCanopy; varying vec3 vSpot; ${NOISE}`);
+    const head = after(shader.fragmentShader, "#include <common>", `uniform float uHaze; uniform float uPeak; uniform float uDetail; uniform float uFloor; uniform float uWindows; uniform float uCanopy; uniform float uColumns; varying vec3 vSpot; ${NOISE}`);
     shader.fragmentShader = instead(after(head, "#include <color_fragment>", GULLIES), "#include <fog_fragment>", `float vRise = vSpot.y; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, clamp(uHaze + ${VISTA.footMist.add.toFixed(3)} * (1.0 - smoothstep(0.0, ${VISTA.footMist.rise.toFixed(3)} * uPeak, vRise)), 0.0, 1.0));`);
   };
   material.customProgramCacheKey = () => (follow ? "venue-vista" : "venue-vista-fixed");
@@ -118,7 +129,7 @@ function placed(geometry, material, order) {
 }
 
 function fringeMesh(fringe, city) {
-  const mesh = new THREE.Mesh(fringeGeometry(fringe, city), hazeMaterial({ haze: fringe.haze, peak: 1, floor: city.levelHeight, windows: VISTA.city.windows, follow: false }));
+  const mesh = new THREE.Mesh(fringeGeometry(fringe, city), hazeMaterial({ haze: fringe.haze, peak: 1, floor: city.levelHeight, windows: grid.windows, follow: false, columns: grid.columns }));
   mesh.receiveShadow = false;
   return mesh;
 }

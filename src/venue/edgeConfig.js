@@ -12,7 +12,7 @@ export const RAILING = Object.freeze({
   stopEvery: 1,
 });
 
-export const STONE_WALL = Object.freeze({ material: "rock", cap: Object.freeze([0.55, 0.08]), radius: 0.35, stopEvery: 1 });
+export const STONE_WALL = Object.freeze({ material: "rock", cap: Object.freeze([0.55, 0.08]), radius: 0.35, stopEvery: 1, pier: Object.freeze({ size: Object.freeze([0.75, 1.45]), cap: Object.freeze([0.9, 0.12]) }), hedgeTrim: 1.4 });
 
 export const PALISADE = Object.freeze({
   height: 1.5,
@@ -107,9 +107,13 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.1, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.2, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
-        Object.freeze({ from: Object.freeze([104, -256.5]), to: Object.freeze([104.1, -256.6]), every: 5, scale: 1.35 }),
+        Object.freeze({ from: Object.freeze([105.5, -252.5]), to: Object.freeze([105.6, -252.6]), every: 5, scale: 1.35 }),
         Object.freeze({ from: Object.freeze([69.1, -240]), to: Object.freeze([79, -252.5]), every: 7, scale: 1.15 }),
         Object.freeze({ from: Object.freeze([101, -281]), to: Object.freeze([119.6, -305]), every: 8, scale: 1.2 }),
+        Object.freeze({ from: Object.freeze([116.0, -275.0]), to: Object.freeze([135.6, -300.3]), every: 6.4, scale: 1.05 }),
+        Object.freeze({ from: Object.freeze([79.9, -227.6]), to: Object.freeze([97.1, -249.7]), every: 5.6, scale: 1.3 }),
+        Object.freeze({ from: Object.freeze([120.0, -243.9]), to: Object.freeze([128.7, -237.2]), every: 10, scale: 1.35, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([133.0, -248.5]), to: Object.freeze([133.1, -248.6]), every: 5, scale: 1.45 }),
         Object.freeze({ from: Object.freeze([-150, -358]), to: Object.freeze([340, -358]), every: 13, scale: 1.25, fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -5.5, every: 7, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -12, every: 9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
@@ -119,14 +123,16 @@ export const EDGE = Object.freeze({
       shrubs: Object.freeze([
         Object.freeze({ from: Object.freeze([-126.1, 44.1]), to: Object.freeze([-41.9, 110.1]), every: 1.9, scale: 1.45 }),
         Object.freeze({ from: Object.freeze([-123.7, 41.1]), to: Object.freeze([-39.5, 107.1]), every: 2.3, scale: 1.8, fullOnly: true }),
-        Object.freeze({ from: Object.freeze([109.5, -270.6]), to: Object.freeze([129.4, -295.6]), every: 1.5, scale: 1.3 }),
+        Object.freeze({ from: Object.freeze([109.5, -270.6]), to: Object.freeze([129.4, -295.6]), every: 1.1, scale: 1.4 }),
+        Object.freeze({ from: Object.freeze([111.4, -270.2]), to: Object.freeze([133.6, -298.8]), every: 1.6, scale: 1.25, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([77.4, -228.5]), to: Object.freeze([96.6, -253.2]), every: 1.5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([71, -236.5]), to: Object.freeze([80, -248]), every: 2.4, scale: 1.2, fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -2.8, every: 2.6, scale: 0.9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 2.9, every: 1.9, scale: 1.25, clip: Object.freeze([-40, 215, -90, 180]) }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 4.4, every: 2.3, scale: 1.5, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
       ]),
     }),
-    areas: Object.freeze([Object.freeze({ kind: "lot", ring: Object.freeze([[-55.7, -98.9], [-103.4, -47.6], [-133.8, -75.9], [-86.1, -127.1], [-55.7, -98.9]].map((point) => Object.freeze(point))), lowCars: false })]),
+    areas: Object.freeze([Object.freeze({ kind: "lot", ring: Object.freeze([[-55.7, -98.9], [-103.4, -47.6], [-133.8, -75.9], [-86.1, -127.1], [-55.7, -98.9]].map((point) => Object.freeze(point))), lowCars: false }), Object.freeze({ kind: "lot", ring: Object.freeze([[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3], [121.8, -263.3]].map((point) => Object.freeze(point))), lowCars: false })]),
     standBack: 0,
     stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([25.2, -202.8]), Object.freeze([-37.5, -122.8])]), size: Object.freeze([0.45, 1.25]), hedge: 0.9 })]),
   }),

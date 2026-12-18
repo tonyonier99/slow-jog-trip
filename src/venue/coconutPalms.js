@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
-import { COCONUT_PALM } from "./palmConfig.js";
+import { COCONUT_PALM, PALM_ROWS } from "./palmConfig.js";
+import { CITY } from "../city/cityConfig.js";
 import { leafCardMesh } from "../city/palmFronds.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 57 條；葉子改用葉片卡見第 59 條。
@@ -78,6 +79,16 @@ function nuts(sink, top, seed) {
   });
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 91 條（PALM_ROWS 該場地有 crownVary 才讓每棵樹冠不同，沒設定照舊）。
+function variedCrown(crown, seed) {
+  const vary = PALM_ROWS[CITY.venue]?.crownVary;
+  if (!vary) return crown;
+  const scale = between(vary.length, hash(seed, 21));
+  const fronds = Math.round(crown.fronds * between(vary.fronds, hash(seed, 22)) / COCONUT_PALM.crown.fronds);
+  const elevationDeg = [between(vary.top, hash(seed, 24)), crown.elevationDeg[1]];
+  return { ...crown, length: crown.length.map((value) => value * scale), droop: between(vary.droop, hash(seed, 23)), fronds, elevationDeg };
+}
+
 export function coconutPieces(spots, level = "near") {
   const spec = detail(level);
   return spots.map((base, index) => {
@@ -86,7 +97,7 @@ export function coconutPieces(spots, level = "near") {
     const style = styleOf(base);
     const top = trunk(sink, base, seed, spec.sides);
     if (QUALITY.id !== "low" && level !== "far" && style?.nuts !== false) nuts(sink, top, seed);
-    return { root: [base[0], base[1]], position: sink.position, color: sink.color, crown: { top, seed, crown: style ? { ...spec, ...style.crown } : spec } };
+    return { root: [base[0], base[1]], position: sink.position, color: sink.color, crown: { top, seed, crown: style ? { ...spec, ...style.crown } : variedCrown(spec, seed) } };
   });
 }
 

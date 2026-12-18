@@ -16,6 +16,7 @@ import { withShadowProxy } from "./shadowProxy.js";
 import { splitIntoTiles } from "./tileSplit.js";
 import { QUALITY } from "../quality.js";
 import { pushGroundStrip } from "./groundWalls.js";
+import { groundKnots, liftFrom, storeyLift } from "./storeyLift.js";
 
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -83,7 +84,7 @@ export function describeBuildings(plan, probe) {
       const wall = named?.wall ?? pickOf(named?.walls, index, 4) ?? district?.wallFor?.(building, index) ?? pickOf(look.wallTextures, index, 4);
       const rowEdges = withRowUnits({ use: building.use, levels, units: building.units, name: building.name, area: ringArea(ring) }, edges);
       const roof = roofKindOf(ring, edges, named, index);
-      return { index, ring, levels, edges: rowEdges, district, named, roof, variant: rowVariant(index), use: building.use, name: building.name, opening, wall, center, tone: named?.tone ?? pickOf(named?.tones, index, 2) ?? pickOf(look.tones, index, 2) };
+      return { index, ring, levels, storeys: named?.ramp ? null : building.storeys ?? null, edges: rowEdges, district, named, roof, variant: rowVariant(index), use: building.use, name: building.name, opening, wall, center, tone: named?.tone ?? pickOf(named?.tones, index, 2) ?? pickOf(look.tones, index, 2) };
     })
     .filter(Boolean);
 }
@@ -135,6 +136,13 @@ function wallQuad(buffers, { a, b, length, normal, from = 0 }, [low, high, highB
 }
 
 
+// 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟，牆在一樓的換算折點切開，換算後貼圖座標仍是直線。
+function wallBands(building, from, top) {
+  const cuts = building.storeys ? groundKnots(building.storeys).map(([at]) => at).filter((at) => at > from && at < top) : [];
+  const marks = [from, ...cuts, top];
+  return marks.slice(1).map((high, index) => [marks[index], high]);
+}
+
 function edgeSeed(seed, edge, building) {
   if (!edge.rowUnits) return seed;
   const [wide, tall, flags] = seed.window;
@@ -155,7 +163,7 @@ function pushWalls(buffers, building, color, seed) {
     const openings = groundOpenings(building, edge);
     if (!hasArcade(edge)) {
       if (openings) pushGroundStrip(buffers, edge, [0, CITY.levelHeight], openings, paint, wallQuad);
-      wallQuad(buffers, edge, [openings ? CITY.levelHeight : 0, top], paint);
+      wallBands(building, openings ? CITY.levelHeight : 0, top).forEach((band) => wallQuad(buffers, edge, band, paint));
       return;
     }
     wallQuad(buffers, edge, [CITY.arcade.clear, top], paint);
@@ -313,9 +321,11 @@ export function buildBuildings(buildings, materials, roofs) {
     const walls = buffersFor(byWall, building.wall);
     const opening = building.opening;
     const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, (opening.lightFrame ? 1 : 0) + (building.named?.grille === false ? NO_GRILLE : 0)] };
+    const from = walls.position.length;
     pushWalls(walls, building, color.setHex(building.tone), seed);
     pushRoofBands(walls, building, seed);
     pushRoof(walls, tiled, building, seed);
+    if (building.storeys) liftFrom(walls.position, from, storeyLift(building));
     if (CITY.dress) pushDress(buffersFor(byWall, DRESS.wall), building, seed);
   });
   const group = new THREE.Group();

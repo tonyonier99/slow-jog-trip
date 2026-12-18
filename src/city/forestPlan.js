@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 73、81 條：沿路兩側排山林（路邊立體樹、後排樹牆、林下灌木與葉片卡、路面上方樹冠）。不引入 three。
+// 規則見 docs/技術規範.md 第 9 節第 73、81、92 條：沿路兩側排山林（路邊立體樹、後排樹牆、林下灌木與葉片卡、路面上方樹冠）。不引入 three。
 import { ROADS } from "./cityConfig.js";
 import { hash, insideRing, openRing } from "./planMath.js";
 import { ringTester } from "./ringIndex.js";
@@ -49,9 +49,10 @@ function areaTest(plan, forest) {
 function groundTest(plan, probe, forest) {
   const inWoods = areaTest(plan, forest);
   const near = (x, z, radius, test) => test(x, z) || ROUND.some(([dx, dz]) => test(x + dx * radius, z + dz * radius));
-  const cleared = (x, z) => forest.clearings.some(({ at, radius }) => Math.hypot(x - at[0], z - at[1]) < radius) || (forest.bare ?? []).some((ring) => insideRing(x, z, ring));
+  const grove = (x, z) => (forest.groves ?? []).some((ring) => insideRing(x, z, ring));
+  const cleared = (x, z) => forest.clearings.some(({ at, radius }) => Math.hypot(x - at[0], z - at[1]) < radius) || (!grove(x, z) && (forest.bare ?? []).some((ring) => insideRing(x, z, ring)));
   return (x, z) =>
-    inWoods(x, z) &&
+    (inWoods(x, z) || grove(x, z)) &&
     !cleared(x, z) &&
     !probe.inWater(x, z) &&
     !near(x, z, forest.roadClear, probe.onRoadSurface) &&
@@ -153,6 +154,21 @@ function crowns(roads, forest, ok) {
   return thinned(out, crown.spacing * 0.6);
 }
 
+function groveFill(forest, spacing, salt) {
+  const out = [];
+  (spacing ? forest.groves ?? [] : []).forEach((ring, ringIndex) => {
+    const [xs, zs] = [ring.map(([x]) => x), ring.map(([, z]) => z)];
+    for (let x = Math.min(...xs); x <= Math.max(...xs); x += spacing) {
+      for (let z = Math.min(...zs); z <= Math.max(...zs); z += spacing) {
+        const key = salt + ringIndex * 7919 + Math.round(x * 31) * 131 + Math.round(z * 17);
+        const spot = { x: x + (hash(key, 1) - 0.5) * spacing, z: z + (hash(key, 2) - 0.5) * spacing, key };
+        if (insideRing(spot.x, spot.z, ring)) out.push(spot);
+      }
+    }
+  });
+  return out;
+}
+
 export function planForest(plan, probe, forest) {
   if (!forest) return null;
   const ok = groundTest(plan, probe, forest);
@@ -167,8 +183,8 @@ export function planForest(plan, probe, forest) {
   return Object.freeze({
     edge: edgeTrees,
     deep: trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep")),
-    shrubs: [...shrubs(keep(sideRow(roads, forest, shrub, shrub.gap, salt.shrub), shrub.spacing * 0.5), shrub, salt.shrub), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge)],
-    herbs: herbs(keep(sideRow(roads, forest, herb, herb.gap, salt.herb), herb.spacing * 0.45), forest, salt.herb),
+    shrubs: [...shrubs(keep([...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)], shrub.spacing * 0.5), shrub, salt.shrub), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge)],
+    herbs: herbs(keep([...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)], herb.spacing * 0.45), forest, salt.herb),
     crowns: crowns(roads, forest, ok),
     obstacles: edgeTrees.map(({ x, z, scale }) => ({ x, z, radius: edge.obstacle * scale })),
   });

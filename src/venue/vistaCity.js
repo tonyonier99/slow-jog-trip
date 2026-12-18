@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { hash } from "../city/planMath.js";
+import { blockOf } from "./vistaBlocks.js";
+
+export { blockOf };
 
 const between = ([low, high], share) => low + (high - low) * share;
 const DEG = Math.PI / 180;
 const FULL_TURN_DEG = 360;
-const DEFAULT_LEAN = 1.6;
 
 function boxPositions(radius, bearing, [width, depth], [base, height]) {
   const out = [Math.sin(bearing), -Math.cos(bearing)];
@@ -19,15 +21,6 @@ function boxPositions(radius, bearing, [width, depth], [base, height]) {
     [corner(r, 0, top), corner(l, 0, top), corner(l, depth, top), corner(r, depth, top)],
   ];
   return faces.flatMap(([a, b, c, d]) => [a, c, b, a, d, c]).flat();
-}
-
-export function blockOf(ring, city, index, width) {
-  const levels = Math.round(between(ring.levels, hash(ring.seed + index, 2) ** (ring.lean ?? DEFAULT_LEAN)));
-  const boxes = [{ size: [width, ring.depth], span: [0, levels * city.levelHeight] }];
-  if (!ring.crown || hash(ring.seed + index, 5) >= ring.crown.share) return boxes;
-  const { shrink, levels: extra } = ring.crown;
-  const rise = Math.round(between(extra, hash(ring.seed + index, 6))) * city.levelHeight;
-  return [...boxes, { size: [width * shrink, ring.depth * shrink], span: [levels * city.levelHeight, rise], inset: (ring.depth * (1 - shrink)) / 2 }];
 }
 
 export function cityRingGeometry(ring, city) {

@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 41 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、91 條。
 const at = (x, z) => Object.freeze([x, z]);
 const span = (from, to) => Object.freeze([from, to]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -19,7 +19,7 @@ export const SCHOOL_PAINT = Object.freeze({
     stone: 0x8f8f8a,
     wallGrey: 0xc9c7c0,
     tile: 0xf6f5f1,
-    sash: 0xb9bdbf,
+    sash: 0x596167,
     soil: 0x4a3f33,
     grout: 0xb39f94,
     bannerWhite: 0xe6e4dc,
@@ -62,7 +62,7 @@ export const POOL_HALL = Object.freeze({
   column: 0.3,
   columnEvery: 6,
   panel: Object.freeze({ low: 1.2, high: 12.4, out: 0.08 }),
-  rows: Object.freeze({ lifts: Object.freeze([1.4, 5.1, 8.8]), height: 2.3, width: 3.4, every: 4.2, out: 0.06, mullion: 0.08, light: 1.15, transom: 0.72, curtain: Object.freeze([0.72, 1]) }),
+  rows: Object.freeze({ lifts: Object.freeze([1.6, 5.3, 9.0]), height: 1.9, width: 3.4, every: 4.2, out: 0.06, mullion: 0.08, light: 1.15, transom: 0.72, curtain: Object.freeze([0.72, 1]) }),
   girt: Object.freeze({ at: 4.6, size: 0.14 }),
   valley: Object.freeze([0.4, 0.3]),
   annex: Object.freeze({ height: 7.2, band: Object.freeze([4.2, 5.6]), out: 0.05, cap: 0.2 }),
@@ -104,7 +104,7 @@ export const SCHOOL_BANNERS = Object.freeze({
 });
 
 export const GATE_PILLAR = Object.freeze({
-  size: Object.freeze([0.9, 7.6, 0.75]),
+  size: Object.freeze([1.1, 8.4, 0.75]),
   base: Object.freeze({ height: 1.5, grow: 0.14 }),
   joints: Object.freeze({ every: 0.32, columns: 3, width: 0.018, proud: 0.006 }),
   radius: 0.7,
@@ -120,22 +120,24 @@ export const SCHOOL_FRONT = Object.freeze({
   meilun: Object.freeze({
     halls: Object.freeze([
       Object.freeze({ kind: "gym", at: at(127.8, -154.7), toward: at(165.8, -203.5), depth: 31.15 }),
+      Object.freeze({ kind: "library", at: at(115.6, -270), toward: at(145.9, -308.5), depth: 26.3, front: 1.15 }),
+      Object.freeze({ kind: "arcade", at: at(46.4, -179.2), toward: at(104.1, -248.7), depth: 9.45 }),
       Object.freeze({ kind: "pool", at: at(175.1, -123.7), toward: at(108.4, -45.3), hall: Object.freeze({ x: span(6.7, 64.8), z: span(0, 27.8) }), annex: Object.freeze({ x: span(0, 6.7), z: span(0, 18.3) }), shed: Object.freeze({ x: span(64.8, 103), z: span(0, 13.4) }) }),
     ]),
     fences: Object.freeze([
       Object.freeze({ kind: "bed", line: line([1.6, -133.6], [18.1, -155.8], [45.3, -189.9]) }),
-      Object.freeze({ kind: "low", line: line([45.3, -189.9], [72.5, -223.9], [101.4, -260.8]) }),
-      Object.freeze({ kind: "low", line: line([106.9, -267.8], [111.8, -274.1]) }),
+      Object.freeze({ kind: "low", line: line([45.3, -189.9], [72.5, -223.9], [101.4, -260.8], [110.4, -253.9]) }),
+      Object.freeze({ kind: "low", line: line([115.05, -260.8], [106.9, -267.8], [111.8, -274.1]) }),
       Object.freeze({ kind: "bed", line: line([111.8, -274.33], [137.71, -307.62]) }),
       Object.freeze({ kind: "planter", line: line([138.2, -308], [160.8, -337]), banners: true }),
       Object.freeze({ kind: "bars", line: line([182.2, -117], [225.0, -163.1], [299.1, -243.2]) }),
       Object.freeze({ kind: "bars", line: line([192.2, -334.75], [303.9, -248.4], [299.1, -243.2]) }),
     ]),
-    huts: Object.freeze([Object.freeze({ at: at(112, -266.5), yaw: 2.478 })]),
-    parked: Object.freeze([Object.freeze({ from: at(106.6, -267.4), to: at(108.9, -265.4) })]),
-    pillars: Object.freeze([Object.freeze({ at: at(106.9, -267.8), yaw: 2.478 })]),
+    huts: Object.freeze([Object.freeze({ at: at(113.5, -250.5), yaw: 2.478 })]),
+    parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(117.5, -258.0) })]),
+    pillars: Object.freeze([Object.freeze({ at: at(115.5, -260.4), yaw: 2.478 })]),
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
   }),
 });
 
-export const SCHOOL_REPLACES = Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池"]) });
+export const SCHOOL_REPLACES = Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館"]) });

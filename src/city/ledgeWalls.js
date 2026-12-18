@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、72、84、87 條：擋土牆（馬賽克色塊拼貼、亂石、壁畫色塊）與牆頂欄杆。高度是絕對值，不再被地面抬一次。
+// 規則見 docs/技術規範.md 第 9 節第 71、72、84、87、92 條：擋土牆（馬賽克色塊拼貼、亂石、壁畫色塊）與牆頂欄杆。高度是絕對值，不再被地面抬一次。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GROUND } from "./groundConfig.js";
@@ -129,7 +129,7 @@ export function buildLedgeWalls(edges, look, rail, textures) {
   const { thickness, fill, fillLift } = GROUND.terraceWall;
   const meshes = [
     new THREE.Mesh(wall, mosaicMaterial(look, textures)),
-    new THREE.Mesh(flatGeometry(edges, [0, thickness], look.coping), fixedMaterial(look.colors.white)),
+    new THREE.Mesh(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, thickness], look.coping), fixedMaterial(look.colors.white)),
     new THREE.Mesh(flatGeometry(edges, [thickness, fill], fillLift, raised), refixed(withHillFloor(fixedMaterial(look.fillTint, 1), VERGE_FLOOR, textures))),
   ];
   const { posts, bars } = railGeometries(edges, rail, look.coping);

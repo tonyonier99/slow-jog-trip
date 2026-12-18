@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 57、68 條。
+// 規則見 docs/技術規範.md 第 9 節第 57、68、88 條。
 const at = (x, z) => Object.freeze([x, z]);
 const mark = (kind, from, to, width, pitch = 0, tone = null, filled = null) => Object.freeze({ kind, from: at(...from), to: at(...to), width, pitch, tone, filled: filled ? Object.freeze(filled) : null });
 
@@ -37,7 +37,8 @@ export const ROAD_TEXT = Object.freeze({
     word("路權民", -57, -66.5, -0.665),
     word("路權民", -73, -46.1, -0.665),
     word("路權民", 149.1, -330.8, -0.663),
-    word("路權民", 86.3, -249.3, -0.663),
+    word("路權民", 90.9, -258.3, -0.663),
+    word("路岸海", 181.3, -108.2, 2.392),
   ]),
 });
 

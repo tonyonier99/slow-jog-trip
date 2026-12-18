@@ -1,7 +1,8 @@
-// 規則見 docs/技術規範.md 第 9 節第 72、78 條（地面高低；載入加速）。不引入 three，檢查與工具也能用。
+// 規則見 docs/技術規範.md 第 9 節第 72、78、92 條（地面高低；載入加速）。不引入 three，檢查與工具也能用。
 import { GROUND } from "./groundConfig.js";
 import { distanceToSegment, insideRing, openRing, ringCenter } from "./planMath.js";
 import { withGrades } from "./groundGrade.js";
+import { withSwells } from "./groundSwell.js";
 import { edgeDistance, ringTester } from "./ringIndex.js";
 
 const META_FIELDS = Object.freeze(["cell", "west", "north", "columns", "rows", "base"]);
@@ -190,12 +191,13 @@ function steepest(heights, frame) {
   return most / frame.cell;
 }
 
-export function shapeGround(grid, side, { pads = [], ledges = [], causeways = [], grades = [], grade = null } = {}) {
+export function shapeGround(grid, side, { pads = [], ledges = [], causeways = [], grades = [], grade = null, swells = null } = {}) {
   const frame = fineFrame(side);
   const graded = { ...grid, heights: withGrades(grid.heights, grid, grades, grade) };
   const natural = naturalHeights(graded, frame);
-  const padded = withPads(natural, frame, pads);
-  const heights = withCauseways(withLedges(padded, padded, frame, ledges), frame, causeways);
+  const swelled = (heights, late) => (swells ? withSwells(heights, frame, swells.list.filter((swell) => Boolean(swell.late) === late), swells.roads, swells.buildings) : heights);
+  const padded = swelled(withPads(natural, frame, pads), false);
+  const heights = withCauseways(swelled(withLedges(padded, padded, frame, ledges), true), frame, causeways);
   const rise = heights.reduce((most, height, index) => Math.max(most, Math.abs(height - padded[index])), 0);
   return Object.freeze({ ...frame, base: grid.base, heights, slope: steepest(padded, frame), rise });
 }

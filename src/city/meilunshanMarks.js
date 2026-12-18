@@ -1,4 +1,4 @@
-// 地點 meilunshan 的路面標線、路面磨損與路肩落葉。規則見 docs/技術規範.md 第 9 節第 75、84、87 條。
+// 地點 meilunshan 的路面標線、路面磨損與路肩落葉。規則見 docs/技術規範.md 第 9 節第 75、84、87、92 條。
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 
@@ -46,7 +46,7 @@ export const VERGE = Object.freeze({
   moss: 0x5d6b3a,
   mossShare: 0.35,
   qualities: Object.freeze(["high"]),
-  edgeNoise: 0.55,
+  edgeNoise: 0.95,
   noise: Object.freeze({ coarse: 1.2, fine: 3.4, blend: 0.7, moss: 0.7, mossShift: 17, mossBoost: 2 }),
   cut: 0.5,
   roughness: 0.95,

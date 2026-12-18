@@ -1,3 +1,8 @@
+import { RENYAN_PLAZA_DRESS } from "./campusPlazaConfig.js";
+import { liftHeight } from "../city/campusMassConfig.js";
+// 見 docs/技術規範.md 第 9 節第 90 條：學思樓 12 層後，直書樓名移到樓梯塔上段。
+const XUESI_NAME_LIFT = 32;
+
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -98,15 +103,15 @@ const letters = (spec) => Object.freeze({ font: LETTER_FONT, roughness: 0.4, met
 export const SIGN_LETTERS = Object.freeze({
   pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([1.5, 6.66]), lift: 9.05, across: 0, gap: 0.015, ink: 0xc09a4e }),
   wallName: letters({ text: "人言大樓", upright: false, rtl: true, size: Object.freeze([4.43, 0.66]), lift: 0.925, across: 0, gap: 0.01, ink: 0xb89048 }),
-  qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([7.6, 0.66]), lift: 4.65, across: 0, gap: 0.025, ink: 0x2a2826, ground: 0xf1f0eb, roughness: 0.6, metalness: 0 }),
-  adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: 9.3, across: 0, gap: 0.03, ink: 0xb8913f }),
-  sciName: letters({ text: "科學與航太館", upright: false, rtl: false, size: Object.freeze([4.6, 0.62]), lift: 4.75, across: 0, gap: 0.02, ink: 0x5b5e60, metalness: 0.2 }),
-  hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: 2.97, across: 4.65, gap: 0.2, ink: 0xb8913f }),
-  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.62, 5.2]), lift: 4.35, across: 0, gap: 0.015, ink: 0xc09a4e }),
+  qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([7.6, 0.66]), lift: liftHeight(4.65), across: 0, gap: 0.025, ink: 0x2a2826, ground: 0xf1f0eb, roughness: 0.6, metalness: 0 }),
+  adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([4.4, 0.85]), lift: liftHeight(9.3), across: 0, gap: 0.03, ink: 0xb8913f }),
+  sciName: letters({ text: "科學與航太館", upright: false, rtl: false, size: Object.freeze([4.6, 0.62]), lift: liftHeight(4.75), across: 0, gap: 0.02, ink: 0x5b5e60, metalness: 0.2 }),
+  hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: liftHeight(2.97), across: 4.65, gap: 0.2, ink: 0xb8913f }),
+  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.8, 5.8]), lift: 4.95, across: 0, gap: 0.015, ink: 0xc09a4e }),
   parkGate: letters({ text: "出口 Exit　入口 Entrance", panels: true, upright: false, rtl: false, size: Object.freeze([5.4, 0.42]), lift: 2.85, across: 0, gap: 0.01, ink: 0x1b1b1b, ground: 0xe2b72e, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   parkName: letters({ text: "體育館停車場", upright: true, rtl: false, size: Object.freeze([0.6, 2.4]), lift: 1.75, across: 5.2, gap: 0.01, ink: 0x1f4f8f, ground: 0xf2f1ec, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
-  xuesiName: letters({ text: "學思樓", upright: true, rtl: false, size: Object.freeze([0.9, 3.4]), lift: 24, across: 0, gap: 0.02, ink: 0x6d6c68, metalness: 0.1 }),
-  wenhwaName: letters({ text: "FCU Wenhwa Innovation Center", upright: false, rtl: false, size: Object.freeze([5.0, 0.4]), lift: 8.6, across: 0, gap: 0.01, ink: 0x55585a, metalness: 0.2 }),
+  xuesiName: letters({ text: "學思樓", upright: true, rtl: false, size: Object.freeze([0.9, 3.4]), lift: XUESI_NAME_LIFT, across: 0, gap: 0.02, ink: 0x6d6c68, metalness: 0.1 }),
+  wenhwaName: letters({ text: "FCU Wenhwa Innovation Center", upright: false, rtl: false, size: Object.freeze([5.0, 0.4]), lift: liftHeight(8.6), across: 0, gap: 0.01, ink: 0x55585a, metalness: 0.2 }),
   libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.6, 2.5]), lift: 8.2, across: 2.2, gap: 0.015, ink: 0xc09a4e }),
 });
 
@@ -189,6 +194,7 @@ export const GROUND_SITES = Object.freeze({
       nameWalls: list({ at: at(-63.5, 167.5), yaw: SOUTH }),
       hedges: list({ line: Object.freeze([at(-78.5, 143.2), at(-57.5, 142.9)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-46.8, 142.8), at(-26, 142.5)]), scale: 0.75, lift: 0 }),
       planters: RENYAN_PLAZA_PLANTERS,
+      ...RENYAN_PLAZA_DRESS,
       lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
     },
     { view: 140, pavilions: list({ at: at(-196, -54), yaw: SOUTH }) },
@@ -198,7 +204,7 @@ export const GROUND_SITES = Object.freeze({
     { view: 120, plates: list({ key: "adminName", at: at(-223.4, 252.85), yaw: NORTH }), slabGrids: list({ from: at(-236, 230.8), to: at(-210.8, 252.4) }) },
     { view: 120, plates: list({ key: "sciName", at: at(-6, 292.45), yaw: NORTH }) },
     { view: 160, plates: list({ key: "xuesiName", at: at(-222, -72.25), yaw: SOUTH }) },
-    { view: 160, hedges: list({ line: Object.freeze([at(-242.5, 208.4), at(-235.5, 208.2)]), scale: 0.9, lift: 16 }, { line: Object.freeze([at(-214.5, 207.9), at(-207.5, 207.7)]), scale: 0.9, lift: 16 }) },
+    { view: 160, hedges: list({ line: Object.freeze([at(-242.5, 208.4), at(-235.5, 208.2)]), scale: 0.9, lift: liftHeight(16) }, { line: Object.freeze([at(-214.5, 207.9), at(-207.5, 207.7)]), scale: 0.9, lift: liftHeight(16) }) },
   ),
 });
 
@@ -221,7 +227,7 @@ export const GATE_EXTRAS = Object.freeze({
   meilun: Object.freeze({
     gate: Object.freeze({
       view: 170,
-      plates: list({ key: "hualienName", at: at(106.67, -267.5), yaw: -0.6634 }, { key: "libraryName", at: at(121.42, -264.26), yaw: -0.62 }),
+      plates: list({ key: "hualienName", at: at(115.27, -260.1), yaw: -0.6634 }, { key: "libraryName", at: at(120.32, -265.13), yaw: -0.62 }),
     }),
   }),
 });
