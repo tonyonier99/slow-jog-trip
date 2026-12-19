@@ -14,7 +14,7 @@ export const PALACE_HALL = Object.freeze({
   roofSteps: both([12, 22]),
   ramp: Object.freeze({ width: 3.6, slope: 0.56, thick: 0.3 }),
   sideStairs: Object.freeze({ width: 2.4, steps: 19, run: 0.3, gap: 0.3 }),
-  mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 2.2, steps: 19, run: 0.3 }), balustrade: Object.freeze({ post: 0.18, height: 0.95, slack: 0.6, spacing: 1.2, rails: both([0.3, 0.88]), rail: both([0.1, 0.12]) }), relief: Object.freeze({ cell: 0.9, height: 0.28, waves: both([both([1.3, 0.5, 0]), both([-0.45, 1.1, 1.1])]), noise: Object.freeze({ seed: 7, layers: both([both([3.2, 0.7]), both([1.4, 0.35]), both([0.7, 0.15])]) }) }), plinth: Object.freeze({ height: 0.3, paint: "base" }) }),
+  mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 2.2, steps: 19, run: 0.3 }), balustrade: Object.freeze({ post: 0.18, height: 0.95, slack: 0.6, spacing: 1.2, rails: both([0.3, 0.88]), rail: both([0.1, 0.12]) }), relief: Object.freeze({ cell: 0.9, height: 0.28, waves: both([both([1.3, 0.5, 0]), both([-0.45, 1.1, 1.1])]), noise: Object.freeze({ seed: 7, layers: both([both([3.2, 0.7]), both([1.4, 0.35]), both([0.7, 0.15])]) }) }), plinth: Object.freeze({ height: 0.55, paint: "base", tuck: 0.06 }) }),
   paint: Object.freeze({
     roof: Object.freeze({ kawara: "clayTile", tile: "gold" }),
     gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "gatePost" }),

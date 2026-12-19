@@ -7,7 +7,7 @@ import { QUALITY } from "../quality.js";
 // 規則見 docs/技術規範.md 第 9 節第 103 條：SCHOOL_FACADES 沒列這個場地就什麼都不畫。
 const LETTER_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
 
-function frameOf({ from, to, toward }) {
+export function frameOf({ from, to, toward }) {
   const along = [to[0] - from[0], to[1] - from[1]];
   const length = Math.hypot(...along);
   const dir = [along[0] / length, along[1] / length];
@@ -17,12 +17,12 @@ function frameOf({ from, to, toward }) {
   return { from, length, dir, out: [left[0] * sign, left[1] * sign] };
 }
 
-const spot = ({ from, dir, out }, s, o, y) => [from[0] + dir[0] * s + out[0] * o, y, from[1] + dir[1] * s + out[1] * o];
+export const spot = ({ from, dir, out }, s, o, y) => [from[0] + dir[0] * s + out[0] * o, y, from[1] + dir[1] * s + out[1] * o];
 
 function floorPieces(frame, y, c, topFloor) {
   const slab = beam("white", spot(frame, 0, c.depth / 2, y), spot(frame, frame.length, c.depth / 2, y), [c.depth, c.slab]);
   const wallMid = y + c.slab / 2 + c.parapet / 2;
-  const wall = beam(topFloor ? "white" : "concrete", spot(frame, 0, c.depth - c.wall / 2, wallMid), spot(frame, frame.length, c.depth - c.wall / 2, wallMid), [c.wall, c.parapet]);
+  const wall = beam(c.parapetFace ?? (topFloor ? "white" : "concrete"), spot(frame, 0, c.depth - c.wall / 2, wallMid), spot(frame, frame.length, c.depth - c.wall / 2, wallMid), [c.wall, c.parapet]);
   const railY = y + c.slab / 2 + c.rail;
   const rail = beam("metal", spot(frame, 0, c.depth - c.wall / 2, railY), spot(frame, frame.length, c.depth - c.wall / 2, railY), c.bar);
   const barsY = y + c.slab / 2 + c.parapet + (c.rail - c.parapet) / 2;
@@ -42,6 +42,22 @@ function corridorPieces(spec, facades) {
   });
   const plinth = beam("stone", spot(frame, 0, 0.06, c.plinth / 2), spot(frame, frame.length, 0.06, c.plinth / 2), [0.12, c.plinth]);
   return [...floors, ...columns, plinth];
+}
+
+export const columnStations = (frame, c) => {
+  const count = Math.max(2, Math.round(frame.length / c.every) + 1);
+  return Array.from({ length: count }, (_, k) => (frame.length * k) / (count - 1));
+};
+
+// 規則見 docs/技術規範.md 第 9 節第 119 條（走廊柱旁的落水管）。
+function pipePieces(spec, facades) {
+  const { corridor: c, pipes, storey } = facades;
+  const frame = frameOf(spec);
+  const top = spec.levels * storey + c.slab / 2 + c.parapet;
+  return columnStations(frame, c).filter((_, k) => k % pipes.every === pipes.offset).map((s) => {
+    const [x, , z] = spot(frame, s, c.depth + pipes.radius + pipes.gap, 0);
+    return post("drainPipe", pipes.radius, top - pipes.low, [x, pipes.low, z], pipes.sides);
+  });
 }
 
 function roofRailPieces({ ring, levels, height, every, post: thick }, storey) {
@@ -72,6 +88,7 @@ export function facadePieces(venueId) {
   if (!facades) return [];
   return [
     ...facades.corridors.flatMap((spec) => corridorPieces(spec, facades)),
+    ...(facades.pipes ? facades.corridors.flatMap((spec) => pipePieces(spec, facades)) : []),
     ...facades.roofRails.flatMap((spec) => roofRailPieces(spec, facades.storey)),
     ...facades.tanks.flatMap((spec) => tankPieces(spec, facades, facades.storey)),
     ...facades.stairHouses.flatMap((spec) => stairHousePieces(spec, facades.storey)),

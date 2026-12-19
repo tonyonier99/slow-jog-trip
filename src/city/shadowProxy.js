@@ -3,8 +3,9 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";
 import { splitIntoTiles } from "./tileSplit.js";
 import { setSpan } from "../drawSpan.js";
+import { CITY } from "./cityConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
+// 規則見 docs/技術規範.md 第 9 節第 70 條；第 118 條：CITY.shadowTileSize 讓影子替身切得比 tileSize 細，沒設照舊。
 const proxyMaterials = new Map();
 
 const FLIPPED = Object.freeze({ [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide });
@@ -41,7 +42,7 @@ function proxyOf(geometries, side, tiled) {
   const mesh = new THREE.Mesh(merged, proxyMaterial(side));
   mesh.castShadow = true;
   mesh.receiveShadow = false;
-  const split = tiled ? splitIntoTiles(mesh) : mesh;
+  const split = tiled ? splitIntoTiles(mesh, CITY.shadowTileSize ?? CITY.tileSize) : mesh;
   split.traverse((node) => {
     if (node.isMesh) shadowOnly(node);
   });

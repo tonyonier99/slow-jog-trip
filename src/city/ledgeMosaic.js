@@ -6,6 +6,7 @@ const f = (value) => value.toFixed(4);
 const rgb = (hex) => `vec3( ${new THREE.Color(hex).toArray().map(f).join(", ")} )`;
 
 export const MOSAIC_PARS = `varying vec4 vMosaic;
+float hwDamp = 0.0;
 float mosaicHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float mosaicNoise( vec2 p ) { vec2 i = floor( p ); vec2 u = fract( p ); u = u * u * ( 3.0 - 2.0 * u );
   return mix( mix( mosaicHash( i ), mosaicHash( i + vec2( 1.0, 0.0 ) ), u.x ), mix( mosaicHash( i + vec2( 0.0, 1.0 ) ), mosaicHash( i + vec2( 1.0, 1.0 ) ), u.x ), u.y ); }
@@ -92,7 +93,35 @@ function muralTone({ colors: C, mural: M }) {
     tone = mix( tone, ${rgb(C.sand)}, step( h, ${f(M.band)} + 0.05 * sin( vMosaic.x * 1.3 ) ) );`;
 }
 
-export const MOSAIC_UNIFORMS = "uniform sampler2D wallPlaster;\nuniform sampler2D wallPebble;\nuniform sampler2D wallStone;";
+// K.aged（第二輪材質，見 docs/技術規範.md 第 9 節第 116 條）：施工縫（每 joint.every 公尺一道直縫，縫下雨痕較深）、牆頂邊緣崩角露出灰色水泥、牆腳濕痕、素面牆雨痕加深；
+// 亂石與石砌（plain = 1）不畫施工縫與崩角。沒設定時不產生任何程式碼。
+function agedTone(A, sink) {
+  if (!A) return "";
+  const J = A.joint;
+  const E = A.edge;
+  const D = A.damp;
+  return `
+  {
+    float fromTop = vMosaic.z - vMosaic.y;
+    float jointAt = abs( mod( vMosaic.x + ${f(J.every / 2)}, ${f(J.every)} ) - ${f(J.every / 2)} );
+    float joint = ( 1.0 - smoothstep( ${f(J.width * 0.5)}, ${f(J.width)}, jointAt ) ) * ( 1.0 - plain );
+    float jointRun = ( 1.0 - smoothstep( 0.0, ${f(J.runWidth)}, jointAt ) ) * exp( -max( fromTop, 0.0 ) / ${f(J.runReach)} ) * ( 1.0 - plain );
+    tone *= 1.0 - ${f(J.depth)} * joint - ${f(J.runDepth)} * jointRun * mosaicNoise( vec2( vMosaic.x * 9.0, vMosaic.y * 0.8 ) );
+    hwRelief -= joint * ${f(J.relief)};
+    float chipNoise = mosaicNoise( vMosaic.xy * ${f(E.scale)} ) * 0.65 + mosaicNoise( vMosaic.xy * ${f(E.scale * 3.7)} + 4.0 ) * 0.35;
+    float chip = step( fromTop, ${f(E.reach)} * chipNoise ) * step( ${f(E.from)}, mosaicNoise( vec2( vMosaic.x * ${f(E.patch)}, 3.0 ) ) ) * ( 1.0 - plain );
+    tone = mix( tone, ${rgb(E.color)} * ( 0.85 + 0.3 * chipNoise ), chip );
+    hwRelief += chip * ${f(E.relief)};
+    float damp = ( 1.0 - smoothstep( 0.0, ${f(D.height)}, vMosaic.y - ${f(sink)} + ( mosaicNoise( vec2( vMosaic.x * 1.7, 2.0 ) ) - 0.5 ) * ${f(D.rag)} ) ) * smoothstep( ${f(D.from)}, ${f(D.from + 0.25)}, mosaicNoise( vec2( vMosaic.x * ${f(D.patch)}, 5.0 ) ) );
+    tone *= 1.0 - ${f(D.depth)} * damp;
+    hwDamp = damp;
+    float plainWall = step( 3.5, vMosaic.w ) * step( vMosaic.w, 4.5 );
+    float streakCol = mosaicNoise( vec2( vMosaic.x * ${f(A.plain.columns)}, vMosaic.y * 0.15 ) ) * 0.7 + mosaicNoise( vec2( vMosaic.x * ${f(A.plain.columns * 4.0)}, 1.0 ) ) * 0.3;
+    tone *= 1.0 - ${f(A.plain.depth)} * plainWall * smoothstep( ${f(A.plain.from)}, ${f(A.plain.from + 0.3)}, streakCol ) * exp( -max( fromTop, 0.0 ) / ${f(A.plain.reach)} );
+  }`;
+}
+
+export const MOSAIC_UNIFORMS ="uniform sampler2D wallPlaster;\nuniform sampler2D wallPebble;\nuniform sampler2D wallStone;";
 
 export function mosaicColor(look, skin, weather, sink) {
   const { colors: C, tiles: T } = look;
@@ -110,6 +139,7 @@ export function mosaicColor(look, skin, weather, sink) {
   else if ( style == 3 ) { ${muralTone(look)} tone *= plasterGrain; }
   else if ( style == 5 && ${K.deep ? "true" : "false"} ) { ${K.deep ? waveTone(look, K, K.deep) : ""} }
   else if ( style == 6 && ${K.rubble ? "true" : "false"} ) { ${K.rubble ? rubbleTone(K) : ""} }
+  ${agedTone(K.aged, sink)}
   vec2 broken = vMosaic.xy / ${f(T.broken)};
   float fine = 1.0 - smoothstep( 0.25, 0.7, length( fwidth( broken ) ) );
   float grout = mosaicGrout( vMosaic.xy, ${f(T.square)}, ${f(look.grout)} ) * square * ( 1.0 - plain ) * fine;

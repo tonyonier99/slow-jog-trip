@@ -245,9 +245,22 @@ function kerbsAround(rings) {
   ]);
 }
 
+// 第 119 條：跨過開口邊界的分隔島段切成 open.slice 公尺一小段再判斷（沒設 slice 照舊整段）。
+function sliceRing(ring, size) {
+  const count = Math.max(1, Math.ceil(Math.hypot(ring[1][0] - ring[0][0], ring[1][1] - ring[0][1]) / size));
+  return Array.from({ length: count }, (_, k) => [lerp(ring[0], ring[1], k / count), lerp(ring[0], ring[1], (k + 1) / count), lerp(ring[3], ring[2], (k + 1) / count), lerp(ring[3], ring[2], k / count)]);
+}
+
+function slicedAcross(rings, open) {
+  if (!open.slice) return rings;
+  const straddles = (ring) => new Set(ring.map(([x, z]) => insideRing(x, z, open.ring))).size > 1;
+  return rings.flatMap((ring) => (straddles(ring) ? sliceRing(ring, open.slice) : [ring]));
+}
+
 // 規則見 docs/技術規範.md 第 9 節第 115 條。
-function openedMedian({ rings, trees }, open) {
-  if (!open) return { rings, trees, opening: null };
+function openedMedian({ rings: whole, trees }, open) {
+  if (!open) return { rings: whole, trees, opening: null };
+  const rings = slicedAcross(whole, open);
   const centre = (ring) => ring.reduce(([x, z], [px, pz]) => [x + px / ring.length, z + pz / ring.length], [0, 0]);
   const opened = (ring) => insideRing(...centre(ring), open.ring);
   return { rings: rings.filter((ring) => !opened(ring)), trees: trees.filter(([x, z]) => !insideRing(x, z, open.ring)), opening: { rings: rings.filter(opened), hole: open.ring } };

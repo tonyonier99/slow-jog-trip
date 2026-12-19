@@ -1,6 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 85 條（各棟大樓牆面：牆色、磁磚分割、樓層線、窗框、女兒牆、落水管；顏色與尺寸照 sv/ 街景目測，是推測）。
 // tones 要跟該棟 look 的 tone 完全一樣才會套到（比對頂點色）。
-// 見 docs/技術規範.md 第 9 節第 113 條：各棟 lift 照街景照片背光面明度逐棟校正（第 110 條 keepShade 後整體偏暗）；逢甲智慧創新港自己一組粉紅磚色。
+// 見 docs/技術規範.md 第 9 節第 113 條（第 118 條：理學牆色改成不偏黃）：各棟 lift 照街景照片背光面明度逐棟校正（第 110 條 keepShade 後整體偏暗）；逢甲智慧創新港自己一組粉紅磚色。
 const tile = (size, spec = {}) => Object.freeze({ size: Object.freeze(size), joint: 0.004, grout: 0.8, tone: 0.06, offset: 0.5, ...spec });
 const band = (color, height, shade = 0.75) => Object.freeze({ color, height, shade });
 const parapet = (color, coping = 0x8a8984) => Object.freeze({ color, coping, copingHeight: 0.12, stain: 0.18, reach: 1.6 });
@@ -13,7 +13,7 @@ const WASH = tile([1.2, 0.8], { joint: 0.008, grout: 0.8, tone: 0.03, offset: 0 
 
 export const HALL_SKINS = Object.freeze({
   fengchia: Object.freeze([
-    skin([0xebe4d0], { name: "理學大樓", base: 0xe7dfc8, grain: 0.07, tile: WASH, band: band(0xc3bdae, 0.32), frame: 0xa7abad, parapet: parapet(0xefe9da), pipes: pipes(4), lift: 4.38 }),
+    skin([0xebe4d0], { name: "理學大樓", base: 0xe5e2d8, grain: 0.07, tile: WASH, band: band(0xc0bdb3, 0.32), frame: 0xa7abad, parapet: parapet(0xeeebe3), pipes: pipes(4), lift: 4.38 }),
     skin([0xdcdbd5], { name: "土木水利館", base: 0xdad9d2, grain: 0.06, tile: WASH, band: band(0x9e9d97, 0.55), frame: 0x5f6467, parapet: parapet(0xe3e2dc, 0x77766f), pipes: pipes(5, 0x9b9d9c), lift: 3.2 }),
     skin([0xe4e3dd], { name: "忠勤樓", base: 0xe9e8e2, tile: MOSAIC, band: band(0xc9c8c1, 0.2), frame: 0x8e9396, parapet: parapet(0xf0efe9), pipes: pipes(3), lift: 6.2 }),
     skin([0xa7b09f], { name: "行政二館", base: 0x6f6a61, keep: 0.5, tile: SMALL_TILE, band: band(0x55524c, 0.25), frame: 0x3b3f42, parapet: parapet(0x7d796f, 0x4d4a45), pipes: pipes(4, 0x5a5c5a), lift: 2.2 }),

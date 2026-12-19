@@ -24,12 +24,15 @@ export const WALL_SKIN = Object.freeze({
   dimScale: 0.12,
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
   relief: Object.freeze({ plaster: 0, pebble: 0.6, stone: 1.2, grout: -0.3 }),
+  // 第二輪材質（見 docs/技術規範.md 第 9 節第 116 條）：施工縫每 10 公尺、牆頂崩角、牆腳濕痕、素面牆雨痕。
+  aged: Object.freeze({
+    joint: Object.freeze({ every: 10, width: 0.02, depth: 0.35, relief: 0.4, runWidth: 0.14, runReach: 1.1, runDepth: 0.3 }),
+    edge: Object.freeze({ scale: 5, patch: 0.6, from: 0.62, reach: 0.035, color: 0x8e8b83, relief: -0.5 }),
+    damp: Object.freeze({ height: 0.4, rag: 0.3, patch: 0.3, from: 0.35, depth: 0.22, roughness: 0.32 }),
+    plain: Object.freeze({ columns: 2.4, from: 0.45, reach: 1.2, depth: 0.32 }),
+  }),
 });
 
-export const RAIL_SKIN = Object.freeze({
-  post: Object.freeze({ texture: "white_stucco_02", tint: 0xe8e5dc }),
-  bar: Object.freeze({ texture: "painted_metal_004", tint: 0x94453e, roughness: 0.65 }),
-});
 
 export const HILL_ASPHALT = Object.freeze({
   narrow: pair(2.6, 3.4),
@@ -43,6 +46,9 @@ export const HILL_ASPHALT = Object.freeze({
   leaves: Object.freeze({ texture: "scattered_leaves_009", tile: 2.2, tint: 0xaba595, edge: 1.4, scale: 0.7, from: 0.52, to: 0.85, inner: 0.5, innerBy: Object.freeze({ low: 0.3 }), street: 0.3, roughness: 0.95 }),
   clear: Object.freeze([Object.freeze({ at: pair(-102, 40), radius: 19 }), Object.freeze({ at: pair(-97, 71), radius: 15 }), Object.freeze({ at: pair(-75, 89), radius: 12 })]),
   moss: Object.freeze({ scale: 0.6, depth: 0.55, color: 0x4b5530 }),
+  // 補丁（長方形、較新較黑、邊一圈接縫）與灌瀝青的裂縫（黑亮細線），見 docs/技術規範.md 第 9 節第 116 條。
+  patches: Object.freeze({ cell: 9, size: pair(1.2, 3.2), share: 0.22, seam: 0.06, color: 0x4f4d49, depth: 0.5, seamDepth: 0.35 }),
+  sealed: Object.freeze({ scale: 0.32, width: 0.02, from: 0.6, patch: 0.07, lane: 1.3, color: 0x1c1c1c, depth: 0.75, roughness: 0.7 }),
 });
 
 export const PAINT_WEAR = Object.freeze({ scale: 0.9, wornFrom: 0.25, wornTo: 0.6, worn: 0.85, dirt: 0.3 });
@@ -79,6 +85,14 @@ export const SURFACE_GRIME = Object.freeze({
 
 const skin = (key, grain, extra = {}) => Object.freeze({ ...SURFACE_GRIME, key, grain: Object.freeze(grain), ...extra });
 const calmer = (depth) => Object.freeze({ ...SURFACE_GRIME.weather, streak: Object.freeze({ ...SURFACE_GRIME.weather.streak, depth }) });
+
+// 牆頂欄杆與壓頂：柱與壓頂加雨痕、青苔與髒污（見 docs/技術規範.md 第 9 節第 111、116 條）。
+const RAIL_GRIME = Object.freeze({ texture: "concrete_wall_007", tile: 1.2, mean: 0.5, depth: 0.35, relief: 0.3 });
+export const RAIL_SKIN = Object.freeze({
+  post: Object.freeze({ texture: "white_stucco_02", tint: 0xe8e5dc, grime: skin("rail-post", RAIL_GRIME, { weather: calmer(0.5), topMoss: 0.5, bump: Object.freeze({ depth: 0.25, fade: pair(3, 9) }) }) }),
+  bar: Object.freeze({ texture: "painted_metal_004", tint: 0x94453e, roughness: 0.65 }),
+  coping: skin("wall-coping", RAIL_GRIME, { weather: calmer(0.35), topMoss: 0.6, bump: Object.freeze({ depth: 0.25, fade: pair(3, 9) }) }),
+});
 
 // 小物四種材質：見 docs/技術規範.md 第 9 節第 87 條。
 export const PROP_SKINS = Object.freeze({

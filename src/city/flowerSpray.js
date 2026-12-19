@@ -51,6 +51,19 @@ export function buildFlowerSpray(spec, shrubs, report) {
   texture.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.MeshStandardMaterial({ map: texture, color: spec.tint, alphaTest: spec.alphaTest, side: THREE.DoubleSide, roughness: spec.roughness });
   material.defines = { GROUND_FIXED: "" };
-  group.add(new THREE.Mesh(mergeGeometries(planes), material));
+  group.add(fadedOut(new THREE.Mesh(mergeGeometries(planes), material), spec.hideBeyond?.[QUALITY.id]));
   return group;
+}
+
+// spec.hideBeyond：鏡頭離花叢中心超過這麼多公尺就整片不畫（見 docs/技術規範.md 第 9 節第 116 條）；沒設定一律畫。
+function fadedOut(mesh, beyond) {
+  if (!beyond) return mesh;
+  mesh.geometry.computeBoundingSphere();
+  const centre = mesh.geometry.boundingSphere.center;
+  const lod = new THREE.LOD();
+  lod.position.copy(centre);
+  mesh.position.copy(centre).negate();
+  lod.addLevel(mesh, 0);
+  lod.addLevel(new THREE.Object3D(), beyond);
+  return lod;
 }

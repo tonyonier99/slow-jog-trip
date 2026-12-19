@@ -74,7 +74,8 @@ const row = (from, to, count, scale = 1, fullOnly = false, style = null) => Obje
 
 export const PALM_ROWS = Object.freeze({
   fengchia: Object.freeze({
-    coconut: Object.freeze([row([-186, -39.2], [-150, -38.8], 5, 1, false, "royal")]),
+    // 見 docs/技術規範.md 第 9 節第 118 條「樹」：B53 理學東端、B38 工學館北側廣場的大王椰子（位置照照片推測）。
+    coconut: Object.freeze([row([-186, -39.2], [-150, -38.8], 5, 1, false, "royal"), row([-106, -24], [-103, -42], 4, 1.05, false, "royal"), row([-166.5, 141.5], [-163, 142.5], 2, 1.05, false, "royal"), row([-155, 151], [-154, 151.5], 1, 1, false, "royal")]),
     fan: Object.freeze([]),
     jitter: 0.8,
   }),

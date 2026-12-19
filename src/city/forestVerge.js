@@ -54,16 +54,25 @@ function sideBand(road, side, config, out, others) {
   });
 }
 
-function vergeMaterial(maps, config) {
+// config.gravel：路肩靠路面那一側撒碎石（另一張貼圖），一段一段不連續（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照舊。
+function gravelGlsl(config) {
+  const G = config.gravel;
+  if (!G) return "";
+  const tint = new THREE.Color(G.tint).toArray().map(f).join(", ");
+  return `\nfloat vergeGrit = (1.0 - smoothstep(${f(G.reach[0])}, ${f(G.reach[1])}, vVerge + (vergeNoise(vVergeAt * ${f(G.rag)}) - 0.5) * 0.3)) * smoothstep(${f(G.from)}, ${f(G.from + 0.2)}, vergeNoise(vVergeAt * ${f(G.patch)} + 31.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, texture2D(vergeGravel, vVergeAt / ${f(G.tile)}).rgb * vec3(${tint}), vergeGrit * ${f(G.share)});`;
+}
+
+function vergeMaterial(maps, config, gravel) {
   const n = config.noise;
   const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, color: config.tint, roughness: config.roughness, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   material.defines = { GROUND_FIXED: "" };
   material.customProgramCacheKey = () => "forest-verge";
   material.onBeforeCompile = (shader) => {
+    if (gravel) shader.uniforms.vergeGravel = { value: gravel };
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float vergeT;\nvarying float vVerge;\nvarying vec2 vVergeAt;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvVerge = vergeT;\nvVergeAt = position.xz;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vVerge;\nvarying vec2 vVergeAt;\nfloat vergeNoise(vec2 p) { vec2 i = floor(p); vec2 u = fract(p); u = u * u * (3.0 - 2.0 * u); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453); float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); }")
-      .replace("#include <map_fragment>", `#include <map_fragment>\nfloat vergeN = vergeNoise(vVergeAt * ${f(n.coarse)}) * ${f(n.blend)} + vergeNoise(vVergeAt * ${f(n.fine)}) * ${f(1 - n.blend)};\nif (vVerge + (vergeN - 0.5) * ${f(config.edgeNoise)} < ${f(config.cut)}) discard;\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(${new THREE.Color(config.moss).toArray().map(f).join(", ")}) * ${f(n.mossBoost)}, step(1.0 - ${f(config.mossShare)}, vergeNoise(vVergeAt * ${f(n.moss)} + ${f(n.mossShift)})));`);
+      .replace("#include <common>", `#include <common>\n${gravel ? "uniform sampler2D vergeGravel;" : ""}\nvarying float vVerge;\nvarying vec2 vVergeAt;\nfloat vergeNoise(vec2 p) { vec2 i = floor(p); vec2 u = fract(p); u = u * u * (3.0 - 2.0 * u); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453); float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); }`)
+      .replace("#include <map_fragment>", `#include <map_fragment>\nfloat vergeN = vergeNoise(vVergeAt * ${f(n.coarse)}) * ${f(n.blend)} + vergeNoise(vVergeAt * ${f(n.fine)}) * ${f(1 - n.blend)};\nif (vVerge + (vergeN - 0.5) * ${f(config.edgeNoise)} < ${f(config.cut)}) discard;\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(${new THREE.Color(config.moss).toArray().map(f).join(", ")}) * ${f(n.mossBoost)}, step(1.0 - ${f(config.mossShare)}, vergeNoise(vVergeAt * ${f(n.moss)} + ${f(n.mossShift)})));${gravelGlsl(config)}`);
   };
   return material;
 }
@@ -82,6 +91,6 @@ export function buildVerge(plan, config, textures) {
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(out.uvs, 2));
   geometry.setAttribute("vergeT", new THREE.Float32BufferAttribute(out.across, 1));
   geometry.computeVertexNormals();
-  group.add(Object.assign(new THREE.Mesh(geometry, vergeMaterial(textures.set(config.texture), config)), { receiveShadow: true }));
+  group.add(Object.assign(new THREE.Mesh(geometry, vergeMaterial(textures.set(config.texture), config, config.gravel ? textures.set(config.gravel.texture).map : null)), { receiveShadow: true }));
   return group;
 }

@@ -74,6 +74,7 @@ export const HALL_LOOKS = Object.freeze({
   ]),
 });
 
+// 第 118 條：圖書館台基石材分割放大、縫加粗（原本 4 毫米縫遠看完全看不到）。
 // 窗下牆與壁柱的面材（顏色要跟上面 spandrels／pilasters 的 color 完全一樣才會套到），見 docs/技術規範.md 第 9 節第 82 條。
 const finish = (colors, spec) => Object.freeze({ colors: Object.freeze(colors), joint: 0.006, grout: 0.62, tone: 0.14, streak: 0.16, ...spec });
 const stone = (colors, rise) => finish(colors, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise, dirt: 0.25, nosing: Object.freeze({ height: 0.035, color: 0x55524d }) });
@@ -83,6 +84,6 @@ export const HALL_FINISHES = Object.freeze({
     finish([C.pier, C.gridWhite], { size: Object.freeze([0.6, 0.3]), joint: 0.006, grout: 0.86, tone: 0.03, streak: 0.22 }),
     stone(STEP_COLORS.library, 0.155),
     stone(STEP_COLORS.others, 0.15),
-    finish(STEP_COLORS.podium, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise: 0.15, dirt: 0, nosing: Object.freeze({ height: 0, color: 0x55524d }) }),
+    finish(STEP_COLORS.podium, { kind: "stone", size: Object.freeze([0.9, 0.45]), joint: 0.012, grout: 0.62, tone: 0.12, rise: 0.15, dirt: 0, nosing: Object.freeze({ height: 0, color: 0x55524d }) }),
   ]),
 });

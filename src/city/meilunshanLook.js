@@ -62,8 +62,8 @@ export const MOSAIC_WALL = Object.freeze({
 });
 
 export const WALL_RAIL = Object.freeze({
-  post: Object.freeze({ size: 0.16, height: 0.8, spacing: 1.5 }),
-  bar: Object.freeze({ radius: 0.03, sides: 8, at: 0.64 }),
+  post: Object.freeze({ size: 0.24, height: 0.55, spacing: 1.2 }),
+  bar: Object.freeze({ radius: 0.028, sides: 8, at: 0.44 }),
 });
 
 export const MEILUNSHAN_GROUND = Object.freeze({
@@ -72,6 +72,8 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   grade: Object.freeze({ sample: 1, passes: 700, join: 1.5, maxGrade: 0.13, limit: Object.freeze(["lane", "street"]), segment: 4, apron: 2.5, blend: 6, maxSlope: 0.5, reach: 12, bucket: 10, area: Object.freeze([-125, -170, 120, 170]), areaFade: 25, dips: NORTH_DIPS }),
   wall: MOSAIC_WALL,
   rail: WALL_RAIL,
+  // 畫面裁切用周圍地面的實際高低（每 8 公尺一格），涵蓋超過 64 格的大物件照舊；見 docs/技術規範.md 第 9 節第 116 條。
+  cull: Object.freeze({ cell: 8, most: 64 }),
   ledges: Object.freeze([
     Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.1, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
     Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave", "plain", "none", "none", "none"]) }),
@@ -103,7 +105,7 @@ const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: on
 const PICKS = Object.freeze([
   pickHome([61.0, 97.0], { levels: Object.freeze([1, 1]), wallTextures: one("dark_wooden_planks"), tones: one(0xe2dacd), roofColor: 0x6d8290, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 0.7 }), detail: Object.freeze({ ...QUIET, cooler: 0, hood: 0 }), windowWide: Object.freeze([0.62, 0.7]), windowTall: Object.freeze([0.55, 0.6]) }),
   pickHome([54.3, 102.5], { levels: Object.freeze([2, 2]), wallTextures: one("beige_wall_001"), tones: one(0xe6dcc0), roofColor: 0x7d5a3c, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 1.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.6 }) }),
-  pickHome([86.9, 83.2], { levels: Object.freeze([1, 1]), wallTextures: one("white_stucco_02"), tones: one(0xeeede8), roofColor: 0x9a9c9c, pitchedRoof: null, detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) }),
+  pickHome([86.9, 83.2], { levels: Object.freeze([1, 1]), wallTextures: one("white_stucco_02"), tones: one(0xeeede8), roofColor: 0x55625c, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.1 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) }),
   pickShed([21.5, 121.3], tin(0xa3adb2, 0xb4bec3, [0xc6d6df]), { rise: 1.8 }),
   pickPlain([291.1, -9.8], FAR_EAST),
   pickPlain([318.6, -34.0], FAR_EAST),

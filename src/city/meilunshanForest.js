@@ -21,7 +21,12 @@ const PLANTER_ROWS = Object.freeze(ROADSIDE.runs.filter((run) => run.kind === "p
 
 // 忠烈祠主殿草坡靠預覽路線那面（陡坡）種一排灌木，照 C16 路邊是灌木覆蓋的坡；線的兩端由主殿外框（中心 -90.8, 57.3、轉向 -0.94）的本地座標 (-7, -7.3)～(-7, 9) 換算，見 docs/技術規範.md 第 9 節第 102 條。
 const MOUND_LINE = ring([-89.04, 47.35], [-102.21, 56.97]);
-const MOUND_ROWS = Object.freeze([Object.freeze({ line: MOUND_LINE, side: 1, offset: 0, lift: 0.4, spacing: 1.4, scale: range(1.8, 2.6) })]);
+// 坡腳分層（照 C16：路邊一條矮草、矮灌木帶開花、後面高灌木），見 docs/技術規範.md 第 9 節第 116 條；offset 正值往草坡那側。
+const MOUND_ROWS = Object.freeze([
+  Object.freeze({ line: MOUND_LINE, side: 1, offset: -0.7, lift: 0.4, spacing: 0.6, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.5, 0.8) }),
+  Object.freeze({ line: MOUND_LINE, side: 1, offset: 0, lift: 0.4, spacing: 1.1, scale: range(1.0, 1.4) }),
+  Object.freeze({ line: MOUND_LINE, side: 1, offset: 1.3, lift: 1.0, spacing: 1.8, scale: range(1.9, 2.6) }),
+]);
 
 // 起跑點一帶（石坡與楔形地）：街景 C31、C36 是細高、淺灰樹幹的中型樹，不是大榕樹，見 docs/技術規範.md 第 9 節第 98 條。
 const START_WOODS = Object.freeze({ name: "start", ring: ring([30, 38], [100, 38], [100, 112], [30, 112]), edge: Object.freeze({ tall: 3, canopy: 2, round: 1 }), deep: Object.freeze({ tall: 3, canopy: 2 }), scales: Object.freeze({ edge: range(0.75, 1.0), deep: range(0.85, 1.15) }) });
@@ -88,23 +93,25 @@ export const FOREST = Object.freeze({
 // 精緻版的樹：立體範圍、立體與貼片的交替帶（公尺）、近處貼片柔化；流暢版只有近處貼片柔化，第 106 條起再疊近處葉片細碎明暗 detail（見 docs/技術規範.md 第 9 節第 92、96、106 條）。
 export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6 }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
 
-// 牌坊前路邊灌木坡上的橘紅花（照 C16 是一簇簇小花；花卡素材 Poly Haven periwinkle_plant 貼圖上的兩朵花，CC0，換成橘紅；見 docs/技術規範.md 第 9 節第 106、111 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花簇撒在縮 surface 倍的橢球面上、仰角 rise（弧度），每叢灌木 perShrub 簇（依畫質）、每簇 cluster.count 朵、散在 cluster.spread 公尺內；cells 是貼圖上每朵花的 [u0, v0, u1, v1]。
+// 牌坊前路邊灌木坡上的仙丹花（照 C16 是一簇簇小花；花卡素材見 docs/技術規範.md 第 9 節第 106、111、116 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花簇撒在縮 surface 倍的橢球面上、仰角 rise（弧度），每叢灌木 perShrub 簇（依畫質）、每簇 cluster.count 朵、散在 cluster.spread 公尺內；cells 是貼圖上每朵花的 [u0, v0, u1, v1]。
 const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);
 export const FLOWER_SPRAY = Object.freeze({
-  atlas: "assets/flowers/periwinkle/flowers.webp",
+  atlas: "assets/flowers/ixora/flowers.webp",
   lines: Object.freeze([MOUND_LINE]),
   near: 0.6,
-  perShrub: Object.freeze({ high: 30, low: 14 }),
-  cluster: Object.freeze({ count: 10, spread: 0.055 }),
+  perShrub: Object.freeze({ high: 22, low: 10 }),
+  cluster: Object.freeze({ count: 1, spread: 0 }),
   shrub: Object.freeze({ reach: 0.85, height: 1 }),
   surface: 0.9,
   rise: range(-0.3, 1.2),
-  size: range(0.035, 0.055),
+  size: range(0.08, 0.12),
   tint: 0xffffff,
   alphaTest: 0.5,
   roughness: 0.7,
   seed: 31,
   seedStep: 211,
   qualities: Object.freeze(["high", "low"]),
-  cells: Object.freeze([cell(0, 0, 0.5, 1), cell(0.5, 0, 1, 1)]),
+  // 離花叢中心超過這麼多公尺整片不畫（花只有 4～6 公分，遠了看不到）；見 docs/技術規範.md 第 9 節第 116 條。
+  hideBeyond: Object.freeze({ high: 45, low: 35 }),
+  cells: Object.freeze([cell(0, 0, 1, 1)]),
 });

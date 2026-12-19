@@ -28,7 +28,17 @@ function swell([x, z], R) {
   return R.noise.layers.reduce((sum, [size, weight], index) => sum + weight * valueNoise(x / size, z / size, R.noise.seed + index), 0) * R.height;
 }
 
-function rolling(material, bottom, top, facing) {
+// skirt：坡底多一圈藏在矮牆後面、往下到牆腳的邊，整片坡才會跟台基用同一個底高（見 docs/技術規範.md 第 9 節第 116 條）。
+function tucked(points, low) {
+  const tuck = P.mound.plinth.tuck;
+  const skirt = points[0].map((point, col) => {
+    const [x, , z] = mix(point, points[1][col], tuck / Math.max(span(point, points[1][col]), tuck));
+    return [x, low, z];
+  });
+  return [skirt, ...points];
+}
+
+function rolling(material, bottom, top, facing, skirt) {
   const R = P.mound.relief;
   const cols = Math.max(1, Math.round(Math.max(span(...bottom), span(...top)) / R.cell));
   const rows = Math.max(1, Math.round(span(bottom[0], top[0]) / R.cell));
@@ -39,7 +49,7 @@ function rolling(material, bottom, top, facing) {
       return inner ? [point[0], point[1] + swell([point[0], point[2]], R), point[2]] : point;
     }),
   );
-  return metricGrid(material, points, facing);
+  return metricGrid(material, skirt === undefined ? points : tucked(points, skirt), facing);
 }
 
 // mound.plinth：坡腳先立一道矮擋土牆，坡從牆頂開始（見 docs/技術規範.md 第 9 節第 111 條）；沒設定照舊整面草坡落地。
@@ -47,13 +57,13 @@ function footWall(bottom, low, facing) {
   const W = P.mound.plinth;
   if (!W) return { from: low, parts: [] };
   const wall = metricGrid(P.paint[W.paint], [bottom.map((point) => corner(point, low)), bottom.map((point) => corner(point, W.height))], facing);
-  return { from: W.height, parts: [wall] };
+  return { from: W.height, parts: [wall], skirt: low };
 }
 
 function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, high], gap) {
   const face = (bottom, top, facing) => {
-    const { from, parts } = footWall(bottom, low, facing);
-    return [...parts, rolling(material, bottom.map((point) => corner(point, from)), top.map((point) => corner(point, high)), facing)];
+    const { from, parts, skirt } = footWall(bottom, low, facing);
+    return [...parts, rolling(material, bottom.map((point) => corner(point, from)), top.map((point) => corner(point, high)), facing, skirt)];
   };
   return [
     face([[right, -back], [-left, -back]], [[hx, -hz], [-hx, -hz]], [0, 0.5, -1]),

@@ -68,10 +68,11 @@ export function kitCage(kit, frame, rect, seed) {
   pushSlope(kit, frame, [l - margin, r + margin], [t + hoodRise, hoodRise, depth + hoodReach], pickTone(hoodTints, seed, K.salts.hoodTone), tileOf(kit, K.hood.tile));
 }
 
-export function kitCooler(kit, frame, rect, seed) {
+// high：第 119 條，掛在窗上方（校舍走廊側）；沒設照舊掛窗下。
+export function kitCooler(kit, frame, rect, seed, high = false) {
   const name = AC;
   const { width, height } = sizeOf(kit, name);
-  const top = rect.low - K.cooler.drop;
+  const top = high ? rect.high + K.cooler.drop + height : rect.low - K.cooler.drop;
   pushModel(kit, name, frame, [rect.right - width / 2, top - height, K.cooler.gap], pickTone(K.cooler.tints, seed, K.salts.coolerTone));
   if (CITY.houseKit) pushDrip(kit, frame, rect.right - width / 2, top - height, width, seed);
 }
@@ -97,7 +98,7 @@ export function kitWindow(kit, frame, rect, traits, roll) {
   kitFrame(kit, frame, rect, traits.lightFrame);
   if (traits.hood && roll > DETAIL.hood.skip) kitHood(kit, frame, rect, traits.hood);
   if (traits.cage && roll < traits.share.cageBays) kitCage(kit, frame, rect, Math.floor(roll * 1e6));
-  else if (!traits.balcony && roll > 1 - traits.share.cooler) kitCooler(kit, frame, rect, Math.floor(roll * 1e6));
+  else if (!traits.balcony && roll > 1 - traits.share.cooler) kitCooler(kit, frame, rect, Math.floor(roll * 1e6), traits.share.coolerHigh === true);
 }
 
 function pushRailing(kit, frame, span, floor, depth) {

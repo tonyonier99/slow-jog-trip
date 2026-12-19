@@ -2,7 +2,7 @@
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
-const LIB = Object.freeze({ glass: 0x7f9098, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, frame: 0xe9e8e3 });
+const LIB = Object.freeze({ glass: 0x7f9098, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3 });
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
@@ -40,6 +40,8 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, -5.0), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_WEST, span: pair(5.0, 5.6), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, 5.6), y: pair(7.3, 8.0), out: pair(0, 1.2), color: LIB.frame },
+  // 見 docs/技術規範.md 第 9 節第 118 條「圖書館門廳」：B64 西面入口右側的藍綠色直幅（純色，不寫字）。
+  { kind: "panel", near: LIB_WEST, span: pair(6.2, 8.2), y: pair(1.6, 11.2), out: pair(0.96, 1.02), color: LIB.banner },
   { kind: "panel", near: LIB_NEAR, span: pair(-15, 15), y: pair(12.8, 18.6), out: pair(-9, -3.2), color: LIB.wall },
   ...LIB_RAMPS,
 );

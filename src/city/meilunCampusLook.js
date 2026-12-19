@@ -23,3 +23,11 @@ const SCHOOL_FLOOR = Object.freeze({
 export const PARK_LAWN = Object.freeze({ color: 0x6c9645, lift: 0.024, texture: "grass_006", tile: 2.4, tint: 0xd2e6a2, matte: true });
 
 export const SCHOOL_LAWN = Object.freeze({ color: 0x5e7e40, lift: 0.008, texture: "grass_006", tile: 2.4, tint: 0xc4d29a, matte: true, floor: SCHOOL_FLOOR });
+
+// 規則見 docs/技術規範.md 第 9 節第 119 條：2025 年街景 D01（民權路對面深灰兩層樓）、D07（民權五街南側藍綠玻璃樓），OSM 沒有或被第 39 條拿掉；加在最後，原有各棟序號不變。
+const closed = (...points) => Object.freeze([...points, points[0]].map(([x, z]) => Object.freeze([x, z])));
+export const TRACK_STREET_NAMES = Object.freeze({ darkGrey: "民權路對面深灰樓", tealGlass: "民權五街藍綠玻璃樓" });
+export const TRACK_STREET_ADDITIONS = Object.freeze([
+  Object.freeze({ name: TRACK_STREET_NAMES.darkGrey, use: "yes", levels: 2, ring: closed([-47.9, -115.1], [-72.6, -83.6], [-83.6, -92.2], [-58.9, -123.7]) }),
+  Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 3, ring: closed([-77.8, 102.4], [-50.3, 124.1], [-57.7, 133.5], [-85.2, 111.8]) }),
+]);

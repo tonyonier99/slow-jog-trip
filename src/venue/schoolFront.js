@@ -5,6 +5,7 @@ import { fencePieces, hutPieces, parkedPieces, pillarPieces, postPieces, signPie
 import { hallPieces } from "./schoolHalls.js";
 import { flagCloths, flagStandPieces, lawnKerbPieces } from "./schoolYard.js";
 import { facadeNames, facadePieces } from "./schoolFacade.js";
+import { corridorCloseUps } from "./schoolCloseUp.js";
 import { SCHOOL_BARS, SCHOOL_PAINT } from "./schoolFrontConfig.js";
 import { BLOCK_COLORS, BLOCK_SKINS } from "./schoolBlocksConfig.js";
 import { hedgeRuns, schoolOf } from "./schoolFrontPlan.js";
@@ -36,6 +37,6 @@ export function buildSchoolFront(venueId, textures, plants) {
   const school = schoolOf(venueId);
   if (!school) return group;
   const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...(school.posts ?? []).flatMap(postPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces), ...(school.flags ?? []).flatMap(flagStandPieces), ...(school.lawnKerbs ? lawnKerbPieces(venueId) : []), ...facadePieces(venueId)];
-  group.add(...paintMeshes(pieces.filter((item) => item.material !== BARS), textures), ...buildSchoolStreet(venueId, textures), barsMesh(pieces.filter((item) => item.material === BARS)), ...flagCloths(school.flags ?? []), ...facadeNames(venueId), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
+  group.add(...paintMeshes(pieces.filter((item) => item.material !== BARS), textures), ...buildSchoolStreet(venueId, textures), barsMesh(pieces.filter((item) => item.material === BARS)), ...flagCloths(school.flags ?? []), ...facadeNames(venueId), ...corridorCloseUps(venueId, textures), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
   return group;
 }

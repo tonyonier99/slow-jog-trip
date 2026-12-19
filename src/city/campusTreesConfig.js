@@ -1,5 +1,9 @@
 // 規則見 docs/技術規範.md 第 9 節第 76、89 條（學思湖邊的垂柳與南洋杉；位置照照片推測）、第 79 條（大草坪邊的大樹）。
-const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale });
+// 見 docs/技術規範.md 第 9 節第 118 條「樹」：南洋杉照 B52、B54 收窄（squash 是水平方向的比例）。
+const ARAUCARIA_SQUASH = 0.75;
+const SLIM_BROADLEAF_SQUASH = 0.6;
+const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, ...(kit === "araucaria" ? { squash: ARAUCARIA_SQUASH } : {}) });
+const slimBroadleaf = (x, z, scale) => Object.freeze({ ...tree(x, z, "canopy", scale), squash: SLIM_BROADLEAF_SQUASH });
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
 const young = (x, z, scale = 0.7) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, pit: "soil", stake: true });
 const PLAZA_TREES = Object.freeze([
@@ -25,12 +29,13 @@ const LAWN_INNER_TREES = Object.freeze([
   tree(-170, 66, "round", 1.6),
 ]);
 
-// 見 docs/技術規範.md 第 9 節第 113 條「樹」：照片 B02（商學北側草坪一排大榕樹）、B24（人文社會館南側停車場邊榕樹列）、B54（理學大樓南面樓前一排直立的樹）、B77（學思樓南側新植小樹）補上；位置照照片推測；理學南面那排大小與前後錯開一點，避免一排五棵一模一樣（巡查 P28）。
+// 見 docs/技術規範.md 第 9 節第 113 條「樹」：照片 B02（商學北側草坪一排大榕樹）、B24（人文社會館南側停車場邊榕樹列）、B54（理學大樓南面樓前一排直立的樹；第 118 條改成細高闊葉＋最東一棵南洋杉）、B77（學思樓南側新植小樹）補上；位置照照片推測；理學南面那排大小與前後錯開一點，避免一排五棵一模一樣（巡查 P28）。
 const PHOTO_TREES = Object.freeze([
   tree(45.5, 215, "banyan", 0.85),
   tree(57.5, 215.5, "banyan", 0.8),
   ...[2, 14, 26].map((x) => tree(x, 135.3, "banyan", 1.3)),
-  ...[[-180, 13, 0.78], [-172, 12.4, 0.92], [-164, 13.3, 0.82], [-147, 12.6, 0.96], [-140, 13.2, 0.86]].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
+  ...[[-180, 13, 1.9], [-172, 12.4, 2.05], [-164, 13.3, 1.8], [-147, 12.6, 2.0]].map(([x, z, scale]) => slimBroadleaf(x, z, scale)),
+  tree(-140, 13.2, "araucaria", 0.9),
   ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
 ]);
 

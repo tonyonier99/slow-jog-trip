@@ -36,7 +36,8 @@ const VERTEX_BODY = `
   transformed = lineCentre - lineHalf * lineReach;
   vLineWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;
 }`;
-const { wear } = THIN_LINE;
+// CITY.lineWear 見 docs/技術規範.md 第 9 節第 119 條（蓋過線的磨損大小與強度；沒設照舊）。
+const wear = { ...THIN_LINE.wear, ...(CITY.lineWear ?? {}) };
 
 export function paintChips(world) {
   return `

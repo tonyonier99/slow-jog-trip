@@ -1,4 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 33、43、45、54、88、91、94 條（兩個操場周邊的一般建築逐棟對照街景）。
+import { TRACK_STREET_NAMES } from "./meilunCampusLook.js";
+
 const look = (spec) => Object.freeze(spec);
 const list = (...items) => Object.freeze(items);
 
@@ -32,9 +34,10 @@ const MEILUN_TALL_WEST = Object.freeze([
   Object.freeze({ at: list(-102.1, -172.4), levels: 6, wall: "rectangular_facade_tiles", tone: 0xa05e4a }),
 ]);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
-const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
+const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, coolerHigh: true, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
 // 規則見 docs/技術規範.md 第 9 節第 105 條：忠孝樓、仁愛樓的窗加鐵窗（立面貼圖的窗格欄杆）與水泥色雨遮。
-const HUALIEN_BARRED_DETAIL = Object.freeze({ ...HUALIEN_SCHOOL_DETAIL, hood: 1 });
+// 第 119 條：鐵窗改成立體鐵窗籠（房屋套件），約四成五的窗。
+const HUALIEN_BARRED_DETAIL = Object.freeze({ ...HUALIEN_SCHOOL_DETAIL, hood: 1, cage: 0.45, cageBays: 0.5 });
 const HUALIEN_HOODS = list(0xcfccc4, 0xc6c3bb);
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
 
@@ -68,6 +71,8 @@ export const GENERAL_LOOKS = Object.freeze({
   ),
   meilun: list(
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
+    look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
+    look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x6fb3b0, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
     look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "和平樓", shop: false, wall: "brushed_concrete", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-70.6, -161.3), within: 4, levels: 3, wall: "white_stucco_02", tone: 0xeeece6, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

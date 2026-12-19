@@ -20,6 +20,31 @@ float hillCells(vec2 p) { vec2 i = floor(p); vec2 u = fract(p); float near = 9.0
 // spec.clear：見 docs/技術規範.md 第 9 節第 87 條。
 const clearGlsl = (H) => (H.clear ?? []).map(({ at, radius }) => `clearOut *= smoothstep(${f(radius - 2)}, ${f(radius)}, length(hp - vec2(${f(at[0])}, ${f(at[1])})));`).join("\n  ");
 
+// H.sealed：灌了瀝青的裂縫（黑亮細線，網狀一片一片＋沿路縱向一道），H.patches：補過的長方形補丁（顏色較新、邊緣一圈接縫）；見 docs/技術規範.md 第 9 節第 116 條。沒設定不產生程式碼。
+function sealedGlsl(S) {
+  if (!S) return "";
+  return `
+  float sealRidge = abs(wearNoise(hp * ${f(S.scale)}) + 0.5 * wearNoise(hp * ${f(S.scale * 2.3)} + 7.0) - 0.75);
+  float sealNet = (1.0 - smoothstep(${f(S.width * 0.5)}, ${f(S.width)}, sealRidge)) * smoothstep(${f(S.from)}, ${f(S.from + 0.12)}, wearNoise(hp * ${f(S.patch)} + 61.0));
+  float sealLong = (1.0 - smoothstep(${f(S.width * 0.6)}, ${f(S.width * 1.2)}, abs(abs(vAcross.x) - ${f(S.lane)} - (wearNoise(hp * 0.35) - 0.5) * 0.5))) * smoothstep(0.35, 0.55, wearNoise(hp * 0.05 + 13.0));
+  hillSealed = max(sealNet, sealLong) * near;
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(S.color)}, hillSealed * ${f(S.depth)});`;
+}
+
+function patchGlsl(R) {
+  if (!R) return "";
+  return `
+  vec2 mendCell = floor(hp / ${f(R.cell)});
+  vec2 mendIn = fract(hp / ${f(R.cell)}) * ${f(R.cell)};
+  vec2 mendSize = mix(vec2(${f(R.size[0])}), vec2(${f(R.size[1])}), vec2(hillHash(mendCell + 3.1), hillHash(mendCell + 8.7)));
+  vec2 mendLow = (${f(R.cell)} - mendSize) * vec2(hillHash(mendCell + 1.9), hillHash(mendCell + 6.2));
+  vec2 mendEdge = min(mendIn - mendLow, mendLow + mendSize - mendIn);
+  float mendHere = step(0.0, min(mendEdge.x, mendEdge.y)) * step(${f(1 - R.share)}, hillHash(mendCell + 4.4)) * step(abs(vAcross.x) + 0.3, vAcross.y);
+  float mendSeam = mendHere * (1.0 - smoothstep(0.0, ${f(R.seam)}, min(mendEdge.x, mendEdge.y)));
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(R.color)} * (0.9 + 0.2 * wearNoise(hp * 3.0)), mendHere * ${f(R.depth)});
+  diffuseColor.rgb *= 1.0 - ${f(R.seamDepth)} * mendSeam * near;`;
+}
+
 function body(H) {
   const inner = H.leaves.innerBy?.[QUALITY.id] ?? H.leaves.inner;
   return `
@@ -35,7 +60,7 @@ if (vAcross.y > 0.5) {
   float alligator = (1.0 - smoothstep(0.0, ${f(H.alligator.line)}, hillCells(hp * ${f(H.alligator.scale)}))) * smoothstep(${f(H.alligator.from)}, ${f(H.alligator.to)}, wearNoise(hp * ${f(H.alligator.patch)} + 3.0) + (1.0 - smoothstep(0.0, ${f(H.alligator.edge)}, toEdge)) * 0.5);
   diffuseColor.rgb *= 1.0 - ${f(H.alligator.depth)} * alligator * old * near;
   float damp = smoothstep(0.45, 0.8, wearNoise(hp * ${f(H.damp.scale)} + 51.0)) * old;
-  diffuseColor.rgb *= 1.0 - ${f(H.damp.depth)} * damp;
+  diffuseColor.rgb *= 1.0 - ${f(H.damp.depth)} * damp;${patchGlsl(H.patches)}${sealedGlsl(H.sealed)}
   vec3 leaf = texture2D(hillLeaves, hp / ${f(H.leaves.tile)}).rgb * ${v3(H.leaves.tint)};
   float verge = 1.0 - smoothstep(0.0, ${f(H.leaves.edge)}, toEdge + rag);
   float strewn = smoothstep(${f(H.leaves.from)}, ${f(H.leaves.to)}, wearNoise(hp * ${f(H.leaves.scale)}) * 0.6 + wearNoise(hp * ${f(H.leaves.scale * 5)} + 9.0) * 0.4);
@@ -54,8 +79,8 @@ export function withHillAsphalt(material, spec, textures) {
   const leaves = textures.set(spec.leaves.texture).map;
   return extendShader(material, "hill-asphalt", (shader) => {
     shader.uniforms.hillLeaves = { value: leaves };
-    const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}\nfloat hillLitter = 0.0;`);
+    const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}\nfloat hillLitter = 0.0;\nfloat hillSealed = 0.0;`);
     const shaded = injectAfter(head, "#include <color_fragment>", body(spec));
-    shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(spec.leaves.roughness)}, hillLitter);`);
+    shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(spec.leaves.roughness)}, hillLitter);${spec.sealed ? `\nroughnessFactor = mix(roughnessFactor, ${f(spec.sealed.roughness)}, hillSealed);` : ""}`);
   });
 }

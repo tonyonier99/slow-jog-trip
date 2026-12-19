@@ -8,7 +8,7 @@ import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
-import { PARK_LAWN, SCHOOL_LAWN } from "./meilunCampusLook.js";
+import { PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { CAMPUS_TREES } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
@@ -284,6 +284,10 @@ export const CITIES = Object.freeze({
     highFarCull: Object.freeze({ radius: 60, top: 20, range: 130 }),
     detailReach: Object.freeze({ radius: 70, keep: 105 }),
     kitAc: "acLow",
+    // 見 docs/技術規範.md 第 9 節第 118 條「理學南面三角形」。
+    shadowTileSize: 50,
+    // 見 docs/技術規範.md 第 9 節第 118 條「立面色相」。
+    hallSun: Object.freeze([0.78, 1.0, 1.75]),
     landmarkGlass: Object.freeze({ keys: Object.freeze(["pane"]), mirror: 0.3, far: Object.freeze([40, 90]), farMirror: 0.05, split: 0.55, dark: Object.freeze([0.35, 1.3]) }),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 })]),
     lawnAreas: Object.freeze([
@@ -325,20 +329,25 @@ export const CITIES = Object.freeze({
     levelsByName: MEILUN_SCHOOL_LEVELS,
     storeysByName: MEILUN_SCHOOL_STOREYS,
     areaLooks: Object.freeze({ lawn: SCHOOL_LAWN, park: PARK_LAWN, green: PARK_LAWN }),
-    terrainHaze: Object.freeze({ meters: 18000, tint: 0x56708e, dim: 0.6, tintShare: 0.8 }),
+    terrainHaze: Object.freeze({ meters: 9000, tint: 0x56708e, dim: 0.6, tintShare: 0.8, foot: 0.3, footRise: 240 }),
     backdrops: fringeBackdrops("meilun"),
+    additions: TRACK_STREET_ADDITIONS,
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-92.1, -55.4]), radius: 2.5 })]),
     signalTwoSided: true,
+    lineWear: Object.freeze({ meters: 1.6, from: 0.38, to: 0.62, alpha: 0.97 }),
     palmShadowReach: 80,
+    palmFarRange: 175,
     hedgeShadowReach: 30,
     treeMeshRange: 36,
     manholeShare: 0.3,
     lowFarCull: Object.freeze({ radius: 40, top: 12, range: 150 }),
     highFarCull: Object.freeze({ radius: 60, top: 20, range: 150 }),
-    pedestrianShadow: Object.freeze({ within: 22, behind: 4 }),
+    pedestrianShadow: Object.freeze({ within: 14, behind: 4 }),
     pedestrianCrowd: Object.freeze({ count: 9, spawnNear: 30 }),
+    peopleFarFade: Object.freeze([14, 18]),
+    pedestrianCount: Object.freeze({ high: 6 }),
     signalPosts: Object.freeze([Object.freeze({ point: Object.freeze([-33.7, 125.6]), posts: Object.freeze([Object.freeze({ at: Object.freeze([-34.7, 117.0]), yaw: -0.749 }), Object.freeze({ at: Object.freeze([-33.3, 135.0]), yaw: 2.392 })]) })]),
     absent: Object.freeze([
       Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2]),
@@ -549,6 +558,7 @@ export const CITIES = Object.freeze({
     pedestrianCount: Object.freeze({ low: 8 }),
     sharpImpostor: Object.freeze({ qualities: Object.freeze(["low"]), kits: Object.freeze(["canopy", "tall", "banyan", "spread", "round", "pine", "shrub"]), file: "impostor_mid.webp" }),
     peopleFarFade: Object.freeze([14, 18]),
+    peopleFarTiers: Object.freeze(["high", "low"]),
     carTilt: true,
     groundCover: VERGE_FLOOR,
     landmarkLook: SHRINE_PLASTER,

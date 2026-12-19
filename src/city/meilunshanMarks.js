@@ -60,6 +60,8 @@ export const VERGE = Object.freeze({
   noise: Object.freeze({ coarse: 0.45, fine: 1.6, blend: 0.85, moss: 0.7, mossShift: 17, mossBoost: 2 }),
   cut: 0.5,
   roughness: 0.95,
+  // 路肩靠路面那一側的碎石（見 docs/技術規範.md 第 9 節第 116 條）。
+  gravel: Object.freeze({ texture: "river_small_rocks", tile: 0.9, tint: 0x9d998e, reach: point(0.2, 0.55), rag: 1.3, patch: 0.45, from: 0.4, share: 0.85 }),
   area: line([112, 50], [50, 86], [-28, 144], [-60, 160], [-125, 90], [-125, -175], [40, -200], [120, -30]),
   skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 })]),
 });

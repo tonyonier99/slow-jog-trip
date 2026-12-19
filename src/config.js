@@ -129,6 +129,7 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "椰子樹與檳榔的羽狀葉貼圖 Free palm treeZ v3", author: "Nobiax（Yughues）", license: "CC0", url: "https://opengameart.org/node/6731" }),
   Object.freeze({ item: "花蓮迪士尼牌坊前灌木上的花 FlowerSet001（2026-12-19 取用，1K 色彩與透明度合成一張再染成橘紅；第十三輪起改用下一項，檔案還在專案裡）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/view?id=FlowerSet001" }),
   Object.freeze({ item: "花蓮迪士尼主殿左側灌木上的花：Periwinkle Plant 漫射貼圖 periwinkle_plant_diff_2k.jpg（2026-12-19 取用，只切兩朵五瓣花、黑底去背、染成橘色做圖集）", author: "Amal Kumar（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/periwinkle_plant" }),
+  Object.freeze({ item: "花蓮迪士尼坡腳灌木上的仙丹花：Wikimedia Commons「File:Ixora coccinea 3.jpg」（2026-12-19 取用，只依顏色去背、切成一簇花球做圖集）", author: "Stickpen", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Ixora_coccinea_3.jpg" }),
   Object.freeze({ item: "花蓮迪士尼流暢版近處樹的高解析貼片圖：Island Tree 01／02、Jacaranda Tree、Tree Small 02 等原本的樹模型重新烘成每格 512 再縮成 384（2026-12-19 取用 1K 模型）", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/models/trees" }),
   Object.freeze({ item: "香蕉葉貼圖 Tropical Environment Pack v2.0", author: "3 Tier Digital Studios（Ron Kapaun）", license: "CC0", url: "https://opengameart.org/content/3td-tropical-environment-pack-v20" }),
 ]);

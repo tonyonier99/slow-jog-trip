@@ -65,7 +65,7 @@ const stop = (x, z) => Object.freeze({ at: point(x, z), radius: 1.2 });
 const STAIR_STOPS = Object.freeze([stop(-99.1, 58.9), stop(-100.7, 60.1), stop(-102.3, 61.3), stop(-97.7, 60.8), stop(-99.3, 62.0), stop(-100.9, 63.2), stop(-96.2, 62.8), stop(-97.9, 64.0), stop(-99.5, 65.1), stop(-94.8, 64.7), stop(-96.4, 65.9), stop(-98.1, 67.1)]);
 
 export const HILL_PROPS = Object.freeze({
-  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a }),
+  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
   mirrors: list({ at: point(93.7, 59.8), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
   mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 20 }),
@@ -86,6 +86,8 @@ export const HILL_PROPS = Object.freeze({
   ),
   gantries: list({ posts: Object.freeze([point(-79.8, 95.2), point(-76.8, 99.8)]), height: 4.2, post: 0.22, beam: 0.2, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
+  // C28：路口南側分岔的中線一排橘色車阻；位置照 C28 校正後的拍攝點（96.5, 79）看過去推的，見 docs/技術規範.md 第 9 節第 116 條。
+  bollards: list({ from: point(91.0, 68.9), to: point(97.4, 76.5), count: 7, height: 0.8, radius: 0.05, sides: 10, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   obstacle: 0.35,
   stops: STAIR_STOPS,

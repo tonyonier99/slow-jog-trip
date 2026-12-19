@@ -31,6 +31,7 @@ export const SCHOOL_PAINT = Object.freeze({
     bannerNavy: 0x2f4a7a,
     bannerGold: 0xd9b25a,
     steel: 0xc3c7ca,
+    drainPipe: 0x8c9094,
   }),
   skins: Object.freeze({ tile: Object.freeze({ texture: "rectangular_facade_tiles", meters: 1.6, gain: 3.0 }), glass: Object.freeze({ texture: null, meters: 1, roughness: 0.3, gain: 1.7 }) }),
 });
@@ -105,15 +106,15 @@ export const SCHOOL_BANNERS = Object.freeze({
 });
 
 export const GATE_PILLAR = Object.freeze({
-  size: Object.freeze([1.1, 8.4, 0.75]),
-  base: Object.freeze({ height: 2.2, grow: 0.14, material: "white" }),
+  size: Object.freeze([1.1, 7.0, 0.75]),
+  base: Object.freeze({ height: 1.85, grow: 0.14, material: "white" }),
   joints: Object.freeze({ every: 0.32, columns: 3, width: 0.018, proud: 0.006 }),
   radius: 0.7,
 });
 
 // 尺寸見 docs/技術規範.md 第 9 節第 94 條（照 1.7 公尺人物尺規縮小）。
 // 校門右側伸縮門收納端的白色門柱，規則見 docs/技術規範.md 第 9 節第 105 條（照街景 r02）。
-export const GATE_POST = Object.freeze({ size: Object.freeze([0.55, 2.3, 0.55]), cap: 0.08, material: "white", capMaterial: "concrete", radius: 0.4 });
+export const GATE_POST = Object.freeze({ size: Object.freeze([0.55, 1.85, 0.55]), cap: 0.08, material: "white", capMaterial: "concrete", radius: 0.4 });
 
 export const GUARD_HUT = Object.freeze({ size: Object.freeze([1.7, 1.6]), base: 0.8, glass: 1.35, band: 0.3, roof: Object.freeze({ out: 0.15, thick: 0.12 }), color: "white" });
 
@@ -143,7 +144,8 @@ export const SCHOOL_FRONT = Object.freeze({
     halls: Object.freeze([
       Object.freeze({ kind: "gym", at: at(127.8, -154.7), toward: at(165.8, -203.5), depth: 31.15 }),
       Object.freeze({ kind: "library", at: at(115.6, -270), toward: at(145.9, -308.5), depth: 26.3, front: 1.15 }),
-      Object.freeze({ kind: "arcade", at: at(46.4, -179.2), toward: at(104.1, -248.7), depth: 9.45 }),
+      // 第 119 條：照 r02 尺規，拱窗樓臨路面往校內退 8 公尺（原本 at(46.4, -179.2)、toward(104.1, -248.7)，貼著 OSM 科學館臨路邊）。
+      Object.freeze({ kind: "arcade", at: at(52.5, -174.1), toward: at(110.2, -243.6), depth: 9.45 }),
       Object.freeze({ kind: "pool", at: at(175.1, -123.7), toward: at(108.4, -45.3), hall: Object.freeze({ x: span(6.7, 64.8), z: span(0, 27.8) }), annex: Object.freeze({ x: span(0, 6.7), z: span(0, 18.3) }), shed: Object.freeze({ x: span(64.8, 103), z: span(0, 13.4) }) }),
     ]),
     fences: Object.freeze([

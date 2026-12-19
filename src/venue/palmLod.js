@@ -14,6 +14,8 @@ import { CITY } from "../city/cityConfig.js";
 const LEVELS = Object.freeze(["near", "far"]);
 // 規則見 docs/技術規範.md 第 9 節第 103 條（CITY.palmShadowReach 沒設就照 PALM_LOD.shadowReach）。
 const SHADOW_REACH = CITY.palmShadowReach ?? PALM_LOD.shadowReach;
+// 規則見 docs/技術規範.md 第 9 節第 117 條（CITY.palmFarRange 沒設就照舊）。
+const FAR_RANGE = CITY.palmFarRange ?? Infinity;
 const FADE = `vPalmFade = smoothstep(${(PALM_LOD.near - PALM_LOD.band).toFixed(1)}, ${PALM_LOD.near.toFixed(1)}, distance(aPalmRoot, cameraPosition.xz));`;
 const KEEP = Object.freeze({ near: "if (vPalmFade > plantBayer(gl_FragCoord.xy)) discard;", far: "if (vPalmFade <= plantBayer(gl_FragCoord.xy)) discard;" });
 
@@ -55,7 +57,7 @@ function chosenPalms(roots, player, level) {
   const order = roots.map(([x, z], palm) => ({ distance: Math.hypot(x - player.x, z - player.z), palm })).sort((a, b) => a.distance - b.distance);
   const reach = PALM_LOD.near + PALM_LOD.margin;
   const inner = PALM_LOD.near - PALM_LOD.band - PALM_LOD.margin;
-  return order.filter(({ distance }) => (level === "near" ? distance < reach : distance > inner));
+  return order.filter(({ distance }) => (level === "near" ? distance < reach : distance > inner && distance < FAR_RANGE));
 }
 
 function refill(slot, player) {

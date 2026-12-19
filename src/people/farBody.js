@@ -20,7 +20,8 @@ const nearCopies = new WeakMap();
 const casting = new WeakMap();
 const NO_FAR = Object.freeze({ near: Object.freeze([]), far: null });
 
-export const farBodiesOn = () => PEOPLE_FAR.tiers.includes(QUALITY.id);
+// CITY.peopleFarTiers：這張圖哪些畫質建遠處簡化身體（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照 PEOPLE_FAR.tiers。
+export const farBodiesOn = () => (CITY.peopleFarTiers ?? PEOPLE_FAR.tiers).includes(QUALITY.id);
 
 function withFade(shader, keep) {
   const vertex = injectAfter(shader.vertexShader, "#include <common>", "varying float vFarFade;");

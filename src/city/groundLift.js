@@ -2,6 +2,8 @@
 import * as THREE from "three";
 import { GROUND } from "./groundConfig.js";
 import { surfaceAt } from "./groundHeight.js";
+import { coarseSpan, spanAround } from "./groundCullSpan.js";
+import { CITY } from "./cityConfig.js";
 
 const LIFTED_SHADERS = Object.freeze(["basic", "lambert", "phong", "standard", "physical", "toon", "matcap", "normal", "depth", "distanceRGBA", "points", "dashed"]);
 const NORMAL_STEP = 1.5;
@@ -100,17 +102,35 @@ function addUniforms(texture, field) {
   });
 }
 
+// CITY.ground.cull（{ cell, most }）：用物件周圍粗格的地面最低／最高來包球（同時涵蓋被抬高與高度已是絕對值的物件），不再用整張圖的最陡坡度；
+// 涵蓋超過 most 格的大物件與沒設定的地點照舊（見 docs/技術規範.md 第 9 節第 116 條）。
+const materialsOf = (object) => [object.material].flat().filter(Boolean);
+const fixedOnly = (object) => materialsOf(object).every((material) => material.defines && "GROUND_FIXED" in material.defines);
+const liftedOnly = (object) => materialsOf(object).every((material) => !material.isShaderMaterial && !(material.defines && "GROUND_FIXED" in material.defines));
+
+function widened(sphere, object, field, span, most) {
+  const local = span ? spanAround(span, sphere.center.x, sphere.center.z, sphere.radius, most) : null;
+  if (!local) {
+    sphere.center.y += surfaceAt(sphere.center.x, sphere.center.z);
+    sphere.radius += sphere.radius * field.slope + field.rise + GROUND.cull.margin;
+    return sphere;
+  }
+  const lifted = liftedOnly(object);
+  const [low, high] = fixedOnly(object) ? [0, 0] : lifted ? [local.low, local.high] : [Math.min(local.low, 0), Math.max(local.high, 0)];
+  sphere.center.y += (low + high) / 2;
+  sphere.radius += (high - low) / 2 + GROUND.cull.margin;
+  return sphere;
+}
+
 function liftCulling(field) {
   const sphere = new THREE.Sphere();
-  const slack = (radius) => radius * field.slope + field.rise + GROUND.cull.margin;
+  const tight = CITY.ground?.cull ?? null;
+  const span = tight ? coarseSpan(field, tight.cell) : null;
   THREE.Frustum.prototype.intersectsObject = function intersectsLifted(object) {
     const source = object.boundingSphere !== undefined ? object : object.geometry;
     if (source.boundingSphere === null) (object.boundingSphere !== undefined ? object.computeBoundingSphere() : source.computeBoundingSphere());
     sphere.copy(source.boundingSphere).applyMatrix4(object.matrixWorld);
-    if (!object.isSkinnedMesh) {
-      sphere.center.y += surfaceAt(sphere.center.x, sphere.center.z);
-      sphere.radius += slack(sphere.radius);
-    }
+    if (!object.isSkinnedMesh) widened(sphere, object, field, span, tight?.most);
     return this.intersectsSphere(sphere);
   };
 }

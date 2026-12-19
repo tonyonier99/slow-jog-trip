@@ -7,7 +7,22 @@ const INNER_NORTH = f([184, -224]);
 export const SCHOOL_FACADES = f({
   meilun: f({
     storey: 3.6,
-    corridor: f({ depth: 1.2, slab: 0.24, parapet: 0.8, wall: 0.14, rail: 1.1, bar: f([0.06, 0.05]), column: 0.42, every: 4.2, plinth: 0.9 }),
+    corridor: f({ depth: 1.2, slab: 0.24, parapet: 0.8, wall: 0.14, rail: 1.1, bar: f([0.06, 0.05]), column: 0.42, every: 4.2, plinth: 0.9, parapetFace: "tile" }),
+    // 第 119 條：走廊柱旁落水管、近看材質（洗石子、油漆牆裙、樓板水痕），貼圖都是專案原有的。
+    pipes: f({ every: 3, offset: 1, radius: 0.06, gap: 0.03, low: 0.12, sides: 8 }),
+    closeUp: f({
+      view: 60,
+      skins: f({
+        pebble: f({ texture: "pebble_embedded_concrete", meters: 1.0, gain: 2.3, roughness: 0.9, shadow: false }),
+        dado: f({ texture: "painted_concrete", meters: 1.5, gain: 1.0, roughness: 0.6, shadow: false }),
+        stain: f({ texture: "concrete_wall_007", meters: 3.2, gain: 1.45, roughness: 0.85, shadow: false }),
+      }),
+      colors: f({ pebble: 0xe2e0da, dado: 0xdae2d6, stain: 0xf2f0ea }),
+      floor: f({ top: 0.12, tread: 0.32, rise: 0.06 }),
+      skirt: f({ height: 0.9, grow: 0.04 }),
+      dado: f({ proud: 0.13, thick: 0.015, kick: 0.15, high: 1.0 }),
+      fascia: f({ proud: 0.006, thick: 0.012, lip: 0.35 }),
+    }),
     corridors: f([
       f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 5 }),
       f({ name: "和平樓", from: f([223.3, -280.4]), to: f([277.0, -238.5]), toward: COURTYARD, levels: 3 }),

@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GROUND } from "./groundConfig.js";
 import { injectAfter, injectBefore } from "../shaderInject.js";
 import { mosaicColor, MOSAIC_PARS, MOSAIC_UNIFORMS } from "./ledgeMosaic.js";
-import { bumpGlsl, WEATHER_PARS } from "./hillWeather.js";
+import { bumpGlsl, WEATHER_PARS, withSurfaceGrime } from "./hillWeather.js";
 import { RAIL_SKIN, VERGE_FLOOR, WALL_SKIN, WALL_WEATHER } from "./meilunshanWeather.js";
 import { withHillFloor } from "./hillFloor.js";
 
@@ -66,6 +66,7 @@ function mosaicMaterial(look, textures) {
     shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <common>", `${MOSAIC_PARS}\n${MOSAIC_UNIFORMS}\n${WEATHER_PARS}`);
     shader.fragmentShader = injectBefore(shader.fragmentShader, "#include <map_fragment>", mosaicColor(look, WALL_SKIN, WALL_WEATHER, GROUND.terraceWall.sink));
     shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <normal_fragment_maps>", bumpGlsl(WALL_SKIN.bump));
+    if (WALL_SKIN.aged) shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${WALL_SKIN.aged.damp.roughness.toFixed(3)}, hwDamp);`);
   };
   material.customProgramCacheKey = () => "mosaicWall-weathered";
   return material;
@@ -82,6 +83,11 @@ function refixed(material) {
   material.defines = { ...material.defines, GROUND_FIXED: "" };
   return material;
 }
+
+// RAIL_SKIN.post.grime：欄杆柱加雨痕、青苔與髒污（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照舊素面。
+// RAIL_SKIN.coping：牆頂壓頂也一樣（邊緣髒污、頂面青苔）。
+const grimed = (plain, grime, textures) => (grime ? refixed(withSurfaceGrime(plain, grime, textures.set(grime.grain.texture).map)) : plain);
+const postMaterial = (map, textures) => grimed(fixedMaterial(RAIL_SKIN.post.tint, 0.6, map), RAIL_SKIN.post.grime, textures);
 
 function railGeometries(edges, rail, coping) {
   const posts = [];
@@ -129,12 +135,12 @@ export function buildLedgeWalls(edges, look, rail, textures) {
   const { thickness, fill, fillLift } = GROUND.terraceWall;
   const meshes = [
     new THREE.Mesh(wall, mosaicMaterial(look, textures)),
-    new THREE.Mesh(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, thickness], look.coping), fixedMaterial(look.colors.white)),
+    new THREE.Mesh(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, thickness], look.coping), grimed(fixedMaterial(look.colors.white), RAIL_SKIN.coping, textures)),
     new THREE.Mesh(flatGeometry(edges, [thickness, fill], fillLift, raised), refixed(withHillFloor(fixedMaterial(look.fillTint, 1), VERGE_FLOOR, textures))),
   ];
   const { posts, bars } = railGeometries(edges, rail, look.coping);
   const skin = (part) => textures.set(RAIL_SKIN[part].texture).map;
-  if (posts.length) meshes.push(new THREE.Mesh(mergeGeometries(posts), fixedMaterial(RAIL_SKIN.post.tint, 0.6, skin("post"))), new THREE.Mesh(mergeGeometries(bars), fixedMaterial(RAIL_SKIN.bar.tint, RAIL_SKIN.bar.roughness, skin("bar"))));
+  if (posts.length) meshes.push(new THREE.Mesh(mergeGeometries(posts), postMaterial(skin("post"), textures)), new THREE.Mesh(mergeGeometries(bars), fixedMaterial(RAIL_SKIN.bar.tint, RAIL_SKIN.bar.roughness, skin("bar"))));
   meshes.forEach((mesh) => Object.assign(mesh, { receiveShadow: true, castShadow: false }));
   group.add(...meshes);
   return group;

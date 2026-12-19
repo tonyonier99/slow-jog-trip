@@ -124,6 +124,18 @@ function slatParts(board, colors) {
   return [...slats.map(woody(false)), ...legs.map(woody(true))];
 }
 
+// 路口中線的橘色車阻（C28），見 docs/技術規範.md 第 9 節第 116 條。
+function bollardParts(row, colors) {
+  return Array.from({ length: row.count }, (_, k) => {
+    const t = row.count > 1 ? k / (row.count - 1) : 0;
+    const [x, z] = [row.from[0] + (row.to[0] - row.from[0]) * t, row.from[1] + (row.to[1] - row.from[1]) * t];
+    const ground = groundAt(x, z);
+    const stem = painted(new THREE.CylinderGeometry(row.radius, row.radius, row.height, row.sides).translate(x, ground + row.height / 2, z), colors.bollard);
+    const bands = row.bands.map(([at, tall]) => painted(new THREE.CylinderGeometry(row.radius * row.bandOut, row.radius * row.bandOut, tall, row.sides).translate(x, ground + at, z), colors.bollardBand));
+    return [stem, ...bands];
+  }).flat();
+}
+
 function fixed(material) {
   material.defines = { GROUND_FIXED: "" };
   return material;
@@ -143,6 +155,7 @@ function propPieces(signs, props, look) {
     ...(props.statues ?? []).flatMap((statue) => deerParts(statue, groundAt(...statue.at), painted, placed)).map(as("concrete")),
     ...(props.gantries ?? []).flatMap((gantry) => gantryParts(gantry, colors)),
     ...(props.slatBoards ?? []).flatMap((board) => slatParts(board, colors)),
+    ...(props.bollards ?? []).flatMap((row) => bollardParts(row, colors)).map(as("metal")),
   ];
 }
 

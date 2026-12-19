@@ -22,6 +22,7 @@ const HEAD = `
 varying float vSkinY;
 float skinLift = 1.0;
 vec3 skinFrame = vec3(-1.0);
+vec3 skinSun = vec3(1.0);
 float skinHash(vec2 p) { return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453); }
 vec3 skinTiles(vec3 col, vec2 uv, vec2 size, float joint, float grout, float tone, float offset) {
   float row = floor(uv.y / size.y);
@@ -78,6 +79,10 @@ function pipePart({ pipes }) {
   }`;
 }
 
+// 見 docs/技術規範.md 第 9 節第 118 條「立面色相」：CITY.hallSun（rgb 倍數）只乘在對到的那幾棟牆面的直射日光上，沒設照舊。
+const sunPart = () => (CITY.hallSun ? `skinSun = vec3(${CITY.hallSun.map(f).join(", ")});` : "");
+const SUN = "reflectedLight.directDiffuse *= mix(skinSun, vec3(1.0), facadeGlass);";
+
 function caseOf(skin) {
   return `if (${matchOf(skin)}) {
     float texL = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuse * vColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0001);
@@ -90,6 +95,7 @@ function caseOf(skin) {
     diffuseColor.rgb = c;
     skinFrame = ${v3(skin.frame)};
     skinLift = ${f(skin.lift)};
+    ${sunPart()}
   }`;
 }
 
@@ -109,7 +115,8 @@ function withSkins(material, skins) {
     let fragment = injectAfter(shader.fragmentShader, "#include <common>", HEAD);
     fragment = injectAfter(fragment, "#include <color_fragment>", body(skins));
     fragment = injectInstead(fragment, FRAME_LINE, `${FRAME_LINE}\nif (skinFrame.x >= 0.0) frame = skinFrame;`);
-    shader.fragmentShader = injectAfter(fragment, "#include <alphahash_fragment>", LIFT);
+    fragment = injectAfter(fragment, "#include <alphahash_fragment>", LIFT);
+    shader.fragmentShader = CITY.hallSun ? injectAfter(fragment, "#include <lights_fragment_end>", SUN) : fragment;
   });
 }
 
