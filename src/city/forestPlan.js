@@ -115,11 +115,11 @@ function zoneOf(forest, x, z) {
   return (forest.zones ?? []).find((zone) => insideRing(x, z, zone.ring)) ?? null;
 }
 
-function trees(points, row, salt, facing, kitsAt) {
+function trees(points, row, salt, facing, kitsAt, scaleAt = () => row.scale) {
   return points.map(({ x, z, toward, key }) => ({
     x,
     z,
-    scale: between(row.scale, hash(key, salt + 2)),
+    scale: between(scaleAt(x, z), hash(key, salt + 2)),
     yaw: facing ? Math.atan2(toward[0], toward[1]) + (hash(key, salt + 3) - 0.5) * 0.6 : hash(key, salt + 3) * Math.PI * 2,
     look: { kit: weightedPick(kitsAt(x, z), hash(key, salt + 4)) },
   }));
@@ -169,6 +169,53 @@ function groveFill(forest, spacing, salt) {
   return out;
 }
 
+// forest.rows：沿一條線（離線 offset 公尺）種一排灌木，例如花台裡的灌木；segment 是花台的有／無格（見 docs/技術規範.md 第 9 節第 96 條）。
+const inSegment = (segment, along) => !segment || Math.floor(along / segment.step) % (segment.on + segment.off) < segment.on;
+
+function rowSpots(row, rowIndex) {
+  const out = [];
+  let along = 0;
+  row.line.slice(1).forEach((to, index) => {
+    const from = row.line[index];
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+    for (let s = row.spacing / 2; s < length; s += row.spacing) {
+      const key = rowIndex * 7907 + Math.round((along + s) * 10);
+      if (inSegment(row.segment, along + s)) out.push({ x: from[0] + dx * s + dz * row.side * row.offset, z: from[1] + dz * s - dx * row.side * row.offset, key });
+    }
+    along += length;
+  });
+  return out;
+}
+
+// row.mix：同一排混種灌木（shrub）、蕨類（fern）、大葉（broad），沒設定全是灌木；row.tints 讓灌木深淺不一（見 docs/技術規範.md 第 9 節第 98 條）。
+const rowSpotsAll = (rows, salt) => (rows ?? []).flatMap((row, index) => rowSpots(row, index).map((spot) => ({ ...spot, row, kind: weightedPick(row.mix ?? { shrub: 1 }, hash(spot.key, salt + 9)) })));
+
+function rowShrubs(rows, salt) {
+  return rowSpotsAll(rows, salt)
+    .filter(({ kind }) => kind === "shrub")
+    .map(({ x, z, key, row }) => ({ ...shrubs([{ x, z, key }], row, salt)[0], y: row.lift, ...(row.tints ? { tint: row.tints[Math.floor(hash(key, salt + 7) * row.tints.length)] } : {}) }));
+}
+
+function rowHerbs(rows, forest, salt) {
+  const { understory } = forest;
+  return rowSpotsAll(rows, salt)
+    .filter(({ kind }) => kind !== "shrub")
+    .map(({ x, z, key, row, kind }) => {
+      const cells = kind === "broad" ? understory.broads : understory.ferns;
+      return { x, z, y: row.lift, scale: between(row.herbScale, hash(key, salt + 2)), yaw: hash(key, salt + 3) * Math.PI, layer: cells[Math.floor(hash(key, salt + 6) * cells.length)], tint: understory.tints[Math.floor(hash(key, salt + 7) * understory.tints.length)] };
+    });
+}
+
+// forest.deepShrub：林子深處（離路 bands 公尺）也種灌木，遠看不會只剩一片落葉地；只種在 zones 列的林區（擋土牆上方的貼片會穿出牆面）。見 docs/技術規範.md 第 9 節第 98 條；沒設定照舊。
+function deepShrubs(roads, forest, keep) {
+  const row = forest.deepShrub;
+  if (!row) return [];
+  const salt = forest.salt.shrub + 11;
+  const inZone = ({ x, z }) => row.zones.includes(zoneOf(forest, x, z)?.name);
+  return shrubs(keep(row.bands.flatMap((band, index) => sideRow(roads, forest, row, band, salt + index)), row.spacing * 0.5).filter(inZone), row, salt);
+}
+
 export function planForest(plan, probe, forest) {
   if (!forest) return null;
   const ok = groundTest(plan, probe, forest);
@@ -178,13 +225,16 @@ export function planForest(plan, probe, forest) {
   const edgeSpots = keep(sideRow(roads, forest, edge, edge.gap, salt.edge), edge.spacing * 0.55);
   const deepSpots = keep(deep.bands.flatMap((band, index) => sideRow(roads, forest, deep, band, salt.deep + index)), deep.spacing * 0.6);
   const kitsOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.[part] ?? row.kits;
-  const edgeTrees = trees(edgeSpots, edge, salt.edge, true, kitsOf(edge, "edge"));
+  const scaleOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.scales?.[part] ?? row.scale;
+  const groveRow = forest.groveTrees;
+  const groveSpots = groveRow ? keep(groveFill(forest, groveRow.spacing, salt.edge + 3), groveRow.spacing * 0.6) : [];
+  const edgeTrees = [...trees(edgeSpots, edge, salt.edge, true, kitsOf(edge, "edge"), scaleOf(edge, "edge")), ...(groveRow ? trees(groveSpots, groveRow, salt.edge + 3, false, () => groveRow.kits) : [])];
   const hedge = forest.hedge ? keep(sideRow(roads, forest, forest.hedge, forest.hedge.gap, salt.hedge), forest.hedge.spacing * 0.5).filter(({ x, z }) => zoneOf(forest, x, z)?.hedge) : [];
   return Object.freeze({
     edge: edgeTrees,
-    deep: trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep")),
-    shrubs: [...shrubs(keep([...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)], shrub.spacing * 0.5), shrub, salt.shrub), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge)],
-    herbs: herbs(keep([...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)], herb.spacing * 0.45), forest, salt.herb),
+    deep: trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep"), scaleOf(deep, "deep")),
+    shrubs: [...shrubs(keep([...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)], shrub.spacing * 0.5), shrub, salt.shrub), ...deepShrubs(roads, forest, keep), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge), ...rowShrubs(forest.rows, salt.shrub + 5)],
+    herbs: [...herbs(keep([...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)], herb.spacing * 0.45), forest, salt.herb), ...rowHerbs(forest.rows, forest, salt.shrub + 5)],
     crowns: crowns(roads, forest, ok),
     obstacles: edgeTrees.map(({ x, z, scale }) => ({ x, z, radius: edge.obstacle * scale })),
   });

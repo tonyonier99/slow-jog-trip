@@ -21,7 +21,7 @@ function overheadCrowns(kits, crowns, range) {
 }
 
 function trees(kits, forest, config) {
-  if (PLANT_LOD.treeMesh > 0) return [...plantWoods(kits, forest.edge, Math.min(PLANT_LOD.treeMesh, config.edge.meshes), config.edge.fade), ...plantWoods(kits, forest.deep, 0), ...plantShrubs(kits, forest.shrubs, 1, config.shrub.meshes, config.shrub.fade)];
+  if (PLANT_LOD.treeMesh > 0) return [...plantWoods(kits, forest.edge, Math.min(PLANT_LOD.treeMesh, config.edge.meshes), config.edge.fade, config.edge.look), ...plantWoods(kits, forest.deep, 0), ...plantShrubs(kits, forest.shrubs, 1, config.shrub.meshes, config.shrub.fade)];
   const shrubs = forest.shrubs.map((item) => ({ ...item, look: { kit: PLANT_KITS.shrub } }));
   return plantWoods(kits, [...forest.edge, ...forest.deep, ...shrubs], 0);
 }

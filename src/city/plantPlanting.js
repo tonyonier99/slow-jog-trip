@@ -33,8 +33,8 @@ function impostors(kits, groups, { meshRange, far }, band) {
   return placeInstances([piece], spots, { range: far, from: meshRange > 0 ? band[0] : 0 });
 }
 
-function meshTier(kit, placements, band, range) {
-  if (SKY.shadows) return placeViewedPlants(meshParts(kit, band), placements, kit.manifest, range);
+function meshTier(kit, placements, band, range, { tight = false } = {}) {
+  if (SKY.shadows) return placeViewedPlants(meshParts(kit, band), placements, kit.manifest, range, { tight });
   return placeInstances(meshParts(kit, band), placements, { castShadow: true, range });
 }
 
@@ -42,7 +42,7 @@ function plantSet(kits, groups, ranges) {
   const live = groups.filter(({ placements }) => placements.length > 0);
   if (live.length === 0) return [];
   const band = fadeBand(ranges.meshRange, ranges.fade);
-  const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => meshTier(kits[id], placements, band, ranges.meshRange)) : [];
+  const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => meshTier(kits[id], placements, band, ranges.meshRange, ranges.look)) : [];
   return [...meshes, impostors(live.map(({ id }) => kits[id]), live, ranges, band)];
 }
 
@@ -112,8 +112,8 @@ export function plantHedges(kits, runs) {
   return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar })];
 }
 
-export function plantWoods(kits, placements, meshRange, fade = undefined) {
+export function plantWoods(kits, placements, meshRange, fade = undefined, look = undefined) {
   const ids = [...new Set(placements.map((item) => item.look.kit))].filter((id) => kits[id]);
   const groups = ids.map((id) => ({ id, placements: resized(placements.filter((item) => item.look.kit === id), PLANT_SIZES.streetScale) }));
-  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar, fade });
+  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar, fade, look });
 }

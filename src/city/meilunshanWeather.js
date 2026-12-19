@@ -19,7 +19,7 @@ export const WALL_SKIN = Object.freeze({
     colors: Object.freeze({ blue: 0x7488c4, sage: 0xa9b2bd, sand: 0xd6c4a2, blush: 0xd8b3a3 }),
   }),
   deep: Object.freeze({ foot: 0.38, swing: 0.5, blue: pair(0.03, 0.08), color: 0x3d4245 }),
-  rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.5, growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.55, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
+  rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.75, calm: Object.freeze({ size: 0.05, from: 0.25, to: 0.9, share: 0.6, wide: 2.6, bump: 0.08 }), growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.68, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
   dim: pair(0.86, 1.0),
   dimScale: 0.12,
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
@@ -101,11 +101,18 @@ const slab = (size, jointDepth) => Object.freeze({
   bump: Object.freeze({ depth: 0.3, fade: pair(3, 10) }),
 });
 
-// 停車場切割縫：近看不要發黑（見 docs/技術規範.md 第 9 節第 92 條）。
-export const LOT_SLAB = Object.freeze({ ...slab(4, 0.14), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0.12, fade: pair(3, 10) }) });
-export const PLAZA_SLAB = Object.freeze({ ...slab(1.6, 0), weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 0.5, color: 0x4f5a31 }) });
+// 停車場切割縫：近看不要發黑；街景 C17 的縫很淡（見 docs/技術規範.md 第 9 節第 92、98 條）。
+export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0.05, fade: pair(3, 10) }) });
+// 殿前石板：花崗石小塊錯縫（貼圖自己的縫），不再另畫 1.6 公尺格線；深淺改成大片斑駁（見 docs/技術規範.md 第 9 節第 98 條）。
+export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }) });
 
-export const SHRINE_PLASTER = Object.freeze({ plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xf2efe8, meters: 2.4, grime: skin("shrine-stone", { texture: "rock_tile_floor", tile: 3.2, mean: 0.55, depth: 0.45, relief: 0.7 }) }) });
+// 忠烈祠白色台基與台階：細紋淡、凹凸小，斜看台階不會變成雜訊（見 docs/技術規範.md 第 9 節第 96 條）。
+// 牌樓柱與柱座：街景 C13、C16 是亮白色，不加石紋髒污；主殿台基側面改成淺色石砌（見 docs/技術規範.md 第 9 節第 98 條）。
+export const SHRINE_PLASTER = Object.freeze({
+  plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xf2efe8, meters: 2.4, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.25, relief: 0.15 }, { bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
+  gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
+  platformStone: Object.freeze({ texture: "japanese_stone_wall", tint: 0xffffff, meters: 2.6 }),
+});
 
 export const HOUSE_WEAR_LOOK = Object.freeze({
   homeWalls: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001", "tw_small_tile"]),

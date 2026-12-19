@@ -79,14 +79,14 @@ function nuts(sink, top, seed) {
   });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 91 條（PALM_ROWS 該場地有 crownVary 才讓每棵樹冠不同，沒設定照舊）。
+// 規則見 docs/技術規範.md 第 9 節第 91、94 條（PALM_ROWS 該場地有 crownVary 才讓每棵樹冠不同、leaf 才讓每片葉不同，沒設定照舊）。
 function variedCrown(crown, seed) {
   const vary = PALM_ROWS[CITY.venue]?.crownVary;
   if (!vary) return crown;
   const scale = between(vary.length, hash(seed, 21));
   const fronds = Math.round(crown.fronds * between(vary.fronds, hash(seed, 22)) / COCONUT_PALM.crown.fronds);
   const elevationDeg = [between(vary.top, hash(seed, 24)), crown.elevationDeg[1]];
-  return { ...crown, length: crown.length.map((value) => value * scale), droop: between(vary.droop, hash(seed, 23)), fronds, elevationDeg };
+  return { ...crown, length: crown.length.map((value) => value * scale), droop: between(vary.droop, hash(seed, 23)), fronds, elevationDeg, ...(vary.leaf ? { leaf: vary.leaf } : {}) };
 }
 
 export function coconutPieces(spots, level = "near") {

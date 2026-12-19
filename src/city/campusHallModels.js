@@ -33,9 +33,9 @@ export const CIVIL_EXTRA = list(
 
 // 見 docs/技術規範.md 第 9 節第 89 條「學思樓」。
 const XUESI_FLOORS = 11;
-const XUESI_E = at(-246.9, -62.2);
-const XUESI_SOUTH = list(at(-236.3, -73.6), at(-221.7, -74.1), at(-209.4, -74.5));
-const XUESI_LENGTH = Object.freeze([22.0, 7.2, 17.3]);
+const XUESI_E = at(-238.7, -65.9);
+const XUESI_SOUTH = list(at(-231.7, -73.75), at(-221.7, -74.1), at(-209.4, -74.5));
+const XUESI_LENGTH = Object.freeze([12.6, 7.2, 17.3]);
 const XUESI_END = at(-200.9, -83.2);
 const xuesiGuard = (near, index) => ({ kind: "guard", near, span: pair(-XUESI_LENGTH[index] / 2, XUESI_LENGTH[index] / 2), levels: storeyTops(XUESI_FLOORS, 1, 0.32), t: 1.08, height: 1.1, bar: 0.05, post: 0.05, every: 1.6, mid: 0.5, color: C.steel, fullOnly: true });
 const xuesiStruts = Object.freeze(storeyTops(XUESI_FLOORS, 1, 0.32).flatMap((y) => [0.3, 8.8].map((s) => Object.freeze({ from: Object.freeze([s, y, 1.1]), to: Object.freeze([s, y - 2.6, 0.05]) }))));
@@ -45,11 +45,11 @@ export const XUESI_EXTRA = list(
   tank(at(-230, -84), 0, -6, 38.4),
 );
 
-// 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：南翼三段，東面大台階掛在中段，每段屋頂南緣一道欄杆。
-const XUESI_TERRACE = Object.freeze({ inset: 0.35, height: 1.1, every: 1.6 });
-export const XUESI_STEPS_EXTRA = list({ kind: "steps", near: XUESI_E, span: pair(-10.5, 10.5), count: 10, rise: 0.15, run: 0.4, from: 0, color: C.xuesiStep });
-export const xuesiTerrace = (south, levels) =>
-  list({ kind: "guard", near: south, span: pair(-5.2, 5.2), levels: list(levels * 3.2), t: -XUESI_TERRACE.inset, height: XUESI_TERRACE.height, bar: 0.05, post: 0.05, every: XUESI_TERRACE.every, mid: 0.5, color: C.steel, fullOnly: true });
+// 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：南翼三段，東面大台階掛在北段（第 95 條改，原本中段），每段屋頂南緣一道欄杆。
+const XUESI_TERRACE = Object.freeze({ inset: 0.35, height: 1.1, every: 1.6, half: 5.2 });
+export const XUESI_STEPS_EXTRA = list({ kind: "steps", near: XUESI_E, span: pair(-8, 8), count: 10, rise: 0.15, run: 0.4, from: 0, color: C.xuesiStep });
+export const xuesiTerrace = (south, levels, half = XUESI_TERRACE.half) =>
+  list({ kind: "guard", near: south, span: pair(-half, half), levels: list(levels * 3.2), t: -XUESI_TERRACE.inset, height: XUESI_TERRACE.height, bar: 0.05, post: 0.05, every: XUESI_TERRACE.every, mid: 0.5, color: C.steel, fullOnly: true });
 
 // 見 docs/技術規範.md 第 9 節第 89 條「理學大樓西側」。
 const SCI_W = at(-190.8, -10.9);

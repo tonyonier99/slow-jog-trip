@@ -7,7 +7,8 @@ const cellOf = (value) => Math.floor(value / DETAIL.cell);
 function groupByCell(buildings) {
   const cells = new Map();
   buildings.forEach((building) => {
-    const key = keyOf(cellOf(building.center[0]), cellOf(building.center[1]));
+    const [x, z] = building.named?.detailAt ?? building.center;
+    const key = keyOf(cellOf(x), cellOf(z));
     cells.set(key, [...(cells.get(key) ?? []), building]);
   });
   return cells;

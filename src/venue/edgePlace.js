@@ -246,6 +246,9 @@ function medianOf(near, far, space, [from, to]) {
 
 export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...plan.points, ...edge.trees.map(([x, z, scale, kit]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}), ...(kit ? { kit } : {}) }))] } : plan);
 
-export const withEdgeAreas = (plan, venueId) => (EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...EDGE[venueId].areas] } : plan);
+const withEdgeCourts = (plan, venueId) => (EDGE[venueId]?.courts ? { ...plan, courts: [...plan.courts, ...EDGE[venueId].courts] } : plan);
+
+// 見 docs/技術規範.md 第 9 節第 94 條：EDGE[場地].courts 補上地圖資料沒有的球場；沒設定的場地照舊。
+export const withEdgeAreas = (plan, venueId) => withEdgeCourts(EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...EDGE[venueId].areas] } : plan, venueId);
 
 export const withEdgeGreens = (plan, edge) => (edge?.walk ? { ...plan, areas: [...plan.areas, ...edge.walk.median.map((ring) => ({ kind: WALK.median.kind, ring }))] } : plan);

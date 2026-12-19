@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 86、88、91 條。
+// 規則見 docs/技術規範.md 第 9 節第 86、88、91、94 條。
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -47,7 +47,7 @@ export const SCHOOL_STREET = Object.freeze({
     chevrons: list({ at: at(101.03, -261.3), yaw: -2.232 }),
     lamps: list({ at: at(99.69, -259.42), yaw: 2.48 }, { at: at(165.98, -97.87), yaw: -0.749 }, { at: at(133.97, -63.47), yaw: -0.749 }),
     lampRows: list({ from: at(200.03, -134.47), to: at(297.41, -239.15), every: 32, yaw: -0.749 }, { from: at(142.8, -55.3), to: at(305.8, -231.4), every: 32, yaw: 2.393 }),
-    tins: Object.freeze([line([246.28, -311.42], [262.77, -331.52])]),
+    tins: Object.freeze([line([246.28, -311.42], [262.77, -331.52]), line([-116.22, 70.36], [-92.67, 88.87], [-49.62, 123.15], [-49.63, 128.82], [-73.13, 147.47], [-78.55, 140.25])]),
     palmPits: Object.freeze({ rows: Object.freeze([0, 1]), yaw: -0.749 }),
   }),
 });

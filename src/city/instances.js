@@ -4,6 +4,8 @@ import { SKY } from "../street/streetConfig.js";
 import { INSTANCES } from "./cityConfig.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
+// 擺放可帶 pitch／roll（順著坡傾斜），見 docs/技術規範.md 第 9 節第 96 條。
+const TILT = new THREE.Euler(0, 0, 0, "YZX");
 const WHITE = 0xffffff;
 const MATRIX_SIZE = 16;
 const COLOR_SIZE = 3;
@@ -49,8 +51,10 @@ export function spotsOf(placements) {
   const size = new THREE.Vector3();
   const at = new THREE.Vector3();
   const color = new THREE.Color();
-  placements.forEach(({ x, y = 0, z, yaw = 0, scale = 1, squash = 1, tint }, index) => {
-    base.compose(at.set(x, y, z), turn.setFromAxisAngle(UP, yaw), size.set(scale * squash, scale, scale * squash)).toArray(matrices, index * MATRIX_SIZE);
+  placements.forEach(({ x, y = 0, z, yaw = 0, scale = 1, squash = 1, tint, pitch, roll }, index) => {
+    if (pitch !== undefined || roll !== undefined) turn.setFromEuler(TILT.set(roll ?? 0, yaw, pitch ?? 0));
+    else turn.setFromAxisAngle(UP, yaw);
+    base.compose(at.set(x, y, z), turn, size.set(scale * squash, scale, scale * squash)).toArray(matrices, index * MATRIX_SIZE);
     if (tint !== undefined) color.setHex(tint).toArray(colors, index * COLOR_SIZE);
   });
   const layers = Float32Array.from(placements, ({ layer = 0 }) => layer);

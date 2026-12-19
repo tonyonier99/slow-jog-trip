@@ -55,6 +55,9 @@ export function createStrip(tile = 1, { across = false } = {}) {
         sides.push(...NO_SIDE);
       });
     },
+    triangles(vertices, lift) {
+      vertices.forEach(({ x, z, side }) => corner(x, lift, z, side));
+    },
     mesh(material) {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));

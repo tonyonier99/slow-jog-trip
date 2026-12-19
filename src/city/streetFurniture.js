@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FURNITURE, INSTANCES, TREE_LOOK, VENDING_LOOK } from "./cityConfig.js";
+import { CITY, FURNITURE, INSTANCES, TREE_LOOK, VENDING_LOOK } from "./cityConfig.js";
 import { part, placeInstances } from "./instances.js";
 import { segmentsOf } from "./planMath.js";
 import { EXPRESSWAY_LOOK, FURNITURE_METAL, LAMP_SHAPE, SIGNAL_SHAPE, VENDING_SHAPE } from "./furnitureConfig.js";
@@ -23,15 +23,17 @@ function lampParts() {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 94 條：CITY.signalTwoSided 讓號誌燈箱前後兩面都有燈（背面不再是空白黑牌）；沒設定照舊。
 function signalParts() {
   const height = FURNITURE.signalHeight;
   const { lens, pole, arm, housing, lamps } = SIGNAL_SHAPE;
-  const lamp = ({ color, glow: intensity, at }) => part(new THREE.CylinderGeometry(lens.radius, lens.radius, lens.depth, lens.sides).rotateX(Math.PI / 2), glow(color, intensity), [at, height, lens.front]);
+  const faces = CITY.signalTwoSided ? [lens.front, -lens.front] : [lens.front];
+  const lamp = ({ color, glow: intensity, at }) => faces.map((front) => part(new THREE.CylinderGeometry(lens.radius, lens.radius, lens.depth, lens.sides).rotateX(Math.PI / 2), glow(color, intensity), [at, height, front]));
   return [
     part(new THREE.CylinderGeometry(pole.top, pole.base, height + pole.extra, pole.sides), metal, [0, (height + pole.extra) / 2, 0]),
     part(new THREE.BoxGeometry(arm.length, arm.thick, arm.thick), metal, [arm.length / 2, height + arm.rise, 0]),
     part(new THREE.BoxGeometry(...housing.size), darkMetal, [housing.at, height, 0]),
-    ...lamps.map(lamp),
+    ...lamps.flatMap(lamp),
   ];
 }
 

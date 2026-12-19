@@ -12,6 +12,19 @@ const PLAZA_TREES = Object.freeze([
   tree(-62, 195, "round", 1.2),
 ]);
 
+// 見 docs/技術規範.md 第 9 節第 95 條「大草坪」：B83（2026）與空拍 R05 草坪內散植松類與闊葉樹，原本只有邊緣一圈；位置避開踩出來的小徑（推測）。
+const LAWN_INNER_TREES = Object.freeze([
+  tree(-140, 88, "araucaria", 1.05),
+  tree(-121, 84, "araucaria", 0.95),
+  tree(-158, 66, "araucaria", 1.1),
+  tree(-106, 96, "araucaria", 0.9),
+  tree(-172, 80, "araucaria", 1.0),
+  tree(-132, 72, "round", 1.3),
+  tree(-115, 70, "round", 1.2),
+  tree(-150, 60, "round", 1.3),
+  tree(-170, 66, "round", 1.2),
+]);
+
 export const CAMPUS_TREES = Object.freeze({
   fengchia: Object.freeze([
     tree(-133.5, -67.5, "willow", 1.05),
@@ -27,5 +40,6 @@ export const CAMPUS_TREES = Object.freeze({
     tree(-117, 100, "round", 1.55),
     tree(-101.5, 58, "round", 1.65),
     ...PLAZA_TREES,
+    ...LAWN_INNER_TREES,
   ]),
 });

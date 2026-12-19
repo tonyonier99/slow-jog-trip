@@ -9,6 +9,7 @@ import { withCurbFace, withPaintWear } from "./groundWear.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
 import { buildRiverPaths } from "./riverPaths.js";
 import { markedRoads } from "./hillRoadMarks.js";
+import { junctionPatches } from "./roadJunction.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const lineY = (profile) => profile.lift + ROAD_DETAIL.lineLift;
@@ -34,6 +35,7 @@ function surfaces(roads, mats, probe) {
     const strip = setts(road) ? stone : asphalt;
     segmentsOf(road.line).forEach(([a, b]) => strip.quad(a, b, profile.carriage, profile.lift, profile.carriage / 2));
   });
+  if (CITY.roadJunctionPatch) junctionPatches(roads, CITY.roadJunctions ?? [], CITY.roadJunctionPatch, asphalt);
   group.add(asphalt.mesh(mats.asphalt));
   if (!stone.isEmpty()) group.add(stone.mesh(mats.paving));
   Object.entries(ROADS).forEach(([roadClass, spec]) => {

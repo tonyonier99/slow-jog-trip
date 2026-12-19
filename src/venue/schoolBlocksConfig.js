@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 88、91 條。
+// 規則見 docs/技術規範.md 第 9 節第 88、91、99 條。
 const span = (from, to) => Object.freeze([from, to]);
 
 export const BLOCK_COLORS = Object.freeze({
@@ -6,7 +6,6 @@ export const BLOCK_COLORS = Object.freeze({
   brickTile: 0xb98273,
   frameWhite: 0xf3f2ee,
   glassPale: 0x8597a2,
-  shade: 0x3b3e40,
   roofGrey: 0x80868a,
   arcBeige: 0xe2d3b4,
   arcBay: 0xc98f6e,
@@ -26,6 +25,12 @@ export const LIBRARY_BLOCK = Object.freeze({
   stair: Object.freeze({ x: span(9.5, 16), z: span(0, 6.5), top: 14.4, brickFrom: 11.2, out: 0.25 }),
   bay: Object.freeze({ z: span(18.4, 25.6), out: 1.15, low: 3.4, high: 10.9, cap: Object.freeze({ out: 0.35, thick: 0.25 }), columns: 0.55 }),
   pilotis: Object.freeze({ z: span(17.6, 26.3), height: 3.4, proud: 0.02 }),
+  entrance: Object.freeze({
+    wall: Object.freeze({ proud: 0.02, top: 3.4 }),
+    doors: Object.freeze({ u: 22, width: 2.6, height: 2.4, low: 0.02, frame: 0.1, mullion: 0.06, proud: Object.freeze([0.05, 0.06, 0.08]) }),
+    lites: Object.freeze({ us: Object.freeze([19.55, 24.45]), width: 1.7, height: 2.4, low: 0.02, frame: 0.1, mullion: 0.05, proud: Object.freeze([0.05, 0.06, 0.08]) }),
+    transom: Object.freeze({ low: 2.6, height: 0.5, width: 6.6 }),
+  }),
   window: Object.freeze({ width: 1.45, height: 1.95, sill: 0.95, frame: 0.1, mullion: 0.07, proud: Object.freeze([0.06, 0.08, 0.1]) }),
   longEvery: 3.6,
   longInset: 2.2,

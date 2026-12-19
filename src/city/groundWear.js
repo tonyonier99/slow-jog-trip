@@ -22,6 +22,8 @@ const VERTEX_BODY = "vWearPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWe
 
 const calmZone = (rect) => (rect ? `float calmZone = step(${f(rect[0])}, wp.x) * step(${f(rect[1])}, wp.y) * step(wp.x, ${f(rect[2])}) * step(wp.y, ${f(rect[3])});\n  ` : "");
 const calm = (rect) => (rect ? " * (1.0 - calmZone)" : "");
+// CITY.asphaltWear.patchRag：補丁邊緣用雜訊咬成不規則（見 docs/技術規範.md 第 9 節第 96 條）；沒設定時著色程式不變。
+const RAG = A.patchRag ? `\n  edge += (vec2(wearNoise(wp * ${f(A.patchRag.scale)}), wearNoise(wp * ${f(A.patchRag.scale)} + 17.0)) - 0.5) * ${f(A.patchRag.width)} + (vec2(wearNoise(wp * ${f(A.patchRag.scale * 4.3)} + 5.0), wearNoise(wp * ${f(A.patchRag.scale * 4.3)} + 9.0)) - 0.5) * ${f(A.patchRag.width * 0.35)};` : "";
 const FLATTEN = A.flatten ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${f(A.flattenTo)}), ${f(A.flatten)});` : "";
 
 const asphaltBody = (rect = null) => `
@@ -33,7 +35,7 @@ const asphaltBody = (rect = null) => `
   vec2 local = fract(wp / ${f(A.patchCell)});
   vec2 size = mix(vec2(${f(A.patchSize[0])}), vec2(${f(A.patchSize[1])}), vec2(wearHash(cell + 7.7), wearHash(cell + 9.2)));
   vec2 corner = (1.0 - size) * vec2(wearHash(cell + 1.3), wearHash(cell + 5.9));
-  vec2 edge = min(local - corner, corner + size - local) * ${f(A.patchCell)};
+  vec2 edge = min(local - corner, corner + size - local) * ${f(A.patchCell)};${RAG}
   float mend = step(0.0, min(edge.x, edge.y)) * step(${f(1 - A.patchShare)}, wearHash(cell + 3.1))${calm(rect)};
   float seam = mend * (1.0 - smoothstep(0.0, ${f(A.seamWidth)}, min(edge.x, edge.y)));
   diffuseColor.rgb *= mix(1.0, ${f(A.patchTone)}, mend) * (1.0 - ${f(A.seamDepth)} * seam * near);
@@ -84,9 +86,17 @@ function wear(material, key, body, rough = "") {
   });
 }
 
+// CITY.roadJunctions：路口附近不畫路緣的砂土帶（兩條路的網格疊在一起時，一條路的路緣會橫過另一條路面，看起來像接縫或台階）；沒設定時著色程式不變（見 docs/技術規範.md 第 9 節第 96 條）。
+export function junctionGlsl(junctions, at) {
+  if (!junctions?.length) return "";
+  const terms = junctions.map(({ at: [x, z], radius }) => `junctionCalm *= smoothstep(${f(radius * 0.5)}, ${f(radius * 1.2)}, length(${at} - vec2(${f(x)}, ${f(z)})));`);
+  return ["float junctionCalm = 1.0;", ...terms].join("\n  ");
+}
+
 const TRACK_BODY = `
 if (vAcross.y > 0.5) {
   vec2 wp = vWearPos.xz;
+  ${junctionGlsl(CITY.roadJunctions, "wp")}
   float roadHalf = vAcross.y;
   float lane = roadHalf * 2.0 > ${f(T.twoWay)} ? roadHalf * 0.5 : 0.0;
   float side = abs(vAcross.x) + (wearNoise(wp * ${f(T.wanderScale)}) - 0.5) * ${f(T.wander)} * 2.0;
@@ -97,7 +107,7 @@ if (vAcross.y > 0.5) {
   diffuseColor.rgb *= 1.0 - ${f(T.darken)} * trackWorn;
   float toEdge = roadHalf - abs(vAcross.x) + (wearNoise(wp * ${f(T.gritScale)}) - 0.5) * ${f(T.edge * 0.6)};
   float grit = (1.0 - smoothstep(0.0, ${f(T.edge)}, toEdge)) * (0.6 + 0.4 * wearNoise(wp * ${f(T.gritScale * 5)}));
-  diffuseColor.rgb = mix(diffuseColor.rgb, ${hex(T.grit)} * (0.85 + 0.3 * wearNoise(wp * 9.0)), grit * ${f(T.gritShare)} * mix(0.6, 1.0, near));
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${hex(T.grit)} * (0.85 + 0.3 * wearNoise(wp * 9.0)), grit${CITY.roadJunctions?.length ? " * junctionCalm" : ""} * ${f(T.gritShare)} * mix(0.6, 1.0, near));
 }
 `;
 

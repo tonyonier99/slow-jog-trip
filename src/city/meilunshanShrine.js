@@ -1,4 +1,4 @@
-// 地點 meilunshan 的忠烈祠：主殿位置、殿前石板廣場、西北側與東南側水泥停車場（2026-12-18 起柏油改水泥，照參考照 C17、C18）、附屬建物外觀。規則見 docs/技術規範.md 第 9 節第 78、81、84、87 條。
+// 地點 meilunshan 的忠烈祠：主殿位置、殿前石板廣場、西北側與東南側水泥停車場（2026-12-18 起柏油改水泥，照參考照 C17、C18）、附屬建物外觀。規則見 docs/技術規範.md 第 9 節第 78、81、84、87、98 條。
 import { LOT_SLAB, PLAZA_SLAB } from "./meilunshanWeather.js";
 
 const point = (x, z) => Object.freeze([x, z]);
@@ -20,7 +20,7 @@ export const SHRINE = Object.freeze({
 });
 
 export const SHRINE_LOOKS = Object.freeze({
-  plaza: Object.freeze({ color: 0x9a9a96, lift: 0.038, texture: "large_grey_tiles", tile: 3.2, tint: 0xc4c4c0, slab: PLAZA_SLAB }),
+  plaza: Object.freeze({ color: 0x9a9a96, lift: 0.07, texture: "rock_tile_floor", tile: 2.4, tint: 0xd2d0ca, slab: PLAZA_SLAB }),
   lawn: Object.freeze({ color: 0x5e7e40, lift: 0.03, variety: true, texture: "grass_006", tile: 2.4, tint: 0xc4d29a, matte: true }),
   lot: Object.freeze({ color: 0x8e8c86, lift: 0.09, texture: "brushed_concrete", tile: 3, tint: 0xd2d0c8, slab: LOT_SLAB }),
 });

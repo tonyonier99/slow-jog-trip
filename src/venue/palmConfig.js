@@ -1,4 +1,7 @@
 // 出處：docs/技術規範.md 第 9 節第 12 條（美崙椰子樹）。
+// 見 docs/技術規範.md 第 9 節第 94 條：哪些場地的扇葉棕櫚樹幹改用樹皮貼圖；沒列的場地照舊。
+export const FAN_BARK = Object.freeze({ meilun: Object.freeze({ texture: "bark_014", meters: 1.1, gain: 1.6, roughness: 0.95, lowSides: 6, rings: 8 }) });
+
 export const FAN_PALM = Object.freeze({
   trunk: Object.freeze({ height: Object.freeze([10, 14]), base: 0.32, foot: 0.08, mid: 0.2, top: 0.18, lean: Object.freeze([0, 0.5]), sides: 9, rings: 36, color: 0x7b6d5d, scar: 0.74 }),
   boot: Object.freeze({ length: 1.1, radius: 0.27, color: 0x6e5c46 }),
@@ -45,7 +48,7 @@ export const COCONUT_PALM = Object.freeze({
   }),
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
   styles: Object.freeze({
-    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([12, 15]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.93 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ droop: 0.42, elevationDeg: Object.freeze([62, -10]) }) }),
+    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.93 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ droop: 0.42, elevationDeg: Object.freeze([62, -10]) }) }),
   }),
   low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
   far: Object.freeze({ segments: 4, sides: 5 }),
@@ -68,6 +71,6 @@ export const PALM_ROWS = Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
     fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.42, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.42, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     jitter: 2.6,
-    crownVary: Object.freeze({ length: Object.freeze([0.78, 1.18]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]) }),
+    crownVary: Object.freeze({ length: Object.freeze([0.78, 1.18]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]), leaf: Object.freeze({ width: Object.freeze([0.62, 1.2]), twistDeg: Object.freeze([-28, 28]), crop: Object.freeze([0, 0.32]), mirror: 0.5, torn: Object.freeze({ share: 0.18, keep: Object.freeze([0.45, 0.75]) }), dead: Object.freeze({ from: 0.82, share: 0.55, color: 0x8a6a3c, droop: 2.2 }) }) }),
   }),
 });

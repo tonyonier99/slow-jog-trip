@@ -57,10 +57,29 @@ function screenAlong(edge, screen) {
   return [beam("screen", shift(edge.from), shift(edge.to), [thick, height])];
 }
 
+// 圍網門口見 docs/技術規範.md 第 9 節第 99 條：COURT_FENCES[場地].gates 在圍網上留缺口；沒設定照舊整圈封閉。
+const gatesOf = () => COURT_FENCES[CITY.venue]?.gates ?? [];
+const nearGate = ([x, z]) => gatesOf().some(({ at, width }) => Math.hypot(x - at[0], z - at[1]) < width / 2);
+const along = (edge, share) => [edge.from[0] + (edge.to[0] - edge.from[0]) * share, edge.from[1] + (edge.to[1] - edge.from[1]) * share];
+const piece = (edge, a, b) => ({ ...edge, from: along(edge, a), to: along(edge, b), length: edge.length * (b - a) });
+
+function gateShare(edge, { at, width }) {
+  const share = ((at[0] - edge.from[0]) * (edge.to[0] - edge.from[0]) + (at[1] - edge.from[1]) * (edge.to[1] - edge.from[1])) / (edge.length * edge.length);
+  const off = Math.hypot(...along(edge, share).map((value, index) => value - at[index]));
+  return share > 0 && share < 1 && off < width ? [share - width / 2 / edge.length, share + width / 2 / edge.length] : null;
+}
+
+function withGaps(edge) {
+  const gaps = gatesOf().map((gate) => gateShare(edge, gate)).filter(Boolean).sort((a, b) => a[0] - b[0]);
+  if (gaps.length === 0) return [edge];
+  const cuts = [0, ...gaps.flat(), 1];
+  return gaps.map((_, index) => cuts.slice(index * 2, index * 2 + 2)).concat([cuts.slice(-2)]).filter(([a, b]) => b > a).map(([a, b]) => piece(edge, a, b));
+}
+
 function tennisSides({ ring, sport }) {
   const screen = sport === "tennis" ? TENNIS_SCREEN[CITY.venue] ?? null : null;
   const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
-  return edgesOf(ring).flatMap((edge) => [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]);
+  return edgesOf(ring).flatMap(withGaps).flatMap((edge) => [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]);
 }
 
 export function buildCourtDetail(plan) {
@@ -89,6 +108,6 @@ export function courtBlockers(plan) {
     const [x, z] = courtPoint(court, [s, t]);
     return { x, z, radius };
   }));
-  const fences = fenced(plan).flatMap(({ ring }) => pointsAlong(closeRing(edgesOf(ring).map(({ from }) => from)), step).map(([x, z]) => ({ x, z, radius: blocker })));
+  const fences = fenced(plan).flatMap(({ ring }) => pointsAlong(closeRing(edgesOf(ring).map(({ from }) => from)), step).filter((point) => !nearGate(point)).map(([x, z]) => ({ x, z, radius: blocker })));
   return [...gear, ...fences];
 }

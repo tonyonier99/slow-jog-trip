@@ -36,6 +36,7 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "redGrid", rect: rect(-84, 142, -22, 195) }),
       Object.freeze({ kind: "libGrey", rect: rect(-92, 195, 8, 292) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-62, 205, -45, 218) }),
+      Object.freeze({ kind: "purpleHerring", rect: rect(-112, 250, -66, 272.3) }),
       Object.freeze({ kind: "redPaver", rect: rect(-15, 133, 92, 156) }),
       Object.freeze({ kind: "strips", rect: rect(60, 30, 108, 205) }),
       Object.freeze({ kind: "eastTile", rect: rect(88, 235, 124, 305) }),
@@ -61,7 +62,7 @@ export const LAWN_CUTS = Object.freeze({
       name: "逢甲大學水湳校區",
       keep: Object.freeze([rect(107, -109, 253, 40), rect(107, 40, 130, 85), rect(107, 85, 253, 135), rect(150, 135, 253, 200), rect(107, 200, 253, 238)]),
     }),
-    Object.freeze({ name: "學思園", keep: Object.freeze([rect(-201, -80.5, -111, -53.5), rect(-165, -53.5, -111, -47.7)]) }),
+    Object.freeze({ name: "學思園", keep: Object.freeze([rect(-201, -80.5, -111, -53.5)]) }),
   ]),
 });
 

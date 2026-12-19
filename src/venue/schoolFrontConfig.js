@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 41、91 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、91、94 條。
 const at = (x, z) => Object.freeze([x, z]);
 const span = (from, to) => Object.freeze([from, to]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -110,9 +110,27 @@ export const GATE_PILLAR = Object.freeze({
   radius: 0.7,
 });
 
-export const GUARD_HUT = Object.freeze({ size: Object.freeze([2.4, 2.2]), base: 0.9, glass: 1.25, band: 0.35, roof: Object.freeze({ out: 0.25, thick: 0.15 }), color: "white" });
+// 尺寸見 docs/技術規範.md 第 9 節第 94 條（照 1.7 公尺人物尺規縮小）。
+export const GUARD_HUT = Object.freeze({ size: Object.freeze([1.7, 1.6]), base: 0.8, glass: 1.35, band: 0.3, roof: Object.freeze({ out: 0.15, thick: 0.12 }), color: "white" });
 
 export const SCHOOL_SIGN = Object.freeze({ panel: Object.freeze([0.95, 1.7, 0.08]), lift: 0.45, leg: Object.freeze([0.07, 0.45]), color: "signRed", radius: 0.45 });
+
+// 升旗台細節見 docs/技術規範.md 第 9 節第 99 條（台階照一般樓梯級高、旗桿座、頂球、升旗繩）。
+export const FLAG_STAND = Object.freeze({
+  podium: Object.freeze([7.2, 0.75, 3.6]),
+  slab: Object.freeze({ out: 0.1, thick: 0.08 }),
+  steps: Object.freeze({ count: 4, tread: 0.3 }),
+  pole: Object.freeze({ base: 0.07, top: 0.045, sides: 10 }),
+  collar: Object.freeze({ radius: 0.16, height: 0.3, sides: 10 }),
+  finial: Object.freeze({ radius: 0.08, height: 0.16, top: 0.03, sides: 8 }),
+  halyard: Object.freeze({ out: 0.09, width: 0.012, cleat: 1.2 }),
+  poles: Object.freeze([Object.freeze({ x: -2.4, tall: 9 }), Object.freeze({ x: 0, tall: 11, flag: true }), Object.freeze({ x: 2.4, tall: 9 })]),
+  cloth: Object.freeze({ size: Object.freeze([1.8, 1.2]), gap: 0.05, drop: 0.25 }),
+  stops: Object.freeze({ radius: 1.9, shares: Object.freeze([-1, -0.5, 0, 0.5, 1]) }),
+});
+
+// 草地路緣石見 docs/技術規範.md 第 9 節第 99 條。
+export const LAWN_KERB = Object.freeze({ width: 0.15, height: 0.12 });
 
 export const PARKED_GATE = Object.freeze({ height: 1.5, tube: 0.07, clearance: 0.12, stile: 0.1, stand: Object.freeze([0.35, 1.7, 0.35]), stopEvery: 0.6, radius: 0.15 });
 
@@ -137,6 +155,8 @@ export const SCHOOL_FRONT = Object.freeze({
     parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(117.5, -258.0) })]),
     pillars: Object.freeze([Object.freeze({ at: at(115.5, -260.4), yaw: 2.478 })]),
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
+    flags: Object.freeze([Object.freeze({ at: at(158.1, -254.1), yaw: -2.255 })]),
+    lawnKerbs: true,
   }),
 });
 

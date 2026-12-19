@@ -86,7 +86,7 @@ export const PERIMETER = Object.freeze({
     shed: Object.freeze({ along: 318, offset: 27 }),
     racks: Object.freeze([Object.freeze({ along: 366, offset: 21.8, slots: 9 }), Object.freeze({ along: 372.5, offset: 21.8, slots: 9 })]),
     trees: Object.freeze({ rows: Object.freeze([22.5, 27, 31.5]), every: 7.5 }),
-    pines: Object.freeze([Object.freeze([-117, -37]), Object.freeze([-124, -56]), Object.freeze([-112, -57])]),
+    pines: Object.freeze([Object.freeze([-104, -39]), Object.freeze([-124, -56]), Object.freeze([-112, -57])]),
   }),
   meilun: Object.freeze({
     hedges: Object.freeze([]),

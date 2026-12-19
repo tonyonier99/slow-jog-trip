@@ -2,7 +2,7 @@ import { beam, box, metricGrid } from "../city/landmarkParts.js";
 import { LIBRARY_BLOCK } from "./schoolBlocksConfig.js";
 import { faceBox, facesOf, framedWindow, stations } from "./schoolFaces.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 88 條。
+// 規則見 docs/技術規範.md 第 9 節第 88、99 條。
 const storeyLows = (from = 0) => Array.from({ length: LIBRARY_BLOCK.storeys - from }, (_, index) => (index + from) * LIBRARY_BLOCK.storey + LIBRARY_BLOCK.window.sill);
 
 function windowGrid(face, columns, from = 0, base = 0) {
@@ -33,14 +33,27 @@ function stairPieces() {
   return [box("libGrey", size(0, brickFrom), at(0)), box("brickTile", size(brickFrom, top), at(brickFrom))];
 }
 
+// 一樓入口（原本一片深色板）見 docs/技術規範.md 第 9 節第 99 條。
+function entrancePieces(face) {
+  const { pilotis, entrance } = LIBRARY_BLOCK;
+  const { wall, doors, lites, transom } = entrance;
+  const glass = (u, spec) => framedWindow(face, [u, spec.low], spec, wall.proud);
+  return [
+    faceBox("libGrey", face, pilotis.z, [0, wall.top], [0, wall.proud]),
+    ...glass(doors.u, doors),
+    ...lites.us.flatMap((u) => glass(u, lites)),
+    ...framedWindow(face, [doors.u, transom.low], { ...doors, width: transom.width, height: transom.height }, wall.proud),
+  ];
+}
+
 function bayPieces(face) {
-  const { bay, pilotis } = LIBRARY_BLOCK;
+  const { bay } = LIBRARY_BLOCK;
   const [z0, z1] = bay.z;
   return [
     faceBox("libGrey", face, bay.z, [bay.low, bay.high], [0, bay.out]),
     faceBox("frameWhite", face, [z0 - bay.cap.out, z1 + bay.cap.out], [bay.high, bay.high + bay.cap.thick], [0, bay.out + bay.cap.out]),
     ...[[z0, z0 + bay.columns], [z1 - bay.columns, z1]].map((span) => faceBox("libGrey", face, span, [0, bay.low], [bay.out - bay.columns, bay.out])),
-    faceBox("shade", face, pilotis.z, [0, pilotis.height], [0, pilotis.proud]),
+    ...entrancePieces(face),
     ...LIBRARY_BLOCK.bayColumns.flatMap((u) => storeyLows(1).flatMap((low) => framedWindow(face, [u, low], LIBRARY_BLOCK.window, bay.out))),
   ];
 }

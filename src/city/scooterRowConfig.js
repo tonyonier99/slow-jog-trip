@@ -5,7 +5,7 @@ const clear = (x, z, r) => Object.freeze({ x, z, r });
 const EVERYWHERE = area([-1e5, 1e5], [-1e5, 1e5]);
 
 // 見 docs/技術規範.md 第 9 節第 89 條「入口可走」。
-const ENTRY_CLEAR = [clear(10, 110, 11), clear(-14, 172, 9), clear(-192, -10, 10), clear(-89, 176, 6), clear(91.5, 178, 6), clear(-245, -62, 12), clear(-53, 250, 6)];
+const ENTRY_CLEAR = [clear(10, 110, 11), clear(-14, 172, 9), clear(-192, -10, 10), clear(-89, 176, 6), clear(91.5, 178, 6), clear(-236, -66, 12), clear(-53, 250, 6)];
 export const SCOOTER_ROWS = Object.freeze({
   pitch: 0.82,
   pitchJitter: 0.12,

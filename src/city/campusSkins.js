@@ -8,7 +8,18 @@ const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 const LEVEL = f(CITY.levelHeight);
 const FRAME_LINE = "vec3 frame = mix(vec3(0.16), vec3(0.78), mod(vWindow.z, 2.0));";
 
+// 見 docs/技術規範.md 第 9 節第 95 條「一樓貼圖不拉伸」：牆的貼圖、磁磚分割與表面顆粒用換算後的實際高度（頂點 y），樓層線、窗仍用 vWall；沒換算的牆 y 與 uv 相同，結果不變。
+const VERTEX_HEAD = "varying float vSkinY;";
+const VERTEX_BODY = `vSkinY = transformed.y;
+if (aFacade.x > 0.0) {
+  float skinRise = (transformed.y - uv.y) * uTile;
+  vMapUv.y += skinRise * mapTransform[1][1];
+  vNormalMapUv.y += skinRise * normalMapTransform[1][1];
+  vRoughnessMapUv.y += skinRise * roughnessMapTransform[1][1];
+}`;
+
 const HEAD = `
+varying float vSkinY;
 float skinLift = 1.0;
 vec3 skinFrame = vec3(-1.0);
 float skinHash(vec2 p) { return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453); }
@@ -40,7 +51,7 @@ float skinPipe(float x, float bayWidth, float every, float width) {
 const matchOf = (skin) => skin.tones.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");
 
 const tilePart = ({ tile }) =>
-  tile ? `c = skinTiles(c, vWall, vec2(${f(tile.size[0])}, ${f(tile.size[1])}), ${f(tile.joint)}, ${f(tile.grout)}, ${f(tile.tone)}, ${f(tile.offset)});` : "";
+  tile ? `c = skinTiles(c, vec2(vWall.x, vSkinY), vec2(${f(tile.size[0])}, ${f(tile.size[1])}), ${f(tile.joint)}, ${f(tile.grout)}, ${f(tile.tone)}, ${f(tile.offset)});` : "";
 
 const bandPart = ({ band }) =>
   band ? `c = mix(c, ${v3(band.color)} * mix(${f(band.shade)}, 1.0, step(${f(band.height * 0.25)}, sy)), step(sy, ${f(band.height)}) * step(${LEVEL} * 0.5, vWall.y) * step(vWall.y, top));` : "";
@@ -71,7 +82,7 @@ function caseOf(skin) {
   return `if (${matchOf(skin)}) {
     float texL = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuse * vColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0001);
     vec3 c = ${v3(skin.base)} * mix(1.0, texL, ${f(skin.keep)});
-    c *= 1.0 + ${f(skin.grain)} * skinGrain(vWall);
+    c *= 1.0 + ${f(skin.grain)} * skinGrain(vec2(vWall.x, vSkinY));
     ${tilePart(skin)}
     ${bandPart(skin)}
     ${parapetPart(skin)}
@@ -94,6 +105,7 @@ const LIFT = "diffuseColor.rgb *= mix(skinLift, 1.0, facadeGlass);";
 
 function withSkins(material, skins) {
   return extendShader(material, "campus-skins", (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
     let fragment = injectAfter(shader.fragmentShader, "#include <common>", HEAD);
     fragment = injectAfter(fragment, "#include <color_fragment>", body(skins));
     fragment = injectInstead(fragment, FRAME_LINE, `${FRAME_LINE}\nif (skinFrame.x >= 0.0) frame = skinFrame;`);

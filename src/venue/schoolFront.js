@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { fencePieces, hutPieces, parkedPieces, pillarPieces, signPieces } from "./schoolFence.js";
 import { hallPieces } from "./schoolHalls.js";
+import { flagCloths, flagStandPieces, lawnKerbPieces } from "./schoolYard.js";
 import { SCHOOL_BARS, SCHOOL_PAINT } from "./schoolFrontConfig.js";
 import { BLOCK_COLORS, BLOCK_SKINS } from "./schoolBlocksConfig.js";
 import { hedgeRuns, schoolOf } from "./schoolFrontPlan.js";
@@ -11,7 +12,7 @@ import { buildSchoolStreet } from "./schoolStreet.js";
 import { plantHedges } from "../city/plantPlanting.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54、86、88 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、54、86、88、94、99 條。
 const BARS = "bars";
 
 function paintMeshes(pieces, textures) {
@@ -33,7 +34,7 @@ export function buildSchoolFront(venueId, textures, plants) {
   const group = new THREE.Group();
   const school = schoolOf(venueId);
   if (!school) return group;
-  const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces)];
-  group.add(...paintMeshes(pieces.filter((item) => item.material !== BARS), textures), ...buildSchoolStreet(venueId, textures), barsMesh(pieces.filter((item) => item.material === BARS)), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
+  const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces), ...(school.flags ?? []).flatMap(flagStandPieces), ...(school.lawnKerbs ? lawnKerbPieces(venueId) : [])];
+  group.add(...paintMeshes(pieces.filter((item) => item.material !== BARS), textures), ...buildSchoolStreet(venueId, textures), barsMesh(pieces.filter((item) => item.material === BARS)), ...flagCloths(school.flags ?? []), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
   return group;
 }

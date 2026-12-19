@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 33、43、45、54、88、91 條（兩個操場周邊的一般建築逐棟對照街景）。
+// 規則見 docs/技術規範.md 第 9 節第 33、43、45、54、88、91、94 條（兩個操場周邊的一般建築逐棟對照街景）。
 const look = (spec) => Object.freeze(spec);
 const list = (...items) => Object.freeze(items);
 
@@ -65,8 +65,8 @@ export const GENERAL_LOOKS = Object.freeze({
   ),
   meilun: list(
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
-    look({ name: "信義樓", shop: false, levels: 5, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
-    look({ name: "和平樓", shop: false, levels: 5, wall: "brushed_concrete", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
+    look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
+    look({ name: "和平樓", shop: false, wall: "brushed_concrete", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-70.6, -161.3), within: 4, levels: 3, wall: "white_stucco_02", tone: 0xeeece6, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     ...MEILUN_TALL_WEST.map(({ at, levels, wall, tone }) => look({ at, within: 5, levels, wall, tone, grille: false, roofBands: list(), detail: TOWER })),
     look({ at: list(-40, -155), within: 22, levels: 2, wall: "white_stucco_02", tone: 0xefede7, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

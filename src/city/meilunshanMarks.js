@@ -32,7 +32,14 @@ export const ROAD_MARKS = Object.freeze({
   word: Object.freeze({ font: '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", sans-serif', ink: 0xe8e6df, alphaTest: 0.4, lift: 0.014 }),
 });
 
-export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.32, patchTone: 0.72, seamDepth: 0.35, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, age: Object.freeze([0.86, 1.1]) });
+// 路口（兩條車道或車道與新興路相接處）：路緣砂土帶與落葉在這附近淡掉（見 docs/技術規範.md 第 9 節第 96 條）。
+const junction = (x, z, radius) => Object.freeze({ at: point(x, z), radius });
+export const ROAD_JUNCTIONS = Object.freeze([junction(87.7, 65.1, 10), junction(111.8, 54.5, 10), junction(-27.8, 147.7, 10), junction(-58.1, 163.3, 10), junction(7.3, -180.8, 5), junction(-1.7, -66.3, 5), junction(-11.8, -29.7, 5), junction(-91.2, 83.5, 5), junction(-16.8, 47.6, 5), junction(-11.7, 81.5, 5), junction(-98.9, -44.6, 5), junction(-92.9, -88.9, 5), junction(14.0, -162.4, 5), junction(13.3, -175.6, 5)]);
+
+// 路口整塊路面（見 docs/技術規範.md 第 9 節第 98 條）：沿 sides 個方向、每 step 公尺量到路面聯集的邊；rings 是內圈比例；near 是路口點離路面多近算這條路；比最高那條路再高 lift 公尺。
+export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 64, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008 });
+
+export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.32, patchTone: 0.72, seamDepth: 0.35, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, patchRag: Object.freeze({ scale: 1.1, width: 0.9 }), age: Object.freeze([0.86, 1.1]) });
 
 export const VERGE = Object.freeze({
   classes: Object.freeze(["lane", "path"]),
@@ -47,6 +54,8 @@ export const VERGE = Object.freeze({
   mossShare: 0.35,
   qualities: Object.freeze(["high"]),
   edgeNoise: 0.95,
+  overRoads: true,
+  taper: true,
   noise: Object.freeze({ coarse: 1.2, fine: 3.4, blend: 0.7, moss: 0.7, mossShift: 17, mossBoost: 2 }),
   cut: 0.5,
   roughness: 0.95,

@@ -64,19 +64,21 @@ function stoneTone(look, K) {
     plain = 1.0;`;
 }
 
-// 亂石坡：石砌貼圖壓暗，加上一片片的攀爬植物（見 docs/技術規範.md 第 9 節第 92 條）。
+// 亂石坡：石砌貼圖壓暗，加上一片片的攀爬植物；R.calm：斜看或遠看（貼圖被壓縮）時改讀放大的石紋、凹凸收掉（見 docs/技術規範.md 第 9 節第 92、96 條）。
 function rubbleTone(K) {
   const R = K.rubble;
   const G = R.growth;
   return `
     vec3 rock = texture2D( wallStone, vMosaic.xy / ${f(R.tile)} ).rgb;
+    ${R.calm ? `float calm = smoothstep( ${f(R.calm.from)}, ${f(R.calm.to)}, length( fwidth( vMosaic.xy / ${f(R.calm.size)} ) ) ) * ${f(R.calm.share)};
+    rock = mix( rock, texture2D( wallStone, vMosaic.xy / ${f(R.tile * R.calm.wide)} + 0.21 ).rgb, calm );` : "float calm = 0.0;"}
     tone = rock * ${rgb(R.tint)} * ${f(R.gain)};
     float rise = vMosaic.y / max( vMosaic.z, 0.5 );
     float growth = 0.7 * mosaicNoise( vMosaic.xy * ${f(G.scale)} ) + 0.3 * mosaicNoise( vMosaic.xy * ${f(G.scale * 3.1)} + 5.0 ) + rise * ${f(G.top)};
     float cover = smoothstep( ${f(G.from)}, ${f(G.from + G.edge)}, growth );
-    float leafy = clamp( hwLuma( texture2D( wallStone, vMosaic.xy / ${f(G.leaf)} + 0.37 ).rgb ) * ${f(G.leafGain)}, 0.0, 1.0 );
+    float leafy = mix( clamp( hwLuma( texture2D( wallStone, vMosaic.xy / ${f(G.leaf)} + 0.37 ).rgb ) * ${f(G.leafGain)}, 0.0, 1.0 ), 0.5, calm );
     tone = mix( tone, mix( ${rgb(G.dark)}, ${rgb(G.light)}, leafy ), cover );
-    hwRelief = mix( hwLuma( rock ) * ${f(K.relief.stone)}, leafy * ${f(G.relief)}, cover );
+    hwRelief = mix( hwLuma( rock ) * ${f(K.relief.stone)}, leafy * ${f(G.relief)}, cover ) * ( 1.0 - calm ) * ${f(R.calm?.bump ?? 1)};
     plain = 1.0;`;
 }
 

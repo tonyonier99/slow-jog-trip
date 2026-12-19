@@ -64,7 +64,7 @@ function refill(meshes, pass, rows, last, spots) {
   if (!sameRows(rows, last)) meshes.forEach((pair) => fill(pair[pass], rows, spots));
 }
 
-export function placeViewedPlants(parts, placements, manifest, range) {
+export function placeViewedPlants(parts, placements, manifest, range, { tight = false } = {}) {
   const group = new THREE.Group();
   if (placements.length === 0) return group;
   const spots = spotsOf(placements);
@@ -77,7 +77,7 @@ export function placeViewedPlants(parts, placements, manifest, range) {
     state.nearby = placements.flatMap(({ x, z }, index) => (Math.hypot(x - center.x, z - center.z) <= reach ? [index] : []));
   };
   group.userData.viewed = (sight) => {
-    const view = state.nearby.filter((index) => sight.seen(marks[index]));
+    const view = state.nearby.filter((index) => sight.seen(marks[index]) && (!tight || sight.within(marks[index], range)));
     const shade = state.nearby.filter((index) => sight.shadowSeen(marks[index]));
     refill(meshes, "view", view, state.view, spots);
     refill(meshes, "shade", shade, state.shade, spots);
@@ -93,8 +93,10 @@ function plantSight(camera, sunOffset) {
   const sphere = new THREE.Sphere();
   const seen = (x, y, z, radius) => frustum.intersectsSphere(sphere.set(sphere.center.set(x, y, z), radius));
   const [sx, sy, sz] = sunOffset ?? [0, 1, 0];
+  const eye = camera.position;
   return {
     seen: (mark) => seen(mark.x, mark.y, mark.z, mark.radius + PLANT_VIEW.margin),
+    within: (mark, range) => Math.hypot(mark.x - eye.x, mark.z - eye.z) <= range + PLANT_VIEW.margin,
     shadowSeen(mark) {
       if (!sunOffset || sy <= 0) return true;
       const stretch = mark.height / sy;

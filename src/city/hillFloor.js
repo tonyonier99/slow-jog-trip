@@ -84,9 +84,9 @@ function slabBody(S) {
 }`;
 }
 
-// 水泥廣場、停車場：切割縫、每塊深淺、水漬油污、縫裡長草。
+// 水泥廣場、停車場：切割縫、每塊深淺、水漬油污、縫裡長草。數字寫死在著色程式裡，所以快取鍵要帶上設定，兩種石板才不會共用同一份程式（見 docs/技術規範.md 第 9 節第 98 條）。
 export function withHillSlab(material, spec) {
-  return extendShader(material, "hill-slab", (shader) => {
+  return extendShader(material, `hill-slab:${JSON.stringify(spec)}`, (shader) => {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "varying vec2 vFloorXZ;"), "#include <begin_vertex>", "vFloorXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
     const head = injectAfter(shader.fragmentShader, "#include <common>", `varying vec2 vFloorXZ;\n${WEATHER_PARS}`);
     const coloured = injectAfter(head, "#include <color_fragment>", slabBody(spec));

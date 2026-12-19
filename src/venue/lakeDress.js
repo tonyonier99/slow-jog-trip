@@ -105,6 +105,16 @@ function lotusPieces() {
   }));
 }
 
+// 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」：草地上的景石，坐在地面上（不在水面）。
+export function lawnRockPieces(rocks) {
+  const spec = LAKE_DRESS.lawnRocks;
+  return rocks.map(({ at: [x, z], size }, index) => {
+    const seed = spec.salt + index;
+    const geometry = roundStone(size, seed, spec).rotateY(hash(seed, 7) * Math.PI * 2);
+    return piece(spec.material, geometry.translate(x, size * spec.squash * spec.above, z));
+  });
+}
+
 export function lakeDressPieces(spec) {
   const rings = pondRingsOf(spec.venue);
   const scattered = rings.flatMap(stonesAlong(LAKE_DRESS.stones, 0));

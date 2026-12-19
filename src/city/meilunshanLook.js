@@ -8,14 +8,15 @@ const XINXING_EDGE = line([106, 54.5], [86, 62.2], [48.1, 87.1], [20, 107.9], [-
 
 const NORTH_CURVE_EDGE = line([73.4, 47.6], [19.5, 89.0]);
 
-// 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92 條）：沿路一道石砌坡面，往後 7 公尺內全高、再 7 公尺漸回原地面；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
+// 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92、96 條）：沿路一道石砌坡面，坡頂再往後爬升（incline）；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
 export const START_SLOPE = Object.freeze({
   ring: line([75.8, 78.0], [59.7, 88.6], [67.3, 100.1], [83.4, 89.5]),
   base: line([77.4, 76.7], [58.2, 89.4]),
-  rise: 1.2,
+  rise: 1.6,
   flat: 7,
   blend: 7,
-  bank: Object.freeze({ height: 1.1, scale: 4, seed: 11, clear: 0.4 }),
+  bank: Object.freeze({ height: 0.8, scale: 4, seed: 11, clear: 0.4 }),
+  incline: Object.freeze({ rise: 2.6, run: 7 }),
   gone: line([68.2, 92.0], [75.4, 85.6]),
 });
 
@@ -25,12 +26,12 @@ export const WAREHOUSE_TRIM = Object.freeze({
   building: Object.freeze({ use: "yes", levels: null, name: null, ring: line([32.1, 111.7], [33.9, 114.4], [30.8, 116.4], [34.2, 121.4], [22.4, 129.3], [20.7, 126.7], [12.5, 132.2], [9.6, 127.8], [18.5, 121.9], [19.1, 122.9], [27.1, 117.5], [26.0, 115.7], [32.1, 111.7]) }),
 });
 
-// 草地與空地的真高低（見 docs/技術規範.md 第 9 節第 92 條）：雕塑東側草地、新興路西段鐵皮屋前空地。height 是起伏幅度（公尺），離路與房子 clear 公尺內不動，再 edge 公尺漸變。
+// 草地與空地的真高低（見 docs/技術規範.md 第 9 節第 92、96 條）：雕塑東側草地、新興路西段鐵皮屋前空地。height 是起伏幅度（公尺），離路與房子 clear 公尺內不動，再 edge 公尺漸變。
 const swell = (ring, height, scale, seed) => Object.freeze({ ring, height, scale, seed, clear: 1.2, edge: 3 });
 const SWELLS = Object.freeze([
-  swell(line([89, 66], [111, 56], [150, 40], [134, 66], [110, 90]), 0.55, 7, 3),
-  swell(line([-30, 152], [-8, 137], [6, 127], [10, 131], [-4, 146], [-22, 160]), 0.45, 6, 7),
-  { ...swell(START_SLOPE.ring, START_SLOPE.bank.height, START_SLOPE.bank.scale, START_SLOPE.bank.seed), clear: START_SLOPE.bank.clear, late: true },
+  swell(line([89, 66], [111, 56], [150, 40], [134, 66], [110, 90]), 1.4, 8, 3),
+  swell(line([-30, 152], [-8, 137], [6, 127], [10, 131], [-4, 146], [-22, 160]), 1.0, 7, 7),
+  { ...swell(START_SLOPE.ring, START_SLOPE.bank.height, START_SLOPE.bank.scale, START_SLOPE.bank.seed), clear: START_SLOPE.bank.clear, late: true, incline: Object.freeze({ ...START_SLOPE.incline, base: START_SLOPE.base }) },
 ]);
 
 const lowered = (...points) => Object.freeze(points.map((item) => Object.freeze(item)));
@@ -72,8 +73,8 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   wall: MOSAIC_WALL,
   rail: WALL_RAIL,
   ledges: Object.freeze([
-    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 1.9, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "plain", "stone", "stone", "tip"]) }),
-    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 1.7, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave"]) }),
+    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.1, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "plain", "stone", "stone", "tip"]) }),
+    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave"]) }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
     Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["mural"]) }),
   ]),

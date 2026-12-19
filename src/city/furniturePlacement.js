@@ -37,15 +37,21 @@ function glowPlacements(plan, probe) {
     .map(([x, z]) => ({ x, z, y: height, share }));
 }
 
+// 見 docs/技術規範.md 第 9 節第 94 條：CITY.signalPosts 把某個號誌點換成指定的幾支（位置與朝向）；沒設定照舊。
+const SIGNAL_MATCH = 1;
+const postsAt = ([x, z]) => (CITY.signalPosts ?? []).find(({ point }) => Math.hypot(point[0] - x, point[1] - z) < SIGNAL_MATCH)?.posts ?? null;
+
 function signalPlacements(plan, probe) {
-  return plan.points
-    .filter((point) => point.kind === "traffic_signals")
+  const signals = plan.points.filter((point) => point.kind === "traffic_signals");
+  const fixed = signals.flatMap(({ at }) => postsAt(at) ?? []).map(({ at: [x, z], yaw }) => ({ x, z, yaw }));
+  return [...fixed, ...signals
+    .filter(({ at }) => !postsAt(at))
     .map(({ at: [x, z] }) => ({ x, z, road: probe.drivableRoadAt(x, z) }))
     .filter(({ road }) => road)
     .map(({ x, z, road }) => {
       const reach = road.carriage / 2 + FURNITURE.signalOffset;
       return { x: x - road.dir[1] * reach, z: z + road.dir[0] * reach, yaw: yawOf(road.dir) + QUARTER };
-    });
+    })];
 }
 
 // 見 docs/技術規範.md 第 9 節第 74 條（CITY.openLawns）。
@@ -153,15 +159,20 @@ function polePlacements(plan, probe) {
   return { poles: runs.flat(), wires };
 }
 
+// CITY.manholeShare：山上車道人孔蓋比市區稀，只留這個比例（見 docs/技術規範.md 第 9 節第 96 條）；沒設定全留。
+const keepManhole = (key) => CITY.manholeShare === undefined || hash(key, 13) < CITY.manholeShare;
+// CITY.manholeSkip：這些範圍（例如墊高的石板廣場）裡不放人孔蓋，免得被蓋住（見 docs/技術規範.md 第 9 節第 98 條）；沒設定照舊。
+const manholeSkipped = (x, z) => (CITY.manholeSkip ?? []).some((ring) => insideRing(x, z, ring));
+
 function manholePlacements(plan, probe) {
   return plan.roads.flatMap((road, index) => {
     const profile = profileOf(road);
     if (!profile?.drivable) return [];
     const side = index % 2 === 0 ? 1 : -1;
     return offsetPieces(road.line, side * profile.carriage * FURNITURE.manholeAt, FURNITURE.manholeSpacing)
-      .filter((piece) => piece.order % 2 === index % 2)
+      .filter((piece) => piece.order % 2 === index % 2 && keepManhole(index * 131 + piece.order))
       .map((piece) => ({ x: piece.mid[0], z: piece.mid[1], yaw: hash(index + piece.order, 12) * Math.PI }))
-      .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inWater(x, z));
+      .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inWater(x, z) && !manholeSkipped(x, z));
   });
 }
 

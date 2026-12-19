@@ -2,14 +2,14 @@
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 
-// 花台：白底、藍邊、磚紅壓頂，一段約 2.7 公尺、段間留縫（見 docs/技術規範.md 第 9 節第 92 條）。
+// 花台：白底、藍邊、磚紅壓頂，一段約 1.8 公尺、段間留縫（見 docs/技術規範.md 第 9 節第 92、96 條）。
 const PLANTER_TRIM = Object.freeze({ cap: Object.freeze({ height: 0.1, lip: 0.1, color: 0x8c4632 }), band: Object.freeze({ height: 0.07, color: 0x6f8ec2 }) });
 
 export const ROADSIDE = Object.freeze({
   step: 1.5,
   sink: 0.25,
   kinds: Object.freeze({
-    planter: Object.freeze({ shape: "box", width: 0.7, height: 0.5, color: 0xe4e2da, roughness: 0.9, soil: 0x3b2f22, trim: PLANTER_TRIM, segment: Object.freeze({ step: 0.45, on: 6, off: 1 }) }),
+    planter: Object.freeze({ shape: "box", width: 0.7, height: 0.55, color: 0xe4e2da, roughness: 0.9, soil: 0x3b2f22, trim: PLANTER_TRIM, segment: Object.freeze({ step: 0.45, on: 4, off: 1 }) }),
     parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0xa6a298, roughness: 0.85 }),
     curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
     pipeRail: Object.freeze({ shape: "rail", skin: "metal", post: Object.freeze({ size: 0.07, height: 0.95, spacing: 2.2 }), bars: Object.freeze([0.5, 0.9]), radius: 0.03, sides: 6, color: 0xe6e6e2, roughness: 0.4 }),

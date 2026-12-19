@@ -1,0 +1,22 @@
+// 規則見 docs/技術規範.md 第 9 節第 99 條：花蓮高中校內草地（美崙地圖的 lawn 只有校內三塊）的深淺、踩禿處；用 hillFloor.js 既有的 floor／patchy 著色，不加三角形。
+const pair = (a, b) => Object.freeze([a, b]);
+const layer = (texture, tile, far, tint, extra = {}) => Object.freeze({ texture, tile, far, tint, ...extra });
+
+const SCHOOL_FLOOR = Object.freeze({
+  leaves: layer("grass_006", 2.4, 2.8, 0xb3c48c),
+  dirt: layer("ground_102", 3.2, 3.1, 0x8a7a63, { scale: 0.09, from: 0.86, to: 0.98 }),
+  grass: layer("leafy_grass", 2.1, 2.6, 0x9db27a, { scale: 0.13, from: 0.35, to: 0.7, share: 0.75 }),
+  tuft: Object.freeze({ scale: 1.6, from: 0.6, depth: 0.35 }),
+  shade: pair(0.8, 1.08),
+  shadeScale: 0.07,
+  roughness: 0.96,
+  bump: Object.freeze({ depth: 0.3, fade: pair(3, 10) }),
+  patchy: Object.freeze({
+    bare: Object.freeze({ scale: 0.17, from: 0.66, share: 0.8, tint: 0x9a8a72 }),
+    dry: Object.freeze({ scale: 0.24, from: 0.5, share: 0.55, tint: 0xcabf8e }),
+    clump: Object.freeze({ scale: 0.9, from: 0.64, depth: 0.4, relief: 1.2, color: 0x415228 }),
+    roll: Object.freeze({ scale: 0.12, step: 0.5, depth: 0.1, light: pair(0.6, -0.8) }),
+  }),
+});
+
+export const SCHOOL_LAWN = Object.freeze({ color: 0x5e7e40, lift: 0.008, texture: "grass_006", tile: 2.4, tint: 0xc4d29a, matte: true, floor: SCHOOL_FLOOR });

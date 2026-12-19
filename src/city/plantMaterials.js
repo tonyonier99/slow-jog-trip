@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { injectAfter } from "../shaderInject.js";
+import { injectAfter, injectInstead } from "../shaderInject.js";
+import { BARK_FRAGMENT_HEAD, BARK_VERTEX_BODY, BARK_VERTEX_HEAD, CITY_BARK, barkMapFragment } from "./barkLook.js";
 import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, leafGlow } from "./leafLight.js";
 import { PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
 
@@ -46,7 +47,18 @@ function withFade(material, band, key, extra = {}) {
   return material;
 }
 
+function cityBarkMaterial(texture, band) {
+  const material = new THREE.MeshStandardMaterial({ map: texture, roughness: PLANT_LOOK.barkRoughness });
+  return withFade(material, band, "plant-bark-city", {
+    vertexHead: BARK_VERTEX_HEAD,
+    vertexBody: BARK_VERTEX_BODY,
+    fragmentHead: BARK_FRAGMENT_HEAD,
+    fragment: (source) => injectInstead(source, "#include <map_fragment>", barkMapFragment(CITY_BARK)),
+  });
+}
+
 export function barkMaterial(kit, band) {
+  if (kit.textures.cityBark) return cityBarkMaterial(kit.textures.cityBark, band);
   const { bark, barkNormal } = kit.textures;
   const scale = new THREE.Vector2(PLANT_LOOK.barkNormal, PLANT_LOOK.barkNormal);
   return withFade(new THREE.MeshStandardMaterial({ map: bark, normalMap: barkNormal, normalScale: scale, roughness: PLANT_LOOK.barkRoughness }), band, "plant-bark");

@@ -7,17 +7,29 @@ const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
 
+// 見 docs/技術規範.md 第 9 節第 95 條「圖書館北面入口」（R03：大台階兩側沿台基的無障礙坡道＋不鏽鋼扶手、台基邊欄杆；東側照西側推測；高度改照第 97 條）。
+// 見 docs/技術規範.md 第 9 節第 97 條「圖書館北面台階」：R03 數得到上段約 15 級、下段 4～5 級，台基約 2.85 公尺（原本 1.4）。
+const LIB_STAIR = Object.freeze({ podium: 2.85, landing: 0.6, rise: 0.15, run: 0.34, upper: 15, lower: 4 });
+const LIB_RAIL = Object.freeze({ height: 0.9, every: 1.5, post: 0.05, bar: 0.05, inset: 0.08, color: LIB.rail });
+const libRamp = (span, rise) => ({ kind: "ramp", near: LIB_NEAR, span, rise, out: pair(4.5, 5.8), color: LIB.step, rail: LIB_RAIL });
+const libGuard = (span) => ({ kind: "guard", near: LIB_NEAR, span, levels: list(LIB_STAIR.podium), t: 4.42, height: 1.1, bar: 0.05, post: 0.05, every: 1.6, mid: 0.5, color: LIB.rail });
+const LIB_RAMPS = list(libRamp(pair(7.4, 26.5), pair(LIB_STAIR.podium, LIB_STAIR.landing)), libRamp(pair(-26.5, -7.4), pair(LIB_STAIR.landing, LIB_STAIR.podium)), libGuard(pair(8.8, 26.5)), libGuard(pair(-26.5, -8.8)));
+
 export const LIBRARY_MODELS = list(
   { kind: "grid", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 24, rows: 6 },
   { kind: "piers", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
   { kind: "panel", near: LIB_NEAR, span: pair(-13.5, -6.2), y: pair(0, 12.8), out: pair(0, 1.25), color: LIB.flank },
   { kind: "panel", near: LIB_NEAR, span: pair(6.4, 11.2), y: pair(0, 12.8), out: pair(0, 1.25), color: LIB.flank },
-  { kind: "gull", near: LIB_NEAR, span: pair(-6.6, 6.6), profile: list(pair(0, 5.7), pair(0.22, 4.75), pair(0.5, 5.45), pair(0.78, 4.75), pair(1, 5.7)), depth: 5.2, thick: 0.16, color: LIB.canopy, edge: Object.freeze({ out: 0.12, thick: 0.32, color: LIB.canopyEdge }), post: 0.24, inset: 0.7, posts: list(0.08, 0.5, 0.92) },
-  { kind: "rails", near: LIB_NEAR, span: pair(-7, 7), at: list(0.015, 0.5, 0.985), count: 9, rise: 0.155, run: 0.34, from: 4.5, height: 0.9, bar: 0.06, post: 0.05, color: LIB.rail },
-  { kind: "panel", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, 1.4), out: pair(0, 4.5), color: LIB.podium },
-  { kind: "steps", near: LIB_NEAR, span: pair(-7, 7), count: 9, rise: 0.155, run: 0.34, from: 4.5, color: LIB.step },
-  { kind: "panel", near: LIB_NEAR, span: pair(-7.4, -7), y: pair(0, 2.3), out: pair(4.5, 7.6), color: LIB.podium },
-  { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 2.3), out: pair(4.5, 7.6), color: LIB.podium },
+  { kind: "gull", near: LIB_NEAR, span: pair(-6.6, 6.6), profile: list(pair(0, 7.15), pair(0.22, 6.2), pair(0.5, 6.9), pair(0.78, 6.2), pair(1, 7.15)), depth: 5.2, thick: 0.16, color: LIB.canopy, edge: Object.freeze({ out: 0.12, thick: 0.32, color: LIB.canopyEdge }), post: 0.24, inset: 0.7, posts: list(0.08, 0.5, 0.92) },
+  { kind: "rails", near: LIB_NEAR, span: pair(-7, 7), at: list(0.015, 0.5, 0.985), count: LIB_STAIR.upper, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 4.5, base: LIB_STAIR.landing, height: 0.9, bar: 0.06, post: 0.05, color: LIB.rail },
+  { kind: "panel", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, LIB_STAIR.podium), out: pair(0, 4.5), color: LIB.podium },
+  { kind: "steps", near: LIB_NEAR, span: pair(-7, 7), count: LIB_STAIR.upper, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 4.5, base: LIB_STAIR.landing, color: LIB.step },
+  { kind: "panel", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, LIB_STAIR.landing), out: pair(4.5, 11.6), color: LIB.podium },
+  { kind: "steps", near: LIB_NEAR, span: pair(-20, 20), count: LIB_STAIR.lower, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 11.6, color: LIB.step },
+  { kind: "panel", near: LIB_NEAR, span: pair(-7.4, -7), y: pair(0, 2.4), out: pair(4.5, 7.6), color: LIB.podium },
+  { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 2.4), out: pair(4.5, 7.6), color: LIB.podium },
+  { kind: "panel", near: LIB_NEAR, span: pair(-7.4, -7), y: pair(0, 1.5), out: pair(7.6, 9.6), color: LIB.podium },
+  { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 1.5), out: pair(7.6, 9.6), color: LIB.podium },
   { kind: "grid", near: LIB_EAST, span: pair(-28, 28), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
   { kind: "piers", near: LIB_EAST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
   { kind: "panel", near: LIB_EAST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.wall },
@@ -29,6 +41,7 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_WEST, span: pair(5.0, 5.6), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, 5.6), y: pair(7.3, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_NEAR, span: pair(-15, 15), y: pair(12.8, 18.6), out: pair(-9, -3.2), color: LIB.wall },
+  ...LIB_RAMPS,
 );
 
 const ADMIN = Object.freeze({ wall: 0xeceae4, bay: 0xeeece6, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xe6e4de, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
@@ -55,20 +68,35 @@ export const ADMIN_MODELS = list(
 
 const QIU_NEAR = pair(-97, 281.9);
 
-const QIU = Object.freeze({ teal: 0x86bdb3, topTeal: 0x6fa79c, frame: 0xc4c8c4, ribbon: Object.freeze({ storey: 3.2, low: 0.95, high: 2.45, storeys: 4, cols: 40, door: 5.2 }) });
+const QIU = Object.freeze({ teal: 0x86bdb3, topTeal: 0x6fa79c, frame: 0xc4c8c4, ribbon: Object.freeze({ storey: 3.2, low: 0.95, high: 2.45, storeys: 4, cols: 40, door: 5.2, doorStorey: 1 }) });
 const qiuRibbon = (storey) => {
   const { low, high, cols, door } = QIU.ribbon;
   const y = pair(storey * QIU.ribbon.storey + low, storey * QIU.ribbon.storey + high);
   const glass = { kind: "grid", near: QIU_NEAR, y, out: pair(0.04, 0.09), glass: QIU.teal, barColor: QIU.frame, bar: 0.06, rows: 2 };
-  return storey === 0
+  return storey === QIU.ribbon.doorStorey
     ? [{ ...glass, span: pair(-31.2, -door), cols: cols / 2 - 6 }, { ...glass, span: pair(door, 31.2), cols: cols / 2 - 6 }]
     : [{ ...glass, span: pair(-31.2, 31.2), cols }];
 };
 
+// 見 docs/技術規範.md 第 9 節第 97 條「丘逢甲紀念館台階」（R13、R11：入口在半地下室上面約 3.3 公尺，窄的上段、平台、寬的下段、兩端石座；原本共 1.5）。
+const QIU_STONE = 0xb2aca2;
+const QIU_STAIR = Object.freeze({ top: 3.3, landing: 1.2, rise: 0.15, run: 0.3, upper: 14, lower: 8, door: 0x2c3236, doorTop: 6.1 });
+const QIU_STAIRS = list(
+  { kind: "panel", near: QIU_NEAR, span: pair(-5.5, 5.5), y: pair(0, QIU_STAIR.top), out: pair(0, 1), color: QIU_STONE },
+  { kind: "steps", near: QIU_NEAR, span: pair(-5.5, 5.5), count: QIU_STAIR.upper, rise: QIU_STAIR.rise, run: QIU_STAIR.run, from: 1, base: QIU_STAIR.landing, color: QIU_STONE },
+  { kind: "panel", near: QIU_NEAR, span: pair(-12, 12), y: pair(0, QIU_STAIR.landing), out: pair(5.2, 7.2), color: QIU_STONE },
+  { kind: "steps", near: QIU_NEAR, span: pair(-12, 12), count: QIU_STAIR.lower, rise: QIU_STAIR.rise, run: QIU_STAIR.run, from: 7.2, color: QIU_STONE },
+  { kind: "panel", near: QIU_NEAR, span: pair(-6.1, -5.5), y: pair(0, 2.4), out: pair(1, 5.2), color: QIU_STONE },
+  { kind: "panel", near: QIU_NEAR, span: pair(5.5, 6.1), y: pair(0, 2.4), out: pair(1, 5.2), color: QIU_STONE },
+  { kind: "panel", near: QIU_NEAR, span: pair(-13.3, -12), y: pair(0, 1), out: pair(6.5, 9.6), color: QIU_STONE },
+  { kind: "panel", near: QIU_NEAR, span: pair(12, 13.3), y: pair(0, 1), out: pair(6.5, 9.6), color: QIU_STONE },
+  { kind: "panel", near: QIU_NEAR, span: pair(-5.2, 5.2), y: pair(QIU_STAIR.top, QIU_STAIR.doorTop), out: pair(0.02, 0.12), color: QIU_STAIR.door, fixed: true },
+);
+
 export const QIU_MODELS = list(
   { kind: "grid", near: QIU_NEAR, span: pair(-31.2, 31.2), y: pair(13.05, 15.55), out: pair(0.06, 0.12), glass: QIU.topTeal, barColor: QIU.frame, bar: 0.07, cols: 32, rows: 1 },
   ...Array.from({ length: QIU.ribbon.storeys }, (_, storey) => qiuRibbon(storey)).flat(),
-  { kind: "steps", near: QIU_NEAR, span: pair(-7.5, 7.5), count: 7, rise: 0.15, run: 0.42, from: 3.2, color: 0xb2aca2 },
+  ...QIU_STAIRS,
 );
 
 const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60 });

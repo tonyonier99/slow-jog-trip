@@ -39,8 +39,9 @@ export const GROUND_LOOK = Object.freeze({
 export const LAKE_DRESS = Object.freeze({
   corridor: Object.freeze({ post: 0.2, height: 2.75, every: 2.9, beam: 0.24, roof: Object.freeze({ out: 0.45, thick: 0.22 }) }),
   deck: Object.freeze({ height: 0.14, material: "granite" }),
-  stones: Object.freeze({ every: 3.2, keep: 0.42, inset: Object.freeze([0.5, 2.4]), size: Object.freeze([0.32, 0.72]), squash: 0.55, rough: 0.35, above: 0.35, segments: Object.freeze([9, 6]), materials: Object.freeze(["granite"]), tilt: 0, run: 1, gaps: 0 }),
-  edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.22, 0.5]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 5, gaps: 0.18, salt: 70000 }),
+  stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.55, rough: 0.35, above: 0.35, segments: Object.freeze([9, 6]), materials: Object.freeze(["granite"]), tilt: 0, run: 1, gaps: 0 }),
+  edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.22, 0.5]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 4, gaps: 0.78, salt: 70000 }),
+  lawnRocks: Object.freeze({ squash: 0.5, rough: 0.28, above: 0.55, segments: Object.freeze([11, 7]), material: "granite", salt: 81000 }),
   lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
 });
 
@@ -54,7 +55,7 @@ export const PAVILION = Object.freeze({
   column: Object.freeze({ radius: 0.15, height: 2.9, across: 3, inset: 0.45, sides: 10 }),
   beam: 0.3,
   seat: Object.freeze({ height: 0.45, depth: 0.4 }),
-  roof: Object.freeze({ eave: 1.1, fascia: 0.25, rise: 2.1, ridgeShare: 0.42, ridgeDepth: 0.2, ridgeCap: 0.3, tiles: Object.freeze({ gap: 0.3, width: 0.12, height: 0.08, lift: 0.05 }) }),
+  roof: Object.freeze({ eave: 1.1, fascia: 0.25, rise: 2.6, ridgeShare: 0.42, ridgeDepth: 0.2, ridgeCap: 0.3, gable: Object.freeze({ share: 0.42, material: "boardFace" }), tiles: Object.freeze({ gap: 0.3, width: 0.12, height: 0.08, lift: 0.05 }) }),
 });
 
 export const POND = Object.freeze({ water: 0.05, rim: Object.freeze([0.45, 0.4]) });
@@ -69,7 +70,7 @@ export const BLOCK_GRID = Object.freeze({ color: 0xe8eae5, pitch: 0.2, wire: 0.1
 
 export const ENTRANCE = Object.freeze({
   podium: Object.freeze({ width: 12.5, depth: 3.4, height: 0.6 }),
-  steps: Object.freeze({ count: 3, tread: 0.35, lip: 0.4 }),
+  steps: Object.freeze({ count: 3, tread: 0.3, lip: 0.4 }),
   canopy: Object.freeze({ width: 13.5, depth: 4.6, lift: 3.9, thick: 0.45, lip: Object.freeze([0.95, 0.18]), lights: 3, light: Object.freeze([0.5, 0.06, 0.5]) }),
   door: Object.freeze({ width: 9, height: 3.4, out: 0.06, mullions: 7, mullion: Object.freeze([0.1, 0.08]), transom: 2.5 }),
   ramp: Object.freeze({ length: 7.5, width: 1.5, inset: 0.2, low: 0.04, thick: 0.18 }),
@@ -177,7 +178,7 @@ export const GROUND_SITES = Object.freeze({
   fengchia: list(
     {
       view: 110,
-      entrances: list({ at: at(-114.5, -32.03), yaw: NORTH }),
+      entrances: list({ at: at(-114.5, -32.03), yaw: NORTH, walk: true }),
       routes: list({ line: Object.freeze([at(-160, -44.6), at(-109.8, -45.6), at(-104.9, -46.3)]), width: 6, curbs: Object.freeze([1, -1]), grates: 16 }),
       pavings: list({ ring: Object.freeze([at(-125.5, -32.2), at(-103.5, -31.9), at(-103.6, -42.6), at(-125.6, -42.6)]) }),
       planters: list({ ring: Object.freeze([at(-127.6, -33.4), at(-127.6, -35.6), at(-121.4, -35.6), at(-121.4, -33.4)]) }, { ring: Object.freeze([at(-125.2, -39.4), at(-125.2, -41.6), at(-121.6, -41.6), at(-121.6, -39.4)]) }),
@@ -201,6 +202,8 @@ export const GROUND_SITES = Object.freeze({
     { view: 75, lakeDress: list({ venue: "fengchia", corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
     { view: 120, plates: list({ key: "qiuName", at: at(-97, 278.66), yaw: NORTH }), lawnDress: list({ circles: list({ at: at(-90, 257.2), radius: 2.3 }), stones: list({ from: at(-101.8, 254.7), to: at(-92.8, 256.5), count: 7 }), paths: NONE_LIST }), hedges: list({ line: Object.freeze([at(-127, 279.6), at(-106, 279.6)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-88, 279.6), at(-67, 279.6)]), scale: 0.75, lift: 0 }) },
     { view: 120, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: list({ line: Object.freeze([at(-100, 27), at(-136, 61), at(-181, 101)]), width: 1.1, seed: 3 }, { line: Object.freeze([at(-96.5, 80), at(-128, 95), at(-140, 105.5)]), width: 0.9, seed: 41 }) }) },
+    // 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」（B52：草坪上一叢塊石＋一列踏石，位置推測）。
+    { view: 110, lawnDress: list({ circles: NONE_LIST, stones: list({ from: at(-162.5, -42.3), to: at(-156.8, -40.5), count: 6 }), paths: NONE_LIST, rocks: list({ at: at(-155.3, -39.7), size: 0.78 }, { at: at(-153.7, -39.3), size: 0.66 }, { at: at(-154.6, -38.1), size: 0.42 }) }) },
     { view: 120, plates: list({ key: "adminName", at: at(-223.4, 252.85), yaw: NORTH }), slabGrids: list({ from: at(-236, 230.8), to: at(-210.8, 252.4) }) },
     { view: 120, plates: list({ key: "sciName", at: at(-6, 292.45), yaw: NORTH }) },
     { view: 160, plates: list({ key: "xuesiName", at: at(-222, -72.25), yaw: SOUTH }) },

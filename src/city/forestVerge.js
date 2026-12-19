@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { ROADS } from "./cityConfig.js";
 import { groundAt } from "./groundHeight.js";
-import { insideRing } from "./planMath.js";
+import { distanceToSegment, insideRing } from "./planMath.js";
 import { offsetPieces } from "./roadProfile.js";
 
 const f = (value) => value.toFixed(4);
@@ -16,16 +16,31 @@ function skipped(x, z, config) {
 const upward = ([a, b, c]) => (b.at[2] - a.at[2]) * (c.at[0] - a.at[0]) - (b.at[0] - a.at[0]) * (c.at[2] - a.at[2]) > 0;
 const folded = (piece, far) => (piece.b[0] - piece.a[0]) * (far.b[0] - far.a[0]) + (piece.b[1] - piece.a[1]) * (far.b[1] - far.a[1]) <= 0;
 
-function sideBand(road, side, config, out) {
+// config.overRoads：路肩片落在別條路面上就不畫；config.taper：一段路肩的頭尾那片外緣收成 0，讓雜訊把端點咬碎、不留直角（見 docs/技術規範.md 第 9 節第 96 條）。
+function onOtherRoad([x, z], others) {
+  return others.some((other) => other.line.some((point, index) => index > 0 && distanceToSegment(x, z, other.line[index - 1], point) < other.half));
+}
+
+function keptPieces(road, side, config, others) {
   const half = (road.width ?? ROADS[road.class].width) / 2;
-  const lift = ROADS[road.class].lift;
   const inner = offsetPieces(road.line, side * (half - config.inner), config.step);
   const outer = offsetPieces(road.line, side * (half + config.outer), config.step);
-  inner.forEach((piece, index) => {
+  return inner.map((piece, index) => {
     const far = outer[index];
-    if (skipped(...piece.mid, config) || folded(piece, far)) return;
+    const drop = skipped(...piece.mid, config) || folded(piece, far) || (config.overRoads && onOtherRoad(far.mid, others));
+    return drop ? null : { piece, far };
+  });
+}
+
+function sideBand(road, side, config, out, others) {
+  const lift = ROADS[road.class].lift;
+  const kept = keptPieces(road, side, config, others);
+  kept.forEach((entry, index) => {
+    if (!entry) return;
+    const { piece, far } = entry;
+    const [startEnd, finishEnd] = config.taper ? [!kept[index - 1], !kept[index + 1]] : [false, false];
     const corner = ([x, z], high, t) => ({ at: [x, high ? groundAt(x, z) + config.lift : groundAt(x, z) + lift + config.lift / 4, z], t });
-    const quad = [corner(piece.a, false, 0), corner(piece.b, false, 0), corner(far.b, true, 1), corner(far.a, true, 1)];
+    const quad = [corner(piece.a, false, 0), corner(piece.b, false, 0), corner(far.b, true, finishEnd ? 0 : 1), corner(far.a, true, startEnd ? 0 : 1)];
     (upward(quad) ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).forEach((k) => {
       out.positions.push(...quad[k].at);
       out.uvs.push(quad[k].at[0] / config.tile, quad[k].at[2] / config.tile);
@@ -53,7 +68,9 @@ export function buildVerge(plan, config, textures) {
   group.name = "forest-verge";
   if (!config || !config.qualities.includes(QUALITY.id)) return group;
   const out = { positions: [], uvs: [], across: [] };
-  plan.roads.filter((road) => config.classes.includes(road.class) && !road.deck && !road.steps).forEach((road) => [-1, 1].forEach((side) => sideBand(road, side, config, out)));
+  const others = config.overRoads ? plan.roads.filter((road) => !road.deck && ROADS[road.class]).map((road) => ({ ...road, half: (road.width ?? ROADS[road.class].width) / 2 })) : [];
+  const own = (road) => others.find((other) => other.line === road.line) ?? road;
+  plan.roads.filter((road) => config.classes.includes(road.class) && !road.deck && !road.steps).forEach((road) => [-1, 1].forEach((side) => sideBand(road, side, config, out, others.filter((other) => other !== own(road)))));
   if (out.positions.length === 0) return group;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(out.positions, 3));

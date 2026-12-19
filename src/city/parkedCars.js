@@ -7,6 +7,8 @@ import { hash } from "./planMath.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
 import { withCarModel } from "./vehicleChoice.js";
 import { placeVehicles } from "./vehicleKit.js";
+import { VEHICLES } from "./vehicleConfig.js";
+import { groundAt } from "./groundHeight.js";
 
 const mat = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
@@ -75,8 +77,17 @@ function carParts(model) {
   ];
 }
 
+// CITY.carTilt：停在坡上的車順著地面前後、左右傾（車頭朝模型 +X）；沒設定照舊平放（見 docs/技術規範.md 第 9 節第 96 條）。
+function tilted(car) {
+  const { length, width } = VEHICLES.cars[car.model] ?? { length: CARS.length, width: CARS.width };
+  const [ax, az] = [Math.cos(car.yaw), -Math.sin(car.yaw)];
+  const [sx, sz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
+  const rise = (dx, dz, reach) => groundAt(car.x + dx * reach, car.z + dz * reach) - groundAt(car.x - dx * reach, car.z - dz * reach);
+  return { ...car, pitch: Math.atan2(rise(ax, az, length / 2), length), roll: Math.atan2(-rise(sx, sz, width / 2), width) };
+}
+
 export function buildCars(cars, textures = null) {
-  if (CITY.vehicles && textures) return placeVehicles(cars, textures, "car", { range: INSTANCES.farRange });
+  if (CITY.vehicles && textures) return placeVehicles(CITY.carTilt ? cars.map(tilted) : cars, textures, "car", { range: INSTANCES.farRange });
   const group = new THREE.Group();
   Object.keys(CARS.models).forEach((model) => group.add(placeInstances(carParts(model), cars.filter((car) => car.model === model), { castShadow: true, range: INSTANCES.farRange })));
   return group;

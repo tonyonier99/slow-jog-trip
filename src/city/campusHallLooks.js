@@ -43,6 +43,9 @@ export const EE_SPLIT = Object.freeze([
   Object.freeze({ name: EE_DRUM.name, use: "university", levels: CAMPUS_LEVELS[EE_DRUM.name], ring: eeRing([47.5, 163.7], [49.4, 160.4], [51.8, 157.8], [54.6, 156.1], [58.2, 154.9], [62.8, 155.5], [66.4, 157.1], [68.8, 159.2], [70.1, 162.3]) }),
 ]);
 
+// 見 docs/技術規範.md 第 9 節第 100 條「工學館中庭」。
+export const ENG_COURT = Object.freeze({ name: "工學館", use: "university", levels: CAMPUS_LEVELS.工學館, inPlace: true, ring: eeRing([-173.2, 154.6], [-172.4, 179.4], [-171.3, 205.9], [-156.3, 205.1], [-156.3, 165.3], [-104.4, 165.3], [-104.4, 202.7], [-88.8, 201.6], [-92.2, 150.9]) });
+
 export const HALL_LOOKS = Object.freeze({
   fengchia: Object.freeze([
     look({ name: EE_DRUM.name, wall: "brushed_concrete", tone: C.frame, window: window(0.9, 0.42), detail: detail(0) }),

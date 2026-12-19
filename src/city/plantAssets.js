@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
 import { ACTIVE_CITY } from "./cityConfig.js";
+import { loadCityBark, smoothBark } from "./barkLook.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
 const FAR_FILES = Object.freeze({ impostor: "impostor.webp", impostorNormal: "impostor_nor.webp", shadow: "shadow.webp" });
@@ -61,8 +62,13 @@ const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PL
 
 const needsMesh = (id) => id === PLANT_KITS.hedge || (id === PLANT_KITS.shrub ? PLANT_LOD.shrubMesh > 0 : PLANT_LOD.treeMesh > 0);
 
+function withCityBark(kit, texture) {
+  if (!texture || !kit.meshes.bark) return kit;
+  return { ...kit, meshes: { ...kit.meshes, bark: smoothBark(kit.meshes.bark) }, textures: { ...kit.textures, cityBark: texture } };
+}
+
 export async function loadPlantKits() {
   const ids = kitIds();
-  const kits = await Promise.all(ids.map((id) => loadKit(id, needsMesh(id))));
-  return Object.fromEntries(kits.map((kit) => [kit.id, kit]));
+  const [cityBark, ...kits] = await Promise.all([loadCityBark(), ...ids.map((id) => loadKit(id, needsMesh(id)))]);
+  return Object.fromEntries(kits.map((kit) => [kit.id, withCityBark(kit, cityBark)]));
 }

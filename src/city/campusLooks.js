@@ -1,6 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 49、60、79 條（逢甲校舍逐棟照維基共享資源照片；專屬模型在 campusModelConfig.js）。
 import { ADMIN_MODELS, LIBRARY_MODELS, QIU_MODELS, SCI_MODELS, WENHWA_NORTH_MODELS, WENHWA_SOUTH_MODELS, ZHONGQIN_MODELS } from "./campusModelConfig.js";
-import { EE_SPLIT } from "./campusHallLooks.js";
+import { EE_SPLIT, ENG_COURT } from "./campusHallLooks.js";
 import { CAMPUS_LEVELS, lifted, liftSpec } from "./campusMassConfig.js";
 import { ANNEX_EXTRA, XUESI_EXTRA, XUESI_STEPS_EXTRA, ZHONGQIN_EXTRA, xuesiTerrace } from "./campusHallModels.js";
 const CAMPUS_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
@@ -13,13 +13,14 @@ const QIU = Object.freeze({ concrete: 0xb7b1a5, fin: 0xbcb6aa, panel: 0xa48a68, 
 const ADMIN = Object.freeze({ white: 0xe8e6df, pilaster: 0xe3e1da });
 const ANNEX = Object.freeze({ wall: 0xa7b09f, mint: 0xa8c2b0, screen: 0xe4e6e0, hole: 0x3c4146, canopy: 0xa9aaa5 });
 const LIBRARY = Object.freeze({ concrete: 0xa7a8a4, brim: 0xb6b7b3 });
-const XUESI = Object.freeze({ shade: 0xc6c5bf, tower: 0xd3d2cc, tone: 0xa9a8a3, stepsOn: 1, towerTop: 41 });
-// 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：主樓 12 層，南翼由北往南 9、9、7 層（層數在 campusMassConfig.js），南端退到 z −50.3（原 OSM 到 −39.7）。
+const XUESI = Object.freeze({ shade: 0xc6c5bf, tower: 0xd3d2cc, tone: 0xa9a8a3, stepsOn: 0, towerTop: 41, wingDetailAt: list(-252, -62) });
+// 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：主樓 12 層，南翼由北往南 9、9、7 層（層數在 campusMassConfig.js）。
+// 南翼外框改照第 95 條：政府分塊平移 (+4.5, +4.0) 對齊 OSM 後的位置（寬約 20 公尺、南端 z −39.7），取代第 90 條的 11 公尺寬、南端 −50.3。
 const xuesiRing = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
 const XUESI_WING = Object.freeze([
-  Object.freeze({ name: "學思樓南翼一", south: list(-252.5, -66.3), ring: xuesiRing([-258.2, -74.3], [-257.95, -66.3], [-247.08, -66.3], [-247.3, -73.2]) }),
-  Object.freeze({ name: "學思樓南翼二", south: list(-252.3, -58.3), ring: xuesiRing([-257.95, -66.3], [-257.69, -58.3], [-246.82, -58.3], [-247.08, -66.3]) }),
-  Object.freeze({ name: "學思樓南翼三", south: list(-252.0, -50.3), ring: xuesiRing([-257.69, -58.3], [-257.44, -50.3], [-246.57, -50.3], [-246.82, -58.3]) }),
+  Object.freeze({ name: "學思樓南翼一", south: list(-248, -57.35), half: 9.4, ring: xuesiRing([-258.0, -74.2], [-257.7, -57.4], [-238.4, -57.3], [-239.1, -74.6]) }),
+  Object.freeze({ name: "學思樓南翼二", south: list(-248, -50.5), half: 8.8, ring: xuesiRing([-257.7, -57.4], [-257.4, -50.3], [-238.8, -50.7], [-238.9, -52.8], [-234.0, -53.0], [-234.2, -57.4]) }),
+  Object.freeze({ name: "學思樓南翼三", south: list(-246.5, -40.0), half: 10.4, ring: xuesiRing([-257.4, -50.3], [-257.5, -39.7], [-235.6, -40.3], [-235.9, -49.5], [-233.9, -49.5], [-234.0, -53.0], [-238.9, -52.8], [-238.8, -50.7]) }),
 ]);
 const XUESI_BAR = xuesiRing([-200.7, -95.6], [-262.8, -94.4], [-262.1, -74.2], [-258.2, -74.3], [-247.3, -73.2], [-225.3, -73.9], [-218.1, -74.3], [-200.8, -74.8], [-200.8, -78.7], [-200.9, -87.8]);
 const WENHWA = Object.freeze({ northName: "文華創意中心北段", north: 0xcfd0cb, south: 0xb9bab5 });
@@ -110,7 +111,7 @@ export const CAMPUS_LOOKS = Object.freeze({
     }),
     look({ name: "科學與航太館", detail: BARE_DETAIL, corridor: false, wall: "white_stucco_02", tone: 0xf1f1ed, window: Object.freeze({ wide: 0.34, tall: 0.26 }), models: lifted(SCI_MODELS) }),
     xuesiLook({ name: "學思樓", blocks: liftedList({ near: list(-222, -74.1), width: 6.5, low: 0, high: XUESI.towerTop, out: 1.8, color: XUESI.tower }), models: lifted(XUESI_EXTRA) }),
-    ...XUESI_WING.map(({ name, south }, index) => xuesiLook({ name, models: lifted([...xuesiTerrace(south, CAMPUS_LEVELS[name]), ...(index === XUESI.stepsOn ? XUESI_STEPS_EXTRA : [])]) })),
+    ...XUESI_WING.map(({ name, south, half }, index) => xuesiLook({ name, detailAt: XUESI.wingDetailAt, models: lifted([...xuesiTerrace(south, CAMPUS_LEVELS[name], half), ...(index === XUESI.stepsOn ? XUESI_STEPS_EXTRA : [])]) })),
     look({ name: "文華創意中心", corridor: false, wall: "brushed_concrete", tone: WENHWA.south, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.5, tall: 0.42 }), models: lifted(WENHWA_SOUTH_MODELS) }),
     look({ name: WENHWA.northName, corridor: false, wall: "brushed_concrete", tone: WENHWA.north, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.78, tall: 0.5 }), models: lifted(WENHWA_NORTH_MODELS) }),
     look({ name: "共善樓", clutter: false, corridor: false, wall: "brushed_concrete", tone: 0x4a5258, ramp: VIRTUOS, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: BARE_DETAIL }),
@@ -126,5 +127,6 @@ export const CAMPUS_ADDITIONS = Object.freeze({
     Object.freeze({ name: "學思樓", use: "university", levels: CAMPUS_LEVELS.學思樓, inPlace: true, ring: XUESI_BAR }),
     ...XUESI_WING.map(({ name, ring: wing }) => Object.freeze({ name, use: "university", levels: CAMPUS_LEVELS[name], ring: wing })),
     ...EE_SPLIT,
+    ENG_COURT,
   ]),
 });

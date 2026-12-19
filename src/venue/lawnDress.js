@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { box, piece, posed, post } from "../city/landmarkParts.js";
 import { LAWN_DRESS } from "./campusGroundsConfig.js";
+import { lawnRockPieces } from "./lakeDress.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 76 條（草坪圓形石板、踏石、踩出來的小徑）。
 const lerp = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
@@ -72,5 +73,5 @@ function stopPieces({ key, side, at }, width) {
 const pathPieces = (spec) => pathStops(spec).flatMap((stop) => stopPieces(stop, spec.width));
 
 export function lawnDressPieces(spec) {
-  return [...spec.circles.flatMap(circlePieces), ...spec.stones.flatMap(stonePieces), ...spec.paths.flatMap(pathPieces)];
+  return [...spec.circles.flatMap(circlePieces), ...spec.stones.flatMap(stonePieces), ...spec.paths.flatMap(pathPieces), ...lawnRockPieces(spec.rocks ?? [])];
 }

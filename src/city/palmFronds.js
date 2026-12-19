@@ -33,19 +33,39 @@ function rachisAt(top, frame, length, droop, share) {
   return add(add(top, along, length * share), [0, -1, 0], droop * length * share * share);
 }
 
+// 見 docs/技術規範.md 第 9 節第 94 條：crown.leaf 讓每片葉的寬度、扭轉、裁切、左右翻面、斷葉、枯葉不同；沒設定照舊。
+function leafShape(leaf, salt, share) {
+  if (!leaf) return { width: 1, twist: 0, crop: 0, mirror: false, keep: 1, dead: false };
+  const dead = share >= leaf.dead.from && hash(salt, 36) < leaf.dead.share;
+  const torn = hash(salt, 34) < leaf.torn.share;
+  const twist = (between(leaf.twistDeg, hash(salt, 32)) * Math.PI) / 180;
+  return { width: between(leaf.width, hash(salt, 31)), twist, crop: between(leaf.crop, hash(salt, 33)), mirror: hash(salt, 35) < leaf.mirror, keep: torn ? between(leaf.torn.keep, hash(salt, 37)) : 1, dead };
+}
+
+function twisted(frame, twist) {
+  if (twist === 0) return frame.side;
+  return [frame.side[0] * Math.cos(twist), Math.sin(twist), frame.side[2] * Math.cos(twist)];
+}
+
 function oneFrond(sink, top, frame, { crown, card }, tint) {
-  const length = between(crown.length, tint.roll);
-  const half = length * card.halfWidth;
+  const shape = leafShape(crown.leaf, tint.salt, frame.share);
+  const length = between(crown.length, tint.roll) * shape.keep;
+  const half = length * card.halfWidth * shape.width;
+  const droop = shape.dead ? crown.droop * crown.leaf.dead.droop : crown.droop;
+  const side = twisted(frame, shape.twist);
+  const color = shape.dead ? tint.color.clone().lerp(new THREE.Color(crown.leaf.dead.color), 0.75) : tint.color;
   const first = sink.position.length / 3;
   const segments = crown.segments;
   for (let step = 0; step <= segments; step += 1) {
     const share = step / segments;
-    const spine = rachisAt(top, frame, length, crown.droop, share);
-    const sideOf = (sign) => add(add(spine, frame.side, sign * half), [0, -1, 0], half * crown.hang);
+    const spine = rachisAt(top, frame, length, droop, share);
+    const sideOf = (sign) => add(add(spine, side, sign * half), [0, -1, 0], half * crown.hang);
+    const v = shape.crop + (1 - shape.crop) * share * shape.keep;
     [sideOf(-1), spine, sideOf(1)].forEach((point, column) => {
+      const u = column === 1 ? card.rachisU : column / 2;
       sink.position.push(...point);
-      sink.uv.push(column === 1 ? card.rachisU : column / 2, share);
-      sink.color.push(tint.color.r, tint.color.g, tint.color.b);
+      sink.uv.push(shape.mirror ? 1 - u : u, v);
+      sink.color.push(color.r, color.g, color.b);
     });
   }
   for (let step = 0; step < segments; step += 1) {
@@ -56,7 +76,7 @@ function oneFrond(sink, top, frame, { crown, card }, tint) {
 
 function frondTint(card, crown, frame, salt) {
   const color = new THREE.Color(card.young).lerp(new THREE.Color(card.old), frame.share * frame.share);
-  return { color: color.multiplyScalar(card.gain * (1 - crown.jitter / 2 + crown.jitter * hash(salt, 7))), roll: hash(salt, 5) };
+  return { color: color.multiplyScalar(card.gain * (1 - crown.jitter / 2 + crown.jitter * hash(salt, 7))), roll: hash(salt, 5), salt };
 }
 
 const UNFLIPPED_NORMAL = "normal = normalize(vNormal);";

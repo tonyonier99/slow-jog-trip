@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
-import { FAN_PALM } from "./palmConfig.js";
+import { CITY } from "../city/cityConfig.js";
+import { FAN_BARK, FAN_PALM } from "./palmConfig.js";
 
 const TAU = 2 * Math.PI;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
@@ -40,18 +41,24 @@ function tube(sink, axis, radii, sides, tintAt) {
   }
 }
 
-function trunk(sink, base, seed, sides) {
-  const { trunk: spec, boot } = FAN_PALM;
+export function trunkShape(base, seed, rings = FAN_PALM.trunk.rings) {
+  const { trunk: spec } = FAN_PALM;
   const height = between(spec.height, hash(seed, 1)) * (base[2] ?? 1);
   const lean = between(spec.lean, hash(seed, 2));
   const heading = hash(seed, 3) * TAU;
   const axisAt = (share) => [base[0] + Math.cos(heading) * lean * share * share, height * share, base[1] + Math.sin(heading) * lean * share * share];
-  const shares = Array.from({ length: spec.rings + 1 }, (_, ring) => ring / spec.rings);
+  const shares = Array.from({ length: rings + 1 }, (_, ring) => ring / rings);
   const radius = (share) => (share < spec.foot ? spec.base + (spec.mid - spec.base) * (share / spec.foot) : spec.mid + (spec.top - spec.mid) * ((share - spec.foot) / (1 - spec.foot)));
+  return { axis: shares.map(axisAt), radii: shares.map(radius), top: axisAt(1) };
+}
+
+// 見 docs/技術規範.md 第 9 節第 94 條：FAN_BARK 有列這個場地時樹幹另外用樹皮貼圖畫（fanBark.js），這裡只畫葉鞘與葉。
+function trunk(sink, base, seed, sides) {
+  const { trunk: spec, boot } = FAN_PALM;
+  const { axis, radii, top } = trunkShape(base, seed);
   const bark = new THREE.Color(spec.color);
   const scar = bark.clone().multiplyScalar(spec.scar);
-  tube(sink, shares.map(axisAt), shares.map(radius), sides, (ring) => (ring % 2 === 0 ? bark : scar));
-  const top = axisAt(1);
+  if (!FAN_BARK[CITY.venue]) tube(sink, axis, radii, sides, (ring) => (ring % 2 === 0 ? bark : scar));
   const bootTop = add(top, [0, boot.length, 0]);
   tube(sink, [top, bootTop], [spec.top, boot.radius], sides, () => new THREE.Color(boot.color));
   return bootTop;

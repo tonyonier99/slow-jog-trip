@@ -60,6 +60,10 @@ export const STATUE_SIGN = Object.freeze({
   rows: Object.freeze([text("歡迎光臨", INK.red, 0.58), text("花蓮港區扶輪社", INK.navy, 0.22), text("HUALIEN HARBOR ROTARY CLUB", INK.navy, 0.14)]),
 });
 
+// 忠烈祠主殿前的御路與兩側台階不能走進去（人會陷在台階裡），沿台階擺一排擋點（見 docs/技術規範.md 第 9 節第 96 條）。
+const stop = (x, z) => Object.freeze({ at: point(x, z), radius: 1.2 });
+const STAIR_STOPS = Object.freeze([stop(-99.1, 58.9), stop(-100.7, 60.1), stop(-102.3, 61.3), stop(-97.7, 60.8), stop(-99.3, 62.0), stop(-100.9, 63.2), stop(-96.2, 62.8), stop(-97.9, 64.0), stop(-99.5, 65.1), stop(-94.8, 64.7), stop(-96.4, 65.9), stop(-98.1, 67.1)]);
+
 export const HILL_PROPS = Object.freeze({
   colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
@@ -80,8 +84,9 @@ export const HILL_PROPS = Object.freeze({
     { at: point(-19.4, 80.9), facing: point(0.9, 0.42), scale: 0.85, base: DEER_BASE, colors: Object.freeze({ body: 0xe9e2cf, back: 0xddd3bb, base: 0x8e8b82 }), shape: DEER },
     { at: point(-83.6, 67.2), facing: point(-0.83, 0.55), scale: 1, base: Object.freeze([1.1, 1.3, 2.4]), colors: Object.freeze({ body: 0x4f4330, back: 0x463b2a, base: 0xd8d6cf }), shape: HORSE, stop: 1.4 },
   ),
-  gantries: list({ posts: Object.freeze([point(-79.8, 95.2), point(-76.8, 99.8)]), height: 3.3, post: 0.22, beam: 0.2, sink: 0.3 }),
+  gantries: list({ posts: Object.freeze([point(-79.8, 95.2), point(-76.8, 99.8)]), height: 4.2, post: 0.22, beam: 0.2, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   obstacle: 0.35,
+  stops: STAIR_STOPS,
 });

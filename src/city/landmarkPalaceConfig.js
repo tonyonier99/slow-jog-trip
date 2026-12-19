@@ -1,9 +1,9 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、81 條：中國宮殿式祠堂（歇山頂、紅橘琉璃瓦、朱紅圓柱、白色台基與石欄杆、正面御路兩側石階）與前方石牌樓。尺寸是照片目測的推測值。
+// 規則見 docs/技術規範.md 第 9 節第 71、81、96、98 條：中國宮殿式祠堂（歇山頂、紅橘琉璃瓦、朱紅圓柱、白色台基與石欄杆、正面御路兩側石階）與前方石牌樓。尺寸是照片目測的推測值。
 const both = (items) => Object.freeze(items);
 
 export const PALACE_HALL = Object.freeze({
   overhang: 2.2,
-  platform: Object.freeze({ height: 2.4, margin: 2 }),
+  platform: Object.freeze({ height: 3.2, margin: 2 }),
   columnHeight: 5.2,
   column: 0.32,
   bays: 5,
@@ -12,14 +12,15 @@ export const PALACE_HALL = Object.freeze({
   bracket: 0.9,
   roof: Object.freeze({ kind: "irimoya", rise: 6, curve: 0.55, lift: 0.8, gableAt: 0.55 }),
   roofSteps: both([12, 22]),
-  ramp: Object.freeze({ width: 3.6, slope: 0.42, thick: 0.3 }),
-  sideStairs: Object.freeze({ width: 2.4, steps: 14, run: 0.36, gap: 0.3 }),
+  ramp: Object.freeze({ width: 3.6, slope: 0.56, thick: 0.3 }),
+  sideStairs: Object.freeze({ width: 2.4, steps: 19, run: 0.3, gap: 0.3 }),
   paint: Object.freeze({
     roof: Object.freeze({ kawara: "clayTile", tile: "gold" }),
-    gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "plaster" }),
+    gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "gatePost" }),
     carving: Object.freeze({ lacquer: "green" }),
     stone: Object.freeze({ lacquer: "plaster", stone: "plaster" }),
     base: "plaster",
+    platform: "platformStone",
   }),
 });
 

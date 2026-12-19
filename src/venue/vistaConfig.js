@@ -51,7 +51,7 @@ export const VISTAS = Object.freeze({
       ]),
       layers: Object.freeze([
         Object.freeze({ offset: 12, cut: 5, depth: 12, asBuildings: true, levels: Object.freeze([2, 5]), lean: 1.4, width: Object.freeze([7, 16]), gap: Object.freeze([0.4, 2.5]), seed: 61, color: 0xb9b4a8, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 1]) }) }),
-        Object.freeze({ offset: 52, cut: 4, depth: 14, levels: Object.freeze([3, 8]), lean: 1.6, width: Object.freeze([9, 20]), gap: Object.freeze([0.5, 4]), seed: 83, color: 0xaeaca4, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 2]) }) }),
+        Object.freeze({ offset: 52, cut: 4, depth: 14, asBuildings: true, levels: Object.freeze([3, 8]), lean: 1.6, width: Object.freeze([9, 20]), gap: Object.freeze([0.5, 4]), seed: 83, color: 0xaeaca4, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 2]) }) }),
       ]),
       saltStep: 997,
       base: -0.5,

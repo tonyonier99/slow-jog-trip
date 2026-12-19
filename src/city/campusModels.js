@@ -105,27 +105,27 @@ function pushGull(out, frame, span, spec) {
   posts.forEach((share) => pushBox(out, frame, [span[0] + share * width - post / 2, span[0] + share * width + post / 2], [0, lowest], [depth - inset - post / 2, depth - inset + post / 2], tone(color)));
 }
 
-function pushRails(out, frame, span, { at, count, rise, run, from, height, bar, post, color }) {
+function pushRails(out, frame, span, { at, count, rise, run, from, height, bar, post, color, base = 0 }) {
   const world = worldOf(frame);
   const paint = tone(color);
   const [t0, t1] = [from - 0.3, from + run * count + 0.3];
-  const [y0, y1] = [rise * count + height, height];
+  const [y0, y1] = [base + rise * count + height, base + height];
   at.forEach((share) => {
     const s = span[0] + share * (span[1] - span[0]);
     const strip = (lift, side) => pushPanel(out, [world(s + side, y0 + lift, t0), world(s + side, y1 + lift, t1), world(s + side, y1 + lift + bar, t1), world(s + side, y0 + lift + bar, t0)], [frame.along[0] * Math.sign(side), 0, frame.along[1] * Math.sign(side)], paint);
     [-bar / 2, bar / 2].forEach((side) => strip(0, side));
     pushPanel(out, [world(s - bar / 2, y0 + bar, t0), world(s + bar / 2, y0 + bar, t0), world(s + bar / 2, y1 + bar, t1), world(s - bar / 2, y1 + bar, t1)], [0, 1, 0], paint);
     [t0 + 0.15, (t0 + t1) / 2, t1 - 0.15].forEach((t) => {
-      const floor = Math.max(0, rise * Math.ceil(count - (t - from) / run));
+      const floor = base + Math.max(0, rise * Math.ceil(count - (t - from) / run));
       pushBox(out, frame, [s - post / 2, s + post / 2], [floor, y0 + ((y1 - y0) * (t - t0)) / (t1 - t0)], [t - post / 2, t + post / 2], paint);
     });
   });
 }
 
-function pushSteps(out, frame, span, { count, rise, run, from, color }) {
+function pushSteps(out, frame, span, { count, rise, run, from, color, base = 0 }) {
   const paint = tone(color);
   for (let step = 0; step < count; step += 1) {
-    pushSolidBox(out, frame, span, [0, rise * (count - step)], [from + run * step, from + run * (step + 1)], paint);
+    pushSolidBox(out, frame, span, [0, base + rise * (count - step)], [from + run * step, from + run * (step + 1)], paint);
   }
 }
 

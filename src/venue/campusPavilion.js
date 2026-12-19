@@ -1,4 +1,4 @@
-import { beam, box, frustum, post } from "../city/landmarkParts.js";
+import { beam, box, frustum, metricGrid, post } from "../city/landmarkParts.js";
 import { PAVILION } from "./campusGroundsConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 74、77 條。
@@ -43,14 +43,30 @@ function tileRows(w, d, low) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 95 條「涼亭歇山」：有 gable 才在屋脊兩端加白色山牆三角與短坡，沒設照舊。
+const gableEnd = (w, r) => (w * r.ridgeShare) / 2 + r.gable.share * (w / 2 - (w * r.ridgeShare) / 2);
+
+function gablePieces(w, d, low, r) {
+  if (!r.gable) return [];
+  const [rx, rd, top] = [(w * r.ridgeShare) / 2, r.ridgeDepth / 2, low + r.rise];
+  const [xg, yb] = [gableEnd(w, r), top - r.gable.share * r.rise];
+  const zb = d / 2 + (rd - d / 2) * (1 - r.gable.share);
+  return SIDES.flatMap((end) => [
+    metricGrid(r.gable.material, [[[end * xg, yb, -zb], [end * xg, yb, zb]], [[end * xg, top, 0], [end * xg, top, 0]]], [end, 0, 0]),
+    ...SIDES.map((side) => metricGrid("roofTile", [[[end * rx, yb, side * zb], [end * xg, yb, side * zb]], [[end * rx, top, side * rd], [end * xg, top, side * rd]]], [0, 1, side])),
+  ]);
+}
+
 function roof() {
   const { size: [width, depth], deck, column, roof: r } = PAVILION;
   const base = deck.height + column.height;
   const [w, d] = [width + 2 * r.eave, depth + 2 * r.eave];
+  const ridge = r.gable ? 2 * gableEnd(w, r) : w * r.ridgeShare;
   return [
     box("timber", [w - r.fascia, r.fascia, d - r.fascia], [0, base, 0]),
     frustum("roofTile", [w, d], [w * r.ridgeShare, r.ridgeDepth], r.rise, [0, base + r.fascia, 0]),
-    box("roofTile", [w * r.ridgeShare + r.ridgeCap, r.ridgeCap, r.ridgeCap], [0, base + r.fascia + r.rise, 0]),
+    box("roofTile", [ridge + r.ridgeCap, r.ridgeCap, r.ridgeCap], [0, base + r.fascia + r.rise, 0]),
+    ...gablePieces(w, d, base + r.fascia, r),
     ...tileRows(w, d, base + r.fascia),
   ];
 }

@@ -165,7 +165,7 @@ export const VENUES = Object.freeze({
   meilun: Object.freeze({
     size: 700,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: 132.9, chute: 20 }),
-    colors: Object.freeze({ track: 0x7d2a2e, dZone: 0x74272b, apron: 0x3b7656, band: 0x3b7656 }),
+    colors: Object.freeze({ track: 0xc4505a, dZone: 0xb84a52, apron: 0x3b7656, band: 0x3b7656 }),
     infield: Object.freeze({ surface: "meadow", length: 105, pitch: Object.freeze({ length: 100, width: 64 }) }),
     apron: Object.freeze({ width: 7, band: 0, verge: 15 }),
     start: Object.freeze({ lane: 4, along: 6 }),

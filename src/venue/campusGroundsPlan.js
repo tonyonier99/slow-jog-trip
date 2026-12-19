@@ -53,7 +53,7 @@ export function porchPosts(spot) {
 export const groundPads = (gates) => [...gates.mosGates.flatMap(mosGatePads), ...gates.stepPads];
 
 export function groundSolids(gates) {
-  return [...gates.entrances.map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids), ...gates.solids];
+  return [...gates.entrances.filter(({ walk }) => !walk).map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids), ...gates.solids];
 }
 
 export function groundObstacles(gates) {

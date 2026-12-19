@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 92 條：草地與空地的真高低起伏（CITY.ground.swells）。離路、離房子、離範圍邊緣都漸回原地面；沒設定的地點原樣。不引入 three。
+// 規則見 docs/技術規範.md 第 9 節第 92、96 條：草地與空地的真高低起伏（CITY.ground.swells）。離路、離房子、離範圍邊緣都漸回原地面；沒設定的地點原樣。不引入 three。
 import { distanceToSegment, insideRing, openRing } from "./planMath.js";
 
 const lattice = (i, j, seed) => {
@@ -47,12 +47,15 @@ function keepAway(swell, roads, buildings) {
   };
 }
 
+// swell.incline：離 base 線越遠越高（rise 公尺、run 公尺內爬完），做成往後爬升的坡；沒設定＝只有起伏（見 docs/技術規範.md 第 9 節第 96 條）。
+const inclineAt = (incline, x, z) => (incline ? incline.rise * ramp(lineDistance(x, z, incline.base), 0, incline.run) : 0);
+
 function swellAt(swell, away, ring) {
   return (x, z) => {
     if (!insideRing(x, z, ring)) return 0;
     const edge = ramp(lineDistance(x, z, [...ring, ring[0]]), 0, swell.edge);
     const clear = ramp(away(x, z), swell.clear, swell.edge);
-    return swell.height * swellNoise(x, z, swell) * edge * clear;
+    return (swell.height * swellNoise(x, z, swell) + inclineAt(swell.incline, x, z)) * edge * clear;
   };
 }
 
