@@ -69,8 +69,24 @@ vec4 plantSoftColorAt(vec2 uv) {
     vec4 skew = plantColorAt(uv + o + o.yx * vec2(1.0, -1.0));
     sum += vec4(near.rgb, 1.0) * near.a + vec4(skew.rgb, 1.0) * skew.a;
   }
-  return vec4(mix(centre.rgb, sum.a > 0.0 ? sum.rgb / sum.a : centre.rgb, magnify), centre.a);
+  vec4 soft = vec4(mix(centre.rgb, sum.a > 0.0 ? sum.rgb / sum.a : centre.rgb, magnify), centre.a);
+  ${soft.detail ? detailGrain(soft.detail) : ""}
+  return soft;
 }`;
+
+// impostorSoft.detail：近處放大時疊一層葉片尺度的細碎明暗，邊緣跟著碎開，不再是一片放大的糊圖（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照舊。
+const detailGrain = (D) => `
+  vec2 grainAt = uv * vec2(textureSize(uPlantColor0, 0)) * ${f(D.scale)};
+  vec2 cell = floor(grainAt);
+  vec2 part = fract(grainAt);
+  part = part * part * (3.0 - 2.0 * part);
+  float g00 = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+  float g10 = fract(sin(dot(cell + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
+  float g01 = fract(sin(dot(cell + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+  float g11 = fract(sin(dot(cell + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+  float grain = mix(mix(g00, g10, part.x), mix(g01, g11, part.x), part.y);
+  soft.rgb *= mix(1.0, ${f(1 - D.depth)} + ${f(2 * D.depth)} * grain, magnify);
+  soft.a *= mix(1.0, ${f(1 - D.edge)} + ${f(2 * D.edge)} * grain, magnify);`;
 
 const softNormal = (soft, count) => {
   const branches = Array.from({ length: count - 1 }, (_, index) => `if (vPlantLayer < ${f(index + 0.5)}) return textureLod(uPlantNormal${index}, uv, ${f(soft.normalLod)});`).join("\n  ");
@@ -126,7 +142,7 @@ export function impostorMaterial(kits, band) {
     shader.vertexShader = injectInstead(injectAfter(shader.vertexShader, "#include <common>", vertexHead(kits, layout)), "#include <begin_vertex>", billboard(layout.views, kits.length, band));
     shader.fragmentShader = fragment(shader.fragmentShader, kits.length);
   };
-  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
+  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}${SOFT?.detail ? "-grain" : ""}-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
   return material;
 }
 

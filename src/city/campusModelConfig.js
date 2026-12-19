@@ -101,13 +101,16 @@ export const QIU_MODELS = list(
 );
 
 const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60 });
-const SCI_LOBBY = pair(-36, 287.8);
-const SCI_FACE = pair(-6, 292.8);
+// 見 docs/技術規範.md 第 9 節第 107 條：科航外框照政府圖資後北牆是一整道，門廳掛在北牆中點、往西 SCI_LOBBY_AT 公尺（x 約 −30）。
+const SCI_FACE = pair(-6, 286.7);
+const SCI_LOBBY = SCI_FACE;
+const SCI_LOBBY_AT = 24;
+const lobbySpan = (from, to) => pair(SCI_LOBBY_AT + from, SCI_LOBBY_AT + to);
 
 export const SCI_MODELS = list(
-  { kind: "grid", near: SCI_LOBBY, span: pair(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
-  { kind: "panel", near: SCI_LOBBY, span: pair(-4.6, 6.4), y: pair(7.6, 7.85), out: pair(0, 3.2), color: SCI.canopy },
-  { kind: "panel", near: SCI_LOBBY, span: pair(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.frame },
+  { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
+  { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, 6.4), y: pair(7.6, 7.85), out: pair(0, 3.2), color: SCI.canopy },
+  { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.frame },
   { kind: "panel", near: SCI_FACE, span: pair(-3.6, 3.6), y: pair(3.1, 3.8), out: pair(0.02, 0.12), color: SCI.louver },
   { kind: "panel", near: SCI_FACE, span: pair(-3.6, 3.6), y: pair(6.5, 7.2), out: pair(0.02, 0.12), color: SCI.louver },
   { kind: "panel", near: SCI_FACE, span: pair(-3.4, 3.4), y: pair(9.6, 10.6), out: pair(0.02, 0.1), color: 0x4a5257 },

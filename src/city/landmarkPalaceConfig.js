@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、81、96、98、102 條：中國宮殿式祠堂（歇山頂、紅橘琉璃瓦、朱紅圓柱、白色台基與石欄杆、正面御路兩側石階；第 102 條起台基改草坡＋正面一道白色石階，照 C18、C19；左側（靠預覽路線那面）坡腳離路只剩 1 公尺多，所以 runs.left 做陡；正面坡腳只寬到 foot（左右各 4.5 公尺），不壓到路）與前方石牌樓。尺寸是照片目測的推測值。
+// 規則見 docs/技術規範.md 第 9 節第 71、81、96、98、102 條：中國宮殿式祠堂（歇山頂、紅橘琉璃瓦、朱紅圓柱、白色台基與石欄杆、正面御路兩側石階；第 102 條起台基改草坡＋正面一道白色石階，照 C18、C19；第 106 條起石階兩側改白色立柱欄杆、坡面起伏 relief、碰撞外框照坡腳；左側（靠預覽路線那面）坡腳離路只剩 1 公尺多，所以 runs.left 做陡；正面坡腳只寬到 foot（左右各 4.5 公尺），不壓到路）與前方石牌樓。尺寸是照片目測的推測值。
 const both = (items) => Object.freeze(items);
 
 export const PALACE_HALL = Object.freeze({
@@ -14,7 +14,7 @@ export const PALACE_HALL = Object.freeze({
   roofSteps: both([12, 22]),
   ramp: Object.freeze({ width: 3.6, slope: 0.56, thick: 0.3 }),
   sideStairs: Object.freeze({ width: 2.4, steps: 19, run: 0.3, gap: 0.3 }),
-  mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 2.2, steps: 19, run: 0.3 }), cheek: Object.freeze({ width: 0.3, height: 0.85, slack: 0.9 }) }),
+  mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 2.2, steps: 19, run: 0.3 }), balustrade: Object.freeze({ post: 0.18, height: 0.95, slack: 0.6, spacing: 1.2, rails: both([0.3, 0.88]), rail: both([0.1, 0.12]) }), relief: Object.freeze({ cell: 0.9, height: 0.28, waves: both([both([1.3, 0.5, 0]), both([-0.45, 1.1, 1.1])]) }) }),
   paint: Object.freeze({
     roof: Object.freeze({ kawara: "clayTile", tile: "gold" }),
     gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "gatePost" }),

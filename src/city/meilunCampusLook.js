@@ -19,4 +19,7 @@ const SCHOOL_FLOOR = Object.freeze({
   }),
 });
 
+// 規則見 docs/技術規範.md 第 9 節第 109 條（美崙海濱公園的草坪：照 D11／D12 是修剪平整的鮮綠草皮）。
+export const PARK_LAWN = Object.freeze({ color: 0x6c9645, lift: 0.024, texture: "grass_006", tile: 2.4, tint: 0xd2e6a2, matte: true });
+
 export const SCHOOL_LAWN = Object.freeze({ color: 0x5e7e40, lift: 0.008, texture: "grass_006", tile: 2.4, tint: 0xc4d29a, matte: true, floor: SCHOOL_FLOOR });

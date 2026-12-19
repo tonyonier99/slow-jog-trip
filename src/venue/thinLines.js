@@ -88,8 +88,11 @@ function measureViewport(renderer) {
   else renderer.getDrawingBufferSize(viewport.value);
 }
 
-export function lineMesh(flat, color, { roughness = THIN_LINE.roughness, order = THIN_LINE.order.base } = {}) {
-  const mesh = flat.mesh(thinLineMaterial(color, roughness));
+// 規則見 docs/技術規範.md 第 9 節第 109 條（opacity：整組線一起變淡，沒給照舊 1）。
+export function lineMesh(flat, color, { roughness = THIN_LINE.roughness, order = THIN_LINE.order.base, opacity = 1 } = {}) {
+  const material = thinLineMaterial(color, roughness);
+  material.opacity = opacity;
+  const mesh = flat.mesh(material);
   mesh.renderOrder = order;
   mesh.onBeforeRender = measureViewport;
   return mesh;

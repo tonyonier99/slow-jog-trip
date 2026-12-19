@@ -42,9 +42,10 @@ function shaft(sink, top, sides, { length, radius, color }) {
   return [top[0], top[1] + length, top[2]];
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 109 條（PALM_ROWS 該場地有 trunk 就改椰子樹幹高度與傾斜，沒設照舊）。
 function trunk(sink, base, seed, sides) {
   const style = styleOf(base);
-  const spec = style ? { ...COCONUT_PALM.trunk, ...style.trunk } : COCONUT_PALM.trunk;
+  const spec = style ? { ...COCONUT_PALM.trunk, ...style.trunk } : { ...COCONUT_PALM.trunk, ...(PALM_ROWS[CITY.venue]?.trunk ?? {}) };
   const height = between(spec.height, hash(seed, 1));
   const lean = between(spec.lean, hash(seed, 2));
   const heading = hash(seed, 3) * TAU;

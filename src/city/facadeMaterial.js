@@ -8,6 +8,7 @@ import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
 import { houseWearOf } from "./houseWear.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
+import { VARY_FILL, VARY_FRAME, VARY_KEY, VARY_MIRROR, VARY_PANE } from "./facadeVary.js";
 import { GROUND_FRAGMENT_HEAD, GROUND_GATE, GROUND_KEY, GROUND_PAINT, GROUND_VERTEX_BODY, GROUND_VERTEX_HEAD } from "./groundShader.js";
 import { AGE_SILL, houseAgeOf } from "./houseAge.js";
 import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
@@ -109,6 +110,7 @@ if (vFacade.x > 0.0) {
     diffuseColor.rgb = mix(diffuseColor.rgb, shopTone * (0.9 + 0.1 * step(0.04, fract(lx * 4.0))), shop * step(ly, ${FACADE.shopTop.toFixed(2)}) * (1.0 - opening));
     #endif
     float pane = opening * inside(gx, left + 0.035, right - 0.035) * inside(gy, low + 0.03, high - 0.03);
+    ${VARY_PANE}
     float shutter = shop * step(pick, 0.3);
     ${ROW_SHUTTER}
     ${GLASS_PICK}
@@ -147,9 +149,11 @@ if (vFacade.x > 0.0) {
     float cover = homeWindow * max(step(paneAt.x, drawn * 0.5), step(1.0 - drawn * 0.5 * step(0.4, pick), paneAt.x));
     fill = mix(fill, curtain * 0.5, cover * 0.9);
     fill *= 1.0 - 0.5 * homeWindow * smoothstep(0.1, 0.0, paneAt.x);
+    ${VARY_FILL}
     float mullion = homeWindow * max(step(abs(paneAt.x - 0.5), 0.02), step(abs(paneAt.y - 0.64), 0.016) * step(0.5, pick));
     fill = mix(fill, frame, mullion);
     ${ROOM_LOOK}
+    ${VARY_MIRROR}
     float sill = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.035, low);
     float sillShade = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.1, low - 0.035);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.7), sill);
@@ -160,6 +164,7 @@ if (vFacade.x > 0.0) {
     ${ROW_SIGN}
     vec3 wallTone = diffuseColor.rgb;
     diffuseColor.rgb = mix(diffuseColor.rgb, frame, opening);
+    ${VARY_FRAME}
     ${RECESS_SHADE}
     diffuseColor.rgb = mix(diffuseColor.rgb, fill, pane);
     diffuseColor.rgb *= mix(1.0, 0.55, shop * inside(ly, 0.75, 0.99));
@@ -203,7 +208,7 @@ function wallMaterial(textures, name, night) {
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}`;
   return material;
 }
 

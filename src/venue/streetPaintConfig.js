@@ -8,6 +8,7 @@ export const CURB_PARKING = Object.freeze({
   kinds: Object.freeze({
     scooter: Object.freeze({ pitch: 1, vehicle: "scooter", share: 0.8 }),
     taxi: Object.freeze({ pitch: 6, vehicle: "car", share: 0.7, model: "sedan", tint: 0xcf8a00 }),
+    kerbside: Object.freeze({ pitch: 6.5, vehicle: "car", share: 0.7, model: "sedan", fixed: false, tints: Object.freeze([0xdcdcd8, 0x2b2d31, 0x8f9499, 0x6b2222, 0xeeece6, 0x3a4a63]) }),
   }),
 });
 
@@ -48,8 +49,8 @@ export const STREET_PAINT = Object.freeze({
   meilun: Object.freeze([
     mark("box", [-67.6, -48.1], [-56.4, -62.3], 2.9),
     mark("line", [-91.0, -20.8], [-35.5, -91.6], 0.15),
-    mark("bays", [-86.3, -23.4], [-67.2, -47.8], 1.9, 1),
-    mark("bays", [-56.1, -62.0], [-36.9, -86.4], 1.9, 1),
+    mark("bays", [-86.6, -23.6], [-67.5, -48.0], 2.6, 2.5),
+    mark("bays", [-56.4, -62.2], [-37.2, -86.6], 2.6, 2.5),
     mark("box", [93.6, -259.9], [103.1, -271.9], 5.5),
     mark("line", [104.2, -269.2], [121.5, -255.6], 0.15, 0, "red"),
     mark("line", [100.1, -264.0], [117.5, -250.4], 0.15, 0, "red"),
@@ -60,5 +61,8 @@ export const STREET_PAINT = Object.freeze({
     mark("line", [103.92, -263.23], [113.39, -255.86], 0.12, 1.2, "yellow"),
     mark("line", [77.7, -235.9], [92.8, -254.9], 0.15, 0, "red"),
     mark("line", [105.5, -270.9], [127.3, -298.4], 0.15, 0, "red"),
+    mark("loose", [171.3, -103.8], [163.1, -95.1], 1.9, 1, null, [0, 1, 3, 8, 9]),
+    mark("loose", [184.9, -118.5], [180.8, -114.1], 1.9, 1, null, [1, 2, 4]),
+    mark("loose", [-92.1, 75.6], [-133.0, 43.5], 2, 6.5),
   ]),
 });

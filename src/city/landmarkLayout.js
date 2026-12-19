@@ -1,5 +1,7 @@
 import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
 import { MINNAN_SHAPES } from "./landmarkMinnanConfig.js";
+import { PALACE_HALL } from "./landmarkPalaceConfig.js";
+import { moundRing } from "./landmarkPalaceFootprint.js";
 
 const DEPTH_STEPS = Object.freeze([-1, 0, 1]);
 
@@ -65,6 +67,7 @@ const OUTLINES = Object.freeze({
   hall: (fit) => [withStairs(hallPlatform(fit), SHAPES.hall.stairs)],
   pagoda: (fit) => [withStairs(pagodaPodium(fit), SHAPES.pagoda.podium.stairs)],
   temple: (fit, spec) => TEMPLE_OUTLINES[spec.style](fit),
+  palace: (fit) => (PALACE_HALL.mound ? [moundRing(fit)] : null),
 });
 
 export function coverRing(fit) {
@@ -72,8 +75,8 @@ export function coverRing(fit) {
 }
 
 export function solidRings(fit, spec, surveyed) {
-  const outline = OUTLINES[spec.kind];
-  return outline ? outline(fit, spec).map((ring) => ring.map(toWorld(fit))) : [surveyed];
+  const rings = OUTLINES[spec.kind]?.(fit, spec);
+  return rings ? rings.map((ring) => ring.map(toWorld(fit))) : [surveyed];
 }
 
 export const landmarkObstacles = (fit, spec) => (spec.kind === "gate" ? gateObstacles(fit, spec) : []);

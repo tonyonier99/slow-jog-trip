@@ -220,7 +220,7 @@ export const GROUND_SITES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 101 條「春雨塘」：疊石跌水那一角（學校新聞照片；位置推測）。
     { view: 110, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: NONE_LIST, rocks: list({ at: at(25.2, 241.2), size: 0.95 }, { at: at(25.0, 243.0), size: 0.8 }, { at: at(25.6, 239.6), size: 0.7 }, { at: at(24.3, 242.1), size: 1.1 }, { at: at(26.2, 244.3), size: 0.55 }) }) },
     { view: 120, plates: list({ key: "adminName", at: at(-219.9, 248.35), yaw: NORTH }), slabGrids: list({ from: at(-232.5, 226.3), to: at(-207.3, 247.9) }) },
-    { view: 120, plates: list({ key: "sciName", at: at(-6, 292.45), yaw: NORTH }) },
+    { view: 120, plates: list({ key: "sciName", at: at(-6, 286.45), yaw: NORTH }) },
     // 見 docs/技術規範.md 第 9 節第 101 條「棟名字」：照片看得到入口的棟才掛，位置在入口上方（字的位置推測）。
     { view: 120, plates: list({ key: "bizName", at: at(93.05, 292.5), yaw: EAST }) },
     { view: 120, plates: list({ key: "eeName", at: at(-13.5, 168), yaw: WEST }) },

@@ -76,7 +76,7 @@ export const MEILUNSHAN_GROUND = Object.freeze({
     Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.1, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "plain", "stone", "stone", "tip"]) }),
     Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave"]) }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
-    Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["mural"]) }),
+    Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["plain"]) }),
   ]),
 });
 

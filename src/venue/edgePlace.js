@@ -39,7 +39,7 @@ function palisadeOf(track, spec) {
   const [from, to] = [track.world(...spec.from), track.world(...spec.to)];
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const posts = stations(0, length, PALISADE.postEvery).map((at) => lerp(from, to, at / length));
-  return { from, to, length, posts, yaw: Math.atan2(-(to[1] - from[1]), to[0] - from[0]) };
+  return { from, to, length, posts, yaw: Math.atan2(-(to[1] - from[1]), to[0] - from[0]), height: spec.height ?? PALISADE.height, base: spec.base ?? null };
 }
 
 export function standFrame(stand) {
@@ -106,16 +106,24 @@ function rowShrubs(plantings, space, plan) {
   return keptRows(plantings?.shrubs ?? []).flatMap((row, index) => rowPoints(row, space, plantings.shrubClear, plan).map(([x, z], at) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale: row.scale, tint: plantings.tints[at % plantings.tints.length] })));
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 108 條（EDGE.walks 的 grates：沿人行道緣石外側、每隔幾公尺一個溝蓋；沒設就不放）。
+function gratesAlong(line, every) {
+  if (line.length < 2) return [];
+  const [a, b] = [line[0], line[line.length - 1]];
+  const yaw = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+  return pointsAlong(line, every).map(([x, z]) => ({ x, z, yaw }));
+}
+
 const inClip = (clip, holes = []) => ([x, z]) => x >= clip[0] && x <= clip[1] && z >= clip[2] && z <= clip[3] && holes.every(([hx, hz, radius]) => Math.hypot(x - hx, z - hz) > radius);
 
 function sideWalksOf(specs, plan) {
-  return (specs ?? []).flatMap(({ road, from, to, clip, holes, tint = null }) =>
+  return (specs ?? []).flatMap(({ road, from, to, clip, holes, tint = null, kerb = true, grates = 0 }) =>
     plan.roads
       .filter((item) => item.name === road)
       .flatMap((item) => splitRuns([...pointsAlong(item.line, WALK.sideStep), item.line[item.line.length - 1]], inClip(clip, holes)))
       .map((run) => {
         const [inner, outer] = [offsetLine(run, from), offsetLine(run, to)];
-        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: inner, tint };
+        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: kerb ? inner : [], tint, grates: grates ? gratesAlong(offsetLine(run, from - WALK.grate.inset), grates) : [] };
       }),
   );
 }

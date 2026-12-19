@@ -143,7 +143,7 @@ function polesAlong(road, index, probe) {
   const profile = profileOf(road);
   if (!profile) return [];
   const side = CITY.poleSides?.[road.name] ?? (index % 2 === 0 ? -1 : 1);
-  const edge = profile.carriage / 2 + (profile.sidewalk ? POLES.inset : -POLES.inset);
+  const edge = profile.carriage / 2 + (profile.sidewalk ? POLES.inset : (CITY.poleShoulder ?? -POLES.inset));
   return offsetPieces(road.line, side * edge, POLES.spacing)
     .map((piece) => ({ x: piece.a[0], z: piece.a[1], yaw: yawOf(piece.dir), transformer: hash(index * 17 + piece.order, 9) < POLES.transformerShare }))
     .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z, index) && !probe.inWater(x, z) && !poleFree(x, z))
@@ -152,6 +152,7 @@ function polesAlong(road, index, probe) {
 
 const poleFree = (x, z) => (CITY.poleFree ?? []).some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
+// CITY.poleShoulder：沒有人行道的路，電桿立在車道邊線外這麼多公尺（山路的電桿在路肩上，不在白線上；見 docs/技術規範.md 第 9 節第 106 條）；沒設定照舊往路內縮 POLES.inset。
 // CITY.poleRoads：只在這些路名立電桿；CITY.poleSides：指定某條路的電桿在哪一側（見 docs/技術規範.md 第 9 節第 103 條）；沒設定就照舊。
 const poleRoad = (road) => POLES.classes.includes(road.class) && (!CITY.poleRoads || CITY.poleRoads.includes(road.name));
 

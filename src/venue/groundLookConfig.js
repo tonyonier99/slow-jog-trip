@@ -21,11 +21,11 @@ export const GROUND_LOOK = Object.freeze({
     spots: Object.freeze([spot(-44, 0, 6, 4, 0.2), spot(44, 0, 6, 4, 0.2), spot(22.5, 16, 15, 5, 0.12), spot(-8, -22, 9, 6, 0.1)]),
   }),
   meilun: Object.freeze({
-    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xcfc6a9 }),
-    dryShare: 0.85,
+    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xbcd296 }),
+    dryShare: 0.55,
     stripeShare: 1,
     edgeShare: 0.4,
-    spots: Object.freeze([spot(-46.5, 0, 4.5, 6, 0.9), spot(46.5, 0, 4.5, 6, 0.9), spot(-39, 0, 2, 2, 0.6), spot(39, 0, 2, 2, 0.6), spot(-10, 18, 12, 5, 0.5), spot(0, 0, 3, 3, 0.4)]),
+    spots: Object.freeze([spot(-46.5, 0, 4.5, 6, 0.9), spot(46.5, 0, 4.5, 6, 0.9), spot(-39, 0, 2, 2, 0.6), spot(39, 0, 2, 2, 0.6), spot(-10, 18, 12, 5, 0.5), spot(0, 0, 3, 3, 0.4), spot(22, -12, 3, 2, 0.55), spot(-25, 14, 2.5, 3.5, 0.5), spot(12, 25, 4, 2, 0.45), spot(-30, -20, 3, 2.5, 0.5)]),
   }),
 });
 

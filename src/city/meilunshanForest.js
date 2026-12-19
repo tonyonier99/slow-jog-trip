@@ -20,7 +20,8 @@ const PLANTER_TINTS = Object.freeze([0xffffff, 0xdfe9c2, 0xc9dba6, 0xeee6b8]);
 const PLANTER_ROWS = Object.freeze(ROADSIDE.runs.filter((run) => run.kind === "planter").map((run) => Object.freeze({ line: run.line, side: run.side, offset: run.offset, segment: PLANTER.segment, lift: PLANTER.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.45, 0.75), mix: PLANTER_MIX, herbScale: range(0.55, 0.85), tints: PLANTER_TINTS })));
 
 // 忠烈祠主殿草坡靠預覽路線那面（陡坡）種一排灌木，照 C16 路邊是灌木覆蓋的坡；線的兩端由主殿外框（中心 -90.8, 57.3、轉向 -0.94）的本地座標 (-7, -7.3)～(-7, 9) 換算，見 docs/技術規範.md 第 9 節第 102 條。
-const MOUND_ROWS = Object.freeze([Object.freeze({ line: ring([-89.04, 47.35], [-102.21, 56.97]), side: 1, offset: 0, lift: 0.4, spacing: 1.4, scale: range(1.8, 2.6) })]);
+const MOUND_LINE = ring([-89.04, 47.35], [-102.21, 56.97]);
+const MOUND_ROWS = Object.freeze([Object.freeze({ line: MOUND_LINE, side: 1, offset: 0, lift: 0.4, spacing: 1.4, scale: range(1.8, 2.6) })]);
 
 // 起跑點一帶（石坡與楔形地）：街景 C31、C36 是細高、淺灰樹幹的中型樹，不是大榕樹，見 docs/技術規範.md 第 9 節第 98 條。
 const START_WOODS = Object.freeze({ name: "start", ring: ring([30, 38], [100, 38], [100, 112], [30, 112]), edge: Object.freeze({ tall: 3, canopy: 2, round: 1 }), deep: Object.freeze({ tall: 3, canopy: 2 }), scales: Object.freeze({ edge: range(0.75, 1.0), deep: range(0.85, 1.15) }) });
@@ -84,5 +85,25 @@ export const FOREST = Object.freeze({
   }),
 });
 
-// 精緻版的樹：立體範圍、立體與貼片的交替帶（公尺）、近處貼片柔化；流暢版只有近處貼片柔化（見 docs/技術規範.md 第 9 節第 92、96 條）。
-export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6 }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6 }) }) });
+// 精緻版的樹：立體範圍、立體與貼片的交替帶（公尺）、近處貼片柔化；流暢版只有近處貼片柔化，第 106 條起再疊近處葉片細碎明暗 detail（見 docs/技術規範.md 第 9 節第 92、96、106 條）。
+export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6 }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
+
+// 牌坊前路邊灌木坡上的橘紅花（照 C16；花卡素材 ambientCG FlowerSet001，CC0，見 docs/技術規範.md 第 9 節第 106 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花撒在縮 surface 倍的橢球面上、仰角 rise（弧度）；cells 是貼圖上 6 朵花各自的 [u0, v0, u1, v1]；流暢版不畫。
+const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);
+export const FLOWER_SPRAY = Object.freeze({
+  atlas: "assets/flowers/flowerset001/flowers.webp",
+  lines: Object.freeze([MOUND_LINE]),
+  near: 0.6,
+  perShrub: 90,
+  shrub: Object.freeze({ reach: 0.85, height: 1 }),
+  surface: 0.8,
+  rise: range(-0.3, 1.2),
+  size: range(0.07, 0.12),
+  tint: 0xff5a30,
+  alphaTest: 0.5,
+  roughness: 0.7,
+  seed: 31,
+  seedStep: 211,
+  qualities: Object.freeze(["high"]),
+  cells: Object.freeze([cell(0.04, 0.55, 0.33, 0.85), cell(0.36, 0.55, 0.64, 0.85), cell(0.69, 0.57, 0.95, 0.84), cell(0.02, 0.15, 0.36, 0.5), cell(0.38, 0.17, 0.65, 0.46), cell(0.69, 0.16, 0.98, 0.45)]),
+});

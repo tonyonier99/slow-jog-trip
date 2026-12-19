@@ -6,6 +6,7 @@ export const FAN_BARK = Object.freeze({ meilun: Object.freeze({ texture: "bark_0
 export const FAN_SKIRT = Object.freeze({
   meilun: Object.freeze({
     crown: Object.freeze({ tipDroop: 0.42, droop: 0.4, fan: Object.freeze([1.0, 1.35]) }),
+    far: Object.freeze({ leaves: 18, skirtLeaves: 6 }),
     skirt: Object.freeze({ leaves: 12, lowLeaves: 6, drop: 0.35, elevationDeg: Object.freeze([-60, -84]), petiole: Object.freeze([0.25, 0.45]), fan: Object.freeze([0.75, 1.0]), droop: 0.5, tipDroop: 0.3, young: 0x8c6f45, old: 0x6a5132, jitter: 0.25 }),
   }),
 });
@@ -79,6 +80,7 @@ export const PALM_ROWS = Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
     fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.3, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.3, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     jitter: 2.6,
-    crownVary: Object.freeze({ length: Object.freeze([0.78, 1.18]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]), leaf: Object.freeze({ width: Object.freeze([0.62, 1.2]), twistDeg: Object.freeze([-28, 28]), crop: Object.freeze([0, 0.32]), mirror: 0.5, torn: Object.freeze({ share: 0.18, keep: Object.freeze([0.45, 0.75]) }), dead: Object.freeze({ from: 0.82, share: 0.55, color: 0x8a6a3c, droop: 2.2 }) }) }),
+    trunk: Object.freeze({ height: Object.freeze([13, 17.5]), lean: Object.freeze([0.4, 2.2]), base: 0.24, mid: 0.16, top: 0.13 }),
+    crownVary: Object.freeze({ length: Object.freeze([0.6, 0.85]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]), leaf: Object.freeze({ width: Object.freeze([0.62, 1.2]), twistDeg: Object.freeze([-28, 28]), crop: Object.freeze([0, 0.32]), mirror: 0.5, torn: Object.freeze({ share: 0.18, keep: Object.freeze([0.45, 0.75]) }), dead: Object.freeze({ from: 0.82, share: 0.55, color: 0x8a6a3c, droop: 2.2 }) }) }),
   }),
 });

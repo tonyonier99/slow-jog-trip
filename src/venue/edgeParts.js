@@ -48,19 +48,35 @@ function wallPiers(line) {
   ]);
 }
 
-function palisadeFrame({ from, to, posts }) {
-  const { curb, post, rail, railLifts, height } = PALISADE;
+// 規則見 docs/技術規範.md 第 9 節第 108 條：palisade 設了 base 就先砌白色腰帶＋亂石牆＋壓頂，欄杆放在牆頂；沒設照舊。
+export const palisadeFoot = (palisade) => (palisade.base ? palisade.base.band + palisade.base.stone + palisade.base.cap[1] : PALISADE.curb[1]);
+
+function palisadeBase({ from, to }, { band, stone, depth, cap }) {
+  const run = (material, low, high, width) => beam(material, [from[0], (low + high) / 2, from[1]], [to[0], (low + high) / 2, to[1]], [width, high - low]);
+  return [run("whitewash", 0, band, depth), run("rock", band, band + stone, depth), run("concrete", band + stone, band + stone + cap[1], cap[0])];
+}
+
+function palisadeFrame(palisade) {
+  const { from, to, posts, height } = palisade;
+  const { curb, post, rail, railLifts } = PALISADE;
   const yaw = yawOf(from, to);
+  const foot = palisadeFoot(palisade);
+  const lifts = railLifts.map((lift) => (lift / PALISADE.height) * height);
   return [
-    beam("concrete", [from[0], curb[1] / 2, from[1]], [to[0], curb[1] / 2, to[1]], [curb[0], curb[1]]),
-    ...posts.map(([x, z]) => posed(box("steel", [post, height, post], [0, 0, 0]), { yaw, at: [x, curb[1], z] })),
-    ...railLifts.map((lift) => beam("steel", [from[0], curb[1] + lift, from[1]], [to[0], curb[1] + lift, to[1]], [rail, rail])),
+    ...(palisade.base ? palisadeBase(palisade, palisade.base) : [beam("concrete", [from[0], curb[1] / 2, from[1]], [to[0], curb[1] / 2, to[1]], [curb[0], curb[1]])]),
+    ...posts.map(([x, z]) => posed(box("steel", [post, height, post], [0, 0, 0]), { yaw, at: [x, foot, z] })),
+    ...lifts.map((lift) => beam("steel", [from[0], foot + lift, from[1]], [to[0], foot + lift, to[1]], [rail, rail])),
   ];
 }
 
 function kerbPieces(line) {
   const { width, height } = WALK.kerb;
   return segmentsOf(line).map(([a, b]) => beam("concrete", [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [width, height]));
+}
+
+function gratePieces(grates) {
+  const { size, thick, lift } = WALK.grate;
+  return grates.map(({ x, z, yaw }) => posed(box("archDark", [size[0], thick, size[1]], [0, lift, 0]), { yaw, at: [x, 0, z] }));
 }
 
 function vergePieces({ line: [a, b] }) {
@@ -80,7 +96,7 @@ export function edgePieces(edge, venueId) {
     ...(edge.palisade ? palisadeFrame(edge.palisade) : []),
     ...edge.stoneWalls.flatMap(stoneWallPieces),
     ...(edge.walk ? [...kerbPieces(edge.walk.kerb), ...edge.walk.verges.flatMap(vergePieces)] : []),
-    ...edge.sideWalks.flatMap((side) => kerbPieces(side.kerb)),
+    ...edge.sideWalks.flatMap((side) => [...kerbPieces(side.kerb), ...gratePieces(side.grates)]),
     ...(edge.stand ? standBackPieces(edge.stand).map((item) => posed(item, { yaw: edge.stand.yaw, at: [edge.stand.x, 0, edge.stand.z] })) : []),
   ];
 }

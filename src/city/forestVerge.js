@@ -21,13 +21,18 @@ function onOtherRoad([x, z], others) {
   return others.some((other) => other.line.some((point, index) => index > 0 && distanceToSegment(x, z, other.line[index - 1], point) < other.half));
 }
 
+// config.selfCross：急彎內側那片的中點落在同一條路另一段的路面上就不畫（見 docs/技術規範.md 第 9 節第 106 條）。
+const centreOf = (piece, far) => [(piece.mid[0] + far.mid[0]) / 2, (piece.mid[1] + far.mid[1]) / 2];
+
 function keptPieces(road, side, config, others) {
   const half = (road.width ?? ROADS[road.class].width) / 2;
   const inner = offsetPieces(road.line, side * (half - config.inner), config.step);
   const outer = offsetPieces(road.line, side * (half + config.outer), config.step);
+  const own = [{ line: road.line, half }];
   return inner.map((piece, index) => {
     const far = outer[index];
-    const drop = skipped(...piece.mid, config) || folded(piece, far) || (config.overRoads && onOtherRoad(far.mid, others));
+    const crossed = config.selfCross && onOtherRoad(centreOf(piece, far), own);
+    const drop = skipped(...piece.mid, config) || folded(piece, far) || (config.overRoads && onOtherRoad(far.mid, others)) || crossed;
     return drop ? null : { piece, far };
   });
 }

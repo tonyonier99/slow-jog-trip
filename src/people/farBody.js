@@ -4,11 +4,14 @@ import { QUALITY } from "../quality.js";
 import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
 import { PLANT_BAYER } from "../city/plantMaterials.js";
 import { farGeometry } from "./farGeometry.js";
+import { CITY } from "../city/cityConfig.js";
 import { isRecolored, tintMath, tintUniforms, TINT_DECLARE } from "./tint.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 const MAP_ANCHOR = "#include <map_fragment>";
-const [FADE_FROM, FADE_TO] = PEOPLE_FAR.fade;
+// CITY.peopleFarFade：這張圖路人換簡化身體的距離（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEOPLE_FAR.fade。
+const FADE = CITY.peopleFarFade ?? PEOPLE_FAR.fade;
+const [FADE_FROM, FADE_TO] = FADE;
 const FADE_VERTEX = `vFarFade = smoothstep(${FADE_FROM.toFixed(1)}, ${FADE_TO.toFixed(1)}, distance(modelMatrix[3].xyz, cameraPosition));`;
 const NEAR_KEEP = "if (vFarFade > plantBayer(gl_FragCoord.xy)) discard;";
 const FAR_KEEP = "if (vFarFade <= plantBayer(gl_FragCoord.xy)) discard;";
@@ -106,7 +109,7 @@ export function farBodyFor(model, character, colors) {
 }
 
 function showFar(body, distance, shadowed) {
-  const [from, to] = PEOPLE_FAR.fade;
+  const [from, to] = FADE;
   const nearShown = distance < to + PEOPLE_FAR.margin;
   body.near.forEach((mesh) => {
     mesh.visible = nearShown;

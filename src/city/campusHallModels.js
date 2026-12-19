@@ -158,7 +158,7 @@ const BIZ_E = at(92.65, 292.5);
 export const BUSINESS_EXTRA = list(
   slabLines(BIZ_N, pair(-12.5, 25), 10, F.bizLedge, BIZ_REACH),
   slabLines(BIZ_NE, pair(-8, 8), 10, F.bizLedge, BIZ_REACH),
-  slabLines(BIZ_S, pair(-34, 14.5), 10, F.bizLedge, BIZ_REACH),
+  slabLines(BIZ_S, pair(-29.5, 14.5), 10, F.bizLedge, BIZ_REACH),
   slabLines(BIZ_S, pair(20, 34), 10, F.bizLedge, BIZ_REACH),
   panel(BIZ_E, pair(-9, 9), pair(34.6, 35.2), pair(0, 0.2), F.bizRust),
   plantRoom(BIZ_S, pair(-6, 6), pair(-20, -12), 35.2, 3.2),
@@ -215,6 +215,6 @@ const PIPE = Object.freeze({ size: 0.14, color: 0x8e8c86 });
 const pipes = (near, spots, top) => spots.map((s) => panel(near, pair(s - PIPE.size / 2, s + PIPE.size / 2), pair(0, top), pair(0.04, 0.04 + PIPE.size), PIPE.color, { fullOnly: true }));
 export const PIPE_EXTRA = Object.freeze({
   ee: list(...pipes(at(41.2, 198.2), [-41, -25, -9, 9, 25, 41], 18.3)),
-  business: list(...pipes(at(58.7, 303.25), [-30, -4, 24], 34.6)),
+  business: list(...pipes(at(58.7, 303.25), [-28.5, -4, 24], 34.6)),
   engineering: list(...pipes(at(-90.7, 176.3), [-23, 23], 16)),
 });

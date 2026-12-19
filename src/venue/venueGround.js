@@ -115,7 +115,7 @@ export function buildVenueGround(venue, track, textures) {
   laneLines(track, chute, lines);
   crossLines(track, chute, lines);
   const pitch = venue.infield.pitch ? [{ flat: pitchLines(venue.infield.pitch, track), color: PITCH.line.color }] : [];
-  group.add(...lineMeshes([{ flat: lines, color: TRACK.line.color }, ...pitch]), laneNumbers(track, chute));
+  group.add(...lineMeshes([{ flat: lines, color: TRACK.line.color }, ...pitch], { opacity: venue.lineFade ?? 1 }), laneNumbers(track, chute));
   const look = turfOf(venue);
   if (QUALITY.blades) group.add(grassBlades(look, textures.set(look.texture).map, grassUniforms(venueIdOf(venue), venue, track), track));
   return group;

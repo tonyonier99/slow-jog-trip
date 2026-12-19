@@ -130,6 +130,14 @@ function skinPieces(block) {
   ];
 }
 
+function bannerPieces() {
+  const { wingFace, banners } = STAND_BACK;
+  return (banners ?? []).flatMap(({ text, x, lift, size, ground, ink, proud }) => {
+    const aspect = Math.round((size[0] / size[1]) * 100) / 100;
+    return [box("archDark", [size[0] + proud, size[1] + proud, proud], [x, lift - proud / 2, wingFace + proud / 2]), plate(letteringKey({ text, ground, ink, aspect }), size, [x, lift + size[1] / 2, wingFace + proud + FACE_GAP])];
+  });
+}
+
 export function standBackPieces({ length }) {
   const { face, skin, block } = STAND_BACK;
   const front = face + skin.proud;
@@ -139,6 +147,7 @@ export function standBackPieces({ length }) {
     ...shutterPieces(front),
     ...portholePieces(front),
     ...signPieces(front),
+    ...bannerPieces(),
     ...bandPieces(block),
     ...muralPieces(block),
     ...columnPieces(length, block),

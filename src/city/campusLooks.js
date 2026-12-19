@@ -1,6 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 49、60、79 條（逢甲校舍逐棟照維基共享資源照片；專屬模型在 campusModelConfig.js）。
 import { ADMIN_MODELS, LIBRARY_MODELS, QIU_MODELS, SCI_MODELS, WENHWA_NORTH_MODELS, WENHWA_SOUTH_MODELS, ZHONGQIN_MODELS } from "./campusModelConfig.js";
-import { EE_SPLIT, ENG_COURT, INNO_SHRINK } from "./campusHallLooks.js";
+import { EE_SPLIT, ENG_COURT, GOV_OUTLINES, INNO_SHRINK } from "./campusHallLooks.js";
 import { CAMPUS_LEVELS, lifted, liftSpec } from "./campusMassConfig.js";
 import { ANNEX_BREEZE_EXTRA, ANNEX_EXTRA, XUESI_EXTRA, XUESI_STEPS_EXTRA, ZHONGQIN_EXTRA, xuesiTerrace } from "./campusHallModels.js";
 const CAMPUS_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
@@ -129,5 +129,6 @@ export const CAMPUS_ADDITIONS = Object.freeze({
     ...EE_SPLIT,
     ENG_COURT,
     INNO_SHRINK,
+    ...GOV_OUTLINES,
   ]),
 });

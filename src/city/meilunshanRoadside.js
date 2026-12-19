@@ -1,4 +1,4 @@
-// 地點 meilunshan 順著坡的路邊設施（白底藍邊磚紅壓頂的矮花台、水泥護欄矮牆、白色雙管欄杆、水泥路緣、新興路南側木欄杆）。規則見 docs/技術規範.md 第 9 節第 73、75、78、81、87、92 條（HILL_POLE_FREE：山上車道上段與內圈不立電線桿）。
+// 地點 meilunshan 順著坡的路邊設施（白底藍邊磚紅壓頂的矮花台、水泥護欄矮牆、白色雙管欄杆、水泥路緣、新興路南側木欄杆）。規則見 docs/技術規範.md 第 9 節第 73、75、78、81、87、92 條（HILL_POLE_FREE：山上車道上段與內圈、忠烈祠廣場不立電線桿，廣場見第 106 條）。
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 
@@ -26,6 +26,6 @@ export const ROADSIDE = Object.freeze({
   ]),
 });
 
-export const HILL_POLE_FREE = Object.freeze([Object.freeze([0, 88, 16, 99]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20])]);
+export const HILL_POLE_FREE = Object.freeze([Object.freeze([0, 88, 16, 99]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20]), Object.freeze([-117, 51, -86.4, 82.6])]);
 
 export const NARROW_LANES = Object.freeze([Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);

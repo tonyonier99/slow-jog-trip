@@ -13,10 +13,11 @@ const unit = (v) => {
   return v.map((value) => value / length);
 };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// 規則見 docs/技術規範.md 第 9 節第 108 條（FAN_SKIRT 的 far：遠處的扇葉棕櫚少畫幾片葉；沒設就照舊）。
 const detail = (level) => {
   const crown = { ...FAN_PALM.crown, ...(FAN_SKIRT[CITY.venue]?.crown ?? {}) };
   if (QUALITY.id === "low") return { ...crown, ...FAN_PALM.low };
-  return level === "far" ? { ...crown, ...FAN_PALM.far } : { ...crown, sides: FAN_PALM.trunk.sides };
+  return level === "far" ? { ...crown, ...FAN_PALM.far, ...(FAN_SKIRT[CITY.venue]?.far ?? {}) } : { ...crown, sides: FAN_PALM.trunk.sides };
 };
 
 function createSink() {
@@ -107,7 +108,7 @@ function leaf(sink, top, index, seed, spec) {
 function skirt(sink, top, seed, spec) {
   const look = FAN_SKIRT[CITY.venue]?.skirt;
   if (!look) return;
-  const leaves = QUALITY.id === "low" ? look.lowLeaves : look.leaves;
+  const leaves = QUALITY.id === "low" ? look.lowLeaves : (spec.skirtLeaves ?? look.leaves);
   const hang = { ...spec, ...look, leaves };
   const from = add(top, [0, -look.drop, 0]);
   Array.from({ length: leaves }, (_, leafIndex) => leaf(sink, from, leafIndex, seed + leaves, hang));

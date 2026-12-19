@@ -14,6 +14,7 @@ import { openRing } from "./planMath.js";
 import { tintedCopy } from "./paving.js";
 import { cutPits } from "./pitMask.js";
 import { keptRing } from "./convexClip.js";
+import { densifyFlat } from "./areaDensify.js";
 import { frameOf, onGround } from "./planFrame.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
 
@@ -29,8 +30,11 @@ export function flatShape(ring, lift) {
   return geometry;
 }
 
-function colouredShape(ring, lift, colorHex, tile = 1) {
-  const geometry = flatShape(ring, lift);
+// AREAS[kind].dense：把三角形切到邊長不超過這麼多公尺，讓貼地的草坡跟著地形起伏、不被地面穿出（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照舊。
+const densified = (geometry, dense) => (dense ? densifyFlat(geometry, dense) : geometry);
+
+function colouredShape(ring, lift, colorHex, tile = 1, dense = 0) {
+  const geometry = densified(flatShape(ring, lift), dense);
   const color = new THREE.Color(colorHex);
   const position = geometry.getAttribute("position");
   const colors = new Float32Array(position.count * 3);
@@ -54,7 +58,7 @@ function areaMeshes(plan, look, pits, ground) {
     if (ring.length < MIN_RING_POINTS) return;
     const key = `${areaTexture(area.kind)}|${Boolean(AREAS[area.kind].variety)}`;
     if (!groups.has(key)) groups.set(key, { kind: area.kind, shapes: [] });
-    groups.get(key).shapes.push(colouredShape(ring, AREAS[area.kind].lift, areaTint(area.kind), areaTile(area.kind)));
+    groups.get(key).shapes.push(colouredShape(ring, AREAS[area.kind].lift, areaTint(area.kind), areaTile(area.kind), AREAS[area.kind].dense));
   });
   return [...groups.values()].map(({ kind, shapes }) => mergedMesh(shapes, cutPits(look.flats(kind), pits, "ground")));
 }

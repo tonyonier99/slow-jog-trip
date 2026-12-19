@@ -6,6 +6,7 @@ import { randomWear } from "../people/tint.js";
 import { distanceToSegment, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
 import { groundAt } from "./groundHeight.js";
+import { CITY } from "./cityConfig.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
@@ -56,10 +57,13 @@ function createWalker(character, group) {
   return { model, look, mixer, pace, route: null };
 }
 
+// CITY.pedestrianShadow：這張圖路人投影只到多近（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEDESTRIANS。
+const SHADOW = Object.freeze({ within: CITY.pedestrianShadow?.within ?? PEDESTRIANS.shadowWithin, behind: CITY.pedestrianShadow?.behind ?? PEDESTRIANS.shadowBehind });
+
 function castsShadow(model, player) {
   const [dx, dz] = [model.position.x - player.x, model.position.z - player.z];
   const ahead = -dx * Math.sin(player.yaw) - dz * Math.cos(player.yaw);
-  return Math.hypot(dx, dz) <= PEDESTRIANS.shadowWithin && ahead > -PEDESTRIANS.shadowBehind;
+  return Math.hypot(dx, dz) <= SHADOW.within && ahead > -SHADOW.behind;
 }
 
 function advanced(route, pace, dt) {

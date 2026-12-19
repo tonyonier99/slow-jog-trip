@@ -8,12 +8,12 @@ import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
-import { SCHOOL_LAWN } from "./meilunCampusLook.js";
+import { PARK_LAWN, SCHOOL_LAWN } from "./meilunCampusLook.js";
 import { CAMPUS_TREES } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
 import { HILL_NIGHT, MEILUNSHAN_GROUND, START_SLOPE, STATUE, WAREHOUSE_TRIM } from "./meilunshanLook.js";
-import { FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
+import { FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
 import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js";
@@ -263,6 +263,13 @@ export const CITIES = Object.freeze({
       recess: Object.freeze({ home: 0.42, side: 0.55, soffit: 0.36, sunShadow: 0.7, glassShadow: 0.62, slab: Object.freeze({ share: 0.06, lift: 1.14, shadow: 0.09, shadowDepth: 0.55 }), relief: Object.freeze({ pier: 0.05, pierLift: 0.08, pierShade: 0.45, pierEdge: 0.04, haloDepth: 0.3, haloReach: 0.45, headDepth: 0.5, head: 0.4, glassDim: 0.7 }) }),
       weather: Object.freeze({ dripDepth: 0.4, streakDepth: 0.3, patchDepth: 0.13, seamShade: 0.72, seamHeight: 0.035, ledgeDirt: 0.35 }),
       glass: Object.freeze({ coatedShare: 0.38, tilt: 0.05, roughness: Object.freeze([0.02, 0.2]) }),
+      vary: Object.freeze({
+        frame: 0.06, frameY: 0.05, frameLit: 1.3, frameShade: 0.5,
+        curtains: Object.freeze([0xebe6d8, 0xd9cdb3, 0xbac7cd, 0x95a3ab, 0xd2ccc0, 0x76848b, 0xe8dcc6]), curtainShade: 0.5,
+        blindShare: 0.18, drop: Object.freeze([0.25, 1]), slats: 24, slatDark: 0.65, blindShade: 0.5,
+        bright: Object.freeze([0.4, 1.6]), slabReach: 0.45, slabDepth: 0.6, columnReach: 0.25, columnDepth: 0.5,
+        mirror: Object.freeze([0.2, 1]), far: Object.freeze([50, 100]), farSplit: 0.6, farDark: 0.3, farLight: 1.5, farMirror: 0.05,
+      }),
     }),
     // 見 docs/技術規範.md 第 9 節第 104 條「整群搬動」：丘逢甲紀念館、行政大樓、行政二館照政府圖資整群搬（使用者 2026-12-19 裁決）。
     planMoves: Object.freeze([Object.freeze({ by: Object.freeze([3.5, -4.5]), fade: 8, still: Object.freeze(["lane"]), cores: Object.freeze([
@@ -272,7 +279,7 @@ export const CITIES = Object.freeze({
     ]) })]),
     openLawns: Object.freeze({ names: Object.freeze(["大草坪", "學思園", "人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪", "春雨塘"]), spots: Object.freeze([Object.freeze([-90, 233])]), bare: Object.freeze(["人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪"]), edge: 11, edgeKit: "banyan", pond: Object.freeze({ near: 14, kits: Object.freeze(["canopy"]), salt: 53 }) }),
     campusTrees: CAMPUS_TREES.fengchia,
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-92, 238.6]), radius: 2 })]),
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 })]),
     lawnAreas: Object.freeze([
       Object.freeze({ name: "人言東草坪", ring: Object.freeze([Object.freeze([-48.8, 146]), Object.freeze([-26.6, 146]), Object.freeze([-26.6, 203.3]), Object.freeze([-48.8, 203.3])]) }),
       Object.freeze({ name: "丘逢甲前草坪", ring: Object.freeze([Object.freeze([-104.5, 249.7]), Object.freeze([-103.1, 254.5]), Object.freeze([-97.7, 255.8]), Object.freeze([-82.5, 256]), Object.freeze([-72.5, 254.6]), Object.freeze([-69.1, 249.6])]) }),
@@ -311,7 +318,8 @@ export const CITIES = Object.freeze({
     venue: "meilun",
     levelsByName: MEILUN_SCHOOL_LEVELS,
     storeysByName: MEILUN_SCHOOL_STOREYS,
-    areaLooks: Object.freeze({ lawn: SCHOOL_LAWN }),
+    areaLooks: Object.freeze({ lawn: SCHOOL_LAWN, park: PARK_LAWN, green: PARK_LAWN }),
+    terrainHaze: Object.freeze({ meters: 18000, tint: 0x56708e, dim: 0.6, tintShare: 0.8 }),
     backdrops: fringeBackdrops("meilun"),
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
@@ -503,6 +511,7 @@ export const CITIES = Object.freeze({
     absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone]),
     additions: Object.freeze([WAREHOUSE_TRIM.building]),
     poleFree: HILL_POLE_FREE,
+    poleShoulder: 0.7,
     roadWidths: NARROW_LANES,
     levelBands: Object.freeze([
       Object.freeze({ maxArea: 60, levels: Object.freeze([1, 1]) }),
@@ -527,6 +536,8 @@ export const CITIES = Object.freeze({
     roadJunctionPatch: JUNCTION_PATCH,
     manholeShare: 0.3,
     manholeSkip: Object.freeze([SHRINE.plaza]),
+    pedestrianShadow: Object.freeze({ within: 22, behind: 4 }),
+    peopleFarFade: Object.freeze([14, 18]),
     carTilt: true,
     groundCover: VERGE_FLOOR,
     landmarkLook: SHRINE_PLASTER,
@@ -534,6 +545,7 @@ export const CITIES = Object.freeze({
     houseWear: true,
     houseWearLook: HOUSE_WEAR_LOOK,
     verge: VERGE,
+    flowerSpray: FLOWER_SPRAY,
     hillSigns: HILL_SIGNS,
     hillProps: HILL_PROPS,
     signFaces: SIGN_FACES,

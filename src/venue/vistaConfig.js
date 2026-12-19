@@ -48,6 +48,7 @@ export const VISTAS = Object.freeze({
       rows: Object.freeze([
         Object.freeze({ from: at(-350, -350), to: at(350, -350), cuts: Object.freeze([-348, -297, -245.3, -222.8, -140.5, -86.2, -31.7, 5.1, 55, 96.5, 145.2, 163.8, 182.3, 283.1, 322.5]) }),
         Object.freeze({ from: at(-350, -60), to: at(-350, -350), cuts: Object.freeze([-84.1, -114.5, -270.8, -301.7]) }),
+        Object.freeze({ from: at(140, -385), to: at(192, -385), cuts: Object.freeze([]) }),
       ]),
       layers: Object.freeze([
         Object.freeze({ offset: 12, cut: 5, depth: 12, asBuildings: true, levels: Object.freeze([2, 5]), lean: 1.4, width: Object.freeze([7, 16]), gap: Object.freeze([0.4, 2.5]), seed: 61, color: 0xb9b4a8, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 1]) }) }),

@@ -84,7 +84,7 @@ function paintMaterial() {
 }
 
 export function buildStreetPaint(venueId, extra = []) {
-  const marks = [...(STREET_PAINT[venueId] ?? []), ...extra];
+  const marks = [...(STREET_PAINT[venueId] ?? []), ...extra].filter((mark) => mark.kind in PAINT_KINDS);
   if (marks.length === 0) return null;
   const mesh = new THREE.Mesh(paintGeometry(marks), paintMaterial());
   mesh.receiveShadow = true;

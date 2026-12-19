@@ -111,7 +111,7 @@ export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: p
 export const SHRINE_PLASTER = Object.freeze({
   plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xf2efe8, meters: 2.4, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.25, relief: 0.15 }, { bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
-  lawnBank: Object.freeze({ texture: "grass_006", tint: 0x93a56c, meters: 1.6 }),
+  lawnBank: Object.freeze({ texture: "grass_006", tint: 0xb2c27c, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.5, relief: 0.3 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.2, fade: pair(3, 9) }) }) }),
 });
 
 export const HOUSE_WEAR_LOOK = Object.freeze({

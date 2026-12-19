@@ -77,7 +77,9 @@ function withGaps(edge) {
 }
 
 function tennisSides({ ring, sport }) {
-  const screen = sport === "tennis" ? TENNIS_SCREEN[CITY.venue] ?? null : null;
+  // 規則見 docs/技術規範.md 第 9 節第 109 條（TENNIS_SCREEN 的 sports：哪些球場掛擋風網，沒設只掛網球場）。
+  const spec = TENNIS_SCREEN[CITY.venue] ?? null;
+  const screen = spec && (spec.sports ?? ["tennis"]).includes(sport) ? spec : null;
   const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
   return edgesOf(ring).flatMap(withGaps).flatMap((edge) => [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]);
 }

@@ -49,6 +49,14 @@ export const ENG_COURT = Object.freeze({ name: "工學館", use: "university", l
 // 見 docs/技術規範.md 第 9 節第 101 條「創新港西翼」：西翼南牆照政府圖資（z −103.3，OSM −100.2）。
 export const INNO_SHRINK = Object.freeze({ name: "逢甲智慧創新港", use: "university", levels: CAMPUS_LEVELS.逢甲智慧創新港, inPlace: true, ring: eeRing([45.6, -111.1], [45.6, -103.0], [73.3, -103.4], [73.4, -90.1], [87.8, -89.4], [87.5, -110.6]) });
 
+// 見 docs/技術規範.md 第 9 節第 107 條「科航、商學、土木外框照政府圖資」：科航西端縮到 x −35、北牆推到 z 285.5～287.7（政府 284.7～286.9，往南 0.8 公尺讓圖書館｜科航棟距進一成五，圖書館南牆本身比政府偏南約 1.5 公尺）、東端接到商學；商學西南那塊讓給科航；兩棟南牆截在地圖邊 z 300（政府 303～306，地圖範圍 600 公尺）；土木東牆縮到 x −206。
+const SCI_TAKES = eeRing([-48, 286], [23, 286], [23, 308], [-48, 308]);
+export const GOV_OUTLINES = Object.freeze([
+  Object.freeze({ name: "科學與航太館", use: "university", levels: CAMPUS_LEVELS.科學與航太館, inPlace: true, takes: SCI_TAKES, ring: eeRing([-35.1, 287.7], [-34.57, 300], [28.49, 300], [28.4, 298.3], [24.7, 298.2], [24.0, 285.5]) }),
+  Object.freeze({ name: "商學大樓", use: "university", levels: CAMPUS_LEVELS.商學大樓, inPlace: true, ring: eeRing([29.0, 274.5], [32.8, 274.5], [70.8, 272.7], [87.4, 271.9], [88, 283.5], [92.2, 283.3], [93.02, 300], [29.0, 300]) }),
+  Object.freeze({ name: "土木水利館", use: "university", levels: CAMPUS_LEVELS.土木水利館, inPlace: true, takes: eeRing([-260, -27], [-258.8, -27], [-258.8, -25.5], [-260, -25.5]), ring: eeRing([-259.4, -26.2], [-258.7, -0.3], [-252.6, -0.3], [-252.9, 6.2], [-243.6, 5.8], [-244.3, -1.7], [-212.7, -1.7], [-205.9, -1.5], [-206.3, -31.2], [-216.3, -31.6], [-215.9, -25.8]) }),
+]);
+
 export const HALL_LOOKS = Object.freeze({
   fengchia: Object.freeze([
     look({ name: EE_DRUM.name, wall: "brushed_concrete", tone: C.frame, window: window(0.9, 0.42), detail: detail(0) }),

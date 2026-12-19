@@ -37,6 +37,7 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "checker", rect: rect(-250, 213, -108, 250) }),
       Object.freeze({ kind: "redGrid", rect: rect(-84, 142, -22, 195) }),
       Object.freeze({ kind: "libGrey", rect: rect(-92, 195, 8, 292) }),
+      Object.freeze({ kind: "libGrey", rect: rect(-50, 292, -34, 308) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-62, 205, -45, 218) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-108.5, 245.5, -62.5, 267.8) }),
       Object.freeze({ kind: "redPaver", rect: rect(-15, 133, 92, 156) }),

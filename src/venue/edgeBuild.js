@@ -3,6 +3,7 @@ import { plantHedges, plantShrubs } from "../city/plantPlanting.js";
 import { chainLinkMaterial, metricPlane } from "./chainLink.js";
 import { EDGE, PALISADE, STONE_WALL, WALK } from "./edgeConfig.js";
 import { offsetLine } from "./edgePlace.js";
+import { palisadeFoot } from "./edgeParts.js";
 import { segmentsOf } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { QUALITY } from "../quality.js";
@@ -66,9 +67,10 @@ function bikePathLines(paths) {
   return paths.flatMap((line) => [-1, 1].flatMap((side) => segmentsOf(offsetLine(line, side * (width / 2 - lineInset))).map(([from, to]) => ({ kind: "line", from, to, width: lineWidth, pitch: 0 }))));
 }
 
-function barsMesh({ from, to, length, yaw }) {
-  const { height, curb, bars } = PALISADE;
-  const geometry = metricPlane(length, height).rotateY(yaw).translate((from[0] + to[0]) / 2, curb[1] + height / 2, (from[1] + to[1]) / 2);
+function barsMesh(palisade) {
+  const { from, to, length, yaw, height } = palisade;
+  const { bars } = PALISADE;
+  const geometry = metricPlane(length, height).rotateY(yaw).translate((from[0] + to[0]) / 2, palisadeFoot(palisade) + height / 2, (from[1] + to[1]) / 2);
   const mesh = new THREE.Mesh(geometry, chainLinkMaterial(bars.color, bars, "edge-palisade"));
   mesh.castShadow = false;
   return mesh;

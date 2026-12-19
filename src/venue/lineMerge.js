@@ -31,7 +31,7 @@ function mergedOf(meshes) {
   const merged = mergeGeometries(meshes.map(painted));
   if (!merged) return null;
   const first = meshes[0];
-  const mesh = lineMesh({ mesh: (material) => new THREE.Mesh(merged, material) }, 0xffffff, { roughness: first.material.roughness, order: first.renderOrder });
+  const mesh = lineMesh({ mesh: (material) => new THREE.Mesh(merged, material) }, 0xffffff, { roughness: first.material.roughness, order: first.renderOrder, opacity: first.material.opacity });
   mesh.material.vertexColors = true;
   mesh.receiveShadow = true;
   return mesh;
@@ -44,7 +44,9 @@ export function mergeSceneLines(scene) {
   scene.traverse((node) => {
     if (isLine(node) && ATTRIBUTES.every((name) => node.geometry.getAttribute(name))) found.push(node);
   });
-  const byOrder = found.reduce((map, mesh) => map.set(mesh.renderOrder, [...(map.get(mesh.renderOrder) ?? []), mesh]), new Map());
+  // 規則見 docs/技術規範.md 第 9 節第 109 條：透明度不同的線（lineFade）分開併，各自保留透明度。
+  const keyOf = (mesh) => `${mesh.renderOrder}|${mesh.material.opacity}`;
+  const byOrder = found.reduce((map, mesh) => map.set(keyOf(mesh), [...(map.get(keyOf(mesh)) ?? []), mesh]), new Map());
   byOrder.forEach((meshes) => {
     if (meshes.length < 2) return;
     const mesh = mergedOf(meshes);
