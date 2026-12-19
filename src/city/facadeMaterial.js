@@ -8,13 +8,14 @@ import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
 import { houseWearOf } from "./houseWear.js";
 import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
-import { VARY_FILL, VARY_FRAME, VARY_KEY, VARY_MIRROR, VARY_PANE } from "./facadeVary.js";
+import { VARY_ALBEDO, VARY_BAND, VARY_BASE, VARY_FILL, VARY_FRAME, VARY_KEY, VARY_LUMA_OF, VARY_MIRROR, VARY_PANE } from "./facadeVary.js";
 import { GROUND_FRAGMENT_HEAD, GROUND_GATE, GROUND_KEY, GROUND_PAINT, GROUND_VERTEX_BODY, GROUND_VERTEX_HEAD } from "./groundShader.js";
 import { AGE_SILL, houseAgeOf } from "./houseAge.js";
 import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
 
 const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
 const SHOP_TONES = FACADE.shopTones.map(glslColor);
+const [KNEE, CAP] = VARY_ALBEDO ?? [FACADE.albedoKnee, FACADE.albedoCap];
 
 const VERTEX_HEAD = `
 uniform float uTile;
@@ -69,7 +70,7 @@ ${ROW_HEAD}
 ${GROUND_FRAGMENT_HEAD}
 `;
 
-const FRAGMENT_COLOR = `
+const FRAGMENT_COLOR = `${VARY_BASE}
 if (vFacade.x > 0.0) {
   float bays = floor(vFacade.x / ${FACADE.bay.toFixed(2)});
   ${ROW_UNIT}
@@ -161,6 +162,7 @@ if (vFacade.x > 0.0) {
     ${SILL_DRIPS}
     ${AGE_SILL}
     ${RECESS_SLAB}
+    ${VARY_BAND}
     ${ROW_SIGN}
     vec3 wallTone = diffuseColor.rgb;
     diffuseColor.rgb = mix(diffuseColor.rgb, frame, opening);
@@ -179,8 +181,8 @@ if (vFacade.x > 0.0) {
 ${ROOF_LOOK}
 ${TRIM_WEATHER}
 {
-  float wallLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  float kept = ${FACADE.albedoKnee.toFixed(3)} + ${(FACADE.albedoCap - FACADE.albedoKnee).toFixed(3)} * (1.0 - exp(-max(wallLuma - ${FACADE.albedoKnee.toFixed(3)}, 0.0) / ${(FACADE.albedoCap - FACADE.albedoKnee).toFixed(3)}));
+  float wallLuma = dot(${VARY_LUMA_OF}, vec3(0.2126, 0.7152, 0.0722));
+  float kept = ${KNEE.toFixed(3)} + ${(CAP - KNEE).toFixed(3)} * (1.0 - exp(-max(wallLuma - ${KNEE.toFixed(3)}, 0.0) / ${(CAP - KNEE).toFixed(3)}));
   diffuseColor.rgb *= min(1.0, kept / max(wallLuma, 0.0001));
 }
 `;

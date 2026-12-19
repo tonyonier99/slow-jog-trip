@@ -2,10 +2,19 @@ import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
 import { FACADE_NIGHT } from "../city/facadeNight.js";
 import { LANDMARK_SKINS, SKIN_KEYS } from "./landmarkSkinConfig.js";
+import { CITY } from "../city/cityConfig.js";
 
 const f = (value) => value.toFixed(3);
 const linear = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 const { night: NIGHT, glassTrim: TRIM } = LANDMARK_SKINS;
+
+// 見 docs/技術規範.md 第 9 節第 110 條「人言大樓遠看」：城市設了 landmarkGlass 時窗格的反光與明暗每格不同、遠處多數格反光收掉；沒設不產生程式碼。
+const GV = CITY.landmarkGlass;
+const glassVary = () => (GV ? `
+  float skinVary = skinHash(cellId + 41.0);
+  float skinFar = smoothstep(${f(GV.far[0])}, ${f(GV.far[1])}, length(vSkinPos - cameraPosition));
+  skinMetal *= mix(${f(GV.mirror)}, 1.0, skinHash(cellId + 43.0)) * mix(1.0, mix(${f(GV.farMirror)}, 1.0, step(${f(GV.split)}, skinVary)), skinFar);
+  diffuseColor.rgb *= mix(${f(GV.dark[0])}, ${f(GV.dark[1])}, skinVary);` : "");
 
 const VERTEX_HEAD = "varying vec3 vSkinPos;\nvarying vec3 vSkinNormal;\nvarying vec2 vSkinUv;";
 const VERTEX_BODY = "vSkinPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSkinNormal = normalize(mat3(modelMatrix) * objectNormal);\nvSkinUv = uv;";
@@ -56,7 +65,7 @@ function paneFrame({ frame }) {
 `;
 }
 
-function glassBody(look, cell) {
+function glassBody(look, cell, key) {
   return `
 {
   ${cell}
@@ -68,6 +77,7 @@ function glassBody(look, cell) {
   float curtain = step(${f(1 - look.curtains)}, skinHash(cellId + 17.0)) * (1.0 - blind);
   float curtainHere = curtain * max(step(inCell.x, 0.3), step(0.7, inCell.x));
   skinMetal = 1.0 - max(blindHere, curtainHere);
+${GV?.keys.includes(key) ? glassVary() : ""}
   diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(look.curtainTone)} * (0.75 + 0.25 * step(0.5, fract(inCell.y * ${f(look.slats)}))), blindHere);
   diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(look.curtainTone)} * (0.85 + 0.15 * sin(inCell.x * 60.0)), curtainHere);
   skinLit = step(${f(1 - NIGHT.share)}, skinHash(floor(cellId / vec2(${f(look.litGroup[0])}, ${f(look.litGroup[1])})) + 29.0)) * ${f(look.litGlow)};
@@ -130,14 +140,14 @@ function hooked(material, key, fragmentParts) {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
     shader.fragmentShader = fragmentParts.reduce((source, [anchor, code]) => injectAfter(source, anchor, code), injectAfter(shader.fragmentShader, "#include <common>", HEAD));
   };
-  material.customProgramCacheKey = () => `landmark-skin-${key}`;
+  material.customProgramCacheKey = () => `landmark-skin-${key}${GV?.keys.includes(key) ? "-vary" : ""}`;
   return material;
 }
 
 function glassSkin(look, key, cell) {
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: look.roughness[0], metalness: 1 });
   return hooked(material, key, [
-    ["#include <color_fragment>", glassBody(look, cell)],
+    ["#include <color_fragment>", glassBody(look, cell, key)],
     ["#include <roughnessmap_fragment>", `roughnessFactor = mix(${f(TRIM.frameRoughness)}, mix(${f(look.roughness[0])}, ${f(look.roughness[1])}, skinPane), skinMetal);`],
     ["#include <metalnessmap_fragment>", "metalnessFactor = skinMetal;"],
     ["#include <normal_fragment_maps>", glassNormal(look)],

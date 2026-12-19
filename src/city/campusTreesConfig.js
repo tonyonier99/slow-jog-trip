@@ -12,17 +12,26 @@ const PLAZA_TREES = Object.freeze([
   tree(-62, 195, "round", 1.2),
 ]);
 
-// 見 docs/技術規範.md 第 9 節第 95 條「大草坪」：B83（2026）與空拍 R05 草坪內散植松類與闊葉樹，原本只有邊緣一圈；位置避開踩出來的小徑（推測）。
+// 見 docs/技術規範.md 第 9 節第 95 條「大草坪」（第 113 條：圓冠樹照 B83 放大約三成）：B83（2026）與空拍 R05 草坪內散植松類與闊葉樹，原本只有邊緣一圈；位置避開踩出來的小徑（推測）。
 const LAWN_INNER_TREES = Object.freeze([
   tree(-140, 88, "araucaria", 1.05),
   tree(-121, 84, "araucaria", 0.95),
   tree(-158, 66, "araucaria", 1.1),
   tree(-106, 96, "araucaria", 0.9),
   tree(-172, 80, "araucaria", 1.0),
-  tree(-132, 72, "round", 1.3),
-  tree(-115, 70, "round", 1.2),
-  tree(-150, 60, "round", 1.3),
-  tree(-170, 66, "round", 1.2),
+  tree(-132, 72, "round", 1.7),
+  tree(-115, 70, "round", 1.6),
+  tree(-150, 60, "round", 1.7),
+  tree(-170, 66, "round", 1.6),
+]);
+
+// 見 docs/技術規範.md 第 9 節第 113 條「樹」：照片 B02（商學北側草坪一排大榕樹）、B24（人文社會館南側停車場邊榕樹列）、B54（理學大樓南面樓前一排直立的樹）、B77（學思樓南側新植小樹）補上；位置照照片推測；理學南面那排大小與前後錯開一點，避免一排五棵一模一樣（巡查 P28）。
+const PHOTO_TREES = Object.freeze([
+  tree(45.5, 215, "banyan", 0.85),
+  tree(57.5, 215.5, "banyan", 0.8),
+  ...[2, 14, 26].map((x) => tree(x, 135.3, "banyan", 1.3)),
+  ...[[-180, 13, 0.78], [-172, 12.4, 0.92], [-164, 13.3, 0.82], [-147, 12.6, 0.96], [-140, 13.2, 0.86]].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
+  ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
 ]);
 
 export const CAMPUS_TREES = Object.freeze({
@@ -41,5 +50,6 @@ export const CAMPUS_TREES = Object.freeze({
     tree(-101.5, 58, "round", 1.65),
     ...PLAZA_TREES,
     ...LAWN_INNER_TREES,
+    ...PHOTO_TREES,
   ]),
 });

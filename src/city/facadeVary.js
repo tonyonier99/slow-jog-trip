@@ -9,7 +9,12 @@ const roll = (a, b, c) => `fhash(vec2(bayId * ${f(a)} + vSeed * ${f(b)}, storeyI
 const SUN_LEFT = "step(0.5, fhash(vec2(vSeed, 51.0)))";
 const FAR = V ? `smoothstep(${f(V.far[0])}, ${f(V.far[1])}, length(vRoomRay))` : "";
 
-export const VARY_KEY = V ? "-vary" : "";
+export const VARY_KEY = V ? `-vary${V.keepShade ? "-keep" : ""}` : "";
+
+// 見 docs/技術規範.md 第 9 節第 110 條「遠看立面糊成灰格的原因」：壓亮度（albedoKnee／albedoCap）原本拿「已經畫上陰影的顏色」算，陰影被壓掉；keepShade 改拿畫陰影之前的底色算壓縮比例，整面乘同一個比例，陰影、窗與牆的明暗差留下來。albedo 換掉這個城市的壓縮門檻。沒設照舊。
+export const VARY_BASE = V?.keepShade ? "vec3 facadeBase = diffuseColor.rgb;" : "";
+export const VARY_LUMA_OF = V?.keepShade ? "facadeBase" : "diffuseColor.rgb";
+export const VARY_ALBEDO = V?.albedo ?? null;
 
 export const VARY_PANE = V ? `pane *= inside(gx, left + ${f(V.frame)}, right - ${f(V.frame)}) * inside(gy, low + ${f(V.frameY)}, high - ${f(V.frameY)});` : "";
 
@@ -46,4 +51,12 @@ export const VARY_FRAME = V ? `
   float varySide = mix(${f(V.frameShade)}, ${f(V.frameLit)}, varyLitSide);
   float varyFace = mix(mix(varySide, ${f(V.frameShade)}, varyTop), ${f(V.frameLit)}, varyBottom);
   diffuseColor.rgb *= mix(1.0, varyFace, varyFrame);
+}` : "";
+
+export const VARY_BAND = V?.band ? `
+{
+  float varyBandRow = inside(ly, low - ${f(V.band.margin)}, high + ${f(V.band.margin)}) * (1.0 - ground);
+  diffuseColor.rgb *= 1.0 - ${f(V.band.depth)} * varyBandRow * ${FAR};
+  float varySoffit = step(storeyId + 1.5, vFacade.z) * smoothstep(1.0 - ${f(V.band.soffit)}, 1.0, ly);
+  diffuseColor.rgb *= 1.0 - ${f(V.band.soffitDepth)} * varySoffit;
 }` : "";

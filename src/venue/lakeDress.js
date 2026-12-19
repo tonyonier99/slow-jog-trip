@@ -95,9 +95,10 @@ const stonesAlong = (spec, salt) => (ring, ringIndex) => {
   });
 };
 
-function lotusPieces() {
+function lotusPieces(rings) {
   const { clusters, count, radius, spread } = LAKE_DRESS.lotus;
-  return clusters.flatMap(([cx, cz], cluster) => Array.from({ length: count }, (_, index) => cluster * 100 + index).map((seed) => {
+  const mine = clusters.filter(([cx, cz]) => rings.some(({ ring }) => insideRing(cx, cz, ring)));
+  return mine.flatMap(([cx, cz], cluster) => Array.from({ length: count }, (_, index) => clusters.indexOf(mine[cluster]) * 100 + index).map((seed) => {
     const angle = hash(seed, 8) * Math.PI * 2;
     const reach = Math.sqrt(hash(seed, 9)) * spread;
     const size = between(radius, hash(seed, 10));
@@ -105,6 +106,34 @@ function lotusPieces() {
     return piece("lotus", leaf.translate(cx + Math.cos(angle) * reach, WATER_Y + LAKE_DRESS.lotus.lift, cz + Math.sin(angle) * reach));
   }));
 }
+
+// 見 docs/技術規範.md 第 9 節第 110 條：貼著岸線長在淺水裡的一叢叢細長水草（照片 R01／B76 岸邊有植栽；放水裡才不會長到鋪面上）。
+function tuftPieces(at, seed, spec) {
+  const height = between(spec.height, hash(seed, 21));
+  return Array.from({ length: spec.blades }, (_, blade) => {
+    const angle = hash(seed + blade, 22) * Math.PI * 2;
+    const reach = hash(seed + blade, 23) * spec.spread;
+    const tall = height * between([0.7, 1], hash(seed + blade, 24));
+    const cone = new THREE.ConeGeometry(between(spec.radius, hash(seed + blade, 25)), tall, spec.sides).translate(0, tall / 2, 0);
+    const bent = cone.rotateZ(spec.lean * (hash(seed + blade, 26) - 0.5) * 2).rotateY(angle);
+    return piece(spec.material, bent.translate(at[0] + Math.cos(angle) * reach, WATER_Y, at[1] + Math.sin(angle) * reach));
+  });
+}
+
+const tuftsAlong = (spec) => (ring, ringIndex) => ring.flatMap((a, index) => {
+  const b = ring[(index + 1) % ring.length];
+  const normal = inwardOf(ring, a, b);
+  const slots = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / spec.every);
+  const base = spec.salt + ringIndex * 1000 + index * 40;
+  return Array.from({ length: slots }, (_, slot) => slot)
+    .filter((slot) => hash(base + slot, 1) < spec.keep && hash(base + Math.floor(slot / spec.run), 9) >= spec.gaps)
+    .flatMap((slot) => {
+      const share = (slot + hash(base + slot, 2)) / Math.max(1, slots);
+      const reach = between(spec.out, hash(base + slot, 3));
+      const at = [a[0] + (b[0] - a[0]) * share + normal[0] * reach, a[1] + (b[1] - a[1]) * share + normal[1] * reach];
+      return insideRing(at[0], at[1], ring) ? tuftPieces(at, base + slot, spec) : [];
+    });
+});
 
 // 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」：草地上的景石，坐在地面上（不在水面）。
 export function lawnRockPieces(rocks) {
@@ -116,10 +145,17 @@ export function lawnRockPieces(rocks) {
   });
 }
 
+// 見 docs/技術規範.md 第 9 節第 110 條：spec.rings（水塘序號）只裝飾這幾個水塘，各自一個場地才會在靠近時顯示；沒設照舊全部。
 export function lakeDressPieces(spec) {
-  const rings = pondRingsOf(spec.venue);
+  const all = pondRingsOf(spec.venue).map((ring, index) => ({ ring, index }));
+  const rings = spec.rings ? all.filter(({ index }) => spec.rings.includes(index)) : all;
   const soft = CITY.pondWater?.soft ?? [];
-  const scattered = rings.flatMap(stonesAlong(LAKE_DRESS.stones, 0));
-  const edge = rings.filter((_, index) => !soft.includes(index)).flatMap(stonesAlong(LAKE_DRESS.edgeStones, LAKE_DRESS.edgeStones.salt));
-  return [...corridorPieces(spec.corridor), ...deckPieces(spec.deck), ...scattered, ...edge, ...lotusPieces()];
+  const along = (list, stones) => list.flatMap(({ ring, index }) => stonesAlong(stones, stones === LAKE_DRESS.stones ? 0 : stones.salt)(ring, index));
+  const scattered = along(rings, LAKE_DRESS.stones);
+  const edge = along(rings.filter(({ index }) => !soft.includes(index)), LAKE_DRESS.edgeStones);
+  // 見 docs/技術規範.md 第 9 節第 110 條：草坡水塘（春雨塘）水線上也零星放幾顆石頭，草坡不再像一塊浮起來的綠板。
+  const softEdge = along(rings.filter(({ index }) => soft.includes(index)), LAKE_DRESS.softStones);
+  const tufts = rings.flatMap(({ ring, index }) => tuftsAlong(LAKE_DRESS.shoreTufts)(ring, index));
+  const built = spec.corridor ? [...corridorPieces(spec.corridor), ...deckPieces(spec.deck)] : [];
+  return [...built, ...scattered, ...edge, ...softEdge, ...tufts, ...lotusPieces(rings)];
 }

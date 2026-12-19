@@ -47,13 +47,8 @@ function twisted(frame, twist) {
   return [frame.side[0] * Math.cos(twist), Math.sin(twist), frame.side[2] * Math.cos(twist)];
 }
 
-function oneFrond(sink, top, frame, { crown, card }, tint) {
-  const shape = leafShape(crown.leaf, tint.salt, frame.share);
-  const length = between(crown.length, tint.roll) * shape.keep;
-  const half = length * card.halfWidth * shape.width;
-  const droop = shape.dead ? crown.droop * crown.leaf.dead.droop : crown.droop;
-  const side = twisted(frame, shape.twist);
-  const color = shape.dead ? tint.color.clone().lerp(new THREE.Color(crown.leaf.dead.color), 0.75) : tint.color;
+function frondStrip(sink, top, frame, look) {
+  const { crown, card, shape, length, half, droop, side, color } = look;
   const first = sink.position.length / 3;
   const segments = crown.segments;
   for (let step = 0; step <= segments; step += 1) {
@@ -72,6 +67,17 @@ function oneFrond(sink, top, frame, { crown, card }, tint) {
     const [low, high] = [first + step * 3, first + (step + 1) * 3];
     [0, 1].forEach((column) => sink.index.push(low + column, low + column + 1, high + column + 1, low + column, high + column + 1, high + column));
   }
+}
+
+// 見 docs/技術規範.md 第 9 節第 110 條：crown.cross（度數清單）在同一片葉上多疊幾張繞葉軸轉過的卡，讓羽狀葉有立體感；沒設定照舊只一張。
+function oneFrond(sink, top, frame, { crown, card }, tint) {
+  const shape = leafShape(crown.leaf, tint.salt, frame.share);
+  const length = between(crown.length, tint.roll) * shape.keep;
+  const half = length * card.halfWidth * shape.width;
+  const droop = shape.dead ? crown.droop * crown.leaf.dead.droop : crown.droop;
+  const color = shape.dead ? tint.color.clone().lerp(new THREE.Color(crown.leaf.dead.color), 0.75) : tint.color;
+  const twists = [0, ...(crown.cross ?? [])].map((degrees) => shape.twist + (degrees * Math.PI) / 180);
+  twists.forEach((twist) => frondStrip(sink, top, frame, { crown, card, shape, length, half, droop, side: twisted(frame, twist), color }));
 }
 
 function frondTint(card, crown, frame, salt) {

@@ -7,6 +7,7 @@ import { distanceToSegment, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
 import { groundAt } from "./groundHeight.js";
 import { CITY } from "./cityConfig.js";
+import { QUALITY } from "../quality.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
@@ -22,10 +23,12 @@ function walkways(plan) {
   });
 }
 
-const waysAround = (ways, player) => ways.filter(({ a, b }) => distanceToSegment(player.x, player.z, a, b) <= PEDESTRIANS.spawnFar);
+// 規則見 docs/技術規範.md 第 9 節第 115 條（CITY.pedestrianCrowd 沒設照 PEDESTRIANS）。
+const CROWD = Object.freeze({ ...PEDESTRIANS, ...(CITY.pedestrianCrowd ?? {}) });
+const waysAround = (ways, player) => ways.filter(({ a, b }) => distanceToSegment(player.x, player.z, a, b) <= CROWD.spawnFar);
 
 function routeNear(ways, player, probe) {
-  const { spawnNear, spawnFar, tries } = PEDESTRIANS;
+  const { spawnNear, spawnFar, tries } = CROWD;
   for (let attempt = 0; attempt < tries && ways.length > 0; attempt += 1) {
     const way = pickFrom(ways);
     const length = Math.hypot(way.b[0] - way.a[0], way.b[1] - way.a[1]);
@@ -58,6 +61,8 @@ function createWalker(character, group) {
 }
 
 // CITY.pedestrianShadow：這張圖路人投影只到多近（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEDESTRIANS。
+// CITY.pedestrianCount：這張圖各畫質的路人數（見 docs/技術規範.md 第 9 節第 111 條）；沒設定照 CROWD.count（第 115 條）。
+const WALKER_COUNT = CITY.pedestrianCount?.[QUALITY.id] ?? CROWD.count;
 const SHADOW = Object.freeze({ within: CITY.pedestrianShadow?.within ?? PEDESTRIANS.shadowWithin, behind: CITY.pedestrianShadow?.behind ?? PEDESTRIANS.shadowBehind });
 
 function castsShadow(model, player) {
@@ -90,7 +95,7 @@ function stepped(walker, ways, player, probe, dt, sight) {
 async function castWalkers(troupe, group) {
   const results = await Promise.allSettled((await troupe).map(loadCharacter));
   const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
-  const walkers = characters.length === 0 ? [] : Array.from({ length: PEDESTRIANS.count }, (_, index) => createWalker(characters[index % characters.length], group));
+  const walkers = characters.length === 0 ? [] : Array.from({ length: WALKER_COUNT }, (_, index) => createWalker(characters[index % characters.length], group));
   const failed = results.filter((result) => result.status === "rejected");
   return { walkers, trouble: failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null };
 }

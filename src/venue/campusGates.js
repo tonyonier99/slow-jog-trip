@@ -219,7 +219,7 @@ function siteGroup(site, materials, textures, plants) {
 function siteCentre(site) {
   const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.frames, ...site.mirrors].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
-  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck }) => [corridor.from, corridor.to, ...deck.ring]), ...plazaPoints(site)];
+  const points = [...spots, ...lines, ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }

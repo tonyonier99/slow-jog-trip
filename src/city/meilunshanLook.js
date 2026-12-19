@@ -62,8 +62,8 @@ export const MOSAIC_WALL = Object.freeze({
 });
 
 export const WALL_RAIL = Object.freeze({
-  post: Object.freeze({ size: 0.2, height: 0.9, spacing: 1.8 }),
-  bar: Object.freeze({ radius: 0.035, sides: 8, at: 0.62 }),
+  post: Object.freeze({ size: 0.16, height: 0.8, spacing: 1.5 }),
+  bar: Object.freeze({ radius: 0.03, sides: 8, at: 0.64 }),
 });
 
 export const MEILUNSHAN_GROUND = Object.freeze({
@@ -73,8 +73,8 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   wall: MOSAIC_WALL,
   rail: WALL_RAIL,
   ledges: Object.freeze([
-    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.1, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "plain", "stone", "stone", "tip"]) }),
-    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave"]) }),
+    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.1, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
+    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave", "plain", "none", "none", "none"]) }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
     Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["plain"]) }),
   ]),
@@ -119,7 +119,7 @@ export const XINXING_SOUTH = Object.freeze({
   shedLevels: Object.freeze([1, 1]),
   shedWalls: Object.freeze(["corrugated_iron"]),
   shedRise: 1.0,
-  tins: Object.freeze([tin(0x3f6f9e, 0x5f86ac, [0xe8edf1, 0xdfe6ec, 0xd9e2ea]), tin(0x8e4a35, 0xa0583f, [0xd8d0bf, 0xc9bfae, 0xd2c4b0]), tin(0x6f8780, 0x8aa098, [0xd2dbd6, 0xc3ccc6, 0xdfe4e0]), tin(0x4e5a58, 0x66726f, [0xb9bfc2, 0xaeb4b6, 0xc4c8c6]), tin(0xa7abad, 0xb7bbbd, [0xe4e6e4, 0xd6dadb, 0xeceae2])]),
+  tins: Object.freeze([tin(0x3f6f9e, 0x5f86ac, [0xcdd2d4, 0xc4cacd, 0xbcc4c9]), tin(0x8e4a35, 0xa0583f, [0xd8d0bf, 0xc9bfae, 0xd2c4b0]), tin(0x6f8780, 0x8aa098, [0xd2dbd6, 0xc3ccc6, 0xdfe4e0]), tin(0x4e5a58, 0x66726f, [0xb9bfc2, 0xaeb4b6, 0xc4c8c6]), tin(0xa7abad, 0xb7bbbd, [0xc9cbc8, 0xbfc2c2, 0xcfccc3])]),
   homeLevels: Object.freeze([1, 2]),
   homeWalls: Object.freeze(["white_stucco_02", "beige_wall_001", "tw_small_tile", "rectangular_facade_tiles"]),
   homeTones: Object.freeze([0xf2efe6, 0xe8e2d4, 0xd9d6cf, 0xe6d6c2, 0xd8cfc6]),

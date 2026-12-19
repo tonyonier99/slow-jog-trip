@@ -88,22 +88,23 @@ export const FOREST = Object.freeze({
 // 精緻版的樹：立體範圍、立體與貼片的交替帶（公尺）、近處貼片柔化；流暢版只有近處貼片柔化，第 106 條起再疊近處葉片細碎明暗 detail（見 docs/技術規範.md 第 9 節第 92、96、106 條）。
 export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6 }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
 
-// 牌坊前路邊灌木坡上的橘紅花（照 C16；花卡素材 ambientCG FlowerSet001，CC0，見 docs/技術規範.md 第 9 節第 106 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花撒在縮 surface 倍的橢球面上、仰角 rise（弧度）；cells 是貼圖上 6 朵花各自的 [u0, v0, u1, v1]；流暢版不畫。
+// 牌坊前路邊灌木坡上的橘紅花（照 C16 是一簇簇小花；花卡素材 Poly Haven periwinkle_plant 貼圖上的兩朵花，CC0，換成橘紅；見 docs/技術規範.md 第 9 節第 106、111 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花簇撒在縮 surface 倍的橢球面上、仰角 rise（弧度），每叢灌木 perShrub 簇（依畫質）、每簇 cluster.count 朵、散在 cluster.spread 公尺內；cells 是貼圖上每朵花的 [u0, v0, u1, v1]。
 const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);
 export const FLOWER_SPRAY = Object.freeze({
-  atlas: "assets/flowers/flowerset001/flowers.webp",
+  atlas: "assets/flowers/periwinkle/flowers.webp",
   lines: Object.freeze([MOUND_LINE]),
   near: 0.6,
-  perShrub: 90,
+  perShrub: Object.freeze({ high: 30, low: 14 }),
+  cluster: Object.freeze({ count: 10, spread: 0.055 }),
   shrub: Object.freeze({ reach: 0.85, height: 1 }),
-  surface: 0.8,
+  surface: 0.9,
   rise: range(-0.3, 1.2),
-  size: range(0.07, 0.12),
-  tint: 0xff5a30,
+  size: range(0.035, 0.055),
+  tint: 0xffffff,
   alphaTest: 0.5,
   roughness: 0.7,
   seed: 31,
   seedStep: 211,
-  qualities: Object.freeze(["high"]),
-  cells: Object.freeze([cell(0.04, 0.55, 0.33, 0.85), cell(0.36, 0.55, 0.64, 0.85), cell(0.69, 0.57, 0.95, 0.84), cell(0.02, 0.15, 0.36, 0.5), cell(0.38, 0.17, 0.65, 0.46), cell(0.69, 0.16, 0.98, 0.45)]),
+  qualities: Object.freeze(["high", "low"]),
+  cells: Object.freeze([cell(0, 0, 0.5, 1), cell(0.5, 0, 1, 1)]),
 });

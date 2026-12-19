@@ -8,8 +8,24 @@ const corner = ([x, z], y) => [x, y, z];
 const mix = (a, b, t) => a.map((value, index) => value + (b[index] - value) * t);
 const span = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 
+const hash = (i, j, seed) => {
+  const n = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+const smooth = (t) => t * t * (3 - 2 * t);
+
+function valueNoise(x, z, seed) {
+  const [i, j] = [Math.floor(x), Math.floor(z)];
+  const [u, v] = [smooth(x - i), smooth(z - j)];
+  const top = hash(i, j, seed) + (hash(i + 1, j, seed) - hash(i, j, seed)) * u;
+  const bottom = hash(i, j + 1, seed) + (hash(i + 1, j + 1, seed) - hash(i, j + 1, seed)) * u;
+  return (top + (bottom - top) * v) * 2 - 1;
+}
+
+// relief.noise：不規則起伏（幾層雜訊疊加）；沒設定照舊用 waves 的正弦乘積（見 docs/技術規範.md 第 9 節第 111 條）。
 function swell([x, z], R) {
-  return R.waves.reduce((sum, [kx, kz, phase]) => sum * Math.sin(x * kx + z * kz + phase), R.height);
+  if (!R.noise) return R.waves.reduce((sum, [kx, kz, phase]) => sum * Math.sin(x * kx + z * kz + phase), R.height);
+  return R.noise.layers.reduce((sum, [size, weight], index) => sum + weight * valueNoise(x / size, z / size, R.noise.seed + index), 0) * R.height;
 }
 
 function rolling(material, bottom, top, facing) {
@@ -26,15 +42,26 @@ function rolling(material, bottom, top, facing) {
   return metricGrid(material, points, facing);
 }
 
+// mound.plinth：坡腳先立一道矮擋土牆，坡從牆頂開始（見 docs/技術規範.md 第 9 節第 111 條）；沒設定照舊整面草坡落地。
+function footWall(bottom, low, facing) {
+  const W = P.mound.plinth;
+  if (!W) return { from: low, parts: [] };
+  const wall = metricGrid(P.paint[W.paint], [bottom.map((point) => corner(point, low)), bottom.map((point) => corner(point, W.height))], facing);
+  return { from: W.height, parts: [wall] };
+}
+
 function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, high], gap) {
-  const face = (bottom, top, facing) => rolling(material, bottom.map((point) => corner(point, low)), top.map((point) => corner(point, high)), facing);
+  const face = (bottom, top, facing) => {
+    const { from, parts } = footWall(bottom, low, facing);
+    return [...parts, rolling(material, bottom.map((point) => corner(point, from)), top.map((point) => corner(point, high)), facing)];
+  };
   return [
     face([[right, -back], [-left, -back]], [[hx, -hz], [-hx, -hz]], [0, 0.5, -1]),
     face([[-left, -back], [-foot, front]], [[-hx, -hz], [-hx, hz]], [-1, 0.5, 0]),
     face([[foot, front], [right, -back]], [[hx, hz], [hx, -hz]], [1, 0.5, 0]),
     face([[-foot, front], [-gap, front]], [[-hx, hz], [-gap, hz]], [0, 0.5, 1]),
     face([[gap, front], [foot, front]], [[gap, hz], [hx, hz]], [0, 0.5, 1]),
-  ];
+  ].flat();
 }
 
 function balustrade(M, floor, front, reach) {

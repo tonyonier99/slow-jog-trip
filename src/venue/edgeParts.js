@@ -95,7 +95,7 @@ export function edgePieces(edge, venueId) {
     ...edge.rails.flatMap(railRun),
     ...(edge.palisade ? palisadeFrame(edge.palisade) : []),
     ...edge.stoneWalls.flatMap(stoneWallPieces),
-    ...(edge.walk ? [...kerbPieces(edge.walk.kerb), ...edge.walk.verges.flatMap(vergePieces)] : []),
+    ...(edge.walk ? [...kerbPieces(edge.walk.kerb), ...edge.walk.medianKerbs.flatMap(kerbPieces), ...edge.walk.verges.flatMap(vergePieces)] : []),
     ...edge.sideWalks.flatMap((side) => [...kerbPieces(side.kerb), ...gratePieces(side.grates)]),
     ...(edge.stand ? standBackPieces(edge.stand).map((item) => posed(item, { yaw: edge.stand.yaw, at: [edge.stand.x, 0, edge.stand.z] })) : []),
   ];

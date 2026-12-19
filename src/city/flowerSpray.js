@@ -1,4 +1,4 @@
-// 灌木上的花：在指定線旁的灌木外表撒小花卡（兩片交叉），整張圖併成一次繪製、高度是絕對值（GROUND_FIXED）；只有設定了 CITY.flowerSpray 的地點（見 docs/技術規範.md 第 9 節第 106 條）。
+// 灌木上的花：在指定線旁的灌木外表撒一簇簇小花卡（兩片交叉），整張圖併成一次繪製、高度是絕對值（GROUND_FIXED）；只有設定了 CITY.flowerSpray 的地點（見 docs/技術規範.md 第 9 節第 106 條）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";
@@ -11,14 +11,23 @@ const TURN = Math.PI * 2;
 const between = ([low, high], t) => low + (high - low) * t;
 const nearLine = (x, z, line, reach) => line.some((point, index) => index > 0 && distanceToSegment(x, z, line[index - 1], point) < reach);
 
+function clusterAt(centre, seed, S) {
+  return Array.from({ length: S.cluster.count }, (_, k) => {
+    const salt = seed * S.cluster.count + k;
+    const offset = (axis) => (hash(salt, S.seed + 5 + axis) * 2 - 1) * S.cluster.spread;
+    return { x: centre.x + offset(0), y: centre.y + offset(1), z: centre.z + offset(2), size: between(S.size, hash(salt, S.seed + 2)), yaw: hash(salt, S.seed + 3) * Math.PI, cell: S.cells[Math.floor(hash(salt, S.seed + 4) * S.cells.length)] };
+  });
+}
+
 function flowersOn(shrub, index, S) {
   const [reach, tall] = [S.shrub.reach * shrub.scale * S.surface, S.shrub.height * shrub.scale];
   const middle = groundAt(shrub.x, shrub.z) + (shrub.y ?? 0) + tall / 2;
-  return Array.from({ length: S.perShrub }, (_, k) => {
+  return Array.from({ length: S.perShrub[QUALITY.id] }, (_, k) => {
     const seed = index * S.seedStep + k;
     const [turn, rise] = [hash(seed, S.seed) * TURN, between(S.rise, hash(seed, S.seed + 1))];
-    return { x: shrub.x + Math.cos(turn) * Math.cos(rise) * reach, z: shrub.z + Math.sin(turn) * Math.cos(rise) * reach, y: middle + Math.sin(rise) * (tall / 2) * S.surface, size: between(S.size, hash(seed, S.seed + 2)), yaw: hash(seed, S.seed + 3) * Math.PI, cell: S.cells[Math.floor(hash(seed, S.seed + 4) * S.cells.length)] };
-  });
+    const centre = { x: shrub.x + Math.cos(turn) * Math.cos(rise) * reach, z: shrub.z + Math.sin(turn) * Math.cos(rise) * reach, y: middle + Math.sin(rise) * (tall / 2) * S.surface };
+    return clusterAt(centre, seed, S);
+  }).flat();
 }
 
 function cardsOf({ x, y, z, size, yaw, cell }) {

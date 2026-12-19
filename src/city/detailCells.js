@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { DETAIL } from "./cityConfig.js";
+import { CITY, DETAIL } from "./cityConfig.js";
+
+// 見 docs/技術規範.md 第 9 節第 113 條：CITY.detailReach（radius、keep）讓這個城市的立面細部（冷氣、窗框等）蓋得近一點；沒設照舊用 DETAIL。
+const REACH = { radius: CITY.detailReach?.radius ?? DETAIL.radius, keep: CITY.detailReach?.keep ?? DETAIL.keep };
 
 const keyOf = (cx, cz) => `${cx},${cz}`;
 const cellOf = (value) => Math.floor(value / DETAIL.cell);
@@ -15,14 +18,14 @@ function groupByCell(buildings) {
 }
 
 function wantedKeys(player) {
-  const reach = Math.ceil(DETAIL.radius / DETAIL.cell);
+  const reach = Math.ceil(REACH.radius / DETAIL.cell);
   const [cx, cz] = [cellOf(player.x), cellOf(player.z)];
   const keys = [];
   for (let dx = -reach; dx <= reach; dx += 1) {
     for (let dz = -reach; dz <= reach; dz += 1) {
       const centre = [(cx + dx + 0.5) * DETAIL.cell, (cz + dz + 0.5) * DETAIL.cell];
       const distance = Math.hypot(centre[0] - player.x, centre[1] - player.z);
-      if (distance <= DETAIL.radius) keys.push({ key: keyOf(cx + dx, cz + dz), centre, distance });
+      if (distance <= REACH.radius) keys.push({ key: keyOf(cx + dx, cz + dz), centre, distance });
     }
   }
   return keys.sort((a, b) => a.distance - b.distance);
@@ -36,7 +39,7 @@ export function createDetailCells(buildings, start, obstacles) {
 
   function dropFar(player) {
     built.forEach((entry, key) => {
-      if (Math.hypot(entry.centre[0] - player.x, entry.centre[1] - player.z) <= DETAIL.keep) return;
+      if (Math.hypot(entry.centre[0] - player.x, entry.centre[1] - player.z) <= REACH.keep) return;
       group.remove(entry.object);
       entry.object.children.forEach((child) => child.geometry.dispose());
       obstacles.delete(key);

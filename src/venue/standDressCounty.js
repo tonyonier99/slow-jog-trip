@@ -58,8 +58,8 @@ function roofTop(spec) {
   const { height, thick, span, depth, overhang } = STYLE.roof;
   const centre = spec.rows * STANDS.tread - depth / 2 + STAND_DETAIL.county.roofLip - overhang / 2;
   const top = height + thick;
-  const { height: rise, thick: wall } = DRESSING.parapet;
-  const steel = paintKey(STAND_DETAIL.county.truss.color);
+  const { height: rise, thick: wall, color } = DRESSING.parapet;
+  const steel = paintKey(color);
   const [front, back] = [centre - depth / 2, centre + depth / 2];
   return [
     ...[front + wall / 2, back - wall / 2].map((z) => box(steel, [span, rise, wall], [0, top, z])),

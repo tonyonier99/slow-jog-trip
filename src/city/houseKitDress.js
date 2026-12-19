@@ -10,6 +10,8 @@ import { pushModel, pushTiledBox, pushTiledPanel, pushTwoSided, tileOf } from ".
 import { WEAR } from "./houseFrontConfig.js";
 
 const FULL = QUALITY.id === "high";
+// 見 docs/技術規範.md 第 9 節第 113 條：CITY.kitAc 指定冷氣室外機用哪個模型（逢甲精緻版用 acLow，15 公尺外看不出差別、省三角形）；沒設照舊。
+const AC = CITY.kitAc ?? (FULL ? "ac" : "acLow");
 const tone = (hex) => new THREE.Color(hex);
 const WHITE = tone(0xffffff);
 const pickTone = (list, seed, salt) => tone(list[Math.floor(hash(seed, salt) * list.length)]);
@@ -67,7 +69,7 @@ export function kitCage(kit, frame, rect, seed) {
 }
 
 export function kitCooler(kit, frame, rect, seed) {
-  const name = FULL ? "ac" : "acLow";
+  const name = AC;
   const { width, height } = sizeOf(kit, name);
   const top = rect.low - K.cooler.drop;
   pushModel(kit, name, frame, [rect.right - width / 2, top - height, K.cooler.gap], pickTone(K.cooler.tints, seed, K.salts.coolerTone));
@@ -124,7 +126,7 @@ export function kitBalcony(kit, frame, length, storey, traits, seed, depth = DET
   pushTiledBox(kit, frame, span, [floor - slab, floor], [0, depth], WHITE, tileOf(kit, K.balcony.slabTile));
   if (hash(seed, K.salts.solid) < K.balcony.solidShare) pushParapetWall(kit, frame, span, floor, depth, traits.wall);
   else pushRailing(kit, frame, span, floor, depth);
-  pushModel(kit, FULL ? "ac" : "acLow", frame, [inset + DETAIL.balcony.inset + sizeOf(kit, "acLow").width / 2, floor, K.cooler.gap], WHITE);
+  pushModel(kit, AC, frame, [inset + DETAIL.balcony.inset + sizeOf(kit, "acLow").width / 2, floor, K.cooler.gap], WHITE);
 }
 
 export function kitAwning(kit, edge, frame, color) {

@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { CITY, CROSSWALK, ROAD_DETAIL, ROADS } from "./cityConfig.js";
 import { tintedCopy } from "./paving.js";
 import { spreadBands } from "./pavingSpread.js";
-import { segmentsOf } from "./planMath.js";
+import { insideRing, segmentsOf } from "./planMath.js";
 import { createStrip } from "./ribbon.js";
 import { withCurbFace, withPaintWear } from "./groundWear.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
@@ -26,8 +26,17 @@ function footStrip(roads, roadClass, spec, tile, probe) {
   return strip;
 }
 
-function surfaces(roads, mats, probe) {
+// 規則見 docs/技術規範.md 第 9 節第 115 條。
+const OPEN_QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
+const turning = (ring) => ring.reduce((sum, [x, z], index) => sum + x * ring[(index + 1) % ring.length][1] - ring[(index + 1) % ring.length][0] * z, 0);
+const facingUp = (ring) => (turning(ring) < 0 ? ring : [...ring].reverse());
+function openingAsphalt(opening, strip) {
+  (opening?.rings ?? []).map(facingUp).forEach((ring) => strip.triangles(OPEN_QUAD.map((index) => ({ x: ring[index][0], z: ring[index][1] })), ROADS.lane.lift));
+}
+
+function surfaces(roads, mats, probe, opening) {
   const asphalt = createStrip(mats.asphalt.userData.tile, { across: Boolean(CITY.roadTracks) });
+  openingAsphalt(opening, asphalt);
   const stone = createStrip(mats.paving.userData.tile);
   const group = new THREE.Group();
   roads.forEach(({ road, profile }) => {
@@ -82,24 +91,24 @@ const CENTRE_SNAP = 0.01;
 const centreRuleOf = (road) => (CITY.centreLines ?? []).find((rule) => rule.name === road.name) ?? null;
 const centreOffsets = (rule) => (rule.gap ? [-rule.gap / 2, rule.gap / 2] : [0]).map((offset) => ({ offset, dashed: rule.dashed }));
 
-function paintLines(entry, lines, strip, probe) {
+function paintLines(entry, lines, strip, probe, hole) {
   const { road, profile, index } = entry;
   lines.forEach(({ offset, dashed }) => {
     offsetPieces(road.line, offset, ROAD_DETAIL.lineStep).forEach((piece) => {
       if (dashed && piece.order % 2 === 1) return;
-      if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid))) return;
+      if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid)) || (hole && insideRing(...piece.mid, hole))) return;
       strip.quad(piece.a, piece.b, ROAD_DETAIL.lineWidth, lineY(profile));
     });
   });
 }
 
-function markings(roads, probe, yellow) {
+function markings(roads, probe, yellow, hole) {
   const strip = createStrip();
   roads.forEach((entry) => {
     if (!entry.profile.drivable || setts(entry.road)) return;
     const rule = centreRuleOf(entry.road);
-    paintLines(entry, lineOffsets(entry.profile).filter(({ offset }) => !rule || Math.abs(offset) > CENTRE_SNAP), strip, probe);
-    if (rule) paintLines(entry, centreOffsets(rule), yellow, probe);
+    paintLines(entry, lineOffsets(entry.profile).filter(({ offset }) => !rule || Math.abs(offset) > CENTRE_SNAP), strip, probe, hole);
+    if (rule) paintLines(entry, centreOffsets(rule), yellow, probe, hole);
   });
   return strip;
 }
@@ -124,11 +133,12 @@ export function buildRoads(plan, probe, mats) {
   const roads = plan.roads.map((road, index) => ({ road, index, profile: profileOf(road) })).filter(({ profile }) => profile);
   const marked = CITY.roadMarks ? markedRoads(roads, probe, CITY.roadMarks, withPaintWear) : null;
   const yellow = createStrip();
-  const paint = marked?.white ?? markings(roads, probe, yellow);
+  const opening = plan.edge?.walk?.opening ?? null;
+  const paint = marked?.white ?? markings(roads, probe, yellow, opening?.hole ?? null);
   crosswalks(plan, probe, paint);
   const group = new THREE.Group();
   if (CITY.pathLook) group.add(buildRiverPaths(plan, mats.concrete));
-  group.add(surfaces(roads, mats, probe), sidewalks(roads, probe, mats), paint.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
+  group.add(surfaces(roads, mats, probe, opening), sidewalks(roads, probe, mats), paint.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.lineColor, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   if (marked) group.add(...marked.extra);
   if (!yellow.isEmpty()) group.add(yellow.mesh(withPaintWear(new THREE.MeshStandardMaterial({ color: ROAD_DETAIL.centreYellow, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   return group;

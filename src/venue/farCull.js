@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 105 條（CITY.lowFarCull：流暢版把場館裡又小又矮的東西在遠處收起來；沒設就照舊）。
+// 規則見 docs/技術規範.md 第 9 節第 105 條（CITY.lowFarCull：流暢版把場館裡又小又矮的東西在遠處收起來；沒設就照舊）；第 110 條：CITY.highFarCull 同一套給精緻版用，沒設就照舊。
 import * as THREE from "three";
 import { CITY } from "../city/cityConfig.js";
 import { QUALITY } from "../quality.js";
@@ -31,9 +31,9 @@ function candidates(roots, look) {
 }
 
 export function lowFarCull(roots) {
-  const look = CITY.lowFarCull;
+  const look = { low: CITY.lowFarCull, high: CITY.highFarCull }[QUALITY.id];
   const group = new THREE.Group();
-  if (!look || QUALITY.id !== "low") return group;
+  if (!look) return group;
   roots.forEach((root) => root.updateMatrixWorld(true));
   const items = candidates(roots, look);
   group.userData.rebuild = (center) => {

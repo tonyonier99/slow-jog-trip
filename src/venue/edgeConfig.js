@@ -107,7 +107,8 @@ export const EDGE = Object.freeze({
       Object.freeze({ road: "海岸路", from: 3.05, to: 6.95, clip: Object.freeze([-70, 100, -60, 125]) }),
     ]),
     palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([87, 53.76]), height: 0.95, base: Object.freeze({ band: 0.35, stone: 0.6, depth: 0.5, cap: Object.freeze([0.55, 0.08]) }) }),
-    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150 }),
+    // 規則見 docs/技術規範.md 第 9 節第 115 條。
+    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, open: Object.freeze({ ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }) }),
     bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1 }),
     plantings: Object.freeze({
       treeClear: 2,
@@ -115,10 +116,13 @@ export const EDGE = Object.freeze({
       tints: Object.freeze([0x55743b, 0x67853f, 0x4b6834, 0x5f7d45]),
       trees: Object.freeze([
         Object.freeze({ from: Object.freeze([-125.3, 43.0]), to: Object.freeze([-41.1, 109.0]), every: 6, scale: 1.25 }),
+        Object.freeze({ from: Object.freeze([65.6, 84.7]), to: Object.freeze([154.0, -10.2]), every: 5, scale: 1.3 }),
+        Object.freeze({ from: Object.freeze([69.9, 88.8]), to: Object.freeze([158.3, -6.1]), every: 5, scale: 1.3 }),
+        Object.freeze({ from: Object.freeze([74.3, 92.9]), to: Object.freeze([162.7, -2.0]), every: 5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.1, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.2, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
-        Object.freeze({ from: Object.freeze([105.5, -252.5]), to: Object.freeze([105.6, -252.6]), every: 5, scale: 1.35 }),
+        Object.freeze({ from: Object.freeze([105.5, -252.5]), to: Object.freeze([105.6, -252.6]), every: 5, scale: 1.6 }),
         Object.freeze({ from: Object.freeze([69.1, -240]), to: Object.freeze([79, -252.5]), every: 7, scale: 1.15 }),
         Object.freeze({ from: Object.freeze([101, -281]), to: Object.freeze([119.6, -305]), every: 8, scale: 1.2 }),
         Object.freeze({ from: Object.freeze([116.0, -275.0]), to: Object.freeze([135.6, -300.3]), every: 6.4, scale: 1.05 }),

@@ -3,7 +3,7 @@ import { QUALITY } from "../quality.js";
 import { ARCADE_BLOCK } from "./schoolBlocksConfig.js";
 import { archFill, faceBox, facePipe, facesOf, louverWindow, stations } from "./schoolFaces.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 88、91 條。
+// 規則見 docs/技術規範.md 第 9 節第 88、91、115 條。
 const louvers = (face, u) => ARCADE_BLOCK.floors.map((floor) => louverWindow(face, [u, floor + ARCADE_BLOCK.window.sill], ARCADE_BLOCK.window)).flat();
 
 function baysOf(length) {
@@ -17,7 +17,7 @@ function longFace(face, length) {
   const { piers, bays } = baysOf(length);
   const segments = QUALITY.id === "low" ? arch.lowSegments : arch.segments;
   return [
-    faceBox("arcBeige", face, [0, length], [arch.top, height], [0, out]),
+    faceBox("arcCoping", face, [0, length], [arch.top, height], [0, out]),
     ...piers.map((u) => faceBox("arcBeige", face, [u - pier / 2, u + pier / 2], [0, arch.top], [0, out])),
     ...bays.flatMap((span) => archFill("arcBeige", face, span, arch.top, segments, [0, out])),
     ...bays.flatMap(([left, right]) => louvers(face, (left + right) / 2)),
@@ -36,7 +36,7 @@ export function arcadePieces(length, depth) {
   const face = facesOf(length, depth);
   return [
     box("arcBay", [length, height, depth], [length / 2, 0, depth / 2]),
-    box("arcBeige", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
+    box("arcCoping", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
     ...longFace(face.road, length),
     ...longFace(face.campus, length),
     ...endFace(face.south, depth),

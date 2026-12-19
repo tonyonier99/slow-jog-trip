@@ -3,22 +3,22 @@ const pair = (a, b) => Object.freeze([a, b]);
 
 export const WALL_WEATHER = Object.freeze({
   streak: Object.freeze({ columns: 1.6, stretch: 0.18, from: 0.45, to: 0.8, reach: 1.4, patch: 0.3, depth: 0.9, color: 0x66625a }),
-  splash: Object.freeze({ height: 0.75, rag: 0.35, depth: 0.45, color: 0x7a7060 }),
-  moss: Object.freeze({ foot: 0.55, top: 0.3, scale: 1.3, from: 0.55, to: 0.78, depth: 0.55, color: 0x3f4a2a }),
+  splash: Object.freeze({ height: 0.75, rag: 0.35, depth: 0.6, color: 0x6f675a }),
+  moss: Object.freeze({ foot: 0.7, top: 0.3, scale: 1.3, from: 0.55, to: 0.78, depth: 0.55, color: 0x3f4a2a }),
   blot: Object.freeze({ scale: 0.22, range: pair(0.74, 1.02) }),
 });
 
 export const WALL_SKIN = Object.freeze({
   plaster: Object.freeze({ texture: "white_stucco_02", tile: 4.5, mean: 0.62, depth: 0.3 }),
   pebble: Object.freeze({ texture: "river_small_rocks", tile: 1.2, mean: 0.36, contrast: 1.0 }),
-  stone: Object.freeze({ texture: "japanese_stone_wall", tile: 2.2, tint: 0x9c9a94, gain: 2.2 }),
+  stone: Object.freeze({ texture: "japanese_stone_wall", tile: 2.2, tint: 0xaba9a1, gain: 2.2 }),
   bands: Object.freeze({
     period: 18, segment: 9, paint: 0.92, chip: 0.05, chipDepth: 0.16,
     blue: pair(0.05, 0.17), sage: pair(0.05, 0.16), sageFrom: 0.62,
     wash: Object.freeze({ at: 0.66, tilt: 0.4, width: 0.16, from: 0.4 }),
-    colors: Object.freeze({ blue: 0x7488c4, sage: 0xa9b2bd, sand: 0xd6c4a2, blush: 0xd8b3a3 }),
+    colors: Object.freeze({ blue: 0x7488c4, sage: 0xa9b2bd, sand: 0xddd2bc, blush: 0xdcc8bb }),
   }),
-  deep: Object.freeze({ foot: 0.38, swing: 0.5, blue: pair(0.03, 0.08), color: 0x3d4245 }),
+  deep: Object.freeze({ foot: 0.38, swing: 0.5, blue: pair(0.03, 0.08), color: 0x34423a }),
   rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.75, calm: Object.freeze({ size: 0.05, from: 0.25, to: 0.9, share: 0.6, wide: 2.6, bump: 0.08 }), growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.68, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
   dim: pair(0.86, 1.0),
   dimScale: 0.12,
@@ -27,8 +27,8 @@ export const WALL_SKIN = Object.freeze({
 });
 
 export const RAIL_SKIN = Object.freeze({
-  post: Object.freeze({ texture: "white_stucco_02", tint: 0xf4f2ea }),
-  bar: Object.freeze({ texture: "painted_metal_004", tint: 0xa8574f, roughness: 0.5 }),
+  post: Object.freeze({ texture: "white_stucco_02", tint: 0xe8e5dc }),
+  bar: Object.freeze({ texture: "painted_metal_004", tint: 0x94453e, roughness: 0.65 }),
 });
 
 export const HILL_ASPHALT = Object.freeze({
@@ -36,11 +36,11 @@ export const HILL_ASPHALT = Object.freeze({
   street: 0.35,
   fade: pair(14, 40),
   grey: 0.35,
-  oxide: 0xb4b0a6,
+  oxide: 0xaaaaa6,
   edge: Object.freeze({ rag: 1.6, ragWidth: 0.5 }),
-  alligator: Object.freeze({ scale: 2.6, line: 0.09, patch: 0.3, from: 0.55, to: 0.8, edge: 1.2, depth: 0.6 }),
+  alligator: Object.freeze({ scale: 2.6, line: 0.09, patch: 0.3, from: 0.55, to: 0.8, edge: 1.2, depth: 0.5 }),
   damp: Object.freeze({ scale: 0.18, depth: 0.16 }),
-  leaves: Object.freeze({ texture: "scattered_leaves_009", tile: 2.2, tint: 0xd2c8ae, edge: 1.4, scale: 0.7, from: 0.52, to: 0.85, inner: 0.85, innerBy: Object.freeze({ low: 0.3 }), street: 0.3, roughness: 0.95 }),
+  leaves: Object.freeze({ texture: "scattered_leaves_009", tile: 2.2, tint: 0xaba595, edge: 1.4, scale: 0.7, from: 0.52, to: 0.85, inner: 0.5, innerBy: Object.freeze({ low: 0.3 }), street: 0.3, roughness: 0.95 }),
   clear: Object.freeze([Object.freeze({ at: pair(-102, 40), radius: 19 }), Object.freeze({ at: pair(-97, 71), radius: 15 }), Object.freeze({ at: pair(-75, 89), radius: 12 })]),
   moss: Object.freeze({ scale: 0.6, depth: 0.55, color: 0x4b5530 }),
 });
@@ -50,7 +50,7 @@ export const PAINT_WEAR = Object.freeze({ scale: 0.9, wornFrom: 0.25, wornTo: 0.
 const layer = (texture, tile, far, tint, extra = {}) => Object.freeze({ texture, tile, far, tint, ...extra });
 const floor = ({ grass, grassTint, grassFrom, dirtFrom, leafTint }) => Object.freeze({
   leaves: layer("scattered_leaves_009", 2.6, 2.9, leafTint),
-  dirt: layer("ground_102", 3.2, 3.1, 0x857563, { scale: 0.09, from: dirtFrom, to: dirtFrom + 0.18 }),
+  dirt: layer("ground_102", 3.2, 3.1, 0x7b7165, { scale: 0.09, from: dirtFrom, to: dirtFrom + 0.18 }),
   grass: layer(grass, 2.3, 2.7, grassTint, { scale: 0.11, from: grassFrom, to: grassFrom + 0.3, share: 0.9 }),
   tuft: Object.freeze({ scale: 1.6, from: 0.55, depth: 0.5 }),
   shade: pair(0.72, 1.06),
@@ -59,14 +59,14 @@ const floor = ({ grass, grassTint, grassFrom, dirtFrom, leafTint }) => Object.fr
   bump: Object.freeze({ depth: 0.35, fade: pair(3, 10) }),
 });
 
-export const FOREST_FLOOR = floor({ grass: "leafy_grass", grassTint: 0x8f9a72, grassFrom: 0.5, dirtFrom: 0.56, leafTint: 0x8a8670 });
+export const FOREST_FLOOR = floor({ grass: "leafy_grass", grassTint: 0x8f9a72, grassFrom: 0.5, dirtFrom: 0.56, leafTint: 0x7d796a });
 const PATCHY = Object.freeze({
   bare: Object.freeze({ scale: 0.16, from: 0.6, share: 0.85, tint: 0x8c7b66 }),
   dry: Object.freeze({ scale: 0.22, from: 0.45, share: 0.7, tint: 0xc8b98a }),
   clump: Object.freeze({ scale: 0.9, from: 0.62, depth: 0.55, relief: 1.5, color: 0x3e4a26 }),
   roll: Object.freeze({ scale: 0.12, step: 0.5, depth: 0.16, light: pair(0.6, -0.8) }),
 });
-export const VERGE_FLOOR = Object.freeze({ ...floor({ grass: "grass_004", grassTint: 0x9aa684, grassFrom: 0.28, dirtFrom: 0.64, leafTint: 0x9a9678 }), patchy: PATCHY });
+export const VERGE_FLOOR = Object.freeze({ ...floor({ grass: "grass_004", grassTint: 0x9aa684, grassFrom: 0.28, dirtFrom: 0.64, leafTint: 0x8d8975 }), patchy: PATCHY });
 
 export const SURFACE_GRIME = Object.freeze({
   key: "props",
@@ -117,7 +117,7 @@ export const SHRINE_PLASTER = Object.freeze({
 export const HOUSE_WEAR_LOOK = Object.freeze({
   homeWalls: Object.freeze(["rectangular_facade_tiles", "white_stucco_02", "beige_wall_001", "tw_small_tile"]),
   home: Object.freeze({
-    streak: Object.freeze({ from: 0.45, to: 0.82, columns: 2.6, stretch: 0.09, depth: 0.42, reach: 2.6 }),
+    streak: Object.freeze({ from: 0.45, to: 0.82, columns: 2.6, stretch: 0.09, depth: 0.55, reach: 2.6 }),
     splash: Object.freeze({ height: 0.6, rag: 0.3, depth: 0.38 }),
     repaint: Object.freeze({ share: 0.4, reach: 6, width: 2.2, height: 2.6, tone: pair(0.86, 1.06) }),
   }),

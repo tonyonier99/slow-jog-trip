@@ -170,7 +170,8 @@ export const JUMP_PIT = Object.freeze({
 });
 
 export const SURROUNDS = Object.freeze({
-  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: 0x4a8a6a }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
+  // 見 docs/技術規範.md 第 9 節第 113 條：逢甲球場照 B26 改成較飽和的綠。
+  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: 0x139a4c, basketball: 0x0f9c46, handball: 0x0f9c46, multi: 0x0f9c46 }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
   pool: Object.freeze({ lift: 0.03, color: 0x3aa6cf, roughness: 0.12, rim: 0.5 }),
   line: Object.freeze({ width: 0.1, lift: 0.01, color: 0xf2f0ea }),
   wall: Object.freeze({ height: 1.5, thick: 0.2, radius: 0.3, step: 0.8 }),

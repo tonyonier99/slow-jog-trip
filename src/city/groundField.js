@@ -63,8 +63,9 @@ function naturalHeights(grid, frame) {
   return heights;
 }
 
-function ringDistance(x, z, ring) {
-  const edge = ring.reduce((best, point, index) => Math.min(best, distanceToSegment(x, z, point, ring[(index + 1) % ring.length])), Infinity);
+// faces 寫 "none" 的邊（兩塊墊高地相接、不立牆）不算牆邊，那裡的格子照樣墊高，不留一道溝（見 docs/技術規範.md 第 9 節第 111 條）；沒給 faces 照舊。
+function ringDistance(x, z, ring, faces = []) {
+  const edge = ring.reduce((best, point, index) => (faces[index] === "none" ? best : Math.min(best, distanceToSegment(x, z, point, ring[(index + 1) % ring.length]))), Infinity);
   return insideRing(x, z, ring) ? -edge : edge;
 }
 
@@ -154,10 +155,10 @@ function closestOnLine(x, z, line) {
 function withLedges(heights, natural, frame, ledges) {
   const out = Float32Array.from(heights);
   const ground = { ...frame, heights: natural };
-  ledges.forEach(({ ring, base, rise, flat, blend }) => {
+  ledges.forEach(({ ring, base, rise, flat, blend, faces }) => {
     const open = openRing(ring);
     eachCell(frame, open, frame.cell, (index, x, z) => {
-      if (!insideRing(x, z, open) || -ringDistance(x, z, open) < GROUND.terraceWall.inset) return;
+      if (!insideRing(x, z, open) || -ringDistance(x, z, open, faces) < GROUND.terraceWall.inset) return;
       const { distance, point } = closestOnLine(x, z, base);
       const w = fade(distance, flat, blend);
       out[index] += (gridHeight(ground, ...point) + rise - out[index]) * w;

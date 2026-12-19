@@ -13,7 +13,7 @@ const POND_MIRROR = Object.freeze({
   reach: 160,
   sky: 0.55,
   share: 0.9,
-  light: 1.3,
+  light: 1.7,
   soft: 0.05,
   blur: Object.freeze({ taps: 5, spread: 0.014, grain: 0.55, drift: 0.12, jitter: 0.02 }),
   skyPatch: Object.freeze({ dim: 0.3, share: 0.6, scale: 0.32, drift: 0.05 }),
@@ -30,7 +30,7 @@ const POND_MIRROR = Object.freeze({
   window: Object.freeze({ from: 0.4, shade: 0.55 }),
   tree: 0x24341f,
   wall: 0xbdb8ad,
-  farShade: 0.4,
+  farShade: 0.6,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
   shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 3.2, color: 0x737a4c, share: 0.7 }) }),
 });
@@ -42,7 +42,7 @@ const STYLES = Object.freeze({
   kamogawa: Object.freeze({ water: 0x36402f, texture: "japanese_stone_wall", tile: 2.4, tint: 0xc9c6bd, coping: 0x5a5853, drop: 1.3, streamDrop: 0.8, run: 1.6, rail: null, verge: Object.freeze({ from: 0.5, width: 2.8, color: 0x8fa56a }), bridge: Object.freeze({ guard: 0x6b5a48, solid: false }) }),
   yuigahama: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: Object.freeze({ guard: 0xe4e6e2, solid: false }) }),
   chishang: Object.freeze({ water: 0x2f4034, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
-  fengchia: Object.freeze({ water: 0x2b3128, texture: "japanese_stone_wall", tile: 2.2, tint: 0xb3ada2, coping: 0xbdb9b0, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE, mirror: POND_MIRROR }),
+  fengchia: Object.freeze({ water: 0x2b3128, texture: "japanese_stone_wall", tile: 2.2, tint: 0xb3ada2, coping: 0x6e695f, copingSize: Object.freeze({ width: 0.3, shift: 0.05, lift: 0.03 }), drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE, mirror: POND_MIRROR }),
   meilun: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: GREY_BRIDGE }),
   meilunshan: Object.freeze({ water: 0x3a4a3c, ...CONCRETE, drop: 2.2, streamDrop: 1, run: 0, rail: PIPE_RAIL, verge: null, bridge: GREY_BRIDGE }),
   qijiaochuan: Object.freeze({ water: 0x34453a, ...CONCRETE, ...CHANNEL_CONCRETE, wear: true, railDress: true, flow: RIVER_FLOW, shallow: SHALLOW_STREAM, drop: 3, streamDrop: 3, run: 1.5, rail: PIPE_RAIL, verge: null, bridge: Object.freeze({

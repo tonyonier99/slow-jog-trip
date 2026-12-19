@@ -1,5 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 85 條（各棟大樓牆面：牆色、磁磚分割、樓層線、窗框、女兒牆、落水管；顏色與尺寸照 sv/ 街景目測，是推測）。
 // tones 要跟該棟 look 的 tone 完全一樣才會套到（比對頂點色）。
+// 見 docs/技術規範.md 第 9 節第 113 條：各棟 lift 照街景照片背光面明度逐棟校正（第 110 條 keepShade 後整體偏暗）；逢甲智慧創新港自己一組粉紅磚色。
 const tile = (size, spec = {}) => Object.freeze({ size: Object.freeze(size), joint: 0.004, grout: 0.8, tone: 0.06, offset: 0.5, ...spec });
 const band = (color, height, shade = 0.75) => Object.freeze({ color, height, shade });
 const parapet = (color, coping = 0x8a8984) => Object.freeze({ color, coping, copingHeight: 0.12, stain: 0.18, reach: 1.6 });
@@ -12,21 +13,22 @@ const WASH = tile([1.2, 0.8], { joint: 0.008, grout: 0.8, tone: 0.03, offset: 0 
 
 export const HALL_SKINS = Object.freeze({
   fengchia: Object.freeze([
-    skin([0xebe4d0], { name: "理學大樓", base: 0xe7dfc8, grain: 0.07, tile: WASH, band: band(0xc3bdae, 0.32), frame: 0xa7abad, parapet: parapet(0xefe9da), pipes: pipes(4), lift: 1.99 }),
-    skin([0xdcdbd5], { name: "土木水利館", base: 0xdad9d2, grain: 0.06, tile: WASH, band: band(0x9e9d97, 0.55), frame: 0x5f6467, parapet: parapet(0xe3e2dc, 0x77766f), pipes: pipes(5, 0x9b9d9c), lift: 1.9 }),
-    skin([0xe4e3dd], { name: "忠勤樓", base: 0xe9e8e2, tile: MOSAIC, band: band(0xc9c8c1, 0.2), frame: 0x8e9396, parapet: parapet(0xf0efe9), pipes: pipes(3), lift: 2.08 }),
-    skin([0xa7b09f], { name: "行政二館", base: 0x6f6a61, keep: 0.5, tile: SMALL_TILE, band: band(0x55524c, 0.25), frame: 0x3b3f42, parapet: parapet(0x7d796f, 0x4d4a45), pipes: pipes(4, 0x5a5c5a), lift: 1.0 }),
-    skin([0xe4e2dc], { name: "電子通訊館", base: 0xe7e5de, tile: SMALL_TILE, band: band(0xd0cec7, 0.2), frame: 0xa3a7aa, parapet: parapet(0xefeee8), pipes: pipes(4), lift: 1.99 }),
-    skin([0xe6e1d3], { name: "工學館", base: 0xe8dacd, tile: SMALL_TILE, band: band(0xcfc3b4, 0.28), frame: 0x9da2a4, parapet: parapet(0xf0e8de), pipes: pipes(4), lift: 1.9 }),
-    skin([0xd9d8d2], { name: "商學大樓", base: 0xdddcd5, tile: SMALL_TILE, band: band(0xb9b7af, 0.3), frame: 0x8f9497, parapet: parapet(0xe6e5df), pipes: pipes(3), lift: 1.81 }),
-    skin([0xb4b5b0], { name: "資訊電機館", base: 0xc9c9c3, grain: 0.06, tile: WASH, band: band(0xa3a39d, 0.35), frame: 0x9a9fa2, parapet: parapet(0xd4d4ce), pipes: pipes(4), lift: 1.63 }),
-    skin([0xebe9e3], { name: "人文社會館", base: 0xeceae3, tile: SMALL_TILE, band: band(0xd2cfc7, 0.22), frame: 0xa9adb0, parapet: parapet(0xf2f1eb), pipes: pipes(4), lift: 1.99 }),
-    skin([0xebeae4], { name: "建築館", base: 0xebe9e2, grain: 0.05, band: band(0xc8c6be, 0.3), frame: 0x8b9093, parapet: parapet(0xf1f0ea), pipes: pipes(4), lift: 1.99 }),
-    skin([0xe6e5e0], { name: "語文大樓", base: 0xa3a39d, grain: 0.08, tile: WASH, band: band(0x8a8a85, 0.35), frame: 0x5d6164, parapet: parapet(0xb3b3ad), pipes: pipes(4), lift: 1.1 }),
-    skin([0xe3e2dc], { name: "育樂館", base: 0xe6e5df, grain: 0.05, frame: 0x9a9fa2, parapet: parapet(0xeeede7), lift: 1.81 }),
-    skin([0xe8e6df], { name: "行政大樓與一般校舍（白）", base: 0xebe9e2, grain: 0.05, tile: WASH, band: band(0xcdcbc3, 0.22), frame: 0x9fa4a7, parapet: parapet(0xf1efe9), pipes: pipes(4), lift: 1.9 }),
-    skin([0xe2e1dc, 0xd6d4cd, 0xcfcac0], { name: "一般校舍", base: 0xdedcd4, grain: 0.06, tile: SMALL_TILE, band: band(0xbdbab2, 0.25), frame: 0x969b9e, parapet: parapet(0xe8e6df), pipes: pipes(4), lift: 1.72 }),
-    skin([0xa9a8a3], { name: "學思樓", base: 0xd8d7d0, grain: 0.06, tile: WASH, band: band(0xb3b2ab, 0.3), frame: 0x6f7477, parapet: parapet(0xe0dfd9, 0x8a8984), pipes: pipes(5), lift: 1.72 }),
-    skin([0xf1f1ed], { name: "科學與航太館", base: 0xf0f0ec, frame: 0xb2b6b9, parapet: parapet(0xf4f4f0), lift: 1.9 }),
+    skin([0xebe4d0], { name: "理學大樓", base: 0xe7dfc8, grain: 0.07, tile: WASH, band: band(0xc3bdae, 0.32), frame: 0xa7abad, parapet: parapet(0xefe9da), pipes: pipes(4), lift: 4.38 }),
+    skin([0xdcdbd5], { name: "土木水利館", base: 0xdad9d2, grain: 0.06, tile: WASH, band: band(0x9e9d97, 0.55), frame: 0x5f6467, parapet: parapet(0xe3e2dc, 0x77766f), pipes: pipes(5, 0x9b9d9c), lift: 3.2 }),
+    skin([0xe4e3dd], { name: "忠勤樓", base: 0xe9e8e2, tile: MOSAIC, band: band(0xc9c8c1, 0.2), frame: 0x8e9396, parapet: parapet(0xf0efe9), pipes: pipes(3), lift: 6.2 }),
+    skin([0xa7b09f], { name: "行政二館", base: 0x6f6a61, keep: 0.5, tile: SMALL_TILE, band: band(0x55524c, 0.25), frame: 0x3b3f42, parapet: parapet(0x7d796f, 0x4d4a45), pipes: pipes(4, 0x5a5c5a), lift: 2.2 }),
+    skin([0xe4e2dc], { name: "電子通訊館", base: 0xe7e5de, tile: SMALL_TILE, band: band(0xd0cec7, 0.2), frame: 0xa3a7aa, parapet: parapet(0xefeee8), pipes: pipes(4), lift: 4.38 }),
+    skin([0xe6e1d3], { name: "工學館", base: 0xe8dacd, tile: SMALL_TILE, band: band(0xcfc3b4, 0.28), frame: 0x9da2a4, parapet: parapet(0xf0e8de), pipes: pipes(4), lift: 4.18 }),
+    skin([0xd9d8d2], { name: "商學大樓", base: 0xdddcd5, tile: SMALL_TILE, band: band(0xb9b7af, 0.3), frame: 0x8f9497, parapet: parapet(0xe6e5df), pipes: pipes(3), lift: 3.98 }),
+    skin([0xb4b5b0], { name: "資訊電機館", base: 0xc9c9c3, grain: 0.06, tile: WASH, band: band(0xa3a39d, 0.35), frame: 0x9a9fa2, parapet: parapet(0xd4d4ce), pipes: pipes(4), lift: 3.59 }),
+    skin([0xebe9e3], { name: "人文社會館", base: 0xeceae3, tile: SMALL_TILE, band: band(0xd2cfc7, 0.22), frame: 0xa9adb0, parapet: parapet(0xf2f1eb), pipes: pipes(4), lift: 4.38 }),
+    skin([0xebeae4], { name: "建築館", base: 0xebe9e2, grain: 0.05, band: band(0xc8c6be, 0.3), frame: 0x8b9093, parapet: parapet(0xf1f0ea), pipes: pipes(4), lift: 4.38 }),
+    skin([0xe6e5e0], { name: "語文大樓", base: 0xa3a39d, grain: 0.08, tile: WASH, band: band(0x8a8a85, 0.35), frame: 0x5d6164, parapet: parapet(0xb3b3ad), pipes: pipes(4), lift: 2.42 }),
+    skin([0xe3e2dc], { name: "育樂館", base: 0xe6e5df, grain: 0.05, frame: 0x9a9fa2, parapet: parapet(0xeeede7), lift: 7 }),
+    skin([0xe8e6df], { name: "行政大樓與一般校舍（白）", base: 0xebe9e2, grain: 0.05, tile: WASH, band: band(0xcdcbc3, 0.22), frame: 0x9fa4a7, parapet: parapet(0xf1efe9), pipes: pipes(4), lift: 4.18 }),
+    skin([0xe2e1dc, 0xd6d4cd, 0xcfcac0], { name: "一般校舍", base: 0xdedcd4, grain: 0.06, tile: SMALL_TILE, band: band(0xbdbab2, 0.25), frame: 0x969b9e, parapet: parapet(0xe8e6df), pipes: pipes(4), lift: 3.78 }),
+    skin([0xa9a8a3], { name: "學思樓", base: 0xd8d7d0, grain: 0.06, tile: WASH, band: band(0xb3b2ab, 0.3), frame: 0x6f7477, parapet: parapet(0xe0dfd9, 0x8a8984), pipes: pipes(5), lift: 3.78 }),
+    skin([0xf0cdbd], { name: "逢甲智慧創新港", base: 0xd8b2a8, keep: 0.5, grain: 0.06, frame: 0xd9d6cf, parapet: parapet(0xe7e4dd), lift: 3.6 }),
+    skin([0xf1f1ed], { name: "科學與航太館", base: 0xf0f0ec, frame: 0xb2b6b9, parapet: parapet(0xf4f4f0), lift: 4.18 }),
   ]),
 });

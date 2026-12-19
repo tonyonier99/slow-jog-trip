@@ -18,9 +18,10 @@ export const DRESS = Object.freeze({
     rail: Object.freeze({ height: 1.05, bar: 0.07, postEvery: 1.6, rails: Object.freeze([0.12, 0.55]), color: 0x8b4f33 }),
     walkway: Object.freeze({ level: 3.2, depth: 1.4, slab: 0.3, skin: 0.06, proud: 0.03 }),
     openings: Object.freeze({ count: 4, size: Object.freeze([1.9, 1.7]), lift: 0.9 }),
-    parapet: Object.freeze({ height: 0.6, thick: 0.25 }),
+    // 規則見 docs/技術規範.md 第 9 節第 115 條。
+    parapet: Object.freeze({ height: 0.6, thick: 0.25, color: 0x8b4f33 }),
     upper: Object.freeze({ flag: Object.freeze({ x: 1.4, lift: 7.3, proud: 0.03 }), windows: Object.freeze({ xs: Object.freeze([4.1, -1.4]), size: Object.freeze([1.9, 1.4]), lift: 7.6, proud: 0.05 }) }),
-    roofLamps: Object.freeze({ count: 8, inset: 1.6, post: Object.freeze([0.14, 0.7]), head: Object.freeze([0.55, 0.42, 0.32]), tipDeg: 28, glass: 0.04 }),
+    roofLamps: Object.freeze({ count: 0, inset: 1.6, post: Object.freeze([0.14, 0.7]), head: Object.freeze([0.55, 0.42, 0.32]), tipDeg: 28, glass: 0.04 }),
     endBlock: Object.freeze({ side: -1, door: Object.freeze([1, 2.2]), inset: 3 }),
     joints: Object.freeze({ every: 7.2, width: 0.06, proud: 0.015 }),
     porch: Object.freeze({ rise: 0.18, tread: 0.28, width: 1.6, gap: 0.3, blueTop: 0.9, rail: 1, bar: 0.06, posts: 4 }),

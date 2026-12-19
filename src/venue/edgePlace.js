@@ -1,4 +1,4 @@
-import { closestOnSegment, pointsAlong, segmentsOf } from "../city/planMath.js";
+import { closestOnSegment, insideRing, pointsAlong, segmentsOf } from "../city/planMath.js";
 import { EDGE, PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { createSpace } from "./perimeterSpace.js";
 import { STANDS } from "./venueKitConfig.js";
@@ -227,9 +227,30 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const verge = steps.map((at) => [offsetAt(at, edgeFromLane), offsetAt(at, kerbAt)]);
   const plaza = [ends[0], ends[1], ...[1, 0].map((index) => offsetAt(endMarks[index], kerbAt + width - WALK.plazaReach))];
   const treeReach = QUALITY.id === "low" ? laneSpec.beyond : laneSpec.treesBeyond ?? laneSpec.beyond;
-  const median = far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] };
+  const median = openedMedian(far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] }, laneSpec.open);
   const verges = vergeOf(offsetAt, endMarks, project(near.line, sums, [frame.x, frame.z]));
-  return { strip, shoulder: verge, plaza, kerb: steps.map((at) => offsetAt(at, kerbAt)), trees: median.trees, median: median.rings, verges };
+  const medianKerbs = laneSpec.medianKerb ? kerbsAround(median.rings) : [];
+  return { strip, shoulder: verge, plaza, kerb: steps.map((at) => offsetAt(at, kerbAt)), trees: median.trees, median: median.rings, opening: median.opening, medianKerbs, verges };
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 115 條。
+function kerbsAround(rings) {
+  const key = ([x, z]) => `${x.toFixed(2)},${z.toFixed(2)}`;
+  const [starts, ends] = [new Set(rings.map((ring) => key(ring[0]))), new Set(rings.map((ring) => key(ring[1])))];
+  return rings.flatMap((ring) => [
+    [ring[0], ring[1]],
+    [ring[2], ring[3]],
+    ...(ends.has(key(ring[0])) ? [] : [[ring[3], ring[0]]]),
+    ...(starts.has(key(ring[1])) ? [] : [[ring[1], ring[2]]]),
+  ]);
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 115 條。
+function openedMedian({ rings, trees }, open) {
+  if (!open) return { rings, trees, opening: null };
+  const centre = (ring) => ring.reduce(([x, z], [px, pz]) => [x + px / ring.length, z + pz / ring.length], [0, 0]);
+  const opened = (ring) => insideRing(...centre(ring), open.ring);
+  return { rings: rings.filter((ring) => !opened(ring)), trees: trees.filter(([x, z]) => !insideRing(x, z, open.ring)), opening: { rings: rings.filter(opened), hole: open.ring } };
 }
 
 function medianOf(near, far, space, [from, to]) {

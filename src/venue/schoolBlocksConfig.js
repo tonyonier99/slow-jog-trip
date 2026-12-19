@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 88、91、99 條。
+// 規則見 docs/技術規範.md 第 9 節第 88、91、99、114、115 條。
 const span = (from, to) => Object.freeze([from, to]);
 
 export const BLOCK_COLORS = Object.freeze({
@@ -7,8 +7,9 @@ export const BLOCK_COLORS = Object.freeze({
   frameWhite: 0xf3f2ee,
   glassPale: 0x8597a2,
   roofGrey: 0x80868a,
-  arcBeige: 0xe2d3b4,
-  arcBay: 0xc98f6e,
+  arcBeige: 0xc6b29c,
+  arcBay: 0xc47c5d,
+  arcCoping: 0xb4aa9e,
   louver: 0x9a9fa2,
   louverSlat: 0x6c7276,
   pipe: 0xb4b4ae,

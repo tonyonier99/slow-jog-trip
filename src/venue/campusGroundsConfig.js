@@ -46,8 +46,10 @@ export const GROUND_LOOK = Object.freeze({
 export const LAKE_DRESS = Object.freeze({
   corridor: Object.freeze({ post: 0.2, height: 2.75, every: 2.9, beam: 0.24, roof: Object.freeze({ out: 0.45, thick: 0.22 }) }),
   deck: Object.freeze({ height: 0.14, material: "granite" }),
-  stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.55, rough: 0.35, above: 0.35, segments: Object.freeze([9, 6]), materials: Object.freeze(["granite"]), tilt: 0, run: 1, gaps: 0 }),
-  edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.22, 0.5]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 4, gaps: 0.78, salt: 70000 }),
+  stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.5, rough: 0.28, above: 0.3, segments: Object.freeze([9, 6]), detail: 1, stretch: Object.freeze([0.8, 1.35]), materials: Object.freeze(["shoreRock", "shoreRockDark"]), tilt: 0, run: 1, gaps: 0 }),
+  edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.28, 0.6]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 4, gaps: 0.78, salt: 70000 }),
+  softStones: Object.freeze({ every: 1.1, keep: 0.6, inset: Object.freeze([0.05, 0.4]), size: Object.freeze([0.25, 0.5]), squash: 0.6, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.6, tilt: 0.4, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 3, gaps: 0.5, salt: 95000 }),
+  shoreTufts: Object.freeze({ every: 1.3, keep: 0.55, out: Object.freeze([0.25, 0.7]), height: Object.freeze([0.8, 1.4]), radius: Object.freeze([0.07, 0.12]), blades: 5, lean: 0.35, spread: 0.22, run: 3, gaps: 0.45, sides: 3, material: "lotus", salt: 91000 }),
   lawnRocks: Object.freeze({ squash: 0.5, rough: 0.28, above: 0.55, segments: Object.freeze([11, 7]), material: "granite", salt: 81000 }),
   lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76]), Object.freeze([32, 238]), Object.freeze([44, 244.5]), Object.freeze([36.5, 249])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
 });
@@ -212,7 +214,9 @@ export const GROUND_SITES = Object.freeze({
       lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
     },
     { view: 140, pavilions: list({ at: at(-196, -54), yaw: SOUTH }) },
-    { view: 75, lakeDress: list({ venue: "fengchia", corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
+    { view: 75, lakeDress: list({ venue: "fengchia", rings: Object.freeze([0, 1]), corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
+    // 見 docs/技術規範.md 第 9 節第 110 條：春雨塘自己一個場地（原本跟學思湖同一個場地，走到春雨塘時看不到它的荷葉與岸邊）。
+    { view: 75, lakeDress: list({ venue: "fengchia", rings: Object.freeze([2]), spot: at(37.8, 243) }) },
     { view: 120, plates: list({ key: "qiuName", at: at(-93.5, 274.16), yaw: NORTH }), lawnDress: list({ circles: list({ at: at(-86.5, 252.7), radius: 2.3 }), stones: list({ from: at(-98.3, 250.2), to: at(-89.3, 252), count: 7 }), paths: NONE_LIST }), hedges: list({ line: Object.freeze([at(-123.5, 275.1), at(-102.5, 275.1)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-84.5, 275.1), at(-63.5, 275.1)]), scale: 0.75, lift: 0 }) },
     { view: 120, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: list({ line: Object.freeze([at(-100, 27), at(-136, 61), at(-181, 101)]), width: 1.1, seed: 3 }, { line: Object.freeze([at(-96.5, 80), at(-128, 95), at(-140, 105.5)]), width: 0.9, seed: 41 }) }) },
     // 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」（B52：草坪上一叢塊石＋一列踏石，位置推測）。

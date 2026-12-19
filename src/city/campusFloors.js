@@ -204,11 +204,13 @@ function wrapWith(floors, grain, layer) {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
     const headed = injectAfter(shader.fragmentShader, "#include <common>", head);
     const coloured = injectBefore(headed, "#include <roughnessmap_fragment>", body);
-    shader.fragmentShader = injectAfter(coloured, "#include <normal_fragment_maps>", "normal = normalize(mix(normal, nonPerturbedNormal, cfFlat));");
+    const flattened = injectAfter(coloured, "#include <normal_fragment_maps>", "normal = normalize(mix(normal, nonPerturbedNormal, cfFlat));");
+    shader.fragmentShader = floors.roughness === undefined ? flattened : injectAfter(flattened, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(floors.roughness)}, cfFlat);`);
   });
 }
 
 
+// 見 docs/技術規範.md 第 9 節第 113 條：floors.roughness 有設時，鋪面區的粗糙度統一成這個值（原本人字磚貼圖的粗糙度圖在新鋪面上留下一格格深色方塊）；沒設照舊。
 export function campusFloors(textures, layer) {
   const floors = CITY.campusFloors;
   if (!floors) return SAME;

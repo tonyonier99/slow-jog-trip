@@ -141,9 +141,17 @@ export const PLAZA_SITES = Object.freeze({
     },
     {
       view: 90,
-      benches: list(bench(-178, -81.6, SOUTH), bench(-146, -81.6, SOUTH)),
-      bins: list(at(-162, -81.6)),
+      benches: list(bench(-178, -81.6, SOUTH), bench(-146, -81.6, SOUTH), bench(-170, -81.6, SOUTH), bench(-154, -81.6, SOUTH), bench(-138, -81.6, SOUTH)),
+      bins: list(at(-162, -81.6), at(-142, -81.6)),
+      pots: list(at(-174, -81.6), at(-150, -81.6), at(-134, -81.6)),
       lamps: list(at(-186, -84), at(-162, -84), at(-138, -84)),
+    },
+    // 見 docs/技術規範.md 第 9 節第 110 條「最假 8 處」W06：學思樓西南翼底層前（照片 B77 樓前有一排盆栽與座椅）。
+    {
+      view: 40,
+      benches: list(bench(-251.5, -38.3, SOUTH), bench(-241.5, -38.3, SOUTH)),
+      bins: list(at(-246.5, -38.3)),
+      pots: list(at(-255, -38.3), at(-248.5, -38.3), at(-244.5, -38.3), at(-238, -38.3)),
     },
     { view: 90, stops: list(at(-155.3, -39.7), at(-153.7, -39.3), at(-154.6, -38.1)) },
     {

@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 57、68、88 條。
+// 規則見 docs/技術規範.md 第 9 節第 57、68、88、115 條。
 const at = (x, z) => Object.freeze([x, z]);
 const mark = (kind, from, to, width, pitch = 0, tone = null, filled = null) => Object.freeze({ kind, from: at(...from), to: at(...to), width, pitch, tone, filled: filled ? Object.freeze(filled) : null });
 
@@ -39,6 +39,7 @@ export const ROAD_TEXT = Object.freeze({
     word("路權民", -73, -46.1, -0.665),
     word("路權民", 149.1, -330.8, -0.663),
     word("路權民", 90.9, -258.3, -0.663),
+    word("路權民", 105.5, -276.97, -0.663),
     word("路岸海", 181.3, -108.2, 2.392),
     word("慢", 199.7, -128.1, 2.392),
     word("慢", 226.9, -157.4, 2.392),
@@ -56,6 +57,9 @@ export const STREET_PAINT = Object.freeze({
     mark("line", [100.1, -264.0], [117.5, -250.4], 0.15, 0, "red"),
     mark("zebra", [91.4, -251.7], [87.4, -254.7], 4),
     mark("zebra", [80.2, -260.5], [76.2, -263.5], 4),
+    mark("zebra", [113.33, -279.74], [109.39, -282.82], 4),
+    mark("zebra", [102.1, -288.52], [98.16, -291.6], 4),
+    mark("line", [92.8, -254.9], [100.1, -264.0], 0.15, 0, "red"),
     mark("bays", [127.5, -301.7], [152.9, -334.0], 2.2, 6, null, [0, 1, 2, 3, 4]),
     mark("line", [105.82, -265.67], [115.29, -258.3], 0.12, 1.2, "yellow"),
     mark("line", [103.92, -263.23], [113.39, -255.86], 0.12, 1.2, "yellow"),

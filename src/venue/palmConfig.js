@@ -4,6 +4,8 @@ export const FAN_BARK = Object.freeze({ meilun: Object.freeze({ texture: "bark_0
 
 // 規則見 docs/技術規範.md 第 9 節第 105 條：有列的場地，扇葉棕櫚多畫一圈下垂的枯葉裙、葉尖更垂（照蒲葵）；沒列的照舊。
 export const FAN_SKIRT = Object.freeze({
+  // 見 docs/技術規範.md 第 9 節第 113 條：逢甲遠處的扇葉棕櫚只少畫葉片（湖北岸視角三角形預算），不加枯葉裙。
+  fengchia: Object.freeze({ far: Object.freeze({ leaves: 14 }) }),
   meilun: Object.freeze({
     crown: Object.freeze({ tipDroop: 0.42, droop: 0.4, fan: Object.freeze([1.0, 1.35]) }),
     far: Object.freeze({ leaves: 18, skirtLeaves: 6 }),
@@ -57,7 +59,7 @@ export const COCONUT_PALM = Object.freeze({
   }),
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
   styles: Object.freeze({
-    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.93 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ droop: 0.42, elevationDeg: Object.freeze([62, -10]) }) }),
+    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.8, rings: 26 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ droop: 0.68, hang: 0.7, elevationDeg: Object.freeze([66, -20]), cross: Object.freeze([70]) }) }),
   }),
   low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
   far: Object.freeze({ segments: 4, sides: 5 }),

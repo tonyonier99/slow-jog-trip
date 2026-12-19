@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 41、91、94 條。
+// 規則見 docs/技術規範.md 第 9 節第 41、91、94、114 條。
 const at = (x, z) => Object.freeze([x, z]);
 const span = (from, to) => Object.freeze([from, to]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -14,7 +14,7 @@ export const SCHOOL_PAINT = Object.freeze({
     metal: 0x5a5e62,
     glass: 0x4a5a66,
     roofGreen: 0xb9cdc2,
-    poolPanel: 0x6f9cc0,
+    poolPanel: 0xe4e3de,
     brick: 0x8e5847,
     stone: 0x8f8f8a,
     wallGrey: 0xc9c7c0,

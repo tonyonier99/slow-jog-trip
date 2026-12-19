@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
-import { ACTIVE_CITY } from "./cityConfig.js";
+import { ACTIVE_CITY, CITY } from "./cityConfig.js";
+import { QUALITY } from "../quality.js";
 import { loadCityBark, smoothBark } from "./barkLook.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
@@ -39,10 +40,14 @@ async function loadMeshes(folder) {
   return found;
 }
 
-function filesFor(manifest, withMesh) {
-  if (!withMesh) return FAR_FILES;
+// CITY.sharpImpostor：這些樹種在這些畫質改用高解析的貼片圖（同樣的排列，只是每格像素多；見 docs/技術規範.md 第 9 節第 111 條）；沒設定照舊。
+const SHARP = CITY.sharpImpostor?.qualities.includes(QUALITY.id) ? CITY.sharpImpostor : null;
+const farFiles = (id) => (SHARP?.kits.includes(id) ? { ...FAR_FILES, impostor: SHARP.file } : FAR_FILES);
+
+function filesFor(id, manifest, withMesh) {
+  if (!withMesh) return farFiles(id);
   const bark = manifest.triangles.bark > 0 ? { bark: MESH_FILES.bark, barkNormal: MESH_FILES.barkNormal } : {};
-  return { ...FAR_FILES, leaves: MESH_FILES.leaves, ...bark };
+  return { ...farFiles(id), leaves: MESH_FILES.leaves, ...bark };
 }
 
 async function loadKit(id, withMesh) {
@@ -51,7 +56,7 @@ async function loadKit(id, withMesh) {
   const loader = new THREE.TextureLoader();
   const [meshes, ...textures] = await Promise.all([
     withMesh ? loadMeshes(folder) : Promise.resolve({}),
-    ...Object.entries(filesFor(manifest, withMesh)).map(([name, file]) => loadImage(loader, folder, name, file)),
+    ...Object.entries(filesFor(id, manifest, withMesh)).map(([name, file]) => loadImage(loader, folder, name, file)),
   ]);
   return { id, manifest, meshes, textures: Object.fromEntries(textures) };
 }

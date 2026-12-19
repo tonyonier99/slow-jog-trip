@@ -193,12 +193,12 @@ export const VENUES = Object.freeze({
     ]),
     palms: Object.freeze(row([-92, OUTER + 8.8], [92, OUTER + 8.8], 19)),
     people: Object.freeze({
-      joggers: 9,
-      walkers: 10,
+      joggers: 7,
+      walkers: 7,
       sprinters: 2,
-      strollers: 6,
+      strollers: 4,
       shuttles: Object.freeze([Object.freeze({ from: [-20, 14], to: [0, 14] }), Object.freeze({ from: [0, 22], to: [-20, 22] })]),
-      dancers: Object.freeze({ at: [64, 6], faceDeg: 180, rows: 3, columns: 4, gap: 2.2 }),
+      dancers: Object.freeze({ at: [64, 6], faceDeg: 180, rows: 2, columns: 4, gap: 2.2 }),
       spots: Object.freeze([
         item("swing", [-30, -(OUTER + 4)], 90),
         item("swing", [-26, -(OUTER + 4.6)], 90),

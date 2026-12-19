@@ -127,7 +127,9 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "遠山地形高程 Terrain Tiles（AWS 開放資料，2026-12-16 取用自 https://registry.opendata.aws/terrain-tiles）：SRTM 與 GMTED2010 地形資料由 U.S. Geological Survey 提供；ETOPO1 地形資料來自 U.S. National Oceanic and Atmospheric Administration", author: "Mapzen／Tilezen（joerd）", license: "依各資料來源標示", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md" }),
   Object.freeze({ item: "花蓮迪士尼（美崙山）近處地面高程：20公尺網格數值地形模型資料（政府資料開放平臺資料集 35430，花蓮縣圖幅 97204004、97204005）", author: "內政部", license: "政府資料開放授權條款第1版", url: "https://data.gov.tw/dataset/35430" }),
   Object.freeze({ item: "椰子樹與檳榔的羽狀葉貼圖 Free palm treeZ v3", author: "Nobiax（Yughues）", license: "CC0", url: "https://opengameart.org/node/6731" }),
-  Object.freeze({ item: "花蓮迪士尼牌坊前灌木上的花 FlowerSet001（2026-12-19 取用，1K 色彩與透明度合成一張再染成橘紅）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/view?id=FlowerSet001" }),
+  Object.freeze({ item: "花蓮迪士尼牌坊前灌木上的花 FlowerSet001（2026-12-19 取用，1K 色彩與透明度合成一張再染成橘紅；第十三輪起改用下一項，檔案還在專案裡）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/view?id=FlowerSet001" }),
+  Object.freeze({ item: "花蓮迪士尼主殿左側灌木上的花：Periwinkle Plant 漫射貼圖 periwinkle_plant_diff_2k.jpg（2026-12-19 取用，只切兩朵五瓣花、黑底去背、染成橘色做圖集）", author: "Amal Kumar（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/periwinkle_plant" }),
+  Object.freeze({ item: "花蓮迪士尼流暢版近處樹的高解析貼片圖：Island Tree 01／02、Jacaranda Tree、Tree Small 02 等原本的樹模型重新烘成每格 512 再縮成 384（2026-12-19 取用 1K 模型）", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/models/trees" }),
   Object.freeze({ item: "香蕉葉貼圖 Tropical Environment Pack v2.0", author: "3 Tier Digital Studios（Ron Kapaun）", license: "CC0", url: "https://opengameart.org/content/3td-tropical-environment-pack-v20" }),
 ]);
 
