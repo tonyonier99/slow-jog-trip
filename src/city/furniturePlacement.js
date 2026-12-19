@@ -142,7 +142,7 @@ function pillarPlacements(plan, probe) {
 function polesAlong(road, index, probe) {
   const profile = profileOf(road);
   if (!profile) return [];
-  const side = index % 2 === 0 ? -1 : 1;
+  const side = CITY.poleSides?.[road.name] ?? (index % 2 === 0 ? -1 : 1);
   const edge = profile.carriage / 2 + (profile.sidewalk ? POLES.inset : -POLES.inset);
   return offsetPieces(road.line, side * edge, POLES.spacing)
     .map((piece) => ({ x: piece.a[0], z: piece.a[1], yaw: yawOf(piece.dir), transformer: hash(index * 17 + piece.order, 9) < POLES.transformerShare }))
@@ -152,9 +152,12 @@ function polesAlong(road, index, probe) {
 
 const poleFree = (x, z) => (CITY.poleFree ?? []).some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
+// CITY.poleRoads：只在這些路名立電桿；CITY.poleSides：指定某條路的電桿在哪一側（見 docs/技術規範.md 第 9 節第 103 條）；沒設定就照舊。
+const poleRoad = (road) => POLES.classes.includes(road.class) && (!CITY.poleRoads || CITY.poleRoads.includes(road.name));
+
 function polePlacements(plan, probe) {
   if (!CITY.poles || (QUALITY.id === "low" && CITY.polesLow === false)) return { poles: [], wires: [] };
-  const runs = plan.roads.map((road, index) => (POLES.classes.includes(road.class) ? polesAlong(road, index, probe) : []));
+  const runs = plan.roads.map((road, index) => (poleRoad(road) ? polesAlong(road, index, probe) : []));
   const wires = runs.flatMap((run) => run.slice(1).map((pole, at) => [run[at], pole])).filter(([from, to]) => Math.hypot(to.x - from.x, to.z - from.z) <= POLES.maxSpan);
   return { poles: runs.flat(), wires };
 }

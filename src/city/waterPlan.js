@@ -27,12 +27,14 @@ const holds = ({ box, bands }, x, z) =>
 const midOf = ([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 const POND_LOOK = Object.freeze({ drop: WATERSIDE.pondDrop, run: 0, rail: false, verge: false });
+// 見 docs/技術規範.md 第 9 節第 101 條「草坡池岸」：區域設 soft 的水塘，岸邊是草坡直接下水（沿用沙岸的斜坡做法），沒設照舊。
+const SOFT_LOOK = Object.freeze({ drop: WATERSIDE.pondDrop, run: WATERSIDE.softBank.run, rail: false, verge: false, sand: true, slope: WATERSIDE.softBank.kind });
 const CANAL_LOOK = Object.freeze({ drop: BANK.drop, run: 0, rail: true, verge: false });
 const RIVER_LOOK = Object.freeze({ drop: BANK.drop, run: BANK.run, rail: true, verge: true });
 
 export const SAND_LOOK = Object.freeze({ run: SHORE.bankRun, rail: false, verge: false, sand: true });
 export const STREAM_LOOK = Object.freeze({ drop: BANK.streamDrop, run: 0, rail: false, verge: false });
-export const poolLook = (pool) => (pool.pond ? POND_LOOK : pool.narrow ? CANAL_LOOK : RIVER_LOOK);
+export const poolLook = (pool) => (pool.soft ? SOFT_LOOK : pool.pond ? POND_LOOK : pool.narrow ? CANAL_LOOK : RIVER_LOOK);
 export const poolAt = (pools, x, z) => pools.find((pool) => !pool.sea && holds(pool, x, z)) ?? null;
 
 const perimeterOf = (ring) => ring.reduce((sum, [x, z], index) => sum + Math.hypot(ring[(index + 1) % ring.length][0] - x, ring[(index + 1) % ring.length][1] - z), 0);
@@ -77,7 +79,7 @@ export function cutLine([a, b], step) {
 function poolOf(area) {
   const ring = openRing(area.ring);
   const size = ringArea(ring);
-  return { ...shapeOf(ring), sea: area.name === SHORE.seaName, area: size, narrow: (2 * size) / perimeterOf(ring) < WATERSIDE.canalWidth };
+  return { ...shapeOf(ring), sea: area.name === SHORE.seaName, area: size, narrow: (2 * size) / perimeterOf(ring) < WATERSIDE.canalWidth, soft: Boolean(area.soft) };
 }
 
 export function surveyWater(plan) {

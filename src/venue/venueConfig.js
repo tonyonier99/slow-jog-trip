@@ -86,6 +86,8 @@ const row = (from, to, count) => Array.from({ length: count }, (_, index) => Obj
 const item = (kind, at, faceDeg = 0, extra = {}) => Object.freeze({ kind, at: Object.freeze(at), faceDeg, ...extra });
 
 const OUTER = 36.5 + 8 * 1.22;
+// 美崙燈桿高度：JIS Z 9127 側邊配置 H 介於 L1·tan20° 與 L1·tan30°（L1＝場中線到燈桿的水平距離），見 docs/技術規範.md 第 9 節第 103 條。
+const MEILUN_POLES = Object.freeze({ near: 22, far: 28 });
 
 export const VENUES = Object.freeze({
   fengchia: Object.freeze({
@@ -165,7 +167,7 @@ export const VENUES = Object.freeze({
   meilun: Object.freeze({
     size: 700,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: 132.9, chute: 20 }),
-    colors: Object.freeze({ track: 0xc4505a, dZone: 0xb84a52, apron: 0x3b7656, band: 0x3b7656 }),
+    colors: Object.freeze({ track: 0xcc5f60, dZone: 0xc05a5b, apron: 0x3b7656, band: 0x3b7656 }),
     infield: Object.freeze({ surface: "meadow", length: 105, pitch: Object.freeze({ length: 100, width: 64 }) }),
     apron: Object.freeze({ width: 7, band: 0, verge: 15 }),
     start: Object.freeze({ lane: 4, along: 6 }),
@@ -189,8 +191,8 @@ export const VENUES = Object.freeze({
       item("cones", [-20, 14], -90, { count: 5, gap: 5 }),
       item("cones", [-20, 22], -90, { count: 5, gap: 5 }),
       item("flagpole", [-5.1, OUTER + 8.8], 0),
-      ...row([-70, OUTER + 9.4], [70, OUTER + 9.4], 3).map((at) => item("lightPole", at, -90)),
-      ...row([-80, -(OUTER + 30)], [80, -(OUTER + 30)], 2).map((at) => item("lightPole", at, 90)),
+      ...row([-70, OUTER + 9.4], [70, OUTER + 9.4], 3).map((at) => item("lightPole", at, -90, { height: MEILUN_POLES.near })),
+      ...row([-80, -(OUTER + 30)], [80, -(OUTER + 30)], 2).map((at) => item("lightPole", at, 90, { height: MEILUN_POLES.far })),
     ]),
     palms: Object.freeze(row([-92, OUTER + 8.8], [92, OUTER + 8.8], 19)),
     people: Object.freeze({

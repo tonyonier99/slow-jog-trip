@@ -16,22 +16,32 @@ function surface([width, height], ground) {
   return { canvas, context };
 }
 
-function drawColumn(context, text, [centre, top, bottom], width, { ink, font }) {
+// 見 docs/技術規範.md 第 9 節第 104 條「棟名加深」：stroke 是字描邊的粗細（占字高的比例），0 就不描，與原本一樣。
+function inked(context, letter, x, y, size, stroke) {
+  context.fillText(letter, x, y);
+  if (stroke <= 0) return;
+  context.lineWidth = size * stroke;
+  context.strokeText(letter, x, y);
+}
+
+function drawColumn(context, text, [centre, top, bottom], width, { ink, font, stroke = 0 }) {
   const letters = [...text];
   const size = Math.min(width, ((bottom - top) / letters.length) * TEXT.fill);
   const step = (bottom - top) / letters.length;
   context.fillStyle = css(ink);
   context.font = `${TEXT.weight} ${Math.round(size)}px ${font}`;
-  letters.forEach((letter, index) => context.fillText(letter, centre, top + step * (index + 0.5)));
+  context.strokeStyle = css(ink);
+  letters.forEach((letter, index) => inked(context, letter, centre, top + step * (index + 0.5), size, stroke));
 }
 
-function drawRow(context, text, [left, right, middle], height, { ink, font }) {
+function drawRow(context, text, [left, right, middle], height, { ink, font, stroke = 0 }) {
   const letters = [...text];
   const step = (right - left) / letters.length;
   const size = Math.min(height, step * TEXT.fill);
   context.fillStyle = css(ink);
   context.font = `${TEXT.weight} ${Math.round(size)}px ${font}`;
-  letters.forEach((letter, index) => context.fillText(letter, left + step * (index + 0.5), middle));
+  context.strokeStyle = css(ink);
+  letters.forEach((letter, index) => inked(context, letter, left + step * (index + 0.5), middle, size, stroke));
 }
 
 function drawPanels(context, text, [left, right, middle], height, { ink, font }) {
@@ -65,7 +75,7 @@ export function lanternMap({ front, back, ground, ink, aspect }) {
   return finished(canvas);
 }
 
-export function plaqueMap({ text, ground, ink, upright, aspect, frame = true, font = TEXT.font, panels = false }) {
+export function plaqueMap({ text, ground, ink, upright, aspect, frame = true, font = TEXT.font, panels = false, stroke = 0 }) {
   const short = TEXT.plaqueShort;
   const long = Math.round(short * aspect);
   const [width, height] = upright ? [short, long] : [long, short];
@@ -74,7 +84,7 @@ export function plaqueMap({ text, ground, ink, upright, aspect, frame = true, fo
   context.strokeStyle = css(ink);
   context.lineWidth = edge / 2;
   if (frame) context.strokeRect(edge / 2, edge / 2, width - edge, height - edge);
-  const pen = { ink, font };
+  const pen = { ink, font, stroke };
   if (upright) drawColumn(context, text, [width / 2, edge * 1.5, height - edge * 1.5], width - edge * 3, pen);
   else if (panels) drawPanels(context, text, [edge * 1.5, width - edge * 1.5, height / 2], height - edge * 3, pen);
   else drawRow(context, text, [edge * 1.5, width - edge * 1.5, height / 2], height - edge * 3, pen);

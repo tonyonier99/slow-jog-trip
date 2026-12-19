@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
 
-const { room: ROOM, glass: GLASS } = FACADE_LOOK;
+// 見 docs/技術規範.md 第 9 節第 104 條「遠看立面凹凸」：城市設了 facadeLook 時，用它蓋過共用的值；沒設照舊。
+const { room: ROOM } = FACADE_LOOK;
+const GLASS = { ...FACADE_LOOK.glass, ...(CITY.facadeLook?.glass ?? {}) };
 const f = (value) => value.toFixed(3);
 const vec3Of = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 const listOf = (name, colors) => `const vec3 ${name}[${colors.length}] = vec3[${colors.length}](${colors.map(vec3Of).join(", ")});`;

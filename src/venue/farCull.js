@@ -1,0 +1,45 @@
+// 規則見 docs/技術規範.md 第 9 節第 105 條（CITY.lowFarCull：流暢版把場館裡又小又矮的東西在遠處收起來；沒設就照舊）。
+import * as THREE from "three";
+import { CITY } from "../city/cityConfig.js";
+import { QUALITY } from "../quality.js";
+
+function underLod(mesh) {
+  for (let node = mesh.parent; node; node = node.parent) if (node.isLOD) return true;
+  return false;
+}
+
+function sphereOf(mesh) {
+  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  return mesh.geometry.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+}
+
+function topOf(mesh) {
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  return mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).max.y;
+}
+
+function smallLow(mesh, look) {
+  if (!mesh.isMesh || mesh.isInstancedMesh || mesh.isSkinnedMesh || underLod(mesh)) return null;
+  const sphere = sphereOf(mesh);
+  return sphere.radius <= look.radius && topOf(mesh) <= look.top ? { mesh, sphere } : null;
+}
+
+function candidates(roots, look) {
+  const found = [];
+  roots.forEach((root) => root.traverse((node) => found.push(smallLow(node, look))));
+  return found.filter(Boolean);
+}
+
+export function lowFarCull(roots) {
+  const look = CITY.lowFarCull;
+  const group = new THREE.Group();
+  if (!look || QUALITY.id !== "low") return group;
+  roots.forEach((root) => root.updateMatrixWorld(true));
+  const items = candidates(roots, look);
+  group.userData.rebuild = (center) => {
+    items.forEach(({ mesh, sphere }) => {
+      mesh.visible = Math.hypot(sphere.center.x - center.x, sphere.center.z - center.z) - sphere.radius <= look.range;
+    });
+  };
+  return group;
+}

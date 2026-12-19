@@ -109,13 +109,13 @@ function rowShrubs(plantings, space, plan) {
 const inClip = (clip, holes = []) => ([x, z]) => x >= clip[0] && x <= clip[1] && z >= clip[2] && z <= clip[3] && holes.every(([hx, hz, radius]) => Math.hypot(x - hx, z - hz) > radius);
 
 function sideWalksOf(specs, plan) {
-  return (specs ?? []).flatMap(({ road, from, to, clip, holes }) =>
+  return (specs ?? []).flatMap(({ road, from, to, clip, holes, tint = null }) =>
     plan.roads
       .filter((item) => item.name === road)
       .flatMap((item) => splitRuns([...pointsAlong(item.line, WALK.sideStep), item.line[item.line.length - 1]], inClip(clip, holes)))
       .map((run) => {
         const [inner, outer] = [offsetLine(run, from), offsetLine(run, to)];
-        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: inner };
+        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: inner, tint };
       }),
   );
 }

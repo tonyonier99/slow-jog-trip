@@ -2,21 +2,24 @@
 import { segmentsOf } from "./planMath.js";
 
 function reading(road, [x, z]) {
-  return segmentsOf(road.line).reduce((best, [[ax, az], [bx, bz]]) => {
+  const segments = segmentsOf(road.line);
+  return segments.reduce((best, [[ax, az], [bx, bz]], index) => {
     const [dx, dz] = [bx - ax, bz - az];
     const lengthSquared = dx * dx + dz * dz;
     if (lengthSquared === 0) return best;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
+    const raw = ((x - ax) * dx + (z - az) * dz) / lengthSquared;
+    const t = Math.max(0, Math.min(1, raw));
     const [cx, cz] = [ax + dx * t, az + dz * t];
     const length = Math.sqrt(lengthSquared);
     const across = ((x - cx) * dz - (z - cz) * dx) / length;
     const distance = Math.hypot(x - cx, z - cz);
-    return distance < best.distance ? { distance, across } : best;
-  }, { distance: Infinity, across: 0 });
+    const beyond = (index === 0 && raw < 0) || (index === segments.length - 1 && raw > 1);
+    return distance < best.distance ? { distance, across, beyond } : best;
+  }, { distance: Infinity, across: 0, beyond: false });
 }
 
 function sideAt(arms, point) {
-  const scored = arms.map(({ road, half }) => ({ half, ...reading(road, point) }));
+  const scored = arms.map(({ road, half }) => ({ half, ...reading(road, point) })).map((item) => (item.beyond ? { ...item, distance: Infinity } : item));
   const inner = scored.reduce((best, item) => (item.half - item.distance > best.half - best.distance ? item : best));
   return { inside: inner.distance <= inner.half, side: [inner.across, inner.half] };
 }
@@ -52,14 +55,35 @@ function patchTriangles(arms, at, spec) {
   return [...fan, ...bands];
 }
 
+function boxOf(line, pad) {
+  const xs = line.map(([x]) => x);
+  const zs = line.map(([, z]) => z);
+  return [Math.min(...xs) - pad, Math.min(...zs) - pad, Math.max(...xs) + pad, Math.max(...zs) + pad];
+}
+
+const inBox = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+
+function meetings(lanes, { touch }) {
+  const boxed = lanes.map((lane) => ({ ...lane, box: boxOf(lane.road.line, touch) }));
+  return boxed.flatMap((lane, index) => lane.road.line.filter((point) => boxed.some((other, at) => at !== index && inBox(point, other.box) && reading(other.road, point).distance <= touch)));
+}
+
+// spec.auto：設定的路口以外，自動把兩條可行車道路共用（或相距 touch 公尺內）的節點當路口；規則見第 102 條。
+function autoJunctions(lanes, junctions, auto) {
+  const taken = junctions.map(({ at, radius }) => ({ at, radius }));
+  return meetings(lanes, auto).reduce((found, point) => {
+    const near = [...taken, ...found].some(({ at, radius }) => Math.hypot(point[0] - at[0], point[1] - at[1]) < Math.max(radius, auto.apart));
+    return near ? found : [...found, { at: point, radius: auto.radius, shape: auto.shape }];
+  }, []);
+}
+
 export function junctionPatches(roads, junctions, spec, strip) {
-  junctions.forEach(({ at, radius }) => {
-    const arms = roads
-      .filter(({ profile }) => profile.drivable)
-      .map(({ road, profile }) => ({ road, half: profile.carriage / 2, lift: profile.lift }))
-      .filter(({ road, half }) => reading(road, at).distance <= half + spec.near);
+  const lanes = roads.filter(({ profile }) => profile.drivable).map(({ road, profile }) => ({ road, half: profile.carriage / 2, lift: profile.lift }));
+  const all = spec.auto ? [...junctions, ...autoJunctions(lanes, junctions, spec.auto)] : junctions;
+  all.forEach(({ at, radius, shape }) => {
+    const arms = lanes.filter(({ road, half }) => reading(road, at).distance <= half + spec.near);
     if (arms.length < 2) return;
     const lift = Math.max(...arms.map((arm) => arm.lift)) + spec.lift;
-    strip.triangles(patchTriangles(arms, at, { ...spec, reach: radius }), lift);
+    strip.triangles(patchTriangles(arms, at, { ...spec, ...shape, reach: radius }), lift);
   });
 }

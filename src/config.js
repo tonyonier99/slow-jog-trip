@@ -114,6 +114,8 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "美崙與七腳川溪沿岸補充建物外框的原始資料 A First High-quality Vector Data of Buildings in East Asian Countries（doi:10.5281/zenodo.8174931）", author: "Qian Shi 等", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
   Object.freeze({ item: "角色與動作 Universal Animation Library", author: "Quaternius", license: "CC0", url: "https://quaternius.com/packs/universalanimationlibrary.html" }),
   Object.freeze({ item: "街道物件模型、材質與天空", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
+  Object.freeze({ item: "逢甲春雨塘花圃花朵與葉片：Periwinkle Plant 漫射貼圖 periwinkle_plant_diff_1k.jpg（2026-12-19 取用，只切花朵與葉片做圖集）", author: "Amal Kumar（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/periwinkle_plant" }),
+  Object.freeze({ item: "逢甲春雨塘花圃花朵：Gazania 漫射貼圖 flower_gazania_diff_1k.jpg（2026-12-19 取用，只切花朵做圖集）", author: "James Ray Cock、Jenelle van Heerden（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/flower_gazania" }),
   Object.freeze({ item: "逢甲校內長椅 Modular Street Seating（2026-12-18 取用，只留單腳、扶手、椅背支架、座板與椅背板並減面）", author: "Stuart Attenborrow（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/modular_street_seating" }),
   Object.freeze({ item: "操場與七腳川溪的材質（橡膠跑道、草地、泥土、鍍鋅鋼、漆面金屬、塑膠、擋風布、落葉、樹皮）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
   Object.freeze({ item: "備用車輛模型 Car Kit（目前畫面上的汽車與機車都是本專案用 Blender 自製）", author: "Kenney", license: "CC0", url: "https://kenney.nl/assets/car-kit" }),

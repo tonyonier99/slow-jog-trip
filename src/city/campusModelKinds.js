@@ -74,10 +74,26 @@ function pushStruts(out, frame, span, { struts, size, color }) {
   struts.forEach(({ from, to }) => pushBeam(out, world(span[0] + from[0], from[1], from[2]), world(span[0] + to[0], to[1], to[2]), size, paint));
 }
 
+// 見 docs/技術規範.md 第 9 節第 101 條「半圓筒雨庇」：沿 out 方向伸出的半圓筒殼，內外兩面都畫。
+function pushVault(out, frame, span, { y, out: reach, sides, color }) {
+  const world = worldOf(frame);
+  const paint = tone(color);
+  const [centre, radius] = [(span[0] + span[1]) / 2, (span[1] - span[0]) / 2];
+  const point = (angle, t) => world(centre - Math.cos(angle) * radius, y + Math.sin(angle) * radius, t);
+  const normalAt = (angle, sign) => [-frame.along[0] * Math.cos(angle) * sign, Math.sin(angle) * sign, -frame.along[1] * Math.cos(angle) * sign];
+  for (let side = 0; side < sides; side += 1) {
+    const [a0, a1] = [(side / sides) * Math.PI, ((side + 1) / sides) * Math.PI];
+    const quad = [point(a0, reach[0]), point(a1, reach[0]), point(a1, reach[1]), point(a0, reach[1])];
+    pushPanel(out, quad, normalAt((a0 + a1) / 2, 1), paint);
+    pushPanel(out, quad, normalAt((a0 + a1) / 2, -1), paint);
+  }
+}
+
 export const EXTRA_KINDS = Object.freeze({
   ledges: (out, frame, span, spec) => pushLedges(out, frame, span, spec),
   guard: (out, frame, span, spec) => pushGuard(out, frame, span, spec),
   ramp: (out, frame, span, spec) => pushRamp(out, frame, span, spec),
   tank: (out, frame, span, spec) => pushTank(out, frame, span, spec),
   struts: (out, frame, span, spec) => pushStruts(out, frame, span, spec),
+  vault: (out, frame, span, spec) => pushVault(out, frame, span, spec),
 });

@@ -11,7 +11,7 @@ function lettering(spec) {
   const [wide, tall] = spec.size;
   const aspect = spec.upright ? tall / wide : wide / tall;
   const ground = spec.ground ?? null;
-  const map = plaqueMap({ text: shown(spec), ground, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font, panels: Boolean(spec.panels) });
+  const map = plaqueMap({ text: shown(spec), ground, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font, panels: Boolean(spec.panels), stroke: spec.stroke ?? 0 });
   return new THREE.MeshStandardMaterial({ map, alphaTest: ground === null ? 0.5 : 0, roughness: spec.roughness, metalness: spec.metalness });
 }
 

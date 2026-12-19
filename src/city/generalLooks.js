@@ -33,6 +33,9 @@ const MEILUN_TALL_WEST = Object.freeze([
 ]);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
+// 規則見 docs/技術規範.md 第 9 節第 105 條：忠孝樓、仁愛樓的窗加鐵窗（立面貼圖的窗格欄杆）與水泥色雨遮。
+const HUALIEN_BARRED_DETAIL = Object.freeze({ ...HUALIEN_SCHOOL_DETAIL, hood: 1 });
+const HUALIEN_HOODS = list(0xcfccc4, 0xc6c3bb);
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
 
 const MEILUN_LANE = Object.freeze({
@@ -71,6 +74,7 @@ export const GENERAL_LOOKS = Object.freeze({
     ...MEILUN_TALL_WEST.map(({ at, levels, wall, tone }) => look({ at, within: 5, levels, wall, tone, grille: false, roofBands: list(), detail: TOWER })),
     look({ at: list(-40, -155), within: 22, levels: 2, wall: "white_stucco_02", tone: 0xefede7, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "藝能大樓", wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(Object.freeze({ color: HUALIEN_ARTS_PARAPET, height: 0.9 })), detail: HUALIEN_SCHOOL_DETAIL }),
+    look({ names: list("忠孝樓", "仁愛樓"), wall: "white_stucco_02", tones: HUALIEN_CREAM, canopies: HUALIEN_HOODS, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_BARRED_DETAIL }),
     look({ names: HUALIEN_SCHOOL, wall: "white_stucco_02", tones: HUALIEN_CREAM, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-150, -120), within: 150, ...MEILUN_LANE }),
     look({ at: MEILUN_NORTH_ROW.at, within: MEILUN_NORTH_ROW.within, ...MEILUN_LANE }),

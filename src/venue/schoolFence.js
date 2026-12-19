@@ -1,6 +1,6 @@
 import { beam, box, piece, posed } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
-import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE, SCHOOL_SIGN } from "./schoolFrontConfig.js";
+import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE, SCHOOL_SIGN } from "./schoolFrontConfig.js";
 import { hash } from "../city/planMath.js";
 import { fenceSegments, inward } from "./schoolFrontPlan.js";
 
@@ -106,7 +106,13 @@ function pillarJoints([width, height, depth], low) {
 export function pillarPieces({ at, yaw }) {
   const [width, height, depth] = GATE_PILLAR.size;
   const { base } = GATE_PILLAR;
-  const local = [box("stone", [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("brick", [width, height - base.height, depth], [0, base.height, 0]), ...pillarJoints(GATE_PILLAR.size, base.height)];
+  const local = [box(base.material, [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("brick", [width, height - base.height, depth], [0, base.height, 0]), ...pillarJoints(GATE_PILLAR.size, base.height)];
+  return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
+}
+
+export function postPieces({ at, yaw }) {
+  const { size, cap, material, capMaterial } = GATE_POST;
+  const local = [box(material, size, [0, 0, 0]), box(capMaterial, [size[0] + cap, cap, size[2] + cap], [0, size[1], 0])];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 

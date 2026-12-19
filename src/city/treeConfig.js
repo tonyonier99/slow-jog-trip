@@ -44,9 +44,9 @@ export const TREE_BARK = Object.freeze({
   normalScale: 1.4,
 });
 
-// 見 docs/技術規範.md 第 9 節第 99 條：列在這裡的城市，植物套件的樹幹改用可重複樹皮貼圖（三向投影）並磨平法線；沒列的城市照舊用套件自帶的樹皮。
+// 見 docs/技術規範.md 第 9 節第 99 條：列在這裡的城市，植物套件的樹幹改用可重複樹皮貼圖（三向投影）、樹幹碎片換成圓管（`tubes`，少於 minPiece 個三角形的碎枝片丟掉）；沒列的城市照舊用套件自帶的樹皮。
 export const BARK_BY_CITY = Object.freeze({
-  meilun: Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 1.15 }),
+  meilun: Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 1.15, tubes: Object.freeze({ minPiece: 24, bins: 5, rings: 8, sides: 7, radiusShare: 0.6, minRadius: 0.035, tipShare: 0.45, groundTo: 0.3, flare: 0.35, flareSpan: 4, reach: 1.5, childShare: 0.85, trunkMin: 0.15 }) }),
 });
 
 export const TREE_LITTER = Object.freeze({

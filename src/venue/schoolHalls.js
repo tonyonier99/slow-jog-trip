@@ -78,7 +78,7 @@ function windowRow(from, to, lift, face, out, curtain) {
       box("sash", [wide, mullion, 0.03], [x, lift + height * POOL_HALL.rows.transom, front]),
     ];
   };
-  const pane = (x, wide) => [box("sash", [wide + mullion * 2, height + mullion * 2, out / 2], [x, lift - mullion, face]), box("glass", [wide, height, out], [x, lift, face + Math.sign(out) * 0.01]), ...bars(x, wide)];
+  const pane = (x, wide) => [box("sash", [wide + mullion * 2, height + mullion * 2, Math.abs(out) / 2], [x, lift - mullion, face]), box("glass", [wide, height, Math.abs(out)], [x, lift, face + Math.sign(out) * 0.01]), ...bars(x, wide)];
   return [...xs.flatMap((x) => pane(x, width)), ...pane((glassFrom + to) / 2, to - glassFrom - mullion * 4)];
 }
 

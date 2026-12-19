@@ -17,9 +17,9 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const EDGE_BIKE = () => EDGE[CITY.venue].bikePath;
 const WHITE = 0xffffff;
 
-function paverMaterial(textures) {
-  const { texture, tint, roughness } = WALK.pavers;
-  return new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint, roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+function paverMaterial(textures, color = WALK.pavers.tint) {
+  const { texture, roughness } = WALK.pavers;
+  return new THREE.MeshStandardMaterial({ ...textures.set(texture), color, roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 }
 
 function stripQuads(flat, strip, lift) {
@@ -30,10 +30,17 @@ function stripQuads(flat, strip, lift) {
   return flat;
 }
 
-function walkMesh(walk, sideWalks, textures) {
-  const flat = sideWalks.reduce((sum, side) => stripQuads(sum, side.strip, WALK.lift), stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift));
+// 規則見 docs/技術規範.md 第 9 節第 105 條（EDGE.walks 的 tint：那幾段人行道另用一種磚色，沒設就照舊同一色）。
+function tintedWalks(sideWalks, textures) {
+  const tints = [...new Set(sideWalks.map((side) => side.tint).filter((tint) => tint !== null))];
+  return tints.map((tint) => sideWalks.filter((side) => side.tint === tint).reduce((sum, side) => stripQuads(sum, side.strip, WALK.lift), createFlat(WALK.pavers.tile)).mesh(paverMaterial(textures, tint)));
+}
+
+function walkMeshes(walk, sideWalks, textures) {
+  const plain = sideWalks.filter((side) => side.tint === null);
+  const flat = plain.reduce((sum, side) => stripQuads(sum, side.strip, WALK.lift), stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift));
   flat.quad(walk.plaza, WALK.lift);
-  return flat.mesh(paverMaterial(textures));
+  return [flat.mesh(paverMaterial(textures)), ...tintedWalks(sideWalks, textures)];
 }
 
 function painted(geometry, hex) {
@@ -81,7 +88,7 @@ function behind(line, by) {
 export function buildEdgeGround(edge, textures, plants) {
   const group = new THREE.Group();
   if (!edge) return group;
-  if (edge.walk) group.add(walkMesh(edge.walk, edge.sideWalks, textures));
+  if (edge.walk) group.add(...walkMeshes(edge.walk, edge.sideWalks, textures));
   if (edge.walk || edge.bikePaths.length > 0) group.add(roadsideMesh(edge.walk, edge.bikePaths, textures));
   const paint = buildStreetPaint(CITY.venue, bikePathLines(edge.bikePaths));
   if (paint) group.add(paint);

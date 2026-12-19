@@ -3,6 +3,7 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";
 import { ACTIVE_CITY } from "./cityConfig.js";
 import { BARK_BY_CITY, PLANT_LOOK } from "./treeConfig.js";
+import { tubeBark } from "./barkMesh.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 99 條：BARK_BY_CITY 沒列這個城市就什麼都不做，樹幹照舊。
 export const CITY_BARK = BARK_BY_CITY[ACTIVE_CITY] ?? null;
@@ -24,9 +25,7 @@ export function smoothBark(geometry) {
   const bare = new THREE.BufferGeometry();
   bare.setAttribute("position", geometry.getAttribute("position"));
   if (geometry.index) bare.setIndex(geometry.index);
-  const merged = mergeVertices(bare);
-  merged.computeVertexNormals();
-  return merged;
+  return tubeBark(mergeVertices(bare), CITY_BARK.tubes);
 }
 
 export const BARK_VERTEX_HEAD = "varying vec3 vBarkPos;\nvarying vec3 vBarkNormal;";

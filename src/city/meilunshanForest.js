@@ -19,6 +19,9 @@ const PLANTER_MIX = Object.freeze({ shrub: 3, broad: 2, fern: 1 });
 const PLANTER_TINTS = Object.freeze([0xffffff, 0xdfe9c2, 0xc9dba6, 0xeee6b8]);
 const PLANTER_ROWS = Object.freeze(ROADSIDE.runs.filter((run) => run.kind === "planter").map((run) => Object.freeze({ line: run.line, side: run.side, offset: run.offset, segment: PLANTER.segment, lift: PLANTER.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.45, 0.75), mix: PLANTER_MIX, herbScale: range(0.55, 0.85), tints: PLANTER_TINTS })));
 
+// 忠烈祠主殿草坡靠預覽路線那面（陡坡）種一排灌木，照 C16 路邊是灌木覆蓋的坡；線的兩端由主殿外框（中心 -90.8, 57.3、轉向 -0.94）的本地座標 (-7, -7.3)～(-7, 9) 換算，見 docs/技術規範.md 第 9 節第 102 條。
+const MOUND_ROWS = Object.freeze([Object.freeze({ line: ring([-89.04, 47.35], [-102.21, 56.97]), side: 1, offset: 0, lift: 0.4, spacing: 1.4, scale: range(1.8, 2.6) })]);
+
 // 起跑點一帶（石坡與楔形地）：街景 C31、C36 是細高、淺灰樹幹的中型樹，不是大榕樹，見 docs/技術規範.md 第 9 節第 98 條。
 const START_WOODS = Object.freeze({ name: "start", ring: ring([30, 38], [100, 38], [100, 112], [30, 112]), edge: Object.freeze({ tall: 3, canopy: 2, round: 1 }), deep: Object.freeze({ tall: 3, canopy: 2 }), scales: Object.freeze({ edge: range(0.75, 1.0), deep: range(0.85, 1.15) }) });
 
@@ -26,6 +29,14 @@ const ZONES = Object.freeze([
   START_WOODS,
   Object.freeze({ name: "pines", ring: ring([-125, -112], [-52, -112], [-38, -76], [-44, -10], [-125, -10]), edge: Object.freeze({ pine: 1 }), deep: Object.freeze({ pine: 1 }), open: 0.75, crownKits: Object.freeze(["pine"]), hedge: true }),
   Object.freeze({ name: "hill", ring: ring([-36, 86], [4, 86], [14, 30], [24, -60], [34, -172], [0, -186], [-26, -150], [-34, -60], [-38, 30]), edge: Object.freeze({ tall: 5, canopy: 2, spread: 1 }), deep: Object.freeze({ tall: 4, canopy: 2, banyan: 1 }), open: 0.45 }),
+]);
+
+// 預覽路線中心 2.5 公尺內、或下停車場邊上會塞滿第三人稱鏡頭的樹（gen_hill11/treescan.mjs 掃出來的位置），見 docs/技術規範.md 第 9 節第 102 條。
+const CAMERA_CLEARINGS = Object.freeze([
+  Object.freeze({ at: Object.freeze([-68, 100]), radius: 5 }),
+  Object.freeze({ at: Object.freeze([35.9, 75.8]), radius: 1 }),
+  Object.freeze({ at: Object.freeze([14.7, 91.9]), radius: 1 }),
+  Object.freeze({ at: Object.freeze([10.9, 93.6]), radius: 1 }),
 ]);
 
 export const FOREST = Object.freeze({
@@ -39,10 +50,11 @@ export const FOREST = Object.freeze({
     Object.freeze({ at: Object.freeze([64.5, 65.5]), radius: 6 }),
     ...SHRINE.clearings,
     Object.freeze({ at: Object.freeze([-20.5, 79.5]), radius: 3.4 }),
+    ...CAMERA_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
   groves: Object.freeze([START_SLOPE.ring]),
-  rows: PLANTER_ROWS,
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS]),
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,
@@ -52,17 +64,18 @@ export const FOREST = Object.freeze({
   edge: Object.freeze({ gap: range(0.9, 2.4), spacing: 7, jitter: 0.4, scale: range(0.95, 1.35), kits: BROAD, obstacle: 0.45, meshes: 15, fade: NEAR_FADE, look: Object.freeze({ tight: true }) }),
   deep: Object.freeze({ bands: Object.freeze([range(4.5, 9), range(9, 15), range(15, 24), range(24, 34), range(34, 46)]), spacing: 5, jitter: 0.45, scale: range(1.05, 1.7), kits: BROAD }),
   shrub: Object.freeze({ gap: range(0.25, 3.2), spacing: HIGH ? 1.6 : 2.4, jitter: 0.45, scale: range(1.2, 2.6), meshes: 6, fade: NEAR_FADE }),
-  herb: Object.freeze({ gap: range(0.05, 2.6), spacing: HIGH ? 0.9 : 1.9, jitter: 0.45, broadShare: 0.35, fern: range(0.9, 1.6), broad: range(1.1, 1.9), range: HIGH ? 70 : 26 }),
+  herb: Object.freeze({ gap: range(0.05, 2.6), spacing: HIGH ? 0.9 : 1.9, jitter: 0.45, broadShare: 0, fern: range(0.9, 1.6), broad: range(1.1, 1.9), range: HIGH ? 70 : 26 }),
   crown: Object.freeze({ spacing: 5.5, open: 0.25, jitter: 0.3, lift: 2.4, scale: range(1.05, 1.35), kits: Object.freeze(["canopy", "round"]), range: 40, classes: Object.freeze(["lane", "path"]) }),
   // 林子深處的灌木只種在 pines、hill 兩區（見第 98 條）。
   deepShrub: Object.freeze({ bands: Object.freeze([range(3.2, 12), range(12, 24), range(24, 40)]), spacing: HIGH ? 3.2 : 4.5, jitter: 0.5, scale: range(1.2, 2.4), zones: Object.freeze(["pines", "hill"]) }),
   hedge: Object.freeze({ gap: range(0.15, 0.9), spacing: HIGH ? 1.1 : 1.8, jitter: 0.3, scale: range(0.9, 1.3) }),
   salt: Object.freeze({ edge: 11, deep: 23, shrub: 37, herb: 51, crown: 67, hedge: 79 }),
+  // 路邊林下不放大葉卡（清晨天光下是深藍色彎片），花台的大葉只用葉子沒被圖格裁掉的 4、5 兩格；見 docs/技術規範.md 第 9 節第 102 條。
   understory: Object.freeze({
     atlas: "assets/models/understory/atlas.webp",
     grid: Object.freeze([4, 2]),
     ferns: Object.freeze([0, 1, 2, 3]),
-    broads: Object.freeze([4, 5, 6, 7]),
+    broads: Object.freeze([4, 5]),
     cards: 2,
     alphaTest: 0.45,
     roughness: 0.85,

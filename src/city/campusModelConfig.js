@@ -45,7 +45,7 @@ export const LIBRARY_MODELS = list(
 );
 
 const ADMIN = Object.freeze({ wall: 0xeceae4, bay: 0xeeece6, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xe6e4de, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
-const ADMIN_NEAR = pair(-223.4, 254.3);
+const ADMIN_NEAR = pair(-219.9, 249.8);
 const ADMIN_ROWS = list(pair(3.7, 5.65), pair(6.95, 8.9));
 const adminBay = (span) => ({ kind: "bay", near: ADMIN_NEAR, span, y: pair(0, 10.4), from: 0, bulge: 1.8, facets: 12, wall: ADMIN.bay, glass: ADMIN.glass, rows: ADMIN_ROWS, inset: 0.02, frames: Object.freeze({ color: ADMIN.frame, width: 0.07 }) });
 const adminRibbon = ([low, high]) => ({ kind: "grid", near: ADMIN_NEAR, span: pair(-5.4, 5.4), y: pair(low, high), out: pair(1.4, 1.46), glass: ADMIN.glass, barColor: ADMIN.frame, bar: 0.07, cols: 9, rows: 2 });
@@ -66,9 +66,10 @@ export const ADMIN_MODELS = list(
   { kind: "panel", near: ADMIN_NEAR, span: pair(-1.6, 1.6), y: pair(0.3, 2.7), out: pair(1.4, 1.48), color: ADMIN.door },
 );
 
-const QIU_NEAR = pair(-97, 281.9);
+const QIU_NEAR = pair(-93.5, 277.4);
 
-const QIU = Object.freeze({ teal: 0x86bdb3, topTeal: 0x6fa79c, frame: 0xc4c8c4, ribbon: Object.freeze({ storey: 3.2, low: 0.95, high: 2.45, storeys: 4, cols: 40, door: 5.2, doorStorey: 1 }) });
+// 見 docs/技術規範.md 第 9 節第 101 條「丘逢甲綠玻璃」：彩度照 B67 降一半。
+const QIU = Object.freeze({ teal: 0x9fb8b4, topTeal: 0x89a29d, frame: 0xc4c8c4, ribbon: Object.freeze({ storey: 3.2, low: 0.95, high: 2.45, storeys: 4, cols: 40, door: 5.2, doorStorey: 1 }) });
 const qiuRibbon = (storey) => {
   const { low, high, cols, door } = QIU.ribbon;
   const y = pair(storey * QIU.ribbon.storey + low, storey * QIU.ribbon.storey + high);

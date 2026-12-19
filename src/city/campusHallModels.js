@@ -75,7 +75,7 @@ export const ZHONGQIN_EXTRA = list(
 );
 
 // 見 docs/技術規範.md 第 9 節第 89 條「行政二館東面」。
-const ANNEX_E = at(-136.7, 270.9);
+const ANNEX_E = at(-133.2, 266.4);
 export const ANNEX_EXTRA = list(
   canopy(ANNEX_E, pair(-2.2, 2.2), pair(2.8, 3.0), pair(0, 1.6), C.canopyGrey),
   steps(ANNEX_E, pair(-1.8, 1.8), 2, 0),
@@ -128,3 +128,93 @@ export const EE_EXTRA = list(
   tank(EE_S, -30, -8, 19.2),
   tank(EE_S, 20, -10, 19.2),
 );
+
+// 見 docs/技術規範.md 第 9 節第 101 條「立面元素」：照片有、遊戲原本沒有的凸出物（位置推測的在規範表裡註明）。
+const F = Object.freeze({ arcade: 0xeeede8, plant: 0xd6d5cf, archFrame: 0xe9e8e2, bizLedge: 0xd2d1cb, bizRust: 0x8a4e3c, eeLedge: 0xd9d8d2, roseTile: 0x9a4a3a, porchPost: 0x3a3330 });
+const plantRoom = (near, span, reach, roof, height = 2.8) => panel(near, span, pair(roof, roof + height), reach, F.plant, { fullOnly: true });
+const slabLines = (near, span, count, color, reach = pair(0, 0.5)) => ({ kind: "ledges", near, span, levels: storeyTops(count, 1, -0.3), thick: 0.16, out: reach, color });
+const BIZ_REACH = pair(0, 0.8);
+const VAULT = Object.freeze({ spring: 2.9, radius: 1.5, reach: 2.4, post: 0.3 });
+const vaults = (near, centres) => [
+  ...centres.map((c) => ({ kind: "vault", near, span: pair(c - VAULT.radius, c + VAULT.radius), y: VAULT.spring, out: pair(0, VAULT.reach), sides: 10, color: F.arcade, fixed: true })),
+  ...[...centres.map((c) => c - VAULT.radius), centres[centres.length - 1] + VAULT.radius].map((s) => canopy(near, pair(s - VAULT.post / 2, s + VAULT.post / 2), pair(0, VAULT.spring), pair(VAULT.reach - VAULT.post, VAULT.reach), F.arcade)),
+];
+
+const LANG_S = at(-217, 141.45);
+export const LANGUAGE_EXTRA = list(...vaults(LANG_S, [-6.4, -3.2, 0, 3.2, 6.4]), plantRoom(LANG_S, pair(-14, -7), pair(-12, -6), 16), tank(LANG_S, 12, -8, 16));
+
+const ARCH_W = at(-260.6, 140);
+export const ARCH_EXTRA = list(
+  panel(ARCH_W, pair(-3.4, -2.8), pair(0, 7.2), pair(0, 1.2), F.archFrame),
+  panel(ARCH_W, pair(2.8, 3.4), pair(0, 7.2), pair(0, 1.2), F.archFrame),
+  panel(ARCH_W, pair(-3.4, 3.4), pair(6.4, 7.2), pair(0, 1.2), F.archFrame),
+  plantRoom(ARCH_W, pair(-4, 4), pair(-14, -7), 16),
+);
+
+const BIZ_N = at(58, 273.4);
+const BIZ_NE = at(79, 272.3);
+const BIZ_S = at(58.7, 303.25);
+const BIZ_E = at(92.65, 292.5);
+export const BUSINESS_EXTRA = list(
+  slabLines(BIZ_N, pair(-12.5, 25), 10, F.bizLedge, BIZ_REACH),
+  slabLines(BIZ_NE, pair(-8, 8), 10, F.bizLedge, BIZ_REACH),
+  slabLines(BIZ_S, pair(-34, 14.5), 10, F.bizLedge, BIZ_REACH),
+  slabLines(BIZ_S, pair(20, 34), 10, F.bizLedge, BIZ_REACH),
+  panel(BIZ_E, pair(-9, 9), pair(34.6, 35.2), pair(0, 0.2), F.bizRust),
+  plantRoom(BIZ_S, pair(-6, 6), pair(-20, -12), 35.2, 3.2),
+  tank(BIZ_S, 12, -16, 35.2),
+  tank(BIZ_S, -14, -14, 35.2),
+);
+
+const EE_SOUTH = at(41.2, 198.2);
+export const EE_SLABS = list(slabLines(EE_SOUTH, pair(-49, 49), 5, F.eeLedge, pair(0, 0.45)));
+
+const COMMS_N = at(64.5, 112.3);
+export const COMMS_EXTRA = list(plantRoom(COMMS_N, pair(-18, -12), pair(-12, -6), 16), tank(COMMS_N, 10, -8, 16));
+
+// 見 docs/技術規範.md 第 9 節第 104 條「立面元素補完」：頂層半圓拱窗用階梯方塊拼出拱頂（牆色底塊蓋住原本的方窗、外圈淺色框、內圈深色玻璃）；位置對齊立面著色器的窗格（邊長 41.7 公尺切 16 格，見 facadeLayout.js baysOf）。
+const ARCH_WINDOW = Object.freeze({ sill: 7.36, top: 9.02, radius: 0.72, frame: 0.1, steps: 5, glass: 0x34393d, trim: 0xe7e4dd, patch: 0x8a6253, patchHalf: 0.9, patchOut: pair(0, 0.03), trimOut: pair(0, 0.05), out: pair(0, 0.07) });
+const archShape = (near, centre, radius, spring, out, color) => [
+  panel(near, pair(centre - radius, centre + radius), pair(ARCH_WINDOW.sill - (ARCH_WINDOW.radius + ARCH_WINDOW.frame - radius), spring), out, color),
+  ...Array.from({ length: ARCH_WINDOW.steps }, (_, index) => {
+    const [y0, y1] = [index, index + 1].map((step) => (step / ARCH_WINDOW.steps) * radius);
+    const half = Math.sqrt(radius * radius - y0 * y0);
+    return panel(near, pair(centre - half, centre + half), pair(spring + y0, spring + y1), out, color);
+  }),
+];
+const archWindow = (near, centre) => {
+  const { sill, top, radius, frame, glass, trim, patch, patchHalf, patchOut, trimOut, out } = ARCH_WINDOW;
+  const spring = top - radius;
+  return [
+    panel(near, pair(centre - patchHalf, centre + patchHalf), pair(sill - frame, top + frame), patchOut, patch),
+    ...archShape(near, centre, radius + frame, spring, trimOut, trim),
+    ...archShape(near, centre, radius, spring, out, glass),
+  ];
+};
+const INNO_BAYS = Object.freeze({ bay: 41.7 / 16, offset: 9.5, count: 16 });
+
+const INNO_N = at(78, -110.75);
+export const INNO_EXTRA = list(
+  panel(INNO_N, pair(-2.25, 2.25), pair(3.0, 3.5), pair(0, 1.4), F.roseTile),
+  panel(INNO_N, pair(-2.15, -2.05), pair(0, 3.0), pair(1.25, 1.35), F.porchPost),
+  panel(INNO_N, pair(2.05, 2.15), pair(0, 3.0), pair(1.25, 1.35), F.porchPost),
+  ...Array.from({ length: INNO_BAYS.count }, (_, index) => archWindow(INNO_N, (index + 0.5) * INNO_BAYS.bay - INNO_BAYS.offset)).flat(),
+);
+
+// 見 docs/技術規範.md 第 9 節第 104 條「立面元素補完」：電通北面西端的玻璃樓梯間（B26）、行政二館北面花磚牆（B61、B63，蓋在原本 blocks 的 screen 面前，把粗的方洞換成細格）、外牆落水管；位置推測。
+const COMMS_STAIR = at(64.5, 112.3);
+export const COMMS_STAIR_EXTRA = list(
+  panel(COMMS_STAIR, pair(17.9, 23.1), pair(0, 16.4), pair(0, 0.5), C.frame),
+  { kind: "grid", near: COMMS_STAIR, span: pair(18.2, 22.8), y: pair(0.4, 16), out: pair(0.5, 0.56), glass: C.glass, barColor: C.frame, bar: 0.08, cols: 2, rows: 10 },
+);
+const BREEZE = Object.freeze({ void: 0x3b3a36, block: 0xd9d5c9, bar: 0.11, cell: 0.4 });
+const breezeWall = (near, span, y) => ({ kind: "grid", near, span, y, out: pair(0.5, 0.53), glass: BREEZE.void, barColor: BREEZE.block, bar: BREEZE.bar, cols: Math.round((span[1] - span[0]) / BREEZE.cell), rows: Math.round((y[1] - y[0]) / BREEZE.cell) });
+const ANNEX_N = at(-153, 249.3);
+export const ANNEX_BREEZE_EXTRA = list(breezeWall(ANNEX_N, pair(-3.65, 3.65), pair(4.1, 13.2)));
+const PIPE = Object.freeze({ size: 0.14, color: 0x8e8c86 });
+const pipes = (near, spots, top) => spots.map((s) => panel(near, pair(s - PIPE.size / 2, s + PIPE.size / 2), pair(0, top), pair(0.04, 0.04 + PIPE.size), PIPE.color, { fullOnly: true }));
+export const PIPE_EXTRA = Object.freeze({
+  ee: list(...pipes(at(41.2, 198.2), [-41, -25, -9, 9, 25, 41], 18.3)),
+  business: list(...pipes(at(58.7, 303.25), [-30, -4, 24], 34.6)),
+  engineering: list(...pipes(at(-90.7, 176.3), [-23, 23], 16)),
+});

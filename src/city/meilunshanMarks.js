@@ -36,8 +36,8 @@ export const ROAD_MARKS = Object.freeze({
 const junction = (x, z, radius) => Object.freeze({ at: point(x, z), radius });
 export const ROAD_JUNCTIONS = Object.freeze([junction(87.7, 65.1, 10), junction(111.8, 54.5, 10), junction(-27.8, 147.7, 10), junction(-58.1, 163.3, 10), junction(7.3, -180.8, 5), junction(-1.7, -66.3, 5), junction(-11.8, -29.7, 5), junction(-91.2, 83.5, 5), junction(-16.8, 47.6, 5), junction(-11.7, 81.5, 5), junction(-98.9, -44.6, 5), junction(-92.9, -88.9, 5), junction(14.0, -162.4, 5), junction(13.3, -175.6, 5)]);
 
-// 路口整塊路面（見 docs/技術規範.md 第 9 節第 98 條）：沿 sides 個方向、每 step 公尺量到路面聯集的邊；rings 是內圈比例；near 是路口點離路面多近算這條路；比最高那條路再高 lift 公尺。
-export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 64, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008 });
+// 路口整塊路面（見 docs/技術規範.md 第 9 節第 98、102 條）：沿 sides 個方向、每 step 公尺量到路面聯集的邊；rings 是內圈比例；near 是路口點離路面多近算這條路；比最高那條路再高 lift 公尺；auto：沒列在 ROAD_JUNCTIONS 的地方，兩條路的節點相距 touch 公尺內就當路口（彼此至少隔 apart、半徑 radius；自動找的用較粗的 shape：24 個方向、2 圈，流暢版三角形才不超量）。
+export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 64, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008, auto: Object.freeze({ touch: 0.5, apart: 6, radius: 5, shape: Object.freeze({ sides: 24, rings: Object.freeze([0.5, 1]) }) }) });
 
 export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.32, patchTone: 0.72, seamDepth: 0.35, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, patchRag: Object.freeze({ scale: 1.1, width: 0.9 }), age: Object.freeze([0.86, 1.1]) });
 

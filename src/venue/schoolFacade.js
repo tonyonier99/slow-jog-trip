@@ -1,0 +1,96 @@
+import * as THREE from "three";
+import { beam, box, piece, plate, post } from "../city/landmarkParts.js";
+import { plaqueMap } from "../city/landmarkText.js";
+import { SCHOOL_FACADES } from "./schoolFacadeConfig.js";
+import { QUALITY } from "../quality.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 103 條：SCHOOL_FACADES 沒列這個場地就什麼都不畫。
+const LETTER_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
+
+function frameOf({ from, to, toward }) {
+  const along = [to[0] - from[0], to[1] - from[1]];
+  const length = Math.hypot(...along);
+  const dir = [along[0] / length, along[1] / length];
+  const left = [-dir[1], dir[0]];
+  const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  const sign = (toward[0] - mid[0]) * left[0] + (toward[1] - mid[1]) * left[1] >= 0 ? 1 : -1;
+  return { from, length, dir, out: [left[0] * sign, left[1] * sign] };
+}
+
+const spot = ({ from, dir, out }, s, o, y) => [from[0] + dir[0] * s + out[0] * o, y, from[1] + dir[1] * s + out[1] * o];
+
+function floorPieces(frame, y, c, topFloor) {
+  const slab = beam("white", spot(frame, 0, c.depth / 2, y), spot(frame, frame.length, c.depth / 2, y), [c.depth, c.slab]);
+  const wallMid = y + c.slab / 2 + c.parapet / 2;
+  const wall = beam(topFloor ? "white" : "concrete", spot(frame, 0, c.depth - c.wall / 2, wallMid), spot(frame, frame.length, c.depth - c.wall / 2, wallMid), [c.wall, c.parapet]);
+  const railY = y + c.slab / 2 + c.rail;
+  const rail = beam("metal", spot(frame, 0, c.depth - c.wall / 2, railY), spot(frame, frame.length, c.depth - c.wall / 2, railY), c.bar);
+  const barsY = y + c.slab / 2 + c.parapet + (c.rail - c.parapet) / 2;
+  const bars = beam("bars", spot(frame, 0, c.depth - c.wall / 2, barsY), spot(frame, frame.length, c.depth - c.wall / 2, barsY), [0.01, c.rail - c.parapet]);
+  return [slab, wall, rail, bars];
+}
+
+function corridorPieces(spec, facades) {
+  const c = facades.corridor;
+  const frame = frameOf(spec);
+  const top = spec.levels * facades.storey;
+  const floors = Array.from({ length: spec.levels }, (_, k) => floorPieces(frame, (k + 1) * facades.storey, c, k + 1 === spec.levels)).flat();
+  const count = Math.max(2, Math.round(frame.length / c.every) + 1);
+  const columns = Array.from({ length: count }, (_, k) => {
+    const [x, , z] = spot(frame, (frame.length * k) / (count - 1), c.depth - c.column / 2, 0);
+    return box("white", [c.column, top, c.column], [x, 0, z]);
+  });
+  const plinth = beam("stone", spot(frame, 0, 0.06, c.plinth / 2), spot(frame, frame.length, 0.06, c.plinth / 2), [0.12, c.plinth]);
+  return [...floors, ...columns, plinth];
+}
+
+function roofRailPieces({ ring, levels, height, every, post: thick }, storey) {
+  const y = levels * storey;
+  return ring.flatMap((a, k) => {
+    const b = ring[(k + 1) % ring.length];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const count = Math.max(2, Math.round(length / every) + 1);
+    const posts = Array.from({ length: count }, (_, i) => post("steel", thick, height, [a[0] + ((b[0] - a[0]) * i) / (count - 1), y, a[1] + ((b[1] - a[1]) * i) / (count - 1)], 6));
+    return [...posts, beam("steel", [a[0], y + height, a[1]], [b[0], y + height, b[1]], [thick * 1.5, thick * 1.5]), beam("steel", [a[0], y + height / 2, a[1]], [b[0], y + height / 2, b[1]], [thick, thick])];
+  });
+}
+
+function tankPieces({ at, levels }, { tank }, storey) {
+  const y = levels * storey;
+  const legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dz]) => box("metal", [tank.legs, tank.stand, tank.legs], [at[0] + dx * tank.radius * 0.6, y, at[1] + dz * tank.radius * 0.6]));
+  return [...legs, post("steel", tank.radius, tank.height, [at[0], y + tank.stand, at[1]], tank.sides)];
+}
+
+function stairHousePieces({ at, size, yaw, levels }, storey) {
+  const item = box("wallGrey", size, [0, 0, 0]);
+  const geometry = item.geometry.clone().rotateY(yaw).translate(at[0], levels * storey, at[1]);
+  return [piece("wallGrey", geometry)];
+}
+
+export function facadePieces(venueId) {
+  const facades = SCHOOL_FACADES[venueId];
+  if (!facades) return [];
+  return [
+    ...facades.corridors.flatMap((spec) => corridorPieces(spec, facades)),
+    ...facades.roofRails.flatMap((spec) => roofRailPieces(spec, facades.storey)),
+    ...facades.tanks.flatMap((spec) => tankPieces(spec, facades, facades.storey)),
+    ...facades.stairHouses.flatMap((spec) => stairHousePieces(spec, facades.storey)),
+  ];
+}
+
+function nameMesh({ text, corridor, share, size }, facades) {
+  const spec = facades.corridors[corridor];
+  const frame = frameOf(spec);
+  const c = facades.corridor;
+  const y = spec.levels * facades.storey + c.slab / 2 + c.parapet / 2 + facades.letters.lift;
+  const at = spot(frame, frame.length * share, c.depth + facades.letters.gap, y);
+  const map = plaqueMap({ text, ground: null, ink: facades.letters.ink, upright: false, aspect: size[0] / size[1], frame: false, font: LETTER_FONT });
+  const material = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: facades.letters.roughness, metalness: facades.letters.metalness });
+  const item = plate("letters", size, at, Math.atan2(frame.out[0], frame.out[1]));
+  return new THREE.Mesh(item.geometry, material);
+}
+
+export function facadeNames(venueId) {
+  const facades = SCHOOL_FACADES[venueId];
+  return facades && QUALITY.id !== "low" ? facades.names.map((spec) => nameMesh(spec, facades)) : [];
+}

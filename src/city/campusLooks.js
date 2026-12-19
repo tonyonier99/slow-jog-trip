@@ -1,8 +1,8 @@
 // 規則見 docs/技術規範.md 第 9 節第 49、60、79 條（逢甲校舍逐棟照維基共享資源照片；專屬模型在 campusModelConfig.js）。
 import { ADMIN_MODELS, LIBRARY_MODELS, QIU_MODELS, SCI_MODELS, WENHWA_NORTH_MODELS, WENHWA_SOUTH_MODELS, ZHONGQIN_MODELS } from "./campusModelConfig.js";
-import { EE_SPLIT, ENG_COURT } from "./campusHallLooks.js";
+import { EE_SPLIT, ENG_COURT, INNO_SHRINK } from "./campusHallLooks.js";
 import { CAMPUS_LEVELS, lifted, liftSpec } from "./campusMassConfig.js";
-import { ANNEX_EXTRA, XUESI_EXTRA, XUESI_STEPS_EXTRA, ZHONGQIN_EXTRA, xuesiTerrace } from "./campusHallModels.js";
+import { ANNEX_BREEZE_EXTRA, ANNEX_EXTRA, XUESI_EXTRA, XUESI_STEPS_EXTRA, ZHONGQIN_EXTRA, xuesiTerrace } from "./campusHallModels.js";
 const CAMPUS_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const BARE_DETAIL = Object.freeze({ ...CAMPUS_DETAIL, cooler: 0 });
 const look = (spec) => Object.freeze({ shop: false, grille: false, detail: CAMPUS_DETAIL, ...spec });
@@ -60,7 +60,7 @@ export const CAMPUS_LOOKS = Object.freeze({
       spandrels: Object.freeze({ storeys: list(1, 2, 3), color: QIU.panel, share: 0.3, out: 0.05 }),
       pilasters: Object.freeze({ every: 4.6, width: 0.42, out: 0.45, above: -3.4, color: QIU.fin }),
       brim: Object.freeze({ out: 0.65, thick: 1.2, drop: 2.9, color: QIU.band, back: 0.2 }),
-      porch: liftedPorch(list(-97, 282), { color: QIU.soffit, width: 9.5, depth: 3.2, low: 4.15, high: 5.15, post: 0.45, sign: { share: 0.86, color: QIU.sign } }),
+      porch: liftedPorch(list(-93.5, 277.5), { color: QIU.soffit, width: 9.5, depth: 3.2, low: 4.15, high: 5.15, post: 0.45, sign: { share: 0.86, color: QIU.sign } }),
       models: lifted(QIU_MODELS),
     }),
     look({
@@ -81,11 +81,11 @@ export const CAMPUS_LOOKS = Object.freeze({
       window: Object.freeze({ wide: 0.7, tall: 0.5 }),
       pilasters: Object.freeze({ every: 7.8, width: 0.55, out: 0.3, above: 0.2, color: ANNEX.mint }),
       blocks: liftedList(
-        { near: list(-156.5, 253.8), width: 8.3, low: 3.7, high: 13.6, out: 0.35, color: ANNEX.mint },
-        { near: list(-156.5, 253.8), width: 7.3, low: 4.1, high: 13.2, out: 0.5, color: ANNEX.screen, windows: Object.freeze({ rows: range(9, 4.4, 1.0), cols: 6, size: list(0.42, 0.42), color: ANNEX.hole, proud: 0.03, sill: 0, margin: 0.4, fullOnly: true }) },
+        { near: list(-153, 249.3), width: 8.3, low: 3.7, high: 13.6, out: 0.35, color: ANNEX.mint },
+        { near: list(-153, 249.3), width: 7.3, low: 4.1, high: 13.2, out: 0.5, color: ANNEX.screen, windows: Object.freeze({ rows: range(9, 4.4, 1.0), cols: 6, size: list(0.42, 0.42), color: ANNEX.hole, proud: 0.03, sill: 0, margin: 0.4, fullOnly: true }) },
       ),
-      porch: liftedPorch(list(-156.5, 253.8), { color: ANNEX.canopy, width: 13, depth: 3.0, low: 3.2, high: 3.7, post: 0.4, sign: { share: 0.02, color: ANNEX.canopy } }),
-      models: lifted(ANNEX_EXTRA),
+      porch: liftedPorch(list(-153, 249.3), { color: ANNEX.canopy, width: 13, depth: 3.0, low: 3.2, high: 3.7, post: 0.4, sign: { share: 0.02, color: ANNEX.canopy } }),
+      models: lifted([...ANNEX_EXTRA, ...ANNEX_BREEZE_EXTRA]),
     }),
     look({
       name: "逢甲大學圖書館",
@@ -128,5 +128,6 @@ export const CAMPUS_ADDITIONS = Object.freeze({
     ...XUESI_WING.map(({ name, ring: wing }) => Object.freeze({ name, use: "university", levels: CAMPUS_LEVELS[name], ring: wing })),
     ...EE_SPLIT,
     ENG_COURT,
+    INNO_SHRINK,
   ]),
 });

@@ -14,8 +14,8 @@ export const GRASS_LOOK = Object.freeze({
 
 export const GROUND_LOOK = Object.freeze({
   fengchia: Object.freeze({
-    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xf2f4a4 }),
-    dryShare: 0.45,
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xdcd89c }),
+    dryShare: 1,
     stripeShare: 0.45,
     edgeShare: 0.55,
     spots: Object.freeze([spot(-44, 0, 6, 4, 0.2), spot(44, 0, 6, 4, 0.2), spot(22.5, 16, 15, 5, 0.12), spot(-8, -22, 9, 6, 0.1)]),

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { CITY } from "../city/cityConfig.js";
-import { FAN_BARK, FAN_PALM } from "./palmConfig.js";
+import { FAN_BARK, FAN_PALM, FAN_SKIRT } from "./palmConfig.js";
 
 const TAU = 2 * Math.PI;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
@@ -14,8 +14,9 @@ const unit = (v) => {
 };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const detail = (level) => {
-  if (QUALITY.id === "low") return { ...FAN_PALM.crown, ...FAN_PALM.low };
-  return level === "far" ? { ...FAN_PALM.crown, ...FAN_PALM.far } : { ...FAN_PALM.crown, sides: FAN_PALM.trunk.sides };
+  const crown = { ...FAN_PALM.crown, ...(FAN_SKIRT[CITY.venue]?.crown ?? {}) };
+  if (QUALITY.id === "low") return { ...crown, ...FAN_PALM.low };
+  return level === "far" ? { ...crown, ...FAN_PALM.far } : { ...crown, sides: FAN_PALM.trunk.sides };
 };
 
 function createSink() {
@@ -103,6 +104,15 @@ function leaf(sink, top, index, seed, spec) {
   }
 }
 
+function skirt(sink, top, seed, spec) {
+  const look = FAN_SKIRT[CITY.venue]?.skirt;
+  if (!look) return;
+  const leaves = QUALITY.id === "low" ? look.lowLeaves : look.leaves;
+  const hang = { ...spec, ...look, leaves };
+  const from = add(top, [0, -look.drop, 0]);
+  Array.from({ length: leaves }, (_, leafIndex) => leaf(sink, from, leafIndex, seed + leaves, hang));
+}
+
 export function fanPalmPieces(spots, level = "near") {
   const spec = detail(level);
   return spots.map((base, index) => {
@@ -110,6 +120,7 @@ export function fanPalmPieces(spots, level = "near") {
     const seed = index + 1;
     const top = trunk(sink, base, seed, spec.sides);
     Array.from({ length: spec.leaves }, (_, leafIndex) => leaf(sink, top, leafIndex, seed, spec));
+    skirt(sink, top, seed, spec);
     return { root: [base[0], base[1]], position: sink.position, color: sink.color };
   });
 }

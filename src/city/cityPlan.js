@@ -3,6 +3,7 @@ import { calmStreets, withPavedStreets } from "./calmStreets.js";
 import { createCityCollision, createLiveObstacles, withObstacles, withSolids } from "./cityCollision.js";
 import { splitCanopies } from "./canopies.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
+import { withPlanMoves } from "./planWarp.js";
 import { placeClutter } from "./clutterPlacement.js";
 import { placeFurniture } from "./furniturePlacement.js";
 import { withInfill } from "./infill.js";
@@ -63,7 +64,7 @@ const withRoadWidths = (plan) => (CITY.roadWidths ? { ...plan, roads: plan.roads
 const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...plan, roads: plan.roads.filter((road) => !road.ghost) } : plan);
 
 export function prepareCity(source) {
-  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withRoadWidths(source)))), CITY.venue);
+  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withPlanMoves(withRoadWidths(source), CITY.planMoves)))), CITY.venue);
   const surveyed = withLevelsByName(withAdditions(measured, [...(CITY.additions ?? []), ...(CITY.backdrops ?? [])]), CITY.levelsByName, CITY.storeysByName);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);

@@ -32,7 +32,7 @@ const POND_MIRROR = Object.freeze({
   wall: 0xbdb8ad,
   farShade: 0.4,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
-  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3 }),
+  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 3.2, color: 0x737a4c, share: 0.7 }) }),
 });
 
 const STYLES = Object.freeze({
@@ -80,6 +80,7 @@ export const WATERSIDE = Object.freeze({
   deck: Object.freeze({ top: -0.02, thick: 0.9, pierStep: 20, pier: 1.2, pierShare: 0.8, pierClear: 5, guardHeight: 1.05, guardThick: 0.36, guardStep: 0.5, guardProbe: 1.6, guardGap: 0.3, solidFrom: 3.5, postStep: 3, post: 0.1, bar: 0.07, mid: 0.55 }),
   skirtTop: 0.05,
   terrace: Object.freeze({ lift: 0.7, foot: 0.35, kinds: Object.freeze({ grass: "green", gravel: "gravel", scrub: "scrub" }) }),
+  softBank: Object.freeze({ run: 0.9, kind: "green" }),
 });
 
 export const BANK = STYLES[ACTIVE_CITY];

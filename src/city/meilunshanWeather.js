@@ -107,11 +107,11 @@ export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({
 export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }) });
 
 // 忠烈祠白色台基與台階：細紋淡、凹凸小，斜看台階不會變成雜訊（見 docs/技術規範.md 第 9 節第 96 條）。
-// 牌樓柱與柱座：街景 C13、C16 是亮白色，不加石紋髒污；主殿台基側面改成淺色石砌（見 docs/技術規範.md 第 9 節第 98 條）。
+// 牌樓柱與柱座：街景 C13、C16 是亮白色，不加石紋髒污；主殿台基是草坡（照 C18、C19；見 docs/技術規範.md 第 9 節第 98、102 條）。
 export const SHRINE_PLASTER = Object.freeze({
   plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xf2efe8, meters: 2.4, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.25, relief: 0.15 }, { bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
-  platformStone: Object.freeze({ texture: "japanese_stone_wall", tint: 0xffffff, meters: 2.6 }),
+  lawnBank: Object.freeze({ texture: "grass_006", tint: 0x93a56c, meters: 1.6 }),
 });
 
 export const HOUSE_WEAR_LOOK = Object.freeze({

@@ -14,6 +14,7 @@ import { QUALITY } from "../quality.js";
 import { rampOf } from "./rampRoof.js";
 import { createSignGlowMaterial } from "./signGlow.js";
 import { createKitBuffers, hinted, houseMesh } from "./houseKitParts.js";
+import { splitByFacing } from "./kitSplit.js";
 import { kitAwning, kitBalcony, kitHomeFront, kitPipe, kitShopFront, kitTank, kitWindow } from "./houseKitDress.js";
 import { HOUSE_KIT } from "./houseKitConfig.js";
 import { pushGroundKit } from "./groundKit.js";
@@ -269,6 +270,8 @@ function pushPlainBuilding(buffers, building) {
   pushRoofKit(buffers, building, traits.share);
 }
 
+const splitFor = (buildings) => (CITY.kitSplit && buildings.some((building) => CITY.kitSplit.names.includes(building.name)) ? CITY.kitSplit : null);
+
 export function startFacadeDetail(buildings, material, labels, probe, roofs, house = null) {
   const sheet = createLabelSheet();
   const obstacles = [];
@@ -285,7 +288,7 @@ export function startFacadeDetail(buildings, material, labels, probe, roofs, hou
     },
     finish() {
       const group = new THREE.Group();
-      group.add(house ? houseMesh(buffers, house.material) : detailMesh(buffers, material), ...tiledMeshes(buffers, roofs));
+      group.add(...(house ? splitByFacing(houseMesh(buffers, house.material), splitFor(buildings)) : [detailMesh(buffers, material)]), ...tiledMeshes(buffers, roofs));
       if (buffers.glow?.position.length > 0) group.add(detailMesh(buffers.glow, createSignGlowMaterial(ROW.blade.glow)));
       if (buffers.shopGlow?.position.length > 0) group.add(detailMesh(buffers.shopGlow, createSignGlowMaterial(ROW.shopGlow.material)));
       if (labels && !sheet.isEmpty()) group.add(sheet.mesh(labels.material));

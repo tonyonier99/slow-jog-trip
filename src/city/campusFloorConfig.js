@@ -6,7 +6,7 @@ const pattern = (spec) => Object.freeze({ grain: 0.9, stain: 0.3, joint: Object.
 
 export const FLOOR_KINDS = Object.freeze({
   greyRun: pattern({ layout: "run", size: Object.freeze([0.3, 0.15]), axis: "x", tones: tones([0x9e9d98, 0.55], [0x8b8a86, 0.3], [0xb3b1ab, 0.15]) }),
-  slabMix: pattern({ layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xbdbcb6, 0.5], [0xaeada7, 0.4], [0x6f6e6a, 0.1]), joint: Object.freeze({ color: 0x77756f, width: 0.006 }) }),
+  slabMix: pattern({ layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xbdbcb6, 0.5], [0xaeada7, 0.4], [0x85847f, 0.1]), joint: Object.freeze({ color: 0x77756f, width: 0.006 }) }),
   planks: pattern({ layout: "run", size: Object.freeze([0.9, 0.15]), axis: "x", tones: tones([0x9a8b7a, 0.5], [0x857767, 0.3], [0xaa9c8b, 0.2]), joint: Object.freeze({ color: 0x55504a, width: 0.005 }) }),
   bands: pattern({ layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xaaa9a3, 0.6], [0x9d9c96, 0.4]), band: Object.freeze({ every: 9.6, width: 1.2, color: 0xdcc78c, axes: Object.freeze([1, 0]) }) }),
   redGrid: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xc56a55, 0.5], [0xb55f4c, 0.35], [0xd27c66, 0.15]), joint: Object.freeze({ color: 0x8a5a4e, width: 0.006 }), band: Object.freeze({ every: 3.0, width: 0.3, color: 0x7c3a30, axes: Object.freeze([1, 1]) }) }),
@@ -17,6 +17,8 @@ export const FLOOR_KINDS = Object.freeze({
   strips: pattern({ layout: "run", size: Object.freeze([0.6, 0.15]), axis: "z", tones: tones([0xa7a6a1, 0.35], [0x8c8b87, 0.3], [0x71706d, 0.15], [0xc0bfba, 0.2]) }),
   laneBrick: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "x", cracks: CRACKS, stain: 0.45, tones: tones([0x9a5546, 0.5], [0x87493c, 0.3], [0xa9624f, 0.2]), band: Object.freeze({ every: 6, width: 0.4, color: 0x7d7a74, axes: Object.freeze([1, 0]) }) }),
   lotPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), stain: 0.5, cracks: CRACKS, tones: tones([0x8d8b85, 0.5], [0x7a7873, 0.3], [0x9e9c96, 0.2]) }),
+  libLight: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0xb6b4ae, 0.5], [0xa4a29d, 0.35], [0xc6c4be, 0.15]) }),
+  lawnWalk: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "z", tones: tones([0xa04f3f, 0.5], [0x8e4537, 0.3], [0xb2604c, 0.2]), band: Object.freeze({ every: 4.8, width: 0.3, color: 0xc98a74, axes: Object.freeze([0, 1]) }) }),
   eastTile: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xc6c5bf, 0.6], [0xb8b7b1, 0.4]), joint: Object.freeze({ color: 0x8d8b85, width: 0.005 }) }),
 });
 
@@ -36,10 +38,12 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "redGrid", rect: rect(-84, 142, -22, 195) }),
       Object.freeze({ kind: "libGrey", rect: rect(-92, 195, 8, 292) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-62, 205, -45, 218) }),
-      Object.freeze({ kind: "purpleHerring", rect: rect(-112, 250, -66, 272.3) }),
+      Object.freeze({ kind: "purpleHerring", rect: rect(-108.5, 245.5, -62.5, 267.8) }),
       Object.freeze({ kind: "redPaver", rect: rect(-15, 133, 92, 156) }),
       Object.freeze({ kind: "strips", rect: rect(60, 30, 108, 205) }),
       Object.freeze({ kind: "eastTile", rect: rect(88, 235, 124, 305) }),
+      Object.freeze({ kind: "libLight", rect: rect(1, 214, 19.5, 284) }),
+      Object.freeze({ kind: "lawnWalk", rect: rect(-190, 20, -92, 108), only: "paving" }),
       Object.freeze({ kind: "lotPaver", rect: rect(-10, 137, 89, 160), only: "lot" }),
       Object.freeze({ kind: "redPaver", rect: rect(-266, 273, -180, 303), only: "lot" }),
       Object.freeze({ kind: "laneBrick", rect: rect(-22, 146, 93, 153.5), only: "road" }),

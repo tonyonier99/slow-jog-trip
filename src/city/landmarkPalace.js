@@ -1,6 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 71、81 條：中國宮殿式祠堂與石牌樓，零件沿用 landmarkTimber／landmarkRoof，只換材質。
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, piece, posed } from "./landmarkParts.js";
+import { mound, moundOpening } from "./landmarkPalaceMound.js";
 import { steps, tiledRoof } from "./landmarkRoof.js";
 import { brackets, ceiling, columns, frieze, friezeDepth, railing, stairs } from "./landmarkTimber.js";
 import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
@@ -53,10 +54,11 @@ export function palace(fit) {
   const xs = steps(P.bays, -body[0], body[0]);
   const bays = xs.slice(1).map((to, index) => ({ from: xs[index], to }));
   const roof = tiledRoof({ ...P.roof, half: [fit.width / 2, fit.depth / 2], base: wallTop - T.eave.drop, body, soffit: wallTop, steps: P.roofSteps });
+  const base = P.mound ? mound(platform, floor) : [box(P.paint.platform ?? P.paint.base, [platform[0] * 2, floor, platform[1] * 2], [0, 0, 0]), ...approach(platform, floor)];
+  const opening = P.mound ? moundOpening(P.mound) : P.ramp.width + 2 * (P.sideStairs.width + P.sideStairs.gap);
   return [
-    box(P.paint.platform ?? P.paint.base, [platform[0] * 2, floor, platform[1] * 2], [0, 0, 0]),
-    ...approach(platform, floor),
-    ...repaint(railing(platform.map((value) => value - T.railing.post), floor, P.ramp.width + 2 * (P.sideStairs.width + P.sideStairs.gap)), P.paint.stone),
+    ...base,
+    ...repaint(railing(platform.map((value) => value - T.railing.post), floor, opening), P.paint.stone),
     ...columns(xs, [-body[1], body[1]], floor, P.columnHeight, P.column),
     ...walls(body, bays, floor, top),
     ...repaint([...frieze(body, top), ...brackets(body, top, P.bracket), ceiling(body, top)], P.paint.carving),

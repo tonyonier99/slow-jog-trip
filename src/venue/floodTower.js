@@ -18,8 +18,9 @@ function lampBank() {
   return [...cells.flat(), box("steel", [spanX + frame, spanY + frame, frame], [0, -spanY / 2 - frame / 2, -lamps.housing - frame / 2])];
 }
 
-export function floodTowerPieces() {
-  const { height } = KIT.lightPole;
+// 燈桿高度可由場地的 kit 項目自己給（height），沒給照 KIT.lightPole.height（規則見 docs/技術規範.md 第 9 節第 103 條）。
+export function floodTowerPieces(item = {}) {
+  const height = item.height ?? KIT.lightPole.height;
   const { pole, arm, lamps, tipDeg } = FLOOD_TOWER;
   const spanX = lamps.columns * (lamps.size[0] + lamps.gap);
   const armLevel = height - (lamps.rows * (lamps.size[1] + lamps.gap)) / 2 - arm.drop;

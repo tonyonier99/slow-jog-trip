@@ -6,7 +6,7 @@ import { hash } from "./planMath.js";
 import { decalGeometry, impostorGeometry, impostorMaterial } from "./plantImpostor.js";
 import { MESH_ONLY, barkMaterial, decalMaterial, fadeBand, leafMaterial } from "./plantMaterials.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK, PLANT_SIZES } from "./treeConfig.js";
-import { ACTIVE_CITY } from "./cityConfig.js";
+import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 
 const WHITE = new THREE.Color(0xffffff);
 
@@ -56,7 +56,9 @@ function decals(kits, groups) {
   return [placeInstances([piece], spots, { range: PLANT_LOD.decalRange })];
 }
 
-const TREE_RANGES = () => ({ meshRange: PLANT_LOD.treeMesh, far: PLANT_LOD.treeFar });
+// CITY.treeMeshRange 只會把近處實體樹的範圍縮小，沒設就照 PLANT_LOD.treeMesh（規則見 docs/技術規範.md 第 9 節第 103 條）。
+const treeMeshRange = () => (CITY.treeMeshRange && PLANT_LOD.treeMesh > 0 ? Math.min(PLANT_LOD.treeMesh, CITY.treeMeshRange) : PLANT_LOD.treeMesh);
+const TREE_RANGES = () => ({ meshRange: treeMeshRange(), far: PLANT_LOD.treeFar });
 const SHRUB_RANGES = () => ({ meshRange: PLANT_LOD.shrubMesh, far: PLANT_LOD.shrubFar });
 
 function chosenKit(kits, item) {
@@ -109,7 +111,7 @@ export function plantHedges(kits, runs) {
   const modules = runs.flatMap(modulesAlong);
   if (modules.length === 0) return [];
   const leaves = { geometry: kit.meshes.leaves, material: leafMaterial(kit, MESH_ONLY), tinted: false, loaded: true };
-  return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar })];
+  return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar, shadowReach: CITY.hedgeShadowReach ?? SKY.shadowRange })];
 }
 
 export function plantWoods(kits, placements, meshRange, fade = undefined, look = undefined) {

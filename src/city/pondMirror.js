@@ -24,9 +24,14 @@ float mirrorNoise(vec2 p) {
   return mix(mix(mirrorHash(cell), mirrorHash(cell + vec2(1.0, 0.0)), blend.x), mix(mirrorHash(cell + vec2(0.0, 1.0)), mirrorHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
 }`;
 
+// 見 docs/技術規範.md 第 9 節第 104 條「淺水透底」：shore 設了 soft 時，草坡水塘的岸邊往外 soft.reach 公尺內透出池底顏色；沒設照舊。
+const softShallow = (soft) => (soft ? `
+  float softNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.g);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(soft.color)}), softNear * ${glsl(soft.share)});` : "");
 export const mirrorShallow = ({ shore }) => `{
-  float shoreNear = 1.0 - smoothstep(0.0, 1.0, texture2D(uMirrorShore, (vMirrorWorld.xz - uMirrorFrame.xy) / uMirrorFrame.zw).r);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(shore.color)}), shoreNear * ${glsl(shore.share)});
+  vec4 mirrorShoreAt = texture2D(uMirrorShore, (vMirrorWorld.xz - uMirrorFrame.xy) / uMirrorFrame.zw);
+  float shoreNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.r);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(shore.color)}), shoreNear * ${glsl(shore.share)});${softShallow(shore.soft)}
 }`;
 
 const hitOf = (t, h, soft) => `step(0.01, ${h}) * (1.0 - smoothstep(-${glsl(soft)}, ${glsl(soft)}, mirrorSlope - (${h} - vMirrorWorld.y) / max(${t} - mirrorShift, 1.0)))`;
@@ -124,22 +129,30 @@ function skylineTexture(texture, centre, solids, trees, { bins, reach }) {
   texture.needsUpdate = true;
 }
 
-function shoreTexture(rings, { cell, reach }) {
+function shoreTexel(x, z, rings, { reach, soft }, softs) {
+  const inside = rings.findIndex((ring) => insideRing(x, z, ring));
+  if (inside < 0) return null;
+  const gapTo = (ring) => Math.min(...segmentsOf([...ring, ring[0]]).map(([a, b]) => distanceToSegment(x, z, a, b)));
+  const near = Math.round(Math.min(1, Math.min(...rings.map(gapTo)) / reach) * 255);
+  if (!soft) return [near];
+  return [near, softs.includes(inside) ? Math.round(Math.min(1, gapTo(rings[inside]) / soft.reach) * 255) : 255];
+}
+
+function shoreTexture(rings, shore, softs) {
+  const { cell } = shore;
+  const channels = shore.soft ? 2 : 1;
   const xs = rings.flat().map(([x]) => x);
   const zs = rings.flat().map(([, z]) => z);
   const [minX, minZ] = [Math.min(...xs) - cell, Math.min(...zs) - cell];
   const [width, height] = [Math.ceil((Math.max(...xs) - minX) / cell) + 2, Math.ceil((Math.max(...zs) - minZ) / cell) + 2];
-  const edges = rings.flatMap((ring) => segmentsOf([...ring, ring[0]]));
-  const data = new Uint8Array(width * height);
+  const data = new Uint8Array(width * height * channels);
   for (let row = 0; row < height; row += 1) {
     for (let col = 0; col < width; col += 1) {
-      const [x, z] = [minX + (col + 0.5) * cell, minZ + (row + 0.5) * cell];
-      if (!rings.some((ring) => insideRing(x, z, ring))) continue;
-      const gap = Math.min(...edges.map(([a, b]) => distanceToSegment(x, z, a, b)));
-      data[row * width + col] = Math.round(Math.min(1, gap / reach) * 255);
+      const texel = shoreTexel(minX + (col + 0.5) * cell, minZ + (row + 0.5) * cell, rings, shore, softs);
+      if (texel) data.set(texel, (row * width + col) * channels);
     }
   }
-  return { texture: blankTexture(data, width, height, THREE.RedFormat), frame: [minX, minZ, width * cell, height * cell] };
+  return { texture: blankTexture(data, width, height, channels === 2 ? THREE.RGFormat : THREE.RedFormat), frame: [minX, minZ, width * cell, height * cell] };
 }
 
 const treeOf = (plants, fallback) => ({ x, z, scale = 1, look }) => {
@@ -155,7 +168,7 @@ export function aimMirror(uniforms, mirror, { buildings, trees, plants }) {
   const close = ({ x, z }) => Math.hypot(x - centre[0], z - centre[1]) < mirror.reach;
   const solids = buildings.map((building) => ({ ring: building.ring, height: storeyLift(building)(building.levels * CITY.levelHeight), tone: building.tone ?? mirror.wall }));
   skylineTexture(uniforms.uMirrorSky.value, centre, solids, trees.filter(close).map(treeOf(plants, mirror.treeSize)), mirror);
-  const shore = shoreTexture(rings, mirror.shore);
+  const shore = shoreTexture(rings, mirror.shore, CITY.pondWater?.soft ?? []);
   uniforms.uMirrorShore.value = shore.texture;
   uniforms.uMirrorFrame.value.set(...shore.frame);
   uniforms.uMirrorCentre.value.set(...centre);

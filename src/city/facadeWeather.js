@@ -1,7 +1,8 @@
 import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
 
-const { weather: W } = FACADE_LOOK;
+// 見 docs/技術規範.md 第 9 節第 104 條「遠看立面凹凸」：城市設了 facadeLook 時，用它蓋過共用的值；沒設照舊。
+const W = { ...FACADE_LOOK.weather, ...(CITY.facadeLook?.weather ?? {}) };
 const f = (value) => value.toFixed(3);
 const LEVEL = f(CITY.levelHeight);
 

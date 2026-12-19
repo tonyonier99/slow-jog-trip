@@ -30,8 +30,9 @@ export const SCHOOL_PAINT = Object.freeze({
     signRed: 0xb3392f,
     bannerNavy: 0x2f4a7a,
     bannerGold: 0xd9b25a,
+    steel: 0xc3c7ca,
   }),
-  skins: Object.freeze({ tile: Object.freeze({ texture: "rectangular_facade_tiles", meters: 1.6, gain: 3.0 }) }),
+  skins: Object.freeze({ tile: Object.freeze({ texture: "rectangular_facade_tiles", meters: 1.6, gain: 3.0 }), glass: Object.freeze({ texture: null, meters: 1, roughness: 0.3, gain: 1.7 }) }),
 });
 
 export const SCHOOL_BARS = Object.freeze({ color: 0xc9cdd1, pitch: 0.12, wire: 0.28, far: Object.freeze([0.25, 0.6]), opacity: 0.97, roughness: 0.55, metalness: 0.2, diagonal: false, bars: true });
@@ -105,12 +106,15 @@ export const SCHOOL_BANNERS = Object.freeze({
 
 export const GATE_PILLAR = Object.freeze({
   size: Object.freeze([1.1, 8.4, 0.75]),
-  base: Object.freeze({ height: 1.5, grow: 0.14 }),
+  base: Object.freeze({ height: 2.2, grow: 0.14, material: "white" }),
   joints: Object.freeze({ every: 0.32, columns: 3, width: 0.018, proud: 0.006 }),
   radius: 0.7,
 });
 
 // 尺寸見 docs/技術規範.md 第 9 節第 94 條（照 1.7 公尺人物尺規縮小）。
+// 校門右側伸縮門收納端的白色門柱，規則見 docs/技術規範.md 第 9 節第 105 條（照街景 r02）。
+export const GATE_POST = Object.freeze({ size: Object.freeze([0.55, 2.3, 0.55]), cap: 0.08, material: "white", capMaterial: "concrete", radius: 0.4 });
+
 export const GUARD_HUT = Object.freeze({ size: Object.freeze([1.7, 1.6]), base: 0.8, glass: 1.35, band: 0.3, roof: Object.freeze({ out: 0.15, thick: 0.12 }), color: "white" });
 
 export const SCHOOL_SIGN = Object.freeze({ panel: Object.freeze([0.95, 1.7, 0.08]), lift: 0.45, leg: Object.freeze([0.07, 0.45]), color: "signRed", radius: 0.45 });
@@ -154,6 +158,7 @@ export const SCHOOL_FRONT = Object.freeze({
     huts: Object.freeze([Object.freeze({ at: at(113.5, -250.5), yaw: 2.478 })]),
     parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(117.5, -258.0) })]),
     pillars: Object.freeze([Object.freeze({ at: at(115.5, -260.4), yaw: 2.478 })]),
+    posts: Object.freeze([Object.freeze({ at: at(110.9, -254.4), yaw: 2.478 })]),
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
     flags: Object.freeze([Object.freeze({ at: at(158.1, -254.1), yaw: -2.255 })]),
     lawnKerbs: true,

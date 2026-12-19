@@ -1,6 +1,6 @@
 import { schoolStreetObstacles } from "./schoolStreetPlan.js";
 import { flagStops } from "./schoolYard.js";
-import { GATE_PILLAR, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
+import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -73,5 +73,5 @@ export function schoolSolids(venueId) {
 
 export function schoolObstacles(venueId) {
   const school = schoolOf(venueId);
-  return school ? [...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.flags ?? []).flatMap(flagStops), ...schoolStreetObstacles(venueId)] : [];
+  return school ? [...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.flags ?? []).flatMap(flagStops), ...schoolStreetObstacles(venueId)] : [];
 }

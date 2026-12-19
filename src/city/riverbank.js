@@ -89,15 +89,17 @@ function vergeMesh(waterside, probe, look) {
   return strip.mesh(look.strip(VERGE_KIND, color));
 }
 
-function sandMesh(waterside, look) {
+const slopeKind = (bank) => bank.slope ?? SAND_KIND;
+
+function sandMesh(waterside, look, kind) {
   const { top, slopeFoot } = WATERSIDE.wall;
-  const strip = createStrip(areaTile(SAND_KIND));
+  const strip = createStrip(areaTile(kind));
   const inward = (bank) => [-bank.out[0], -bank.out[1]];
-  waterside.banks.filter((bank) => bank.sand).forEach((bank) => {
+  waterside.banks.filter((bank) => bank.sand && slopeKind(bank) === kind).forEach((bank) => {
     strip.ramp(shifted(bank.a, bank.out, SHORE.bankLip), shifted(bank.b, bank.out, SHORE.bankLip), inward(bank), SHORE.bankLip, top, top);
     strip.ramp(bank.a, bank.b, inward(bank), (bank.run * (bank.drop + slopeFoot)) / bank.drop, top, -(bank.drop + slopeFoot));
   });
-  return strip.mesh(look.slope(SAND_KIND));
+  return strip.mesh(look.slope(kind));
 }
 
 function bedMesh(side, deepest, centre) {
@@ -112,6 +114,7 @@ export function buildRiverbank(waterside, buildings, probe, { side, centre = NO_
   if (waterside.banks.length === 0) return group;
   group.add(bedMesh(side, waterside.deepest, centre), splitIntoTiles(stoneMesh(waterside, buildings, probe, textures)), splitIntoTiles(trimMesh(waterside, probe, trim, reaches)));
   if (BANK.verge) group.add(vergeMesh(waterside, probe, look));
-  if (waterside.banks.some((bank) => bank.sand)) group.add(sandMesh(waterside, look));
+  const kinds = [...new Set(waterside.banks.filter((bank) => bank.sand).map(slopeKind))];
+  kinds.forEach((kind) => group.add(sandMesh(waterside, look, kind)));
   return group;
 }

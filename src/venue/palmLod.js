@@ -8,9 +8,12 @@ import { coconutMaterial, coconutPieces } from "./coconutPalms.js";
 import { fanPalmMaterial, fanPalmPieces } from "./venuePalms.js";
 import { PALM_LOD } from "./palmConfig.js";
 import { setSpan } from "../drawSpan.js";
+import { CITY } from "../city/cityConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 const LEVELS = Object.freeze(["near", "far"]);
+// 規則見 docs/技術規範.md 第 9 節第 103 條（CITY.palmShadowReach 沒設就照 PALM_LOD.shadowReach）。
+const SHADOW_REACH = CITY.palmShadowReach ?? PALM_LOD.shadowReach;
 const FADE = `vPalmFade = smoothstep(${(PALM_LOD.near - PALM_LOD.band).toFixed(1)}, ${PALM_LOD.near.toFixed(1)}, distance(aPalmRoot, cameraPosition.xz));`;
 const KEEP = Object.freeze({ near: "if (vPalmFade > plantBayer(gl_FragCoord.xy)) discard;", far: "if (vPalmFade <= plantBayer(gl_FragCoord.xy)) discard;" });
 
@@ -62,7 +65,7 @@ function refill(slot, player) {
       const { start, end } = slot.spans[palm];
       index.array.set(slot.full.subarray(start, end), total.used);
       const used = total.used + end - start;
-      return { used, shadowed: distance < PALM_LOD.shadowReach ? used : total.shadowed };
+      return { used, shadowed: distance < SHADOW_REACH ? used : total.shadowed };
     },
     { used: 0, shadowed: 0 },
   );

@@ -1,7 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 80 條（原本沒有照片的 11 棟，照 2010～2026 年街景逐棟改層數、牆色、窗下牆與入口；看不到的面維持通用外觀）。
 import { CAMPUS_LEVELS, lifted, liftSpec } from "./campusMassConfig.js";
 import { BUSINESS_MODELS, CIVIL_MODELS, STEP_COLORS } from "./campusModelConfig.js";
-import { CIVIL_EXTRA, EE_EXTRA, ENGINEERING_EXTRA, HUMANITIES_EXTRA } from "./campusHallModels.js";
+import { ARCH_EXTRA, BUSINESS_EXTRA, CIVIL_EXTRA, COMMS_EXTRA, COMMS_STAIR_EXTRA, EE_EXTRA, EE_SLABS, ENGINEERING_EXTRA, HUMANITIES_EXTRA, INNO_EXTRA, LANGUAGE_EXTRA, PIPE_EXTRA } from "./campusHallModels.js";
 
 const HALL_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const detail = (cooler) => Object.freeze({ ...HALL_DETAIL, cooler });
@@ -46,20 +46,23 @@ export const EE_SPLIT = Object.freeze([
 // 見 docs/技術規範.md 第 9 節第 100 條「工學館中庭」。
 export const ENG_COURT = Object.freeze({ name: "工學館", use: "university", levels: CAMPUS_LEVELS.工學館, inPlace: true, ring: eeRing([-173.2, 154.6], [-172.4, 179.4], [-171.3, 205.9], [-156.3, 205.1], [-156.3, 165.3], [-104.4, 165.3], [-104.4, 202.7], [-88.8, 201.6], [-92.2, 150.9]) });
 
+// 見 docs/技術規範.md 第 9 節第 101 條「創新港西翼」：西翼南牆照政府圖資（z −103.3，OSM −100.2）。
+export const INNO_SHRINK = Object.freeze({ name: "逢甲智慧創新港", use: "university", levels: CAMPUS_LEVELS.逢甲智慧創新港, inPlace: true, ring: eeRing([45.6, -111.1], [45.6, -103.0], [73.3, -103.4], [73.4, -90.1], [87.8, -89.4], [87.5, -110.6]) });
+
 export const HALL_LOOKS = Object.freeze({
   fengchia: Object.freeze([
     look({ name: EE_DRUM.name, wall: "brushed_concrete", tone: C.frame, window: window(0.9, 0.42), detail: detail(0) }),
-    look({ name: "商學大樓", wall: "tw_small_tile", tone: C.tile, window: window(0.7, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(3), color: C.rustBand, share: 0.3, out: 0.04 }), models: lifted(BUSINESS_MODELS) }),
-    look({ name: "資訊電機館", wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0.5), spandrels: Object.freeze({ storeys: storeys(6), color: C.orange, share: 0.3, out: 0.03 }), pilasters: Object.freeze({ every: 4.4, width: 0.45, out: 0.35, above: 0, color: C.pier }), brim: Object.freeze({ out: 1.0, thick: 0.3, drop: 0, color: C.pier, back: 0.2 }), porch: liftedPorch([-13.1, 168], { color: 0xa9aaa5, width: 7.5, depth: 2.8, low: 3.2, high: 3.6, post: 0.35 }), models: lifted(EE_EXTRA) }),
+    look({ name: "商學大樓", wall: "tw_small_tile", tone: C.tile, window: window(0.7, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(3), color: C.rustBand, share: 0.3, out: 0.04 }), models: lifted([...BUSINESS_MODELS, ...BUSINESS_EXTRA, ...PIPE_EXTRA.business]) }),
+    look({ name: "資訊電機館", wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0.5), spandrels: Object.freeze({ storeys: storeys(6), color: C.orange, share: 0.3, out: 0.03 }), pilasters: Object.freeze({ every: 4.4, width: 0.45, out: 0.35, above: 0, color: C.pier }), brim: Object.freeze({ out: 1.0, thick: 0.3, drop: 0, color: C.pier, back: 0.2 }), porch: liftedPorch([-13.1, 168], { color: 0xa9aaa5, width: 7.5, depth: 2.8, low: 3.2, high: 3.6, post: 0.35 }), models: lifted([...EE_EXTRA, ...EE_SLABS, ...PIPE_EXTRA.ee]) }),
     look({ name: "育樂館", wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: Object.freeze([1]), color: C.metalBand, share: 0.72, out: 0.06 }) }),
-    look({ name: "語文大樓", wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }) }),
+    look({ name: "語文大樓", wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }), models: lifted(LANGUAGE_EXTRA) }),
     look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(0.72, 0.5), models: lifted([...CIVIL_MODELS, ...CIVIL_EXTRA]) }),
     look({ name: "人文社會館", wall: "white_stucco_02", tone: C.white, window: window(0.84, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.pink, share: 0.3, out: 0.04 }), porch: liftedPorch([10, 112.4], { color: C.glassCanopy, width: 8, depth: 3, low: 3.1, high: 3.3, post: 0.18 }), models: lifted(HUMANITIES_EXTRA) }),
-    look({ name: "電子通訊館", wall: "tw_small_tile", tone: C.commsWhite, window: window(0.66, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(5), color: C.redBand, share: 0.3, out: 0.03 }) }),
+    look({ name: "電子通訊館", wall: "tw_small_tile", tone: C.commsWhite, window: window(0.66, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(5), color: C.redBand, share: 0.3, out: 0.03 }), models: lifted([...COMMS_EXTRA, ...COMMS_STAIR_EXTRA]) }),
     look({ name: "第一招待所", wall: "white_stucco_02", tone: C.guest, roof: "greyTile", window: window(0.6, 0.55), detail: detail(0) }),
-    look({ name: "建築館", wall: "white_stucco_02", tone: C.arch, window: window(0.74, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.archRed, share: 0.28, out: 0.03 }) }),
-    look({ name: "工學館", wall: "tw_small_tile", tone: C.eng, window: window(0.55, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.sill, share: 0.05, out: 0.14 }), models: lifted(ENGINEERING_EXTRA) }),
-    look({ name: "逢甲智慧創新港", wall: "rectangular_facade_tiles", tone: C.rose, window: window(0.62, 0.52), detail: detail(0.5), pilasters: Object.freeze({ every: 4.6, width: 0.55, out: 0.18, above: 0, color: C.roseTrim }), porch: liftedPorch([60, -110.8], { color: C.redTile, width: 4.5, depth: 1.4, low: 3.0, high: 3.5, post: 0.1, postColor: 0x3a3330 }) }),
+    look({ name: "建築館", wall: "white_stucco_02", tone: C.arch, window: window(0.74, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.archRed, share: 0.28, out: 0.03 }), models: lifted(ARCH_EXTRA) }),
+    look({ name: "工學館", wall: "tw_small_tile", tone: C.eng, window: window(0.55, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.sill, share: 0.05, out: 0.14 }), models: lifted([...ENGINEERING_EXTRA, ...PIPE_EXTRA.engineering]) }),
+    look({ name: "逢甲智慧創新港", wall: "rectangular_facade_tiles", tone: C.rose, window: window(0.62, 0.52), detail: detail(0.5), pilasters: Object.freeze({ every: 4.6, width: 0.55, out: 0.18, above: 0, color: C.roseTrim }), porch: liftedPorch([60, -110.8], { color: C.redTile, width: 4.5, depth: 1.4, low: 3.0, high: 3.5, post: 0.1, postColor: 0x3a3330 }), models: lifted(INNO_EXTRA) }),
   ]),
 });
 

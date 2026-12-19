@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { box, piece } from "../city/landmarkParts.js";
 import { hash, insideRing } from "../city/planMath.js";
+import { CITY } from "../city/cityConfig.js";
 import { pondRingsOf } from "../city/pondConfig.js";
 import { WATERSIDE } from "../city/watersideConfig.js";
 import { LAKE_DRESS } from "./campusGroundsConfig.js";
@@ -117,7 +118,8 @@ export function lawnRockPieces(rocks) {
 
 export function lakeDressPieces(spec) {
   const rings = pondRingsOf(spec.venue);
+  const soft = CITY.pondWater?.soft ?? [];
   const scattered = rings.flatMap(stonesAlong(LAKE_DRESS.stones, 0));
-  const edge = rings.flatMap(stonesAlong(LAKE_DRESS.edgeStones, LAKE_DRESS.edgeStones.salt));
+  const edge = rings.filter((_, index) => !soft.includes(index)).flatMap(stonesAlong(LAKE_DRESS.edgeStones, LAKE_DRESS.edgeStones.salt));
   return [...corridorPieces(spec.corridor), ...deckPieces(spec.deck), ...scattered, ...edge, ...lotusPieces()];
 }

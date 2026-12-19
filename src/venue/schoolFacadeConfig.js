@@ -1,0 +1,36 @@
+// 規則見 docs/技術規範.md 第 9 節第 103 條：花蓮高中校舍立面補件（走廊、柱列、欄杆、屋頂水塔、樓梯間屋突、館名）。座標取自 OSM 外框（plan.json），樓高照 meilunSchoolConfig.js 的 3.6。
+const f = Object.freeze;
+const COURTYARD = f([158, -254]);
+const INNER_SOUTH = f([210, -256]);
+const INNER_NORTH = f([184, -224]);
+
+export const SCHOOL_FACADES = f({
+  meilun: f({
+    storey: 3.6,
+    corridor: f({ depth: 1.2, slab: 0.24, parapet: 0.8, wall: 0.14, rail: 1.1, bar: f([0.06, 0.05]), column: 0.42, every: 4.2, plinth: 0.9 }),
+    corridors: f([
+      f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 5 }),
+      f({ name: "和平樓", from: f([223.3, -280.4]), to: f([277.0, -238.5]), toward: COURTYARD, levels: 3 }),
+      f({ name: "綜合大樓", from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, levels: 5 }),
+      f({ name: "忠孝樓", from: f([210.0, -282.5]), to: f([186.0, -253.3]), toward: COURTYARD, levels: 2 }),
+      f({ name: "忠孝樓", from: f([179.1, -258.7]), to: f([166.7, -244.5]), toward: COURTYARD, levels: 2 }),
+      f({ name: "忠孝樓", from: f([173.7, -238.6]), to: f([164.6, -227.7]), toward: COURTYARD, levels: 2 }),
+      f({ name: "仁愛樓", from: f([226.8, -257.9]), to: f([207.1, -234.2]), toward: INNER_SOUTH, levels: 2 }),
+      f({ name: "仁愛樓", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 2 }),
+    ]),
+    roofRails: f([f({ ring: f([f([223.3, -280.4]), f([277.0, -238.5]), f([283.7, -247.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04 })]),
+    tank: f({ radius: 0.75, height: 1.6, stand: 0.6, legs: 0.08, sides: 12 }),
+    tanks: f([f({ at: f([190.6, -313.2]), levels: 5 }), f({ at: f([193.0, -311.2]), levels: 5 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([120.0, -212.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
+    stairHouses: f([
+      f({ at: f([219.5, -289.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.886, levels: 5 }),
+      f({ at: f([236.0, -273.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.912, levels: 3 }),
+      f({ at: f([127.0, -208.0]), size: f([4.0, 3.0, 4.5]), yaw: -0.6, levels: 5 }),
+    ]),
+    names: f([
+      f({ text: "信義樓", corridor: 0, share: 0.5, size: f([3.0, 0.7]) }),
+      f({ text: "和平樓", corridor: 1, share: 0.5, size: f([3.0, 0.7]) }),
+      f({ text: "綜合大樓", corridor: 2, share: 0.5, size: f([3.6, 0.65]) }),
+    ]),
+    letters: f({ ink: 0xc09a4e, roughness: 0.4, metalness: 0.45, lift: 0.05, gap: 0.02 }),
+  }),
+});

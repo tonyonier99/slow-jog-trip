@@ -18,7 +18,7 @@ export const STAND_DETAIL = Object.freeze({
     entrance: Object.freeze({ side: -1, from: 2.4, to: 6.4 }),
     ribs: Object.freeze({ every: 2.6, size: Object.freeze([0.32, 1.05]), crossEvery: 3 }),
     backWindows: Object.freeze({ every: 4.2, size: Object.freeze([1.35, 1.5]), lifts: Object.freeze([1.4]), proud: 0.03, bars: 4, bar: 0.035 }),
-    truss: Object.freeze({ color: 0x4d5256, depth: 1.5, member: 0.12 }),
+    truss: Object.freeze({ color: 0xd2d3cf, depth: 1.5, member: 0.12 }),
   }),
 });
 

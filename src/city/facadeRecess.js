@@ -2,7 +2,10 @@
 import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
 
-const { recess: R } = FACADE_LOOK;
+// 見 docs/技術規範.md 第 9 節第 104 條「遠看立面凹凸」：城市設了 facadeLook 時，用它蓋過共用的值；沒設照舊。
+const BASE = FACADE_LOOK.recess;
+const MINE = CITY.facadeLook?.recess ?? {};
+const R = { ...BASE, ...MINE, slab: { ...BASE.slab, ...(MINE.slab ?? {}) }, spill: { ...BASE.spill, ...(MINE.spill ?? {}) } };
 const f = (value) => value.toFixed(3);
 const LEVEL = f(CITY.levelHeight);
 
@@ -48,9 +51,18 @@ float recessShadow = facadeSunShadow(vec2(gx, gy), recessDepth, vec4(left, right
 #endif
 `;
 
+const reliefOf = (relief) => (relief ? `
+  float pierAt = fract(lx + ${f(relief.pier)});
+  diffuseColor.rgb *= 1.0 + ${f(relief.pierLift)} * (1.0 - opening) * step(pierAt, ${f(relief.pier * 2)});
+  diffuseColor.rgb *= 1.0 - ${f(relief.pierShade)} * (1.0 - opening) * inside(pierAt, ${f(relief.pier * 2)}, ${f(relief.pier * 2 + relief.pierEdge)});
+  float haloX = max(max(left - lx, lx - right), 0.0) * bayMeters;
+  float haloY = max(max(low - ly, ly - high), 0.0) * ${LEVEL};
+  diffuseColor.rgb *= 1.0 - ${f(relief.haloDepth)} * (1.0 - opening) * exp(-length(vec2(haloX, haloY)) / ${f(relief.haloReach)});
+  fill *= ${f(relief.glassDim)} * (1.0 - ${f(relief.headDepth)} * smoothstep(low + (high - low) * ${f(1 - relief.head)}, high, gy));` : "");
+
 export const RECESS_SLAB = `
 #if RECESS == 1
-{
+{${reliefOf(R.relief)}
   float slabUpper = (1.0 - ground) * step(storeyId, vFacade.z - 0.5);
   diffuseColor.rgb *= mix(1.0, ${f(R.slab.lift)}, slabUpper * step(ly, ${f(R.slab.share)}));
   float underSlab = step(storeyId + 1.5, vFacade.z) * smoothstep(1.0 - ${f(R.slab.shadow)}, 1.0, ly);

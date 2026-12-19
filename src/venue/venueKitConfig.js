@@ -88,7 +88,7 @@ export const STANDS = Object.freeze({
     riser: 0.31,
     base: 2.5,
     back: 4.3,
-    bands: Object.freeze([0xc08400, 0xa83a1e, 0x900a06]),
+    bands: Object.freeze([0xd6d4ce, 0xd6d4ce, 0xb03a2a]),
     windows: Object.freeze({ every: 2.6, size: 0.5, lift: 1.5 }),
     centre: Object.freeze({ floors: 3, floorHeight: 3.42, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
     roof: Object.freeze({ height: 10, thick: 1.1, span: 32, depth: 15, overhang: 4 }),

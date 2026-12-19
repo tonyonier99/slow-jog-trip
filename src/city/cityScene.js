@@ -71,6 +71,7 @@ import { createRiverSegments } from "./riverSegments.js";
 import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createBakedShade } from "./bakedShade.js";
 import { createVenue } from "../venue/venueScene.js";
+import { lowFarCull } from "../venue/farCull.js";
 import { routeFrom } from "../session/tourRoute.js";
 import { createHouseMaterial, loadHouseKit } from "./houseKit.js";
 import { createSignAtlas } from "./signAtlas.js";
@@ -376,6 +377,7 @@ export async function createCity(container, report, startHint = null) {
   marketTime(SKY.defaultTime);
   hooks.attach(people.pedestrians);
   const showTags = createNameTags(document.getElementById("name-tags"));
+  if (world.venue) scene.add(lowFarCull(world.venue.parts));
   const refreshInstances = ringRefresher(scene);
   const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] });
   const aim = createChaseCamera(camera, collision.probe);

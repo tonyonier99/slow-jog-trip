@@ -7,8 +7,12 @@ import { HEDGE_LOOK } from "./groundLookConfig.js";
 import { sprigTexture } from "../city/foliage.js";
 import { TREE_LOOK } from "../city/cityConfig.js";
 import { PLANT_SIZES } from "../city/treeConfig.js";
+import { CITY } from "../city/cityConfig.js";
+import { QUALITY } from "../quality.js";
 
 const { lump, leaves } = HEDGE_LOOK;
+// 見 docs/技術規範.md 第 9 節第 104 條「流暢摩斯門減量」：城市設了 hedgeLite 時，流暢版綠籬切得比較粗；沒設照舊。
+const SHAPE = QUALITY.id === "low" && CITY.hedgeLite ? CITY.hedgeLite : HEDGE_LOOK;
 
 const VERTEX_BODY = `
 {
@@ -50,9 +54,9 @@ function segmentBox(from, to) {
   const { width, height, core } = HEDGE;
   const tall = height - core.drop;
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]) + core.inset * 2;
-  const along = Math.max(1, Math.ceil(length / HEDGE_LOOK.segment));
+  const along = Math.max(1, Math.ceil(length / SHAPE.segment));
   const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
-  return new THREE.BoxGeometry(length, tall, width - core.inset * 2, along, HEDGE_LOOK.rows, HEDGE_LOOK.across)
+  return new THREE.BoxGeometry(length, tall, width - core.inset * 2, along, SHAPE.rows, SHAPE.across)
     .translate(0, tall / 2, 0)
     .rotateY(yaw)
     .translate((from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2);

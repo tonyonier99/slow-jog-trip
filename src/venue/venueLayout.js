@@ -152,7 +152,7 @@ export function layoutOf(venueId) {
     shuttles: venue.people.shuttles.map(({ from, to }) => ({ from: track.world(...from), to: track.world(...to) })),
     solids: [...[...stands, ...arcs].map((item) => item.ring), ...stands.flatMap(standStops)],
     fixtures: [...kit.flatMap((item) => item.circles.map((circle) => ({ ...circle, kind: item.kind }))), ...[...palms, ...coconuts].map(([x, z]) => ({ x, z, radius: PALM.radius, kind: "palm" })), ...props.flatMap((item) => item.circles), ...shelves],
-    glows: kit.filter((item) => item.kind === "lightPole").map(({ x, z }) => ({ x, z, y: KIT.lightPole.height, share: KIT.lightPole.glowShare })),
+    glows: kit.filter((item) => item.kind === "lightPole").map(({ x, z, height }) => ({ x, z, y: height ?? KIT.lightPole.height, share: KIT.lightPole.glowShare })),
     obstacles: [...kit.flatMap((item) => item.circles), ...[...palms, ...coconuts].map(([x, z]) => ({ x, z, radius: PALM.radius })), ...props.flatMap((item) => item.circles), ...shelves, ...standing.map(({ x, z }) => ({ x, z, radius: ATHLETES.body }))],
     roads: venue.surroundings.loops.map(({ name, offset, kind }) => roadOf(name, kind, closed(track.ring(offset, TRACK.stepMeters * 2)))),
   });
