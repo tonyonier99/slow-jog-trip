@@ -1,5 +1,5 @@
 // 地點 meilunshan（顯示名稱在 src/config.js 的 SESSION.scenes）的地面高低與入口設定。規則見 docs/技術規範.md 第 9 節第 71、72、92 條。
-import { STATUE_SIGN } from "./meilunshanSigns.js";
+import { C28_WALL, STATUE_SIGN } from "./meilunshanSigns.js";
 
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
@@ -10,7 +10,6 @@ const NORTH_CURVE_EDGE = line([73.4, 47.6], [19.5, 89.0]);
 
 // 楔形地南牆、牆前柏油路肩、公園與林地外框讓開牆腳：見 docs/技術規範.md 第 9 節第 124 條。
 const WEDGE_EDGE = line([106, 54.5], [85.86, 61.93], [70.88, 71.78], [58.19, 76.52], [46.21, 84.39], [20, 107.9]);
-export const ROAD_SHOULDER = Object.freeze({ color: 0x6f6e6a, lift: 0.03, texture: "asphalt_02", tile: 3, tint: 0xd2d1cc });
 export const WEDGE_SHOULDER = line([106, 54.5], [85.77, 61.75], [70.79, 71.6], [58.1, 76.34], [46.09, 84.23], [20, 107.9], [48.1, 87.1], [60, 79.28], [71.04, 72.03], [86, 62.2]);
 const PARK_TOP = line([84.61, 59.46], [69.63, 69.31], [56.94, 74.05], [44.53, 82.2]);
 export const WEDGE_AREA_EDITS = Object.freeze([
@@ -25,6 +24,14 @@ export const WEDGE_AREA_EDITS = Object.freeze([
 ]);
 export const STREET_LANES = Object.freeze({ laneWidth: 3.5 });
 
+// 路肩與路口旁柏油空地改跟路面同一條柏油帶（接縫消失）；C28 路口東南側照片是柏油不是裸土：見 docs/技術規範.md 第 9 節第 126 條。
+const WEDGE_APRON = line([106, 54.5], [85.9, 62.02], [70.92, 71.87], [58.24, 76.61], [46.27, 84.47], [20, 107.9], [48.1, 87.1], [60, 79.28], [71.04, 72.03], [86, 62.2]);
+const C28_APRON = line([93.0, 66.4], [100.56, 75.17], [106.4, 70.2], [106.4, 67.8], [103.67, 61.68]);
+export const ROAD_APRONS = Object.freeze([
+  Object.freeze({ ring: WEDGE_APRON, wall: WEDGE_EDGE, lift: 0.04 }),
+  Object.freeze({ ring: C28_APRON, open: 6, lift: 0.04 }),
+]);
+
 // 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92、96 條）：沿路一道石砌坡面，坡頂再往後爬升（incline）；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
 export const START_SLOPE = Object.freeze({
   ring: line([75.8, 78.0], [59.7, 88.6], [67.3, 100.1], [83.4, 89.5]),
@@ -37,6 +44,17 @@ export const START_SLOPE = Object.freeze({
   gone: line([68.2, 92.0], [75.4, 85.6]),
 });
 
+// C28 左前民宅院子墊高與亂石砌擋土牆：見 docs/技術規範.md 第 9 節第 132 條。
+export const C28_YARD = Object.freeze({
+  wall: C28_WALL,
+  ring: line(...C28_WALL, [87.6, 95.0], [83.4, 89.5], [75.8, 78.0]),
+  faces: Object.freeze(["masonry", "none", "masonry", "none", "none"]),
+  rise: 1.0,
+  // 院子上的民宅西北端縮 2.5 公尺：見 docs/技術規範.md 第 9 節第 132 條。
+  gone: point(84.0, 78.6),
+  house: Object.freeze({ use: "yes", levels: null, name: null, ring: line([80.5, 83.0], [86.2, 78.4], [89.3, 77.4], [94.9, 84.5], [86.7, 91.0], [80.5, 83.0]) }),
+});
+
 // 新興路南側倉庫：前緣往後退 1.5 公尺，木欄杆放在牆前（見 docs/技術規範.md 第 9 節第 92 條）；gone 是原本那棟裡面、新的外面的一點。
 export const WAREHOUSE_TRIM = Object.freeze({
   gone: point(29.47, 112.44),
@@ -46,7 +64,7 @@ export const WAREHOUSE_TRIM = Object.freeze({
 // 草地與空地的真高低（見 docs/技術規範.md 第 9 節第 92、96 條）：雕塑東側草地、新興路西段鐵皮屋前空地。height 是起伏幅度（公尺），離路與房子 clear 公尺內不動，再 edge 公尺漸變。
 const swell = (ring, height, scale, seed) => Object.freeze({ ring, height, scale, seed, clear: 1.2, edge: 3 });
 const SWELLS = Object.freeze([
-  swell(line([89, 66], [111, 56], [150, 40], [134, 66], [110, 90]), 1.4, 8, 3),
+  swell(line([106, 60], [111, 56], [150, 40], [134, 66], [110, 90], [104, 80], [110, 72]), 1.4, 8, 3),
   swell(line([-30, 152], [-8, 137], [6, 127], [10, 131], [-4, 146], [-22, 160]), 1.0, 7, 7),
   { ...swell(START_SLOPE.ring, START_SLOPE.bank.height, START_SLOPE.bank.scale, START_SLOPE.bank.seed), clear: START_SLOPE.bank.clear, late: true, incline: Object.freeze({ ...START_SLOPE.incline, base: START_SLOPE.base }) },
 ]);
@@ -95,6 +113,7 @@ export const MEILUNSHAN_GROUND = Object.freeze({
     Object.freeze({ id: "wedge", ring: line(...WEDGE_EDGE, [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
     Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave", "plain", "none", "none", "none"]) }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
+    Object.freeze({ id: "c28yard", ring: C28_YARD.ring, base: C28_YARD.wall, rise: C28_YARD.rise, flat: 30, blend: 1, coping: false, faces: C28_YARD.faces }),
     Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["plain"]) }),
   ]),
 });
@@ -112,7 +131,7 @@ const HOME_DETAIL = Object.freeze({ balcony: 0.3, cage: 0.6, cageBays: 0.45, jul
 const tin = (roof, tint, tones) => Object.freeze({ roof, tint, tones: Object.freeze(tones) });
 
 const one = (value) => Object.freeze([value]);
-const pickHome = (at, look) => Object.freeze({ at: point(...at), kind: "home", look: Object.freeze(look) });
+const pickHome = (at, look, kind = "home") => Object.freeze({ at: point(...at), kind, look: Object.freeze(look) });
 const pickShed = (at, tinLook, extra = {}) => Object.freeze({ at: point(...at), kind: "shed", tin: tinLook, look: Object.freeze(extra) });
 const QUIET = Object.freeze({ ...HOME_DETAIL, balcony: 0, cage: 0, laundry: 0 });
 const pickPlain = (at, look) => Object.freeze({ at: point(...at), kind: "plain", look: Object.freeze(look) });
@@ -121,8 +140,8 @@ const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: on
 // 逐棟指定：見 docs/技術規範.md 第 9 節第 87、92 條（起跑點遠處兩棟大樓改淺色）。
 const PICKS = Object.freeze([
   pickHome([61.0, 97.0], { levels: Object.freeze([1, 1]), wallTextures: one("dark_wooden_planks"), tones: one(0xe2dacd), roofColor: 0x6d8290, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 0.7 }), detail: Object.freeze({ ...QUIET, cooler: 0, hood: 0 }), windowWide: Object.freeze([0.62, 0.7]), windowTall: Object.freeze([0.55, 0.6]) }),
-  pickHome([54.3, 102.5], { levels: Object.freeze([2, 2]), wallTextures: one("beige_wall_001"), tones: one(0xe6dcc0), roofColor: 0x7d5a3c, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 1.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.6 }) }),
-  pickHome([86.9, 83.2], { levels: Object.freeze([1, 1]), wallTextures: one("white_stucco_02"), tones: one(0xeeede8), roofColor: 0x55625c, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.1 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) }),
+  pickHome([54.3, 102.5], { levels: Object.freeze([2, 2]), wallTextures: one("beige_wall_001"), tones: one(0xe6dcc0), roofColor: 0x7d5a3c, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 1.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.6, cage: 1, cageBays: 0.6 }) }),
+  pickHome([86.9, 83.2], { levels: Object.freeze([1, 1]), wallTextures: one("exterior_wall_cladding"), tones: one(0xffffff), roofColor: 0x4f5a56, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 2.0 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) }, "cottage"),
   pickShed([21.5, 121.3], tin(0xa3adb2, 0xb4bec3, [0xc6d6df]), { rise: 1.8 }),
   pickPlain([291.1, -9.8], FAR_EAST),
   pickPlain([318.6, -34.0], FAR_EAST),
@@ -152,4 +171,16 @@ export const XINXING_SOUTH = Object.freeze({
   lowRise: 1.4,
 });
 
-export const HILL_NIGHT = Object.freeze({ sunIntensity: 0.6, environment: 0.06, sunColor: 0x9db0d8 });
+// 民宅舊化（雨痕、窗下水痕、牆面髒污加深）：見 docs/技術規範.md 第 9 節第 126 條。
+export const HOUSE_AGE = Object.freeze({ weather: Object.freeze({ dripDepth: 0.48, dripReach: 2.4, topDepth: 0.4, topReach: 3.2, patchDepth: 0.17, streakDepth: 0.34, ledgeDirt: 0.42, seamShade: 0.74 }) });
+
+// 精緻版停車最細模型只畫到 5 公尺（花台機位三角形）：見 docs/技術規範.md 第 9 節第 132 條。
+const tiers = (...list) => Object.freeze(list.map(([level, upTo = Infinity]) => Object.freeze({ level, upTo })));
+export const HILL_VEHICLE_LEVELS = Object.freeze({
+  car: Object.freeze({ high: tiers([0, 5], [1, 45], [2]), low: tiers([0, 8], [2]) }),
+});
+
+// C28 民宅白色橫向壁板：見 docs/技術規範.md 第 9 節第 132 條。
+export const HOUSE_SIDING_GAIN = Object.freeze({ exterior_wall_cladding: 2.2 });
+
+export const HILL_NIGHT =Object.freeze({ sunIntensity: 0.6, environment: 0.06, sunColor: 0x9db0d8 });

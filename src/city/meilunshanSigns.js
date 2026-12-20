@@ -25,6 +25,9 @@ const HORSE = Object.freeze({
   tail: limb([0, 1.45, -0.6], [0, 0.75, -0.78], [0.07, 0.03]),
 });
 
+// C28 左前民宅院子路邊那道擋土牆的牆線（見 docs/技術規範.md 第 9 節第 132 條）。
+export const C28_WALL = Object.freeze([point(88.1, 72.4), point(98.5, 84.8)]);
+
 const INK = Object.freeze({ black: 0x1d1d1d, red: 0xc8202a, white: 0xf4f2ec, navy: 0x203a6e });
 
 export const SIGN_FACES = Object.freeze({
@@ -38,6 +41,7 @@ export const SIGN_FACES = Object.freeze({
   roughness: 0.55,
   back: 0x9a9c9e,
   thick: 0.03,
+  roundSides: 16,
 });
 
 export const HILL_SIGNS = list(
@@ -49,6 +53,9 @@ export const HILL_SIGNS = list(
   { id: "banner", at: point(-10.4, 32.6), facing: point(-0.6, 0.8), size: point(0.62, 1.7), bottom: 0.35, posts: 1, ground: INK.white, frame: 0x2a62b8, panel: Object.freeze({ color: 0x2a62b8, from: 0.78 }) },
   { id: "islandBoard", at: point(-12.8, 53.4), facing: point(-0.63, -0.77), size: point(1.6, 1.15), bottom: 0.75, posts: 2, ground: INK.white, frame: 0xd2d3cf },
   { id: "billboard", at: point(-12.4, 145), facing: point(-0.85, 0.53), size: point(6, 2.8), bottom: 1.6, posts: 2, ground: 0xf3d64a, frame: 0x2a62b8, rows: Object.freeze([text("土地買賣 用心守護", INK.navy, 0.9), text("建地・農地・廠房", INK.red, 0.9), text("專人服務 歡迎洽詢", INK.navy, 0.7)]) },
+  // C28 雕塑前兩支圓牌：照片只看得到牌背，牌面不明，做成不帶圖案的紅圈白底圓牌（見 docs/技術規範.md 第 9 節第 126 條）。
+  { id: "roundA", at: point(90.9, 60.7), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
+  { id: "roundB", at: point(92.1, 60.3), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
 );
 
@@ -65,10 +72,10 @@ const stop = (x, z) => Object.freeze({ at: point(x, z), radius: 1.2 });
 const STAIR_STOPS = Object.freeze([stop(-99.1, 58.9), stop(-100.7, 60.1), stop(-102.3, 61.3), stop(-97.7, 60.8), stop(-99.3, 62.0), stop(-100.9, 63.2), stop(-96.2, 62.8), stop(-97.9, 64.0), stop(-99.5, 65.1), stop(-94.8, 64.7), stop(-96.4, 65.9), stop(-98.1, 67.1)]);
 
 export const HILL_PROPS = Object.freeze({
-  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea }),
+  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x9d9b94 }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
   mirrors: list({ at: point(93.7, 59.8), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
-  mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 20 }),
+  mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 14 }),
   boxes: list({ at: point(89.8, 61.1), yaw: point(0.933, -0.359), size: Object.freeze([0.6, 0.95, 0.35]), color: "box" }),
   huts: list({ at: point(4.5, -167.5), yaw: point(0.8, 0.6), size: Object.freeze([3.2, 2.3, 2.6]), roof: 0.5, overhang: 0.25 }),
   gauges: list({ at: point(10, -167.2), post: Object.freeze([0.32, 1.15, 0.28]), drum: Object.freeze([0.2, 0.45]) }),
@@ -87,7 +94,9 @@ export const HILL_PROPS = Object.freeze({
   gantries: list({ posts: Object.freeze([point(-79.8, 95.2), point(-76.8, 99.8)]), height: 4.2, post: 0.22, beam: 0.2, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   // C28：路口南側分岔的中線一排橘色車阻；位置照 C28 校正後的拍攝點（96.5, 79）看過去推的，見 docs/技術規範.md 第 9 節第 116 條。
-  bollards: list({ from: point(91.0, 68.9), to: point(97.4, 76.5), count: 7, height: 0.8, radius: 0.05, sides: 10, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) }),
+  bollards: list({ from: point(91.0, 68.9), to: point(97.4, 76.5), count: 7, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) }),
+  // C28：左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，沿路邊白線外 1 公尺；擋土牆本身是墊高地（C28_YARD）的牆面，矮牆坐在院子地面上（perch：往院子裡取地面高的距離，inset：矮牆中心離牆面）。見 docs/技術規範.md 第 9 節第 126、132 條。
+  stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.35, thick: 0.22 }), baluster: Object.freeze({ size: 0.12, height: 0.26, every: 0.24 }), cap: Object.freeze({ height: 0.07, thick: 0.24 }) }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   obstacle: 0.35,
   stops: STAIR_STOPS,

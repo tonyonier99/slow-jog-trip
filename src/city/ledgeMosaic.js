@@ -83,6 +83,42 @@ function rubbleTone(K) {
     plain = 1.0;`;
 }
 
+// 亂石砌擋土牆（C28 民宅院子）：每一層石塊高度不同、各層石紋放大倍數與位移不同（大小有變化、不會一格一格重複），層間一道灰縫；
+// 牆腳一排排水孔（孔下一條水痕）、牆腳雜草與青苔。見 docs/技術規範.md 第 9 節第 132 條。
+function masonryCourse(M) {
+  return `
+    float up = vMosaic.y;
+    float lane = up / ${f(M.course)} + ${f(M.tilt)} * mosaicNoise( vec2( vMosaic.x / ${f(M.wander)}, 1.0 ) );
+    float course = floor( lane );
+    float pick = mosaicHash( vec2( course, 13.0 ) );
+    float scale = mix( ${f(M.sizes[0])}, ${f(M.sizes[1])}, pick );
+    vec2 shift = vec2( mosaicHash( vec2( course, 3.0 ) ), mosaicHash( vec2( course, 5.0 ) ) );
+    vec3 rock = texture2D( wallStone, vMosaic.xy / scale + shift ).rgb;
+    float edge = min( fract( lane ), 1.0 - fract( lane ) ) * ${f(M.course)};
+    float seam = 1.0 - smoothstep( ${f(M.seam * 0.4)}, ${f(M.seam)}, edge );
+    float tint = mix( ${f(M.patch[0])}, ${f(M.patch[1])}, mosaicNoise( vMosaic.xy / ${f(M.patchScale)} + pick * 7.0 ) );
+    tone = mix( rock * ${rgb(M.tint)} * ${f(M.gain)} * tint, ${rgb(M.mortar)}, seam );
+    hwRelief = hwLuma( rock ) * ${f(M.relief)} - seam * ${f(M.relief)};`;
+}
+
+function masonryFoot(M, sink) {
+  const W = M.weep;
+  const G = M.weeds;
+  return `
+    float above = max( up - ${f(sink)}, 0.0 );
+    vec2 hole = vec2( mod( vMosaic.x, ${f(W.every)} ) - ${f(W.every / 2)}, above - ${f(W.at)} );
+    float weep = step( length( hole ), ${f(W.radius)} );
+    float stain = ( 1.0 - smoothstep( ${f(W.radius * 0.5)}, ${f(W.radius * 1.2)}, abs( hole.x ) ) ) * step( hole.y, 0.0 ) * exp( hole.y / ${f(W.reach)} );
+    tone = mix( tone * ( 1.0 - ${f(W.stain)} * stain ), ${rgb(W.color)}, weep );
+    hwRelief -= weep * ${f(M.relief)};
+    float grow = mosaicNoise( vMosaic.xy * ${f(G.scale)} ) * 0.7 + mosaicNoise( vMosaic.xy * ${f(G.scale * 3.3)} + 4.0 ) * 0.3;
+    float weeds = smoothstep( ${f(G.from)}, ${f(G.from + G.edge)}, grow - above / ${f(G.reach)} ) * ( 1.0 - weep );
+    tone = mix( tone, mix( ${rgb(G.dark)}, ${rgb(G.light)}, grow ), weeds );
+    plain = 1.0;`;
+}
+
+const masonryTone = (K, sink) => `${masonryCourse(K.masonry)}${masonryFoot(K.masonry, sink)}`;
+
 function muralTone({ colors: C, mural: M }) {
   return `
     float h = vMosaic.y / max( vMosaic.z, 0.5 );
@@ -138,7 +174,8 @@ export function mosaicColor(look, skin, weather, sink) {
   else if ( style == 2 ) { ${stoneTone(look, K)} }
   else if ( style == 3 ) { ${muralTone(look)} tone *= plasterGrain; }
   else if ( style == 5 && ${K.deep ? "true" : "false"} ) { ${K.deep ? waveTone(look, K, K.deep) : ""} }
-  else if ( style == 6 && ${K.rubble ? "true" : "false"} ) { ${K.rubble ? rubbleTone(K) : ""} }
+  else if ( style == 6 && ${K.rubble ? "true" : "false"} ) { ${K.rubble ? rubbleTone(K) : ""} }${K.masonry ? `
+  else if ( style == 7 ) { ${masonryTone(K, sink)} }` : ""}
   ${agedTone(K.aged, sink)}
   vec2 broken = vMosaic.xy / ${f(T.broken)};
   float fine = 1.0 - smoothstep( 0.25, 0.7, length( fwidth( broken ) ) );

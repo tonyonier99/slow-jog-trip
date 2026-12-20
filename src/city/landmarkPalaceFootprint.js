@@ -7,7 +7,7 @@ export function palacePlatform(fit) {
 }
 
 export function moundReach(M) {
-  return M.stairs.steps * M.stairs.run;
+  return M.stairs.steps * M.stairs.run + (M.landing?.depth ?? 0);
 }
 
 export function moundBase(platform, floor) {

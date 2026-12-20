@@ -7,7 +7,9 @@ export const CURB_PARKING = Object.freeze({
   wobble: 0.25,
   kinds: Object.freeze({
     scooter: Object.freeze({ pitch: 1, vehicle: "scooter", share: 0.8 }),
+    // 規則見 docs/技術規範.md 第 9 節第 131 條（招呼站車色）。
     taxi: Object.freeze({ pitch: 6, vehicle: "car", share: 0.7, model: "sedan", tint: 0xcf8a00 }),
+    laneEnd: Object.freeze({ pitch: 6.7, vehicle: "car", share: 1, model: "sedan", tint: 0xe8e7e2 }),
     kerbside: Object.freeze({ pitch: 6.5, vehicle: "car", share: 0.7, model: "sedan", fixed: false, tints: Object.freeze([0xdcdcd8, 0x2b2d31, 0x8f9499, 0x6b2222, 0xeeece6, 0x3a4a63]) }),
   }),
 });
@@ -68,8 +70,8 @@ export const STREET_PAINT = Object.freeze({
     mark("loose", [171.3, -103.8], [163.1, -95.1], 1.9, 1, null, [0, 1, 3, 8, 9]),
     mark("loose", [184.9, -118.5], [180.8, -114.1], 1.9, 1, null, [1, 2, 4]),
     mark("loose", [-92.1, 75.6], [-133.0, 43.5], 2, 6.5),
-    // 規則見 docs/技術規範.md 第 9 節第 129 條。
-    mark("loose", [238.4, -304.9], [247.2, -298.2], 1.9, 1, null, [0, 1, 2, 4, 5, 6, 7, 8, 9, 10]),
-    mark("loose", [237.8, -305.7], [232.4, -309.75], 2, 6.5, null, [0]),
+    // 規則見 docs/技術規範.md 第 9 節第 129、131 條（r06 巷底）。
+    mark("loose", [238.4, -304.9], [247.2, -298.2], 1.9, 1, null, [5, 6, 7, 8, 9, 10]),
+    mark("loose", [237.8, -305.36], [243.2, -301.25], 2, 6.7, null, [0]),
   ]),
 });

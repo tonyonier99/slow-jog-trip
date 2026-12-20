@@ -137,6 +137,15 @@ function centreSteps(spec, style, body) {
   return { run: rows * STANDS.tread, pieces: [...seats, ...blueFlight(style, rows, body)] };
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 131 條（endPosts）。
+function roofEndPosts(spec, style) {
+  if (!style.columns.endPosts) return [];
+  const { height, span } = style.roof;
+  const top = style.base + spec.rows * style.riser;
+  const z = spec.rows * STANDS.tread - style.columns.inset;
+  return [-1, 1].map((side) => box("column", [style.columns.size, height - top, style.columns.size], [side * (span / 2 - style.columns.inset), top, z]));
+}
+
 function countyCentre(spec, style) {
   const run = spec.rows * STANDS.tread;
   const { floors, floorHeight, depth, upperShare } = style.centre;
@@ -146,6 +155,7 @@ function countyCentre(spec, style) {
   const steps = centreSteps(spec, style, body);
   const posts = [-1, 1].flatMap((side) => [corner, depth - corner].map((z) => box("column", [style.columns.size, height - body, style.columns.size], [side * (spec.centre / 2 - corner), body, run - depth + z])));
   return [
+    ...roofEndPosts(spec, style),
     box("slab", [spec.centre, style.base, depth], [0, 0, run - depth / 2]),
     ...steps.pieces,
     box("slab", [spec.centre, body - style.base, run - steps.run], [0, style.base, (run + steps.run) / 2]),

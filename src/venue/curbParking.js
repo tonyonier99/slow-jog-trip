@@ -23,12 +23,15 @@ function bayKind(mark) {
 // 規則見 docs/技術規範.md 第 9 節第 109 條（kind 有 tints 就每台挑一色、fixed: false 讓車型照一般車隨機；沒設照舊）。
 const tintOf = (kind, salt) => (kind.tints ? kind.tints[Math.floor(hash(salt, CURB_PARKING.salt + 3) * kind.tints.length)] : kind.tint);
 
+// 規則見 docs/技術規範.md 第 9 節第 131 條（saltShift）。
+const carOf = (x, z, yaw, salt, kind) => ({ x, z, yaw, salt, model: kind.model, tint: tintOf(kind, salt), fixed: kind.fixed ?? true });
+
 export function curbParkingOf(venueId) {
   if (QUALITY.id === "low") return EMPTY;
   const marks = (STREET_PAINT[venueId] ?? []).filter((mark) => PARKED_KINDS.includes(mark.kind) && bayKind(mark));
   const taken = (mark, index, kind, salt) => (mark.filled ? mark.filled.includes(index) : hash(salt, CURB_PARKING.salt) < kind.share);
   const filled = marks.flatMap((mark, row) => slotsOf(mark).map((slot, index) => ({ ...slot, kind: bayKind(mark), salt: row * 131 + index, index, mark })).filter(({ mark: from, index, kind, salt }) => taken(from, index, kind, salt)));
   const scooters = filled.filter(({ kind }) => kind.vehicle === "scooter").map(({ x, z, yaw, salt }) => ({ x, z, yaw: yaw + Math.PI / 2 + (hash(salt, CURB_PARKING.salt + 1) - 0.5) * CURB_PARKING.wobble, tint: CLUTTER.tints[Math.floor(hash(salt, CURB_PARKING.salt + 2) * CLUTTER.tints.length)] }));
-  const cars = filled.filter(({ kind }) => kind.vehicle === "car").map(({ x, z, yaw, salt, kind }) => ({ x, z, yaw, salt, model: kind.model, tint: tintOf(kind, salt), fixed: kind.fixed ?? true }));
+  const cars = filled.filter(({ kind }) => kind.vehicle === "car").map(({ x, z, yaw, salt, kind }) => carOf(x, z, yaw, salt + (kind.saltShift ?? 0), kind));
   return { cars, scooters };
 }

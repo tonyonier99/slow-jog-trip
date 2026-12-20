@@ -20,6 +20,13 @@ export const WALL_SKIN = Object.freeze({
   }),
   deep: Object.freeze({ foot: 0.38, swing: 0.5, blue: pair(0.03, 0.08), color: 0x34423a }),
   rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.75, calm: Object.freeze({ size: 0.05, from: 0.25, to: 0.9, share: 0.6, wide: 2.6, bump: 0.08 }), growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.68, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
+  // C28 民宅院子的亂石砌擋土牆（見 docs/技術規範.md 第 9 節第 132 條）。
+  masonry: Object.freeze({
+    course: 0.42, tilt: 0.6, wander: 2.6, sizes: pair(1.1, 1.9), seam: 0.025, mortar: 0x9a968b,
+    tint: 0xb3aea2, gain: 1.95, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.25,
+    weep: Object.freeze({ every: 2.2, at: 0.38, radius: 0.045, color: 0x1b1a18, reach: 0.45, stain: 0.35 }),
+    weeds: Object.freeze({ scale: 1.6, from: 0.35, edge: 0.12, reach: 0.9, dark: 0x2f3a20, light: 0x5d6b3a }),
+  }),
   dim: pair(0.86, 1.0),
   dimScale: 0.12,
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
@@ -48,7 +55,8 @@ export const HILL_ASPHALT = Object.freeze({
   moss: Object.freeze({ scale: 0.6, depth: 0.55, color: 0x4b5530 }),
   // 補丁（長方形、較新較黑、邊一圈接縫）與灌瀝青的裂縫（黑亮細線），見 docs/技術規範.md 第 9 節第 116 條。
   patches: Object.freeze({ cell: 9, size: pair(1.2, 3.2), share: 0.22, seam: 0.06, color: 0x4f4d49, depth: 0.5, seamDepth: 0.35 }),
-  sealed: Object.freeze({ scale: 0.32, width: 0.02, from: 0.6, patch: 0.07, lane: 1.3, color: 0x1c1c1c, depth: 0.75, roughness: 0.7 }),
+  // 灌縫寬度與霧面：見 docs/技術規範.md 第 9 節第 126 條。
+  sealed: Object.freeze({ scale: 0.32, width: 0.04, from: 0.55, patch: 0.07, lane: 1.3, color: 0x1c1c1c, depth: 0.8, roughness: 0.95 }),
 });
 
 export const PAINT_WEAR = Object.freeze({ scale: 0.9, wornFrom: 0.25, wornTo: 0.6, worn: 0.85, dirt: 0.3 });
@@ -99,6 +107,8 @@ export const PROP_SKINS = Object.freeze({
   concrete: Object.freeze({ ...SURFACE_GRIME, roughness: 0.85, metalness: 0 }),
   wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.1, mean: 0.29, depth: 0.85, relief: 0.6, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45) }),
   stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.7, relief: 0.8 }, { roughness: 0.78, metalness: 0, topMoss: 0.45 }),
+  // C28 院子擋土牆頂的水泥矮牆：細紋淡、凹凸小（見 docs/技術規範.md 第 9 節第 132 條）。
+  parapet: skin("props-parapet", RAIL_GRIME, { roughness: 0.88, metalness: 0, topMoss: 0.4, weather: calmer(0.45), bump: Object.freeze({ depth: 0.15, fade: pair(3, 9) }) }),
   metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3) }),
 });
 

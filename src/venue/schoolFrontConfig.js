@@ -15,7 +15,7 @@ export const SCHOOL_PAINT = Object.freeze({
     glass: 0x4a5a66,
     roofGreen: 0xb9cdc2,
     poolPanel: 0xe4e3de,
-    brick: 0x8e5847,
+    brick: 0x96694f,
     stone: 0x8f8f8a,
     wallGrey: 0xc9c7c0,
     tile: 0xf6f5f1,
@@ -64,7 +64,8 @@ export const POOL_HALL = Object.freeze({
   column: 0.3,
   columnEvery: 6,
   panel: Object.freeze({ low: 1.2, high: 12.4, out: 0.08 }),
-  rows: Object.freeze({ lifts: Object.freeze([1.6, 5.3, 9.0]), height: 1.9, width: 3.4, every: 4.2, out: 0.06, mullion: 0.08, light: 1.15, transom: 0.72, curtain: Object.freeze([0.72, 1]) }),
+  // 規則見 docs/技術規範.md 第 9 節第 131 條（r07）。
+  rows: Object.freeze({ lifts: Object.freeze([2.2, 5.9, 9.6]), height: 2.6, width: 3.6, every: 4.2, out: 0.06, mullion: 0.08, light: 1.15, transom: 0.72, curtain: Object.freeze([0.72, 1]) }),
   girt: Object.freeze({ at: 4.6, size: 0.14 }),
   valley: Object.freeze([0.4, 0.3]),
   annex: Object.freeze({ height: 7.2, band: Object.freeze([4.2, 5.6]), out: 0.05, cap: 0.2 }),
@@ -108,7 +109,8 @@ export const SCHOOL_BANNERS = Object.freeze({
 export const GATE_PILLAR = Object.freeze({
   size: Object.freeze([1.1, 7.0, 0.75]),
   base: Object.freeze({ height: 1.85, grow: 0.14, material: "white" }),
-  joints: Object.freeze({ every: 0.32, columns: 3, width: 0.018, proud: 0.006 }),
+  // 規則見 docs/技術規範.md 第 9 節第 131 條（校門門柱）。
+  joints: Object.freeze({ every: 0.32, columns: 1, width: 0.018, proud: 0.006 }),
   radius: 0.7,
 });
 

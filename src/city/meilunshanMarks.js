@@ -28,7 +28,8 @@ export const ROAD_MARKS = Object.freeze({
     Object.freeze({ road: point(87.7, 65.1), length: 15, width: 6 }),
     Object.freeze({ road: point(-45.5, 161.1), length: 11, width: 6 }),
   ]),
-  words: Object.freeze([Object.freeze({ text: "新興路", at: point(57, 85), toward: point(0.835, -0.551), across: 1.5, length: 3.6, width: 1.3 })]),
+  // 第二個「新興路」照 C28：路口南側分岔、往東南那條車道，見 docs/技術規範.md 第 9 節第 126 條。
+  words: Object.freeze([Object.freeze({ text: "新興路", at: point(57, 85), toward: point(0.835, -0.551), across: 1.5, length: 3.6, width: 1.3 }), Object.freeze({ text: "新興路", at: point(96.75, 75.78), toward: point(0.6465, 0.763), across: 1.75, length: 4.2, width: 1.6 })]),
   word: Object.freeze({ font: '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", sans-serif', ink: 0xe8e6df, alphaTest: 0.4, lift: 0.014 }),
 });
 
@@ -37,7 +38,7 @@ const junction = (x, z, radius) => Object.freeze({ at: point(x, z), radius });
 export const ROAD_JUNCTIONS = Object.freeze([junction(87.7, 65.1, 10), junction(111.8, 54.5, 10), junction(-27.8, 147.7, 10), junction(-58.1, 163.3, 10), junction(7.3, -180.8, 5), junction(-1.7, -66.3, 5), junction(-11.8, -29.7, 5), junction(-91.2, 83.5, 5), junction(-16.8, 47.6, 5), junction(-11.7, 81.5, 5), junction(-98.9, -44.6, 5), junction(-92.9, -88.9, 5), junction(14.0, -162.4, 5), junction(13.3, -175.6, 5)]);
 
 // 路口整塊路面（見 docs/技術規範.md 第 9 節第 98、102 條）：沿 sides 個方向、每 step 公尺量到路面聯集的邊；rings 是內圈比例；near 是路口點離路面多近算這條路；比最高那條路再高 lift 公尺；auto：沒列在 ROAD_JUNCTIONS 的地方，兩條路的節點相距 touch 公尺內就當路口（彼此至少隔 apart、半徑 radius；自動找的用較粗的 shape：24 個方向、2 圈，流暢版三角形才不超量）。
-export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 64, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008, auto: Object.freeze({ touch: 0.5, apart: 6, radius: 5, shape: Object.freeze({ sides: 24, rings: Object.freeze([0.5, 1]) }) }) });
+export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 40, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008, auto: Object.freeze({ touch: 0.5, apart: 6, radius: 5, shape: Object.freeze({ sides: 16, rings: Object.freeze([0.5, 1]) }) }) });
 
 export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.32, patchTone: 0.72, seamDepth: 0.35, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, patchRag: Object.freeze({ scale: 1.1, width: 0.9 }), age: Object.freeze([0.86, 1.1]) });
 

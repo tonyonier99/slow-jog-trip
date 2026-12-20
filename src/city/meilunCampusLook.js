@@ -24,19 +24,19 @@ export const PARK_LAWN = Object.freeze({ color: 0x6c9645, lift: 0.024, texture: 
 
 export const SCHOOL_LAWN = Object.freeze({ color: 0x5e7e40, lift: 0.008, texture: "grass_006", tile: 2.4, tint: 0xc4d29a, matte: true, floor: SCHOOL_FLOOR });
 
-// 規則見 docs/技術規範.md 第 9 節第 129 條。
+// 規則見 docs/技術規範.md 第 9 節第 129、131 條。
 const MEDIAN_FLOOR = Object.freeze({
   leaves: layer("scattered_leaves_009", 2.6, 2.9, 0x9a8a70),
-  dirt: layer("ground_102", 3.2, 3.1, 0x7e705e, { scale: 0.09, from: 0.6, to: 0.8 }),
-  grass: layer("grass_004", 2.3, 2.7, 0x8fa476, { scale: 0.12, from: 0.3, to: 0.62, share: 0.85 }),
-  tuft: Object.freeze({ scale: 1.6, from: 0.5, depth: 0.45 }),
-  shade: pair(0.74, 1.04),
+  dirt: layer("ground_102", 3.2, 3.1, 0x7e705e, { scale: 0.09, from: 0.68, to: 0.84 }),
+  grass: layer("grass_004", 2.3, 2.7, 0xa3b878, { scale: 0.12, from: 0.2, to: 0.48, share: 0.9 }),
+  tuft: Object.freeze({ scale: 1.6, from: 0.5, depth: 0.4 }),
+  shade: pair(0.78, 1.04),
   shadeScale: 0.06,
   roughness: 0.97,
   bump: Object.freeze({ depth: 0.35, fade: pair(3, 10) }),
   patchy: Object.freeze({
-    bare: Object.freeze({ scale: 0.18, from: 0.6, share: 0.8, tint: 0x8a7860 }),
-    dry: Object.freeze({ scale: 0.22, from: 0.42, share: 0.7, tint: 0xb9a578 }),
+    bare: Object.freeze({ scale: 0.18, from: 0.7, share: 0.65, tint: 0x8a7860 }),
+    dry: Object.freeze({ scale: 0.22, from: 0.5, share: 0.35, tint: 0xb9a578 }),
     clump: Object.freeze({ scale: 0.9, from: 0.6, depth: 0.5, relief: 1.4, color: 0x45512a }),
     roll: Object.freeze({ scale: 0.12, step: 0.5, depth: 0.1, light: pair(0.6, -0.8) }),
   }),

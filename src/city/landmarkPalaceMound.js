@@ -95,7 +95,44 @@ function sloped(material, [width, height, x], floor, front, reach) {
   return posed(box(material, [width, height, length], [0, -height / 2, 0]), { tip: Math.atan2(floor, reach), at: [x, floor / 2, front + reach / 2] });
 }
 
+// mound.landing：台階分上下兩段，中間一塊平台；上段整個開口寬、兩側欄杆，下段是御路＋兩道石階、外側實心白牆 mound.cheek（見 docs/技術規範.md 第 9 節第 126 條）。
+function cheekWall(M, x, high, from, reach) {
+  const { thick, rise } = M.cheek;
+  const [length, tall] = [Math.hypot(reach, high), high + rise];
+  return posed(box(P.paint.base, [thick, tall, length], [0, rise - tall, 0]), { tip: Math.atan2(high, reach), at: [x, high / 2, from + reach / 2] });
+}
+
+function lowerFlight(M, high, from, steps) {
+  const R = M.ramp;
+  const reach = (M.stairs.steps - M.landing.steps) * M.stairs.run;
+  const [wall, rise] = R.parapet;
+  const edge = R.width / 2 + wall / 2;
+  const sideAt = rampSpan(M) / 2 + M.stairs.width / 2;
+  const outer = moundOpening(M) / 2 - M.cheek.thick / 2;
+  return [
+    sloped(P.paint[R.paint], [R.width, R.thick, 0], high, from, reach),
+    ...[-1, 1].map((sign) => sloped(P.paint.base, [wall, R.thick + rise * 2, sign * edge], high, from, reach)),
+    ...[-1, 1].flatMap((sign) => steps.map((item) => posed(item, { at: [sign * sideAt, 0, 0] }))),
+    ...[-1, 1].map((sign) => cheekWall(M, sign * outer, high, from, reach)),
+  ];
+}
+
+function landed(M, floor, front) {
+  const { steps: count, run, width } = M.stairs;
+  const upper = M.landing.steps;
+  const depth = M.landing.depth;
+  const span = rampSpan(M) + 2 * width;
+  const heightOf = (step) => (floor * (count - step + 1)) / (count + 1);
+  const high = heightOf(upper + 1);
+  const from = front + upper * run + depth;
+  const top = Array.from({ length: upper }, (_, index) => box(P.paint.base, [span, heightOf(index + 1), run], [0, 0, front + run * (index + 0.5)]));
+  const low = Array.from({ length: count - upper }, (_, index) => box(P.paint.base, [width, heightOf(upper + index + 1), run], [0, 0, from + run * (index + 0.5)]));
+  const rails = balustrade(M, floor - high, front, upper * run).map((item) => posed(item, { at: [0, high, 0] }));
+  return [...top, box(P.paint.base, [span, high, depth], [0, 0, from - depth / 2]), ...lowerFlight(M, high, from, low), ...rails];
+}
+
 function flights(M, floor, front) {
+  if (M.landing && M.ramp) return landed(M, floor, front);
   const flight = stairs(P.paint.base, M.stairs, floor, front);
   if (!M.ramp) return flight;
   const R = M.ramp;
@@ -117,6 +154,6 @@ export function mound(platform, floor) {
     box(P.paint.base, [platform[0] * 2, M.curb, platform[1] * 2], [0, top, 0]),
     ...slopes(P.paint.mound, platform, base, [-M.sink, top], moundOpening(M) / 2),
     ...flights(M, floor, platform[1]),
-    ...balustrade(M, floor, platform[1], moundReach(M)),
+    ...(M.landing ? [] : balustrade(M, floor, platform[1], moundReach(M))),
   ];
 }

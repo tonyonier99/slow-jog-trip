@@ -15,7 +15,7 @@ export const PALACE_HALL = Object.freeze({
   roofSteps: both([12, 22]),
   ramp: Object.freeze({ width: 3.6, slope: 0.56, thick: 0.3 }),
   sideStairs: Object.freeze({ width: 2.4, steps: 19, run: 0.3, gap: 0.3 }),
-  mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 1.5, steps: 19, run: 0.3 }), ramp: Object.freeze({ width: 2.4, parapet: both([0.3, 0.3]), thick: 0.3, paint: "ramp" }), balustrade: Object.freeze({ post: 0.18, height: 0.95, slack: 0.6, spacing: 1.2, rails: both([0.3, 0.88]), rail: both([0.1, 0.12]) }), relief: Object.freeze({ cell: 1, height: 0.28, waves: both([both([1.3, 0.5, 0]), both([-0.45, 1.1, 1.1])]), noise: Object.freeze({ seed: 7, layers: both([both([3.2, 0.7]), both([1.4, 0.35]), both([0.7, 0.15])]) }) }), plinth: Object.freeze({ height: 0.55, paint: "base", tuck: 0.06 }) }),
+  mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 1.5, steps: 19, run: 0.3 }), landing: Object.freeze({ steps: 5, depth: 1.2 }), cheek: Object.freeze({ thick: 0.35, rise: 0.85 }), ramp: Object.freeze({ width: 2.4, parapet: both([0.3, 0.3]), thick: 0.3, paint: "ramp" }), balustrade: Object.freeze({ post: 0.18, height: 0.95, slack: 0.6, spacing: 1.2, rails: both([0.3, 0.88]), rail: both([0.1, 0.12]) }), relief: Object.freeze({ cell: 1, height: 0.28, waves: both([both([1.3, 0.5, 0]), both([-0.45, 1.1, 1.1])]), noise: Object.freeze({ seed: 7, layers: both([both([3.2, 0.7]), both([1.4, 0.35]), both([0.7, 0.15])]) }) }), plinth: Object.freeze({ height: 0.55, paint: "base", tuck: 0.06 }) }),
   paint: Object.freeze({
     roof: Object.freeze({ kawara: "clayTile", tile: "gold" }),
     gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "gatePost" }),
@@ -31,7 +31,7 @@ export const PALACE_GATE = Object.freeze({
   ahead: 9.5,
   posts: both([-6.3, -2.2, 2.2, 6.3]),
   post: 0.85,
-  base: Object.freeze({ size: 1.3, height: 0.9, width: 1.05, tiers: both([both([2.2, 0.6]), both([1.5, 0.5]), both([0.95, 0.45])]), plinth: both([0.3, 0.25]) }),
+  base: Object.freeze({ size: 1.3, height: 0.9, width: 1.05, tiers: both([both([2.2, 0.6]), both([1.5, 0.5]), both([0.95, 0.45])]), slope: Object.freeze({ bottom: both([1.05, 2.1]), top: both([0.95, 0.95]), tall: 1.8 }), plinth: both([0.3, 0.25]) }),
   lintels: Object.freeze({ height: 0.45, depth: 0.6, panel: 0.3, drop: both([0.9, 1.7, 0.9]) }),
   heights: both([4.6, 6, 4.6]),
   beam: Object.freeze({ height: 0.7, depth: 0.5 }),

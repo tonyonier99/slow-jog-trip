@@ -1,9 +1,11 @@
 // 規則見 docs/技術規範.md 第 9 節第 90、93 條（逢甲校內各棟樓層數與每層樓高：唯一來源）。
 import { liftOf } from "./storeyLift.js";
 
-export const CAMPUS_STOREYS = Object.freeze({ drawn: 3.2, upper: 3.6, ground: Object.freeze([Object.freeze([0.66, 2.4]), Object.freeze([1, 4.2])]) });
-// 見 docs/技術規範.md 第 9 節第 128 條「育樂館一樓」：照片用門高當尺規量到一樓 4.7～5.4，取 5.0；門高 2.4 不變、二三樓 3.6 不變。
-const REC_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, ground: Object.freeze([Object.freeze([0.66, 2.4]), Object.freeze([1, 5.0])]) });
+// 見 docs/技術規範.md 第 9 節第 130 條「門高」：照片量到校舍門 1.94～2.2，著色器畫的門上緣（0.66 層）換算成 2.2（原本 2.4）。
+const DOOR_TOP = Object.freeze([0.66, 2.2]);
+export const CAMPUS_STOREYS = Object.freeze({ drawn: 3.2, upper: 3.6, ground: Object.freeze([DOOR_TOP, Object.freeze([1, 4.2])]) });
+// 見 docs/技術規範.md 第 9 節第 128 條「育樂館一樓」：照片用門高當尺規量到一樓 4.7～5.4，取 5.0；二三樓 3.6 不變。
+const REC_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, ground: Object.freeze([DOOR_TOP, Object.freeze([1, 5.0])]) });
 export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂館北段: REC_STOREYS, 育樂館南段: REC_STOREYS });
 const HUMAN_TOP = 2.9;
 const campusLift = liftOf(CAMPUS_STOREYS);

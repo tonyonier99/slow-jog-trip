@@ -23,7 +23,7 @@ function inwardAt(ring, [ax, az], [bx, bz]) {
   return insideRing(probe[0], probe[1], ring) ? normal : [-normal[0], -normal[1]];
 }
 
-const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4, deep: 5, rubble: 6 });
+const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4, deep: 5, rubble: 6, masonry: 7 });
 
 function edgeSamples(a, b, inward, heightAt) {
   const { minDrop, step, outside, inset, highProbe } = GROUND.terraceWall;

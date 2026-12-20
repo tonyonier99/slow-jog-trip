@@ -166,5 +166,21 @@ export const CIVIL_MODELS = list(
   { kind: "grid", near: pair(-237.6, -26.0), span: pair(-1.1, 1.1), y: pair(3.4, 15.4), out: pair(1.4, 1.46), glass: 0x5c6870, barColor: 0xd3d2cc, bar: 0.08, cols: 1, rows: 4 },
 );
 
+// 見 docs/技術規範.md 第 9 節第 130 條「育樂館一樓」：B13、B15 一樓開口上緣約 3 公尺，上面是外凸的分段金屬板帶（兼雨遮），一樓在陰影裡。
+// 育樂館一樓 5.0 跟全校 4.2 不同，這組照實際公尺寫、不用 lifted 換算。
+const REC = Object.freeze({ band: pair(3.0, 4.85), out: pair(0, 1.2), panel: 0xcfd2d2, joint: 0xb3b8ba, glass: 0x2f383d, frame: 0x8e9192, shop: pair(0.15, 2.9) });
+const recBand = (near, span) => [
+  { kind: "panel", near, span, y: REC.band, out: REC.out, color: REC.panel },
+  { kind: "piers", near, span, y: REC.band, every: 6.2, width: 0.22, out: REC.out[1] + 0.06, color: REC.joint },
+];
+const recShop = (span, cols) => ({ kind: "grid", near: pair(-233.65, 28.6), span, y: REC.shop, out: pair(0.02, 0.1), glass: REC.glass, barColor: REC.frame, bar: 0.08, cols, rows: 2 });
+export const REC_MODELS = list(
+  ...recBand(pair(-233.65, 28.6), pair(-27.9, 27.9)),
+  ...recBand(pair(-260.1, 67.7), pair(-37.5, 37.5)),
+  ...recBand(pair(-204.3, 65.5), pair(-37.5, 37.5)),
+  recShop(pair(-26.5, -13), 6),
+  recShop(pair(-11, -5.5), 3),
+);
+
 // 見 docs/技術規範.md 第 9 節第 82 條：台階與台座的石材面（顏色要跟上面 steps／panel 的 color 完全一樣才會套到）。
 export const STEP_COLORS = Object.freeze({ library: Object.freeze([LIB.step]), others: Object.freeze([ADMIN.step, ZHONGQIN.step, 0xb2aca2]), podium: Object.freeze([LIB.podium]) });

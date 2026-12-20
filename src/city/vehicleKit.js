@@ -1,7 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 66、68 條。
+// 規則見 docs/技術規範.md 第 9 節第 66、68、132 條（CITY.vehicleLevels：個別地點改車的細緻度分段，沒設定照舊）。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
-import { INSTANCES } from "./cityConfig.js";
+import { CITY, INSTANCES } from "./cityConfig.js";
 import { placeInstances } from "./instances.js";
 import { VEHICLES } from "./vehicleConfig.js";
 import { vehicleMaterial, vehicleShadowMaterial } from "./vehicleMaterial.js";
@@ -40,7 +40,7 @@ function loadKit(textures) {
 
 function bands(kind, range) {
   const gap = INSTANCES.refreshStep * 2;
-  return VEHICLES.levels[kind][QUALITY.id].map(({ level, upTo }, index, tiers) => ({ level, from: index === 0 ? 0 : tiers[index - 1].upTo + gap, range: Math.min(upTo, range) })).filter(({ from, range: to }) => to > from);
+  return (CITY.vehicleLevels?.[kind] ?? VEHICLES.levels[kind])[QUALITY.id].map(({ level, upTo }, index, tiers) => ({ level, from: index === 0 ? 0 : tiers[index - 1].upTo + gap, range: Math.min(upTo, range) })).filter(({ from, range: to }) => to > from);
 }
 
 const meshModel = (kind, model, level) => VEHICLES.shared[kind]?.[QUALITY.id][level]?.[model] ?? model;

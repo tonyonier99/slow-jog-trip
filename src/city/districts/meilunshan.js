@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 75、78、81、87、92 條：新興路南側照街景是鐵皮廠房與低矮民宅（沿用七腳川溪、池上的鐵皮屋與街屋零件），沿線看得到的幾棟逐棟指定（SOUTH.picks），其他房子照原本。
+// 規則見 docs/技術規範.md 第 9 節第 75、78、81、87、92、126 條：新興路南側照街景是鐵皮廠房與低矮民宅（沿用七腳川溪、池上的鐵皮屋與街屋零件），沿線看得到的幾棟逐棟指定（SOUTH.picks），其他房子照原本。
 import * as THREE from "three";
 import { hash, insideRing, openRing } from "../planMath.js";
 import { pushTownhouse } from "./chishang_farm.js";
@@ -39,6 +39,10 @@ function home(buffers, building) {
   pushHouseYard(buffers, building);
 }
 
+function cottage(buffers, building) {
+  pushHouseDress(buffers, building);
+}
+
 function shed(buffers, building, look) {
   pushBarn(buffers, building, look);
   pushHouseYard(buffers, building);
@@ -62,6 +66,7 @@ const plainPick = (pick, id) => Object.freeze({ ...homePick(pick, id), detail: N
 const picked = (pick, id) => {
   if (pick.kind === "shed") return define(shedPick(pick, id), shed);
   if (pick.kind === "plain") return plainPick(pick, id);
+  if (pick.kind === "cottage") return define(homePick(pick, id), cottage);
   return define(homePick(pick, id), home);
 };
 const PICKED = Object.freeze((SOUTH.picks ?? []).map((pick, index) => picked(pick, `pick-${index}`)));

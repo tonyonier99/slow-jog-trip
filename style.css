@@ -95,6 +95,25 @@ body:not(.dev) .dev { display: none !important; }
 }
 #status[hidden] { display: none; }
 
+#boot-spinner {
+  --spinner-size: 28px;
+  --spinner-stroke: 3px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+  margin: calc(var(--spinner-size) / -2) 0 0 calc(var(--spinner-size) / -2);
+  border: var(--spinner-stroke) solid var(--label-3);
+  border-top-color: var(--label);
+  border-radius: 50%;
+  animation: boot-spin 0.9s linear infinite;
+  z-index: 3;
+}
+body[data-panel] #boot-spinner,
+#status:not([hidden]) ~ #boot-spinner { display: none; }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+
 #notices {
   position: fixed;
   top: var(--gap);

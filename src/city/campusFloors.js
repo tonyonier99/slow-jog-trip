@@ -218,9 +218,12 @@ function wrapWith(floors, grain, layer) {
 }
 
 
+// 見 docs/技術規範.md 第 9 節第 130 條：floors.pavingOffset 有設時步道材質多一級深度偏移；沒設照舊。
 // 見 docs/技術規範.md 第 9 節第 113 條：floors.roughness 有設時，鋪面區的粗糙度統一成這個值（原本人字磚貼圖的粗糙度圖在新鋪面上留下一格格深色方塊）；沒設照舊。
 export function campusFloors(textures, layer) {
   const floors = CITY.campusFloors;
   if (!floors) return SAME;
-  return wrapWith(floors, textures.set(floors.grainTexture).map, layer);
+  const wrap = wrapWith(floors, textures.set(floors.grainTexture).map, layer);
+  if (layer !== "paving" || !floors.pavingOffset) return wrap;
+  return (material) => Object.assign(wrap(material), { polygonOffset: true, polygonOffsetFactor: floors.pavingOffset, polygonOffsetUnits: floors.pavingOffset });
 }

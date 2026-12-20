@@ -25,6 +25,8 @@ export const FLOOR_KINDS = Object.freeze({
 // 依序套用，後面的蓋掉前面的；only 限定只套在底層地面（ground）、人字磚步道（paving）或停車場面（lot，停車場只吃寫明 lot 的區）；範圍是照街景與平面圖估的（推測）。
 export const CAMPUS_FLOORS = Object.freeze({
   fengchia: Object.freeze({
+    // 見 docs/技術規範.md 第 9 節第 130 條「步道被草蓋掉」：草地有深度偏移（−1），斜看時蓋過高 1 公分的步道；步道偏移比草多一級。
+    pavingOffset: -2,
     zones: Object.freeze([
       Object.freeze({ kind: "greyRun", rect: rect(-270, -108, 92, 300), only: "ground" }),
       Object.freeze({ kind: "strips", rect: rect(92, -110, 260, 240) }),

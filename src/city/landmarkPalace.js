@@ -1,6 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 71、81 條：中國宮殿式祠堂與石牌樓，零件沿用 landmarkTimber／landmarkRoof，只換材質。
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
-import { box, piece, posed } from "./landmarkParts.js";
+import { box, frustum, piece, posed } from "./landmarkParts.js";
 import { mound, moundOpening } from "./landmarkPalaceMound.js";
 import { plazaRail } from "./landmarkPalaceRail.js";
 import { steps, tiledRoof } from "./landmarkRoof.js";
@@ -30,8 +30,17 @@ function approach(platform, floor) {
 }
 
 // base.tiers：柱腳夾杆石分三階往上收；lintels：每開間梁下一道白石額枋＋額枋上的白石板（見 docs/技術規範.md 第 9 節第 120 條）；沒設定照舊一塊方座。
+// base.slope：柱腳夾杆石改成一塊前後平滑斜面（見 docs/技術規範.md 第 9 節第 126 條）。
+function slopedFoot(x, height, z) {
+  const B = G.base;
+  const [grow, plinth] = B.plinth;
+  const { bottom, top, tall } = B.slope;
+  return [box("granite", [G.post, height, G.post], [x, 0, z]), box("granite", [bottom[0] + grow, plinth, bottom[1] + grow], [x, 0, z]), frustum("granite", bottom, top, tall, [x, plinth, z])];
+}
+
 function gatePost(x, height, z) {
   const B = G.base;
+  if (B.slope) return slopedFoot(x, height, z);
   if (!B.tiers) return [box("granite", [G.post, height, G.post], [x, 0, z]), box("granite", [B.size, B.height, B.size], [x, 0, z])];
   const [grow, plinth] = B.plinth;
   const tiers = B.tiers.reduce((list, [depth, tall]) => [...list, { depth, tall, from: list.length ? list[list.length - 1].from + list[list.length - 1].tall : plinth }], []);

@@ -35,7 +35,7 @@ function signParts(sign, look, colors) {
   const [width, height] = sign.size;
   const ground = groundAt(...sign.at);
   const middle = ground + sign.bottom + height / 2;
-  const back = sign.round ? new THREE.CylinderGeometry(width / 2, width / 2, look.faces.thick, 24).rotateX(Math.PI / 2) : new THREE.BoxGeometry(width, height, look.faces.thick);
+  const back = sign.round ? new THREE.CylinderGeometry(width / 2, width / 2, look.faces.thick, look.faces.roundSides).rotateX(Math.PI / 2) : new THREE.BoxGeometry(width, height, look.faces.thick);
   const top = ground + (sign.postHeight ?? sign.bottom + height);
   const behind = offsetAlong(sign.at, sign.facing, -(look.faces.thick / 2 + look.post.radius));
   const [sx, sz] = [sign.facing[1], -sign.facing[0]];
@@ -45,7 +45,7 @@ function signParts(sign, look, colors) {
 
 function signFace(sign, rect, look) {
   const [width, height] = sign.size;
-  const face = sign.round ? new THREE.CircleGeometry(width / 2, 24) : new THREE.PlaneGeometry(width, height);
+  const face = sign.round ? new THREE.CircleGeometry(width / 2, look.faces.roundSides) : new THREE.PlaneGeometry(width, height);
   const uv = face.getAttribute("uv");
   for (let i = 0; i < uv.count; i += 1) uv.setXY(i, rect[0] + uv.getX(i) * (rect[2] - rect[0]), rect[1] + uv.getY(i) * (rect[3] - rect[1]));
   const front = offsetAlong(sign.at, sign.facing, look.faces.thick / 2 + 0.004);
@@ -136,6 +136,39 @@ function bollardParts(row, colors) {
   }).flat();
 }
 
+// C28 左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，見 docs/技術規範.md 第 9 節第 126、132 條；facing 朝院子那側。
+function wallSlices(wall) {
+  const [a, b] = [wall.from, wall.to];
+  const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const count = Math.max(1, Math.round(span / wall.piece));
+  const along = [(b[0] - a[0]) / span, (b[1] - a[1]) / span];
+  return Array.from({ length: count }, (_, k) => ({ at: [a[0] + (b[0] - a[0]) * ((k + 0.5) / count), a[1] + (b[1] - a[1]) * ((k + 0.5) / count)], length: span / count, along, facing: [-along[1], along[0]], from: a, walked: (span * (k + 0.5)) / count, span }));
+}
+
+// 見 docs/技術規範.md 第 9 節第 132 條（矮牆高度取院子地面的位置）。
+function yardTop(slice, perch) {
+  const s = Math.min(Math.max(slice.walked, perch), slice.span - perch);
+  return groundAt(...offsetAlong(offsetAlong(slice.from, slice.along, s), slice.facing, perch));
+}
+
+function wallSliceParts(slice, wall, colors) {
+  const top = yardTop(slice, wall.perch);
+  const { parapet, baluster, cap } = wall;
+  const rail = top + parapet.height;
+  const at = offsetAlong(slice.at, slice.facing, wall.inset);
+  const box = (size, y, color, spot = at) => painted(placed(new THREE.BoxGeometry(...size), spot, y, slice.facing), color);
+  const count = Math.max(1, Math.round(slice.length / baluster.every));
+  const posts = Array.from({ length: count }, (_, k) => box([baluster.size, baluster.height, baluster.size], rail + baluster.height / 2, colors.wallParapet, offsetAlong(at, slice.along, ((k + 0.5) / count - 0.5) * slice.length)));
+  return [
+    as("parapet")(box([slice.length + 0.01, parapet.height, parapet.thick], top + parapet.height / 2, colors.wallParapet)),
+    ...posts.map(as("parapet")),
+    as("parapet")(box([slice.length + 0.01, cap.height, cap.thick], rail + baluster.height + cap.height / 2, colors.wallParapet)),
+  ];
+}
+
+const stoneWallParts = (wall, colors) => wallSlices(wall).flatMap((slice) => wallSliceParts(slice, wall, colors));
+const wallStops = (wall) => wallSlices({ ...wall, piece: wall.stop }).map((slice) => ({ at: slice.at, radius: wall.stop }));
+
 function fixed(material) {
   material.defines = { GROUND_FIXED: "" };
   return material;
@@ -156,6 +189,7 @@ function propPieces(signs, props, look) {
     ...(props.gantries ?? []).flatMap((gantry) => gantryParts(gantry, colors)),
     ...(props.slatBoards ?? []).flatMap((board) => slatParts(board, colors)),
     ...(props.bollards ?? []).flatMap((row) => bollardParts(row, colors)).map(as("metal")),
+    ...(props.stoneWalls ?? []).flatMap((wall) => stoneWallParts(wall, colors)),
   ];
 }
 
@@ -182,6 +216,6 @@ export function buildHillProps(signs, props, faces, textures) {
 
 export function propStops(props) {
   if (!props) return [];
-  const spots = [...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stops ?? [])];
+  const spots = [...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stoneWalls ?? []).flatMap(wallStops), ...(props.stops ?? [])];
   return spots.map(({ at, radius }) => ({ x: at[0], z: at[1], radius }));
 }

@@ -1,7 +1,7 @@
 // CITY.roadJunctions 的 patch：路口把疊在一起的幾條路面換成一整塊（形狀＝那幾條路在 radius 公尺內的聯集），路緣與磨損讀同一套 aAcross，不再看到一條路的路緣橫過另一條路面。規則見 docs/技術規範.md 第 9 節第 98 條；沒設定 patch 的地點不會呼叫。
 import { segmentsOf } from "./planMath.js";
 
-function reading(road, [x, z]) {
+export function reading(road, [x, z]) {
   const segments = segmentsOf(road.line);
   return segments.reduce((best, [[ax, az], [bx, bz]], index) => {
     const [dx, dz] = [bx - ax, bz - az];

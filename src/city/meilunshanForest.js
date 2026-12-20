@@ -1,6 +1,6 @@
 // 地點 meilunshan 的山林（路邊立體樹、樹牆貼片、林下灌木與葉片卡、路面上方的樹冠）。規則見 docs/技術規範.md 第 9 節第 73、81、87、92、96、98 條。
 import { QUALITY } from "../quality.js";
-import { START_SLOPE, STATUE, XINXING_SOUTH } from "./meilunshanLook.js";
+import { C28_YARD, START_SLOPE, STATUE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 
@@ -28,8 +28,22 @@ const MOUND_ROWS = Object.freeze([
   Object.freeze({ line: MOUND_LINE, side: 1, offset: 1.3, lift: 1.0, spacing: 1.8, scale: range(1.9, 2.6) }),
 ]);
 
+// C28 民宅院子擋土牆腳（路那側）的雜草，見 docs/技術規範.md 第 9 節第 132 條。
+const YARD_WEEDS = Object.freeze({ line: C28_YARD.wall, side: 1, offset: 0.3, lift: 0, spacing: 0.5, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.4, 0.7) });
+
+// 楔形地南牆後（C34、C36）林下灌木與蕨類，牆內 2.7 公尺起（牆腳那條沒墊高）：見 docs/技術規範.md 第 9 節第 132 條。
+const WALL_BACK_LINE = ring([46.21, 84.39], [58.19, 76.52], [64.5, 74.16]);
+const WALL_UNDER = Object.freeze([
+  Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 2.8, lift: 0, spacing: 0.7, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.8, 1.3) }),
+  Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 3.4, lift: 0, spacing: 1.5, scale: range(2.4, 3.3) }),
+  Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 5.2, lift: 0, spacing: 2.2, scale: range(2.8, 3.8) }),
+]);
+
 // 起跑點一帶（石坡與楔形地）：街景 C31、C36 是細高、淺灰樹幹的中型樹，不是大榕樹，見 docs/技術規範.md 第 9 節第 98 條。
 const START_WOODS = Object.freeze({ name: "start", ring: ring([30, 38], [100, 38], [100, 112], [30, 112]), edge: Object.freeze({ tall: 3, canopy: 2, round: 1 }), deep: Object.freeze({ tall: 3, canopy: 2 }), scales: Object.freeze({ edge: range(0.75, 1.0), deep: range(0.85, 1.15) }) });
+
+// 雕塑後方楔形地（街景 C27～C36 牆後是貼地的濃密樹叢），見 docs/技術規範.md 第 9 節第 126 條。
+const STATUE_BACK = ring([64, 74], [71, 70], [85, 60.5], [93, 55.5], [78, 54], [64, 64]);
 
 const ZONES = Object.freeze([
   START_WOODS,
@@ -59,8 +73,8 @@ export const FOREST = Object.freeze({
     ...CAMERA_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
-  groves: Object.freeze([START_SLOPE.ring]),
-  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS]),
+  groves: Object.freeze([START_SLOPE.ring, STATUE_BACK]),
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER]),
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,
