@@ -10,6 +10,7 @@ import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { buildLandmarks } from "./landmarkModels.js";
 import { buildBuildings } from "./buildingGeometry.js";
 import { buildGround, groundSide } from "./cityGeometry.js";
+import { tileBigMeshes } from "./bigTiles.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";
 import { buildRiverbank } from "./riverbank.js";
 import { buildTerraces } from "./riverTerraces.js";
@@ -204,17 +205,20 @@ function buildWorld(prepared, kit, troupe) {
   const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
   water.aim({ buildings, trees: placed.trees, plants: loaded.plants });
   const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants, loaded.terrain) : null;
+  const ground = buildGround(plan, water.material, waterside, pits, kit.groundSurface, look, CITY.groundCover ? hillFloorCover(CITY.groundCover, textures) : null);
+  const banks = [buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }), buildTerraces(plan, look), buildReedBeds(plan)];
+  const roads = cutMeshes(buildRoads(plan, collision.probe, mats), pits, "road");
+  const furniture = buildFurniture(plan, placed, loaded);
+  const poles = buildPoles(placed.poles, placed.wires);
   const parts = [
     ...(venue?.parts ?? []),
     rice.group,
     lamps.group,
-    buildGround(plan, water.material, waterside, pits, kit.groundSurface, look, CITY.groundCover ? hillFloorCover(CITY.groundCover, textures) : null),
-    buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }),
-    buildTerraces(plan, look),
-    buildReedBeds(plan),
-    cutMeshes(buildRoads(plan, collision.probe, mats), pits, "road"),
-    buildFurniture(plan, placed, loaded),
-    buildPoles(placed.poles, placed.wires),
+    ground,
+    ...banks,
+    roads,
+    furniture,
+    poles,
     buildClutter(clutter.byKind, loaded, textures),
     buildRoadside(prepared.roadside),
     buildCars(parked.cars, textures),
@@ -230,7 +234,7 @@ function buildWorld(prepared, kit, troupe) {
     backdrop.group,
     ...(market ? [market.group] : []),
   ];
-  return { parts, facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
+  return { parts, bigTiled: [ground, roads, poles], facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
 const castTroupe = () => loadCast().then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
@@ -359,6 +363,7 @@ export async function createCity(container, report, startHint = null) {
   scene.add(...world.parts);
   const groundDress = dressGround(world, prepared, report);
   if (groundDress) scene.add(groundDress);
+  world.bigTiled.forEach(tileBigMeshes);
   mergeSceneLines(scene);
   const warm = (group) => renderer.compileAsync(group, camera, scene);
   const hooks = segmentHooks(world.lamps);

@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { CARS, CITY, INSTANCES } from "./cityConfig.js";
+import { CARS, CITY } from "./cityConfig.js";
 import { yawOf } from "./furniturePlacement.js";
-import { part, placeInstances } from "./instances.js";
+import { part, placeInstances, PROP_FAR_RANGE } from "./instances.js";
 import { stallCars } from "./lotStalls.js";
 import { hash } from "./planMath.js";
 import { offsetPieces, profileOf } from "./roadProfile.js";
@@ -87,8 +87,8 @@ function tilted(car) {
 }
 
 export function buildCars(cars, textures = null) {
-  if (CITY.vehicles && textures) return placeVehicles(CITY.carTilt ? cars.map(tilted) : cars, textures, "car", { range: INSTANCES.farRange });
+  if (CITY.vehicles && textures) return placeVehicles(CITY.carTilt ? cars.map(tilted) : cars, textures, "car", { range: PROP_FAR_RANGE });
   const group = new THREE.Group();
-  Object.keys(CARS.models).forEach((model) => group.add(placeInstances(carParts(model), cars.filter((car) => car.model === model), { castShadow: true, range: INSTANCES.farRange })));
+  Object.keys(CARS.models).forEach((model) => group.add(placeInstances(carParts(model), cars.filter((car) => car.model === model), { castShadow: true, range: PROP_FAR_RANGE })));
   return group;
 }

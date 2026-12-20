@@ -1,18 +1,19 @@
 // 規則見 docs/技術規範.md 第 9 節第 120 條：殿前廣場外緣（牌樓後方）白色石欄杆，方柱、下段實心欄板、上緣扶手，牌樓正中留一段開口。座標是祠堂局部座標；沒設定 PALACE_RAIL 就不畫。
-import { PALACE_RAIL as R } from "./landmarkPalaceConfig.js";
+// 第 135 條：台基頂上一圈也改用同款石欄杆（PALACE_HALL.stoneRail，間距可另給）；沒設定照舊用木構欄杆。
+import { PALACE_HALL as P, PALACE_RAIL as R } from "./landmarkPalaceConfig.js";
 import { box, posed } from "./landmarkParts.js";
 
-function run(length) {
-  const count = Math.max(1, Math.round(length / R.spacing));
-  const posts = Array.from({ length: count + 1 }, (_, index) => box("granite", [R.post, R.height, R.post], [(length * index) / count, 0, 0]));
-  const panel = box("granite", [length, R.panel[1], R.panel[0]], [length / 2, R.panel[2], 0]);
-  const rail = box("granite", [length, R.rail[1], R.rail[0]], [length / 2, R.height - R.rail[1] - R.rail[2], 0]);
+function run(length, spec) {
+  const count = Math.max(1, Math.round(length / spec.spacing));
+  const posts = Array.from({ length: count + 1 }, (_, index) => box("granite", [spec.post, spec.height, spec.post], [(length * index) / count, 0, 0]));
+  const panel = box("granite", [length, spec.panel[1], spec.panel[0]], [length / 2, spec.panel[2], 0]);
+  const rail = box("granite", [length, spec.rail[1], spec.rail[0]], [length / 2, spec.height - spec.rail[1] - spec.rail[2], 0]);
   return [...posts, panel, rail];
 }
 
-function piece([ax, az], [bx, bz]) {
+function piece([ax, az], [bx, bz], spec = R, y = 0) {
   const length = Math.hypot(bx - ax, bz - az);
-  return run(length).map((item) => posed(item, { yaw: -Math.atan2(bz - az, bx - ax), at: [ax, 0, az] }));
+  return run(length, spec).map((item) => posed(item, { yaw: -Math.atan2(bz - az, bx - ax), at: [ax, y, az] }));
 }
 
 export function plazaRail() {
@@ -20,4 +21,11 @@ export function plazaRail() {
   const [[ax, az], [bx, bz]] = R.edge;
   const at = (x) => [x, az + ((bz - az) * (x - ax)) / (bx - ax)];
   return [piece(at(ax), at(-R.gap)), piece(at(R.gap), at(bx))].flat();
+}
+
+export function platformRail([hx, hz], y, opening) {
+  const spec = { ...R, ...P.stoneRail };
+  const front = opening > 0 ? [[[-hx, hz], [-opening / 2, hz]], [[opening / 2, hz], [hx, hz]]] : [[[-hx, hz], [hx, hz]]];
+  const sides = [[[hx, -hz], [-hx, -hz]], [[-hx, -hz], [-hx, hz]], [[hx, hz], [hx, -hz]]];
+  return [...front, ...sides].flatMap(([a, b]) => piece(a, b, spec, y));
 }

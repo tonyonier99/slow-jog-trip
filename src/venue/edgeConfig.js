@@ -12,6 +12,15 @@ export const RAILING = Object.freeze({
   stopEvery: 1,
 });
 
+// 規則見 docs/技術規範.md 第 9 節第 134 條（分隔島雜草與灌木帶）。
+const MEDIAN_DRESS = Object.freeze({
+  range: 46,
+  lift: 0.02,
+  edge: Object.freeze({ band: Object.freeze([0.1, 1.0]), density: 3.6, height: Object.freeze([0.2, 0.55]) }),
+  under: Object.freeze({ radius: 2.0, density: 2.2, height: Object.freeze([0.25, 0.6]) }),
+  shrubs: Object.freeze({ clip: Object.freeze([-60, -20, -110, -70]), side: "near", inset: 0.6, every: 1.0, scale: 0.6 }),
+});
+
 export const STONE_WALL = Object.freeze({ material: "rock", cap: Object.freeze([0.55, 0.08]), radius: 0.35, stopEvery: 1, pier: Object.freeze({ size: Object.freeze([0.75, 1.45]), cap: Object.freeze([0.9, 0.12]) }), hedgeTrim: 1.4 });
 
 // 規則見 docs/技術規範.md 第 9 節第 127 條：綠色鐵網圍籬（網面＋立柱與上橫桿各一個網格）。
@@ -113,7 +122,7 @@ export const EDGE = Object.freeze({
     palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([87, 53.76]), height: 0.8, base: Object.freeze({ band: 0.45, stone: 0.97, depth: 0.5, cap: Object.freeze([0.55, 0.08]) }) }),
     // 規則見 docs/技術規範.md 第 9 節第 115 條。
     // 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島）。
-    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "canopy", scale: 1.55, squash: 0.62 }) }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }) }),
+    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "canopy", scale: 1.55, squash: 0.62 }), dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }) }),
     bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1 }),
     plantings: Object.freeze({
       treeClear: 2,
@@ -166,12 +175,12 @@ export const EDGE = Object.freeze({
       ]),
     }),
     courts: Object.freeze([Object.freeze({ sport: "basketball", ring: Object.freeze([[243.7, -243.5], [268.5, -223.3], [228.0, -173.7], [203.2, -194.0], [243.7, -243.5]].map((point) => Object.freeze(point))) })]),
-    areas: Object.freeze([...[Object.freeze([[167.0, -285.5], [184.0, -271.6], [172.6, -257.7], [155.6, -271.6], [167.0, -285.5]].map((point) => Object.freeze(point))), Object.freeze([[143.2, -253.3], [157.2, -241.9], [152.1, -235.7], [138.2, -247.1], [143.2, -253.3]].map((point) => Object.freeze(point))), Object.freeze([[97.8, -210.3], [121.1, -191.3], [108.4, -175.8], [85.2, -194.8], [97.8, -210.3]].map((point) => Object.freeze(point))), Object.freeze([[-34.3, -77.8], [-18.3, -98.3], [-10.0, -91.8], [-26.1, -71.3], [-34.3, -77.8]].map((point) => Object.freeze(point)))].map((ring) => Object.freeze({ kind: "lawn", ring })), Object.freeze({ kind: "lot", ring: Object.freeze([[-55.7, -98.9], [-103.4, -47.6], [-133.8, -75.9], [-86.1, -127.1], [-55.7, -98.9]].map((point) => Object.freeze(point))), lowCars: false, gravel: true }), Object.freeze({ kind: "lot", ring: Object.freeze([[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3], [121.8, -263.3]].map((point) => Object.freeze(point))), lowCars: false, gravel: 30 })]),
+    areas: Object.freeze([...[Object.freeze([[167.0, -285.5], [184.0, -271.6], [172.6, -257.7], [155.6, -271.6], [167.0, -285.5]].map((point) => Object.freeze(point))), Object.freeze([[143.2, -253.3], [157.2, -241.9], [152.1, -235.7], [138.2, -247.1], [143.2, -253.3]].map((point) => Object.freeze(point))), Object.freeze([[97.8, -210.3], [121.1, -191.3], [108.4, -175.8], [85.2, -194.8], [97.8, -210.3]].map((point) => Object.freeze(point))), Object.freeze([[-34.3, -77.8], [-18.3, -98.3], [-10.0, -91.8], [-26.1, -71.3], [-34.3, -77.8]].map((point) => Object.freeze(point)))].map((ring) => Object.freeze({ kind: "lawn", ring })), Object.freeze({ kind: "lot", ring: Object.freeze([[-58.5, -101.0], [-106.2, -49.7], [-133.8, -75.9], [-86.1, -127.1], [-58.5, -101.0]].map((point) => Object.freeze(point))), lowCars: false, gravel: true }), Object.freeze({ kind: "lot", ring: Object.freeze([[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3], [121.8, -263.3]].map((point) => Object.freeze(point))), lowCars: false, gravel: 30 })]),
     standBack: 0,
-    stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([25.2, -202.8]), Object.freeze([-37.5, -122.8])]), size: Object.freeze([0.45, 1.25]), hedge: 0.9 })]),
+    stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([22.4, -204.9]), Object.freeze([-40.3, -124.9])]), size: Object.freeze([0.45, 1.25]), hedge: 0.9 })]),
     // 規則見 docs/技術規範.md 第 9 節第 127 條（停車場綠色鐵網圍籬，照 D03；校門旁那塊的哪幾邊有圍籬是推測）。
     meshFences: Object.freeze([
-      { lines: [[[-55.7, -98.9], [-77.3, -75.7]], [[-81.8, -70.8], [-103.4, -47.6]]] },
+      { lines: [[[-58.5, -101.0], [-80.1, -77.8]], [[-84.6, -72.9], [-106.2, -49.7]]] },
       { lines: [[[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3]]], near: 30 },
     ].map(({ lines, near }) => Object.freeze({ near, lines: Object.freeze(lines.map((line) => Object.freeze(line.map((point) => Object.freeze(point))))) }))),
   }),

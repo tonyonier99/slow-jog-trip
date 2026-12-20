@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { MESH_ONLY, leafMaterial } from "../city/plantMaterials.js";
 import { PLANT_KITS } from "../city/treeConfig.js";
 import { QUALITY } from "../quality.js";
+import { boxHedgeMeshes } from "./campusBoxHedges.js";
 import { siteHedges } from "./campusGatePlan.js";
 import { modulesAlong } from "./landmarkGreens.js";
 
@@ -29,7 +30,9 @@ function hedgeMesh(kit, key, spots) {
 
 export function siteHedgeMeshes(site, plants) {
   const kit = plants?.[PLANT_KITS.hedge];
-  const runs = siteHedges(site);
-  if (!kit || QUALITY.id === "low" || runs.length === 0) return [];
-  return [...new Set(runs.map(keyOf))].map((key) => hedgeMesh(kit, key, runs.filter((run) => keyOf(run) === key).flatMap(({ line, scale }) => modulesAlong(line, scale))));
+  const all = siteHedges(site);
+  const runs = all.filter(({ box }) => !box);
+  const boxes = boxHedgeMeshes(all);
+  if (!kit || QUALITY.id === "low" || runs.length === 0) return boxes;
+  return [...boxes, ...[...new Set(runs.map(keyOf))].map((key) => hedgeMesh(kit, key, runs.filter((run) => keyOf(run) === key).flatMap(({ line, scale }) => modulesAlong(line, scale))))];
 }

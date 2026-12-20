@@ -30,7 +30,7 @@ function cardRows(card) {
   ];
 }
 
-function tuftGeometry() {
+export function tuftGeometry() {
   const corners = TUFTS.cards.flatMap((card) => QUAD.map((index) => cardRows(card)[index]));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(corners.flatMap(([x, y, z]) => [x, y, z]), 3));
@@ -51,7 +51,7 @@ function atlasTexture() {
   return texture;
 }
 
-function tuftMaterial() {
+export function tuftMaterial() {
   const material = new THREE.MeshStandardMaterial({ map: atlasTexture(), alphaTest: TUFTS.alphaTest, alphaToCoverage: PLANT_LOD.alphaToCoverage, side: THREE.DoubleSide, roughness: TUFTS.roughness, vertexColors: true });
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <normal_fragment_begin>", "normal = normalize( vNormal );");

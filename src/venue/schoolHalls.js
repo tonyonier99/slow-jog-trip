@@ -90,7 +90,17 @@ function poolWalls([x0, x1], [z0, z1]) {
     ...rows.lifts.flatMap((lift) => windowRow(x0, x1, lift, z + side * panel.out, side * rows.out, rows.curtain)),
   ];
   const across = (x) => [box("concrete", [wallThick, wall, size([z0, z1])], [x, 0, mid([z0, z1])]), box("tile", [panel.out, panel.high - panel.low, size([z0, z1])], [x, panel.low, mid([z0, z1])])];
-  return [...along(z0, -1), ...along(z1, 1), ...across(x0), ...across(x1)];
+  return [...along(z0, -1), ...along(z1, 1), ...across(x0), ...across(x1), ...poolEnds([x0, x1], [z0, z1])];
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 134 條（游泳館兩端山牆開窗）。
+function poolEnds([x0, x1], [z0, z1]) {
+  const { panel, rows, ends } = POOL_HALL;
+  const row = (from, to) => rows.lifts.flatMap((lift) => windowRow(from, to, lift, 0, rows.out, ends.curtain));
+  return [
+    ...row(z0, z1).map((item) => posed(item, { yaw: -Math.PI / 2, at: [x0 - panel.out, 0, 0] })),
+    ...row(-z1, -z0).map((item) => posed(item, { yaw: Math.PI / 2, at: [x1 + panel.out, 0, 0] })),
+  ];
 }
 
 function poolRoof([x0, x1], [z0, z1]) {
@@ -106,10 +116,10 @@ function poolRoof([x0, x1], [z0, z1]) {
 }
 
 function annexPieces([x0, x1], [z0, z1]) {
-  const { height, band, out, cap } = POOL_HALL.annex;
+  const { height, bands, out, cap } = POOL_HALL.annex;
   return [
     box("salmon", [size([x0, x1]), height, size([z0, z1])], [mid([x0, x1]), 0, mid([z0, z1])]),
-    box("glass", [size([x0, x1]) + out * 2, size(band), size([z0, z1]) + out * 2], [mid([x0, x1]), band[0], mid([z0, z1])]),
+    ...bands.map((band) => box("glass", [size([x0, x1]) + out * 2, size(band), size([z0, z1]) + out * 2], [mid([x0, x1]), band[0], mid([z0, z1])])),
     box("concrete", [size([x0, x1]) + cap, cap, size([z0, z1]) + cap], [mid([x0, x1]), height, mid([z0, z1])]),
   ];
 }

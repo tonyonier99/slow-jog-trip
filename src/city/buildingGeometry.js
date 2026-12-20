@@ -198,7 +198,19 @@ function faceNormal([a, b, , d], outward) {
   return cross.map((value) => (value * sign) / length);
 }
 
-function pushSlopes(puts, building, ridge, base, rise) {
+// pitchedRoof.overhang：屋面順著坡度往外伸出屋簷（上面屋面、下面簷底），沒設定照舊；見 docs/技術規範.md 第 9 節第 135 條。
+function pushEave(puts, [a, b, innerB, innerA], normal, facing, overhang) {
+  const run = Math.abs((innerA[0] - a[0]) * normal[0] + (innerA[2] - a[2]) * normal[1]);
+  if (run === 0) return;
+  const drop = (overhang * (innerA[1] - a[1])) / run;
+  const out = (point) => [point[0] + normal[0] * overhang, point[1] - drop, point[2] + normal[1] * overhang];
+  const top = [out(a), out(b), b, a];
+  const under = [a, b, out(b), out(a)];
+  QUAD.forEach((corner) => puts.roof(top[corner], facing));
+  QUAD.forEach((corner) => puts.wall(under[corner], facing.map((value) => -value)));
+}
+
+function pushSlopes(puts, building, ridge, base, rise, overhang = 0) {
   building.edges.forEach(({ a, b, normal }, edge) => {
     const innerA = ridge[edge];
     const innerB = ridge[(edge + 1) % ridge.length];
@@ -206,6 +218,7 @@ function pushSlopes(puts, building, ridge, base, rise) {
     const facing = faceNormal(corners, normal);
     const put = facing[1] < FACADE.gableEndBelow ? puts.wall : puts.roof;
     QUAD.forEach((corner) => put(corners[corner], facing));
+    if (overhang > 0 && facing[1] >= FACADE.gableEndBelow) pushEave(puts, corners, normal, facing, overhang);
   });
 }
 
@@ -279,12 +292,12 @@ function pushRoof(buffers, tiled, building, seed) {
     pushCap(plain, building.ring, building.levels * CITY.levelHeight);
     return;
   }
-  const { inset, rise, gable } = roofOf(building);
+  const { inset, rise, gable, overhang } = roofOf(building);
   const [cx, cz] = building.center;
   const ridge = gable ? gableRidge(building) : building.ring.map(([x, z]) => [x + (cx - x) * inset, z + (cz - z) * inset]);
   const base = wallTop(building);
   const { roof, wall } = roofPuts(buffers, tiled, building, seed, plain);
-  pushSlopes({ roof, wall }, building, ridge, base, rise);
+  pushSlopes({ roof, wall }, building, ridge, base, rise, overhang);
   pushCap(roof, ridge, base + rise);
 }
 

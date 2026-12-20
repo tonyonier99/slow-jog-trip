@@ -2,7 +2,7 @@
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, frustum, piece, posed } from "./landmarkParts.js";
 import { mound, moundOpening } from "./landmarkPalaceMound.js";
-import { plazaRail } from "./landmarkPalaceRail.js";
+import { platformRail, plazaRail } from "./landmarkPalaceRail.js";
 import { steps, tiledRoof } from "./landmarkRoof.js";
 import { brackets, ceiling, columns, frieze, friezeDepth, railing, stairs } from "./landmarkTimber.js";
 import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
@@ -86,7 +86,7 @@ export function palace(fit) {
   const opening = P.mound ? moundOpening(P.mound) : P.ramp.width + 2 * (P.sideStairs.width + P.sideStairs.gap);
   return [
     ...base,
-    ...repaint(railing(platform.map((value) => value - T.railing.post), floor, opening), P.paint.stone),
+    ...repaint(P.stoneRail ? platformRail(platform.map((value) => value - P.stoneRail.inset), floor, opening) : railing(platform.map((value) => value - T.railing.post), floor, opening), P.paint.stone),
     ...columns(xs, [-body[1], body[1]], floor, P.columnHeight, P.column, P.columnSides),
     ...walls(body, bays, floor, top),
     ...repaint([...frieze(body, top), ...brackets(body, top, P.bracket), ceiling(body, top)], P.paint.carving),

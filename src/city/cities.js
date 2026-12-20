@@ -9,10 +9,10 @@ import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
 import { MEDIAN_VERGE, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
-import { CAMPUS_TREES } from "./campusTreesConfig.js";
+import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
-import { C28_YARD, HILL_NIGHT, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_SIDING_GAIN, MEILUNSHAN_GROUND, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
+import { BIG_TILES, C28_YARD, HILL_NIGHT, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
@@ -25,7 +25,9 @@ import { HILL_POLE_FREE, NARROW_LANES } from "./meilunshanRoadside.js";
 // 見 docs/技術規範.md 第 9 節第 121 條「草地」：照 B83、B52、B02 量，草色比照片亮、偏黃（遊戲 L* 62／b* 34，照片 33～58／10～27），調暗並降黃。
 const FENGCHIA_GRASS_TINT = 0xb2bc94;
 // 見 docs/技術規範.md 第 9 節第 130 條「草地修剪紋」：條寬 1.6 公尺、深淺各 ±10%、約沿東西向，80～140 公尺淡出。
-const FENGCHIA_MOW = Object.freeze({ width: 1.6, shade: 0.1, angle: 0.03, fade: Object.freeze([80, 140]) });
+const carTier = (level, upTo) => Object.freeze({ level, upTo });
+const FENGCHIA_VEHICLE_LEVELS = Object.freeze({ car: Object.freeze({ high: Object.freeze([carTier(0, 0.5), carTier(1, 45), carTier(2, Infinity)]) }), shadow: Object.freeze({ level: 1, reach: 25 }) });
+const FENGCHIA_MOW =Object.freeze({ width: 1.6, shade: 0.1, angle: 0.03, fade: Object.freeze([80, 140]) });
 
 export const CITIES = Object.freeze({
   asakusa: Object.freeze({
@@ -261,6 +263,8 @@ export const CITIES = Object.freeze({
     mergeLines: true,
     mergeCourts: true,
     lotCarRange: 150,
+    // 見 docs/技術規範.md 第 9 節第 133 條「車的細緻度」：理學南面停車場的車讓出三角形給 B54 矮籬。
+    vehicleLevels: FENGCHIA_VEHICLE_LEVELS,
     pondWater: Object.freeze({ name: "學思湖", soft: Object.freeze([2]) }),
     hedgeLite: Object.freeze({ segment: 0.7, rows: 1, across: 1 }),
     kitSplit: Object.freeze({ minTriangles: 30000, chunk: 40, names: Object.freeze(["商學大樓", "資訊電機館", "逢甲大學圖書館"]) }),
@@ -289,6 +293,7 @@ export const CITIES = Object.freeze({
     ]) })]),
     openLawns: Object.freeze({ names: Object.freeze(["大草坪", "學思園", "人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪", "春雨塘"]), spots: Object.freeze([Object.freeze([-90, 233])]), bare: Object.freeze(["人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪"]), edge: 11, edgeKit: "banyan", pond: Object.freeze({ near: 14, kits: Object.freeze(["canopy"]), salt: 53 }) }),
     campusTrees: CAMPUS_TREES.fengchia,
+    trunkReach: TRUNK_REACH,
     // 見 docs/技術規範.md 第 9 節第 128 條「效能」：shadow 是場地小零件投影的距離。
     highFarCull: Object.freeze({ radius: 60, top: 20, range: 130, shadow: 45 }),
     // 見 docs/技術規範.md 第 9 節第 123 條「摩斯門」：摩斯門多了拼花分隔帶與台階材質，流暢版遠處又小又矮的場館零件收起來抵銷。
@@ -297,6 +302,8 @@ export const CITIES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 128 條「效能」：摩斯門通道東側精緻版繪製數，路人投影與簡化身體的距離照美崙山。
     pedestrianShadow: Object.freeze({ within: 22, behind: 4 }),
     peopleFarFade: Object.freeze([18, 22]),
+    // 見 docs/技術規範.md 第 9 節第 133 條「流暢版路人」：摩斯門外流暢版遠處路人也換簡化身體。
+    peopleFarTiers: Object.freeze(["high", "low"]),
     kitAc: "acLow",
     // 見 docs/技術規範.md 第 9 節第 118 條「理學南面三角形」。
     shadowTileSize: 50,
@@ -348,7 +355,7 @@ export const CITIES = Object.freeze({
     additions: TRACK_STREET_ADDITIONS,
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-92.1, -55.4]), radius: 2.5 })]),
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 })]),
     plantThin: Object.freeze([
       Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
       Object.freeze({ keep: 0.3, ring: Object.freeze([[234.4, -153.9], [252, -137.6], [-12, 146.4], [-29.6, 130.1]].map((point) => Object.freeze(point))) }),
@@ -363,6 +370,10 @@ export const CITIES = Object.freeze({
     palmFarRange: 175,
     hedgeShadowReach: 30,
     treeMeshRange: 36,
+    instanceSectors: 3,
+    propFarRange: 200,
+    lotCarRange: 200,
+    athleteThinKeep: 3,
     manholeShare: 0.3,
     lowFarCull: Object.freeze({ radius: 40, top: 12, range: 150 }),
     highFarCull: Object.freeze({ radius: 60, top: 20, range: 150 }),
@@ -589,6 +600,11 @@ export const CITIES = Object.freeze({
     landmarkLook: SHRINE_PLASTER,
     facadeLook: HOUSE_AGE,
     facadeGain: HOUSE_SIDING_GAIN,
+    facadeTile: HOUSE_SIDING_TILE,
+    facadePlinth: HOUSE_PLINTH,
+    facadeTurn: HOUSE_SIDING_TURN,
+    kitSplit: HOUSE_KIT_SPLIT,
+    bigTiles: BIG_TILES,
     vehicleLevels: HILL_VEHICLE_LEVELS,
     paintWear: PAINT_WEAR,
     houseWear: true,

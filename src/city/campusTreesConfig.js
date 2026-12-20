@@ -47,6 +47,9 @@ const PHOTO_TREES = Object.freeze([
   ...[[-273.5, 141.5], [-274.5, 152], [-274, 166]].map(([x, z]) => juniper(x, z)),
 ]);
 
+// 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：榕樹與圓冠樹模型（assets/trees/banyan、round 的 mesh.glb）樹根貼地處半徑約 1.06、0.70，擋人的圓照這個放大（再乘樹的 scale）。
+export const TRUNK_REACH = Object.freeze({ banyan: 1.0, round: 0.7 });
+
 export const CAMPUS_TREES = Object.freeze({
   fengchia: Object.freeze([
     tree(-133.5, -67.5, "willow", 1.05),

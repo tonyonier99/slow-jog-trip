@@ -136,7 +136,7 @@ function bollardParts(row, colors) {
   }).flat();
 }
 
-// C28 左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，見 docs/技術規範.md 第 9 節第 126、132 條；facing 朝院子那側。
+// C28 左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，見 docs/技術規範.md 第 9 節第 126、132 條；facing 朝院子那側。baluster.sides 有設定時短柱是圓柱（第 135 條）。
 function wallSlices(wall) {
   const [a, b] = [wall.from, wall.to];
   const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -158,7 +158,9 @@ function wallSliceParts(slice, wall, colors) {
   const at = offsetAlong(slice.at, slice.facing, wall.inset);
   const box = (size, y, color, spot = at) => painted(placed(new THREE.BoxGeometry(...size), spot, y, slice.facing), color);
   const count = Math.max(1, Math.round(slice.length / baluster.every));
-  const posts = Array.from({ length: count }, (_, k) => box([baluster.size, baluster.height, baluster.size], rail + baluster.height / 2, colors.wallParapet, offsetAlong(at, slice.along, ((k + 0.5) / count - 0.5) * slice.length)));
+  const round = (spot) => painted(new THREE.CylinderGeometry(baluster.size / 2, baluster.size / 2, baluster.height, baluster.sides).translate(spot[0], rail + baluster.height / 2, spot[1]), colors.wallParapet);
+  const square = (spot) => box([baluster.size, baluster.height, baluster.size], rail + baluster.height / 2, colors.wallParapet, spot);
+  const posts = Array.from({ length: count }, (_, k) => (baluster.sides ? round : square)(offsetAlong(at, slice.along, ((k + 0.5) / count - 0.5) * slice.length)));
   return [
     as("parapet")(box([slice.length + 0.01, parapet.height, parapet.thick], top + parapet.height / 2, colors.wallParapet)),
     ...posts.map(as("parapet")),

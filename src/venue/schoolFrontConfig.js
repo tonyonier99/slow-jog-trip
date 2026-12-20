@@ -68,7 +68,9 @@ export const POOL_HALL = Object.freeze({
   rows: Object.freeze({ lifts: Object.freeze([2.2, 5.9, 9.6]), height: 2.6, width: 3.6, every: 4.2, out: 0.06, mullion: 0.08, light: 1.15, transom: 0.72, curtain: Object.freeze([0.72, 1]) }),
   girt: Object.freeze({ at: 4.6, size: 0.14 }),
   valley: Object.freeze([0.4, 0.3]),
-  annex: Object.freeze({ height: 7.2, band: Object.freeze([4.2, 5.6]), out: 0.05, cap: 0.2 }),
+  // 規則見 docs/技術規範.md 第 9 節第 134 條（附屬棟一樓加一條帶狀窗、游泳館兩端開窗）。
+  annex: Object.freeze({ height: 7.2, bands: Object.freeze([Object.freeze([1.3, 2.5]), Object.freeze([4.2, 5.6])]), out: 0.05, cap: 0.2 }),
+  ends: Object.freeze({ curtain: Object.freeze([0.86, 1]) }),
   shed: Object.freeze({ height: 4.2, fall: 0.6, out: 0.5, thick: 0.15, windows: Object.freeze({ low: 1.2, high: 2.5, width: 2.4, out: 0.05, every: 4.5 }) }),
 });
 

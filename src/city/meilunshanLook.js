@@ -108,7 +108,8 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   wall: MOSAIC_WALL,
   rail: WALL_RAIL,
   // 畫面裁切用周圍地面的實際高低（每 8 公尺一格），涵蓋超過 64 格的大物件照舊；見 docs/技術規範.md 第 9 節第 116 條。
-  cull: Object.freeze({ cell: 8, most: 64 }),
+  // most 由 64 提高到 1024，讓切塊後的大網格（BIG_TILES）也用周圍地面高低裁切：見 docs/技術規範.md 第 9 節第 135 條。
+  cull: Object.freeze({ cell: 8, most: 1024 }),
   ledges: Object.freeze([
     Object.freeze({ id: "wedge", ring: line(...WEDGE_EDGE, [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
     Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave", "plain", "none", "none", "none"]) }),
@@ -137,11 +138,14 @@ const QUIET = Object.freeze({ ...HOME_DETAIL, balcony: 0, cage: 0, laundry: 0 })
 const pickPlain = (at, look) => Object.freeze({ at: point(...at), kind: "plain", look: Object.freeze(look) });
 const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: one("white_stucco_02"), tones: one(0xe8e5dc), roofColor: 0x9a9c9c, pitchedRoof: null });
 
+// C28 路口民宅（照片：白色橫向壁板平房、深灰牆腳、灰綠斜屋頂、屋簷外伸）：見 docs/技術規範.md 第 9 節第 132、135 條。
+const C28_HOME = Object.freeze({ levels: Object.freeze([1, 1]), wallTextures: one("white_planks_clean"), tones: one(0xe6eef0), roofColor: 0x5d6b63, roofTint: 0x8a9a90, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.6, overhang: 0.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) });
+
 // 逐棟指定：見 docs/技術規範.md 第 9 節第 87、92 條（起跑點遠處兩棟大樓改淺色）。
 const PICKS = Object.freeze([
   pickHome([61.0, 97.0], { levels: Object.freeze([1, 1]), wallTextures: one("dark_wooden_planks"), tones: one(0xe2dacd), roofColor: 0x6d8290, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 0.7 }), detail: Object.freeze({ ...QUIET, cooler: 0, hood: 0 }), windowWide: Object.freeze([0.62, 0.7]), windowTall: Object.freeze([0.55, 0.6]) }),
   pickHome([54.3, 102.5], { levels: Object.freeze([2, 2]), wallTextures: one("beige_wall_001"), tones: one(0xe6dcc0), roofColor: 0x7d5a3c, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 1.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.6, cage: 1, cageBays: 0.6 }) }),
-  pickHome([86.9, 83.2], { levels: Object.freeze([1, 1]), wallTextures: one("exterior_wall_cladding"), tones: one(0xffffff), roofColor: 0x4f5a56, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 2.0 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) }, "cottage"),
+  pickHome([86.9, 83.2], C28_HOME, "cottage"),
   pickShed([21.5, 121.3], tin(0xa3adb2, 0xb4bec3, [0xc6d6df]), { rise: 1.8 }),
   pickPlain([291.1, -9.8], FAR_EAST),
   pickPlain([318.6, -34.0], FAR_EAST),
@@ -180,7 +184,17 @@ export const HILL_VEHICLE_LEVELS = Object.freeze({
   car: Object.freeze({ high: tiers([0, 5], [1, 45], [2]), low: tiers([0, 8], [2]) }),
 });
 
+// 民宅立面網格依朝向與位置分塊，背對或在鏡頭後的塊被視錐剔除：見 docs/技術規範.md 第 9 節第 135 條。
+export const HOUSE_KIT_SPLIT = Object.freeze({ minTriangles: 4000, chunk: 30 });
+// 整張圖一塊的地面、路面、電線網格切成 150 公尺一塊（只在精緻版）：見 docs/技術規範.md 第 9 節第 135 條。
+export const BIG_TILES = Object.freeze({ size: 220, minTriangles: 12000, tiers: Object.freeze(["high"]) });
+
 // C28 民宅白色橫向壁板：見 docs/技術規範.md 第 9 節第 132 條。
-export const HOUSE_SIDING_GAIN = Object.freeze({ exterior_wall_cladding: 2.2 });
+// 第 135 條改用直條白木板貼圖轉 90 度當橫向壁板（exterior_wall_cladding 有錯縫直縫，遠看像磚）：每格 3.6 公尺（一格約 20 片、每片約 0.18 公尺）；
+// 牆腳深灰帶高 1.45（牆底在院子地面下約 0.7，露出約 0.75，照片牆腳約占露出牆高三成）。
+export const HOUSE_SIDING_GAIN = Object.freeze({ white_planks_clean: 1.45 });
+export const HOUSE_SIDING_TILE = Object.freeze({ white_planks_clean: 3.6 });
+export const HOUSE_SIDING_TURN = Object.freeze(["white_planks_clean"]);
+export const HOUSE_PLINTH = Object.freeze({ white_planks_clean: Object.freeze({ height: 1.45, color: 0x4e5357, mottle: 0.12 }) });
 
 export const HILL_NIGHT =Object.freeze({ sunIntensity: 0.6, environment: 0.06, sunColor: 0x9db0d8 });

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SKY } from "../street/streetConfig.js";
-import { INSTANCES } from "./cityConfig.js";
+import { CITY, INSTANCES } from "./cityConfig.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 // 擺放可帶 pitch／roll（順著坡傾斜），見 docs/技術規範.md 第 9 節第 96 條。
@@ -13,6 +13,9 @@ const FULL_TURN = Math.PI * 2;
 const NEAR_ZONE = 0;
 const OUT_OF_REACH = -1;
 const LAYER = "instanceLayer";
+// 見 docs/技術規範.md 第 9 節第 134 條（CITY.instanceSectors、CITY.propFarRange）。
+const SECTORS = CITY.instanceSectors ?? INSTANCES.sectors;
+export const PROP_FAR_RANGE = CITY.propFarRange ?? INSTANCES.farRange;
 
 function painted(geometry, color) {
   const flat = geometry.index ? geometry.toNonIndexed() : geometry.clone();
@@ -65,11 +68,11 @@ function zoneOf(dx, dz, reach) {
   const distance = Math.hypot(dx, dz);
   if (distance > reach.far || distance < reach.inner) return OUT_OF_REACH;
   if (distance <= reach.near) return NEAR_ZONE;
-  return 1 + (Math.floor(((Math.atan2(dz, dx) + Math.PI) / FULL_TURN) * INSTANCES.sectors) % INSTANCES.sectors);
+  return 1 + (Math.floor(((Math.atan2(dz, dx) + Math.PI) / FULL_TURN) * SECTORS) % SECTORS);
 }
 
 function sortIntoZones(placements, center, reach) {
-  const zones = Array.from({ length: INSTANCES.sectors + 1 }, () => []);
+  const zones = Array.from({ length: SECTORS + 1 }, () => []);
   placements.forEach(({ x, z }, index) => {
     const zone = zoneOf(x - center.x, z - center.z, reach);
     if (zone !== OUT_OF_REACH) zones[zone].push(index);
@@ -127,7 +130,7 @@ function roomy(group, slot, needed, spots) {
   return { ...slot, mesh };
 }
 
-export function placeInstances(parts, placements, { castShadow = false, range = INSTANCES.farRange, from = 0, shadowReach = SKY.shadowRange } = {}) {
+export function placeInstances(parts, placements, { castShadow = false, range = PROP_FAR_RANGE, from = 0, shadowReach = SKY.shadowRange } = {}) {
   const group = new THREE.Group();
   if (placements.length === 0) return group;
   const merged = [...mergedParts(parts.filter((piece) => !piece.loaded)), ...parts.filter((piece) => piece.loaded)];
@@ -135,7 +138,7 @@ export function placeInstances(parts, placements, { castShadow = false, range = 
   const casts = castShadow && SKY.shadows;
   const reach = { near: casts ? shadowReach + INSTANCES.refreshStep : 0, far: range + INSTANCES.refreshStep, inner: Math.max(0, from - INSTANCES.refreshStep) };
   let slots = merged.flatMap((piece) =>
-    Array.from({ length: INSTANCES.sectors + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, casts && zone === NEAR_ZONE, spots) })),
+    Array.from({ length: SECTORS + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, casts && zone === NEAR_ZONE, spots) })),
   );
   slots.forEach((slot) => group.add(slot.mesh));
   group.userData.source = Object.freeze({ parts: merged, placements, from });

@@ -195,9 +195,22 @@ ${TRIM_WEATHER}
 const WARM = "vec3(1.0, 0.8, 0.52)";
 const FRAGMENT_GLOW = `${roomGlow(WARM, FACADE.windowGlow.toFixed(2))}\n${recessGlow(WARM)}\n${ROW_GLOW}`;
 
+// CITY.facadeTile／facadePlinth／facadeTurn：個別地點改某種牆材的每格公尺數、牆腳深色帶（高度、顏色）、貼圖轉 90 度；沒設定照舊。見 docs/技術規範.md 第 9 節第 135 條。
+function plinthOf(name) {
+  const plinth = CITY.facadePlinth?.[name];
+  if (!plinth) return { glsl: "", key: "" };
+  const glsl = `if (vFacade.x > 0.0 && vWall.y < ${plinth.height.toFixed(3)}) diffuseColor.rgb = ${glslColor(plinth.color)} * (${(1 - plinth.mottle).toFixed(3)} + ${plinth.mottle.toFixed(3)} * vnoise(vWall.xy * 2.0 + vSeed));\n`;
+  return { glsl, key: `-plinth-${plinth.height}-${plinth.color}` };
+}
+
+const TURN = "vMapUv = vMapUv.yx;\nvNormalMapUv = vNormalMapUv.yx;\nvRoughnessMapUv = vRoughnessMapUv.yx;\n";
+const turnOf = (name) => (CITY.facadeTurn?.includes(name) ? { glsl: TURN, key: "-turn" } : { glsl: "", key: "" });
+
 function wallMaterial(textures, name, night) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
-  const tile = { value: 1 / (FACADE.tileMeters[name] ?? FACADE.textureTile) };
+  const tile = { value: 1 / (CITY.facadeTile?.[name] ?? FACADE.tileMeters[name] ?? FACADE.textureTile) };
+  const plinth = plinthOf(name);
+  const turn = turnOf(name);
   material.color.setScalar(CITY.facadeGain?.[name] ?? FACADE.gain[name] ?? 1);
   const wear = houseWearOf(name);
   const age = houseAgeOf(name);
@@ -205,17 +218,17 @@ function wallMaterial(textures, name, night) {
     shader.uniforms.uNight = night;
     shader.uniforms.uSpill = FACADE_SPILL;
     shader.uniforms.uTile = tile;
-    const vertex = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <uv_vertex>", VERTEX_TILE);
+    const vertex = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <uv_vertex>", VERTEX_TILE + turn.glsl);
     shader.vertexShader = after(vertex, "#include <begin_vertex>", VERTEX_BODY);
     let fragment = after(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD);
     fragment = after(fragment, "#include <clipping_planes_pars_fragment>", RECESS_HEAD);
-    fragment = after(fragment, "#include <color_fragment>", FRAGMENT_COLOR + wear.glsl + age.glsl);
+    fragment = after(fragment, "#include <color_fragment>", plinth.glsl + FRAGMENT_COLOR + wear.glsl + age.glsl);
     fragment = after(fragment, "#include <roughnessmap_fragment>", GLASS_ROUGH);
     fragment = after(fragment, "#include <metalnessmap_fragment>", GLASS_METAL);
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${BRIGHT_KEY}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${BRIGHT_KEY}${plinth.key}${turn.key}`;
   return material;
 }
 

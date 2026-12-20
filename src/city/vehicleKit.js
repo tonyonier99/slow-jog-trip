@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 66、68、132 條（CITY.vehicleLevels：個別地點改車的細緻度分段，沒設定照舊）。
+// 規則見 docs/技術規範.md 第 9 節第 66、68、132、133 條。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { CITY, INSTANCES } from "./cityConfig.js";
@@ -38,9 +38,15 @@ function loadKit(textures) {
   return kits.get(textures);
 }
 
+// 見 docs/技術規範.md 第 9 節第 133 條「車的細緻度」：CITY.vehicleLevels 可換某種車的遠近分級，shadow 讓較粗的那一級在 reach 公尺內也投影；沒設照舊。
+const levelsOf = (kind) => CITY.vehicleLevels?.[kind]?.[QUALITY.id] ?? VEHICLES.levels[kind][QUALITY.id];
+const LEVEL_SHADOW = CITY.vehicleLevels?.shadow ?? null;
+const castsAt = (level) => level === 0 || (LEVEL_SHADOW !== null && level <= LEVEL_SHADOW.level);
+const reachAt = (level, shadowReach) => (level === 0 || LEVEL_SHADOW === null ? shadowReach : LEVEL_SHADOW.reach);
+
 function bands(kind, range) {
   const gap = INSTANCES.refreshStep * 2;
-  return (CITY.vehicleLevels?.[kind] ?? VEHICLES.levels[kind])[QUALITY.id].map(({ level, upTo }, index, tiers) => ({ level, from: index === 0 ? 0 : tiers[index - 1].upTo + gap, range: Math.min(upTo, range) })).filter(({ from, range: to }) => to > from);
+  return levelsOf(kind).map(({ level, upTo }, index, tiers) => ({ level, from: index === 0 ? 0 : tiers[index - 1].upTo + gap, range: Math.min(upTo, range) })).filter(({ from, range: to }) => to > from);
 }
 
 const meshModel = (kind, model, level) => VEHICLES.shared[kind]?.[QUALITY.id][level]?.[model] ?? model;
@@ -59,7 +65,7 @@ function bandPieces(kit, list, kind, { level, from, range }, options) {
     const geometry = kit.meshes[`${model}_${level}`];
     if (!geometry) throw new Error(`車輛模型檔裡找不到 ${model}_${level}`);
     const piece = kind === "scooter" ? { geometry, material: kit.body, tinted: true, loaded: true, layered: true } : { geometry, material: kit.body, tinted: true, loaded: true };
-    return placeInstances([piece], members, { castShadow: options.castShadow && VEHICLES.castShadow[kind] && level === 0, range, from, shadowReach: options.shadowReach });
+    return placeInstances([piece], members, { castShadow: options.castShadow && VEHICLES.castShadow[kind] && castsAt(level), range, from, shadowReach: reachAt(level, options.shadowReach) });
   });
 }
 

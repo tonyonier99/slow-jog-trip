@@ -74,13 +74,15 @@ function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, hi
   ].flat();
 }
 
+// balustrade.panel：柱間加一片斜的實心欄板（見 docs/技術規範.md 第 9 節第 135 條）；沒設定照舊只有柱與扶手。
 function balustrade(M, floor, front, reach) {
   const B = M.balustrade;
   const count = Math.max(1, Math.round(reach / B.spacing));
   const posts = Array.from({ length: count + 1 }, (_, index) => index / count).map((t) => box(P.paint.base, [B.post, B.height + B.slack, B.post], [0, floor * (1 - t) - B.slack, front + reach * t]));
   const rail = (height) => posed(box(P.paint.base, [B.rail[0], B.rail[1], Math.hypot(reach, floor)], [0, height - B.rail[1] / 2, 0]), { tip: Math.atan2(floor, reach), at: [0, floor / 2, front + reach / 2] });
+  const panel = B.panel ? [posed(box(P.paint.base, [B.panel[0], B.panel[1], Math.hypot(reach, floor)], [0, B.panel[2], 0]), { tip: Math.atan2(floor, reach), at: [0, floor / 2, front + reach / 2] })] : [];
   const side = moundOpening(M) / 2 - B.post / 2;
-  return [-1, 1].flatMap((sign) => [...posts, ...B.rails.map(rail)].map((item) => posed(item, { at: [sign * side, 0, 0] })));
+  return [-1, 1].flatMap((sign) => [...posts, ...B.rails.map(rail), ...panel].map((item) => posed(item, { at: [sign * side, 0, 0] })));
 }
 
 // mound.ramp：中央御路＋左右白色矮牆，兩側各一道石階（見 docs/技術規範.md 第 9 節第 120 條）；沒設定照舊只有一道石階。

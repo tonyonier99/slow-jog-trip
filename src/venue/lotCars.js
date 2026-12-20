@@ -16,10 +16,13 @@ function modelOf(roll) {
   return (MODELS.find(([, spec]) => (left -= spec.weight) < 0) ?? MODELS[MODELS.length - 1])[0];
 }
 
+const BUMPERS = 2;
+const spread = (count) => Array.from({ length: count }, (_, index) => -1 + (2 * index) / (count - 1));
+
 function bumpers({ x, z, yaw, model, length: fixedLength, width: fixedWidth }) {
   const [length, width] = fixedLength ? [fixedLength, fixedWidth] : LOT_CAR.models[model].size;
   const reach = length / 2 - width / 2;
-  return [-1, 1].map((end) => ({ x: x + Math.cos(yaw) * end * reach, z: z - Math.sin(yaw) * end * reach, radius: width / 2 }));
+  return spread(share()?.bumpers ?? BUMPERS).map((end) => ({ x: x + Math.cos(yaw) * end * reach, z: z - Math.sin(yaw) * end * reach, radius: width / 2 }));
 }
 
 function stallFrame(stall, index) {

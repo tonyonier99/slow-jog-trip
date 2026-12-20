@@ -110,8 +110,11 @@ export const LOT = Object.freeze({
 
 export const BENCH_FACING = Object.freeze({ reach: 30 });
 
+// 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：沒設定的城市照舊（球網只擋兩根柱、車只有頭尾兩個圓）。
+export const NET_STOPS = Object.freeze({ fengchia: Object.freeze({ every: 0.35 }) });
+
 export const LOT_PARKED = Object.freeze({
-  fengchia: Object.freeze({ car: 0.62, scooter: 0.18 }),
+  fengchia: Object.freeze({ car: 0.62, scooter: 0.18, bumpers: 3 }),
   // 規則見 docs/技術規範.md 第 9 節第 125 條（D03 對面停車場車多）。
   meilun: Object.freeze({ car: 0.4, scooter: 0.05 }),
   scooters: 3,

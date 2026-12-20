@@ -59,7 +59,11 @@ const CAMERA_CLEARINGS = Object.freeze([
   Object.freeze({ at: Object.freeze([10.9, 93.6]), radius: 1 }),
 ]);
 
+// 起跑點（cities.js 的 start）第一人稱看雕塑的視線：兩側 5 公尺內不種樹、3 公尺內灌木壓低，見 docs/技術規範.md 第 9 節第 135 條。
+const STATUE_SIGHT = Object.freeze({ from: Object.freeze([58.5, 84.4]), to: STATUE.at, along: range(0.15, 0.98), trees: 5, shrubs: 3, shrubScale: 1.1 });
+
 export const FOREST = Object.freeze({
+  sightlines: Object.freeze([STATUE_SIGHT]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
   skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn", "shoulder"]),
   woodsReach: 9,

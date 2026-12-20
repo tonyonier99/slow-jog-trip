@@ -1,8 +1,10 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
+import { REC_NORTH } from "./campusMassConfig.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
-const LIB = Object.freeze({ glass: 0x7f9098, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7 });
+// 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：圖書館玻璃照 R03、B64 調深（原本偏淺灰藍）；行政大樓圓弧凸窗牆照 R07 偏米白。
+const LIB = Object.freeze({ glass: 0x5f7682, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：B64（2026）西面柱與門框牆是白的，西面另用 westPier／westWall；北面 B65（2010）是金屬柱，不改。
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
@@ -13,9 +15,29 @@ export const LIB_WEST_STEPS = Object.freeze({ span: pair(-8, 8), count: 6, rise:
 // 見 docs/技術規範.md 第 9 節第 97 條「圖書館北面台階」：R03 數得到上段約 15 級、下段 4～5 級，台基約 2.85 公尺（原本 1.4）。
 const LIB_STAIR = Object.freeze({ podium: 2.85, landing: 0.6, rise: 0.15, run: 0.34, upper: 15, lower: 4 });
 const LIB_RAIL = Object.freeze({ height: 0.9, every: 1.5, post: 0.05, bar: 0.05, inset: 0.08, color: LIB.rail });
-const libRamp = (span, rise) => ({ kind: "ramp", near: LIB_NEAR, span, rise, out: pair(4.5, 5.8), color: LIB.step, rail: LIB_RAIL });
-const libGuard = (span) => ({ kind: "guard", near: LIB_NEAR, span, levels: list(LIB_STAIR.podium), t: 4.42, height: 1.1, bar: 0.05, post: 0.05, every: 1.6, mid: 0.5, color: LIB.rail });
-const LIB_RAMPS = list(libRamp(pair(7.4, 26.5), pair(LIB_STAIR.podium, LIB_STAIR.landing)), libRamp(pair(-26.5, -7.4), pair(LIB_STAIR.landing, LIB_STAIR.podium)), libGuard(pair(8.8, 26.5)), libGuard(pair(-26.5, -8.8)));
+// 見 docs/技術規範.md 第 9 節第 133 條「坡道」：原本一段 19.1 公尺爬 2.25（11.8%）改成兩段折返＋轉折平台與頂端平台，兩段都 8%、兩側扶手（與 campusPlazaConfig.js 的 LIBRARY_RAMP_PADS 同一組尺寸）。
+export const LIB_RAMP = Object.freeze({ inner: pair(4.5, 5.8), outer: pair(5.8, 7.1), turn: pair(7.4, 9.0), top: pair(19.6, 21.2), end: 26.5, mid: 2.0 });
+const LIB_RAMP_RAIL = Object.freeze({ ...LIB_RAIL, both: true });
+const libRamp = (span, rise, reach) => ({ kind: "ramp", near: LIB_NEAR, span, rise, out: reach, color: LIB.step, rail: LIB_RAMP_RAIL });
+const libGuard = (span, level = LIB_STAIR.podium, t = 4.42) => ({ kind: "guard", near: LIB_NEAR, span, levels: list(level), t, height: 1.1, bar: 0.05, post: 0.05, every: 1.6, mid: 0.5, color: LIB.rail });
+const libPad = (span, top, reach) => ({ kind: "panel", near: LIB_NEAR, span, y: pair(0, top), out: reach, color: LIB.step });
+const mirror = ([a, b]) => pair(-b, -a);
+function libRampSide(sign) {
+  const { inner, outer, turn, top, end, mid } = LIB_RAMP;
+  const side = (span) => (sign > 0 ? span : mirror(span));
+  const rise = ([a, b]) => (sign > 0 ? pair(a, b) : pair(b, a));
+  return [
+    libRamp(side(pair(turn[1], end)), rise(pair(mid, LIB_STAIR.landing)), outer),
+    libRamp(side(pair(turn[1], top[0])), rise(pair(mid, LIB_STAIR.podium)), inner),
+    libPad(side(turn), mid, pair(inner[0], outer[1])),
+    libPad(side(top), LIB_STAIR.podium, inner),
+    libGuard(side(turn), mid, outer[1] - LIB_RAIL.inset),
+    libGuard(side(top), LIB_STAIR.podium, inner[1] - LIB_RAIL.inset),
+    libGuard(side(pair(7.4, top[0]))),
+    libGuard(side(pair(top[1], end))),
+  ];
+}
+const LIB_RAMPS = list(...libRampSide(1), ...libRampSide(-1));
 
 export const LIBRARY_MODELS = list(
   { kind: "grid", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 24, rows: 6 },
@@ -50,7 +72,7 @@ export const LIBRARY_MODELS = list(
   ...LIB_RAMPS,
 );
 
-const ADMIN = Object.freeze({ wall: 0xeceae4, bay: 0xeeece6, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xe6e4de, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
+const ADMIN = Object.freeze({ wall: 0xeceae4, bay: 0xe6dfcf, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xe6e4de, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
 const ADMIN_NEAR = pair(-219.9, 249.8);
 const ADMIN_ROWS = list(pair(3.7, 5.65), pair(6.95, 8.9));
 const adminBay = (span) => ({ kind: "bay", near: ADMIN_NEAR, span, y: pair(0, 10.4), from: 0, bulge: 1.8, facets: 12, wall: ADMIN.bay, glass: ADMIN.glass, rows: ADMIN_ROWS, inset: 0.02, frames: Object.freeze({ color: ADMIN.frame, width: 0.07 }) });
@@ -173,11 +195,12 @@ const recBand = (near, span) => [
   { kind: "panel", near, span, y: REC.band, out: REC.out, color: REC.panel },
   { kind: "piers", near, span, y: REC.band, every: 6.2, width: 0.22, out: REC.out[1] + 0.06, color: REC.joint },
 ];
-const recShop = (span, cols) => ({ kind: "grid", near: pair(-233.65, 28.6), span, y: REC.shop, out: pair(0.02, 0.1), glass: REC.glass, barColor: REC.frame, bar: 0.08, cols, rows: 2 });
+const recAt = (x, z) => pair(x, z - REC_NORTH);
+const recShop = (span, cols) => ({ kind: "grid", near: recAt(-233.65, 28.6), span, y: REC.shop, out: pair(0.02, 0.1), glass: REC.glass, barColor: REC.frame, bar: 0.08, cols, rows: 2 });
 export const REC_MODELS = list(
-  ...recBand(pair(-233.65, 28.6), pair(-27.9, 27.9)),
-  ...recBand(pair(-260.1, 67.7), pair(-37.5, 37.5)),
-  ...recBand(pair(-204.3, 65.5), pair(-37.5, 37.5)),
+  ...recBand(recAt(-233.65, 28.6), pair(-27.9, 27.9)),
+  ...recBand(recAt(-260.1, 67.7), pair(-37.5, 37.5)),
+  ...recBand(recAt(-204.3, 65.5), pair(-37.5, 37.5)),
   recShop(pair(-26.5, -13), 6),
   recShop(pair(-11, -5.5), 3),
 );

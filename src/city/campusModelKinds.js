@@ -50,14 +50,19 @@ function pushRampDeck(out, world, frame, span, [y0, y1], [t0, t1], paint) {
   pushPanel(out, [world(high, 0, t0), world(high, 0, t1), world(high, Math.max(y0, y1), t1), world(high, Math.max(y0, y1), t0)], [frame.along[0] * end, 0, frame.along[1] * end], paint);
 }
 
-function pushRamp(out, frame, span, { rise, out: reach, color, rail }) {
+// 見 docs/技術規範.md 第 9 節第 133 條「坡道」：rail.both 為真時坡道內外兩側都有扶手；沒設照舊只有外側。
+function pushRampRail(out, frame, span, rise, rail, t) {
   const world = worldOf(frame);
-  pushRampDeck(out, world, frame, span, rise, reach, tone(color));
-  const t = reach[1] - rail.inset;
   const yAt = (s) => rise[0] + ((rise[1] - rise[0]) * (s - span[0])) / (span[1] - span[0]);
   const paint = tone(rail.color);
   postSpots(span, rail.every).forEach((s) => pushBox(out, frame, [s - rail.post / 2, s + rail.post / 2], [yAt(s), yAt(s) + rail.height], [t - rail.post / 2, t + rail.post / 2], paint));
   [rail.height, rail.height * 0.5].forEach((h) => pushBeam(out, world(span[0], rise[0] + h, t), world(span[1], rise[1] + h, t), rail.bar, paint));
+}
+
+function pushRamp(out, frame, span, { rise, out: reach, color, rail }) {
+  pushRampDeck(out, worldOf(frame), frame, span, rise, reach, tone(color));
+  const sides = rail.both ? [reach[1] - rail.inset, reach[0] + rail.inset] : [reach[1] - rail.inset];
+  sides.forEach((t) => pushRampRail(out, frame, span, rise, rail, t));
 }
 
 function pushTank(out, frame, span, { t, y, size: [width, height, depth], legs, leg, color, legColor }) {

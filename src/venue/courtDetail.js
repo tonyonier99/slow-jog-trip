@@ -3,7 +3,7 @@ import { assemble, beam, posed } from "../city/landmarkParts.js";
 import { pointsAlong } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { SURROUNDS } from "./venueKitConfig.js";
-import { BASKETBALL, COURT_FENCES, COURT_LAYOUT, SURROUND_FLAT, TENNIS, TENNIS_SCREEN, VOLLEYBALL } from "./surroundConfig.js";
+import { BASKETBALL, COURT_FENCES, COURT_LAYOUT, NET_STOPS, SURROUND_FLAT, TENNIS, TENNIS_SCREEN, VOLLEYBALL } from "./surroundConfig.js";
 import { CITY } from "../city/cityConfig.js";
 import { closeRing, courtPoint, edgesOf, offsetRing, yawOf } from "./courtFrame.js";
 import { laidOutCourts, SPECS } from "./courtLayout.js";
@@ -96,7 +96,9 @@ export function buildCourtDetail(plan) {
 function netPosts(court) {
   const { net } = court.sport === "tennis" ? TENNIS : VOLLEYBALL;
   const reach = (SPECS[court.sport].size[1] / 2) * court.scale + (court.sport === "tennis" ? net.post : net.postOut);
-  return ENDS.map((side) => [0, side * reach, net.blocker]);
+  const along = NET_STOPS[CITY.venue];
+  if (!along) return ENDS.map((side) => [0, side * reach, net.blocker]);
+  return [...pointsAlong([[0, -reach], [0, reach]], along.every), [0, reach]].map(([, t]) => [0, t, net.blocker]);
 }
 
 function courtCircles(court) {

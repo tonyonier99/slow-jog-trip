@@ -7,6 +7,9 @@ export const CAMPUS_STOREYS = Object.freeze({ drawn: 3.2, upper: 3.6, ground: Ob
 // 見 docs/技術規範.md 第 9 節第 128 條「育樂館一樓」：照片用門高當尺規量到一樓 4.7～5.4，取 5.0；二三樓 3.6 不變。
 const REC_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, ground: Object.freeze([DOOR_TOP, Object.freeze([1, 5.0])]) });
 export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂館北段: REC_STOREYS, 育樂館南段: REC_STOREYS });
+// 見 docs/技術規範.md 第 9 節第 133 條「育樂館北移」：整棟（外框、分段、一樓金屬板帶與店面）往北（−z）移 3 公尺。
+export const REC_NORTH = 3.0;
+export const recNorth = ([x, z]) => Object.freeze([x, z - REC_NORTH]);
 const HUMAN_TOP = 2.9;
 const campusLift = liftOf(CAMPUS_STOREYS);
 

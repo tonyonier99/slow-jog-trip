@@ -145,7 +145,7 @@ export function edgeOf(venueId, layout, plan, gates) {
     stand: frame ? { x: frame.x, z: frame.z, yaw: frame.yaw, length: stand.length, centre: stand.centre } : null,
     walk,
     sideWalks: sideWalksOf(spec.walks, plan),
-    shrubs: [...(frame ? [...shrubsOf(frame), ...(walk ? vergeShrubs(walk.verges) : [])] : []), ...rowShrubs(spec.plantings, space, plan)],
+    shrubs: [...(frame ? [...shrubsOf(frame), ...(walk ? vergeShrubs(walk.verges) : [])] : []), ...rowShrubs(spec.plantings, space, plan), ...(walk ? medianShrubs(walk.median, spec.lane.median?.dress?.shrubs, spec.plantings?.tints ?? WALK.verge.tints) : [])],
     trees: [...(walk ? walk.trees : []), ...rowTrees(spec.plantings, space, plan)],
     bikePaths: spec.bikePath ? plan.roads.filter((road) => road.name === spec.bikePath.name).map((road) => road.line) : [],
     solids,
@@ -287,6 +287,20 @@ function medianOf(near, far, space, [from, to]) {
   }).filter((ring, index) => Math.hypot(wide[index + 1].base[0] - wide[index].base[0], wide[index + 1].base[1] - wide[index].base[1]) <= every * 1.5);
   const spots = wide.filter((pair, index) => pair.keep && index % trees.step === 0).map((pair) => inset(pair, pair.span / 2)).filter(([x, z]) => !space.blocked(x, z, trees.clear));
   return { rings, trees: spots };
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 134 條（分隔島灌木帶；lane.median.dress.shrubs 沒設就不放）。
+function medianShrubs(rings, row, tints) {
+  if (!row) return [];
+  const inClip = ([x, z]) => x >= row.clip[0] && x <= row.clip[1] && z >= row.clip[2] && z <= row.clip[3];
+  const spanOf = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  return rings.flatMap(([a, b, c, d]) => {
+    const [from, to, acrossFrom, acrossTo] = row.side === "far" ? [d, c, a, b] : [a, b, d, c];
+    const share = row.inset / Math.max(spanOf(from, acrossFrom), row.inset);
+    const [start, end] = [lerp(from, acrossFrom, share), lerp(to, acrossTo, share)];
+    const count = Math.max(1, Math.round(spanOf(start, end) / row.every));
+    return Array.from({ length: count }, (_, index) => lerp(start, end, (index + 0.5) / count));
+  }).filter(inClip).map(([x, z], index) => ({ x, z, yaw: (index * 2.39) % (Math.PI * 2), scale: row.scale, tint: tints[index % tints.length] }));
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島路樹）。

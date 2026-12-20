@@ -8,6 +8,8 @@ const C = Object.freeze({
   steel: 0xc8cdd0, darkSteel: 0x3c4043, step: 0xb5b3ad, ramp: 0xb9b8b2, tank: 0xc3c7c9, tankLeg: 0x6d7072,
   brick: 0xa4473c, canopyDark: 0x45494c, canopyGrey: 0xa9aaa5, white: 0xe7e5df, sill: 0xf1eee6, cream: 0xe9e6dc, engLedge: 0xcfcabd,
   frame: 0xb4b5b0, glass: 0x5c6870, civilLedge: 0xc9c8c2, xuesiStep: 0xb2aca2, podium: 0x9d9c97,
+  // 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：理學西面入口雨遮照 R16 是木褐色（原本深灰）。
+  sciCanopy: 0x7a5b40,
 });
 
 const RAIL = Object.freeze({ height: 0.9, every: 1.5, post: 0.05, bar: 0.05, inset: 0.08, color: C.steel });
@@ -56,8 +58,8 @@ const SCI_W = at(-190.8, -10.9);
 const SCI_FINS = at(-184.4, 4.5);
 const SCI_N = at(-134.7, -32.2);
 export const SCIENCE_EXTRA = list(
-  canopy(SCI_W, pair(-7, -1), pair(3.0, 3.3), pair(0, 2.8), C.canopyDark),
-  canopy(SCI_W, pair(-7, -1), pair(2.85, 3.42), pair(2.7, 2.85), C.canopyDark),
+  canopy(SCI_W, pair(-7, -1), pair(3.0, 3.3), pair(0, 2.8), C.sciCanopy),
+  canopy(SCI_W, pair(-7, -1), pair(2.85, 3.42), pair(2.7, 2.85), C.sciCanopy),
   panel(SCI_W, pair(-7, -1), pair(0, 0.45), pair(0, 2.6), C.podium),
   steps(SCI_W, pair(-6.5, -1.5), 3, 2.6),
   ramp(SCI_W, pair(-1, 8), pair(0.45, 0), pair(0, 1.5)),
@@ -117,7 +119,8 @@ export const EE_EXTRA = list(
   panel(EE_W, pair(-3.8, 3.8), pair(0, 0.75), pair(0, 2.2), C.podium),
   steps(EE_W, pair(-3.2, 3.2), 5, 2.2, 0.32),
   handrails(EE_W, pair(-3.2, 3.2), 5, 2.2, [0.03, 0.97], 0.32),
-  ramp(EE_W, pair(3.8, 11.8), pair(0.75, 0), pair(0, 1.5)),
+  // 見 docs/技術規範.md 第 9 節第 133 條「坡道」：8 公尺爬 0.75（9.4%）加長到 9.2 公尺（8.2%），兩側扶手。
+  { ...ramp(EE_W, pair(3.8, 13.0), pair(0.75, 0), pair(0, 1.5)), rail: Object.freeze({ ...RAIL, both: true }) },
   canopy(EE_E, pair(-4, 4), pair(2.95, 3.25), pair(0, 3.2), C.canopyGrey),
   canopy(EE_E, pair(-3.9, -3.6), pair(0, 2.95), pair(2.8, 3.1), C.canopyGrey),
   canopy(EE_E, pair(3.6, 3.9), pair(0, 2.95), pair(2.8, 3.1), C.canopyGrey),

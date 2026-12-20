@@ -195,7 +195,7 @@ function offFootways(placements, radius, probe) {
     .filter((item) => item && !probe.inBuilding(item.x, item.z) && !probe.inCarriageway(item.x, item.z) && !probe.inWater(item.x, item.z));
 }
 
-const asObstacles = (placements, radius) => placements.map(({ x, z, scale = 1 }) => ({ x, z, radius: radius * scale }));
+const asObstacles = (placements, radius) => placements.map(({ x, z, scale = 1, look }) => ({ x, z, radius: (CITY.trunkReach?.[look?.kit] ?? radius) * scale }));
 
 export function placeFurniture(plan, probe) {
   const placed = {

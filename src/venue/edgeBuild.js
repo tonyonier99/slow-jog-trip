@@ -5,6 +5,7 @@ import { EDGE, PALISADE, STONE_WALL, WALK } from "./edgeConfig.js";
 import { offsetLine } from "./edgePlace.js";
 import { palisadeFoot } from "./edgeParts.js";
 import { buildMeshFences } from "./meshFence.js";
+import { buildMedianTufts } from "./medianDress.js";
 import { segmentsOf } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { QUALITY } from "../quality.js";
@@ -98,6 +99,7 @@ export function buildEdgeGround(edge, textures, plants) {
   if (edge.palisade) group.add(barsMesh(edge.palisade));
   group.add(...buildMeshFences(CITY.venue));
   if (edge.shrubs.length > 0) group.add(...plantShrubs(plants, edge.shrubs, 1));
+  group.add(buildMedianTufts(edge.walk, EDGE[CITY.venue].lane?.median?.dress));
   const hedges = edge.stoneWalls.map(({ line, hedge }) => behind(line, hedge));
   if (hedges.length > 0 && QUALITY.id !== "low") group.add(...plantHedges(plants, hedges));
   return group;

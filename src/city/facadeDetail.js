@@ -270,7 +270,8 @@ function pushPlainBuilding(buffers, building) {
   pushRoofKit(buffers, building, traits.share);
 }
 
-const splitFor = (buildings) => (CITY.kitSplit && buildings.some((building) => CITY.kitSplit.names.includes(building.name)) ? CITY.kitSplit : null);
+// kitSplit 沒有 names 時每一格都拆（見 docs/技術規範.md 第 9 節第 135 條）。
+const splitFor = (buildings) => (CITY.kitSplit && (!CITY.kitSplit.names || buildings.some((building) => CITY.kitSplit.names.includes(building.name))) ? CITY.kitSplit : null);
 
 export function startFacadeDetail(buildings, material, labels, probe, roofs, house = null) {
   const sheet = createLabelSheet();

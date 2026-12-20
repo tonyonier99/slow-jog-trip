@@ -38,6 +38,7 @@ export const GROUND_LOOK = Object.freeze({
   lotus: look(0x4d6a2c, 0.55, null),
   shoreRock: look(0x9a958a, 0.85, "masonry", { texture: "japanese_stone_wall", meters: 1.3, gain: 1.1 }),
   shoreRockDark: look(0x6e695f, 0.9, "masonry", { texture: "japanese_stone_wall", meters: 1.1, gain: 1.0 }),
+  sandRock: look(0xc2b493, 0.85, "masonry", { texture: "japanese_stone_wall", meters: 1.3, gain: 1.15 }),
   trodden: look(0xa29274, 0.95, null, { texture: "sand_01", meters: 2.2, gain: 0.85 }),
   worn: look(0xc9c48e, 0.95, null, { texture: "grass_006", meters: 2.5, gain: 1.0 }),
   mosaicLight: look(0xc4c3be, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.3 }),
@@ -54,7 +55,8 @@ export const LAKE_DRESS = Object.freeze({
   deck: Object.freeze({ height: 0.14, material: "granite" }),
   stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.5, rough: 0.28, above: 0.3, segments: Object.freeze([9, 6]), detail: 1, stretch: Object.freeze([0.8, 1.35]), materials: Object.freeze(["shoreRock", "shoreRockDark"]), tilt: 0, run: 1, gaps: 0 }),
   edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.28, 0.6]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 4, gaps: 0.78, salt: 70000 }),
-  softStones: Object.freeze({ every: 1.1, keep: 0.6, inset: Object.freeze([0.05, 0.4]), size: Object.freeze([0.25, 0.5]), squash: 0.6, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.6, tilt: 0.4, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 3, gaps: 0.5, salt: 95000 }),
+  // 見 docs/技術規範.md 第 9 節第 133 條「春雨塘岸石」：學校新聞照片是大塊扁平的淺米色石，改大、改扁、改淺色。
+  softStones: Object.freeze({ every: 1.4, keep: 0.55, inset: Object.freeze([0.05, 0.45]), size: Object.freeze([0.35, 0.8]), squash: 0.42, rough: 0.16, stretch: Object.freeze([0.8, 1.5]), detail: 1, above: 0.55, tilt: 0.2, materials: Object.freeze(["sandRock", "shoreRock"]), run: 3, gaps: 0.5, salt: 95000 }),
   shoreTufts: Object.freeze({ every: 1.3, keep: 0.55, out: Object.freeze([0.25, 0.7]), height: Object.freeze([0.8, 1.4]), radius: Object.freeze([0.07, 0.12]), blades: 5, lean: 0.35, spread: 0.22, run: 3, gaps: 0.45, sides: 3, material: "lotus", salt: 91000 }),
   lawnRocks: Object.freeze({ squash: 0.5, rough: 0.28, above: 0.55, segments: Object.freeze([11, 7]), material: "granite", salt: 81000 }),
   lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76]), Object.freeze([32, 238]), Object.freeze([44, 244.5]), Object.freeze([36.5, 249])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
@@ -187,16 +189,32 @@ export const FLOOD_LAMP = Object.freeze({ size: Object.freeze([0.42, 0.24, 0.2])
 
 export const GROUND_VIEW = Object.freeze({ low: 60 });
 
-export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "mosaicLight", "mosaicDark", "mosSett", "mosBand", "mosStep", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
+export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "sandRock","mosaicLight", "mosaicDark", "mosSett", "mosBand", "mosStep", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
 
 export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp", "mosaicDark", "mosBand"]);
 
 // 見 docs/技術規範.md 第 9 節第 85 條：工學館東側（人言西）草坪改成紅磚廣場後的紅磚花台，位置與大小照街景 G03 目測（推測）。
 const brickPlanter = (x0, z0, x1, z1) => Object.freeze({ look: "redTile", capped: true, ring: Object.freeze([at(x0, z0), at(x0, z1), at(x1, z1), at(x1, z0)]) });
 const RENYAN_PLAZA_PLANTERS = list(brickPlanter(-84, 163.4, -58, 166.1), brickPlanter(-80, 174, -74, 176.4), brickPlanter(-69, 174, -63, 176.4), brickPlanter(-80, 186, -74, 188.4), brickPlanter(-69, 186, -63, 188.4));
-// 見 docs/技術規範.md 第 9 節第 130 條「B54 紅葉植栽帶」：理學南面步道（x −157.9～−153.6，從 z 24 往南）兩旁各一排紅葉（長度推測；照片紅葉外側還有修剪綠籬與另一排紅葉，理學南面精緻三角形會超過 60 萬，沒做）。
-const RED_LEAF = 0xb04a5c;
-const B54_BEDS = list(...[-158.6, -152.9].map((x) => ({ line: Object.freeze([at(x, 25), at(x, 37)]), scale: 0.5, lift: 0, tint: RED_LEAF })));
+// 見 docs/技術規範.md 第 9 節第 130 條「B54 紅葉植栽帶」：理學南面步道（x −157.9～−153.6，從 z 24 往南）兩旁（長度推測）。
+// 見 docs/技術規範.md 第 9 節第 133 條「B54 修剪矮籬」：改成方正平頂的修剪矮籬，每側由步道往外 紅葉｜綠籬｜紅葉 三排（寬高推測）。
+const RED_LEAF = 0x4e1a26;
+const GREEN_LEAF = 0x34501f;
+const B54_ROWS = Object.freeze([
+  Object.freeze({ inset: 0.35, box: Object.freeze({ width: 0.6, height: 0.42 }), tint: RED_LEAF }),
+  Object.freeze({ inset: 1.0, box: Object.freeze({ width: 0.66, height: 0.55 }), tint: GREEN_LEAF }),
+  Object.freeze({ inset: 1.68, box: Object.freeze({ width: 0.6, height: 0.42 }), tint: RED_LEAF }),
+]);
+export const BOX_HEDGE = Object.freeze({ tint: GREEN_LEAF, shell: 0.04, core: Object.freeze({ shade: 0.7, roughness: 0.95 }) });
+const B54_PATH = Object.freeze({ west: -157.9, east: -153.6, z: Object.freeze([25, 37]) });
+const b54Row = (x, { box, tint }) => ({ line: Object.freeze(B54_PATH.z.map((z) => at(x, z))), box, tint, scale: 1, lift: 0 });
+const B54_BEDS = list(...B54_ROWS.flatMap((row) => [b54Row(B54_PATH.west - row.inset, row), b54Row(B54_PATH.east + row.inset, row)]));
+const B54_REACH = Object.freeze([Math.min(...B54_ROWS.map(({ inset, box }) => inset - box.width / 2)), Math.max(...B54_ROWS.map(({ inset, box }) => inset + box.width / 2))]);
+function b54Solid(side) {
+  const [near, far] = B54_REACH.map((reach) => (side < 0 ? B54_PATH.west - reach : B54_PATH.east + reach));
+  const [z0, z1] = [B54_PATH.z[0] - BOX_HEDGE.shell * 2, B54_PATH.z[1] + BOX_HEDGE.shell * 2];
+  return Object.freeze([at(near, z0), at(far, z0), at(far, z1), at(near, z1)]);
+}
 
 export const GROUND_SITES = Object.freeze({
   fengchia: list(
@@ -242,7 +260,7 @@ export const GROUND_SITES = Object.freeze({
     { view: 120, plates: list({ key: "langName", at: at(-217, 141.85), yaw: SOUTH }) },
     { view: 120, plates: list({ key: "engName", at: at(-90.1, 176.3), yaw: EAST }) },
     { view: 160, plates: list({ key: "xuesiName", at: at(-222, -72.25), yaw: SOUTH }) },
-    { view: 110, hedges: B54_BEDS },
+    { view: 110, hedges: B54_BEDS, solids: list(b54Solid(-1), b54Solid(1)) },
     // 見 docs/技術規範.md 第 9 節第 130 條「春雨塘南緣灌木」：B78 往南看池子那一頭是一整片矮灌木，遊戲原本是空草坡（位置推測）。
     { view: 90, hedges: list({ line: Object.freeze([at(29.5, 255.4), at(38, 254.4), at(47, 253.3)]), scale: 1, lift: 0 }) },
   ),

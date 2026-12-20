@@ -9,6 +9,10 @@ import { blowOf, clipTime, landed, reactionLength } from "./athleteHits.js";
 import { laneRunner, laneStep, shuttleRunner, shuttleStep, stroller, strollStep } from "./athleteMoves.js";
 import { QUALITY, thinned } from "../quality.js";
 import { ATHLETES, HITS } from "./venueConfig.js";
+import { CITY } from "../city/cityConfig.js";
+
+// 見 docs/技術規範.md 第 9 節第 134 條（CITY.athleteThinKeep：遠處每幾位留一位；沒設照 ATHLETES.cull.thinKeep）。
+const THIN_KEEP = CITY.athleteThinKeep ?? ATHLETES.cull.thinKeep;
 
 const between = ([low, high], roll) => low + (high - low) * roll;
 
@@ -192,7 +196,7 @@ export function createAthletes(layout, troupe, screens) {
     .then((results) => {
       const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
       if (characters.length === 0) throw new Error("場上的人一個都沒載入");
-      athletes = rolesOf(layout, strollRules(layout)).map((make, index) => ({ ...make(characters[index % characters.length], group), sparse: index % ATHLETES.cull.thinKeep !== 0 }));
+      athletes = rolesOf(layout, strollRules(layout)).map((make, index) => ({ ...make(characters[index % characters.length], group), sparse: index % THIN_KEEP !== 0 }));
       const failed = results.filter((result) => result.status === "rejected");
       if (failed.length > 0) throw new Error(`場上有 ${failed.length} 位人物沒載入（${failed[0].reason.message}）`);
     });
