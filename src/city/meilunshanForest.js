@@ -47,7 +47,7 @@ const CAMERA_CLEARINGS = Object.freeze([
 
 export const FOREST = Object.freeze({
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
-  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn"]),
+  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn", "shoulder"]),
   woodsReach: 9,
   maskCell: 3,
   roads: Object.freeze(["lane", "path", "street"]),

@@ -6,6 +6,7 @@ const look = (spec) => Object.freeze(spec);
 
 const FENGCHIA_BRICK = 0x9b4b3b;
 const FENGCHIA_TEAL = 0x2f9c8c;
+const SCIENCE_CORRIDOR_GLASS = 0x46595a;
 const FENGCHIA_MAROON = 0x7a3a30;
 const FENGCHIA_SILL = 0x5a2e27;
 const MEILUN_TEAL = 0x4fc4c4;
@@ -20,7 +21,8 @@ export const NAMED_LOOKS = Object.freeze({
       corridor: true,
       corridorAt: Object.freeze([-119, -17.2]),
       railSlots: Object.freeze({ color: FENGCHIA_TEAL, every: 0.95, width: 0.55, low: 0.5, high: 0.72, proud: 0.015 }),
-      panels: Object.freeze({ color: FENGCHIA_TEAL, low: 0.28, high: 0.78, out: 0.04, every: 3.2, share: 0.55 }),
+      // 見 docs/技術規範.md 第 9 節第 121 條「理學走廊」：B52／B53 走廊牆是白牆開窗，整片青綠板改成深色玻璃窗（青綠只留在窗框 railSlots）。
+      panels: Object.freeze({ color: SCIENCE_CORRIDOR_GLASS, low: 0.3, high: 0.74, out: 0.04, every: 3.2, share: 0.5 }),
       spandrels: Object.freeze({ storeys: Object.freeze([1, 2, 3, 4, 5]), color: FENGCHIA_SILL, share: 0.15, out: 0.06, away: true, under: Object.freeze({ height: 0.3, gap: 0.08, wider: 0.12 }) }),
       stairCore: Object.freeze({ at: Object.freeze([-101.5, -17.5]), color: 0x8f918d, width: 5.4, back: 4.2, out: 2.1, above: 1.4, beyond: 0.35, opening: Object.freeze({ color: 0x25292c, size: Object.freeze([0.8, 1.1]), at: 0.3, across: 0.7, sill: 1.6, proud: 0.03 }) }),
       eave: Object.freeze({ out: 0.9, thick: 0.28, color: 0xe9e8e2 }),
@@ -36,6 +38,8 @@ export const NAMED_LOOKS = Object.freeze({
       within: 6,
       levels: 6,
       tone: 0xf3f2ee,
+      bright: 1,
+      lift: 2,
       wall: "white_stucco_02",
       roofBands: Object.freeze([Object.freeze({ color: MEILUN_TEAL, height: 1.15 })]),
       sawtooth: Object.freeze({

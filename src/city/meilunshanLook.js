@@ -8,6 +8,23 @@ const XINXING_EDGE = line([106, 54.5], [86, 62.2], [48.1, 87.1], [20, 107.9], [-
 
 const NORTH_CURVE_EDGE = line([73.4, 47.6], [19.5, 89.0]);
 
+// 楔形地南牆、牆前柏油路肩、公園與林地外框讓開牆腳：見 docs/技術規範.md 第 9 節第 124 條。
+const WEDGE_EDGE = line([106, 54.5], [85.86, 61.93], [70.88, 71.78], [58.19, 76.52], [46.21, 84.39], [20, 107.9]);
+export const ROAD_SHOULDER = Object.freeze({ color: 0x6f6e6a, lift: 0.03, texture: "asphalt_02", tile: 3, tint: 0xd2d1cc });
+export const WEDGE_SHOULDER = line([106, 54.5], [85.77, 61.75], [70.79, 71.6], [58.1, 76.34], [46.09, 84.23], [20, 107.9], [48.1, 87.1], [60, 79.28], [71.04, 72.03], [86, 62.2]);
+const PARK_TOP = line([84.61, 59.46], [69.63, 69.31], [56.94, 74.05], [44.53, 82.2]);
+export const WEDGE_AREA_EDITS = Object.freeze([
+  Object.freeze({ at: point(23.4, 101.9), with: line([23.03, 101.49]) }),
+  Object.freeze({ at: point(18.6, 96.6), with: line([20.54, 99.13]) }),
+  Object.freeze({ at: point(36.6, 83.1), with: line([38.38, 85.41]) }),
+  Object.freeze({ at: point(68.1, 57.1), with: line([70.74, 60.54]) }),
+  Object.freeze({ at: point(71.9, 54.8), with: line([74.24, 57.85]) }),
+  Object.freeze({ at: point(82, 51.5), with: line([82.23, 54.62]) }),
+  Object.freeze({ at: point(46.9, 84.6), with: line(PARK_TOP[3]) }),
+  Object.freeze({ at: point(70.4, 69.0), with: line(PARK_TOP[2], PARK_TOP[1]) }),
+]);
+export const STREET_LANES = Object.freeze({ laneWidth: 3.5 });
+
 // 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92、96 條）：沿路一道石砌坡面，坡頂再往後爬升（incline）；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
 export const START_SLOPE = Object.freeze({
   ring: line([75.8, 78.0], [59.7, 88.6], [67.3, 100.1], [83.4, 89.5]),
@@ -62,8 +79,8 @@ export const MOSAIC_WALL = Object.freeze({
 });
 
 export const WALL_RAIL = Object.freeze({
-  post: Object.freeze({ size: 0.24, height: 0.55, spacing: 1.2 }),
-  bar: Object.freeze({ radius: 0.028, sides: 8, at: 0.44 }),
+  post: Object.freeze({ size: 0.24, height: 0.64, spacing: 1.2 }),
+  bar: Object.freeze({ radius: 0.028, sides: 8, at: 0.51 }),
 });
 
 export const MEILUNSHAN_GROUND = Object.freeze({
@@ -75,7 +92,7 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   // 畫面裁切用周圍地面的實際高低（每 8 公尺一格），涵蓋超過 64 格的大物件照舊；見 docs/技術規範.md 第 9 節第 116 條。
   cull: Object.freeze({ cell: 8, most: 64 }),
   ledges: Object.freeze([
-    Object.freeze({ id: "wedge", ring: line([106, 54.5], [86, 62.2], [60, 79.28], [48.1, 87.1], [20, 107.9], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.1, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
+    Object.freeze({ id: "wedge", ring: line(...WEDGE_EDGE, [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
     Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave", "plain", "none", "none", "none"]) }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
     Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["plain"]) }),
@@ -88,7 +105,7 @@ export const STATUE = Object.freeze({
   base: Object.freeze({ width: 9, depth: 5.5, height: 0.45, sink: 0.3, tint: 0xa7a59e }),
   model: Object.freeze({ high: "assets/city/meilunshan/statue_fine.glb", low: "assets/city/meilunshan/statue_lite.glb" }),
   obstacle: 4.5,
-  sign: Object.freeze({ board: "statue_sign", face: "statue_sign_face", wall: Object.freeze([point(86, 62.2), point(48.1, 87.1)]), out: 0.04, gap: 0.22, reach: 1.2, size: point(3.38, 1.53), height: 1.65, depth: 0.05, look: STATUE_SIGN }),
+  sign: Object.freeze({ board: "statue_sign", face: "statue_sign_face", wall: Object.freeze([WEDGE_EDGE[1], WEDGE_EDGE[2]]), out: 0.04, gap: 0.22, reach: 1.2, size: point(3.38, 1.53), height: 1.65, depth: 0.05, look: STATUE_SIGN }),
 });
 
 const HOME_DETAIL = Object.freeze({ balcony: 0.3, cage: 0.6, cageBays: 0.45, juliet: 0, shutter: 0, cooler: 0.55, awning: 0, laundry: 0.3, tank: false, hood: 0.45 });

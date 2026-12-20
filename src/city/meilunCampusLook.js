@@ -29,5 +29,5 @@ const closed = (...points) => Object.freeze([...points, points[0]].map(([x, z]) 
 export const TRACK_STREET_NAMES = Object.freeze({ darkGrey: "民權路對面深灰樓", tealGlass: "民權五街藍綠玻璃樓" });
 export const TRACK_STREET_ADDITIONS = Object.freeze([
   Object.freeze({ name: TRACK_STREET_NAMES.darkGrey, use: "yes", levels: 2, ring: closed([-47.9, -115.1], [-72.6, -83.6], [-83.6, -92.2], [-58.9, -123.7]) }),
-  Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 3, ring: closed([-77.8, 102.4], [-50.3, 124.1], [-57.7, 133.5], [-85.2, 111.8]) }),
+  Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 3, ring: closed([-98.9, 85.5], [-71.5, 107.3], [-78.2, 115.7], [-105.6, 93.9]) }),
 ]);

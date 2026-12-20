@@ -23,10 +23,11 @@ export const BOUND_GREENS = Object.freeze({
 });
 
 // 摩斯門：在文華創意中心中段開出的通道。座標系：x 沿大樓往南、z 往文華路（外）為正，原點在缺口中心的臨街牆面上。
+// 見 docs/技術規範.md 第 9 節第 121 條「摩斯門」：台階外移到路邊、雨遮前緣對政府資料。
 export const MOS_GATE = Object.freeze({
   gap: 15.5,
   depth: 5.7,
-  steps: Object.freeze({ count: 4, rise: 0.15, run: 0.7, from: 4.7, nose: 0.06 }),
+  steps: Object.freeze({ count: 4, rise: 0.15, run: 0.7, from: 12.4, nose: 0.06 }),
   plaza: Object.freeze({ cell: 1.2, inlay: 0.55, share: 0.32, salt: 17 }),
   inner: Object.freeze({ count: 2, rise: 0.15, run: 0.6, door: -5.75, landing: 1.4, ramp: 6.5 }),
   walkable: true,
@@ -34,12 +35,12 @@ export const MOS_GATE = Object.freeze({
   walls: Object.freeze({ door: 8.2, thick: 0.55, height: 4.0 }),
   shutter: Object.freeze({ low: 3.0, box: Object.freeze([0.45, 0.45]), guide: 0.12 }),
   bridge: Object.freeze({ low: 3.6, glass: Object.freeze([4.2, 7.3]), roof: 7.9, inset: 0.25, mullion: 1.55, bar: 0.07 }),
-  column: Object.freeze({ at: at(-6.9, 1.2), size: 1.0, height: 10.6 }),
-  struts: list({ from: at(6.2, 3.9), to: at(3.6, 0.4), radius: 0.26 }),
-  canopy: Object.freeze({ x: Object.freeze([-8.3, 8.3]), z: Object.freeze([-6.2, 6.2]), low: 10.4, high: 11.4, frame: Object.freeze([0.22, 0.38]), slat: Object.freeze({ every: 0.5, width: 0.05, depth: 0.32 }) }),
+  column: Object.freeze({ at: at(-6.9, 8.9), size: 1.0, height: 10.6 }),
+  struts: list({ from: at(6.2, 9.4), to: at(3.6, 5.9), radius: 0.26 }),
+  canopy: Object.freeze({ x: Object.freeze([-8.3, 8.3]), z: Object.freeze([-0.7, 11.7]), low: 10.4, high: 11.4, frame: Object.freeze([0.22, 0.38]), slat: Object.freeze({ every: 0.5, width: 0.05, depth: 0.32 }) }),
   shops: list({ face: -1, glass: Object.freeze([0.62, 3.3]), band: Object.freeze([3.3, 3.95]), inset: 0.3, mullion: 1.4 }, { face: 1, glass: Object.freeze([0.62, 3.3]), band: Object.freeze([3.3, 3.6]), inset: 0.3, mullion: 1.8 }),
-  planter: Object.freeze({ x: Object.freeze([-13.5, -8.4]), z: Object.freeze([4.4, 7.4]), wall: 0.28, height: 0.9, hedge: Object.freeze({ scale: 0.7, lift: 0.55 }) }),
-  pots: list({ at: at(9.2, 6.3) }, { at: at(11.4, 6.3) }, { at: at(14.2, 6.0) }),
+  planter: Object.freeze({ x: Object.freeze([-13.5, -8.4]), z: Object.freeze([12.1, 15.1]), wall: 0.28, height: 0.9, hedge: Object.freeze({ scale: 0.7, lift: 0.55 }) }),
+  pots: list({ at: at(9.2, 14.0) }, { at: at(11.4, 14.0) }, { at: at(14.2, 13.7) }),
   pot: Object.freeze({ radius: 0.5, height: 0.8, sides: 14, shrub: Object.freeze({ scale: 0.5, lift: 0.62, length: 0.8 }) }),
   looks: Object.freeze({ tile: "mosaicLight", inlay: "mosaicDark", concrete: "concrete", metal: "steel", glass: "glass", roof: "roofGlass", shutter: "blockGrid", pot: "concrete" }),
   stop: 0.15,

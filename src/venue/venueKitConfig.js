@@ -2,6 +2,9 @@ const look = (tint, roughness = 0.85, metalness = 0) => Object.freeze({ tint, ro
 const textured = (texture, tint, meters, gain = 1) => Object.freeze({ texture, tint, meters, gain });
 const MEILUN_COURT_BLUE = 0x3e6b9e;
 
+// 見 docs/技術規範.md 第 9 節第 121 條「球場綠」：照 B26 量（a* −32、L* 57），原本 0x0f9c46 出來偏淺偏灰；暗綠 0x00702e 反而更灰（a* −14.5），亮綠 0x00b04a 最綠（a* −26.7）但 b* 偏黃，取中間。
+const FENGCHIA_COURT = Object.freeze({ court: 0x00b050, tennis: 0x00b056 });
+
 export const VENUE_LOOK = Object.freeze({
   concrete: textured("concrete_wall_008", 0xd2d0c8, 3),
   terrace: textured("brushed_concrete", 0xb9c0b6, 3),
@@ -84,14 +87,15 @@ export const STANDS = Object.freeze({
     columns: Object.freeze({ every: 7.5, size: 0.7 }),
     banner: Object.freeze({ width: 14, height: 2.4, lift: 9.4 }),
   }),
+  // 規則見 docs/技術規範.md 第 9 節第 125 條（主看台高度）。
   county: Object.freeze({
-    riser: 0.31,
+    riser: 0.22,
     base: 2.5,
     back: 4.3,
     bands: Object.freeze([0xd6d4ce, 0xd6d4ce, 0xb03a2a]),
     windows: Object.freeze({ every: 2.6, size: 0.5, lift: 1.5 }),
-    centre: Object.freeze({ floors: 3, floorHeight: 3.42, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
-    roof: Object.freeze({ height: 10, thick: 1.1, span: 32, depth: 15, overhang: 4 }),
+    centre: Object.freeze({ floors: 3, floorHeight: 2.9, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
+    roof: Object.freeze({ height: 8.7, thick: 1.1, span: 32, depth: 15, overhang: 4 }),
     columns: Object.freeze({ size: 1, inset: 1.5 }),
     stairs: Object.freeze({ width: 4, run: 5 }),
     backWall: "facadeTile",
@@ -171,7 +175,7 @@ export const JUMP_PIT = Object.freeze({
 
 export const SURROUNDS = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 113 條：逢甲球場照 B26 改成較飽和的綠。
-  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: 0x139a4c, basketball: 0x0f9c46, handball: 0x0f9c46, multi: 0x0f9c46 }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
+  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: FENGCHIA_COURT.tennis, basketball: FENGCHIA_COURT.court, handball: FENGCHIA_COURT.court, multi: FENGCHIA_COURT.court }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
   pool: Object.freeze({ lift: 0.03, color: 0x3aa6cf, roughness: 0.12, rim: 0.5 }),
   line: Object.freeze({ width: 0.1, lift: 0.01, color: 0xf2f0ea }),
   wall: Object.freeze({ height: 1.5, thick: 0.2, radius: 0.3, step: 0.8 }),

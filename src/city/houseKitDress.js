@@ -69,16 +69,25 @@ export function kitCage(kit, frame, rect, seed) {
 }
 
 // high：第 119 條，掛在窗上方（校舍走廊側）；沒設照舊掛窗下。
-export function kitCooler(kit, frame, rect, seed, high = false) {
-  const name = AC;
-  const { width, height } = sizeOf(kit, name);
-  const top = high ? rect.high + K.cooler.drop + height : rect.low - K.cooler.drop;
-  pushModel(kit, name, frame, [rect.right - width / 2, top - height, K.cooler.gap], pickTone(K.cooler.tints, seed, K.salts.coolerTone));
-  if (CITY.houseKit) pushDrip(kit, frame, rect.right - width / 2, top - height, width, seed);
+// side：第 122 條，掛在窗右側、窗下緣上方（照片 r06）；沒設照舊。
+function coolerSpot(rect, { width, height }, place) {
+  if (place === "side") return [rect.right + K.cooler.side.gap + width / 2, rect.low + K.cooler.side.lift];
+  const top = place === "high" ? rect.high + K.cooler.drop + height : rect.low - K.cooler.drop;
+  return [rect.right - width / 2, top - height];
 }
 
+export function kitCooler(kit, frame, rect, seed, place = "low") {
+  const name = AC;
+  const size = sizeOf(kit, name);
+  const [middle, bottom] = coolerSpot(rect, size, place);
+  pushModel(kit, name, frame, [middle, bottom, K.cooler.gap], pickTone(K.cooler.tints, seed, K.salts.coolerTone));
+  if (CITY.houseKit) pushDrip(kit, frame, middle, bottom, size.width, seed);
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 125 條：CITY.coolerDrip 換掉冷氣下水痕長度範圍，沒設照舊。
 function pushDrip(kit, frame, middle, top, width, seed) {
-  const { tile: name, length, widen, proud, shade, edge } = WEAR.stain;
+  const { tile: name, widen, proud, shade, edge } = WEAR.stain;
+  const length = CITY.coolerDrip ?? WEAR.stain.length;
   const tile = tileOf(kit, name);
   const reach = length[0] + (length[1] - length[0]) * hash(seed, WEAR.salts.stain);
   const [from, to, low] = [middle - (width * widen) / 2, middle + (width * widen) / 2, top - reach];
@@ -94,11 +103,13 @@ export function kitHood(kit, frame, rect, color) {
   pushTiledBox(kit, frame, [from, to], [top - drop - lip, top - drop], [reach - lip, reach], color, tileOf(kit, K.hood.tile));
 }
 
+const coolerPlace = (share) => share.coolerSide === true ? "side" : share.coolerHigh === true ? "high" : "low";
+
 export function kitWindow(kit, frame, rect, traits, roll) {
   kitFrame(kit, frame, rect, traits.lightFrame);
   if (traits.hood && roll > DETAIL.hood.skip) kitHood(kit, frame, rect, traits.hood);
   if (traits.cage && roll < traits.share.cageBays) kitCage(kit, frame, rect, Math.floor(roll * 1e6));
-  else if (!traits.balcony && roll > 1 - traits.share.cooler) kitCooler(kit, frame, rect, Math.floor(roll * 1e6), traits.share.coolerHigh === true);
+  else if (!traits.balcony && roll > 1 - traits.share.cooler) kitCooler(kit, frame, rect, Math.floor(roll * 1e6), coolerPlace(traits.share));
 }
 
 function pushRailing(kit, frame, span, floor, depth) {

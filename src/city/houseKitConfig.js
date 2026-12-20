@@ -13,7 +13,7 @@ export const HOUSE_KIT = Object.freeze({
   homeUses: list("house", "terrace", "apartments", "residential", "detached", "semidetached_house", "yes"),
   frame: Object.freeze({ light: "aluminum", dark: "darkFrame", tint: 0xffffff }),
   cage: Object.freeze({ depth: 0.3, margin: 0.08, lightShare: 0.7, hoodRise: 0.22, hoodReach: 0.12, plate: 0.03, hoodTints: list(0xe8e8e4, 0x9aa3a8, 0x4f7a96, 0xb8b2a6) }),
-  cooler: Object.freeze({ drop: 0.22, gap: 0.04, tints: list(0xffffff, 0xf4f2ec, 0xe6e6e2) }),
+  cooler: Object.freeze({ drop: 0.22, gap: 0.04, tints: list(0xffffff, 0xf4f2ec, 0xe6e6e2), side: Object.freeze({ gap: 0.12, lift: -0.08 }) }),
   hood: Object.freeze({ tile: "awning", bracket: 0.03 }),
   balcony: Object.freeze({ solidShare: 0.45, rail: 1.05, slab: 0.14, post: 0.06, cap: 0.08, wallTile: "mosaic", railTile: "railing", slabTile: "concrete" }),
   awning: Object.freeze({ tile: "awning" }),

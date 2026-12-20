@@ -15,6 +15,7 @@ export const STREET_COLORS = Object.freeze({
   lampHead: 0x8e9396,
   lampArm: 0xd8b545,
   tin: 0xc3c6c6,
+  tinGreen: 0x7cc29a,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
   utilityBox: 0x9fa4a2,
@@ -42,16 +43,19 @@ export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.
 
 export const STREET_SKINS = Object.freeze({ props: Object.freeze({ texture: "white_stucco_02", meters: 2.5, roughness: 0.7 }), tin: Object.freeze({ texture: "corrugated_iron", roughness: 0.55 }) });
 
-export const PALM_PIT = Object.freeze({ size: 1.4, curb: Object.freeze([0.12, 0.16]), soilLift: 0.1, grass: Object.freeze({ texture: "grass_004", tint: 0x8fae5a, meters: 1.2, roughness: 0.95 }) });
+// 規則見 docs/技術規範.md 第 9 節第 125 條（民權路分隔島雙臂路燈，照 D01）。
+export const MEDIAN_LAMP = Object.freeze({ height: 12 });
+export const PALM_PIT =Object.freeze({ size: 1.4, curb: Object.freeze([0.12, 0.16]), soilLift: 0.1, grass: Object.freeze({ texture: "grass_004", tint: 0x8fae5a, meters: 1.2, roughness: 0.95 }) });
 
 export const SCHOOL_STREET = Object.freeze({
   meilun: Object.freeze({
     cones: Object.freeze([at(113.57, -259.88), at(114.83, -258.90), at(110.77, -256.61), at(112.28, -255.30), at(113.80, -253.99), at(115.32, -252.69)]),
     chevrons: list({ at: at(101.03, -261.3), yaw: -2.232 }),
-    lamps: list({ at: at(99.69, -259.42), yaw: 2.48, plain: true }, { at: at(165.98, -97.87), yaw: -0.749 }, { at: at(133.97, -63.47), yaw: -0.749 }),
+    lamps: list({ at: at(99.69, -259.42), yaw: 2.48, plain: true }, { at: at(165.98, -97.87), yaw: -0.749 }, { at: at(133.97, -63.47), yaw: -0.749 }, ...[at(-118.0, -0.4), at(-96.4, -27.9), at(-74.8, -55.4), at(-53.2, -82.9)].map((spot) => ({ at: spot, yaw: 2.47, plain: true, median: true }))),
     lampRows: list({ from: at(200.03, -134.47), to: at(297.41, -239.15), every: 32, yaw: -0.749 }, { from: at(142.8, -55.3), to: at(305.8, -231.4), every: 32, yaw: 2.393 }),
     boxes: list({ at: at(91.6, -249.1), yaw: 2.48 }),
     tins: Object.freeze([line([246.28, -311.42], [262.77, -331.52]), line([-116.22, 70.36], [-92.67, 88.87], [-49.62, 123.15], [-49.63, 128.82], [-73.13, 147.47], [-78.55, 140.25])]),
+    tinSheets: Object.freeze([undefined, "tinGreen"]),
     palmPits: Object.freeze({ rows: Object.freeze([0, 1]), yaw: -0.749 }),
   }),
 });

@@ -14,13 +14,15 @@ export const SCHOOL_FACADES = f({
       view: 60,
       skins: f({
         pebble: f({ texture: "pebble_embedded_concrete", meters: 1.0, gain: 2.3, roughness: 0.9, shadow: false }),
-        dado: f({ texture: "painted_concrete", meters: 1.5, gain: 1.0, roughness: 0.6, shadow: false }),
-        stain: f({ texture: "concrete_wall_007", meters: 3.2, gain: 1.45, roughness: 0.85, shadow: false }),
+        // 規則見 docs/技術規範.md 第 9 節第 122 條（牆裙）。
+        dado: f({ texture: "white_stucco_02", meters: 2.0, gain: 1.4, roughness: 0.55, shadow: false, parts: f(["dado", "trim"]) }),
+        stain: f({ texture: "concrete_wall_007", meters: 3.2, gain: 1.45, roughness: 0.85, shadow: false, parts: f(["stain", "peel"]) }),
       }),
-      colors: f({ pebble: 0xe2e0da, dado: 0xdae2d6, stain: 0xf2f0ea }),
+      colors: f({ pebble: 0xe2e0da, dado: 0xc4e8bc, trim: 0x8fbf88, peel: 0xc9d6c2, stain: 0xf2f0ea }),
       floor: f({ top: 0.12, tread: 0.32, rise: 0.06 }),
       skirt: f({ height: 0.9, grow: 0.04 }),
-      dado: f({ proud: 0.13, thick: 0.015, kick: 0.15, high: 1.0 }),
+      dado: f({ proud: 0.13, thick: 0.015, kick: 0.15, high: 1.0, trim: 0.05 }),
+      peel: f({ every: 3, offset: 2, width: 0.55, high: 0.22, thick: 0.004, lift: 0.002 }),
       fascia: f({ proud: 0.006, thick: 0.012, lip: 0.35 }),
     }),
     corridors: f([

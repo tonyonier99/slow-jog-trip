@@ -11,6 +11,9 @@ const SMALL_TILE = tile([0.23, 0.065], { joint: 0.004, grout: 0.84, tone: 0.05 }
 const MOSAIC = tile([0.1, 0.1], { joint: 0.003, grout: 0.88, tone: 0.04, offset: 0 });
 const WASH = tile([1.2, 0.8], { joint: 0.008, grout: 0.8, tone: 0.03, offset: 0 });
 
+// 見 docs/技術規範.md 第 9 節第 121 條「立面受光面」：資電牆底色去黃（受光面 b* +3.4，照片 +0.2）。
+const EE_COOL_BASE = 0xc4c7cb;
+
 export const HALL_SKINS = Object.freeze({
   fengchia: Object.freeze([
     skin([0xebe4d0], { name: "理學大樓", base: 0xe5e2d8, grain: 0.07, tile: WASH, band: band(0xc0bdb3, 0.32), frame: 0xa7abad, parapet: parapet(0xeeebe3), pipes: pipes(4), lift: 4.38 }),
@@ -20,7 +23,7 @@ export const HALL_SKINS = Object.freeze({
     skin([0xe4e2dc], { name: "電子通訊館", base: 0xe7e5de, tile: SMALL_TILE, band: band(0xd0cec7, 0.2), frame: 0xa3a7aa, parapet: parapet(0xefeee8), pipes: pipes(4), lift: 4.38 }),
     skin([0xe6e1d3], { name: "工學館", base: 0xe8dacd, tile: SMALL_TILE, band: band(0xcfc3b4, 0.28), frame: 0x9da2a4, parapet: parapet(0xf0e8de), pipes: pipes(4), lift: 4.18 }),
     skin([0xd9d8d2], { name: "商學大樓", base: 0xdddcd5, tile: SMALL_TILE, band: band(0xb9b7af, 0.3), frame: 0x8f9497, parapet: parapet(0xe6e5df), pipes: pipes(3), lift: 3.98 }),
-    skin([0xb4b5b0], { name: "資訊電機館", base: 0xc9c9c3, grain: 0.06, tile: WASH, band: band(0xa3a39d, 0.35), frame: 0x9a9fa2, parapet: parapet(0xd4d4ce), pipes: pipes(4), lift: 3.59 }),
+    skin([0xb4b5b0], { name: "資訊電機館", base: EE_COOL_BASE, grain: 0.06, tile: WASH, band: band(0xa3a39d, 0.35), frame: 0x9a9fa2, parapet: parapet(0xd4d4ce), pipes: pipes(4), lift: 3.59 }),
     skin([0xebe9e3], { name: "人文社會館", base: 0xeceae3, tile: SMALL_TILE, band: band(0xd2cfc7, 0.22), frame: 0xa9adb0, parapet: parapet(0xf2f1eb), pipes: pipes(4), lift: 4.38 }),
     skin([0xebeae4], { name: "建築館", base: 0xebe9e2, grain: 0.05, band: band(0xc8c6be, 0.3), frame: 0x8b9093, parapet: parapet(0xf1f0ea), pipes: pipes(4), lift: 4.38 }),
     skin([0xe6e5e0], { name: "語文大樓", base: 0xa3a39d, grain: 0.08, tile: WASH, band: band(0x8a8a85, 0.35), frame: 0x5d6164, parapet: parapet(0xb3b3ad), pipes: pipes(4), lift: 2.42 }),
@@ -29,6 +32,8 @@ export const HALL_SKINS = Object.freeze({
     skin([0xe2e1dc, 0xd6d4cd, 0xcfcac0], { name: "一般校舍", base: 0xdedcd4, grain: 0.06, tile: SMALL_TILE, band: band(0xbdbab2, 0.25), frame: 0x969b9e, parapet: parapet(0xe8e6df), pipes: pipes(4), lift: 3.78 }),
     skin([0xa9a8a3], { name: "學思樓", base: 0xd8d7d0, grain: 0.06, tile: WASH, band: band(0xb3b2ab, 0.3), frame: 0x6f7477, parapet: parapet(0xe0dfd9, 0x8a8984), pipes: pipes(5), lift: 3.78 }),
     skin([0xf0cdbd], { name: "逢甲智慧創新港", base: 0xd8b2a8, keep: 0.5, grain: 0.06, frame: 0xd9d6cf, parapet: parapet(0xe7e4dd), lift: 3.6 }),
+    // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：圖書館原本沒有自己一組（灰），照 B64 白框白柱補一組；tones 要跟 campusLooks.js 的 LIBRARY.concrete 相同。
+    skin([0xd4d4cf], { name: "逢甲大學圖書館", base: 0xe4e4df, grain: 0.05, tile: WASH, frame: 0x9fa4a7, parapet: parapet(0xefefea), lift: 4.18 }),
     skin([0xf1f1ed], { name: "科學與航太館", base: 0xf0f0ec, frame: 0xb2b6b9, parapet: parapet(0xf4f4f0), lift: 4.18 }),
   ]),
 });

@@ -11,6 +11,7 @@ import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, rec
 import { VARY_ALBEDO, VARY_BAND, VARY_BASE, VARY_FILL, VARY_FRAME, VARY_KEY, VARY_LUMA_OF, VARY_MIRROR, VARY_PANE } from "./facadeVary.js";
 import { GROUND_FRAGMENT_HEAD, GROUND_GATE, GROUND_KEY, GROUND_PAINT, GROUND_VERTEX_BODY, GROUND_VERTEX_HEAD } from "./groundShader.js";
 import { AGE_SILL, houseAgeOf } from "./houseAge.js";
+import { BRIGHT_FRAGMENT_HEAD, BRIGHT_KEEP, BRIGHT_KEY, BRIGHT_VERTEX_BODY, BRIGHT_VERTEX_HEAD } from "./facadeBright.js";
 import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
 
 const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
@@ -28,6 +29,7 @@ varying vec3 vFacade;
 varying float vSeed;
 ${ROOM_VERTEX_HEAD}
 ${GROUND_VERTEX_HEAD}
+${BRIGHT_VERTEX_HEAD}
 `;
 
 const VERTEX_TILE = `
@@ -43,6 +45,7 @@ vSeed = aSeed;
 vWindow = aWindow;
 ${ROOM_VERTEX_BODY}
 ${GROUND_VERTEX_BODY}
+${BRIGHT_VERTEX_BODY}
 `;
 
 const FRAGMENT_HEAD = `
@@ -55,6 +58,7 @@ varying vec3 vWindow;
 varying vec2 vWall;
 varying vec3 vFacade;
 varying float vSeed;
+${BRIGHT_FRAGMENT_HEAD}
 float facadeGlass = 0.0;
 float facadeLit = 0.0;
 const vec3 SHOP_TONES[${SHOP_TONES.length}] = vec3[${SHOP_TONES.length}](${SHOP_TONES.join(", ")});
@@ -183,6 +187,7 @@ ${TRIM_WEATHER}
 {
   float wallLuma = dot(${VARY_LUMA_OF}, vec3(0.2126, 0.7152, 0.0722));
   float kept = ${KNEE.toFixed(3)} + ${(CAP - KNEE).toFixed(3)} * (1.0 - exp(-max(wallLuma - ${KNEE.toFixed(3)}, 0.0) / ${(CAP - KNEE).toFixed(3)}));
+  ${BRIGHT_KEEP}
   diffuseColor.rgb *= min(1.0, kept / max(wallLuma, 0.0001));
 }
 `;
@@ -210,7 +215,7 @@ function wallMaterial(textures, name, night) {
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${BRIGHT_KEY}`;
   return material;
 }
 

@@ -74,8 +74,8 @@ const row = (from, to, count, scale = 1, fullOnly = false, style = null) => Obje
 
 export const PALM_ROWS = Object.freeze({
   fengchia: Object.freeze({
-    // 見 docs/技術規範.md 第 9 節第 118 條「樹」：B53 理學東端、B38 工學館北側廣場的大王椰子（位置照照片推測）。
-    coconut: Object.freeze([row([-186, -39.2], [-150, -38.8], 5, 1, false, "royal"), row([-106, -24], [-103, -42], 4, 1.05, false, "royal"), row([-166.5, 141.5], [-163, 142.5], 2, 1.05, false, "royal"), row([-155, 151], [-154, 151.5], 1, 1, false, "royal")]),
+    // 見 docs/技術規範.md 第 9 節第 118 條「樹」：B53 理學東端、B38 工學館北側廣場的大王椰子（位置照照片推測）；第 121 條把理學東端那排移出建築外框、工學館北側兩棵照 B38 重新校正的機位 (−185, 112) 往西南移近樓前。
+    coconut: Object.freeze([row([-186, -39.2], [-150, -38.8], 5, 1, false, "royal"), row([-98.5, -20], [-100.5, -36.5], 4, 1.05, false, "royal"), row([-172, 148], [-168, 149.5], 2, 1.05, false, "royal"), row([-155, 151], [-154, 151.5], 1, 1, false, "royal")]),
     fan: Object.freeze([]),
     jitter: 0.8,
   }),
@@ -83,7 +83,8 @@ export const PALM_ROWS = Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
     fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.3, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.3, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     jitter: 2.6,
-    trunk: Object.freeze({ height: Object.freeze([13, 17.5]), lean: Object.freeze([0.4, 2.2]), base: 0.24, mid: 0.16, top: 0.13 }),
+    // 規則見 docs/技術規範.md 第 9 節第 125 條（椰子樹高）。
+    trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.4, 2.2]), base: 0.24, mid: 0.16, top: 0.13 }),
     crownVary: Object.freeze({ length: Object.freeze([0.6, 0.85]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]), leaf: Object.freeze({ width: Object.freeze([0.62, 1.2]), twistDeg: Object.freeze([-28, 28]), crop: Object.freeze([0, 0.32]), mirror: 0.5, torn: Object.freeze({ share: 0.18, keep: Object.freeze([0.45, 0.75]) }), dead: Object.freeze({ from: 0.82, share: 0.55, color: 0x8a6a3c, droop: 2.2 }) }) }),
   }),
 });

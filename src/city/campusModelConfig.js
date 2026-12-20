@@ -2,7 +2,8 @@
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
-const LIB = Object.freeze({ glass: 0x7f9098, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3 });
+const LIB = Object.freeze({ glass: 0x7f9098, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7 });
+// 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：B64（2026）西面柱與門框牆是白的，西面另用 westPier／westWall；北面 B65（2010）是金屬柱，不改。
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
@@ -34,8 +35,8 @@ export const LIBRARY_MODELS = list(
   { kind: "piers", near: LIB_EAST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
   { kind: "panel", near: LIB_EAST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.wall },
   { kind: "grid", near: LIB_WEST, span: pair(-28, 28), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
-  { kind: "piers", near: LIB_WEST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
-  { kind: "panel", near: LIB_WEST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.wall },
+  { kind: "piers", near: LIB_WEST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.westPier },
+  { kind: "panel", near: LIB_WEST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.westWall },
   { kind: "steps", near: LIB_WEST, span: pair(-5, 5), count: 5, rise: 0.15, run: 0.35, from: 0, color: LIB.step },
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, -5.0), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_WEST, span: pair(5.0, 5.6), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
@@ -102,7 +103,8 @@ export const QIU_MODELS = list(
   ...QIU_STAIRS,
 );
 
-const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60 });
+// 見 docs/技術規範.md 第 9 節第 121 條「科航門廳」：雨棚柱照 B59 改鋼灰（原本跟窗框同色近黑）。
+const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60, post: 0x868b8e });
 // 見 docs/技術規範.md 第 9 節第 107 條：科航外框照政府圖資後北牆是一整道，門廳掛在北牆中點、往西 SCI_LOBBY_AT 公尺（x 約 −30）。
 const SCI_FACE = pair(-6, 286.7);
 const SCI_LOBBY = SCI_FACE;
@@ -112,7 +114,7 @@ const lobbySpan = (from, to) => pair(SCI_LOBBY_AT + from, SCI_LOBBY_AT + to);
 export const SCI_MODELS = list(
   { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
   { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, 6.4), y: pair(7.6, 7.85), out: pair(0, 3.2), color: SCI.canopy },
-  { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.frame },
+  { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.post },
   { kind: "panel", near: SCI_FACE, span: pair(-3.6, 3.6), y: pair(3.1, 3.8), out: pair(0.02, 0.12), color: SCI.louver },
   { kind: "panel", near: SCI_FACE, span: pair(-3.6, 3.6), y: pair(6.5, 7.2), out: pair(0.02, 0.12), color: SCI.louver },
   { kind: "panel", near: SCI_FACE, span: pair(-3.4, 3.4), y: pair(9.6, 10.6), out: pair(0.02, 0.1), color: 0x4a5257 },

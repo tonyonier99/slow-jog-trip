@@ -82,16 +82,23 @@ function endBay(depth, side, zones, height) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 121 條「人言側牆」（沒設 low 照舊不畫）。
+function lowPanes(brick, base, floor, low) {
+  if (!low) return [];
+  const pitch = brick / low.columns;
+  return range(0, base).flatMap((storey) => range(0, low.columns).map((index) => paneBox([low.width, low.height, T.paneProud * 2], [-brick / 2 + (index + 0.5) * pitch, storey * floor + low.sill, 0])));
+}
+
 // 見 docs/技術規範.md 第 9 節第 74 條。
 function endFace(depth, side, width, height) {
   const { floor, floors, base, endWindows: ew, endFace: ef, proud } = RENYAN;
   const outer = depth + 2 * (proud + T.endOut);
   const brick = outer * ef.brickShare;
   const margin = (outer - brick) / 2;
-  const pairs = range(1, floors).flatMap((storey) => SIDES.flatMap((edge) => SIDES.map((half) =>
+  const pairs = range(ef.pairsFrom ?? 1, floors).flatMap((storey) => SIDES.flatMap((edge) => SIDES.map((half) =>
     paneBox([ew.width, ew.height, T.paneProud * 2], [edge * (brick / 2 + margin / 2) + half * (ew.width + ew.gap) / 2, storey * floor + ew.sill, 0]))));
   const strips = SIDES.map((edge) => box(SKIN.brick, [ef.strip, (floors - base) * floor, ef.stripProud * 2], [edge * (brick / 2 + margin - ef.strip / 2 - ef.stripInset), base * floor, 0]));
-  return [...punched(0, [-brick / 2, brick / 2], [base, floors]), ...pairs, ...strips].map((item) => posed(item, { yaw: (side * Math.PI) / 2, at: [side * (width / 2), 0, 0] }));
+  return [...punched(0, [-brick / 2, brick / 2], [base, floors]), ...pairs, ...strips, ...lowPanes(brick, base, floor, ef.low)].map((item) => posed(item, { yaw: (side * Math.PI) / 2, at: [side * (width / 2), 0, 0] }));
 }
 
 function centreTower(depth, zones, height) {

@@ -64,6 +64,20 @@ export function hillFloorCover(spec, textures) {
   return { material, tile: spec.leaves.tile };
 }
 
+// spec.checker：兩色方格，沿 angle 轉正（見 docs/技術規範.md 第 9 節第 120 條）；沒設定不加這段。
+function checker(S) {
+  const C = S.checker;
+  if (!C) return "";
+  const [c, s] = [Math.cos(C.angle), Math.sin(C.angle)];
+  return `
+  vec2 checkUv = vec2(p.x * ${f(c)} - p.y * ${f(s)}, p.x * ${f(s)} + p.y * ${f(c)}) / ${f(C.size)};
+  vec2 checkAt = floor(checkUv);
+  vec2 checkIn = abs(fract(checkUv) - 0.5) * 2.0;
+  float checkSeam = smoothstep(${f(1 - C.joint)}, 1.0, max(checkIn.x, checkIn.y)) * near;
+  slabTone *= mix(${f(C.tone[0])}, ${f(C.tone[1])}, mod(checkAt.x + checkAt.y, 2.0)) * mix(${f(C.each[0])}, ${f(C.each[1])}, hwHash(checkAt + 1.3));
+  slabTone *= 1.0 - ${f(C.seam)} * checkSeam;`;
+}
+
 function slabBody(S) {
   return `
 {
@@ -78,7 +92,7 @@ function slabBody(S) {
   float weeds = (1.0 - smoothstep(0.0, ${f(S.weeds.width)}, toJoint)) * smoothstep(${f(S.weeds.from)}, 1.0, hwNoise(p * ${f(S.weeds.scale)} + 21.0));
   slabTone = mix(slabTone, ${v3(S.weeds.color)} * (0.7 + 0.6 * hwNoise(p * 11.0)), weeds);
   slabTone *= 1.0 - ${f(S.jointDepth)} * joint;
-  slabTone *= mix(${f(S.blot[0])}, ${f(S.blot[1])}, hwNoise(p * ${f(S.blotScale)} + 40.0));
+  slabTone *= mix(${f(S.blot[0])}, ${f(S.blot[1])}, hwNoise(p * ${f(S.blotScale)} + 40.0));${checker(S)}
   diffuseColor.rgb = slabTone;
   hwRelief = -joint;
 }`;

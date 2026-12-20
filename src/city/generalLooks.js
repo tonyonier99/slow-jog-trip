@@ -34,7 +34,7 @@ const MEILUN_TALL_WEST = Object.freeze([
   Object.freeze({ at: list(-102.1, -172.4), levels: 6, wall: "rectangular_facade_tiles", tone: 0xa05e4a }),
 ]);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
-const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, coolerHigh: true, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
+const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, coolerSide: true, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
 // 規則見 docs/技術規範.md 第 9 節第 105 條：忠孝樓、仁愛樓的窗加鐵窗（立面貼圖的窗格欄杆）與水泥色雨遮。
 // 第 119 條：鐵窗改成立體鐵窗籠（房屋套件），約四成五的窗。
 const HUALIEN_BARRED_DETAIL = Object.freeze({ ...HUALIEN_SCHOOL_DETAIL, hood: 1, cage: 0.45, cageBays: 0.5 });

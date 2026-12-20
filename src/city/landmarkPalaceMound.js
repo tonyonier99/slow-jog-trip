@@ -79,12 +79,35 @@ function balustrade(M, floor, front, reach) {
   const count = Math.max(1, Math.round(reach / B.spacing));
   const posts = Array.from({ length: count + 1 }, (_, index) => index / count).map((t) => box(P.paint.base, [B.post, B.height + B.slack, B.post], [0, floor * (1 - t) - B.slack, front + reach * t]));
   const rail = (height) => posed(box(P.paint.base, [B.rail[0], B.rail[1], Math.hypot(reach, floor)], [0, height - B.rail[1] / 2, 0]), { tip: Math.atan2(floor, reach), at: [0, floor / 2, front + reach / 2] });
-  const side = M.stairs.width / 2 + B.post / 2;
+  const side = moundOpening(M) / 2 - B.post / 2;
   return [-1, 1].flatMap((sign) => [...posts, ...B.rails.map(rail)].map((item) => posed(item, { at: [sign * side, 0, 0] })));
 }
 
+// mound.ramp：中央御路＋左右白色矮牆，兩側各一道石階（見 docs/技術規範.md 第 9 節第 120 條）；沒設定照舊只有一道石階。
+const rampSpan = (M) => (M.ramp ? M.ramp.width + 2 * M.ramp.parapet[0] : 0);
+
 export function moundOpening(M) {
-  return M.stairs.width + 2 * M.balustrade.post;
+  return rampSpan(M) + (M.ramp ? 2 : 1) * M.stairs.width + 2 * M.balustrade.post;
+}
+
+function sloped(material, [width, height, x], floor, front, reach) {
+  const length = Math.hypot(reach, floor);
+  return posed(box(material, [width, height, length], [0, -height / 2, 0]), { tip: Math.atan2(floor, reach), at: [x, floor / 2, front + reach / 2] });
+}
+
+function flights(M, floor, front) {
+  const flight = stairs(P.paint.base, M.stairs, floor, front);
+  if (!M.ramp) return flight;
+  const R = M.ramp;
+  const reach = moundReach(M);
+  const [wall, rise] = R.parapet;
+  const edge = R.width / 2 + wall / 2;
+  const sideAt = rampSpan(M) / 2 + M.stairs.width / 2;
+  return [
+    sloped(P.paint[R.paint], [R.width, R.thick, 0], floor, front, reach),
+    ...[-1, 1].map((sign) => sloped(P.paint.base, [wall, R.thick + rise * 2, sign * edge], floor, front, reach)),
+    ...[-1, 1].flatMap((sign) => flight.map((item) => posed(item, { at: [sign * sideAt, 0, 0] }))),
+  ];
 }
 
 export function mound(platform, floor) {
@@ -93,7 +116,7 @@ export function mound(platform, floor) {
   return [
     box(P.paint.base, [platform[0] * 2, M.curb, platform[1] * 2], [0, top, 0]),
     ...slopes(P.paint.mound, platform, base, [-M.sink, top], moundOpening(M) / 2),
-    ...stairs(P.paint.base, M.stairs, floor, platform[1]),
+    ...flights(M, floor, platform[1]),
     ...balustrade(M, floor, platform[1], moundReach(M)),
   ];
 }

@@ -102,7 +102,8 @@ export const RENYAN = Object.freeze({
   window: Object.freeze({ pitch: 1.62, width: 1.0, height: 1.5, sill: 1.05, edge: 0.35 }),
   endWindows: Object.freeze({ pairs: 2, width: 0.7, height: 0.85, gap: 0.22, sill: 1.35 }),
   endCorner: 1.3,
-  endFace: Object.freeze({ brickShare: 0.42, strip: 0.9, stripProud: 0.14, stripInset: 0.4 }),
+  // 見 docs/技術規範.md 第 9 節第 121 條「人言側牆」：側牆底下兩層（base）中段原本整片無窗，補一排落地窗；角落成對小窗從一樓開始。
+  endFace: Object.freeze({ brickShare: 0.42, strip: 0.9, stripProud: 0.14, stripInset: 0.4, pairsFrom: 0, low: Object.freeze({ columns: 3, width: 1.8, height: 2.3, sill: 0.6 }) }),
   curtain: Object.freeze({ every: 1.7, mullion: 0.36, proud: 0.42, frame: 0.55 }),
   centre: Object.freeze({
     fins: 6,

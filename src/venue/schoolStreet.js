@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { box, beam, piece, posed, post } from "../city/landmarkParts.js";
 import { clipRing } from "../city/convexClip.js";
 import { palmRowOf } from "./palmRows.js";
-import { CHEVRON, CONE, LAMP_POST, PALM_PIT, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
+import { CHEVRON, CONE, LAMP_POST, MEDIAN_LAMP, PALM_PIT, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
 import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
 import { paintMesh } from "./schoolPaint.js";
 import { QUALITY } from "../quality.js";
@@ -42,8 +42,8 @@ function chevronPieces({ at, yaw }) {
   return [box("cabinet", cabinet, [cabinetShift, 0, 0]), ...legs, ...face].map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
-function armPieces(armColor) {
-  const { height, arm, head, headTilt } = LAMP_POST;
+function armPieces(armColor, height) {
+  const { arm, head, headTilt } = LAMP_POST;
   const segments = QUALITY.id === "low" ? arm.lowSegments : arm.segments;
   const point = (share) => [arm.reach * share, height + arm.rise * Math.sin((share * Math.PI) / 2)];
   const joints = Array.from({ length: segments + 1 }, (_, index) => point(index / segments));
@@ -52,20 +52,25 @@ function armPieces(armColor) {
   return [...bends, posed(box("lampHead", head, [head[0] * LAMP_POST.headShift, -head[1], 0]), { tilt: headTilt, at: [tipX, tipY, 0] })];
 }
 
-function lampPieces({ at, yaw, plain = false }) {
-  const { height, yellow, radius, sides } = LAMP_POST;
+// 規則見 docs/技術規範.md 第 9 節第 125 條：median 為真時是分隔島上的高桿雙臂路燈，沒設照舊。
+function lampPieces({ at, yaw, plain = false, median = false }) {
+  const { yellow, radius, sides } = LAMP_POST;
+  const height = median ? MEDIAN_LAMP.height : LAMP_POST.height;
   const share = yellow / height;
   const waist = radius[0] + (radius[1] - radius[0]) * share;
-  const local = [post(plain ? "poleGrey" : "poleYellow", radius[0], yellow, [0, 0, 0], sides, waist), post("poleGrey", waist, height - yellow, [0, yellow, 0], sides, radius[1]), ...armPieces(plain ? "poleGrey" : "lampArm")];
+  const armColor = plain ? "poleGrey" : "lampArm";
+  const arms = median ? [0, Math.PI].flatMap((turn) => armPieces(armColor, height).map((item) => posed(item, { yaw: turn }))) : armPieces(armColor, height);
+  const local = [post(plain ? "poleGrey" : "poleYellow", radius[0], yellow, [0, 0, 0], sides, waist), post("poleGrey", waist, height - yellow, [0, yellow, 0], sides, radius[1]), ...arms];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
 const boxPiece = ({ at, yaw }) => posed(box("utilityBox", UTILITY_BOX.size, [0, 0, 0]), { yaw, at: [at[0], 0, at[1]] });
 
-function tinSegment([a, b]) {
+// 規則見 docs/技術規範.md 第 9 節第 125 條：tinSheets 依序指定每條圍籬的顏色鍵，沒列照舊 tin。
+function tinSegment([a, b], sheetKey = "tin") {
   const { height, thick, curb, post: size } = TIN_FENCE;
   const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
-  return { sheet: [beam("tin", [a[0], curb[1] + height / 2, a[1]], [b[0], curb[1] + height / 2, b[1]], [thick, height])], frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
+  return { sheet: [beam(sheetKey,[a[0], curb[1] + height / 2, a[1]], [b[0], curb[1] + height / 2, b[1]], [thick, height])], frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
 }
 
 function pitPieces([x, z], yaw) {
@@ -87,7 +92,7 @@ const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => pa
 export function buildSchoolStreet(venueId, textures) {
   const street = streetOf(venueId);
   if (!street) return [];
-  const tins = street.tins.flatMap(segmentsOf).map(tinSegment);
+  const tins = street.tins.flatMap((fence, index) => segmentsOf(fence).map((segment) => tinSegment(segment, street.tinSheets?.[index])));
   const pits = pitSpots(venueId, street);
   const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
   const meshes = [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];

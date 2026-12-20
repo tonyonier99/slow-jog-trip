@@ -112,7 +112,8 @@ export const BENCH_FACING = Object.freeze({ reach: 30 });
 
 export const LOT_PARKED = Object.freeze({
   fengchia: Object.freeze({ car: 0.62, scooter: 0.18 }),
-  meilun: Object.freeze({ car: 0.14, scooter: 0.05 }),
+  // 規則見 docs/技術規範.md 第 9 節第 125 條（D03 對面停車場車多）。
+  meilun: Object.freeze({ car: 0.4, scooter: 0.05 }),
   scooters: 3,
   scooterGap: 0.78,
   flip: 0.3,

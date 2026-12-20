@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { beam } from "../city/landmarkParts.js";
+import { CITY } from "../city/cityConfig.js";
 import { createFlat } from "./flatMesh.js";
 import { MARKS } from "./detailConfig.js";
 import { edgeGrates } from "./trackEdge.js";
@@ -42,13 +43,16 @@ function sectorLines(layout, flat) {
     });
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 122 條：城市設 hurdleMarks: false 就不畫跨欄點；沒設照舊。
+const hurdleRaces = () => (CITY.hurdleMarks === false ? [] : MARKS.hurdles);
+
 function eventLines(track, flats) {
   const cut = (color, lines) => lines.forEach((points) => flats[color].path(points, MARKS.line, MARKS.lift.mark));
   cut(MARKS.relay.color, relayLines(track));
   cut(MARKS.sprint.color, sprintLines(track));
   cut(MARKS.breakLine.color, [breakLine(track)]);
   cut(MARKS.mile.color, [mileLine(track)]);
-  MARKS.hurdles.forEach((race) => hurdleMarks(track, race).forEach(({ points, width }) => flats[race.color].path(points, width, MARKS.lift.hurdle)));
+  hurdleRaces().forEach((race) => hurdleMarks(track, race).forEach(({ points, width }) => flats[race.color].path(points, width, MARKS.lift.hurdle)));
 }
 
 export function trackDetail(layout) {

@@ -117,14 +117,17 @@ const slab = (size, jointDepth) => Object.freeze({
 
 // 停車場切割縫：近看不要發黑；街景 C17 的縫很淡（見 docs/技術規範.md 第 9 節第 92、98 條）。
 export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0.05, fade: pair(3, 10) }) });
-// 殿前石板：花崗石小塊錯縫（貼圖自己的縫），不再另畫 1.6 公尺格線；深淺改成大片斑駁（見 docs/技術規範.md 第 9 節第 98 條）。
-export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }) });
+// 殿前石板：花崗石小塊錯縫（貼圖自己的縫），不再另畫 1.6 公尺格線；深淺改成大片斑駁（見 docs/技術規範.md 第 9 節第 98 條）；兩色方格沿祠堂軸線（第 120 條）。
+export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }), checker: Object.freeze({ size: 0.9, angle: -0.9399, tone: pair(0.7, 1.05), each: pair(0.94, 1.05), joint: 0.025, seam: 0.4 }) });
 
 // 忠烈祠白色台基與台階：細紋淡、凹凸小，斜看台階不會變成雜訊（見 docs/技術規範.md 第 9 節第 96 條）。
 // 牌樓柱與柱座：街景 C13、C16 是亮白色，不加石紋髒污；主殿台基是草坡（照 C18、C19；見 docs/技術規範.md 第 9 節第 98、102 條）。
 export const SHRINE_PLASTER = Object.freeze({
   plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xf2efe8, meters: 2.4, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.25, relief: 0.15 }, { bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
+  rampStone: Object.freeze({ texture: "concrete_floor_01", tint: 0x7c8278, meters: 2.4 }),
+  lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),
+  green: Object.freeze({ texture: "white_stucco_02", tint: 0x3f7a72, meters: 1.2 }),
   lawnBank: Object.freeze({ texture: "grass_006", tint: 0xb2c27c, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.5, relief: 0.3 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.2, fade: pair(3, 9) }) }) }),
 });
 

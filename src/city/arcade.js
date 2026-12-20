@@ -36,6 +36,7 @@ function pushFlat(buffers, corners, normal, paint) {
     buffers.aSeed.push(paint.seed.value);
     buffers.aWindow.push(0, 0, 0);
     buffers.aGround?.push(-1, 0, 0, 0);
+    buffers.aBright?.push(0);
   });
 }
 

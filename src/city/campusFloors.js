@@ -161,6 +161,13 @@ function paintCode(paints) {
   }`;
 }
 
+// 見 docs/技術規範.md 第 9 節第 121 條「鋪面中遠距離」：用既有的牆面細紋貼圖（grainTexture）放大到幾十公尺取樣，做大尺度明暗；沒設 mottle 照舊。
+function mottleCode(mottle) {
+  if (!mottle) return "";
+  const layer = ({ meters, depth }) => `(1.0 + ${f(depth)} * (dot(texture2D(cfGrain, wp / ${f(meters)} + ${f(meters * 0.013)}).rgb, vec3(0.3333)) / cfGrainMean - 1.0))`;
+  return `diffuseColor.rgb *= clamp(${mottle.map(layer).join(" * ")}, ${f(1 - mottle.reduce((sum, { depth }) => sum + depth, 0))}, 1.4);`;
+}
+
 function bodyCode(floors, names) {
   const [toneNear, toneFar] = floors.fade.tone;
   const calls = names.map((_, index) => `cfKind == ${index} ? cfKind${index}(wp, toneFade, aa)`).join(" : ");
@@ -174,6 +181,7 @@ float cfFlat = 0.0;
     float toneFade = 1.0 - smoothstep(${f(toneNear)}, ${f(toneFar)}, length(vViewPosition));
     float aa = max(length(fwidth(wp)) * ${f(floors.fade.joint)}, 0.0005);
     diffuseColor.rgb = ${calls} : diffuseColor.rgb;
+    ${mottleCode(floors.mottle)}
     cfFlat = 1.0;
   }
   ${patchCode(floors.patches)}

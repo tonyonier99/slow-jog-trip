@@ -20,7 +20,7 @@ export const SHRINE = Object.freeze({
 });
 
 export const SHRINE_LOOKS = Object.freeze({
-  plaza: Object.freeze({ color: 0x9a9a96, lift: 0.07, texture: "rock_tile_floor", tile: 2.4, tint: 0xd2d0ca, slab: PLAZA_SLAB }),
+  plaza: Object.freeze({ color: 0x9a9a96, lift: 0.07, texture: "concrete_floor_01", tile: 2.4, tint: 0xb9bcc0, slab: PLAZA_SLAB }),
   lawn: Object.freeze({ color: 0x5e7e40, lift: 0.1, dense: 0.5, variety: true, texture: "grass_006", tile: 2.4, tint: 0xa9b57e, matte: true }),
   lot: Object.freeze({ color: 0x8e8c86, lift: 0.09, texture: "brushed_concrete", tile: 3, tint: 0xd2d0c8, slab: LOT_SLAB }),
 });

@@ -51,6 +51,8 @@ export const CAMPUS_FLOORS = Object.freeze({
     ]),
     fade: Object.freeze({ tone: Object.freeze([25, 90]), joint: 0.6 }),
     stainMeters: Object.freeze([9, 2.3]),
+    // 見 docs/技術規範.md 第 9 節第 121 條「鋪面中遠距離」：大尺度明暗兩層（公尺、深度）。
+    mottle: Object.freeze([Object.freeze({ meters: 38, depth: 0.9 }), Object.freeze({ meters: 13, depth: 0.3 })]),
     grainMeters: 1.7,
     grainMean: 0.42,
     albedo: 0.21,
@@ -72,10 +74,10 @@ export const LAWN_CUTS = Object.freeze({
   ]),
 });
 
-// 見 docs/技術規範.md 第 9 節第 85 條：逢甲球場比預設更舊（褪色、鞋印磨損加深），數值是照街景 B26、G16 目測（推測）；第 113 條：褪色深度照 B26 量測調淺（球場綠的飽和度原本只有照片三成）。
+// 見 docs/技術規範.md 第 9 節第 85 條：逢甲球場比預設更舊（褪色、鞋印磨損加深），數值是照街景 B26、G16 目測（推測）；第 113 條：褪色深度照 B26 量測調淺（球場綠的飽和度原本只有照片三成）；第 121 條再調淺。
 export const COURT_WEAR = Object.freeze({
   fengchia: Object.freeze({
-    fade: Object.freeze({ meters: 7, from: 0.38, to: 0.75, depth: 0.25, lift: 1.3 }),
+    fade: Object.freeze({ meters: 7, from: 0.38, to: 0.75, depth: 0.12, lift: 1.3 }),
     scuff: Object.freeze({ meters: 0.3, broadMeters: 1.1, zoneMeters: 5, from: 0.55, to: 0.78, depth: 0.5 }),
   }),
 });

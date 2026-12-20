@@ -2,6 +2,7 @@
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, piece, posed } from "./landmarkParts.js";
 import { mound, moundOpening } from "./landmarkPalaceMound.js";
+import { plazaRail } from "./landmarkPalaceRail.js";
 import { steps, tiledRoof } from "./landmarkRoof.js";
 import { brackets, ceiling, columns, frieze, friezeDepth, railing, stairs } from "./landmarkTimber.js";
 import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
@@ -28,21 +29,39 @@ function approach(platform, floor) {
   return [tilted, ...[-1, 1].flatMap((sign) => flight.map((item) => posed(item, { at: [sign * side, 0, 0] })))];
 }
 
+// base.tiers：柱腳夾杆石分三階往上收；lintels：每開間梁下一道白石額枋＋額枋上的白石板（見 docs/技術規範.md 第 9 節第 120 條）；沒設定照舊一塊方座。
+function gatePost(x, height, z) {
+  const B = G.base;
+  if (!B.tiers) return [box("granite", [G.post, height, G.post], [x, 0, z]), box("granite", [B.size, B.height, B.size], [x, 0, z])];
+  const [grow, plinth] = B.plinth;
+  const tiers = B.tiers.reduce((list, [depth, tall]) => [...list, { depth, tall, from: list.length ? list[list.length - 1].from + list[list.length - 1].tall : plinth }], []);
+  return [
+    box("granite", [G.post, height, G.post], [x, 0, z]),
+    box("granite", [B.width + grow, plinth, B.tiers[0][0] + grow], [x, 0, z]),
+    ...tiers.map(({ depth, tall, from }) => box("granite", [B.width, tall, depth], [x, from, z])),
+  ];
+}
+
+function lintel({ from, to, top }, index, z) {
+  const L = G.lintels;
+  if (!L) return [];
+  const [width, centre, low] = [to - from - G.post, (from + to) / 2, top - L.drop[index]];
+  return [box("granite", [width, L.height, L.depth], [centre, low, z]), box("granite", [width, top - low - L.height, L.panel], [centre, low + L.height, z])];
+}
+
 function gate(front) {
   const [beamHeight, beamDepth] = [G.beam.height, G.beam.depth];
   const z = front + G.ahead;
-  const posts = G.posts.flatMap((x, index) => {
-    const height = Math.max(G.heights[Math.max(0, index - 1)], G.heights[Math.min(G.heights.length - 1, index)]);
-    return [box("granite", [G.post, height, G.post], [x, 0, z]), box("granite", [G.base.size, G.base.height, G.base.size], [x, 0, z])];
-  });
+  const posts = G.posts.flatMap((x, index) => gatePost(x, Math.max(G.heights[Math.max(0, index - 1)], G.heights[Math.min(G.heights.length - 1, index)]), z));
   const bays = G.posts.slice(1).map((to, index) => ({ from: G.posts[index], to, top: G.heights[index] }));
-  const tops = bays.flatMap(({ from, to, top }) => {
+  const tops = bays.flatMap((bay, index) => {
+    const { from, to, top } = bay;
     const half = [(to - from) / 2 + G.roofOver, G.roofHalfDepth];
     const centre = (from + to) / 2;
     const roof = tiledRoof({ ...G.roof, half, base: top + beamHeight - T.eave.drop, body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit: top + beamHeight, steps: G.roofSteps });
-    return [box("lacquer", [to - from, beamHeight, beamDepth], [centre, top, z]), ...roof.map((item) => posed(item, { at: [centre, 0, z] }))];
+    return [box("lacquer", [to - from, beamHeight, beamDepth], [centre, top, z]), ...lintel(bay, index, z), ...roof.map((item) => posed(item, { at: [centre, 0, z] }))];
   });
-  return repaint([...posts, ...tops], P.paint.gateRoof);
+  return repaint([...posts, ...tops, ...plazaRail()], P.paint.gateRoof);
 }
 
 export function palace(fit) {
@@ -59,7 +78,7 @@ export function palace(fit) {
   return [
     ...base,
     ...repaint(railing(platform.map((value) => value - T.railing.post), floor, opening), P.paint.stone),
-    ...columns(xs, [-body[1], body[1]], floor, P.columnHeight, P.column),
+    ...columns(xs, [-body[1], body[1]], floor, P.columnHeight, P.column, P.columnSides),
     ...walls(body, bays, floor, top),
     ...repaint([...frieze(body, top), ...brackets(body, top, P.bracket), ceiling(body, top)], P.paint.carving),
     ...repaint(roof, P.paint.roof),

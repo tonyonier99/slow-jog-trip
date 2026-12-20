@@ -25,7 +25,7 @@ export const CITY = Object.freeze({
   startRoadClasses: Object.freeze(["walk", "street", "lane"]),
 });
 
-export const ROADS = Object.freeze({
+const BASE_ROADS = Object.freeze({
   avenue: Object.freeze({ width: 22, lift: 0.06, walkable: true, drivable: true, lanes: 4, laneWidth: 3.25, sidewalk: 4 }),
   street: Object.freeze({ width: 10, lift: 0.05, walkable: true, drivable: true, lanes: 2, laneWidth: 3, sidewalk: 2 }),
   lane: Object.freeze({ width: 5, lift: 0.04, walkable: true, drivable: true, lanes: 1, laneWidth: 5, sidewalk: 0 }),
@@ -33,6 +33,10 @@ export const ROADS = Object.freeze({
   paved: Object.freeze({ width: 6, lift: 0.05, walkable: true, drivable: false, surface: "paving", spread: true }),
   path: Object.freeze({ width: 2.5, lift: 0.02, walkable: true, drivable: false, surface: "concrete", tint: 0xa9a59c }),
 });
+
+// 見 docs/技術規範.md 第 9 節第 124 條（CITY.roadLooks：個別地點改某一類道路的設定，例如車道寬；沒設定照舊）。
+const tunedRoad = ([kind, spec]) => [kind, CITY.roadLooks[kind] ? Object.freeze({ ...spec, ...CITY.roadLooks[kind] }) : spec];
+export const ROADS = CITY.roadLooks ? Object.freeze(Object.fromEntries(Object.entries(BASE_ROADS).map(tunedRoad))) : BASE_ROADS;
 
 export const ROAD_DETAIL = Object.freeze({
   maxLanes: 6,

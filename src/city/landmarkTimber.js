@@ -6,8 +6,9 @@ const T = SHAPES.timber;
 const BOTH = Object.freeze([-1, 1]);
 const spread = (from, to, spacing) => steps(Math.max(1, Math.round((to - from) / spacing)), from, to);
 
-export function columns(xs, zs, base, height, radius = T.column) {
-  return xs.flatMap((x) => zs.flatMap((z) => [post("lacquer", radius, height, [x, base, z]), post("stone", radius * T.footing.spread, T.footing.height, [x, base, z])]));
+// sides：柱身、柱珠的邊數，沒給照舊 16（見 docs/技術規範.md 第 9 節第 120 條）。
+export function columns(xs, zs, base, height, radius = T.column, [body, footing] = [16, 16]) {
+  return xs.flatMap((x) => zs.flatMap((z) => [post("lacquer", radius, height, [x, base, z], body), post("stone", radius * T.footing.spread, T.footing.height, [x, base, z], footing)]));
 }
 
 export function ring(material, [hx, hz], y, [height, depth]) {

@@ -15,6 +15,11 @@ export function rubberTone(hex, shade) {
   return (r << 16) | (g << 8) | b;
 }
 
+export function rubberDetailOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look?.detail !== undefined && look.surfaces.includes(surfaceName) ? look.detail : RUBBER_LOOK.detail;
+}
+
 export function rubberDustOf(venueId, surfaceName) {
   const look = RUBBER_LOOK.venues[venueId];
   return look && look.surfaces.includes(surfaceName) ? look.dust : RUBBER_LOOK.dust.depth;

@@ -79,7 +79,7 @@ export const SCHOOL_FENCE = Object.freeze({
   rail: 0.06,
   stopEvery: 1,
   radius: 0.35,
-  low: Object.freeze({ wall: Object.freeze([0.3, 1]), cap: Object.freeze([0.38, 0.06]), color: "wallGrey" }),
+  low: Object.freeze({ wall: Object.freeze([0.3, 1.32]), cap: Object.freeze([0.38, 0.06]), color: "wallGrey" }),
   planter: Object.freeze({ wall: Object.freeze([0.22, 0.7]), width: 1.3, soil: 0.55, color: "wallGrey" }),
   hedge: Object.freeze({ inset: 0.75 }),
   bed: Object.freeze({ curb: Object.freeze([0.15, 0.22]), color: "concrete" }),

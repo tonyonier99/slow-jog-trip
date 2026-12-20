@@ -17,6 +17,7 @@ import { splitIntoTiles } from "./tileSplit.js";
 import { QUALITY } from "../quality.js";
 import { pushGroundStrip } from "./groundWalls.js";
 import { groundKnots, liftFrom, storeyLift } from "./storeyLift.js";
+import { brightBuffers, brightSeed, brightSizes, liftOf } from "./facadeBright.js";
 
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -90,7 +91,7 @@ export function describeBuildings(plan, probe) {
 }
 
 function createBuffers() {
-  return { position: [], normal: [], uv: [], color: [], aFacade: [], aSeed: [], aWindow: [], ...(CITY.houseKit ? { aGround: [] } : {}) };
+  return { position: [], normal: [], uv: [], color: [], aFacade: [], aSeed: [], aWindow: [], ...(CITY.houseKit ? { aGround: [] } : {}), ...brightBuffers() };
 }
 
 function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, seed) {
@@ -102,6 +103,7 @@ function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, see
   buffers.aSeed.push(seed.value ?? seed);
   buffers.aWindow.push(...(seed.window ?? NO_WINDOW));
   buffers.aGround?.push(...(seed.ground ?? NO_GROUND));
+  buffers.aBright?.push(seed.bright ?? 0);
 }
 
 function ridgeAxis(building) {
@@ -154,7 +156,7 @@ const frontOf = (edge) => (edge.shop ? 1 : edge.rowUnits && edge.faces ? ROW.fro
 function pushWalls(buffers, building, color, seed) {
   const top = wallTop(building);
   building.edges.forEach((edge) => {
-    const paint = { color, seed: edgeSeed(seed, edge, building), facade: [edge.length, frontOf(edge), building.district?.windows === false ? 0 : building.levels] };
+    const paint = { color, seed: brightSeed(edgeSeed(seed, edge, building), building), facade: [edge.length, frontOf(edge), building.district?.windows === false ? 0 : building.levels] };
     const ramp = rampOf(building);
     if (ramp) {
       wallQuad(buffers, edge, [0, rampHeight(ramp, edge.a), rampHeight(ramp, edge.b)], paint);
@@ -290,17 +292,19 @@ const metricUvOf = ([x, y, z], [nx, ny, nz]) => (Math.abs(ny) >= 0.5 ? [x, z] : 
 
 function pushDress(buffers, building, seed) {
   const dress = dressOf(building, building.tone, { top: wallTop(building), flat: !isPitched(building) && !rampOf(building) });
+  const lit = brightSeed(seed, building);
+  const lift = liftOf(building);
   for (let at = 0; at < dress.position.length; at += 3) {
     const position = dress.position.slice(at, at + 3);
     const normal = dress.normal.slice(at, at + 3);
-    const [r, g, b] = dress.color.slice(at, at + 3);
-    pushVertex(buffers, position, normal, metricUvOf(position, normal), { r, g, b }, NOT_FACADE, seed);
+    const [r, g, b] = dress.color.slice(at, at + 3).map((part) => part * lift);
+    pushVertex(buffers, position, normal, metricUvOf(position, normal), { r, g, b }, NOT_FACADE, lit);
   }
 }
 
 function toMesh(buffers, material) {
   const geometry = new THREE.BufferGeometry();
-  const sizes = { position: 3, normal: 3, uv: 2, color: 3, aFacade: 3, aSeed: 1, aWindow: 3, ...(buffers.aGround ? { aGround: 4 } : {}) };
+  const sizes = { position: 3, normal: 3, uv: 2, color: 3, aFacade: 3, aSeed: 1, aWindow: 3, ...(buffers.aGround ? { aGround: 4 } : {}), ...brightSizes(buffers) };
   Object.entries(sizes).forEach(([name, size]) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(buffers[name], size)));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = true;
@@ -322,7 +326,7 @@ export function buildBuildings(buildings, materials, roofs) {
     const opening = building.opening;
     const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, (opening.lightFrame ? 1 : 0) + (building.named?.grille === false ? NO_GRILLE : 0)] };
     const from = walls.position.length;
-    pushWalls(walls, building, color.setHex(building.tone), seed);
+    pushWalls(walls, building, color.setHex(building.tone).multiplyScalar(liftOf(building)), seed);
     pushRoofBands(walls, building, seed);
     pushRoof(walls, tiled, building, seed);
     if (building.storeys) liftFrom(walls.position, from, storeyLift(building));
