@@ -7,6 +7,7 @@ const NAME_INK = 0x1c1e20;
 const NAME_METAL = 0.05;
 const NAME_STROKE = 0.05;
 const BIZ_NAME_LIFT = 3.7;
+const MOS_SETT_METERS = 0.75;
 
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
 
@@ -41,6 +42,11 @@ export const GROUND_LOOK = Object.freeze({
   worn: look(0xc9c48e, 0.95, null, { texture: "grass_006", meters: 2.5, gain: 1.0 }),
   mosaicLight: look(0xc4c3be, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.3 }),
   mosaicDark: look(0x6b6a67, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.0, flat: true }),
+  // 見 docs/技術規範.md 第 9 節第 123 條「摩斯門」：廣場黑白碎石拼花、深色分隔帶、深灰台階。
+  mosSett: look(0xd2d2d0, 0.85, null, { texture: "cobblestone_floor_08", meters: MOS_SETT_METERS, gain: 1.2 }),
+  mosBand: look(0x4c4c4a, 0.85, null, { texture: "cobblestone_floor_08", meters: MOS_SETT_METERS, gain: 0.85, flat: true }),
+  darkPost: look(0x262729, 0.45, "metal", { metalness: 0.4 }),
+  mosStep: look(0x6e6f6d, 0.8, null, { texture: "granite_tile_04", meters: 1.2, gain: 1.0 }),
 });
 
 export const LAKE_DRESS = Object.freeze({
@@ -181,9 +187,9 @@ export const FLOOD_LAMP = Object.freeze({ size: Object.freeze([0.42, 0.24, 0.2])
 
 export const GROUND_VIEW = Object.freeze({ low: 60 });
 
-export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "mosaicLight", "mosaicDark", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
+export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "mosaicLight", "mosaicDark", "mosSett", "mosBand", "mosStep", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
 
-export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp", "mosaicDark"]);
+export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp", "mosaicDark", "mosBand"]);
 
 // 見 docs/技術規範.md 第 9 節第 85 條：工學館東側（人言西）草坪改成紅磚廣場後的紅磚花台，位置與大小照街景 G03 目測（推測）。
 const brickPlanter = (x0, z0, x1, z1) => Object.freeze({ look: "redTile", capped: true, ring: Object.freeze([at(x0, z0), at(x0, z1), at(x1, z1), at(x1, z0)]) });

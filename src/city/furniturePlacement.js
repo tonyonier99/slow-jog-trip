@@ -97,7 +97,11 @@ const inBare = (x, z) => BARE.some((ring) => insideRing(x, z, ring));
 // 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.treeSkip：踩在鋪面上的圖資樹不種，沒設定照舊）。
 const treeSkipped = (x, z) => (CITY.treeSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
 
-const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z);
+// 規則見 docs/技術規範.md 第 9 節第 129 條。
+const THIN_SALT = 0.61;
+const thinnedOut = (x, z) => (CITY.plantThin ?? []).some(({ ring, keep }) => insideRing(x, z, ring) && hash(Math.round(x * 10) + Math.round(z * 10) * 0.37, THIN_SALT) >= keep);
+
+const clearGround = (probe) => ({ x, z }) => !probe.inBuilding(x, z) && !probe.onRoadSurface(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z) && !thinnedOut(x, z);
 
 function bushPlacements(plan, probe) {
   const { least, spread } = PLACING.bushScale;
@@ -111,12 +115,12 @@ function treePlacements(plan, probe) {
   const [small, large] = FURNITURE.treeScale;
   const famous = CITY.featureTrees ?? [];
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
-  const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
+  const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, ...(point.squash ? { squash: point.squash } : {}), look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
   const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash }) => ({ at, scale, ...(squash ? { squash } : {}), look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
     .map(({ at: [x, z], scale, squash, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
-    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z) && !treeSkipped(x, z));
+    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
 
 const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });

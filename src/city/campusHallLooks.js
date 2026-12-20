@@ -59,14 +59,20 @@ export const GOV_OUTLINES = Object.freeze([
 
 // 見 docs/技術規範.md 第 9 節第 121 條「比例」：照 B05 商學南面量窗（每層窗高約 0.4、窗寬約占柱距 0.88）。
 const BUSINESS_WINDOW = Object.freeze({ wide: 0.88, tall: 0.4 });
+// 見 docs/技術規範.md 第 9 節第 123 條「土木水利館」：照 B49、B19 改成橫向帶窗（窗占柱距約 0.86）＋每開間凸出壁柱。
+const CIVIL_WINDOW = Object.freeze({ wide: 0.86, tall: 0.48 });
+// 見 docs/技術規範.md 第 9 節第 128 條「土木水利館」：B49 一跨約 1.3～1.9 個層高（含透視壓縮），壁柱間距 4.2→5.4。
+const CIVIL_PIER = Object.freeze({ every: 5.4, width: 0.5, out: 0.3, above: 0 });
+// 見 docs/技術規範.md 第 9 節第 123 條「育樂館」：B13、B15 二樓整面是分段金屬板、看不到窗。
+const REC_PANEL = Object.freeze({ storeys: Object.freeze([1, 2]), color: 0xcfd2d2, share: 1, out: 0.12 });
 export const HALL_LOOKS = Object.freeze({
   fengchia: Object.freeze([
     look({ name: EE_DRUM.name, wall: "brushed_concrete", tone: C.frame, window: window(0.9, 0.42), detail: detail(0) }),
     look({ name: "商學大樓", wall: "tw_small_tile", tone: C.tile, window: window(BUSINESS_WINDOW.wide, BUSINESS_WINDOW.tall), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(3), color: C.rustBand, share: 0.3, out: 0.04 }), models: lifted([...BUSINESS_MODELS, ...BUSINESS_EXTRA, ...PIPE_EXTRA.business]) }),
     look({ name: "資訊電機館", wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0.5), spandrels: Object.freeze({ storeys: storeys(6), color: C.orange, share: 0.3, out: 0.03 }), pilasters: Object.freeze({ every: 4.4, width: 0.45, out: 0.35, above: 0, color: C.pier }), brim: Object.freeze({ out: 1.0, thick: 0.3, drop: 0, color: C.pier, back: 0.2 }), porch: liftedPorch([-13.1, 168], { color: 0xa9aaa5, width: 7.5, depth: 2.8, low: 3.2, high: 3.6, post: 0.35 }), models: lifted([...EE_EXTRA, ...EE_SLABS, ...PIPE_EXTRA.ee]) }),
-    look({ name: "育樂館", wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: Object.freeze([1]), color: C.metalBand, share: 0.72, out: 0.06 }) }),
+    look({ name: "育樂館", wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: REC_PANEL.storeys, color: REC_PANEL.color, share: REC_PANEL.share, out: REC_PANEL.out }) }),
     look({ name: "語文大樓", wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }), models: lifted(LANGUAGE_EXTRA) }),
-    look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(0.72, 0.5), models: lifted([...CIVIL_MODELS, ...CIVIL_EXTRA]) }),
+    look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(CIVIL_WINDOW.wide, CIVIL_WINDOW.tall), pilasters: Object.freeze({ ...CIVIL_PIER, color: C.civil }), models: lifted([...CIVIL_MODELS, ...CIVIL_EXTRA]) }),
     look({ name: "人文社會館", wall: "white_stucco_02", tone: C.white, window: window(0.84, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.pink, share: 0.3, out: 0.04 }), porch: liftedPorch([10, 112.4], { color: C.glassCanopy, width: 8, depth: 3, low: 3.1, high: 3.3, post: 0.18 }), models: lifted(HUMANITIES_EXTRA) }),
     look({ name: "電子通訊館", wall: "tw_small_tile", tone: C.commsWhite, window: window(0.66, 0.5), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(5), color: C.redBand, share: 0.3, out: 0.03 }), models: lifted([...COMMS_EXTRA, ...COMMS_STAIR_EXTRA]) }),
     look({ name: "第一招待所", wall: "white_stucco_02", tone: C.guest, roof: "greyTile", window: window(0.6, 0.55), detail: detail(0) }),

@@ -4,6 +4,7 @@ import { chainLinkMaterial, metricPlane } from "./chainLink.js";
 import { EDGE, PALISADE, STONE_WALL, WALK } from "./edgeConfig.js";
 import { offsetLine } from "./edgePlace.js";
 import { palisadeFoot } from "./edgeParts.js";
+import { buildMeshFences } from "./meshFence.js";
 import { segmentsOf } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
 import { QUALITY } from "../quality.js";
@@ -95,6 +96,7 @@ export function buildEdgeGround(edge, textures, plants) {
   const paint = buildStreetPaint(CITY.venue, bikePathLines(edge.bikePaths));
   if (paint) group.add(paint);
   if (edge.palisade) group.add(barsMesh(edge.palisade));
+  group.add(...buildMeshFences(CITY.venue));
   if (edge.shrubs.length > 0) group.add(...plantShrubs(plants, edge.shrubs, 1));
   const hedges = edge.stoneWalls.map(({ line, hedge }) => behind(line, hedge));
   if (hedges.length > 0 && QUALITY.id !== "low") group.add(...plantHedges(plants, hedges));

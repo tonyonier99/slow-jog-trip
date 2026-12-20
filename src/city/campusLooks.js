@@ -13,7 +13,8 @@ const QIU = Object.freeze({ concrete: 0xb7b1a5, fin: 0xbcb6aa, panel: 0xa48a68, 
 const ADMIN = Object.freeze({ white: 0xe8e6df, pilaster: 0xe3e1da });
 const ANNEX = Object.freeze({ wall: 0xa7b09f, mint: 0xa8c2b0, screen: 0xe4e6e0, hole: 0x3c4146, canopy: 0xa9aaa5 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：照 B64 西面上框是一道厚的白色框（原本 0.26 公尺灰色薄板看不出來）；照片柱子與上段牆也是白的，牆色 0xa7a8a4 調亮。
-const LIBRARY = Object.freeze({ concrete: 0xd4d4cf, brim: 0xe6e6e1, brimThick: 1.2 });
+// 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面上框」：簷口再調白（照片 B64 上框近白）。
+const LIBRARY = Object.freeze({ concrete: 0xd4d4cf, brim: 0xf2f2ee, brimThick: 1.2 });
 const XUESI = Object.freeze({ shade: 0xc6c5bf, tower: 0xd3d2cc, tone: 0xa9a8a3, stepsOn: 0, towerTop: 41, wingDetailAt: list(-252, -62) });
 // 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：主樓 12 層，南翼由北往南 9、9、7 層（層數在 campusMassConfig.js）。
 // 南翼外框改照第 95 條：政府分塊平移 (+4.5, +4.0) 對齊 OSM 後的位置（寬約 20 公尺、南端 z −39.7），取代第 90 條的 11 公尺寬、南端 −50.3。

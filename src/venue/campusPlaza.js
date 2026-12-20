@@ -33,6 +33,7 @@ function treeRingPieces([x, z]) {
 }
 
 const studPieces = ([x, z]) => [lathe(K.stud.look, K.stud.profile, [x, 0, z], K.stud.sides)];
+const postPieces = ([x, z]) => [lathe(K.post.look, K.post.profile, [x, 0, z], K.post.sides)];
 
 const drawn = (site, name) => (PLAZA_MODELS.kinds[name] ? NONE : kinds(site, name));
 
@@ -43,11 +44,12 @@ export function plazaPieces(site) {
     ...kinds(site, "lamps").flatMap(lampPieces),
     ...kinds(site, "treeRings").flatMap(treeRingPieces),
     ...kinds(site, "studs").flatMap(studPieces),
+    ...kinds(site, "posts").flatMap(postPieces),
   ];
 }
 
 export function plazaPoints(site) {
-  return [...kinds(site, "benches").map(({ at }) => at), ...kinds(site, "bins"), ...kinds(site, "lamps"), ...kinds(site, "treeRings"), ...kinds(site, "studs"), ...kinds(site, "pots"), ...kinds(site, "stops"), ...kinds(site, "stepPads").map(({ at }) => at)];
+  return [...kinds(site, "benches").map(({ at }) => at), ...kinds(site, "bins"), ...kinds(site, "lamps"), ...kinds(site, "treeRings"), ...kinds(site, "studs"), ...kinds(site, "posts"), ...kinds(site, "pots"), ...kinds(site, "stops"), ...kinds(site, "stepPads").map(({ at }) => at)];
 }
 
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -64,6 +66,7 @@ export function plazaObstacles(gates) {
     ...gates.lamps.map((point) => circle(point, K.lamp.stop)),
     ...gates.treeRings.map((point) => circle(point, K.treeRing.stop)),
     ...gates.studs.map((point) => circle(point, K.stud.stop)),
+    ...gates.posts.map((point) => circle(point, K.post.stop)),
     ...gates.pots.map((point) => circle(point, K.pot.stop)),
     ...gates.stops.map((point) => circle(point, K.stopRadius)),
     ...gates.edgeStops.flatMap((line) => pointsAlong(line, K.edge.every).map((point) => circle(point, K.edge.radius))),

@@ -76,7 +76,7 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "stops", "edgeStops", "solids", "stepPads"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads"]);
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({

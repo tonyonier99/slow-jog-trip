@@ -5,6 +5,7 @@ const SLIM_BROADLEAF_SQUASH = 0.6;
 const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, ...(kit === "araucaria" ? { squash: ARAUCARIA_SQUASH } : {}) });
 const JUNIPER = Object.freeze({ scale: 0.55, squash: 0.45 });
 const juniper = (x, z) => Object.freeze({ ...tree(x, z, "pine", JUNIPER.scale), squash: JUNIPER.squash });
+const WENHWA_CONIFERS = Object.freeze([[-274, 117, 0.95], [-274, 123, 0.85], [-274, 129, 1.0], [-274, 175, 0.9], [-273, 180, 0.95]]);
 const slimBroadleaf = (x, z, scale) => Object.freeze({ ...tree(x, z, "canopy", scale), squash: SLIM_BROADLEAF_SQUASH });
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
 const young = (x, z, scale = 0.7) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, pit: "soil", stake: true });
@@ -41,7 +42,8 @@ const PHOTO_TREES = Object.freeze([
   ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
   // 見 docs/技術規範.md 第 9 節第 121 條「缺的樹」：B37 工學館西側大榕樹；B32 建築館西側綠帶的松樹與龍柏（龍柏用 pine 收窄，推測）。位置照照片推測。
   tree(-182, 160, "banyan", 1.4),
-  ...[[-274.5, 137, 0.85], [-274.5, 147, 0.8], [-274, 163, 0.9]].map(([x, z, scale]) => tree(x, z, "pine", scale)),
+  // 見 docs/技術規範.md 第 9 節第 123 條「松柏」：逢甲沒有載入 pine 組（treeConfig.js 的 PLANT_KITS.local.pine 只有美崙山），所以 pine 會隨機換成行道樹組，遠看是闊葉樹；A09、A10、B43 文華路綠籬後是層狀枝的高針葉樹，3 棵松樹改用已載入的南洋杉組，並沿綠籬補 5 棵；3 棵龍柏照舊（建築館西三角形預算）。
+  ...[[-274.5, 137, 0.85], [-274.5, 147, 0.8], [-274, 163, 0.9], ...WENHWA_CONIFERS].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
   ...[[-273.5, 141.5], [-274.5, 152], [-274, 166]].map(([x, z]) => juniper(x, z)),
 ]);
 

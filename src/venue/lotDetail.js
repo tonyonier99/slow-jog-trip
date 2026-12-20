@@ -79,7 +79,8 @@ const benches = (plan) => plan.points.filter((point) => point.kind === "bench").
 
 export function buildLotDetail(plan) {
   const group = new THREE.Group();
-  const lines = plan.areas.filter((area) => area.kind === "lot").flatMap(lotLines);
+  // 規則見 docs/技術規範.md 第 9 節第 129 條。
+  const lines = plan.areas.filter((area) => area.kind === "lot" && !area.gravel).flatMap(lotLines);
   if (lines.length > 0) {
     const flat = createFlat();
     lines.forEach((line) => flat.path(line, LINE.width, AREAS.lot.lift + LINE.lift));

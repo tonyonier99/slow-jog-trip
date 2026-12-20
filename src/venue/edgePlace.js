@@ -1,5 +1,5 @@
 import { closestOnSegment, insideRing, pointsAlong, segmentsOf } from "../city/planMath.js";
-import { EDGE, PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
+import { EDGE, MESH_FENCE, PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { createSpace } from "./perimeterSpace.js";
 import { STANDS } from "./venueKitConfig.js";
 import { QUALITY } from "../quality.js";
@@ -154,6 +154,7 @@ export function edgeOf(venueId, layout, plan, gates) {
       ...ground.flatMap((run) => stopsAlong(run.points, RAILING.stopEvery, RAILING.radius)),
       ...(palisade ? stopsAlong([palisade.from, palisade.to], PALISADE.stopEvery, PALISADE.radius) : []),
       ...(spec.stoneWalls ?? []).flatMap(({ line }) => stopsAlong(line, STONE_WALL.stopEvery, STONE_WALL.radius)),
+      ...(spec.meshFences ?? []).flatMap(({ lines }) => lines.flatMap((line) => stopsAlong(line, MESH_FENCE.stopEvery, MESH_FENCE.radius))),
     ],
   });
 }
@@ -230,7 +231,9 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const median = openedMedian(far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] }, laneSpec.open);
   const verges = vergeOf(offsetAt, endMarks, project(near.line, sums, [frame.x, frame.z]));
   const medianKerbs = laneSpec.medianKerb ? kerbsAround(median.rings) : [];
-  return { strip, shoulder: verge, plaza, kerb: steps.map((at) => offsetAt(at, kerbAt)), trees: median.trees, median: median.rings, opening: median.opening, medianKerbs, verges };
+  const look = laneSpec.median;
+  const trees = look?.tree ? median.trees.map(([x, z]) => [x, z, look.tree.scale, look.tree.kit, look.tree.squash]) : median.trees;
+  return { strip, shoulder: verge, plaza, kerb: steps.map((at) => offsetAt(at, kerbAt)), trees, median: median.rings, medianKind: look?.kind ?? WALK.median.kind, medianTree: look?.tree ?? null, opening: median.opening, medianKerbs, verges };
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 115 條。
@@ -286,11 +289,19 @@ function medianOf(near, far, space, [from, to]) {
   return { rings, trees: spots };
 }
 
-export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...plan.points, ...edge.trees.map(([x, z, scale, kit]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}), ...(kit ? { kit } : {}) }))] } : plan);
+// 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島路樹）。
+function medianDressed(points, walk) {
+  const look = walk?.medianTree;
+  if (!look) return points;
+  const onMedian = ([x, z]) => walk.median.some((ring) => insideRing(x, z, ring));
+  return points.map((point) => (point.kind === "tree" && onMedian(point.at) ? { ...point, scale: look.scale, kit: look.kit, squash: look.squash } : point));
+}
+
+export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...medianDressed(plan.points, edge.walk), ...edge.trees.map(([x, z, scale, kit, squash]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}), ...(kit ? { kit } : {}), ...(squash ? { squash } : {}) }))] } : plan);
 
 const withEdgeCourts = (plan, venueId) => (EDGE[venueId]?.courts ? { ...plan, courts: [...plan.courts, ...EDGE[venueId].courts] } : plan);
 
 // 見 docs/技術規範.md 第 9 節第 94 條：EDGE[場地].courts 補上地圖資料沒有的球場；沒設定的場地照舊。
 export const withEdgeAreas = (plan, venueId) => withEdgeCourts(EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...EDGE[venueId].areas] } : plan, venueId);
 
-export const withEdgeGreens = (plan, edge) => (edge?.walk ? { ...plan, areas: [...plan.areas, ...edge.walk.median.map((ring) => ({ kind: WALK.median.kind, ring }))] } : plan);
+export const withEdgeGreens = (plan, edge) => (edge?.walk ? { ...plan, areas: [...plan.areas, ...edge.walk.median.map((ring) => ({ kind: edge.walk.medianKind, ring }))] } : plan);

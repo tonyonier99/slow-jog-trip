@@ -17,7 +17,8 @@ const EE_COOL_BASE = 0xc4c7cb;
 export const HALL_SKINS = Object.freeze({
   fengchia: Object.freeze([
     skin([0xebe4d0], { name: "理學大樓", base: 0xe5e2d8, grain: 0.07, tile: WASH, band: band(0xc0bdb3, 0.32), frame: 0xa7abad, parapet: parapet(0xeeebe3), pipes: pipes(4), lift: 4.38 }),
-    skin([0xdcdbd5], { name: "土木水利館", base: 0xdad9d2, grain: 0.06, tile: WASH, band: band(0x9e9d97, 0.55), frame: 0x5f6467, parapet: parapet(0xe3e2dc, 0x77766f), pipes: pipes(5, 0x9b9d9c), lift: 3.2 }),
+    // 見 docs/技術規範.md 第 9 節第 128 條「土木水利館」：受光面偏白，底色往 B49 的米灰靠、lift 3.2→2.2。
+    skin([0xdcdbd5], { name: "土木水利館", base: 0xd7d4cb, grain: 0.06, tile: WASH, band: band(0x9e9b93, 0.55), frame: 0x5f6467, parapet: parapet(0xe0ddd5, 0x77766f), pipes: pipes(5, 0x9b9d9c), lift: 2.2 }),
     skin([0xe4e3dd], { name: "忠勤樓", base: 0xe9e8e2, tile: MOSAIC, band: band(0xc9c8c1, 0.2), frame: 0x8e9396, parapet: parapet(0xf0efe9), pipes: pipes(3), lift: 6.2 }),
     skin([0xa7b09f], { name: "行政二館", base: 0x6f6a61, keep: 0.5, tile: SMALL_TILE, band: band(0x55524c, 0.25), frame: 0x3b3f42, parapet: parapet(0x7d796f, 0x4d4a45), pipes: pipes(4, 0x5a5c5a), lift: 2.2 }),
     skin([0xe4e2dc], { name: "電子通訊館", base: 0xe7e5de, tile: SMALL_TILE, band: band(0xd0cec7, 0.2), frame: 0xa3a7aa, parapet: parapet(0xefeee8), pipes: pipes(4), lift: 4.38 }),
@@ -33,7 +34,8 @@ export const HALL_SKINS = Object.freeze({
     skin([0xa9a8a3], { name: "學思樓", base: 0xd8d7d0, grain: 0.06, tile: WASH, band: band(0xb3b2ab, 0.3), frame: 0x6f7477, parapet: parapet(0xe0dfd9, 0x8a8984), pipes: pipes(5), lift: 3.78 }),
     skin([0xf0cdbd], { name: "逢甲智慧創新港", base: 0xd8b2a8, keep: 0.5, grain: 0.06, frame: 0xd9d6cf, parapet: parapet(0xe7e4dd), lift: 3.6 }),
     // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：圖書館原本沒有自己一組（灰），照 B64 白框白柱補一組；tones 要跟 campusLooks.js 的 LIBRARY.concrete 相同。
-    skin([0xd4d4cf], { name: "逢甲大學圖書館", base: 0xe4e4df, grain: 0.05, tile: WASH, frame: 0x9fa4a7, parapet: parapet(0xefefea), lift: 4.18 }),
+    // 第 123 條「圖書館西面上框」：背光的西面仍比照片灰，lift 4.18→5.4、底色再白。
+    skin([0xd4d4cf], { name: "逢甲大學圖書館", base: 0xededea, grain: 0.05, tile: WASH, frame: 0x9fa4a7, parapet: parapet(0xf4f4f1), lift: 5.4 }),
     skin([0xf1f1ed], { name: "科學與航太館", base: 0xf0f0ec, frame: 0xb2b6b9, parapet: parapet(0xf4f4f0), lift: 4.18 }),
   ]),
 });

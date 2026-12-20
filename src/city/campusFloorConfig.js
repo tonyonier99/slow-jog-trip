@@ -78,6 +78,8 @@ export const LAWN_CUTS = Object.freeze({
 export const COURT_WEAR = Object.freeze({
   fengchia: Object.freeze({
     fade: Object.freeze({ meters: 7, from: 0.38, to: 0.75, depth: 0.12, lift: 1.3 }),
+    // 見 docs/技術規範.md 第 9 節第 123 條「球場綠」。
+    sheen: Object.freeze({ roughness: 1, envMapIntensity: 0.35 }),
     scuff: Object.freeze({ meters: 0.3, broadMeters: 1.1, zoneMeters: 5, from: 0.55, to: 0.78, depth: 0.5 }),
   }),
 });

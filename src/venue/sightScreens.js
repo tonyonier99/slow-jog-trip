@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 77 條（被整棟擋住就不畫）。
+// 規則見 docs/技術規範.md 第 9 節第 77 條（被整棟擋住就不畫）；第 128 條：場地設定 screenHalls 列的校舍也算擋住，沒設照舊。
 const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
 
 function crossingAt(a, b, c, d) {
@@ -13,8 +13,11 @@ function entryOf(from, to, ring) {
   return hits.length > 0 && hits.length % 2 === 0 ? Math.min(...hits) : null;
 }
 
-export function sightScreens(plan, kinds = []) {
-  const rings = plan.landmarks.filter((landmark) => kinds.includes(landmark.kind)).map((landmark) => landmark.ring);
+export function sightScreens(plan, kinds = [], halls = []) {
+  const rings = [
+    ...plan.landmarks.filter((landmark) => kinds.includes(landmark.kind)).map((landmark) => landmark.ring),
+    ...plan.buildings.filter((building) => halls.includes(building.name)).map((building) => building.ring),
+  ];
   const entry = (eye, target) => {
     const from = [eye.x, eye.z];
     const to = [target.x, target.z];

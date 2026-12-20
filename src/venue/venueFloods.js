@@ -13,7 +13,7 @@ function roundFloods(spots) {
     light.position.set(x, y, z);
     return light;
   });
-  group.add(...lights);
+  if (lights.length > 0) group.add(...lights);
   return { group, lights, intensity: FLOODS.intensity };
 }
 
@@ -37,7 +37,7 @@ function aimedFloods(spots) {
     const light = new THREE.SpotLight(color, 0, FLOODS.reach, angle, penumbra, FLOODS.decay);
     return index < casters ? shadowed(light) : light;
   });
-  group.add(...lights, ...lights.map((light) => light.target));
+  if (lights.length > 0) group.add(...lights, ...lights.map((light) => light.target));
   return { group, lights, intensity };
 }
 

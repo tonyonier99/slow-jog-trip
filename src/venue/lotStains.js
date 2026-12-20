@@ -4,7 +4,7 @@ import { injectAfter } from "../shaderInject.js";
 import { NOISE_GLSL, glsl } from "./groundFrame.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { withGroundNoise } from "../city/groundNoise.js";
-import { LOT_STAIN, LOT_SURFACE } from "./groundLookConfig.js";
+import { LOT_GRAVEL, LOT_STAIN, LOT_SURFACE } from "./groundLookConfig.js";
 import { metricShape } from "./courtSurface.js";
 import { stallsOf } from "./lotDetail.js";
 import { campusFloors } from "../city/campusFloors.js";
@@ -48,8 +48,32 @@ export function buildLotStains(plan) {
   return mesh;
 }
 
-export function buildLotSurface(plan, textures) {
+// 規則見 docs/技術規範.md 第 9 節第 127 條：標 gravel 的停車場另用碎石地面（gravel 是數字時只在這麼多公尺內畫）；沒標照舊。
+function gravelLotMesh(lot, material) {
+  const mesh = new THREE.Mesh(metricShape(lot.ring, LOT_SURFACE.lift, LOT_GRAVEL.tile), material);
+  mesh.receiveShadow = true;
+  return typeof lot.gravel === "number" ? nearOnly(mesh, lot.gravel) : mesh;
+}
+
+export function nearOnly(object, range) {
+  const box = new THREE.Box3().setFromObject(object);
+  const centre = box.getCenter(new THREE.Vector3()).setY(0);
+  object.position.sub(centre);
+  const lod = new THREE.LOD();
+  lod.position.copy(centre);
+  lod.addLevel(object, 0);
+  lod.addLevel(new THREE.Object3D(), range);
+  return lod;
+}
+
+export function buildLotSurfaces(plan, textures) {
   const lots = plan.areas.filter((area) => area.kind === "lot");
+  const gravel = lots.filter((area) => area.gravel);
+  const material = gravel.length > 0 ? withGroundNoise(new THREE.MeshStandardMaterial({ ...textures.set(LOT_GRAVEL.texture), color: LOT_GRAVEL.tint, roughness: LOT_GRAVEL.roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })) : null;
+  return [buildLotSurface(lots.filter((area) => !area.gravel), textures), ...gravel.map((lot) => gravelLotMesh(lot, material))].filter(Boolean);
+}
+
+function buildLotSurface(lots, textures) {
   if (lots.length === 0) return null;
   const material = campusFloors(textures, "lot")(withGroundNoise(new THREE.MeshStandardMaterial({ ...textures.set(LOT_SURFACE.texture), color: LOT_SURFACE.tint, roughness: LOT_SURFACE.roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
   const mesh = new THREE.Mesh(mergeGeometries(lots.map(({ ring }) => metricShape(ring, LOT_SURFACE.lift, LOT_SURFACE.tile))), material);

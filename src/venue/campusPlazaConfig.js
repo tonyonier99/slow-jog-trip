@@ -22,6 +22,8 @@ export const PLAZA_KIT = Object.freeze({
   edge: Object.freeze({ every: 0.8, radius: 0.3 }),
   treeRing: Object.freeze({ radius: 1.7, height: 0.42, soil: 1.48, sides: 28, look: "granite", soilLook: "trodden", stop: 1.75 }),
   stud: Object.freeze({ profile: line([0.15, 0], [0.15, 0.5], [0.135, 0.56], [0.09, 0.6], [0.001, 0.615]), sides: 16, look: "granite", stop: 0.3 }),
+  // 見 docs/技術規範.md 第 9 節第 123 條「理學南面車阻」：B54 步道口的黑色矮柱。
+  post: Object.freeze({ profile: line([0.06, 0], [0.06, 0.68], [0.045, 0.72], [0.001, 0.73]), sides: 12, look: "darkPost", stop: 0.22 }),
   pot: Object.freeze({ stop: 0.35 }),
   stopRadius: 0.35,
 });
@@ -81,7 +83,8 @@ const ENTRY_PADS = list(
   pad(-13.8, 175.8, 0, [-0.75, 0.75], [-4, 4], 0, 0.75, 0, 1),
   pad(-90.1, 176.3, ACROSS_X, [-3.5, 3.5], [-0.53, 0.53], 0, 0.45, 3, 1),
   pad(91.1, 177.8, ACROSS_X, [-3, 3], [-0.51, 0.51], 0, 0.45, 3, 1),
-  pad(-52.875, 250, ACROSS_X, [-5, 5], [-0.875, 0.875], 0, 0.75, 5, -1),
+  // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面台階」：跟 campusModelConfig.js 的 LIB_WEST_STEPS 一起改（6 階、寬 16）。
+  pad(-53.05, 250, ACROSS_X, [-8, 8], [-1.05, 1.05], 0, 0.9, 6, -1),
   ...LIBRARY_NORTH_PADS,
   ...STAIR_PADS,
   ...SCIENCE_NORTH_PADS,
@@ -154,6 +157,7 @@ export const PLAZA_SITES = Object.freeze({
       pots: list(at(-255, -38.3), at(-248.5, -38.3), at(-244.5, -38.3), at(-238, -38.3)),
     },
     { view: 90, stops: list(at(-155.3, -39.7), at(-153.7, -39.3), at(-154.6, -38.1)) },
+    { view: 60, posts: list(at(-158.2, 24), at(-155.9, 24), at(-153.6, 24)) },
     {
       view: 90,
       benches: list(bench(47, 136.6, SOUTH), bench(59, 136.6, SOUTH)),

@@ -15,15 +15,17 @@ export const SCHOOL_FACADES = f({
       skins: f({
         pebble: f({ texture: "pebble_embedded_concrete", meters: 1.0, gain: 2.3, roughness: 0.9, shadow: false }),
         // 規則見 docs/技術規範.md 第 9 節第 122 條（牆裙）。
-        dado: f({ texture: "white_stucco_02", meters: 2.0, gain: 1.4, roughness: 0.55, shadow: false, parts: f(["dado", "trim"]) }),
+        dado: f({ texture: "white_stucco_02", meters: 2.0, gain: 1.4, roughness: 0.55, shadow: false, parts: f(["dado", "trim", "pane"]) }),
         stain: f({ texture: "concrete_wall_007", meters: 3.2, gain: 1.45, roughness: 0.85, shadow: false, parts: f(["stain", "peel"]) }),
       }),
-      colors: f({ pebble: 0xe2e0da, dado: 0xc4e8bc, trim: 0x8fbf88, peel: 0xc9d6c2, stain: 0xf2f0ea }),
+      colors: f({ pebble: 0xe2e0da, dado: 0xc4e8bc, trim: 0x8fbf88, peel: 0xc9d6c2, stain: 0xf2f0ea, pane: 0x2e3a40 }),
       floor: f({ top: 0.12, tread: 0.32, rise: 0.06 }),
       skirt: f({ height: 0.9, grow: 0.04 }),
       dado: f({ proud: 0.13, thick: 0.015, kick: 0.15, high: 1.0, trim: 0.05 }),
       peel: f({ every: 3, offset: 2, width: 0.55, high: 0.22, thick: 0.004, lift: 0.002 }),
       fascia: f({ proud: 0.006, thick: 0.012, lip: 0.35 }),
+      // 規則見 docs/技術規範.md 第 9 節第 127、129 條（樓梯間）。
+      stair: f({ wall: 0.2, out: 0.04, window: f([0.7, 0.55]), windowLift: 2.4, proud: 0.015, stopEvery: 0.5, stopRadius: 0.15 }),
     }),
     corridors: f([
       f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 5 }),

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CITY_LIGHTS, FURNITURE } from "./cityConfig.js";
+import { CITY, CITY_LIGHTS, FURNITURE } from "./cityConfig.js";
 import { groundAt } from "./groundHeight.js";
 
 const cellOf = (value) => Math.floor(value / CITY_LIGHTS.cell);
@@ -48,7 +48,7 @@ function aimedLights() {
 }
 
 export function createCityLamps(lamps, glows, floodPoles) {
-  const poleTop = FURNITURE.lampHeight - CITY_LIGHTS.lampDrop;
+  const poleTop = (CITY.lampHeight ?? FURNITURE.lampHeight) - CITY_LIGHTS.lampDrop;
   const street = [...lamps.map(({ x, z }) => ({ x, z, y: poleTop, share: 1 })), ...glows];
   const extras = new Map();
   const looks = { round: roundLights(), aimed: aimedLights() };

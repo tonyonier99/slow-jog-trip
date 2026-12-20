@@ -11,6 +11,8 @@ import { CITY } from "../city/cityConfig.js";
 // 規則見 docs/技術規範.md 第 9 節第 85 條（CITY.courtLook 調舊化程度、CITY.mergeCourts 把各色球場併成一次繪製；沒設就照舊）。
 const LUMA = "vec3(0.2126, 0.7152, 0.0722)";
 const { fade, scuff } = { ...COURT_LOOK, ...(CITY.courtLook ?? {}) };
+// 見 docs/技術規範.md 第 9 節第 123 條「球場綠」：CITY.courtLook.sheen 可調粗糙度與環境反射（沒設照舊）。
+const SHEEN = CITY.courtLook?.sheen ?? Object.freeze({ roughness: COURT_LOOK.roughness });
 
 const DETAIL = `diffuseColor.rgb = diffuse * ${glsl(COURT_LOOK.shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, ${LUMA}) / ${glsl(COURT_LOOK.meanLuma)}, ${glsl(COURT_LOOK.detail)});`;
 
@@ -26,7 +28,7 @@ const WEAR = `
 
 function courtMaterial(textures, color) {
   const relief = new THREE.Vector2(COURT_LOOK.relief, COURT_LOOK.relief);
-  const base = new THREE.MeshStandardMaterial({ ...textures.set(COURT_LOOK.texture), color, roughness: COURT_LOOK.roughness, normalScale: relief, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const base = new THREE.MeshStandardMaterial({ ...textures.set(COURT_LOOK.texture), color, ...SHEEN, normalScale: relief, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   return extendShader(withGroundNoise(base), "venue-court-look", (shader) => {
     const head = injectAfter(shader.fragmentShader, "#include <common>", NOISE_GLSL);
     shader.fragmentShader = injectAfter(injectAfter(head, "#include <map_fragment>", DETAIL), "#include <color_fragment>", WEAR);

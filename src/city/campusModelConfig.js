@@ -7,6 +7,7 @@ const LIB = Object.freeze({ glass: 0x7f9098, bar: 0xc4c7c4, pier: 0xaeafab, wall
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
+export const LIB_WEST_STEPS = Object.freeze({ span: pair(-8, 8), count: 6, rise: 0.15, run: 0.35 });
 
 // 見 docs/技術規範.md 第 9 節第 95 條「圖書館北面入口」（R03：大台階兩側沿台基的無障礙坡道＋不鏽鋼扶手、台基邊欄杆；東側照西側推測；高度改照第 97 條）。
 // 見 docs/技術規範.md 第 9 節第 97 條「圖書館北面台階」：R03 數得到上段約 15 級、下段 4～5 級，台基約 2.85 公尺（原本 1.4）。
@@ -37,7 +38,9 @@ export const LIBRARY_MODELS = list(
   { kind: "grid", near: LIB_WEST, span: pair(-28, 28), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
   { kind: "piers", near: LIB_WEST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.westPier },
   { kind: "panel", near: LIB_WEST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.westWall },
-  { kind: "steps", near: LIB_WEST, span: pair(-5, 5), count: 5, rise: 0.15, run: 0.35, from: 0, color: LIB.step },
+  // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面台階」：B59（2026，原標科航北側，其實是圖書館西面入口）約 6 階、比門寬、不鏽鋼扶手。
+  { kind: "steps", near: LIB_WEST, span: LIB_WEST_STEPS.span, count: LIB_WEST_STEPS.count, rise: LIB_WEST_STEPS.rise, run: LIB_WEST_STEPS.run, from: 0, color: LIB.step },
+  { kind: "rails", near: LIB_WEST, span: LIB_WEST_STEPS.span, at: list(0.02, 0.5, 0.98), count: LIB_WEST_STEPS.count, rise: LIB_WEST_STEPS.rise, run: LIB_WEST_STEPS.run, from: 0, height: LIB_RAIL.height, bar: LIB_RAIL.bar, post: LIB_RAIL.post, color: LIB.rail },
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, -5.0), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_WEST, span: pair(5.0, 5.6), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, 5.6), y: pair(7.3, 8.0), out: pair(0, 1.2), color: LIB.frame },

@@ -1,6 +1,6 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_ADDITIONS, CAMPUS_LOOKS } from "./campusLooks.js";
-import { CAMPUS_LEVELS, CAMPUS_STOREYS } from "./campusMassConfig.js";
+import { CAMPUS_LEVELS, CAMPUS_STOREYS, CAMPUS_STOREYS_FOR } from "./campusMassConfig.js";
 import { CAMPUS_FLOORS, COURT_WEAR, LAWN_CUTS } from "./campusFloorConfig.js";
 import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
 import { HALL_SKINS } from "./campusSkinConfig.js";
@@ -8,7 +8,7 @@ import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
-import { PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
+import { MEDIAN_VERGE, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { CAMPUS_TREES } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
@@ -231,6 +231,7 @@ export const CITIES = Object.freeze({
     additions: Object.freeze([...CAMPUS_ADDITIONS.fengchia, ...PART_ADDITIONS]),
     levelsByName: CAMPUS_LEVELS,
     storeysByName: CAMPUS_STOREYS,
+    storeysFor: CAMPUS_STOREYS_FOR,
     absent: Object.freeze([Object.freeze([-219.9, 241.8]), Object.freeze([-60.7, 117.6]), Object.freeze([-85.5, 121.4]), Object.freeze([-85, 137.1]), Object.freeze([-196, -54])]),
     people: Object.freeze({ locals: 0.92, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 6, casual: 6, local: 2, swim: 0.3 }) }),
     country: "taiwan",
@@ -286,8 +287,14 @@ export const CITIES = Object.freeze({
     ]) })]),
     openLawns: Object.freeze({ names: Object.freeze(["大草坪", "學思園", "人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪", "春雨塘"]), spots: Object.freeze([Object.freeze([-90, 233])]), bare: Object.freeze(["人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪"]), edge: 11, edgeKit: "banyan", pond: Object.freeze({ near: 14, kits: Object.freeze(["canopy"]), salt: 53 }) }),
     campusTrees: CAMPUS_TREES.fengchia,
-    highFarCull: Object.freeze({ radius: 60, top: 20, range: 130 }),
+    // 見 docs/技術規範.md 第 9 節第 128 條「效能」：shadow 是場地小零件投影的距離。
+    highFarCull: Object.freeze({ radius: 60, top: 20, range: 130, shadow: 45 }),
+    // 見 docs/技術規範.md 第 9 節第 123 條「摩斯門」：摩斯門多了拼花分隔帶與台階材質，流暢版遠處又小又矮的場館零件收起來抵銷。
+    lowFarCull: Object.freeze({ radius: 40, top: 12, range: 130 }),
     detailReach: Object.freeze({ radius: 70, keep: 105 }),
+    // 見 docs/技術規範.md 第 9 節第 128 條「效能」：摩斯門通道東側精緻版繪製數，路人投影與簡化身體的距離照美崙山。
+    pedestrianShadow: Object.freeze({ within: 22, behind: 4 }),
+    peopleFarFade: Object.freeze([18, 22]),
     kitAc: "acLow",
     // 見 docs/技術規範.md 第 9 節第 118 條「理學南面三角形」。
     shadowTileSize: 50,
@@ -333,18 +340,23 @@ export const CITIES = Object.freeze({
     venue: "meilun",
     levelsByName: MEILUN_SCHOOL_LEVELS,
     storeysByName: MEILUN_SCHOOL_STOREYS,
-    areaLooks: Object.freeze({ lawn: SCHOOL_LAWN, park: PARK_LAWN, green: PARK_LAWN }),
+    areaLooks: Object.freeze({ lawn: SCHOOL_LAWN, park: PARK_LAWN, green: PARK_LAWN, medianVerge: MEDIAN_VERGE }),
     terrainHaze: Object.freeze({ meters: 14000, tint: 0x4c6a98, dim: 0.42, tintShare: 0.8, foot: 0.08, footRise: 240 }),
     backdrops: fringeBackdrops("meilun"),
     additions: TRACK_STREET_ADDITIONS,
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-92.1, -55.4]), radius: 2.5 })]),
+    plantThin: Object.freeze([
+      Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
+      Object.freeze({ keep: 0.3, ring: Object.freeze([[234.4, -153.9], [252, -137.6], [-12, 146.4], [-29.6, 130.1]].map((point) => Object.freeze(point))) }),
+    ]),
     signalTwoSided: true,
     lineWear: Object.freeze({ meters: 1.6, from: 0.38, to: 0.62, alpha: 0.97 }),
     hurdleMarks: false,
     brightWalls: true,
     coolerDrip: Object.freeze([0.25, 0.7]),
+    lampHeight: 8.5,
     palmShadowReach: 80,
     palmFarRange: 175,
     hedgeShadowReach: 30,

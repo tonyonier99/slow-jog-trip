@@ -1,5 +1,5 @@
 import { beam, box, piece, posed, post } from "../city/landmarkParts.js";
-import { hash, pointsAlong } from "../city/planMath.js";
+import { pointsAlong } from "../city/planMath.js";
 import { metricPlane } from "./chainLink.js";
 import { MOS_GATE } from "./campusBoundsConfig.js";
 import { QUALITY } from "../quality.js";
@@ -25,7 +25,7 @@ function streetSteps() {
   return Array.from({ length: count }, (_, step) => {
     const z0 = from + run * (count - 1 - step);
     const top = rise * (step + 1);
-    return [box(L.tile, [width, top, run], [mid, 0, z0 + run / 2]), box(L.inlay, [width, 0.004, nose], [mid, top, z0 + run - nose / 2])];
+    return [box(L.step, [width, top, run], [mid, 0, z0 + run / 2]), box(L.inlay, [width, BAND_THICK, nose], [mid, top, z0 + run - nose / 2])];
   }).flat();
 }
 
@@ -35,21 +35,27 @@ function plazaSlabs() {
   return [box(L.tile, [front.width, PLAZA_TOP, M.steps.from], [front.mid, 0, M.steps.from / 2]), box(L.tile, [M.gap, PLAZA_TOP, -back], [0, 0, back / 2])];
 }
 
-function plazaInlays() {
-  const { cell, inlay, share, salt } = M.plaza;
-  const [x0, x1] = [-HALF, HALF];
-  const [z0, z1] = [M.inner.door + M.inner.count * M.inner.run, M.steps.from];
+const BAND_THICK = 0.004;
+
+function bandGrid([x0, x1], [z0, z1]) {
+  const { cell, band, diagonal } = M.plaza;
   const [cols, rows] = [Math.floor((x1 - x0) / cell), Math.floor((z1 - z0) / cell)];
-  return Array.from({ length: cols * rows }, (_, index) => [index % cols, Math.floor(index / cols)])
-    .filter(([col, row]) => hash(col * 31 + row, salt) < share)
-    .map(([col, row]) => box(L.inlay, [inlay, 0.004, inlay], [x0 + (col + 0.5) * cell, PLAZA_TOP, z0 + (row + 0.5) * cell]));
+  const y = PLAZA_TOP + BAND_THICK / 2;
+  const along = Array.from({ length: cols + 1 }, (_, col) => x0 + col * cell).map((x) => beam(L.inlay, [x, y, z0], [x, y, z1], [band, BAND_THICK]));
+  const across = Array.from({ length: rows + 1 }, (_, row) => z1 - row * cell).map((z) => beam(L.inlay, [x0, y, z], [x1, y, z], [band, BAND_THICK]));
+  const slant = Array.from({ length: cols * rows }, (_, index) => [index % cols, Math.floor(index / cols)])
+    .filter(([col, row]) => (col + row) % 2 === 0)
+    .map(([col, row]) => beam(L.inlay, [x0 + col * cell, y, z1 - row * cell], [x0 + (col + 1) * cell, y, z1 - (row + 1) * cell], [diagonal, BAND_THICK]));
+  return [...along, ...across, ...slant];
 }
+
+const plazaInlays = () => [...bandGrid(STREET_SPAN, [0, M.steps.from]), ...bandGrid([-HALF, HALF], [M.inner.door + M.walls.thick, 0])];
 
 function innerSteps() {
   const { count, rise, run, door, landing, ramp } = M.inner;
   const width = M.walls.door;
   const top = PLAZA_TOP + rise * count;
-  const steps = Array.from({ length: count }, (_, step) => box(L.tile, [width, PLAZA_TOP + rise * (step + 1), run], [0, 0, door + run * (count - 1 - step) + run / 2]));
+  const steps = Array.from({ length: count }, (_, step) => box(L.step, [width, PLAZA_TOP + rise * (step + 1), run], [0, 0, door + run * (count - 1 - step) + run / 2]));
   const thick = 0.3;
   const [rampFrom, rampTo] = [door - landing, door - landing - ramp];
   return [...steps, box(L.tile, [width, top, landing], [0, 0, door - landing / 2]), beam(L.tile, [0, top - thick / 2, rampFrom], [0, -thick / 2, rampTo], [width, thick])];
@@ -87,19 +93,21 @@ function bridge() {
 }
 
 function supports() {
-  const { at: [cx, cz], size, height } = M.column;
+  const { at: [cx, cz], size, height, sides } = M.column;
   const tops = M.canopy.low;
-  return [box(L.concrete, [size, height, size], [cx, 0, cz]), ...M.struts.map(({ from, to, radius }) => beam(L.concrete, [from[0], 0, from[1]], [to[0], tops, to[1]], [radius * 2, radius * 2]))];
+  return [post(L.concrete, size / 2, height, [cx, 0, cz], sides), ...M.struts.map(({ from, to, radius }) => beam(L.concrete, [from[0], 0, from[1]], [to[0], tops, to[1]], [radius * 2, radius * 2]))];
 }
 
 function canopy() {
-  const { x: [x0, x1], z: [z0, z1], low, high, frame, slat } = M.canopy;
+  const { x: [x0, x1], z: [z0, z1], low, high, frame, slat, cross } = M.canopy;
   const yAt = (z) => low + ((high - low) * (z1 - z)) / (z1 - z0);
   const width = x1 - x0;
   const rim = (fx, fz, tx, tz) => beam(L.metal, [fx, yAt(fz), fz], [tx, yAt(tz), tz], frame);
   const count = Math.round(width / slat.every);
   const slats = Array.from({ length: count + 1 }, (_, index) => x0 + (width * index) / count).map((x) => beam(L.metal, [x, yAt(z1) - frame[1], z1], [x, yAt(z0) - frame[1], z0], [slat.width, slat.depth]));
-  return [beam(ROOF_LOOK, [(x0 + x1) / 2, yAt(z1) + 0.02, z1], [(x0 + x1) / 2, yAt(z0) + 0.02, z0], [width, 0.02]), rim(x0, z1, x0, z0), rim(x1, z1, x1, z0), rim(x0, z1, x1, z1), rim(x0, z0, x1, z0), ...slats];
+  const rows = Math.round((z1 - z0) / cross.every);
+  const crossing = Array.from({ length: rows - 1 }, (_, index) => z0 + ((z1 - z0) * (index + 1)) / rows).map((z) => beam(L.metal, [x0, yAt(z) - frame[1], z], [x1, yAt(z) - frame[1], z], [cross.width, cross.depth]));
+  return [beam(ROOF_LOOK, [(x0 + x1) / 2, yAt(z1) + 0.02, z1], [(x0 + x1) / 2, yAt(z0) + 0.02, z0], [width, 0.02]), rim(x0, z1, x0, z0), rim(x1, z1, x1, z0), rim(x0, z1, x1, z1), rim(x0, z0, x1, z0), ...slats, ...crossing];
 }
 
 function shopFront({ face, glass, band, inset, mullion }) {
@@ -138,7 +146,7 @@ export function mosGateStops(spot) {
   const world = worldOf(spot);
   const circle = ([x, z], radius) => ({ x, z, radius });
   const { at: column, size } = M.column;
-  return [circle(world(column), (size / 2) * Math.SQRT2 + M.stop), ...M.struts.map(({ from, radius }) => circle(world(from), radius + M.stop)), ...M.pots.map(({ at }) => circle(world(at), M.pot.radius + M.stop))];
+  return [circle(world(column), size / 2 + M.stop), ...M.struts.map(({ from, radius }) => circle(world(from), radius + M.stop)), ...M.pots.map(({ at }) => circle(world(at), M.pot.radius + M.stop))];
 }
 
 export function mosGateHedges(spot) {

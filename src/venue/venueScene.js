@@ -56,7 +56,7 @@ function structures(layout, textures, plan, grounded) {
 }
 
 export function createVenue(layout, textures, troupe, plan, plants, terrain = null) {
-  const screens = sightScreens(plan, layout.venue.screens);
+  const screens = sightScreens(plan, layout.venue.screens, layout.venue.screenHalls);
   const athletes = createAthletes(layout, troupe, screens);
   const floods = createFloods(layout.glows, layout.track.world(0, 0));
   const fists = createFists();

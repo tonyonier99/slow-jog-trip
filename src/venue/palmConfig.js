@@ -7,7 +7,8 @@ export const FAN_SKIRT = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 113 條：逢甲遠處的扇葉棕櫚只少畫葉片（湖北岸視角三角形預算），不加枯葉裙。
   fengchia: Object.freeze({ far: Object.freeze({ leaves: 14 }) }),
   meilun: Object.freeze({
-    crown: Object.freeze({ tipDroop: 0.42, droop: 0.4, fan: Object.freeze([1.0, 1.35]) }),
+    // 規則見 docs/技術規範.md 第 9 節第 127 條（蒲葵葉色照 r07、r08 調深）。
+    crown: Object.freeze({ tipDroop: 0.42, droop: 0.4, fan: Object.freeze([1.0, 1.35]), young: 0x3d6328, old: 0x77763a }),
     far: Object.freeze({ leaves: 18, skirtLeaves: 6 }),
     skirt: Object.freeze({ leaves: 12, lowLeaves: 6, drop: 0.35, elevationDeg: Object.freeze([-60, -84]), petiole: Object.freeze([0.25, 0.45]), fan: Object.freeze([0.75, 1.0]), droop: 0.5, tipDroop: 0.3, young: 0x8c6f45, old: 0x6a5132, jitter: 0.25 }),
   }),

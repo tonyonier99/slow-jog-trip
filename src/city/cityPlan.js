@@ -23,13 +23,16 @@ import { layoutOf, surroundSolids, wallStops } from "../venue/venueLayout.js";
 import { perimeterOf, withPerimeterTrees } from "../venue/perimeterPlace.js";
 import { edgeOf, withEdgeAreas, withEdgeGreens, withEdgeTrees } from "../venue/edgePlace.js";
 import { gateObstacles, gateSolids, withoutHidden } from "../venue/campusGatePlan.js";
+import { stairHouseStops } from "../venue/schoolCloseUp.js";
 import { huilanStops } from "./huilanPlan.js";
 import { planRoadside, withRoadsideScooters } from "./roadsidePlan.js";
 import { parkedTwoWheelers, planScooterRows, withScooterRows } from "./scooterRows.js";
 import { marketEdges, shedObstacles, stallObstacles, stallSpots, withoutMarketSheds } from "./nightMarketPlan.js";
 
 // 見 docs/技術規範.md 第 9 節第 90、93 條（CITY.levelsByName：指定名稱的建築層數；CITY.storeysByName：這些棟自己的樓高；沒設定的地點原樣）。
-const named = (table, storeys) => (building) => (Object.hasOwn(table, building.name ?? "") ? { ...building, levels: table[building.name], ...(storeys ? { storeys } : {}) } : building);
+// 第 128 條：CITY.storeysFor 可以讓個別幾棟用自己的樓高（例：一樓特別高），沒列的照 storeysByName。
+const storeysOf = (name, storeys) => CITY.storeysFor?.[name] ?? storeys;
+const named = (table, storeys) => (building) => (Object.hasOwn(table, building.name ?? "") ? { ...building, levels: table[building.name], ...(storeysOf(building.name, storeys) ? { storeys: storeysOf(building.name, storeys) } : {}) } : building);
 const withLevelsByName = (plan, table, storeys) => (table ? { ...plan, buildings: plan.buildings.map(named(table, storeys)) } : plan);
 
 function withCover(probe, rings) {
@@ -88,7 +91,7 @@ export function prepareCity(source) {
   const fronts = marketEdges(buildings, plan.roads, placing);
   const stalls = stallSpots(plan.roads, placing, base.isWalkable, [...placed.obstacles, ...clutter.obstacles, ...parked.obstacles, ...posts]);
   const live = createLiveObstacles();
-  const others = [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue)] : []), ...stallObstacles(stalls), ...posts];
+  const others = [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue), ...stairHouseStops(CITY.venue)] : []), ...stallObstacles(stalls), ...posts];
   const rows = planScooterRows(buildings, shown.roads, placing, [...others, ...parkedTwoWheelers(clutter)]);
   const collision = withObstacles(base, [...others, ...rows.obstacles], live);
   return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter: withScooterRows(clutter, rows), placed, parked, landmarks, collision, live, canopies, waterside, venue, roadside, market: { sheds, stalls, fronts } };

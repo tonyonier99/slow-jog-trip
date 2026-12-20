@@ -22,7 +22,8 @@ export const GROUND_LOOK = Object.freeze({
   }),
   meilun: Object.freeze({
     turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xbcd296 }),
-    dryShare: 0.55,
+    // 規則見 docs/技術規範.md 第 9 節第 127 條（D06 草色偏乾）。
+    dryShare: 0.75,
     stripeShare: 1,
     edgeShare: 0.4,
     spots: Object.freeze([spot(-46.5, 0, 4.5, 6, 0.9), spot(46.5, 0, 4.5, 6, 0.9), spot(-39, 0, 2, 2, 0.6), spot(39, 0, 2, 2, 0.6), spot(-10, 18, 12, 5, 0.5), spot(0, 0, 3, 3, 0.4), spot(22, -12, 3, 2, 0.55), spot(-25, 14, 2.5, 3.5, 0.5), spot(12, 25, 4, 2, 0.45), spot(-30, -20, 3, 2.5, 0.5)]),
@@ -139,6 +140,9 @@ export const FIELD_BITS = Object.freeze({
 });
 
 export const LOT_SURFACE = Object.freeze({ texture: "asphalt_02", tile: 4, tint: 0x8c8982, lift: 0.014, roughness: 0.92 });
+
+// 規則見 docs/技術規範.md 第 9 節第 127 條（碎石停車場，照 D03）。
+export const LOT_GRAVEL = Object.freeze({ texture: "river_small_rocks", tile: 2.2, tint: 0xc2b9a8, roughness: 0.95 });
 
 export const LOT_STAIN = Object.freeze({
   size: Object.freeze([2.2, 4]),

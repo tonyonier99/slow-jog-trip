@@ -13,8 +13,10 @@ const metal = new THREE.MeshStandardMaterial({ ...FURNITURE_METAL.metal });
 const darkMetal = new THREE.MeshStandardMaterial({ ...FURNITURE_METAL.darkMetal });
 const glow = (color, intensity) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: intensity, roughness: FURNITURE_METAL.glowRoughness });
 
+// 見 docs/技術規範.md 第 9 節第 127 條：CITY.lampHeight 個別城市的路燈高；沒設定照舊。
 function lampParts() {
-  const { lampHeight: height, lampArm: arm } = FURNITURE;
+  const { lampArm: arm } = FURNITURE;
+  const height = CITY.lampHeight ?? FURNITURE.lampHeight;
   const { pole, arm: thick, armDrop, head, headBack, headDrop, light, lightGlow } = LAMP_SHAPE;
   return [
     part(new THREE.CylinderGeometry(pole.top, pole.base, height, pole.sides), metal, [0, height / 2, 0]),

@@ -5,7 +5,7 @@ import { buildCourtSurfaces } from "./courtSurface.js";
 import { crackMesh, cracksIn } from "./groundCracks.js";
 import { buildTreePits } from "./treePits.js";
 import { buildFieldBits } from "./fieldBits.js";
-import { buildLotStains, buildLotSurface } from "./lotStains.js";
+import { buildLotStains, buildLotSurfaces } from "./lotStains.js";
 
 function cracksLayer(plan) {
   const lots = plan.areas.filter((area) => area.kind === "lot").map(({ ring }) => ring);
@@ -15,7 +15,7 @@ function cracksLayer(plan) {
 
 export function buildGroundLook(layout, textures, plan) {
   const group = new THREE.Group();
-  const lot = [buildLotSurface(plan, textures), buildLotStains(plan)].filter(Boolean);
+  const lot = [...buildLotSurfaces(plan, textures), buildLotStains(plan)].filter(Boolean);
   group.add(buildCourtSurfaces(plan, textures), ...cracksLayer(plan), ...buildTreePits(layout, plan, textures), ...buildFieldBits(layout), ...lot);
   return group;
 }

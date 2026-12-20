@@ -1,6 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 90 條（廣場長椅、垃圾桶、花缽改用模型檔；同一場地同一模型同一材質一次繪製，場地的 LOD 一起收）。
+// 規則見 docs/技術規範.md 第 9 節第 90 條（廣場長椅、垃圾桶、花缽改用模型檔；同一場地同一模型同一材質一次繪製，場地的 LOD 一起收）；第 128 條：同一模型裡同材質的網格先併成一個。
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { smallerPath } from "../quality.js";
 import { PLAZA_MODELS } from "./campusPlazaConfig.js";
 
@@ -25,7 +26,16 @@ async function loadKind(loader, { file, scale }) {
     if (node.isMesh) parts.push({ geometry: node.geometry.clone().applyMatrix4(node.matrixWorld).scale(scale, scale, scale), material: node.material });
   });
   if (parts.length === 0) throw new Error(`廣場模型 ${file} 裡沒有可用的網格`);
-  return grounded(parts);
+  return grounded(byMaterial(parts, file));
+}
+
+function byMaterial(parts, file) {
+  const groups = parts.reduce((found, { geometry, material }) => found.set(material, [...(found.get(material) ?? []), geometry]), new Map());
+  return [...groups].map(([material, geometries]) => {
+    const geometry = geometries.length > 1 ? mergeGeometries(geometries) : geometries[0];
+    if (!geometry) throw new Error(`廣場模型 ${file} 同材質的網格屬性不一致，無法合併`);
+    return { geometry, material };
+  });
 }
 
 function partsReady() {
