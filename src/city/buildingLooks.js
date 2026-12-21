@@ -33,9 +33,10 @@ function pushSills(out, building, edge, { storeys, out: reach, under }, paint) {
 }
 
 function pushSpandrels(out, building, spec) {
-  const { storeys, color, share, out: reach, away, under } = spec;
+  const { storeys, color, share, out: reach, away, under, skip = [] } = spec;
   const paint = new THREE.Color(color);
-  longEdges(building).filter((edge) => !away || !facingField(edge)).forEach((edge) => {
+  const skipped = (edge) => skip.some(({ at, within }) => Math.hypot(edge.mid[0] - at[0], edge.mid[1] - at[1]) < within);
+  longEdges(building).filter((edge) => (!away || !facingField(edge)) && !skipped(edge)).forEach((edge) => {
     if (under) {
       pushSills(out, building, edge, spec, paint);
       return;

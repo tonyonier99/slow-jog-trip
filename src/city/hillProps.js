@@ -116,8 +116,17 @@ function gardenLampParts(lamp) {
   ];
 }
 
+// rock.detail：石頭表面細分次數（沒設定照舊 1）；rock.bend：長條石雕兩端往上翹的高度（公尺，沒設定不彎）。見 docs/技術規範.md 第 9 節第 140 條。
+function bent(geometry, size, bend) {
+  if (!bend) return geometry;
+  const position = geometry.getAttribute("position");
+  for (let i = 0; i < position.count; i += 1) position.setY(i, position.getY(i) + bend * ((2 * position.getX(i)) / size[0]) ** 2);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function rockAt(rock) {
-  const shape = new THREE.IcosahedronGeometry(0.5, 1).scale(...rock.size).rotateY(rock.turn);
+  const shape = bent(new THREE.IcosahedronGeometry(0.5, rock.detail ?? 1).scale(...rock.size), rock.size, rock.bend).rotateY(rock.turn);
   return painted(shape.translate(rock.at[0], groundAt(...rock.at) + rock.size[1] / 2 - rock.sink, rock.at[1]), rock.color);
 }
 
@@ -160,6 +169,50 @@ function bollardParts(row, colors) {
     const bands = row.bands.map(([at, tall]) => painted(new THREE.CylinderGeometry(row.radius * row.bandOut, row.radius * row.bandOut, tall, row.sides).translate(x, ground + at, z), colors.bollardBand));
     return [stem, ...bands];
   }).flat();
+}
+
+// 第 140 條：木造涼亭（C19、C20：長條雙坡頂、細木柱、裡面一張石桌）、條狀公園長椅（E8）、輪胎座黃色立柱（C17、C18）、深色金屬欄杆（C13）。
+const sideOf = ([fx, fz]) => [fz, -fx];
+const along = (at, facing, u, v) => [at[0] + sideOf(facing)[0] * u + facing[0] * v, at[1] + sideOf(facing)[1] * u + facing[1] * v];
+
+function pavilionParts(pav, colors) {
+  const [length, depth] = pav.size;
+  const ground = groundAt(...pav.at);
+  const bays = Math.max(1, Math.round(length / pav.bay));
+  const spots = [-1, 1].flatMap((side) => Array.from({ length: bays + 1 }, (_, k) => along(pav.at, pav.facing, -length / 2 + (k * length) / bays, (side * depth) / 2)));
+  const posts = spots.map((spot) => painted(placed(new THREE.BoxGeometry(pav.post, pav.height + pav.sink, pav.post), spot, groundAt(...spot) + (pav.height - pav.sink) / 2, pav.facing), colors.wood));
+  const slope = Math.atan2(pav.rise, depth / 2 + pav.eave);
+  const slab = (side) => painted(placed(new THREE.BoxGeometry(length + pav.eave * 2, pav.roof, depth / 2 + pav.eave).rotateX(side * slope).translate(0, 0, (side * (depth / 2 + pav.eave)) / 2), pav.at, ground + pav.height + pav.rise / 2, pav.facing), colors.hutRoof);
+  const beams = [-1, 1].map((side) => painted(placed(new THREE.BoxGeometry(length, pav.beam, pav.beam), along(pav.at, pav.facing, 0, (side * depth) / 2), ground + pav.height - pav.beam / 2, pav.facing), colors.wood));
+  const table = as("stone")(boxAt({ at: pav.at, yaw: pav.facing }, pav.table, colors.bench));
+  return [...[...posts, ...beams].map(woody(true)), ...[-1, 1].map((side) => woody(false)(slab(side))), table];
+}
+
+function benchParts(bench, colors) {
+  const ground = groundAt(...bench.at);
+  const { length, seat, depth, slats, slat, back } = bench;
+  const seats = Array.from({ length: slats }, (_, k) => painted(placed(new THREE.BoxGeometry(length, slat, depth / slats - 0.02), along(bench.at, bench.facing, 0, depth / 2 - (depth / slats) * (k + 0.5)), ground + seat, bench.facing), colors.bench));
+  const backs = Array.from({ length: back.slats }, (_, k) => painted(placed(new THREE.BoxGeometry(length, back.height / back.slats - 0.03, slat).rotateX(-back.tilt), along(bench.at, bench.facing, 0, -depth / 2 - k * back.lean), ground + seat + back.from + (back.height / back.slats) * (k + 0.5), bench.facing), colors.bench));
+  const legs = [-1, 1].map((side) => painted(placed(new THREE.BoxGeometry(bench.leg, seat + back.from + back.height, depth), along(bench.at, bench.facing, (side * (length - bench.leg)) / 2, 0), ground + (seat + back.from + back.height) / 2, bench.facing), colors.benchFrame));
+  return [...seats, ...backs, ...legs];
+}
+
+function tirePostParts(post, colors) {
+  const ground = groundAt(...post.at);
+  const tire = painted(new THREE.TorusGeometry(post.tire, post.tube, 6, 14).rotateX(Math.PI / 2).translate(post.at[0], ground + post.tube, post.at[1]), colors.tire);
+  const pole = painted(new THREE.CylinderGeometry(post.radius, post.radius, post.height, 8).translate(post.at[0], ground + post.height / 2, post.at[1]), colors.lotPost);
+  return [tire, pole];
+}
+
+function railingParts(rail, colors) {
+  const [a, b] = [rail.from, rail.to];
+  const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const facing = [-(b[1] - a[1]) / span, (b[0] - a[0]) / span];
+  const upright = (t, size) => painted(placed(new THREE.BoxGeometry(size, rail.height, size), at(t), groundAt(...at(t)) + rail.height / 2, facing), colors.railing);
+  const bars = rail.bars.map((y) => painted(placed(new THREE.BoxGeometry(rail.bar, rail.bar, span), at(0.5), groundAt(...at(0.5)) + y, [(b[0] - a[0]) / span, (b[1] - a[1]) / span]), colors.railing));
+  const count = (gap) => Math.max(1, Math.round(span / gap));
+  return [...Array.from({ length: count(rail.post) + 1 }, (_, k) => upright(k / count(rail.post), rail.postSize)), ...Array.from({ length: count(rail.picket) }, (_, k) => upright((k + 0.5) / count(rail.picket), rail.bar)), ...bars];
 }
 
 // C28 左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，見 docs/技術規範.md 第 9 節第 126、132 條；facing 朝院子那側。baluster.sides 有設定時短柱是圓柱（第 135 條）。
@@ -219,6 +272,10 @@ function propPieces(signs, props, look) {
     ...(props.bollards ?? []).flatMap((row) => bollardParts(row, colors)).map(as("metal")),
     ...(props.gardenLamps ?? []).flatMap(gardenLampParts).map(as("metal")),
     ...(props.stoneWalls ?? []).flatMap((wall) => stoneWallParts(wall, colors)),
+    ...(props.pavilions ?? []).flatMap((pav) => pavilionParts(pav, colors)),
+    ...(props.parkBenches ?? []).flatMap((bench) => benchParts(bench, colors)).map(as("metal")),
+    ...(props.tirePosts ?? []).flatMap((post) => tirePostParts(post, colors)).map(as("metal")),
+    ...(props.railings ?? []).flatMap((rail) => railingParts(rail, colors)).map(as("metal")),
   ];
 }
 
@@ -245,6 +302,12 @@ export function buildHillProps(signs, props, faces, textures) {
 
 export function propStops(props) {
   if (!props) return [];
-  const spots = [...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stoneWalls ?? []).flatMap(wallStops), ...(props.gardenLamps ?? []).map((lamp) => ({ at: lamp.at, radius: props.obstacle })), ...(props.stops ?? [])];
+  const extra = [
+    ...(props.pavilions ?? []).flatMap((pav) => [-0.33, 0, 0.33].map((k) => ({ at: along(pav.at, pav.facing, k * pav.size[0], 0), radius: pav.size[1] / 2 }))),
+    ...(props.parkBenches ?? []).map((bench) => ({ at: bench.at, radius: bench.length / 2 })),
+    ...(props.tirePosts ?? []).map((post) => ({ at: post.at, radius: post.tire + post.tube })),
+    ...(props.railings ?? []).flatMap((rail) => wallSlices({ from: rail.from, to: rail.to, piece: props.obstacle * 2 }).map((slice) => ({ at: slice.at, radius: props.obstacle }))),
+  ];
+  const spots = [...extra, ...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stoneWalls ?? []).flatMap(wallStops), ...(props.gardenLamps ?? []).map((lamp) => ({ at: lamp.at, radius: props.obstacle })), ...(props.stops ?? [])];
   return spots.map(({ at, radius }) => ({ x: at[0], z: at[1], radius }));
 }

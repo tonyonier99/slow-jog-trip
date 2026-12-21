@@ -119,6 +119,21 @@ function masonryFoot(M, sink) {
 
 const masonryTone = (K, sink) => `${masonryCourse(K.masonry)}${masonryFoot(K.masonry, sink)}`;
 
+// 程式畫的彩繪貼圖（K.art，wallArt.js）：上半張是大彩繪（painted，沿牆重複、有方磚縫），下半張是字牆（named，一面牆一張）；高度用露出地面那段。見 docs/技術規範.md 第 9 節第 140 條。
+function artTone(A, sink, half, period) {
+  return `
+    float seen = clamp( ( vMosaic.y - ${f(sink)} ) / max( vMosaic.z - ${f(sink)}, 0.3 ), 0.004, 0.996 );
+    vec3 art = texture2D( wallArt, vec2( vMosaic.x / ${f(period)}, ${f(half)} + 0.5 * seen ) ).rgb;
+    tone = art * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
+}
+
+const artStyles = (K, sink) =>
+  K.art
+    ? `
+  else if ( style == 8 ) { ${artTone(K.art, sink, 0, K.art.nameLength)} }
+  else if ( style == 9 ) { ${artTone(K.art, sink, 0.5, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)}; }`
+    : "";
+
 function muralTone({ colors: C, mural: M }) {
   return `
     float h = vMosaic.y / max( vMosaic.z, 0.5 );
@@ -167,6 +182,7 @@ export function mosaicColor(look, skin, weather, sink) {
   vec3 tone = ${rgb(C.white)} * plasterGrain * mix( ${f(K.dim[0])}, ${f(K.dim[1])}, mosaicNoise( vMosaic.xy * ${f(K.dimScale)} + 3.0 ) );
   hwRelief = plasterGrain * ${f(K.relief.plaster)};
   float square = 0.0;
+  float tileSize = ${f(T.square)};
   float plain = 0.0;
   int style = int( vMosaic.w + 0.5 );
   if ( style == 0 ) { ${waveTone(look, K)} }
@@ -175,11 +191,11 @@ export function mosaicColor(look, skin, weather, sink) {
   else if ( style == 3 ) { ${muralTone(look)} tone *= plasterGrain; }
   else if ( style == 5 && ${K.deep ? "true" : "false"} ) { ${K.deep ? waveTone(look, K, K.deep) : ""} }
   else if ( style == 6 && ${K.rubble ? "true" : "false"} ) { ${K.rubble ? rubbleTone(K) : ""} }${K.masonry ? `
-  else if ( style == 7 ) { ${masonryTone(K, sink)} }` : ""}
+  else if ( style == 7 ) { ${masonryTone(K, sink)} }` : ""}${artStyles(K, sink)}
   ${agedTone(K.aged, sink)}
   vec2 broken = vMosaic.xy / ${f(T.broken)};
   float fine = 1.0 - smoothstep( 0.25, 0.7, length( fwidth( broken ) ) );
-  float grout = mosaicGrout( vMosaic.xy, ${f(T.square)}, ${f(look.grout)} ) * square * ( 1.0 - plain ) * fine;
+  float grout = mosaicGrout( vMosaic.xy, tileSize, ${f(look.grout)} ) * square * ( 1.0 - plain ) * fine;
   float jitter = ( mosaicHash( floor( broken ) ) - 0.5 ) * ${f(look.speckle * 2)} * ( 1.0 - plain ) * square;
   tone = mix( tone + jitter, ${rgb(C.grout)} * 0.55, grout * 0.6 );
   hwRelief += grout * ${f(K.relief.grout)};

@@ -33,9 +33,13 @@ export const CIVIL_SECOND = list(
   ...pipes(CIVIL_N, [-21.3, 21.4], 16),
 );
 
+// 見 docs/技術規範.md 第 9 節第 142 條「工學館」：B35（人言廣場往西）東面入口正上方二樓到頂一道灰色直條格柵。
 const ENG_E = at(-90.7, 176.3);
-const ENG_PORCH = Object.freeze({ span: pair(-4.6, 4.6), y: pair(2.7, 3.15), out: pair(3.05, 3.3), color: 0x6e4a32 });
-export const ENGINEERING_SECOND = list({ kind: "panel", near: ENG_E, span: ENG_PORCH.span, y: ENG_PORCH.y, out: ENG_PORCH.out, color: ENG_PORCH.color, fixed: true });
+const ENG_SCREEN = Object.freeze({ span: pair(-2.1, 2.1), y: pair(3.4, 12.6), back: 0x6c7073, fin: 0xb9bab5, every: 0.24, width: 0.07, out: 0.3 });
+export const ENGINEERING_SECOND = list(
+  { kind: "panel", near: ENG_E, span: ENG_SCREEN.span, y: ENG_SCREEN.y, out: pair(0, 0.06), color: ENG_SCREEN.back },
+  { kind: "piers", near: ENG_E, span: ENG_SCREEN.span, y: ENG_SCREEN.y, every: ENG_SCREEN.every, width: ENG_SCREEN.width, out: ENG_SCREEN.out, color: ENG_SCREEN.fin, fullOnly: true },
+);
 
 const REC = Object.freeze({ wall: pair(4.85, 8.5), strip: 0.6, stripOut: 0.28, stripColor: 0x9da1a3, grille: 0x56595b, grilleY: pair(5.0, 5.9), grilleOut: pair(0, 0.05), slat: 0.25, pipeOut: pair(1.25, 1.39) });
 const recStrips = (near, span, every) => ({ kind: "piers", near, span, y: REC.wall, every, width: REC.strip, out: REC.stripOut, color: REC.stripColor, fixed: true });
@@ -46,6 +50,23 @@ export const recSecond = (recAt) => list(
   recGrille(recAt(-233.65, 28.6), pair(-21.5, -18.5)),
   recGrille(recAt(-233.65, 28.6), pair(9.2, 12.2)),
   ...recPipes(recAt(-233.65, 28.6), [-24.8, 15.5]),
+);
+
+// 見 docs/技術規範.md 第 9 節第 139 條「立面第三輪」：建築館北面 B33 是白牆＋每層橫向遮陽板、沒有紅色窗下牆；電通北面 B26 每層一道白色水平遮陽板。
+const floorTops = (count) => list(...Array.from({ length: count }, (_, index) => (index + 1) * STOREY - 0.3));
+const SHADE = Object.freeze({ out: 0.75, thick: 0.18, color: 0xe4e2dc });
+const ARCH_N = at(-251, 119.3);
+export const ARCH_NORTH_SKIP = list({ at: ARCH_N, within: 4 });
+export const ARCH_SECOND = list({ kind: "ledges", near: ARCH_N, span: pair(-9.4, 9.4), levels: floorTops(4), thick: SHADE.thick, out: pair(0, SHADE.out), color: SHADE.color });
+const COMMS_N = at(64.5, 112.3);
+// 見 docs/技術規範.md 第 9 節第 142 條「電通館」：B26 東半（正值朝西，負值是東半）二到四樓窗下是暗紅帶；西端樓梯間玻璃旁一段整面實牆、沒有窗。
+const COMMS_RED = Object.freeze({ span: pair(-24.5, -1.5), storeys: list(1, 2, 3), share: 0.3, out: pair(0.03, 0.07), color: 0x8e4f4c });
+const COMMS_BLANK = Object.freeze({ span: pair(11.9, 17.9), y: pair(0, 16.4), out: pair(0, 0.08), color: 0xe4e2dc });
+const commsRed = (storey) => ({ kind: "panel", near: COMMS_N, span: COMMS_RED.span, y: pair(storey * STOREY, (storey + COMMS_RED.share) * STOREY), out: COMMS_RED.out, color: COMMS_RED.color });
+export const COMMS_SECOND = list(
+  { kind: "ledges", near: COMMS_N, span: pair(-24, 11.9), levels: floorTops(4), thick: SHADE.thick, out: pair(0, SHADE.out), color: SHADE.color },
+  ...COMMS_RED.storeys.map(commsRed),
+  { kind: "panel", near: COMMS_N, span: COMMS_BLANK.span, y: COMMS_BLANK.y, out: COMMS_BLANK.out, color: COMMS_BLANK.color },
 );
 
 const LIB = Object.freeze({ fin: 0xc4c7c4, levels: list(3.55, 6.75, 9.95), thick: 0.12, out: pair(0.16, 0.85) });

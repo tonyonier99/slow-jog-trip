@@ -51,12 +51,14 @@ function pushRampDeck(out, world, frame, span, [y0, y1], [t0, t1], paint) {
 }
 
 // 見 docs/技術規範.md 第 9 節第 133 條「坡道」：rail.both 為真時坡道內外兩側都有扶手；沒設照舊只有外側。
+// 見 docs/技術規範.md 第 9 節第 139 條「坡道扶手」：橫桿高度照 rail.bars（雙道 0.85／0.65），立柱高到最高那道。
 function pushRampRail(out, frame, span, rise, rail, t) {
   const world = worldOf(frame);
   const yAt = (s) => rise[0] + ((rise[1] - rise[0]) * (s - span[0])) / (span[1] - span[0]);
   const paint = tone(rail.color);
-  postSpots(span, rail.every).forEach((s) => pushBox(out, frame, [s - rail.post / 2, s + rail.post / 2], [yAt(s), yAt(s) + rail.height], [t - rail.post / 2, t + rail.post / 2], paint));
-  [rail.height, rail.height * 0.5].forEach((h) => pushBeam(out, world(span[0], rise[0] + h, t), world(span[1], rise[1] + h, t), rail.bar, paint));
+  const top = Math.max(...rail.bars);
+  postSpots(span, rail.every).forEach((s) => pushBox(out, frame, [s - rail.post / 2, s + rail.post / 2], [yAt(s), yAt(s) + top], [t - rail.post / 2, t + rail.post / 2], paint));
+  rail.bars.forEach((h) => pushBeam(out, world(span[0], rise[0] + h, t), world(span[1], rise[1] + h, t), rail.bar, paint));
 }
 
 function pushRamp(out, frame, span, { rise, out: reach, color, rail }) {

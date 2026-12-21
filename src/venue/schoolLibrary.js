@@ -58,12 +58,20 @@ function bayPieces(face) {
   ];
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 141 條（長向立面每兩列窗之間一道紅磚壁柱）。
+function brickPiers(face, columns) {
+  const { everyOther, width, out } = LIBRARY_BLOCK.piers;
+  return columns.slice(1).map((u, index) => (u + columns[index]) / 2).filter((_, index) => index % everyOther === everyOther - 1).map((u) => faceBox("brickTile", face, [u - width / 2, u + width / 2], [0, LIBRARY_BLOCK.wall], [0, out]));
+}
+
 export function libraryPieces(length, depth) {
   const { wall, brick, stair, endColumns } = LIBRARY_BLOCK;
   const face = facesOf(length, depth);
   return [
     box("libGrey", [length, wall, depth], [length / 2, 0, depth / 2]),
     faceBox("brickTile", face.south, brick.z, [0, brick.top], [0, brick.out]),
+    ...brickPiers(face.road, longColumns(length, stair.x)),
+    ...brickPiers(face.campus, longColumns(length, null)),
     ...stairPieces(),
     ...roofPieces(length, depth),
     ...bayPieces(face.south),

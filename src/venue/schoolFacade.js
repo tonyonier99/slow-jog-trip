@@ -2,22 +2,13 @@ import * as THREE from "three";
 import { beam, box, piece, plate, post } from "../city/landmarkParts.js";
 import { plaqueMap } from "../city/landmarkText.js";
 import { SCHOOL_FACADES } from "./schoolFacadeConfig.js";
+import { frameOf, spot } from "./schoolFrame.js";
 import { QUALITY } from "../quality.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 103 條：SCHOOL_FACADES 沒列這個場地就什麼都不畫。
-const LETTER_FONT = '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
+export const LETTER_FONT ='"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
 
-export function frameOf({ from, to, toward }) {
-  const along = [to[0] - from[0], to[1] - from[1]];
-  const length = Math.hypot(...along);
-  const dir = [along[0] / length, along[1] / length];
-  const left = [-dir[1], dir[0]];
-  const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-  const sign = (toward[0] - mid[0]) * left[0] + (toward[1] - mid[1]) * left[1] >= 0 ? 1 : -1;
-  return { from, length, dir, out: [left[0] * sign, left[1] * sign] };
-}
-
-export const spot = ({ from, dir, out }, s, o, y) => [from[0] + dir[0] * s + out[0] * o, y, from[1] + dir[1] * s + out[1] * o];
+export { frameOf, spot };
 
 function floorPieces(frame, y, c, topFloor) {
   const slab = beam("white", spot(frame, 0, c.depth / 2, y), spot(frame, frame.length, c.depth / 2, y), [c.depth, c.slab]);
@@ -30,8 +21,9 @@ function floorPieces(frame, y, c, topFloor) {
   return [slab, wall, rail, bars];
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 141 條（走廊設了 parapet 就換成那個矮牆高，上面是欄杆；沒設照舊）。
 function corridorPieces(spec, facades) {
-  const c = facades.corridor;
+  const c = spec.parapet === undefined ? facades.corridor : { ...facades.corridor, parapet: spec.parapet };
   const frame = frameOf(spec);
   const top = spec.levels * facades.storey;
   const floors = Array.from({ length: spec.levels }, (_, k) => floorPieces(frame, (k + 1) * facades.storey, c, k + 1 === spec.levels)).flat();
@@ -83,10 +75,20 @@ function stairHousePieces({ at, size, yaw, levels }, storey) {
   return [piece("wallGrey", geometry)];
 }
 
+function porchPieces({ corridor, share, width, reach, low, thick, column, inset, sides, paint, columnPaint }, facades) {
+  const frame = frameOf(facades.corridors[corridor]);
+  const middle = frame.length * share;
+  const near = facades.corridor.depth;
+  const canopy = beam(paint, spot(frame, middle - width / 2, near + reach / 2, low + thick / 2), spot(frame, middle + width / 2, near + reach / 2, low + thick / 2), [reach, thick]);
+  const columns = [-1, 1].map((side) => post(columnPaint, column, low, spot(frame, middle + side * (width / 2 - inset), near + reach - inset, 0), sides));
+  return [canopy, ...columns];
+}
+
 export function facadePieces(venueId) {
   const facades = SCHOOL_FACADES[venueId];
   if (!facades) return [];
   return [
+    ...facades.porches.filter((spec) => !spec.bulge).flatMap((spec) => porchPieces(spec, facades)),
     ...facades.corridors.flatMap((spec) => corridorPieces(spec, facades)),
     ...(facades.pipes ? facades.corridors.flatMap((spec) => pipePieces(spec, facades)) : []),
     ...facades.roofRails.flatMap((spec) => roofRailPieces(spec, facades.storey)),
@@ -95,12 +97,18 @@ export function facadePieces(venueId) {
   ];
 }
 
-function nameMesh({ text, corridor, share, size }, facades) {
+function nameSpot(spec, porchIndex, facades) {
+  const c = facades.corridor;
+  const porch = porchIndex === undefined ? null : facades.porches[porchIndex];
+  if (porch) return [porch.low + porch.thick / 2, c.depth + porch.reach + facades.letters.gap];
+  return [spec.levels * facades.storey + c.slab / 2 + c.parapet / 2 + facades.letters.lift, c.depth + facades.letters.gap];
+}
+
+function nameMesh({ text, corridor, share, size, porch }, facades) {
   const spec = facades.corridors[corridor];
   const frame = frameOf(spec);
-  const c = facades.corridor;
-  const y = spec.levels * facades.storey + c.slab / 2 + c.parapet / 2 + facades.letters.lift;
-  const at = spot(frame, frame.length * share, c.depth + facades.letters.gap, y);
+  const [y, offset] = nameSpot(spec, porch, facades);
+  const at = spot(frame, frame.length * share, offset, y);
   const map = plaqueMap({ text, ground: null, ink: facades.letters.ink, upright: false, aspect: size[0] / size[1], frame: false, font: LETTER_FONT });
   const material = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: facades.letters.roughness, metalness: facades.letters.metalness });
   const item = plate("letters", size, at, Math.atan2(frame.out[0], frame.out[1]));
@@ -109,5 +117,5 @@ function nameMesh({ text, corridor, share, size }, facades) {
 
 export function facadeNames(venueId) {
   const facades = SCHOOL_FACADES[venueId];
-  return facades && QUALITY.id !== "low" ? facades.names.map((spec) => nameMesh(spec, facades)) : [];
+  return facades && QUALITY.id !== "low" ? facades.names.filter((spec) => !spec.arc).map((spec) => nameMesh(spec, facades)) : [];
 }

@@ -9,19 +9,24 @@ export const SCHOOL_PAINT = Object.freeze({
   roughness: 0.82,
   colors: Object.freeze({
     salmon: 0xe6c2b6,
+    gymWhite: 0xe6e5df,
+    porchBrown: 0x93625a,
     concrete: 0xbdbab2,
     white: 0xe9e8e3,
     metal: 0x5a5e62,
     glass: 0x4a5a66,
     roofGreen: 0xb9cdc2,
     poolPanel: 0xe4e3de,
-    brick: 0x96694f,
+    brick: 0x6e4036,
+    pillarBase: 0x313a35,
+    plaqueDark: 0x2f2e2c,
+    woodBrown: 0x7b3f2d,
     stone: 0x8f8f8a,
     wallGrey: 0xc9c7c0,
     tile: 0xf6f5f1,
     sash: 0x596167,
     soil: 0x4a3f33,
-    grout: 0xb39f94,
+    grout: 0x5e3a31,
     bannerWhite: 0xe6e4dc,
     bannerRed: 0xb5574a,
     bannerTeal: 0x6f9c94,
@@ -38,16 +43,20 @@ export const SCHOOL_PAINT = Object.freeze({
 
 export const SCHOOL_BARS = Object.freeze({ color: 0xc9cdd1, pitch: 0.12, wire: 0.28, far: Object.freeze([0.25, 0.6]), opacity: 0.97, roughness: 0.55, metalness: 0.2, diagonal: false, bars: true });
 
+// 規則見 docs/技術規範.md 第 9 節第 141 條（照 campus_3：白牆、深出簷加斜撐、長向上段直條窗）。
 export const GYM_HALL = Object.freeze({
   base: 0.6,
   plinth: 0.1,
   wall: 10,
   rise: 2.2,
-  eave: 0.9,
+  eave: 2.4,
   roofThick: 0.18,
+  body: "gymWhite",
   gutter: Object.freeze([0.28, 0.3]),
   ridge: Object.freeze([0.18, 0.5]),
   pilaster: Object.freeze({ every: 6.2, width: 0.6, out: 0.3 }),
+  struts: Object.freeze({ drop: 2.6, reach: 0.85, size: Object.freeze([0.28, 0.32]), material: "white" }),
+  slits: Object.freeze({ low: 4.0, high: 9.1, width: 0.75, perBay: 3, out: 0.08, sill: Object.freeze([0.12, 0.14]) }),
   clerestory: Object.freeze({ low: 6.4, high: 8.6, inset: 1.2, out: 0.06, mullionEvery: 2, mullion: 0.09 }),
   windows: Object.freeze({ low: 1.3, high: 2.8, width: 3, out: 0.05, every: 6.2 }),
   doors: Object.freeze({ width: 3.2, height: 3.1, out: 0.06 }),
@@ -111,10 +120,11 @@ export const SCHOOL_BANNERS = Object.freeze({
 });
 
 export const GATE_PILLAR = Object.freeze({
-  size: Object.freeze([1.1, 7.0, 0.75]),
-  base: Object.freeze({ height: 1.85, grow: 0.14, material: "white" }),
-  // 規則見 docs/技術規範.md 第 9 節第 131 條（校門門柱）。
-  joints: Object.freeze({ every: 0.32, columns: 1, width: 0.018, proud: 0.006 }),
+  // 第 143 條照 campus_9、campus_12：深紅褐石材柱身、深色石座約一成二、寬高比約 1:6。
+  size: Object.freeze([1.25, 7.6, 0.75]),
+  base: Object.freeze({ height: 0.95, grow: 0.08, material: "pillarBase" }),
+  // 規則見 docs/技術規範.md 第 9 節第 131 條（校門門柱）；第 143 條石材分塊改 1.9 公尺一道。
+  joints: Object.freeze({ every: 1.9, columns: 1, width: 0.012, proud: 0.004 }),
   radius: 0.7,
 });
 
@@ -143,7 +153,7 @@ export const FLAG_STAND = Object.freeze({
 // 草地路緣石見 docs/技術規範.md 第 9 節第 99 條。
 export const LAWN_KERB = Object.freeze({ width: 0.15, height: 0.12 });
 
-export const PARKED_GATE = Object.freeze({ height: 1.5, tube: 0.07, clearance: 0.12, stile: 0.1, stand: Object.freeze([0.35, 1.7, 0.35]), stopEvery: 0.6, radius: 0.15 });
+export const PARKED_GATE = Object.freeze({ height: 1.5, tube: 0.07, clearance: 0.12, stile: 0.1, stand: Object.freeze([0.35, 1.7, 0.35]), stopEvery: 0.6, radius: 0.15, pickets: Object.freeze({ height: 1.05, width: 0.075, every: 0.13, thick: 0.035, rail: Object.freeze([0.07, 0.05]), rails: Object.freeze([0.3, 0.85]), material: "woodBrown" }) });
 
 export const SCHOOL_FRONT = Object.freeze({
   meilun: Object.freeze({
@@ -173,4 +183,7 @@ export const SCHOOL_FRONT = Object.freeze({
   }),
 });
 
-export const SCHOOL_REPLACES = Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館"]) });
+// 第 143 條：小零件（包圍球半徑 < radius）按 cell 公尺分格各自合併，離鏡頭超過 view 公尺收起；沒設照舊整批一個網格。
+export const SCHOOL_FINE = Object.freeze({ meilun: Object.freeze({ radius: 1.6, cell: 160, view: 220 }) });
+
+export const SCHOOL_REPLACES =Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館"]) });

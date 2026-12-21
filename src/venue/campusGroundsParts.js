@@ -5,6 +5,7 @@ import { metricPlane } from "./chainLink.js";
 import { metricShape } from "./courtSurface.js";
 import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, POND, PORCH, ROUTE, SCREEN, SIGN_LETTERS, SLAB_GRID, STONE_POST } from "./campusGroundsConfig.js";
 import { entranceSpan, screenFrame } from "./campusGroundsPlan.js";
+import { NOTICE_BOARD } from "./noticeBoardConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const spread = (count, half) => Array.from({ length: count }, (_, index) => (count > 1 ? -half + (2 * half * index) / (count - 1) : 0));
@@ -73,12 +74,13 @@ function entranceDoor() {
 }
 
 function rampRail(x0, x1, low, high, z) {
-  const { height, radius, every, tube, sides } = ENTRANCE.rail;
+  const { bars, radius, every, tube, sides } = ENTRANCE.rail;
+  const height = Math.max(...bars);
   const count = Math.max(2, Math.round(Math.abs(x1 - x0) / every) + 1);
   const yAt = (x) => low + ((high - low) * (x - x0)) / (x1 - x0);
   const posts = Array.from({ length: count }, (_, index) => x0 + ((x1 - x0) * index) / (count - 1)).map((x) => post("steel", radius, height, [x, yAt(x), z], sides));
   const rail = (lift) => beam("steel", [x0, yAt(x0) + lift, z], [x1, yAt(x1) + lift, z], [tube, tube]);
-  return [...posts, rail(height), rail(height / 2)];
+  return [...posts, ...bars.map(rail)];
 }
 
 function entranceRamp() {
@@ -120,14 +122,20 @@ export function nameWallPieces() {
   return [box("redTile", plinth, [0, 0, 0]), box("darkStone", stone, [0, plinth[1], back]), letterPlate("wallName", back + stone[2] / 2)];
 }
 
-export function boardPieces() {
+function boardFace(notice) {
+  const { width, height, bottom, depth } = BOARD;
+  if (!notice) return box("boardFace", [width, height, 0.01], [0, bottom, depth / 2 + 0.005]);
+  return plate(NOTICE_BOARD.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012]);
+}
+
+export function boardPieces(notice = false) {
   const { width, height, bottom, frame, depth, header, post: stand, bed } = BOARD;
   const tall = bottom + height + frame + header;
   return [
     box("concrete", bed, [0, 0, 0]),
     ...[-1, 1].map((side) => post("white", stand.radius, tall, [side * (width / 2 - stand.inset), 0, -depth], stand.sides)),
     box("white", [width + frame * 2, height + frame * 2, depth], [0, bottom - frame, 0]),
-    box("boardFace", [width, height, 0.01], [0, bottom, depth / 2 + 0.005]),
+    boardFace(notice),
     box("white", [width + frame * 2 + 0.1, header, depth + 0.06], [0, bottom + height + frame, 0]),
   ];
 }

@@ -180,7 +180,7 @@ function groundPieces(site) {
     ...site.entrances.flatMap((spot) => set(entrancePieces(), spot)),
     ...site.porches.flatMap((spot) => set(porchPieces(), spot)),
     ...site.nameWalls.flatMap((spot) => set(nameWallPieces(), spot)),
-    ...site.boards.flatMap((spot) => set(boardPieces(), spot)),
+    ...site.boards.flatMap((spot) => set(boardPieces(Boolean(spot.notice)), spot)),
     ...site.screens.flatMap(screenPieces),
     ...site.stones.flatMap(stonePieces),
     ...site.planters.flatMap(planterPieces),
@@ -247,7 +247,8 @@ export function buildCampusGates(venueId, textures, plants) {
   const group = new THREE.Group().add(buildSchoolFront(venueId, textures, plants));
   const sites = sitesOf(venueId);
   if (sites.length === 0) return group;
-  const materials = createGateMaterials(textures);
+  const notices = sites.some((site) => site.boards.some((spot) => spot.notice));
+  const materials = createGateMaterials(textures, notices);
   group.add(...sites.map((site) => distant(site, materials, textures, plants)));
   return group;
 }

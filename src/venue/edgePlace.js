@@ -1,6 +1,7 @@
 import { closestOnSegment, insideRing, pointsAlong, segmentsOf } from "../city/planMath.js";
 import { EDGE, MESH_FENCE, PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { createSpace } from "./perimeterSpace.js";
+import { ROAD_WALL } from "./roadWallConfig.js";
 import { STANDS } from "./venueKitConfig.js";
 import { QUALITY } from "../quality.js";
 
@@ -35,11 +36,36 @@ function terraceRails(track, arcs) {
   return arcs.map((arc) => ({ points: arc.stations.map((along) => track.rib(along, arc.inner + arc.rows * tread - RAILING.post[0])), lift: arc.rows * riser }));
 }
 
+function outwardOf(track, from, to, length) {
+  const [nx, nz] = [(to[1] - from[1]) / length, -(to[0] - from[0]) / length];
+  const [cx, cz] = track.world(0, 0);
+  const sign = Math.sign(nx * ((from[0] + to[0]) / 2 - cx) + nz * ((from[1] + to[1]) / 2 - cz)) || 1;
+  return [nx * sign, nz * sign];
+}
+
 function palisadeOf(track, spec) {
   const [from, to] = [track.world(...spec.from), track.world(...spec.to)];
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const posts = stations(0, length, PALISADE.postEvery).map((at) => lerp(from, to, at / length));
-  return { from, to, length, posts, yaw: Math.atan2(-(to[1] - from[1]), to[0] - from[0]), height: spec.height ?? PALISADE.height, base: spec.base ?? null };
+  return { from, to, length, posts, yaw: Math.atan2(-(to[1] - from[1]), to[0] - from[0]), height: spec.height ?? PALISADE.height, roadWall: Boolean(spec.roadWall), out: outwardOf(track, from, to, length) };
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 141 條（座椅牆前緣的擋點、椰子樹穴）。
+function roadWallStops(palisade) {
+  if (!palisade?.roadWall) return [];
+  const { back, depth, stop } = ROAD_WALL.seat;
+  const shift = back + depth - stop.radius;
+  const [ox, oz] = palisade.out;
+  return stopsAlong([palisade.from, palisade.to].map(([x, z]) => [x + ox * shift, z + oz * shift]), stop.every, stop.radius);
+}
+
+function palmPits(palisade, palms) {
+  if (!palisade?.roadWall) return [];
+  const [ox, oz] = palisade.out;
+  const [dx, dz] = [(palisade.to[0] - palisade.from[0]) / palisade.length, (palisade.to[1] - palisade.from[1]) / palisade.length];
+  const offsetOf = ([x, z]) => (x - palisade.from[0]) * ox + (z - palisade.from[1]) * oz;
+  const alongOf = ([x, z]) => (x - palisade.from[0]) * dx + (z - palisade.from[1]) * dz;
+  return palms.filter((palm) => offsetOf(palm) > 0 && offsetOf(palm) < ROAD_WALL.pit.reach && alongOf(palm) > 0 && alongOf(palm) < palisade.length).map(([x, z]) => ({ x, z, yaw: palisade.yaw }));
 }
 
 export function standFrame(stand) {
@@ -117,13 +143,13 @@ function gratesAlong(line, every) {
 const inClip = (clip, holes = []) => ([x, z]) => x >= clip[0] && x <= clip[1] && z >= clip[2] && z <= clip[3] && holes.every(([hx, hz, radius]) => Math.hypot(x - hx, z - hz) > radius);
 
 function sideWalksOf(specs, plan) {
-  return (specs ?? []).flatMap(({ road, from, to, clip, holes, tint = null, kerb = true, grates = 0 }) =>
+  return (specs ?? []).flatMap(({ road, from, to, clip, holes, tint = null, kerb = true, grates = 0, paving = null, lift = WALK.lift }) =>
     plan.roads
       .filter((item) => item.name === road)
       .flatMap((item) => splitRuns([...pointsAlong(item.line, WALK.sideStep), item.line[item.line.length - 1]], inClip(clip, holes)))
       .map((run) => {
         const [inner, outer] = [offsetLine(run, from), offsetLine(run, to)];
-        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: kerb ? inner : [], tint, grates: grates ? gratesAlong(offsetLine(run, from - WALK.grate.inset), grates) : [] };
+        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: kerb ? inner : [], tint, paving, lift, grates: grates ? gratesAlong(offsetLine(run, from - WALK.grate.inset), grates) : [] };
       }),
   );
 }
@@ -142,6 +168,7 @@ export function edgeOf(venueId, layout, plan, gates) {
   return Object.freeze({
     rails: [...ground, ...(spec.terraceRails ? terraceRails(track, layout.arcs) : [])],
     palisade,
+    palmPits: palmPits(palisade, layout.palms),
     stand: frame ? { x: frame.x, z: frame.z, yaw: frame.yaw, length: stand.length, centre: stand.centre } : null,
     walk,
     sideWalks: sideWalksOf(spec.walks, plan),
@@ -153,6 +180,7 @@ export function edgeOf(venueId, layout, plan, gates) {
     obstacles: [
       ...ground.flatMap((run) => stopsAlong(run.points, RAILING.stopEvery, RAILING.radius)),
       ...(palisade ? stopsAlong([palisade.from, palisade.to], PALISADE.stopEvery, PALISADE.radius) : []),
+      ...roadWallStops(palisade),
       ...(spec.stoneWalls ?? []).flatMap(({ line }) => stopsAlong(line, STONE_WALL.stopEvery, STONE_WALL.radius)),
       ...(spec.meshFences ?? []).flatMap(({ lines }) => lines.flatMap((line) => stopsAlong(line, MESH_FENCE.stopEvery, MESH_FENCE.radius))),
     ],

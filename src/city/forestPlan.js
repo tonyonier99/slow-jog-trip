@@ -233,6 +233,9 @@ const lowSight = (forest, list) =>
     return line ? { ...item, scale: Math.min(item.scale, line.shrubScale) } : item;
   });
 
+// forest.specimens：指定位置、種類、大小的單棵樹（路口高島的大榕樹；見 docs/技術規範.md 第 9 節第 140 條），不受林區、空地與視線規則影響；沒設定照舊。
+const specimens = (forest) => (forest.specimens ?? []).map(({ at, kit, scale, yaw }) => ({ x: at[0], z: at[1], scale, yaw, look: { kit } }));
+
 export function planForest(plan, probe, forest) {
   if (!forest) return null;
   const ok = groundTest(plan, probe, forest);
@@ -245,7 +248,7 @@ export function planForest(plan, probe, forest) {
   const scaleOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.scales?.[part] ?? row.scale;
   const groveRow = forest.groveTrees;
   const groveSpots = groveRow ? keep(groveFill(forest, groveRow.spacing, salt.edge + 3), groveRow.spacing * 0.6) : [];
-  const edgeTrees = clearSight(forest, [...trees(edgeSpots, edge, salt.edge, true, kitsOf(edge, "edge"), scaleOf(edge, "edge")), ...(groveRow ? trees(groveSpots, groveRow, salt.edge + 3, false, () => groveRow.kits) : [])]);
+  const edgeTrees = [...clearSight(forest, [...trees(edgeSpots, edge, salt.edge, true, kitsOf(edge, "edge"), scaleOf(edge, "edge")), ...(groveRow ? trees(groveSpots, groveRow, salt.edge + 3, false, () => groveRow.kits) : [])]), ...specimens(forest)];
   const hedge = forest.hedge ? keep(sideRow(roads, forest, forest.hedge, forest.hedge.gap, salt.hedge), forest.hedge.spacing * 0.5).filter(({ x, z }) => zoneOf(forest, x, z)?.hedge) : [];
   return Object.freeze({
     edge: edgeTrees,

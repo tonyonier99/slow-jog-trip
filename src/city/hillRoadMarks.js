@@ -5,6 +5,7 @@ import { plaqueMap } from "./landmarkText.js";
 import { createStrip } from "./ribbon.js";
 import { offsetPieces } from "./roadProfile.js";
 import { stallLines } from "./lotStalls.js";
+import { insideRing } from "./planMath.js";
 
 const SIDES = Object.freeze([-1, 1]);
 
@@ -29,13 +30,16 @@ function streetOffsets(profile, rule) {
   return [...edges, ...centre];
 }
 
+// marks.quiet：這些範圍內不畫黃色中線（單行道分岔；見 docs/技術規範.md 第 9 節第 140 條），沒設定照舊。
+const quietAt = (marks, mid) => (marks.quiet ?? []).some((ring) => insideRing(...mid, ring));
+
 function paintRoad(entry, marks, probe, strips) {
   const { road, profile, index } = entry;
   const offsets = road.class === "lane" ? laneOffsets(road, profile, marks.lane) : road.class === "street" ? streetOffsets(profile, marks.street) : [];
   const y = profile.lift + ROAD_DETAIL.lineLift;
   offsets.forEach(({ offset, width, yellow, keep }) => {
     offsetPieces(road.line, offset, marks.step).forEach((piece) => {
-      if (probe.inCarriageway(...piece.mid, index) || (keep && !keep(piece.mid))) return;
+      if (probe.inCarriageway(...piece.mid, index) || (keep && !keep(piece.mid)) || (yellow && quietAt(marks, piece.mid))) return;
       (yellow ? strips.yellow : strips.white).quad(piece.a, piece.b, width, y);
     });
   });
@@ -66,6 +70,32 @@ function gridBox(grid, rule, probe, strip, liftOf) {
   }
 }
 
+// 斜紋槽化區（marks.hatches）：外框一圈白線，裡面沿 across 方向每 spacing 公尺一道斜線，裁在外框內；見 docs/技術規範.md 第 9 節第 140 條。
+function crossings(ring, origin, along, normal, c) {
+  const side = ([x, z]) => (x - origin[0]) * normal[0] + (z - origin[1]) * normal[1] - c;
+  const hits = ring.flatMap((a, index) => {
+    const b = ring[(index + 1) % ring.length];
+    const [sa, sb] = [side(a), side(b)];
+    if ((sa < 0) === (sb < 0)) return [];
+    const t = sa / (sa - sb);
+    return [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]];
+  });
+  return hits.sort((p, q) => (p[0] - q[0]) * along[0] + (p[1] - q[1]) * along[1]);
+}
+
+function hatchArea(hatch, rule, probe, strip, liftOf) {
+  const road = probe.drivableRoadAt(...hatch.road);
+  const y = Math.max(liftOf(road?.index), hatch.floor) + ROAD_DETAIL.lineLift;
+  const { ring, across } = hatch;
+  ring.forEach((a, index) => strip.quad(a, ring[(index + 1) % ring.length], rule.outline, y, rule.outline / 2));
+  const normal = [-across[1], across[0]];
+  const reach = ring.map(([x, z]) => (x - ring[0][0]) * normal[0] + (z - ring[0][1]) * normal[1]);
+  for (let c = Math.min(...reach) + rule.spacing / 2; c < Math.max(...reach); c += rule.spacing) {
+    const hits = crossings(ring, ring[0], across, normal, c);
+    for (let k = 0; k + 1 < hits.length; k += 2) strip.quad(hits[k], hits[k + 1], rule.width, y);
+  }
+}
+
 function wordMesh(word, look, probe, liftOf) {
   const road = probe.drivableRoadAt(...word.at);
   const nearFirst = [...word.text].reverse().join("");
@@ -87,6 +117,7 @@ export function markedRoads(roads, probe, marks, wear) {
   const liftOf = (index) => lifts.get(index) ?? 0;
   roads.filter(({ profile }) => profile.drivable).forEach((entry) => paintRoad(entry, marks, probe, strips));
   marks.grids.forEach((grid) => gridBox(grid, marks.grid, probe, strips.yellow, liftOf));
+  (marks.hatches ?? []).forEach((hatch) => hatchArea(hatch, marks.hatch, probe, strips.white, liftOf));
   if (marks.stalls) stallLines(marks.stalls).forEach(([a, b, ink]) => strips[ink].quad(a, b, marks.stalls.line, marks.stalls.lift, marks.stalls.line / 2));
   return {
     white: strips.white,

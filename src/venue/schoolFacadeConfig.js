@@ -3,6 +3,9 @@ const f = Object.freeze;
 const COURTYARD = f([158, -254]);
 const INNER_SOUTH = f([210, -256]);
 const INNER_NORTH = f([184, -224]);
+const LAWN_SIDE = f([100, -195]);
+// 規則見 docs/技術規範.md 第 9 節第 141 條（白色兩層舊樓陽台是矮牆加直欄杆，照 campus_4、campus_5；哪一棟是推測）。
+const OLD_BALCONY = 0.25;
 
 export const SCHOOL_FACADES = f({
   meilun: f({
@@ -31,11 +34,11 @@ export const SCHOOL_FACADES = f({
       f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 5 }),
       f({ name: "和平樓", from: f([223.3, -280.4]), to: f([277.0, -238.5]), toward: COURTYARD, levels: 3 }),
       f({ name: "綜合大樓", from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, levels: 5 }),
-      f({ name: "忠孝樓", from: f([210.0, -282.5]), to: f([186.0, -253.3]), toward: COURTYARD, levels: 2 }),
-      f({ name: "忠孝樓", from: f([179.1, -258.7]), to: f([166.7, -244.5]), toward: COURTYARD, levels: 2 }),
-      f({ name: "忠孝樓", from: f([173.7, -238.6]), to: f([164.6, -227.7]), toward: COURTYARD, levels: 2 }),
-      f({ name: "仁愛樓", from: f([226.8, -257.9]), to: f([207.1, -234.2]), toward: INNER_SOUTH, levels: 2 }),
-      f({ name: "仁愛樓", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 2 }),
+      f({ name: "忠孝樓", from: f([210.0, -282.5]), to: f([186.0, -253.3]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
+      f({ name: "忠孝樓", from: f([179.1, -258.7]), to: f([166.7, -244.5]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
+      f({ name: "忠孝樓", from: f([173.7, -238.6]), to: f([164.6, -227.7]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
+      f({ name: "仁愛樓", from: f([226.8, -257.9]), to: f([207.1, -234.2]), toward: INNER_SOUTH, levels: 2, parapet: OLD_BALCONY }),
+      f({ name: "仁愛樓", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 2, parapet: OLD_BALCONY }),
     ]),
     roofRails: f([f({ ring: f([f([223.3, -280.4]), f([277.0, -238.5]), f([283.7, -247.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04 })]),
     tank: f({ radius: 0.75, height: 1.6, stand: 0.6, legs: 0.08, sides: 12 }),
@@ -48,7 +51,19 @@ export const SCHOOL_FACADES = f({
     names: f([
       f({ text: "信義樓", corridor: 0, share: 0.5, size: f([3.0, 0.7]) }),
       f({ text: "和平樓", corridor: 1, share: 0.5, size: f([3.0, 0.7]) }),
-      f({ text: "綜合大樓", corridor: 2, share: 0.5, size: f([3.6, 0.65]) }),
+      f({ text: "綜合大樓", shown: "樓大合綜", corridor: 2, share: 0.5, size: f([3.6, 0.65]), porch: 0, arc: f({ size: f([0.72, 0.72]), gap: 0.03, from: 0.14, to: 0.86 }) }),
+    ]),
+    // 規則見 docs/技術規範.md 第 9 節第 141 條（綜合大樓入口雨遮，位置是推測）；第 143 條照 campus_8 改弧形前緣、白色小磁磚圓柱、字由右往左讀。
+    porches: f([f({ corridor: 2, share: 0.5, width: 8.0, reach: 4.2, bulge: 1.3, low: 3.0, thick: 0.95, column: 0.36, columnSpread: 2.8, inset: 0.9, sides: 20, paint: "porchBrown", columnPaint: "tileColumn" })]),
+    // 規則見 docs/技術規範.md 第 9 節第 143 條（綜合大樓：入口上方每層弧形陽台照 campus_8；面草地那面三、四樓弧形外凸陽台＋深色窗帶照 campus_7）。
+    bows: f([
+      f({ from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, span: f([6.1, 14.5]), near: 1.2, bulge: 0.9, floors: f([1, 2, 3, 4]), slab: 0.22, parapet: f({ height: 1.0, material: "tile" }), material: "white" }),
+      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, span: f([3.6, 15.4]), near: 0, bulge: 1.6, floors: f([2, 3]), slab: 0.25, parapet: f({ height: 1.05, material: "pinkWall" }), glass: f({ material: "glass", inset: 0.25 }), material: "white", cap: f({ out: 0.3, thick: 0.35 }) }),
+    ]),
+    // 規則見 docs/技術規範.md 第 9 節第 143 條（綜合大樓面草地那面兩根直通屋頂的淺綠玻璃圓柱樓梯間，照 campus_7；位置照照片比例推測）。
+    towers: f([
+      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 2.0, out: 0.75, radius: 1.0, height: 19.4, sides: 16, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
+      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 17.0, out: 0.75, radius: 1.0, height: 19.4, sides: 16, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
     ]),
     letters: f({ ink: 0xc09a4e, roughness: 0.4, metalness: 0.45, lift: 0.05, gap: 0.02 }),
   }),

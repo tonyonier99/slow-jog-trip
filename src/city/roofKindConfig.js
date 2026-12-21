@@ -3,6 +3,8 @@ const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items);
 const pitch = (slope, rise) => Object.freeze({ gable: true, inset: 0, slope, rise: list(...rise) });
 const METAL_PITCH = pitch(0.16, [0.5, 1.4]);
+// 見 docs/技術規範.md 第 9 節第 142 條「第一招待所」：四坡頂（buildingGeometry.js 的 hipRidge），四面都是屋面、出簷 overhang。
+const hip = (slope, rise, overhang) => Object.freeze({ gable: false, hip: true, inset: 0, slope, rise: list(...rise), overhang });
 
 export const ROOF_PATTERN = Object.freeze({
   tile: Object.freeze({ code: 1, row: 0.32, column: 0.26, lip: 0.28, seam: 0.15, spread: 0.2 }),
@@ -12,6 +14,7 @@ export const ROOF_PATTERN = Object.freeze({
 export const ROOF_LOOKS = Object.freeze({
   tile: Object.freeze({ pitch: pitch(0.5, [1.4, 3.2]), colors: list(0x7e3022, 0x74301f, 0x863a28), pattern: "tile", gableTone: true }),
   greyTile: Object.freeze({ pitch: pitch(0.5, [1.2, 2.6]), colors: list(0x66686a, 0x707274), pattern: "tile", gableTone: true }),
+  greyHip: Object.freeze({ pitch: hip(0.45, [1.2, 2.6], 0.7), colors: list(0x66686a), pattern: "tile", gableTone: true }),
   metalBlue: Object.freeze({ pitch: METAL_PITCH, colors: list(0x4a76a6, 0x5a82ad), pattern: "metal", gableTone: false }),
   paleBlue: Object.freeze({ pitch: METAL_PITCH, colors: list(0xa7b9c4), pattern: "metal", gableTone: false }),
   metal: Object.freeze({ pitch: METAL_PITCH, colors: list(0xd6d5ce, 0xc4c6c2, 0xb3b8b9, 0xcfc8b8, 0x9c6a50), pattern: "metal", gableTone: false }),

@@ -63,8 +63,9 @@ function pitchOf(look, ring, edges) {
   if (!look.pitch) return null;
   const longest = Math.max(...edges.map((edge) => edge.length));
   const depth = ringArea(ring) / longest;
-  const { gable, inset, slope, rise } = look.pitch;
-  return { gable, inset, rise: clamp((depth / 2) * slope, rise) };
+  const { gable, inset, slope, rise, hip, overhang } = look.pitch;
+  const extra = hip ? { hip, overhang } : {};
+  return { gable, inset, rise: clamp((depth / 2) * slope, rise), ...extra };
 }
 
 export function roofKindOf(ring, edges, named, index) {

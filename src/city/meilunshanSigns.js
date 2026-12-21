@@ -58,6 +58,10 @@ export const HILL_SIGNS = list(
   { id: "roundB", at: point(92.1, 60.3), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
   // C03／C04 花台後的三角警告牌：照片牌面是行人圖，不畫圖，做成紅框白底空牌（見 docs/技術規範.md 第 9 節第 137 條）。
+  // 第 140 條：C28 路口往東南分岔口的單行道牌（藍底白箭頭方牌＋下方白底「單行道」直牌，照 E1、E2）與高島上的解說牌（照 E3）。
+  { id: "onewayArrow", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
+  { id: "onewayPlate", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
+  { id: "islandSign", at: point(103.9, 66.8), facing: point(-0.8, 0.6), size: point(1.3, 0.95), bottom: 0.55, posts: 2, ground: INK.white, frame: 0x2f7d55, panel: Object.freeze({ color: 0x2f7d55, from: 0.8 }) },
   { id: "warnC03", at: point(-21.6, 63), facing: point(0, -1), size: point(1.0, 1.0), bottom: 1.5, posts: 1, triangle: true, ground: INK.white, frame: INK.red },
 );
 
@@ -74,7 +78,7 @@ const stop = (x, z) => Object.freeze({ at: point(x, z), radius: 1.2 });
 const STAIR_STOPS = Object.freeze([stop(-99.1, 58.9), stop(-100.7, 60.1), stop(-102.3, 61.3), stop(-97.7, 60.8), stop(-99.3, 62.0), stop(-100.9, 63.2), stop(-96.2, 62.8), stop(-97.9, 64.0), stop(-99.5, 65.1), stop(-94.8, 64.7), stop(-96.4, 65.9), stop(-98.1, 67.1)]);
 
 export const HILL_PROPS = Object.freeze({
-  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x7c7d79 }),
+  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x7c7d79, benchFrame: 0x3b3d3e, tire: 0x1e1e1f, lotPost: 0xe2b524, railing: 0x3e4447 }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
   mirrors: list({ at: point(93.7, 59.8), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
   mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 14 }),
@@ -86,7 +90,12 @@ export const HILL_PROPS = Object.freeze({
     { at: point(-66, -69.5), yaw: point(0.1, 1), size: Object.freeze([0.45, 0.42, 1.8]) },
     { at: point(-67.5, -75.5), yaw: point(0, 1), size: Object.freeze([0.45, 0.42, 1.8]) },
   ),
-  rocks: list({ at: point(8.5, 88.5), size: Object.freeze([1.9, 1.3, 1.5]), sink: 0.35, turn: 0.6, color: 0x86847c }),
+  // 第 140 條：高島上的長條灰色石雕與一顆圓石（照 E3，位置是從 C28 拍攝點往東北看推的）。
+  rocks: list(
+    { at: point(8.5, 88.5), size: Object.freeze([1.9, 1.3, 1.5]), sink: 0.35, turn: 0.6, color: 0x86847c },
+    { at: point(106.8, 69.4), size: Object.freeze([5.2, 1.1, 1.3]), sink: 0.2, turn: 0.35, color: 0x7b7e80, detail: 3, bend: 0.7 },
+    { at: point(109.6, 73.6), size: Object.freeze([1.4, 1.2, 1.3]), sink: 0.25, turn: 1.1, color: 0x55524c, detail: 2 },
+  ),
   statues: list(
     { at: point(-30, -104), facing: point(-0.98, 0.2), scale: 1, base: DEER_BASE, colors: Object.freeze({ body: 0xe6e0d0, back: 0xc39466, base: 0x9c9a94 }), shape: DEER },
     { at: point(-20.8, 78.6), facing: point(0.34, 0.94), scale: 1.15, base: DEER_BASE, colors: Object.freeze({ body: 0xc79a45, back: 0xb3863a, base: 0x8e8b82 }), shape: DEER },
@@ -96,13 +105,22 @@ export const HILL_PROPS = Object.freeze({
   gantries: list({ posts: Object.freeze([point(-79.8, 95.2), point(-76.8, 99.8)]), height: 4.2, post: 0.22, beam: 0.2, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   // C28：路口南側分岔的中線一排橘色車阻；位置照 C28 校正後的拍攝點（96.5, 79）看過去推的，見 docs/技術規範.md 第 9 節第 116 條。
-  bollards: list({ from: point(91.0, 68.9), to: point(97.4, 76.5), count: 7, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) }),
+  // 第 140 條（照 E2、E3）：沿斜紋槽化區西南緣（分岔中線）延長到 20 公尺、約 1.8 公尺一支，槽化區沿新興路那一緣再一排。
+  bollards: list(
+    { from: point(90.8, 68.8), to: point(103.0, 83.2), count: 11, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    { from: point(93.0, 65.9), to: point(100.4, 64.4), count: 5, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+  ),
   // C28：左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，沿路邊白線外 1 公尺；擋土牆本身是墊高地（C28_YARD）的牆面，矮牆坐在院子地面上（perch：往院子裡取地面高的距離，inset：矮牆中心離牆面）。見 docs/技術規範.md 第 9 節第 126、132 條。
   // 照片：矮牆是灰色水泥，上緣一排密集的短圓柱（柱比縫寬），總高不變 0.68（第 132 條）：見第 135 條。
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), baluster: Object.freeze({ size: 0.1, height: 0.16, every: 0.16, sides: 8 }), cap: Object.freeze({ height: 0.07, thick: 0.24 }) }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   // C03 花台後約 3 公尺的藍灰色庭園燈（見 docs/技術規範.md 第 9 節第 137 條）。
   gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }),
+  // 第 140 條：位置是從 C17～C20（2018 年上傳者環景，朝向不準）與 C13、E8 的角度推的，誤差約 2～4 公尺；見 docs/技術規範.md 第 9 節第 140 條。
+  pavilions: list({ at: point(-70.5, 64), facing: point(-0.87, 0.5), size: point(8, 3.2), bay: 2.7, post: 0.15, height: 2.5, sink: 0.3, rise: 0.6, eave: 0.4, roof: 0.08, beam: 0.16, table: Object.freeze([1.4, 0.75, 0.8]) }),
+  parkBenches: list({ at: point(66.2, 67.4), facing: point(0.5, 0.87), length: 1.6, seat: 0.43, depth: 0.45, slats: 5, slat: 0.035, leg: 0.05, back: Object.freeze({ slats: 3, height: 0.38, from: 0.08, tilt: 0.2, lean: 0.03 }) }),
+  tirePosts: list({ at: point(-73.6, 88.2), tire: 0.3, tube: 0.1, radius: 0.04, height: 1.25 }, { at: point(-70.2, 93.1), tire: 0.3, tube: 0.1, radius: 0.04, height: 1.25 }),
+  railings: list({ from: point(-74.3, 101.0), to: point(-64.9, 94.8), height: 1.0, post: 2.0, postSize: 0.06, picket: 0.16, bar: 0.025, bars: Object.freeze([0.12, 0.96]) }),
   obstacle: 0.35,
   stops: STAIR_STOPS,
 });

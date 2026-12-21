@@ -17,7 +17,8 @@ export const CURB_PARKING = Object.freeze({
   }),
 });
 
-export const PAINT_KINDS = Object.freeze({ box: 0, zebra: 1, bays: 2, line: 3 });
+// 斜停車格 "slant"：規則見 docs/技術規範.md 第 9 節第 143 條。
+export const PAINT_KINDS = Object.freeze({ box: 0, zebra: 1, bays: 2, line: 3, slant: 4 });
 
 export const STREET_PAINT_LOOK = Object.freeze({
   lift: 0.052,
@@ -29,6 +30,7 @@ export const STREET_PAINT_LOOK = Object.freeze({
   boxEvery: 2.2,
   zebra: Object.freeze([0.45, 0.45]),
   dash: 0.5,
+  slant: 0.62,
   wear: Object.freeze({ scale: 3.1, from: 0.2, to: 0.7, keep: 0.82 }),
   roughness: 0.62,
   opacity: 1,
@@ -39,12 +41,8 @@ const word = (text, x, z, yaw) => Object.freeze({ text, at: at(x, z), yaw });
 export const ROAD_TEXT_LOOK = Object.freeze({ size: Object.freeze([1.3, 6]), aspect: 2.4, ink: 0xf1f0ea, lift: 0.056 });
 
 export const ROAD_TEXT = Object.freeze({
-  // 規則見 docs/技術規範.md 第 9 節第 138 條（看台背面那段的路名字拿掉）。
+  // 規則見 docs/技術規範.md 第 9 節第 138、141 條（路名字是街景軟體的標籤，全部拿掉；「慢」是漆在路上的，保留）。
   meilun: Object.freeze([
-    word("路權民", 149.1, -330.8, -0.663),
-    word("路權民", 90.9, -258.3, -0.663),
-    word("路權民", 105.5, -276.97, -0.663),
-    word("路岸海", 181.3, -108.2, 2.392),
     word("慢", 199.7, -128.1, 2.392),
     word("慢", 226.9, -157.4, 2.392),
   ]),
@@ -54,8 +52,8 @@ export const STREET_PAINT = Object.freeze({
   meilun: Object.freeze([
     mark("box", [-67.6, -48.1], [-56.4, -62.3], 2.9),
     mark("line", [-91.0, -20.8], [-35.5, -91.6], 0.15),
-    mark("bays", [-86.6, -23.6], [-67.5, -48.0], 2.6, 2.5),
-    mark("bays", [-56.4, -62.2], [-37.2, -86.6], 2.6, 2.5),
+    mark("slant", [-86.21, -23.29], [-67.11, -47.69], 3.6, 2.9),
+    mark("slant", [-56.01, -61.89], [-36.81, -86.29], 3.6, 2.9),
     mark("box", [93.6, -259.9], [103.1, -271.9], 5.5),
     mark("line", [104.2, -269.2], [121.5, -255.6], 0.15, 0, "red"),
     mark("line", [100.1, -264.0], [117.5, -250.4], 0.15, 0, "red"),

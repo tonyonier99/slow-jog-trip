@@ -57,10 +57,10 @@ const LIBRARY_RAMP_PADS = list(
 );
 const LIBRARY_NORTH_PADS = list(
   ...LIBRARY_RAMP_PADS,
-  pad(-26, 214.45, 0, [-7, 7], [-2.55, 2.55], 0.6, 2.85, 15, -1),
+  pad(-26, 214.45, 0, [-6.2, 6.2], [-2.55, 2.55], 0.6, 2.85, 15, -1),
   pad(-26, 219.25, 0, [-26.5, 26.5], [-2.3, 2.3], 2.85, 2.85, 0, 1),
   pad(-26, 213.45, 0, [-26.5, 26.5], [-3.55, 3.55], 0.6, 0.6, 0, 1),
-  pad(-26, 209.22, 0, [-20, 20], [-0.68, 0.68], 0, 0.6, 4, -1),
+  pad(-26, 209.22, 0, [-11.5, 11.5], [-0.68, 0.68], 0, 0.6, 4, -1),
 );
 
 // 見 docs/技術規範.md 第 9 節第 95 條「台階要能走」：原本只有外觀、走上去會穿過去的台階補上高度（尺寸與 campusHallModels.js、campusModelConfig.js 同一組）。
@@ -150,10 +150,12 @@ const ENTRY_STOPS = list(at(-87.7, 172.05), at(-87.7, 180.55), at(93.55, 174.05)
 // 見 docs/技術規範.md 第 9 節第 130 條「文華北段長花台」：campusModelConfig.js 的 WENHWA_NORTH_MODELS 第一塊（高 1.05、寬 1.9），原本走得穿。
 const WENHWA_PLANTER = line([-276.09, -97.25], [-274.19, -97.25], [-272.42, -47.45], [-274.32, -47.45]);
 const rect = (x0, z0, x1, z1) => line([x0, z0], [x1, z0], [x1, z1], [x0, z1]);
+// 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：台階收窄後兩側台階牆（6.2～7.4）與下段兩側花台（11.5～20，台階前 1.3 公尺）不能走進去；與 campusModelConfig.js 的 LIB_STEPS 同一組。
+const LIBRARY_STEP_SOLIDS = list(rect(-33.4, 211.9, -32.2, 217.0), rect(-19.8, 211.9, -18.6, 217.0), rect(-46.0, 208.6, -37.5, 209.9), rect(-14.5, 208.6, -6.0, 209.9));
 // 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：田徑場兩座足球門、北側小球場兩座足球門（含門口，整座不能進）、理學東攀岩塔 1.1 公尺高的台座。
 const GOAL_SOLIDS = list(rect(47.3, -4.75, 49.4, 2.75), rect(-49.4, -2.75, -47.3, 4.75), rect(-78.5, 58.4, -71.0, 60.9), rect(-64.4, 58.3, -56.9, 60.9));
 const CLIMB_PLINTH = rect(-89.8, -39.3, -81.7, -31.3);
-const ENTRY_SOLIDS = Object.freeze([line([90.6, 189.8], [92.2, 189.8], [92.2, 194.8], [90.6, 194.8]), line([-240.8, -27.4], [-234.4, -27.4], [-234.4, -26], [-240.8, -26]), WENHWA_PLANTER, ...GOAL_SOLIDS, CLIMB_PLINTH]);
+const ENTRY_SOLIDS = Object.freeze([line([90.6, 189.8], [92.2, 189.8], [92.2, 194.8], [90.6, 194.8]), line([-240.8, -27.4], [-234.4, -27.4], [-234.4, -26], [-240.8, -26]), WENHWA_PLANTER, ...GOAL_SOLIDS, CLIMB_PLINTH, ...LIBRARY_STEP_SOLIDS]);
 
 const bench = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
 
@@ -170,6 +172,8 @@ export const RENYAN_DAIS = Object.freeze({
   rail: Object.freeze({ look: "steel", height: 0.9, every: 1.6, post: 0.03, sides: 8, bar: 0.045, bars: Object.freeze([0.5, 1]), inset: 0.18 }),
   railed: list({ side: "south", span: span(-84, -60.5) }, { side: "south", span: span(-49.5, -22) }, { side: "west", span: span(142, 172.6) }, { side: "west", span: span(180, 195) }, { side: "east", span: span(142, 164.5) }, { side: "east", span: span(171.5, 195) }),
   hedge: Object.freeze({ line: line([-48.3, 194.1], [-27.1, 194.1]), scale: 0.75, lift: 0 }),
+  // 見 docs/技術規範.md 第 9 節第 139 條「人言平台」：B73 台階西側牆頂後是一整排綠籬（原本只有東側）。
+  westHedge: Object.freeze({ line: line([-83, 194.1], [-61.8, 194.1]), scale: 0.85, lift: 0 }),
 });
 const planter = (x0, z0, x1, z1, look = "concrete") => Object.freeze({ look, capped: true, ring: line([x0, z0], [x0, z1], [x1, z1], [x1, z0]) });
 
@@ -229,7 +233,8 @@ export const PLAZA_SITES = Object.freeze({
 
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
 export const RENYAN_PLAZA_DRESS = Object.freeze({
-  benches: list(bench(-77, 177.3, SOUTH), bench(-66, 177.3, SOUTH), bench(-77, 185.1, NORTH), bench(-66, 185.1, NORTH)),
-  bins: list(at(-61, 177.5), at(-82, 184)),
-  lamps: list(at(-71.5, 170.5), at(-71.5, 181.2), at(-58, 181.2), at(-58, 192)),
+  // 見 docs/技術規範.md 第 9 節第 142 條「人言廣場草地」：草地移到西半，長椅、垃圾桶、庭園燈以 x −55 鏡射到東半。
+  benches: list(bench(-33, 177.3, SOUTH), bench(-44, 177.3, SOUTH), bench(-33, 185.1, NORTH), bench(-44, 185.1, NORTH)),
+  bins: list(at(-49, 177.5), at(-28, 184)),
+  lamps: list(at(-38.5, 170.5), at(-38.5, 181.2), at(-52, 181.2), at(-52, 192)),
 });

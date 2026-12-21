@@ -2,12 +2,16 @@
 // 見 docs/技術規範.md 第 9 節第 118 條「樹」：南洋杉照 B52、B54 收窄（squash 是水平方向的比例）。
 const ARAUCARIA_SQUASH = 0.75;
 const SLIM_BROADLEAF_SQUASH = 0.6;
-const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, ...(kit === "araucaria" ? { squash: ARAUCARIA_SQUASH } : {}) });
+// 見 docs/技術規範.md 第 9 節第 139 條「南洋杉」：B52、B54 南洋杉是很深的墨綠，遊戲裡比照片亮約四成，葉色整體壓暗。
+const ARAUCARIA_DIM = 0.62;
+const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, ...(kit === "araucaria" ? { squash: ARAUCARIA_SQUASH, dim: ARAUCARIA_DIM } : {}) });
 // 見 docs/技術規範.md 第 9 節第 136 條「龍柏」：改用自己烘焙的龍柏組（tools/campus_trees.json 的 juniper_src，模型高 5 公尺），不再借松樹收窄。
 const JUNIPER_SCALE = 0.9;
 const juniper = (x, z) => tree(x, z, "juniper", JUNIPER_SCALE);
 const WENHWA_CONIFERS = Object.freeze([[-274, 117, 0.95], [-274, 123, 0.85], [-274, 129, 1.0], [-274, 175, 0.9], [-273, 180, 0.95]]);
 const slimBroadleaf = (x, z, scale) => Object.freeze({ ...tree(x, z, "canopy", scale), squash: SLIM_BROADLEAF_SQUASH });
+// 見 docs/技術規範.md 第 9 節第 139 條「人言平台」：兩棵圓冠樹原本種在平台南牆線上（z 195），退到牆前地面；東邊那棵讓開台階口（x −60.5～−49.5）。
+const RENYAN_FRONT_TREE_Z = 198.8;
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
 const young = (x, z, scale = 0.7) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, pit: "soil", stake: true });
 const PLAZA_TREES = Object.freeze([
@@ -16,8 +20,7 @@ const PLAZA_TREES = Object.freeze([
   young(-190, -88, 0.75),
   young(-154, -88, 0.75),
   ...[-46, -38, -14, -6].map((x) => tree(x, 211, "banyan", 0.85)),
-  tree(-78, 195, "round", 1.2),
-  tree(-62, 195, "round", 1.2),
+  ...[-78, -66].map((x) => tree(x, RENYAN_FRONT_TREE_Z, "round", 1.2)),
 ]);
 
 // 見 docs/技術規範.md 第 9 節第 95 條「大草坪」（第 113 條：圓冠樹照 B83 放大約三成）：B83（2026）與空拍 R05 草坪內散植松類與闊葉樹，原本只有邊緣一圈；位置避開踩出來的小徑（推測）。

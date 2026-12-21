@@ -43,17 +43,25 @@ function home(buffers, building) {
 const WIN_FRAME = new THREE.Color(WIN.frame);
 const WIN_LOUVER = new THREE.Color(WIN.louver);
 
-function pushCottageWindow(buffers, frame, middle) {
-  const { width, sill, height, bar, proud, pane } = WIN;
+function pushCottageWindow(buffers, frame, middle, size = WIN) {
+  const { bar, proud, pane } = WIN;
+  const { width, sill, height } = size;
   const [left, right, top] = [middle - width / 2, middle + width / 2, sill + height];
   pushBox(buffers, frame, [left, right], [sill, top], [0, pane], WIN_LOUVER);
   [[left, left + bar], [right - bar, right], [middle - bar / 2, middle + bar / 2]].forEach((span) => pushBox(buffers, frame, span, [sill, top], [0, proud], WIN_FRAME));
   [[sill, sill + bar], [top - bar, top]].forEach((rise) => pushBox(buffers, frame, [left, right], rise, [0, proud], WIN_FRAME));
 }
 
+// WIN.bank：夠長的牆面改放一排相連的大窗（照 E1 臨路那面四扇百葉鋁窗連成一排）；見 docs/技術規範.md 第 9 節第 140 條。
+function pushWindowBank(buffers, frame, edge, bank) {
+  const start = edge.length * bank.at - ((bank.count - 1) * bank.pitch) / 2;
+  for (let index = 0; index < bank.count; index += 1) pushCottageWindow(buffers, frame, start + index * bank.pitch, bank);
+}
+
 function pushCottageWindows(buffers, building) {
   building.edges.filter((edge) => edge.length >= WIN.minEdge).forEach((edge) => {
     const frame = frameOf(edge);
+    if (WIN.bank && edge.length >= WIN.bank.minEdge) return pushWindowBank(buffers, frame, edge, WIN.bank);
     const count = Math.max(1, Math.floor(edge.length / WIN.bay));
     for (let index = 0; index < count; index += 1) pushCottageWindow(buffers, frame, ((index + 0.5) * edge.length) / count);
   });

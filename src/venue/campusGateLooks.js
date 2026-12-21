@@ -3,6 +3,8 @@ import { QUALITY } from "../quality.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { GATE_APRON, GATE_BARS, GATE_LOOK } from "./campusGateConfig.js";
 import { groundMaterials } from "./campusGroundsLooks.js";
+import { noticeMaterial } from "./noticeBoard.js";
+import { NOTICE_BOARD } from "./noticeBoardConfig.js";
 import { withWeathering } from "./weathering.js";
 import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 
@@ -24,10 +26,11 @@ function weathered(textures, material, name) {
   return withWeathering(material, name, WEATHER_PROFILES[name], { bump: QUALITY.id !== "low", surface, maps: surface ? textures.set(surface.texture) : null });
 }
 
-export function createGateMaterials(textures) {
+export function createGateMaterials(textures, notices = false) {
   const makeLook = (look) => weathered(textures, baseOf(textures, look), look.weather);
   const looks = Object.entries(GATE_LOOK).map(([key, look]) => [key, makeLook(look)]);
-  return Object.fromEntries([...looks, ["bars", chainLinkMaterial(GATE_BARS.color, GATE_BARS, "campus-gate-bars")], ...Object.entries(groundMaterials(makeLook))]);
+  const notice = notices ? [[NOTICE_BOARD.material, noticeMaterial()]] : [];
+  return Object.fromEntries([...looks, ["bars", chainLinkMaterial(GATE_BARS.color, GATE_BARS, "campus-gate-bars")], ...Object.entries(groundMaterials(makeLook)), ...notice]);
 }
 
 export function apronMaterial(textures) {

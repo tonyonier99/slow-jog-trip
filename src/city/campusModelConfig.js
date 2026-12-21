@@ -1,11 +1,12 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
-import { REC_NORTH } from "./campusMassConfig.js";
+import { RAMP_RAIL_BARS, REC_NORTH } from "./campusMassConfig.js";
 import { libSecond, recSecond } from "./campusFacadeSecond.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
 // 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：圖書館玻璃照 R03、B64 調深（原本偏淺灰藍）；行政大樓圓弧凸窗牆照 R07 偏米白。
-const LIB = Object.freeze({ glass: 0x5f7682, bar: 0xc4c7c4, pier: 0xaeafab, wall: 0xa8a9a5, flank: 0xbdbcb6, canopy: 0x7d8388, canopyEdge: 0xc9cbcb, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7 });
+// 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：北面實牆、壁柱、屋頂實牆照 R03 改淺灰白。
+const LIB = Object.freeze({ glass: 0x5f7682, bar: 0xc4c7c4, pier: 0xdcdcd7, wall: 0xe4e4df, flank: 0xeeece6, canopy: 0xb3b8bb, canopyEdge: 0xd6d9da, strut: 0x9ea3a6, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7, door: 0x353d43, doorBar: 0xa3a7a8, planter: 0xb9b8b2 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：B64（2026）西面柱與門框牆是白的，西面另用 westPier／westWall；北面 B65（2010）是金屬柱，不改。
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
@@ -18,10 +19,12 @@ export const LIB_WEST_STEPS = Object.freeze({ span: pair(-8, 8), count: 6, rise:
 // 見 docs/技術規範.md 第 9 節第 95 條「圖書館北面入口」（R03：大台階兩側沿台基的無障礙坡道＋不鏽鋼扶手、台基邊欄杆；東側照西側推測；高度改照第 97 條）。
 // 見 docs/技術規範.md 第 9 節第 97 條「圖書館北面台階」：R03 數得到上段約 15 級、下段 4～5 級，台基約 2.85 公尺（原本 1.4）。
 const LIB_STAIR = Object.freeze({ podium: 2.85, landing: 0.6, rise: 0.15, run: 0.34, upper: 15, lower: 4 });
+// 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：台階收窄集中在門前（上段半寬 6.2、下段 11.5），兩側花台。與 campusPlazaConfig.js 的 LIBRARY_NORTH_PADS、campusGroundsConfig.js 的 LIB_PLANTERS 同一組。
+export const LIB_STEPS = Object.freeze({ upper: 6.2, lower: 11.5, cheek: 7.4, planter: pair(11.5, 20), planterOut: pair(11.6, 12.9), planterTop: 0.75 });
 const LIB_RAIL = Object.freeze({ height: 0.9, every: 1.5, post: 0.05, bar: 0.05, inset: 0.08, color: LIB.rail });
 // 見 docs/技術規範.md 第 9 節第 133 條「坡道」：原本一段 19.1 公尺爬 2.25（11.8%）改成兩段折返＋轉折平台與頂端平台，兩段都 8%、兩側扶手（與 campusPlazaConfig.js 的 LIBRARY_RAMP_PADS 同一組尺寸）。
 export const LIB_RAMP = Object.freeze({ inner: pair(4.5, 5.8), outer: pair(5.8, 7.1), turn: pair(7.4, 9.0), top: pair(19.6, 21.2), end: 26.5, mid: 2.0 });
-const LIB_RAMP_RAIL = Object.freeze({ ...LIB_RAIL, both: true });
+const LIB_RAMP_RAIL = Object.freeze({ ...LIB_RAIL, bars: RAMP_RAIL_BARS, both: true });
 const libRamp = (span, rise, reach) => ({ kind: "ramp", near: LIB_NEAR, span, rise, out: reach, color: LIB.step, rail: LIB_RAMP_RAIL });
 const libGuard = (span, level = LIB_STAIR.podium, t = 4.42) => ({ kind: "guard", near: LIB_NEAR, span, levels: list(level), t, height: 1.1, bar: 0.05, post: 0.05, every: 1.6, mid: 0.5, color: LIB.rail });
 const libPad = (span, top, reach) => ({ kind: "panel", near: LIB_NEAR, span, y: pair(0, top), out: reach, color: LIB.step });
@@ -43,21 +46,49 @@ function libRampSide(sign) {
 }
 const LIB_RAMPS = list(...libRampSide(1), ...libRampSide(-1));
 
+// 見 docs/技術規範.md 第 9 節第 139 條「圖書館入口」：R01 兩側實牆約占中央玻璃的四成、中央玻璃只有兩根細高柱、雨遮是兩端低兩峰高中間略凹的薄金屬波浪板，靠柱上斜撐懸挑。
+// 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：雨遮貼在大門正上方（台基上約一層樓）、寬只到中央開間，架在門前兩根細柱上；門頂一道橫樑、門扇深色；兩道實牆加寬加厚直通屋頂；屋頂實牆加寬加高、往前。
+const LIB_ENTRY = Object.freeze({ flank: 5.4, glassHalf: pair(-6.2, 6.4), cols: list(-2.4, 2.0), col: 0.42, colOut: pair(0.16, 0.62), pierSide: 8.83, flankOut: pair(0, 1.6) });
+const LIB_DOOR = Object.freeze({ y: pair(LIB_STAIR.podium, 5.85), lintel: pair(5.85, 6.2), out: pair(0.17, 0.24), lintelOut: pair(0, 0.4), cols: 6 });
+const LIB_CANOPY = Object.freeze({ span: pair(-6.9, 7.1), profile: list(pair(0, 6.3), pair(0.25, 7.0), pair(0.5, 6.6), pair(0.75, 7.0), pair(1, 6.3)), depth: 3.6, thick: 0.08, edge: Object.freeze({ out: 0.06, thick: 0.14 }) });
+const LIB_ATTIC = Object.freeze({ span: pair(-13.5, 13.5), y: pair(12.8, 18.2), out: pair(-8, -0.6) });
+function canopyAt(s) {
+  const [s0, s1] = LIB_CANOPY.span;
+  const share = (s - s0) / (s1 - s0);
+  const points = LIB_CANOPY.profile;
+  const index = Math.max(1, points.findIndex(([at]) => at >= share));
+  const [[a0, y0], [a1, y1]] = [points[index - 1], points[index]];
+  return y0 + ((y1 - y0) * (share - a0)) / (a1 - a0);
+}
+const libStrut = (s, ds) => ({ from: [s, 5.4, 0.62], to: [s + ds, canopyAt(s + ds), 2.7] });
+const LIB_ENTRY_MODELS = list(
+  { kind: "piers", near: LIB_NEAR, span: pair(-26.5, -LIB_ENTRY.pierSide), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
+  { kind: "piers", near: LIB_NEAR, span: pair(LIB_ENTRY.pierSide, 26.5), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
+  { kind: "panel", near: LIB_NEAR, span: pair(LIB_ENTRY.glassHalf[0] - LIB_ENTRY.flank, LIB_ENTRY.glassHalf[0]), y: pair(0, 12.8), out: LIB_ENTRY.flankOut, color: LIB.flank },
+  { kind: "panel", near: LIB_NEAR, span: pair(LIB_ENTRY.glassHalf[1], LIB_ENTRY.glassHalf[1] + LIB_ENTRY.flank), y: pair(0, 12.8), out: LIB_ENTRY.flankOut, color: LIB.flank },
+  ...LIB_ENTRY.cols.map((s) => ({ kind: "panel", near: LIB_NEAR, span: pair(s - LIB_ENTRY.col / 2, s + LIB_ENTRY.col / 2), y: pair(0, 12.8), out: LIB_ENTRY.colOut, color: LIB.pier })),
+  { kind: "grid", near: LIB_NEAR, span: LIB_ENTRY.glassHalf, y: LIB_DOOR.y, out: LIB_DOOR.out, glass: LIB.door, barColor: LIB.doorBar, bar: 0.1, cols: LIB_DOOR.cols, rows: 1, fixed: true },
+  { kind: "panel", near: LIB_NEAR, span: LIB_ENTRY.glassHalf, y: LIB_DOOR.lintel, out: LIB_DOOR.lintelOut, color: LIB.flank, fixed: true },
+  { kind: "gull", near: LIB_NEAR, span: LIB_CANOPY.span, profile: LIB_CANOPY.profile, depth: LIB_CANOPY.depth, thick: LIB_CANOPY.thick, color: LIB.canopy, edge: Object.freeze({ ...LIB_CANOPY.edge, color: LIB.canopyEdge }), post: 0, inset: 0, posts: list(), fixed: true },
+  { kind: "struts", near: LIB_NEAR, span: pair(0, 0), struts: list(...LIB_ENTRY.cols.flatMap((s) => [libStrut(s, -1.4), libStrut(s, 1.4)])), size: 0.09, color: LIB.strut, fullOnly: true, fixed: true },
+);
+const libPlanter = (sign) => ({ kind: "panel", near: LIB_NEAR, span: sign > 0 ? LIB_STEPS.planter : mirror(LIB_STEPS.planter), y: pair(0, LIB_STEPS.planterTop), out: LIB_STEPS.planterOut, color: LIB.planter });
+const libCheek = (sign, y, out) => ({ kind: "panel", near: LIB_NEAR, span: sign > 0 ? pair(LIB_STEPS.upper, LIB_STEPS.cheek) : pair(-LIB_STEPS.cheek, -LIB_STEPS.upper), y, out, color: LIB.podium });
+
 export const LIBRARY_MODELS = list(
   { kind: "grid", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 24, rows: 6 },
-  { kind: "piers", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
-  { kind: "panel", near: LIB_NEAR, span: pair(-13.5, -6.2), y: pair(0, 12.8), out: pair(0, 1.25), color: LIB.flank },
-  { kind: "panel", near: LIB_NEAR, span: pair(6.4, 11.2), y: pair(0, 12.8), out: pair(0, 1.25), color: LIB.flank },
-  { kind: "gull", near: LIB_NEAR, span: pair(-6.6, 6.6), profile: list(pair(0, 7.15), pair(0.22, 6.2), pair(0.5, 6.9), pair(0.78, 6.2), pair(1, 7.15)), depth: 5.2, thick: 0.16, color: LIB.canopy, edge: Object.freeze({ out: 0.12, thick: 0.32, color: LIB.canopyEdge }), post: 0.24, inset: 0.7, posts: list(0.08, 0.5, 0.92) },
-  { kind: "rails", near: LIB_NEAR, span: pair(-7, 7), at: list(0.015, 0.5, 0.985), count: LIB_STAIR.upper, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 4.5, base: LIB_STAIR.landing, height: 0.9, bar: 0.06, post: 0.05, color: LIB.rail },
+  ...LIB_ENTRY_MODELS,
+  { kind: "rails", near: LIB_NEAR, span: pair(-LIB_STEPS.upper, LIB_STEPS.upper), at: list(0.015, 0.5, 0.985), count: LIB_STAIR.upper, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 4.5, base: LIB_STAIR.landing, height: 0.9, bar: 0.06, post: 0.05, color: LIB.rail },
   { kind: "panel", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, LIB_STAIR.podium), out: pair(0, 4.5), color: LIB.podium },
-  { kind: "steps", near: LIB_NEAR, span: pair(-7, 7), count: LIB_STAIR.upper, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 4.5, base: LIB_STAIR.landing, color: LIB.step },
+  { kind: "steps", near: LIB_NEAR, span: pair(-LIB_STEPS.upper, LIB_STEPS.upper), count: LIB_STAIR.upper, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 4.5, base: LIB_STAIR.landing, color: LIB.step },
   { kind: "panel", near: LIB_NEAR, span: pair(-26.5, 26.5), y: pair(0, LIB_STAIR.landing), out: pair(4.5, 11.6), color: LIB.podium },
-  { kind: "steps", near: LIB_NEAR, span: pair(-20, 20), count: LIB_STAIR.lower, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 11.6, color: LIB.step },
-  { kind: "panel", near: LIB_NEAR, span: pair(-7.4, -7), y: pair(0, 2.4), out: pair(4.5, 7.6), color: LIB.podium },
-  { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 2.4), out: pair(4.5, 7.6), color: LIB.podium },
-  { kind: "panel", near: LIB_NEAR, span: pair(-7.4, -7), y: pair(0, 1.5), out: pair(7.6, 9.6), color: LIB.podium },
-  { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 1.5), out: pair(7.6, 9.6), color: LIB.podium },
+  { kind: "steps", near: LIB_NEAR, span: pair(-LIB_STEPS.lower, LIB_STEPS.lower), count: LIB_STAIR.lower, rise: LIB_STAIR.rise, run: LIB_STAIR.run, from: 11.6, color: LIB.step },
+  libCheek(-1, pair(0, 2.4), pair(4.5, 7.6)),
+  libCheek(1, pair(0, 2.4), pair(4.5, 7.6)),
+  libCheek(-1, pair(0, 1.5), pair(7.6, 9.6)),
+  libCheek(1, pair(0, 1.5), pair(7.6, 9.6)),
+  libPlanter(-1),
+  libPlanter(1),
   { kind: "grid", near: LIB_EAST, span: LIB_EAST_SPAN, y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
   { kind: "piers", near: LIB_EAST, span: LIB_EAST_SPAN, y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
   { kind: "panel", near: LIB_EAST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.wall },
@@ -72,31 +103,36 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, 5.6), y: pair(7.3, 8.0), out: pair(0, 1.2), color: LIB.frame },
   // 見 docs/技術規範.md 第 9 節第 118 條「圖書館門廳」：B64 西面入口右側的藍綠色直幅（純色，不寫字）。
   { kind: "panel", near: LIB_WEST, span: pair(6.2, 8.2), y: pair(1.6, 11.2), out: pair(0.96, 1.02), color: LIB.banner },
-  { kind: "panel", near: LIB_NEAR, span: pair(-15, 15), y: pair(12.8, 18.6), out: pair(-9, -3.2), color: LIB.wall },
+  { kind: "panel", near: LIB_NEAR, span: LIB_ATTIC.span, y: LIB_ATTIC.y, out: LIB_ATTIC.out, color: LIB.wall },
   ...LIB_RAMPS,
   ...libSecond(LIB_NEAR, LIB_EAST, LIB_EAST_SPAN),
 );
 
-const ADMIN = Object.freeze({ wall: 0xeceae4, bay: 0xe6dfcf, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xe6e4de, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
+// 見 docs/技術規範.md 第 9 節第 142 條「行政大樓」：門廊實牆與柱照 R07 改白。
+const ADMIN = Object.freeze({ wall: 0xf3f2ee, bay: 0xe6dfcf, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xf1f0eb, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
 const ADMIN_NEAR = pair(-219.9, 249.8);
-const ADMIN_ROWS = list(pair(3.7, 5.65), pair(6.95, 8.9));
-const adminBay = (span) => ({ kind: "bay", near: ADMIN_NEAR, span, y: pair(0, 10.4), from: 0, bulge: 1.8, facets: 12, wall: ADMIN.bay, glass: ADMIN.glass, rows: ADMIN_ROWS, inset: 0.02, frames: Object.freeze({ color: ADMIN.frame, width: 0.07 }) });
-const adminRibbon = ([low, high]) => ({ kind: "grid", near: ADMIN_NEAR, span: pair(-5.4, 5.4), y: pair(low, high), out: pair(1.4, 1.46), glass: ADMIN.glass, barColor: ADMIN.frame, bar: 0.07, cols: 9, rows: 2 });
-const adminColumn = (s0) => ({ kind: "panel", near: ADMIN_NEAR, span: pair(s0, s0 + 0.34), y: pair(0.3, 3.1), out: pair(6.85, 7.19), color: ADMIN.column });
+const ADMIN_ROWS = list(pair(3.95, 5.65), pair(6.95, 8.65));
+// 見 docs/技術規範.md 第 9 節第 139 條「行政大樓入口」：R07、R15 中央是一座二、三樓的圓弧凸窗（每層 6 扇窗、頂上「行政大樓」字）夾在兩道凸出的實牆之間，一樓是四根細方柱撐的平頂門廊、門兩側鏤空花磚。
+export const ADMIN_FRONT = Object.freeze({ bay: 3.4, flank: 6.2, proud: 1.2, bulge: 2.2, top: 10.6, porch: 7.6, porchOut: 7.6, stepFrom: 1.4, columns: list(-7.2, -3.8, 3.8, 7.2), column: 0.32, slitHalf: pair(4.35, 5.25), screenHalf: pair(1.7, 2.6) });
+const F = ADMIN_FRONT;
+const adminColumn = (s) => ({ kind: "panel", near: ADMIN_NEAR, span: pair(s - F.column / 2, s + F.column / 2), y: pair(0.3, 3.1), out: pair(F.porchOut - 0.5, F.porchOut - 0.5 + F.column), color: ADMIN.column });
+const adminSlit = (sign) => ({ kind: "grid", near: ADMIN_NEAR, span: sign > 0 ? F.slitHalf : mirror(F.slitHalf), y: pair(ADMIN_ROWS[0][0], ADMIN_ROWS[1][1]), out: pair(F.proud, F.proud + 0.06), glass: ADMIN.glass, barColor: ADMIN.frame, bar: 0.07, cols: 1, rows: 3 });
+const adminScreen = (sign) => ({ kind: "grid", near: ADMIN_NEAR, span: sign > 0 ? F.screenHalf : mirror(F.screenHalf), y: pair(0.3, 2.9), out: pair(F.proud, F.proud + 0.08), glass: ADMIN.door, barColor: ADMIN.screen, bar: 0.09, cols: 3, rows: 8 });
 
 export const ADMIN_MODELS = list(
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-5.4, 5.4), y: pair(0, 10.4), out: pair(0, 1.4), color: ADMIN.wall },
-  adminBay(pair(-8.6, -5.0)),
-  adminBay(pair(5.0, 8.6)),
-  ...ADMIN_ROWS.map(adminRibbon),
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.6, 7.6), y: pair(3.1, 3.62), out: pair(1.4, 7.6), color: ADMIN.wall },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.3, 7.3), y: pair(3.0, 3.1), out: pair(1.4, 7.3), color: ADMIN.soffit },
-  ...[-7.15, -2.45, 2.11, 6.81].map(adminColumn),
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.25, -7.05), y: pair(0.3, 3.0), out: pair(1.4, 4.6), color: ADMIN.screen },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(7.05, 7.25), y: pair(0.3, 3.0), out: pair(1.4, 4.6), color: ADMIN.screen },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.9, 7.9), y: pair(0, 0.15), out: pair(1.4, 8.0), color: ADMIN.step },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.6, 7.6), y: pair(0.15, 0.3), out: pair(1.4, 7.6), color: ADMIN.step },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-1.6, 1.6), y: pair(0.3, 2.7), out: pair(1.4, 1.48), color: ADMIN.door },
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.flank, F.flank), y: pair(0, F.top), out: pair(0, F.proud), color: ADMIN.wall },
+  { kind: "bay", near: ADMIN_NEAR, span: pair(-F.bay, F.bay), y: pair(3.62, F.top), from: F.proud, bulge: F.bulge, facets: 12, wall: ADMIN.bay, glass: ADMIN.glass, rows: ADMIN_ROWS, inset: 0.12, frames: Object.freeze({ color: ADMIN.frame, width: 0.07 }) },
+  adminSlit(1),
+  adminSlit(-1),
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.porch, F.porch), y: pair(3.1, 3.62), out: pair(F.proud, F.porchOut), color: ADMIN.wall },
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.porch + 0.3, F.porch - 0.3), y: pair(3.0, 3.1), out: pair(F.proud, F.porchOut - 0.3), color: ADMIN.soffit },
+  ...F.columns.map(adminColumn),
+  adminScreen(1),
+  adminScreen(-1),
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.9, 7.9), y: pair(0, 0.15), out: pair(F.stepFrom, F.porchOut + 0.4), color: ADMIN.step },
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-7.6, 7.6), y: pair(0.15, 0.3), out: pair(F.stepFrom, F.porchOut), color: ADMIN.step },
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.flank, F.flank), y: pair(0.15, 0.3), out: pair(F.proud, F.stepFrom), color: ADMIN.step },
+  { kind: "panel", near: ADMIN_NEAR, span: pair(-1.6, 1.6), y: pair(0.3, 2.7), out: pair(F.proud, F.proud + 0.08), color: ADMIN.door },
 );
 
 const QIU_NEAR = pair(-93.5, 277.4);
@@ -141,13 +177,19 @@ const SCI_LOBBY = SCI_FACE;
 const SCI_LOBBY_AT = 24;
 const lobbySpan = (from, to) => pair(SCI_LOBBY_AT + from, SCI_LOBBY_AT + to);
 
+// 見 docs/技術規範.md 第 9 節第 142 條「科航館」：R09 字牌那面牆幾乎沒有窗（只有上下兩道寬約 4.8 公尺的橫向百葉＋頂上一道窗），百葉是淺框深色橫條；門廳上方每層一道外伸遮陽板。
+const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(0, 0.015), color: 0xf1f1ed });
+const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.02, 0.12) });
+const sciGrille = (y, glass = SCI.louver, rows = SCI_GRILLE.rows) => ({ kind: "grid", near: SCI_FACE, span: SCI_GRILLE.span, y, out: SCI_GRILLE.out, glass, barColor: SCI_GRILLE.bar, bar: 0.06, cols: 1, rows });
 export const SCI_MODELS = list(
   { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
   { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, 6.4), y: pair(7.6, 7.85), out: pair(0, 3.2), color: SCI.canopy },
   { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.post },
-  { kind: "panel", near: SCI_FACE, span: pair(-3.6, 3.6), y: pair(3.1, 3.8), out: pair(0.02, 0.12), color: SCI.louver },
-  { kind: "panel", near: SCI_FACE, span: pair(-3.6, 3.6), y: pair(6.5, 7.2), out: pair(0.02, 0.12), color: SCI.louver },
-  { kind: "panel", near: SCI_FACE, span: pair(-3.4, 3.4), y: pair(9.6, 10.6), out: pair(0.02, 0.1), color: 0x4a5257 },
+  { kind: "ledges", near: SCI_LOBBY, span: lobbySpan(-5.4, 5.4), levels: list(9.4, 12.6), thick: 0.14, out: pair(0, 0.85), color: SCI.tile },
+  { kind: "panel", near: SCI_FACE, span: SCI_WALL.span, y: SCI_WALL.y, out: SCI_WALL.out, color: SCI_WALL.color },
+  sciGrille(pair(3.1, 3.8)),
+  sciGrille(pair(6.5, 7.2)),
+  sciGrille(pair(9.6, 10.6), 0x4a5257, 2),
 );
 
 const WENHWA = Object.freeze({ glass: 0x3f494e, frame: 0x8e9192, band: 0x3b3e41, fin: 0xc7c9c9, wall: 0xb4b5b1, shop: 0x30363a, column: 0xb7b8b3, slab: 0xaaaba6, parapet: 0xb0b1ac });
@@ -176,10 +218,17 @@ export const WENHWA_SOUTH_MODELS = list(
 
 const ZHONGQIN = Object.freeze({ column: 0xeeeeea, canopy: 0xe6e6e1, step: 0xb5b3ad, lobby: 0x343a3e });
 const ZHONGQIN_FRONT = pair(-225, 208.4);
+// 見 docs/技術規範.md 第 9 節第 139 條「忠勤門廊」：R06、r22 門廊是成對的方柱、兩柱之間中段一道橫樑（原本圓柱）。
+const ZHONGQIN_PAIRS = list(pair(-7.3, -6.2), pair(-2.1, -1.0), pair(1.0, 2.1), pair(6.2, 7.3));
+const ZQ_COL = Object.freeze({ half: 0.36, t: pair(3.84, 4.56), y: pair(0.9, 7.6), tie: pair(4.0, 4.55) });
+const zqPair = ([a, b]) => [
+  ...[a, b].map((s) => ({ kind: "panel", near: ZHONGQIN_FRONT, span: pair(s - ZQ_COL.half, s + ZQ_COL.half), y: ZQ_COL.y, out: ZQ_COL.t, color: ZHONGQIN.column })),
+  { kind: "panel", near: ZHONGQIN_FRONT, span: pair(a, b), y: ZQ_COL.tie, out: pair(ZQ_COL.t[0] + 0.08, ZQ_COL.t[1] - 0.08), color: ZHONGQIN.column },
+];
 
 export const ZHONGQIN_MODELS = list(
   { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-8, 8), y: pair(0, 6.6), out: pair(0, 0.08), color: ZHONGQIN.lobby },
-  { kind: "columns", near: ZHONGQIN_FRONT, span: pair(-8.5, 8.5), at: list(1.2, 2.3, 6.4, 7.5, 9.5, 10.6, 14.7, 15.8), t: 4.2, radius: 0.42, y: pair(0.9, 7.6), sides: 12, color: ZHONGQIN.column },
+  ...ZHONGQIN_PAIRS.flatMap(zqPair),
   { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-9.2, 9.2), y: pair(7.6, 8.4), out: pair(0, 5.2), color: ZHONGQIN.canopy },
   { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-9.2, 9.2), y: pair(0, 0.9), out: pair(0, 5.0), color: ZHONGQIN.step },
   { kind: "steps", near: ZHONGQIN_FRONT, span: pair(-7, 7), count: 6, rise: 0.15, run: 0.36, from: 5.0, color: ZHONGQIN.step },

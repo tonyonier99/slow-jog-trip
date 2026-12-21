@@ -30,6 +30,11 @@ float paintMask(vec2 uv, vec4 spec) {
     float cross = step(abs(fract(uv.x / spec.w + 0.5) - 0.5) * spec.w, uThin * 0.5);
     return max(paintBorder(uv, size, uThin), cross);
   }
+  if (kind > 3.5) {
+    float slanted = uv.x - uv.y * uSlant;
+    float rung = step(abs(fract(slanted / spec.w + 0.5) - 0.5) * spec.w, uThin * 0.5);
+    return max(step(min(uv.y, size.y - uv.y), uThin), rung);
+  }
   return spec.w > 0.0 ? step(fract(uv.x / spec.w), uDash) : 1.0;
 }
 `;
@@ -66,12 +71,12 @@ function paintGeometry(marks) {
 }
 
 function paintMaterial() {
-  const { line, thin, boxEvery, zebra, dash, wear, roughness, opacity } = STREET_PAINT_LOOK;
+  const { line, thin, boxEvery, zebra, dash, slant, wear, roughness, opacity } = STREET_PAINT_LOOK;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const uniforms = { uLine: { value: line }, uThin: { value: thin }, uBoxEvery: { value: boxEvery }, uZebra: { value: new THREE.Vector2(...zebra) }, uDash: { value: dash }, uWear: { value: new THREE.Vector4(wear.scale, wear.from, wear.to, wear.keep) } };
+  const uniforms = { uLine: { value: line }, uThin: { value: thin }, uBoxEvery: { value: boxEvery }, uZebra: { value: new THREE.Vector2(...zebra) }, uDash: { value: dash }, uSlant: { value: slant }, uWear: { value: new THREE.Vector4(wear.scale, wear.from, wear.to, wear.keep) } };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    const declare = "uniform float uLine;\nuniform float uThin;\nuniform float uBoxEvery;\nuniform vec2 uZebra;\nuniform float uDash;\nuniform vec4 uWear;\n";
+    const declare = "uniform float uLine;\nuniform float uThin;\nuniform float uBoxEvery;\nuniform vec2 uZebra;\nuniform float uDash;\nuniform float uSlant;\nuniform vec4 uWear;\n";
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute vec2 paintUv;\nattribute vec4 paintSpec;\nvarying vec2 vPaintUv;\nvarying vec4 vPaintSpec;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPaintUv = paintUv;\nvPaintSpec = paintSpec;");

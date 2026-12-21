@@ -21,7 +21,7 @@ const GYM_BEDS = Object.freeze([[8, 20], [30, 42]]);
 export const MEILUN_CAMPUS_SITES = list(
   { view: 55, benches: list(seat(194.5, -138.3, FACING_GYM), seat(200.0, -144.3, FACING_GYM), seat(205.4, -150.3, FACING_GYM)), bins: list(at(210.8, -156.2)) },
   { view: 50, benches: list(seat(210.8, -207.2, FACING_COURT), seat(229.8, -230.4, FACING_COURT)), bins: list(at(208.0, -183.0)) },
-  { view: 50, boards: list({ at: at(146, -246), yaw: FACING_PLAZA }), pots: list(at(173.27, -255.83), at(170.64, -252.82), at(168.01, -249.81)) },
+  { view: 50, boards: list({ at: at(146, -246), yaw: FACING_PLAZA, notice: true }), pots: list(at(173.27, -255.83), at(170.64, -252.82), at(168.01, -249.81)) },
   {
     view: 50,
     benches: list(seat(90.4, -188.6, FACING_LAWN), seat(96.6, -183.5, FACING_LAWN)),

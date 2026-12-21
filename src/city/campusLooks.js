@@ -10,12 +10,14 @@ const list = (...items) => Object.freeze(items.map((item) => (typeof item === "o
 const range = (count, start, step) => list(...Array.from({ length: count }, (_, index) => start + index * step));
 
 const QIU = Object.freeze({ concrete: 0xb7b1a5, fin: 0xbcb6aa, panel: 0xa48a68, band: 0xc0bbb0, sign: 0x4a4845, soffit: 0xb9b4a9, cooler: 0.06 });
-const ADMIN = Object.freeze({ white: 0xe8e6df, pilaster: 0xe3e1da });
+// 見 docs/技術規範.md 第 9 節第 142 條「行政大樓」：R07、B69 牆是白的，自己一組牆色（campusSkinConfig.js「行政大樓」）。
+const ADMIN = Object.freeze({ white: 0xeeede8, pilaster: 0xf1f0eb });
 const ANNEX = Object.freeze({ wall: 0xa7b09f, mint: 0xa8c2b0, screen: 0xe4e6e0, hole: 0x3c4146, canopy: 0xa9aaa5 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：照 B64 西面上框是一道厚的白色框（原本 0.26 公尺灰色薄板看不出來）；照片柱子與上段牆也是白的，牆色 0xa7a8a4 調亮。
 // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面上框」：簷口再調白（照片 B64 上框近白）。
 const LIBRARY = Object.freeze({ concrete: 0xd4d4cf, brim: 0xf2f2ee, brimThick: 1.2 });
-const XUESI = Object.freeze({ shade: 0xc6c5bf, tower: 0xd3d2cc, tone: 0xa9a8a3, stepsOn: 0, towerTop: 41, wingDetailAt: list(-252, -62) });
+// 見 docs/技術規範.md 第 9 節第 142 條「學思樓」：陽台板與樓梯塔改暖灰褐、窗改連續帶窗（R01 每層一整條深色帶窗）。
+const XUESI = Object.freeze({ shade: 0xb2ada1, tower: 0xbdb7aa, tone: 0xa9a8a3, stepsOn: 0, towerTop: 41, wingDetailAt: list(-252, -62), window: Object.freeze({ wide: 0.98, tall: 0.5 }) });
 // 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：主樓 12 層，南翼由北往南 9、9、7 層（層數在 campusMassConfig.js）。
 // 南翼外框改照第 95 條：政府分塊平移 (+4.5, +4.0) 對齊 OSM 後的位置（寬約 20 公尺、南端 z −39.7），取代第 90 條的 11 公尺寬、南端 −50.3。
 const xuesiRing = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
@@ -31,7 +33,7 @@ const ZHONGQIN = Object.freeze({ wall: 0xe4e3dd, tower: 0xe9e8e3, top: 0xdedcd6,
 const liftedList = (...items) => lifted(list(...items));
 const liftedPorch = (near, spec) => liftSpec(porch(near, spec));
 const xuesiLook = ({ name, ...spec }) =>
-  look({ wall: "brushed_concrete", tone: XUESI.tone, window: Object.freeze({ wide: 0.92, tall: 0.55 }), spandrels: Object.freeze({ storeys: range(CAMPUS_LEVELS[name] - 1, 1, 1), color: XUESI.shade, share: 0.1, out: 1.15 }), name, ...spec });
+  look({ wall: "brushed_concrete", tone: XUESI.tone, window: XUESI.window, spandrels: Object.freeze({ storeys: range(CAMPUS_LEVELS[name] - 1, 1, 1), color: XUESI.shade, share: 0.1, out: 1.15 }), name, ...spec });
 
 const porch = (near, { color, width, depth, low, high, post, sign }) =>
   Object.freeze({
@@ -41,13 +43,15 @@ const porch = (near, { color, width, depth, low, high, post, sign }) =>
     plinth: Object.freeze({ height: 0.1, out: 0.05, color }),
   });
 
+// 見 docs/技術規範.md 第 9 節第 139 條「共善樓」：B55 綠屋頂一路斜到地面，低端原本離地 0.8 公尺，露出一道全黑的牆（巡查 w28、w32 看到的黑色平板）；屋頂草色照 B55 加深加飽和；屋簷封邊改清水模灰；低端起點移到外框西緣 x 106（外框西邊在 103.3～106 斜，原本從 104 起算，x 106 處仍有 0.27 公尺背光牆，巡查 w40 看到一條黑線）。
+const VIRTUOS_TONE = 0x59626a;
 const VIRTUOS = Object.freeze({
   axis: list(1, 0),
-  from: list(104, 0.8),
+  from: list(106, 0.05),
   to: list(246, 10.5),
   lift: 0.02,
-  stripes: Object.freeze({ widths: list(2.6, 1.0), colors: list(0x66805a, 0xd6dad6), lowScale: 2 }),
-  eave: Object.freeze({ drop: 1.0, out: 0.04, color: 0x3a3c3f }),
+  stripes: Object.freeze({ widths: list(2.6, 1.0), colors: list(0x55793a, 0xb8bcb3), lowScale: 2 }),
+  eave: Object.freeze({ drop: 1.0, out: 0.04, color: 0x8d908c }),
 });
 
 export const CAMPUS_LOOKS = Object.freeze({
@@ -112,12 +116,13 @@ export const CAMPUS_LOOKS = Object.freeze({
       ),
       models: lifted([...ZHONGQIN_MODELS, ...ZHONGQIN_EXTRA]),
     }),
-    look({ name: "科學與航太館", detail: BARE_DETAIL, corridor: false, wall: "white_stucco_02", tone: 0xf1f1ed, window: Object.freeze({ wide: 0.34, tall: 0.26 }), models: lifted(SCI_MODELS) }),
+    // 見 docs/技術規範.md 第 9 節第 142 條「科航館」：牆材改小口磚。
+    look({ name: "科學與航太館", detail: BARE_DETAIL, corridor: false, wall: "tw_small_tile", tone: 0xf1f1ed, window: Object.freeze({ wide: 0.34, tall: 0.26 }), models: lifted(SCI_MODELS) }),
     xuesiLook({ name: "學思樓", blocks: liftedList({ near: list(-222, -74.1), width: 6.5, low: 0, high: XUESI.towerTop, out: 1.8, color: XUESI.tower }), models: lifted(XUESI_EXTRA) }),
     ...XUESI_WING.map(({ name, south, half }, index) => xuesiLook({ name, detailAt: XUESI.wingDetailAt, models: lifted([...xuesiTerrace(south, CAMPUS_LEVELS[name], half), ...(index === XUESI.stepsOn ? XUESI_STEPS_EXTRA : [])]) })),
     look({ name: "文華創意中心", corridor: false, wall: "brushed_concrete", tone: WENHWA.south, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.5, tall: 0.42 }), models: lifted(WENHWA_SOUTH_MODELS) }),
     look({ name: WENHWA.northName, corridor: false, wall: "brushed_concrete", tone: WENHWA.north, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.78, tall: 0.5 }), models: lifted(WENHWA_NORTH_MODELS) }),
-    look({ name: "共善樓", clutter: false, corridor: false, wall: "brushed_concrete", tone: 0x4a5258, ramp: VIRTUOS, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: BARE_DETAIL }),
+    look({ name: "共善樓", clutter: false, corridor: false, wall: "brushed_concrete", tone: VIRTUOS_TONE, ramp: VIRTUOS, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: BARE_DETAIL }),
   ),
 });
 

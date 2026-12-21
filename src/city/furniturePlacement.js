@@ -117,9 +117,9 @@ function treePlacements(plan, probe) {
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
   const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, ...(point.squash ? { squash: point.squash } : {}), look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
-  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash }) => ({ at, scale, ...(squash ? { squash } : {}), look: { ...kitLook(kit), pit, stake } }));
+  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim }) => ({ at, scale, ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
-    .map(({ at: [x, z], scale, squash, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
+    .map(({ at: [x, z], scale, squash, dim, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
     .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
 
@@ -199,7 +199,7 @@ const asObstacles = (placements, radius) => placements.map(({ x, z, scale = 1, l
 
 export function placeFurniture(plan, probe) {
   const placed = {
-    lamps: offFootways(CITY.streetLamps ? lampPlacements(plan, probe) : [], OBSTACLES.lamps, probe),
+    lamps: offFootways(CITY.streetLamps ? [...lampPlacements(plan, probe), ...(CITY.extraLamps ?? [])] : [], OBSTACLES.lamps, probe),
     signals: signalPlacements(plan, probe),
     trees: offFootways(treePlacements(plan, probe), OBSTACLES.trees, probe),
     grandTrees: grandTreePlacements(),

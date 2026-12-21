@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { plaqueMap } from "../city/landmarkText.js";
 import { muralMaterial } from "./standMural.js";
 import { mosaicMaterial } from "./standMosaic.js";
+import { seatMosaicMaterial } from "./seatMosaic.js";
+import { ROAD_WALL, ROAD_WALL_LOOKS } from "./roadWallConfig.js";
 import { DIGITS, digitsMaterial } from "./scoreDigits.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { landmarkSkins } from "./landmarkSkins.js";
@@ -112,10 +114,17 @@ function weatheredWith(textures) {
   };
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 141 條：193 縣道牆的材質只在零件用到時才建（其他場地不載入這些貼圖）。
+function roadWallMaterials(textures, used) {
+  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }) : plain(look)]);
+  return used.has(ROAD_WALL.mosaic.material) ? [...looks, [ROAD_WALL.mosaic.material, seatMosaicMaterial()]] : looks;
+}
+
 export function createVenueMaterials(textures, pieces) {
   const weathered = weatheredWith(textures);
-  const shared = Object.entries(VENUE_LOOK).map(([key, look]) => weathered([key, look.texture ? textured(textures, look) : plain(look)]));
-  const extra = [...new Set(pieces.map((item) => item.material))].map((key) => [key, special(key)]).filter(([, material]) => material).map(weathered);
+  const used = new Set(pieces.map((item) => item.material));
+  const shared = [...Object.entries(VENUE_LOOK).map(([key, look]) => weathered([key, look.texture ? textured(textures, look) : plain(look)])), ...roadWallMaterials(textures, used)];
+  const extra = [...used].map((key) => [key, special(key)]).filter(([, material]) => material).map(weathered);
   const frond = new THREE.MeshStandardMaterial({ color: PALM.crown.color, roughness: 0.75, side: THREE.DoubleSide });
   const flagMap = new THREE.TextureLoader().load(FLAG.url);
   flagMap.colorSpace = THREE.SRGBColorSpace;

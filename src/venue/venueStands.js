@@ -176,6 +176,27 @@ function terrace(spec) {
   return steps(paintKey(spec.color), { length: spec.length, rows: spec.rows, riser, base: 0, tread }, 0);
 }
 
+// 彎道看台背牆與兩端封板：規則見 docs/技術規範.md 第 9 節第 143 條。
+function arcShell(arc, at) {
+  const { tread, riser } = STANDS.terrace;
+  const outer = arc.inner + arc.rows * tread;
+  const height = arc.rows * riser;
+  const color = shaded(arc.color);
+  const back = arc.stations.slice(1).map((to, index) => {
+    const from = arc.stations[index];
+    const [x, , z] = at(from, outer, 0);
+    const [cx, , cz] = at(from, arc.inner, 0);
+    return metricGrid(color, [[at(from, outer, 0), at(to, outer, 0)], [at(from, outer, height), at(to, outer, height)]], [x - cx, 0, z - cz]);
+  });
+  const ends = [[arc.stations[0], -1], [arc.stations.at(-1), 1]].flatMap(([along, side]) => Array.from({ length: arc.rows }, (_, row) => {
+    const [near, top] = [arc.inner + row * tread, (row + 1) * riser];
+    const [ax, , az] = at(along, near, 0);
+    const [bx, , bz] = at(along + side, near, 0);
+    return metricGrid(color, [[at(along, near, 0), at(along, outer, 0)], [at(along, near, top), at(along, outer, top)]], [bx - ax, 0, bz - az]);
+  }));
+  return [...back, ...ends];
+}
+
 export function arcPieces(track, arc) {
   const { tread, riser } = STANDS.terrace;
   const [cx, cz] = track.world(0, 0);
@@ -183,7 +204,7 @@ export function arcPieces(track, arc) {
     const [x, z] = track.rib(along, offset);
     return [x, level, z];
   };
-  return arc.stations.slice(1).flatMap((to, index) => {
+  return [...arcShell(arc, at), ...arc.stations.slice(1).flatMap((to, index) => {
     const from = arc.stations[index];
     const [x, , z] = at(from, arc.inner, 0);
     return Array.from({ length: arc.rows }, (_, row) => {
@@ -193,7 +214,7 @@ export function arcPieces(track, arc) {
         metricGrid(shaded(arc.color), [[at(from, near, top - riser), at(to, near, top - riser)], [at(from, near, top), at(to, near, top)]], [cx - x, 0, cz - z]),
       ];
     }).flat();
-  });
+  })];
 }
 
 const STYLES = Object.freeze({ campus, county, terrace });

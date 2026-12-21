@@ -87,13 +87,13 @@ export const STANDS = Object.freeze({
     columns: Object.freeze({ every: 7.5, size: 0.7 }),
     banner: Object.freeze({ width: 14, height: 2.4, lift: 9.4 }),
   }),
-  // 規則見 docs/技術規範.md 第 9 節第 125 條（主看台高度）。
+  // 規則見 docs/技術規範.md 第 9 節第 125 條（主看台高度）；座位區與台基的比例見第 143 條。
   county: Object.freeze({
-    riser: 0.22,
-    base: 2.5,
+    riser: 0.2,
+    base: 2.8,
     back: 4.3,
-    // 規則見 docs/技術規範.md 第 9 節第 131 條（主看台）。
-    bands: Object.freeze([0xd6d4ce, 0xd6d4ce, 0xd6d4ce, 0xb03a2a]),
+    // 規則見 docs/技術規範.md 第 9 節第 141 條（主看台座位由外往內黃、粉、紅，照 2026-10 街景）。
+    bands: Object.freeze([0xdcc067, 0xd8a0aa, 0xcc4f3e]),
     windows: Object.freeze({ every: 2.6, size: 0.5, lift: 1.5 }),
     centre: Object.freeze({ floors: 3, floorHeight: 2.9, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
     roof: Object.freeze({ height: 8.7, thick: 1.1, span: 42, depth: 15, overhang: 4 }),

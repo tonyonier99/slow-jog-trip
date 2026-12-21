@@ -29,7 +29,11 @@ export const ROAD_MARKS = Object.freeze({
     Object.freeze({ road: point(-45.5, 161.1), length: 11, width: 6 }),
   ]),
   // 第二個「新興路」照 C28：路口南側分岔、往東南那條車道，見 docs/技術規範.md 第 9 節第 126 條。
-  words: Object.freeze([Object.freeze({ text: "新興路", at: point(57, 85), toward: point(0.835, -0.551), across: 1.5, length: 3.6, width: 1.3 }), Object.freeze({ text: "新興路", at: point(96.75, 75.78), toward: point(0.6465, 0.763), across: 1.75, length: 4.2, width: 1.6 })]),
+  words: Object.freeze([Object.freeze({ text: "新興路", at: point(57, 85), toward: point(0.835, -0.551), across: 1.5, length: 3.6, width: 1.3 }), Object.freeze({ text: "新興路", at: point(96.75, 75.78), toward: point(0.6465, 0.763), across: 1.75, length: 4.2, width: 1.6 }), Object.freeze({ text: "慢", at: point(101.6, 81.7), toward: point(0.6465, 0.763), across: 1.75, length: 1.5, width: 1.5 })]),
+  // C28 路口往東南的分岔是單行道：東北半邊與路口東北角畫白色斜紋槽化區、分岔不畫黃色中線（照 E2、E3）；見 docs/技術規範.md 第 9 節第 140 條。
+  hatch: Object.freeze({ width: 0.42, spacing: 1.05, outline: 0.15 }),
+  hatches: Object.freeze([Object.freeze({ ring: line([90.3, 68.2], [103.2, 83.4], [109.8, 85.7], [105.9, 79.4], [100.9, 70.3], [101.0, 64.2], [96.4, 65.1], [92.0, 66.0]), across: point(0.966, 0.259), road: point(95, 72), floor: 0.04 })]),
+  quiet: Object.freeze([line([87.1, 68.2], [90.9, 65.0], [112.9, 91.0], [109.1, 94.2])]),
   word: Object.freeze({ font: '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", sans-serif', ink: 0xe8e6df, alphaTest: 0.4, lift: 0.014 }),
 });
 

@@ -2,8 +2,9 @@ import { box } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { ARCADE_BLOCK } from "./schoolBlocksConfig.js";
 import { archFill, faceBox, facePipe, facesOf, louverWindow, stations } from "./schoolFaces.js";
+import { hexFacePieces } from "./schoolHex.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 88、91、115 條。
+// 規則見 docs/技術規範.md 第 9 節第 88、91、115、143 條。
 const louvers = (face, u) => ARCADE_BLOCK.floors.map((floor) => louverWindow(face, [u, floor + ARCADE_BLOCK.window.sill], ARCADE_BLOCK.window)).flat();
 
 function baysOf(length) {
@@ -38,7 +39,7 @@ export function arcadePieces(length, depth) {
     box("arcBay", [length, height, depth], [length / 2, 0, depth / 2]),
     box("arcCoping", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
     ...longFace(face.road, length),
-    ...longFace(face.campus, length),
+    ...(ARCADE_BLOCK.hex ? hexFacePieces(face.campus, length, depth, ARCADE_BLOCK.hex) : longFace(face.campus, length)),
     ...endFace(face.south, depth),
     ...endFace(face.north, depth),
   ];

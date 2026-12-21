@@ -170,19 +170,19 @@ export const VENUES = Object.freeze({
     colors: Object.freeze({ track: 0xe0746c, dZone: 0xd26a64, apron: 0x3b7656, band: 0x3b7656 }),
     // 規則見 docs/技術規範.md 第 9 節第 127 條（D05、D06 跑道線較淡）。
     lineFade: 0.28,
-    infield: Object.freeze({ surface: "meadow", length: 105, pitch: Object.freeze({ length: 100, width: 64 }) }),
+    // 規則見 docs/技術規範.md 第 9 節第 143 條（D06：內場沒有足球門與球場線）。
+    infield: Object.freeze({ surface: "meadow", length: 105 }),
     apron: Object.freeze({ width: 7, band: 0, verge: 15 }),
     start: Object.freeze({ lane: 4, along: 6 }),
     stands: Object.freeze([
       Object.freeze({ style: "county", at: Object.freeze([0.5, -(OUTER + 11.4)]), faceDeg: 90, wing: 28.7, centre: 13, rows: 14, title: "美崙田徑場" }),
     ]),
+    // 規則見 docs/技術規範.md 第 9 節第 143 條（D05：彎道看台 6 階、往跑道靠 1.5 公尺但讓出「田徑場外圈」步道；顏色照 2026 街景留藍）。
     arcs: Object.freeze([
-      Object.freeze({ from: 81, to: 186, rows: 4, color: 0x38629f }),
-      Object.freeze({ from: 306, to: 405, rows: 4, color: 0x38629f }),
+      Object.freeze({ from: 81, to: 186, rows: 6, color: 0x38629f, pullIn: 1.5 }),
+      Object.freeze({ from: 306, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5 }),
     ]),
     kit: Object.freeze([
-      item("goal", [-50, 0], 0),
-      item("goal", [50, 0], 180),
       item("cauldron", [-(84.39 / 2 + OUTER + 16), -18], 0),
       item("longJump", [30, OUTER + 3.4], -90),
       item("highJump", [-62, 8], 0),
@@ -192,7 +192,8 @@ export const VENUES = Object.freeze({
       item("bench", [22, OUTER + 5.5], -90),
       item("cones", [-20, 14], -90, { count: 5, gap: 5 }),
       item("cones", [-20, 22], -90, { count: 5, gap: 5 }),
-      item("flagpole", [-5.1, OUTER + 8.8], 0),
+      // 規則見 docs/技術規範.md 第 9 節第 141 條（旗桿移進椰子樹列，讓出座椅牆）。
+      item("flagpole", [-5.1, OUTER + 10.3], 0),
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 138 條（193 縣道椰子樹靠路緣）。
     palms: Object.freeze(row([-92, OUTER + 10.3], [92, OUTER + 10.3], 19)),

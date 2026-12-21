@@ -25,12 +25,12 @@ export function facePipe(material, { axis, at, sign }, u, [y0, y1], { radius, ou
   return post(material, radius, y1 - y0, axis === "z" ? [u, y0, off] : [off, y0, u], 8);
 }
 
-export function framedWindow(face, [u, low], { width, height, frame, mullion, proud }, base = 0) {
+export function framedWindow(face, [u, low], { width, height, frame, mullion, proud, paint }, base = 0) {
   const [left, right] = [u - width / 2, u + width / 2];
   return [
-    faceBox("frameWhite", face, [left - frame, right + frame], [low - frame, low + height + frame], [base, base + proud[0]]),
-    faceBox("glassPale", face, [left, right], [low, low + height], [base, base + proud[1]]),
-    faceBox("frameWhite", face, [u - mullion / 2, u + mullion / 2], [low, low + height], [base, base + proud[2]]),
+    faceBox(paint.frame, face, [left - frame, right + frame], [low - frame, low + height + frame], [base, base + proud[0]]),
+    faceBox(paint.glass, face, [left, right], [low, low + height], [base, base + proud[1]]),
+    faceBox(paint.frame, face, [u - mullion / 2, u + mullion / 2], [low, low + height], [base, base + proud[2]]),
   ];
 }
 

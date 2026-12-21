@@ -121,6 +121,19 @@ function gableRidge(building) {
   });
 }
 
+// 見 docs/技術規範.md 第 9 節第 142 條「第一招待所」：pitch.hip 為真時屋脊沿長軸、兩端各收進半個進深（四坡頂）；沒設照舊。
+function hipRidge(building) {
+  const axis = ridgeAxis(building);
+  const [cx, cz] = building.center;
+  const along = building.ring.map(([x, z]) => (x - cx) * axis[0] + (z - cz) * axis[1]);
+  const across = building.ring.map(([x, z]) => Math.abs((x - cx) * -axis[1] + (z - cz) * axis[0]));
+  const reach = Math.max(0, Math.max(...along.map(Math.abs)) - Math.max(...across));
+  return along.map((value) => {
+    const kept = Math.min(reach, Math.max(-reach, value));
+    return [cx + axis[0] * kept, cz + axis[1] * kept];
+  });
+}
+
 const isPitched = (building) => roofOf(building) !== null;
 const ROOF_CODE_SLOT = 1;
 
@@ -292,9 +305,9 @@ function pushRoof(buffers, tiled, building, seed) {
     pushCap(plain, building.ring, building.levels * CITY.levelHeight);
     return;
   }
-  const { inset, rise, gable, overhang } = roofOf(building);
+  const { inset, rise, gable, overhang, hip } = roofOf(building);
   const [cx, cz] = building.center;
-  const ridge = gable ? gableRidge(building) : building.ring.map(([x, z]) => [x + (cx - x) * inset, z + (cz - z) * inset]);
+  const ridge = gable ? gableRidge(building) : hip ? hipRidge(building) : building.ring.map(([x, z]) => [x + (cx - x) * inset, z + (cz - z) * inset]);
   const base = wallTop(building);
   const { roof, wall } = roofPuts(buffers, tiled, building, seed, plain);
   pushSlopes({ roof, wall }, building, ridge, base, rise, overhang);

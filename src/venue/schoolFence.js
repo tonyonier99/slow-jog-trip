@@ -128,8 +128,19 @@ export function hutPieces({ at, yaw }) {
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 143 條（校門旁收起的門照 campus_9 是紅褐色木柵）。
+function picketPieces({ from, to }, { height, width, every, thick, rail, rails, material }) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
+  const count = Math.max(2, Math.round(length / every));
+  const at = (share) => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+  const boards = Array.from({ length: count + 1 }, (_, index) => at(index / count)).map(([x, z]) => posed(box(material, [width, height, thick], [0, 0, 0]), { yaw, at: [x, 0, z] }));
+  return [...boards, ...rails.map((y) => beam(material, [from[0], y, from[1]], [to[0], y, to[1]], rail))];
+}
+
 export function parkedPieces({ from, to }) {
   const { height, tube, clearance, stile, stand } = PARKED_GATE;
+  if (PARKED_GATE.pickets) return picketPieces({ from, to }, PARKED_GATE.pickets);
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
   const panel = metricPlane(length, height - clearance - tube).rotateY(yaw).translate((from[0] + to[0]) / 2, clearance + (height - clearance) / 2, (from[1] + to[1]) / 2);

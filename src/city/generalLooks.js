@@ -81,6 +81,8 @@ export const GENERAL_LOOKS = Object.freeze({
     ...MEILUN_TALL_WEST.map(({ at, levels, wall, tone }) => look({ at, within: 5, levels, wall, tone, grille: false, roofBands: list(), detail: TOWER })),
     look({ at: list(-40, -155), within: 22, levels: 2, wall: "white_stucco_02", tone: 0xefede7, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "藝能大樓", wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(Object.freeze({ color: HUALIEN_ARTS_PARAPET, height: 0.9 })), detail: HUALIEN_SCHOOL_DETAIL }),
+    // 規則見 docs/技術規範.md 第 9 節第 141 條（綜合大樓是粉色磁磚牆，照 campus_1 右棟與 campus_5 入口）。
+    look({ name: "綜合大樓", wall: "tw_small_tile", tone: 0xe9c3bc, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ names: list("忠孝樓", "仁愛樓"), wall: "white_stucco_02", tones: HUALIEN_CREAM, canopies: HUALIEN_HOODS, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_BARRED_DETAIL }),
     look({ names: HUALIEN_SCHOOL, wall: "white_stucco_02", tones: HUALIEN_CREAM, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-150, -120), within: 150, ...MEILUN_LANE }),

@@ -4,6 +4,7 @@ import { chainLinkMaterial, metricPlane } from "./chainLink.js";
 import { EDGE, PALISADE, STONE_WALL, WALK } from "./edgeConfig.js";
 import { offsetLine } from "./edgePlace.js";
 import { palisadeFoot } from "./edgeParts.js";
+import { ROAD_WALL } from "./roadWallConfig.js";
 import { buildMeshFences } from "./meshFence.js";
 import { buildMedianTufts } from "./medianDress.js";
 import { segmentsOf } from "../city/planMath.js";
@@ -20,8 +21,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const EDGE_BIKE = () => EDGE[CITY.venue].bikePath;
 const WHITE = 0xffffff;
 
-function paverMaterial(textures, color = WALK.pavers.tint) {
-  const { texture, roughness } = WALK.pavers;
+function paverMaterial(textures, color = WALK.pavers.tint, texture = WALK.pavers.texture) {
+  const { roughness } = WALK.pavers;
   return new THREE.MeshStandardMaterial({ ...textures.set(texture), color, roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 }
 
@@ -36,14 +37,20 @@ function stripQuads(flat, strip, lift) {
 // 規則見 docs/技術規範.md 第 9 節第 105 條（EDGE.walks 的 tint：那幾段人行道另用一種磚色，沒設就照舊同一色）。
 function tintedWalks(sideWalks, textures) {
   const tints = [...new Set(sideWalks.map((side) => side.tint).filter((tint) => tint !== null))];
-  return tints.map((tint) => sideWalks.filter((side) => side.tint === tint).reduce((sum, side) => stripQuads(sum, side.strip, WALK.lift), createFlat(WALK.pavers.tile)).mesh(paverMaterial(textures, tint)));
+  return tints.map((tint) => sideWalks.filter((side) => side.tint === tint).reduce((sum, side) => stripQuads(sum, side.strip, side.lift), createFlat(WALK.pavers.tile)).mesh(paverMaterial(textures, tint)));
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 141 條（EDGE.walks 的 paving：那幾段換一種磚；沒設照舊）。
+function pavedWalks(sideWalks, textures) {
+  const pavings = [...new Set(sideWalks.map((side) => side.paving).filter(Boolean))];
+  return pavings.map((paving) => sideWalks.filter((side) => side.paving === paving).reduce((sum, side) => stripQuads(sum, side.strip, side.lift), createFlat(paving.tile)).mesh(paverMaterial(textures, paving.tint, paving.texture)));
 }
 
 function walkMeshes(walk, sideWalks, textures) {
-  const plain = sideWalks.filter((side) => side.tint === null);
-  const flat = plain.reduce((sum, side) => stripQuads(sum, side.strip, WALK.lift), stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift));
+  const plain = sideWalks.filter((side) => side.tint === null && !side.paving);
+  const flat = plain.reduce((sum, side) => stripQuads(sum, side.strip, side.lift), stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift));
   flat.quad(walk.plaza, WALK.lift);
-  return [flat.mesh(paverMaterial(textures)), ...tintedWalks(sideWalks, textures)];
+  return [flat.mesh(paverMaterial(textures)), ...tintedWalks(sideWalks.filter((side) => !side.paving), textures), ...pavedWalks(sideWalks, textures)];
 }
 
 function painted(geometry, hex) {
@@ -64,16 +71,22 @@ function roadsideMesh(walk, paths, textures) {
   return mesh;
 }
 
+const inGap = ([ax, az], [bx, bz]) => (EDGE_BIKE().lineGaps ?? []).some(([x0, z0, x1, z1]) => {
+  const [x, z] = [(ax + bx) / 2, (az + bz) / 2];
+  return x > x0 && z > z0 && x < x1 && z < z1;
+});
+
 function bikePathLines(paths) {
   const { width, lineInset, lineWidth } = EDGE_BIKE();
-  return paths.flatMap((line) => [-1, 1].flatMap((side) => segmentsOf(offsetLine(line, side * (width / 2 - lineInset))).map(([from, to]) => ({ kind: "line", from, to, width: lineWidth, pitch: 0 }))));
+  return paths.flatMap((line) => [-1, 1].flatMap((side) => segmentsOf(offsetLine(line, side * (width / 2 - lineInset))).filter(([from, to]) => !inGap(from, to)).map(([from, to]) => ({ kind: "line", from, to, width: lineWidth, pitch: 0 }))));
 }
 
 function barsMesh(palisade) {
   const { from, to, length, yaw, height } = palisade;
   const { bars } = PALISADE;
+  const color = palisade.roadWall ? ROAD_WALL.fence.bars : bars.color;
   const geometry = metricPlane(length, height).rotateY(yaw).translate((from[0] + to[0]) / 2, palisadeFoot(palisade) + height / 2, (from[1] + to[1]) / 2);
-  const mesh = new THREE.Mesh(geometry, chainLinkMaterial(bars.color, bars, "edge-palisade"));
+  const mesh = new THREE.Mesh(geometry, chainLinkMaterial(color, bars, "edge-palisade"));
   mesh.castShadow = false;
   return mesh;
 }

@@ -31,13 +31,21 @@ function sideOpenings(length, depth, { low, high, width, out, every }) {
   return xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, -out / 2]), box("glass", [width, high - low, out], [x, low, depth + out / 2])]);
 }
 
-function gymBand(length, depth) {
-  const { low, high, inset, out, mullionEvery, mullion } = GYM_HALL.clerestory;
-  const run = length - inset * 2;
-  const bars = stations(inset, length - inset, mullionEvery);
-  return [-out / 2, depth + out / 2].flatMap((z) => [
-    box("glass", [run, high - low, out], [length / 2, low, z]),
-    ...bars.map((x) => box("metal", [mullion, high - low, out * 2], [x, low, z])),
+// 規則見 docs/技術規範.md 第 9 節第 141 條（體育館長向上段直條窗、出簷斜撐）。
+function gymSlits(length, depth) {
+  const { low, high, width, perBay, out, sill } = GYM_HALL.slits;
+  const posts = stations(0, length, GYM_HALL.pilaster.every);
+  const xs = posts.slice(1).flatMap((x, index) => Array.from({ length: perBay }, (_, k) => posts[index] + ((x - posts[index]) * (k + 1)) / (perBay + 1)));
+  return [-out / 2, depth + out / 2].flatMap((z) => xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
+}
+
+function gymStruts(length, depth) {
+  const { wall, rise, eave, pilaster, struts } = GYM_HALL;
+  const run = rise / (depth / 2);
+  const eaveLow = wall - eave * run - struts.size[1];
+  return stations(0, length, pilaster.every).flatMap((x) => [
+    beam(struts.material, [x, wall - struts.drop, -pilaster.out], [x, eaveLow, -eave * struts.reach], struts.size),
+    beam(struts.material, [x, wall - struts.drop, depth + pilaster.out], [x, eaveLow, depth + eave * struts.reach], struts.size),
   ]);
 }
 
@@ -86,10 +94,11 @@ function gymPieces(length, depth) {
   const top = wall + rise;
   return [
     box("concrete", [length + plinth, base, depth + plinth], [length / 2, 0, depth / 2]),
-    box("salmon", [length, wall - base, depth], [length / 2, base, depth / 2]),
-    gable("salmon", [0, 0, depth], wall, top, [-1, 0, 0]),
-    gable("salmon", [length, 0, depth], wall, top, [1, 0, 0]),
-    ...gymBand(length, depth),
+    box(GYM_HALL.body, [length, wall - base, depth], [length / 2, base, depth / 2]),
+    gable(GYM_HALL.body, [0, 0, depth], wall, top, [-1, 0, 0]),
+    gable(GYM_HALL.body, [length, 0, depth], wall, top, [1, 0, 0]),
+    ...gymSlits(length, depth),
+    ...gymStruts(length, depth),
     ...gymPilasters(length, depth),
     ...sideOpenings(length, depth, GYM_HALL.windows),
     ...gymEnds(length, depth),

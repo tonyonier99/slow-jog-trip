@@ -1,4 +1,4 @@
-import { beam, box, disc, metricGrid, plate } from "../city/landmarkParts.js";
+import { beam, box, disc, metricGrid, plate, posed } from "../city/landmarkParts.js";
 import { letteringKey } from "./venueMaterials.js";
 import { STAND_BACK } from "./edgeConfig.js";
 import { QUALITY } from "../quality.js";
@@ -130,11 +130,26 @@ function skinPieces(block) {
   ];
 }
 
+function accentPieces({ x, lift, size }, front) {
+  const { accent, accents } = STAND_BACK.bannerLook;
+  const height = size[1] * accent.height;
+  return accents.map(({ material, at, width, tilt }) => posed(box(material, [size[0] * width, height, accent.thick], [0, -height / 2, 0]), { tilt, at: [x + size[0] * at, lift + size[1] / 2, front + accent.thick / 2] }));
+}
+
 function bannerPieces() {
-  const { wingFace, banners } = STAND_BACK;
-  return (banners ?? []).flatMap(({ text, x, lift, size, ground, ink, proud }) => {
-    const aspect = Math.round((size[0] / size[1]) * 100) / 100;
-    return [box("archDark", [size[0] + proud, size[1] + proud, proud], [x, lift - proud / 2, wingFace + proud / 2]), plate(letteringKey({ text, ground, ink, aspect }), size, [x, lift + size[1] / 2, wingFace + proud + FACE_GAP])];
+  const { wingFace, banners, bannerLook } = STAND_BACK;
+  const { share, shift } = bannerLook.text;
+  return (banners ?? []).flatMap((banner) => {
+    const { text, x, lift, size, ground, ink, proud } = banner;
+    const words = [size[0] * share[0], size[1] * share[1]];
+    const aspect = Math.round((words[0] / words[1]) * 100) / 100;
+    const face = wingFace + proud;
+    return [
+      box("archDark", [size[0] + proud, size[1] + proud, proud], [x, lift - proud / 2, wingFace + proud / 2]),
+      box(bannerLook.face, [size[0], size[1], FACE_GAP], [x, lift, face + FACE_GAP / 2]),
+      plate(letteringKey({ text, ground, ink, aspect, matte: true }), words, [x + size[0] * shift, lift + size[1] / 2, face + FACE_GAP * 2]),
+      ...accentPieces(banner, face + FACE_GAP),
+    ];
   });
 }
 

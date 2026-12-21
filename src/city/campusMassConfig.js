@@ -10,6 +10,8 @@ export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂
 // 見 docs/技術規範.md 第 9 節第 133 條「育樂館北移」：整棟（外框、分段、一樓金屬板帶與店面）往北（−z）移 3 公尺。
 export const REC_NORTH = 3.0;
 export const recNorth = ([x, z]) => Object.freeze([x, z - REC_NORTH]);
+// 見 docs/技術規範.md 第 9 節第 139 條「坡道扶手」：建築物無障礙設施設計規範第 207 條雙道扶手上緣 0.85 與 0.65 公尺。
+export const RAMP_RAIL_BARS = Object.freeze([0.85, 0.65]);
 const HUMAN_TOP = 2.9;
 const campusLift = liftOf(CAMPUS_STOREYS);
 

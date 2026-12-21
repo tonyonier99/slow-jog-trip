@@ -7,6 +7,7 @@ import { mosaicColor, MOSAIC_PARS, MOSAIC_UNIFORMS } from "./ledgeMosaic.js";
 import { bumpGlsl, WEATHER_PARS, withSurfaceGrime } from "./hillWeather.js";
 import { RAIL_SKIN, VERGE_FLOOR, WALL_SKIN, WALL_WEATHER } from "./meilunshanWeather.js";
 import { withHillFloor } from "./hillFloor.js";
+import { wallArtTexture } from "./wallArt.js";
 
 const top = (sample) => Math.max(sample.high, sample.low);
 const foot = (sample, sink) => Math.min(sample.high, sample.low) - sink;
@@ -60,10 +61,12 @@ function mosaicMaterial(look, textures) {
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: look.roughness, side: THREE.DoubleSide });
   material.defines = { GROUND_FIXED: "" };
   const maps = { wallPlaster: WALL_SKIN.plaster, wallPebble: WALL_SKIN.pebble, wallStone: WALL_SKIN.stone };
+  const art = WALL_SKIN.art ? wallArtTexture(WALL_SKIN.art) : null;
   material.onBeforeCompile = (shader) => {
     Object.entries(maps).forEach(([name, skin]) => { shader.uniforms[name] = { value: textures.set(skin.texture).map }; });
+    if (art) shader.uniforms.wallArt = { value: art };
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "attribute vec4 mosaic;\nvarying vec4 vMosaic;"), "#include <begin_vertex>", "vMosaic = mosaic;");
-    shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <common>", `${MOSAIC_PARS}\n${MOSAIC_UNIFORMS}\n${WEATHER_PARS}`);
+    shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <common>", `${MOSAIC_PARS}\n${MOSAIC_UNIFORMS}${art ? "\nuniform sampler2D wallArt;" : ""}\n${WEATHER_PARS}`);
     shader.fragmentShader = injectBefore(shader.fragmentShader, "#include <map_fragment>", mosaicColor(look, WALL_SKIN, WALL_WEATHER, GROUND.terraceWall.sink));
     shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <normal_fragment_maps>", bumpGlsl(WALL_SKIN.bump));
     if (WALL_SKIN.aged) shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${WALL_SKIN.aged.damp.roughness.toFixed(3)}, hwDamp);`);

@@ -1,4 +1,6 @@
 // 地點 meilunshan 的材質風化數字（擋土牆、路面、地表、小物）。規則見 docs/技術規範.md 第 9 節第 84、87、92 條。
+import { WALL_ART } from "./meilunshanArt.js";
+
 const pair = (a, b) => Object.freeze([a, b]);
 
 export const WALL_WEATHER = Object.freeze({
@@ -27,6 +29,8 @@ export const WALL_SKIN = Object.freeze({
     weep: Object.freeze({ every: 2.2, at: 0.38, radius: 0.045, color: 0x1b1a18, reach: 0.45, stain: 0.35 }),
     weeds: Object.freeze({ scale: 1.6, from: 0.35, edge: 0.12, reach: 0.9, dark: 0x2f3a20, light: 0x5d6b3a }),
   }),
+  // 程式畫的彩繪（新興路北側大彩繪、美崙山公園字牆）：見 docs/技術規範.md 第 9 節第 140 條。
+  art: WALL_ART,
   dim: pair(0.86, 1.0),
   dimScale: 0.12,
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
@@ -135,7 +139,8 @@ export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: p
 export const SHRINE_PLASTER = Object.freeze({
   // 第 135 條：主殿牆與台基照 C19、C22 是亮白色，雨痕調淡。
   // 第 137 條：env 提高主殿牆在出簷陰影下吃到的環境光（只這種材質，不動全圖）。
-  plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 2.4, env: 1.9, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.15, relief: 0.15 }, { weather: calmer(0.2), topMoss: 0.2, bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
+  // 第 140 條：env 1.9→2.5（簷下牆仍比照片暗）。
+  plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 2.4, env: 2.5, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.15, relief: 0.15 }, { weather: calmer(0.2), topMoss: 0.2, bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
   rampStone: Object.freeze({ texture: "concrete_floor_01", tint: 0x74867a, meters: 2.4 }),
   lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),

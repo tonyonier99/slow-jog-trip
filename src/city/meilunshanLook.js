@@ -26,11 +26,36 @@ export const STREET_LANES = Object.freeze({ laneWidth: 3.5 });
 
 // 路肩與路口旁柏油空地改跟路面同一條柏油帶（接縫消失）；C28 路口東南側照片是柏油不是裸土：見 docs/技術規範.md 第 9 節第 126 條。
 const WEDGE_APRON = line([106, 54.5], [85.9, 62.02], [70.92, 71.87], [58.24, 76.61], [46.27, 84.47], [20, 107.9], [48.1, 87.1], [60, 79.28], [71.04, 72.03], [86, 62.2]);
-const C28_APRON = line([93.0, 66.4], [100.56, 75.17], [106.4, 70.2], [106.4, 67.8], [103.67, 61.68]);
+// 第 140 條：路口東北角照 E2～E4 是斑馬紋槽化區＋石砌高島，柏油空地縮到高島前緣。
+const C28_APRON = line([93.0, 66.4], [105.6, 80.9], [106.2, 79.6], [100.9, 70.3], [101.1, 64.0], [96.4, 65.0]);
+
+// 路口東北角石砌高島（照 E3、E4：亂石砌矮牆圍起、上面大榕樹與石雕）：見 docs/技術規範.md 第 9 節第 140 條。
+// 外框沿新興路南緣與往東南分岔的東北緣各退約 1 公尺，前緣（面向路口）、兩條路邊立亂石砌牆，背後兩邊接草坡不立牆。
+export const BANYAN_ISLAND = Object.freeze({
+  ring: line([101.6, 63.6], [111.5, 59.6], [120.5, 56.3], [126, 66], [116, 82], [112, 86.6], [106.4, 79.6], [101.4, 70.2]),
+  base: line([120.5, 56.3], [111.5, 59.6], [101.6, 63.6], [101.4, 70.2], [106.4, 79.6], [112, 86.6]),
+  faces: Object.freeze(["stone", "stone", "none", "none", "none", "stone", "stone", "stone"]),
+  rise: 1.5,
+});
 export const ROAD_APRONS = Object.freeze([
   Object.freeze({ ring: WEDGE_APRON, wall: WEDGE_EDGE, lift: 0.04 }),
   Object.freeze({ ring: C28_APRON, open: 6, lift: 0.04 }),
 ]);
+
+// 北彎道東口北側的「美崙山公園」字牆（照 E5：約 1.2 公尺白牆、中段五個字、兩側藍色圓樹）：見 docs/技術規範.md 第 9 節第 140 條。
+// 中間那段長度要等於 meilunshanArt.js 的 WALL_ART.nameLength；離預覽路線（北彎道中線）至少 3 公尺；背後兩邊在林子裡不立牆。
+export const PARK_NAME = Object.freeze({
+  ring: line([92.5, 44.6], [104.6, 47.9], [110.6, 49.3], [117.2, 47.2], [121, 43.5], [108, 42.5], [98, 37], [88, 38]),
+  base: line([92.5, 44.6], [104.6, 47.9], [110.6, 49.3], [117.2, 47.2]),
+  faces: Object.freeze(["mural", "named", "mural", "none", "none", "none", "none", "none"]),
+  rise: 1.2,
+});
+
+// 楔形地上林間空地的紅磚鋪面與長椅（照 E8）：見 docs/技術規範.md 第 9 節第 140 條。
+export const PARK_BRICKS = Object.freeze({
+  ring: line([60.8, 62.2], [68.2, 61.4], [69.8, 68.6], [62.4, 69.8], [60.8, 62.2]),
+  look: Object.freeze({ color: 0x8a5444, lift: 0.03, texture: "brick_4", tile: 1.4, tint: 0xc98f7c, matte: true }),
+});
 
 // 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92、96 條）：沿路一道石砌坡面，坡頂再往後爬升（incline）；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
 export const START_SLOPE = Object.freeze({
@@ -111,10 +136,13 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   // most 由 64 提高到 1024，讓切塊後的大網格（BIG_TILES）也用周圍地面高低裁切：見 docs/技術規範.md 第 9 節第 135 條。
   cull: Object.freeze({ cell: 8, most: 1024 }),
   ledges: Object.freeze([
-    Object.freeze({ id: "wedge", ring: line(...WEDGE_EDGE, [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "wave", "deep", "deep", "none", "stone", "stone", "tip"]) }),
-    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["deep", "wave", "wave", "plain", "none", "none", "none"]) }),
+    // 第 140 條：楔形地南牆西段與 west 第一段改成程式畫的大彩繪（painted，照 E7 的主題）。
+    Object.freeze({ id: "wedge", ring: line(...WEDGE_EDGE, [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, faces: Object.freeze(["wave", "wave", "wave", "deep", "painted", "none", "stone", "stone", "tip"]) }),
+    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["painted", "wave", "wave", "plain", "none", "none", "none"]) }),
+    Object.freeze({ id: "parkName", ring: PARK_NAME.ring, base: PARK_NAME.base, rise: PARK_NAME.rise, flat: 30, blend: 1, rail: false, faces: PARK_NAME.faces }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
     Object.freeze({ id: "c28yard", ring: C28_YARD.ring, base: C28_YARD.wall, rise: C28_YARD.rise, flat: 30, blend: 1, coping: false, faces: C28_YARD.faces }),
+    Object.freeze({ id: "banyanIsland", ring: BANYAN_ISLAND.ring, base: BANYAN_ISLAND.base, rise: BANYAN_ISLAND.rise, flat: 30, blend: 1, coping: false, faces: BANYAN_ISLAND.faces }),
     Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["plain"]) }),
   ]),
 });
@@ -142,7 +170,8 @@ const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: on
 const C28_HOME = Object.freeze({ bright: 1, lift: 1.8, windows: false, levels: Object.freeze([1, 1]), wallTextures: one("white_planks_clean"), tones: one(0xe6eef0), roofColor: 0x5d6b63, roofTint: 0x8a9a90, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.6, overhang: 0.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) });
 
 // C28 民宅鋁窗（白框、淺灰百葉）：牆面不畫著色器窗（windows: false），改由 cottage 零件放實體窗框；見 docs/技術規範.md 第 9 節第 137 條。
-export const COTTAGE_WINDOWS = Object.freeze({ bay: 4.4, minEdge: 3, width: 1.5, sill: 1.6, height: 1.25, bar: 0.06, proud: 0.05, pane: 0.02, frame: 0xeef0ef, louver: 0xc4c9c9 });
+// 第 140 條（照 E1）：9 公尺以上的牆面改成四扇相連的大窗（每扇寬 1.2、高 1.5、中心距 1.32），排在牆面 55% 處。
+export const COTTAGE_WINDOWS = Object.freeze({ bay: 4.4, minEdge: 3, width: 1.5, sill: 1.6, height: 1.25, bar: 0.06, proud: 0.05, pane: 0.02, frame: 0xeef0ef, louver: 0xc4c9c9, bank: Object.freeze({ minEdge: 9, count: 4, width: 1.2, pitch: 1.32, sill: 1.55, height: 1.5, at: 0.55 }) });
 
 // 逐棟指定：見 docs/技術規範.md 第 9 節第 87、92 條（起跑點遠處兩棟大樓改淺色）。
 const PICKS = Object.freeze([

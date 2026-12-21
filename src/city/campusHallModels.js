@@ -1,4 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 89 條（逢甲 8 棟教學大樓的立體細節）。
+import { RAMP_RAIL_BARS } from "./campusMassConfig.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 const at = (x, z) => Object.freeze([x, z]);
@@ -13,11 +14,12 @@ const C = Object.freeze({
 });
 
 const RAIL = Object.freeze({ height: 0.9, every: 1.5, post: 0.05, bar: 0.05, inset: 0.08, color: C.steel });
+const RAMP_RAIL = Object.freeze({ ...RAIL, bars: RAMP_RAIL_BARS });
 
 const tank = (near, s, t, y, size = pair(2.4, 1.5)) => ({ kind: "tank", near, span: pair(s, s), t, y, size: Object.freeze([size[0], size[1], size[0]]), legs: 0.7, leg: 0.14, color: C.tank, legColor: C.tankLeg, fullOnly: true });
 const steps = (near, span, count, from, run = 0.34) => ({ kind: "steps", near, span, count, rise: 0.15, run, from, color: C.step });
 const handrails = (near, span, count, from, shares, run = 0.34) => ({ kind: "rails", near, span, at: list(...shares), count, rise: 0.15, run, from, height: RAIL.height, bar: RAIL.bar, post: RAIL.post, color: C.steel });
-const ramp = (near, span, rise, reach) => ({ kind: "ramp", near, span, rise, out: reach, color: C.ramp, rail: RAIL });
+const ramp = (near, span, rise, reach) => ({ kind: "ramp", near, span, rise, out: reach, color: C.ramp, rail: RAMP_RAIL });
 const panel = (near, span, y, reach, color, extra = {}) => ({ kind: "panel", near, span, y, out: reach, color, ...extra });
 // 見 docs/技術規範.md 第 9 節第 93 條「入口雨遮」：入口雨遮與柱照實際公尺（一層高），不跟樓高換算。
 const canopy = (near, span, y, reach, color) => panel(near, span, y, reach, color, { fixed: true });
@@ -120,7 +122,7 @@ export const EE_EXTRA = list(
   steps(EE_W, pair(-3.2, 3.2), 5, 2.2, 0.32),
   handrails(EE_W, pair(-3.2, 3.2), 5, 2.2, [0.03, 0.97], 0.32),
   // 見 docs/技術規範.md 第 9 節第 133 條「坡道」：8 公尺爬 0.75（9.4%）加長到 9.2 公尺（8.2%），兩側扶手。
-  { ...ramp(EE_W, pair(3.8, 13.0), pair(0.75, 0), pair(0, 1.5)), rail: Object.freeze({ ...RAIL, both: true }) },
+  { ...ramp(EE_W, pair(3.8, 13.0), pair(0.75, 0), pair(0, 1.5)), rail: Object.freeze({ ...RAMP_RAIL, both: true }) },
   canopy(EE_E, pair(-4, 4), pair(2.95, 3.25), pair(0, 3.2), C.canopyGrey),
   canopy(EE_E, pair(-3.9, -3.6), pair(0, 2.95), pair(2.8, 3.1), C.canopyGrey),
   canopy(EE_E, pair(3.6, 3.9), pair(0, 2.95), pair(2.8, 3.1), C.canopyGrey),

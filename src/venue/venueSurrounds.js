@@ -4,6 +4,7 @@ import { assemble, beam, piece, post } from "../city/landmarkParts.js";
 import { createFlat } from "./flatMesh.js";
 import { lineMesh } from "./thinLines.js";
 import { SURROUNDS } from "./venueKitConfig.js";
+import { CITY } from "../city/cityConfig.js";
 import { metricPlane } from "./chainLink.js";
 import { surroundMaterials, withoutSeeThroughShadows } from "./courtMaterials.js";
 import { WALL_FENCE } from "./groundLookConfig.js";
@@ -25,7 +26,9 @@ function flats(items, lift, material) {
   return group;
 }
 
-const paint = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const paint = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+// 見 docs/技術規範.md 第 9 節第 142 條「泳池水面」：城市設定 poolWater 覆寫水色、粗糙度、金屬感；沒設照舊。
+const poolLook = (pool) => ({ ...pool, ...(CITY.poolWater ?? {}) });
 
 function fenceRun(from, to) {
   const { height } = SURROUNDS.fence;
@@ -44,8 +47,9 @@ function buildWallFences(plan) {
 
 export function buildSurrounds(plan, plants, textures = null) {
   const group = new THREE.Group();
-  const { courts, pool, line } = SURROUNDS;
-  if (plan.pools.length > 0) group.add(flats(plan.pools, pool.lift, paint(pool.color, pool.roughness)));
+  const { courts, line } = SURROUNDS;
+  const pool = poolLook(SURROUNDS.pool);
+  if (plan.pools.length > 0) group.add(flats(plan.pools, pool.lift, paint(pool.color, pool.roughness, pool.metalness)));
   const outlines = createFlat();
   plan.courts.forEach(({ ring }) => outlines.path(closed(ring), line.width, courts.lift + line.lift));
   plan.pools.forEach(({ ring }) => outlines.path(closed(ring), pool.rim, pool.lift + line.lift));

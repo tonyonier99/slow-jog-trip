@@ -1,6 +1,6 @@
 // 地點 meilunshan 的山林（路邊立體樹、樹牆貼片、林下灌木與葉片卡、路面上方的樹冠）。規則見 docs/技術規範.md 第 9 節第 73、81、87、92、96、98 條。
 import { QUALITY } from "../quality.js";
-import { C28_YARD, START_SLOPE, STATUE, XINXING_SOUTH } from "./meilunshanLook.js";
+import { BANYAN_ISLAND, C28_YARD, START_SLOPE, STATUE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 
@@ -45,6 +45,14 @@ const START_WOODS = Object.freeze({ name: "start", ring: ring([30, 38], [100, 38
 // 雕塑後方楔形地（街景 C27～C36 牆後是貼地的濃密樹叢），見 docs/技術規範.md 第 9 節第 126 條。
 const STATUE_BACK = ring([64, 74], [71, 70], [85, 60.5], [93, 55.5], [78, 54], [64, 64]);
 
+// 路口東北角石砌高島（照 E3、E4）：一棵大榕樹、牆內一圈灌木與蕨類；見 docs/技術規範.md 第 9 節第 140 條。
+const ISLAND_EDGE = ring(...BANYAN_ISLAND.base);
+const ISLAND_ROWS = Object.freeze([
+  Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 1.8, lift: 0, spacing: 0.8, scale: range(0.5, 0.75), mix: Object.freeze({ fern: 2, shrub: 1 }), herbScale: range(0.6, 1.0) }),
+  Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 4.5, lift: 0, spacing: 2.2, scale: range(1.6, 2.4) }),
+]);
+const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 })]);
+
 const ZONES = Object.freeze([
   START_WOODS,
   Object.freeze({ name: "pines", ring: ring([-125, -112], [-52, -112], [-38, -76], [-44, -10], [-125, -10]), edge: Object.freeze({ pine: 1 }), deep: Object.freeze({ pine: 1 }), open: 0.75, crownKits: Object.freeze(["pine"]), hedge: true }),
@@ -65,7 +73,7 @@ const STATUE_SIGHT = Object.freeze({ from: Object.freeze([58.5, 84.4]), to: STAT
 export const FOREST = Object.freeze({
   sightlines: Object.freeze([STATUE_SIGHT]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
-  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn", "shoulder"]),
+  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn", "shoulder", "parkBricks"]),
   woodsReach: 9,
   maskCell: 3,
   roads: Object.freeze(["lane", "path", "street"]),
@@ -74,11 +82,14 @@ export const FOREST = Object.freeze({
     Object.freeze({ at: Object.freeze([64.5, 65.5]), radius: 6 }),
     ...SHRINE.clearings,
     Object.freeze({ at: Object.freeze([-20.5, 79.5]), radius: 3.4 }),
+    // 第 140 條：木造涼亭四周不長樹（樹幹會穿過亭子）。
+    Object.freeze({ at: Object.freeze([-70.5, 64]), radius: 6.5 }),
     ...CAMERA_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
   groves: Object.freeze([START_SLOPE.ring, STATUE_BACK]),
-  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER]),
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS]),
+  specimens: ISLAND_TREES,
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,

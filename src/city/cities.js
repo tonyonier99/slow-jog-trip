@@ -13,7 +13,7 @@ import { MEDIAN_VERGE, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
-import { BIG_TILES, C28_YARD, HILL_NIGHT, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
+import { BIG_TILES, C28_YARD, HILL_NIGHT, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
@@ -267,6 +267,10 @@ export const CITIES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 133 條「車的細緻度」：理學南面停車場的車讓出三角形給 B54 矮籬。
     vehicleLevels: FENGCHIA_VEHICLE_LEVELS,
     pondWater: Object.freeze({ name: "學思湖", soft: Object.freeze([2]) }),
+    // 見 docs/技術規範.md 第 9 節第 142 條「泳池水面」：水色加深、表面接近鏡面，反出天空。
+    poolWater: Object.freeze({ color: 0x1f8fb8, roughness: 0.04, metalness: 0.25 }),
+    // 見 docs/技術規範.md 第 9 節第 142 條「巡查」：p08、p13、p30 冷氣下水痕 0.8～2.2 公尺長、垂過下一層窗，像一撮黑線；縮短。
+    coolerDrip: Object.freeze([0.2, 0.5]),
     hedgeLite: Object.freeze({ segment: 0.7, rows: 1, across: 1 }),
     kitSplit: Object.freeze({ minTriangles: 30000, chunk: 40, names: Object.freeze(["商學大樓", "資訊電機館", "逢甲大學圖書館"]) }),
     venueShadowTiles: true,
@@ -292,7 +296,7 @@ export const CITIES = Object.freeze({
       Object.freeze([Object.freeze([-180, 249]), Object.freeze([-131, 249]), Object.freeze([-131, 301.5]), Object.freeze([-180, 301.5])]),
       Object.freeze([Object.freeze([-133, 250]), Object.freeze([-61, 250]), Object.freeze([-61, 312]), Object.freeze([-133, 312])]),
     ]) })]),
-    openLawns: Object.freeze({ names: Object.freeze(["大草坪", "學思園", "人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪", "春雨塘"]), spots: Object.freeze([Object.freeze([-90, 233])]), bare: Object.freeze(["人言東草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪"]), edge: 11, edgeKit: "banyan", pond: Object.freeze({ near: 14, kits: Object.freeze(["canopy"]), salt: 53 }) }),
+    openLawns: Object.freeze({ names: Object.freeze(["大草坪", "學思園", "人言西草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪", "春雨塘"]), spots: Object.freeze([Object.freeze([-90, 233])]), bare: Object.freeze(["人言西草坪", "丘逢甲前草坪", "丘逢甲西草坪", "丘逢甲東草坪", "理學北草坪"]), edge: 11, edgeKit: "banyan", pond: Object.freeze({ near: 14, kits: Object.freeze(["canopy"]), salt: 53 }) }),
     campusTrees: CAMPUS_TREES.fengchia,
     trunkReach: TRUNK_REACH,
     // 見 docs/技術規範.md 第 9 節第 128 條「效能」：shadow 是場地小零件投影的距離。
@@ -315,7 +319,8 @@ export const CITIES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：抬高平台的頂面（cityGeometry.js 的 daisTops）。
     daises: Object.freeze([RENYAN_DAIS]),
     lawnAreas: Object.freeze([
-      Object.freeze({ name: "人言東草坪", ring: Object.freeze([Object.freeze([-48.8, 146]), Object.freeze([-26.6, 146]), Object.freeze([-26.6, 203.3]), Object.freeze([-48.8, 203.3])]) }),
+      // 見 docs/技術規範.md 第 9 節第 142 條「人言廣場草地」：照 B73 草地在西半、台階與紅磚在東半，以南面台階中線 x −55 左右對調。
+      Object.freeze({ name: "人言西草坪", ring: Object.freeze([Object.freeze([-83.4, 146]), Object.freeze([-61.2, 146]), Object.freeze([-61.2, 203.3]), Object.freeze([-83.4, 203.3])]) }),
       Object.freeze({ name: "丘逢甲前草坪", ring: Object.freeze([Object.freeze([-104.5, 249.7]), Object.freeze([-103.1, 254.5]), Object.freeze([-97.7, 255.8]), Object.freeze([-82.5, 256]), Object.freeze([-72.5, 254.6]), Object.freeze([-69.1, 249.6])]) }),
       Object.freeze({ name: "丘逢甲西草坪", ring: Object.freeze([Object.freeze([-124.5, 262.5]), Object.freeze([-101.5, 262.5]), Object.freeze([-101.5, 274.3]), Object.freeze([-124.5, 274.3])]) }),
       Object.freeze({ name: "理學北草坪", ring: Object.freeze([Object.freeze([-166, -42.8]), Object.freeze([-104.5, -42.8]), Object.freeze([-104.5, -34.2]), Object.freeze([-166, -34.2])]) }),
@@ -357,6 +362,8 @@ export const CITIES = Object.freeze({
     backdrops: fringeBackdrops("meilun"),
     additions: TRACK_STREET_ADDITIONS,
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
+    // 規則見 docs/技術規範.md 第 9 節第 143 條（D07、D08：民權五街田徑場側灌木帶裡的路燈）。
+    extraLamps: Object.freeze([[-117.3, 52.8], [-89.8, 74.4], [-62.3, 96.0]].map(([x, z]) => Object.freeze({ x, z, yaw: -2.236 }))),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 })]),
     plantThin: Object.freeze([
@@ -560,10 +567,11 @@ export const CITIES = Object.freeze({
       plaza: SHRINE_LOOKS.plaza,
       shrineLot: SHRINE_LOOKS.lot,
       shrineLawn: SHRINE_LOOKS.lawn,
+      parkBricks: PARK_BRICKS.look,
     }),
     areaEdits: WEDGE_AREA_EDITS,
     roadLooks: Object.freeze({ street: STREET_LANES }),
-    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true })]),
+    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true })]),
     absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone, C28_YARD.gone]),
     additions: Object.freeze([WAREHOUSE_TRIM.building, C28_YARD.house]),
     poleFree: HILL_POLE_FREE,
