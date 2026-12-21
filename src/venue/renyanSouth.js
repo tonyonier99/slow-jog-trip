@@ -54,13 +54,23 @@ function towerPanes(depth, zones, height, paneBox) {
     paneBox([width, tall, S.band], [-crown / 2 + (index + 0.5) * pitch, height + row * RENYAN.floor + sill, face])));
 }
 
+export const endHeight = (height) => height - (RENYAN.endDrop ?? 0) * RENYAN.floor;
+
 function endStrips(depth, zones, height) {
-  const { count, width, from, inset } = S.endStrips;
+  const { count, width, from, inset, material = SKIN.curtain } = S.endStrips;
   const face = -(depth / 2 + RENYAN.proud + RENYAN.trim.endOut);
+  const top = endHeight(height);
   return SIDES.flatMap((side) => range(0, count).map((index) => {
     const x = side * (zones.red[1] + inset + ((index + 0.5) / count) * (zones.e - 2 * inset));
-    return box(SKIN.curtain, [width, height - from * RENYAN.floor - RENYAN.floor, S.band], [x, from * RENYAN.floor, face - S.band / 2]);
+    return box(material, [width, top - from * RENYAN.floor - RENYAN.floor, S.band], [x, from * RENYAN.floor, face - S.band / 2]);
   }));
+}
+
+// 見 docs/技術規範.md 第 9 節第 175 條「人言南面中段」（沒設 cornice 不畫）。
+function bayCornice(half, face, top) {
+  const c = S.cornice;
+  if (!c) return [];
+  return c.lines.map((below) => box(SKIN.cream, [2 * half + 2 * c.out, c.height, c.out * 2], [0, top - below * RENYAN.floor - c.height, face]));
 }
 
 export function renyanSouth(fit, zones, paneBox) {
@@ -70,10 +80,12 @@ export function renyanSouth(fit, zones, paneBox) {
   const wall = -(fit.depth / 2);
   const face = wall - S.out;
   const stripTop = S.stripTop * floor;
+  const bayTop = (S.bayTop ?? floors) * floor;
   return [
-    box(SKIN.cream, [2 * half, height - base * floor, S.out], [0, base * floor, wall - S.out / 2]),
+    box(SKIN.cream, [2 * half, bayTop - base * floor, S.out], [0, base * floor, wall - S.out / 2]),
     ...stripWall(half, face, [base * floor, stripTop]),
-    ...gridWall(half, face, [stripTop, height], paneBox),
+    ...gridWall(half, face, [stripTop, bayTop], paneBox),
+    ...bayCornice(half, face, bayTop),
     ...entrance(half, wall),
     ...towerPanes(fit.depth, zones, height, paneBox),
     ...endStrips(fit.depth, zones, height),

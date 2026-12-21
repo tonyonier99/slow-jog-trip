@@ -13,9 +13,10 @@ function slotsOf(row) {
   });
 }
 
+// row.empty：只畫格線、不停車（見 docs/技術規範.md 第 9 節第 165 條）；沒設照舊。
 export function stallCars(stalls) {
   return stalls.rows.flatMap((row, rowIndex) =>
-    slotsOf(row)
+    (row.empty ? [] : slotsOf(row))
       .map(({ x, z, k }) => ({ x, z, salt: stalls.salt + rowIndex * 97 + k }))
       .filter(({ salt }) => hash(salt, 1) < stalls.share)
       .map(({ x, z, salt }) => {

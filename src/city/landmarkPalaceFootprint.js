@@ -1,9 +1,10 @@
 // 祠堂台基與草坡的平面尺寸，不引入 three，碰撞外框與模型共用（見 docs/技術規範.md 第 9 節第 102、106 條）。
 import { PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 
+// 見 docs/技術規範.md 第 9 節第 174 條。
 export function palacePlatform(fit) {
   const body = [fit.width / 2 - P.overhang, fit.depth / 2 - P.overhang];
-  return [body[0] + P.platform.margin, body[1] + P.platform.margin];
+  return [body[0] + P.platform.margin + (P.platform.wide ?? 0), body[1] + P.platform.margin];
 }
 
 export function moundReach(M) {

@@ -118,7 +118,7 @@ function weatheredWith(textures) {
 
 // 規則見 docs/技術規範.md 第 9 節第 141 條：193 縣道牆的材質只在零件用到時才建（其他場地不載入這些貼圖）。
 function roadWallMaterials(textures, used) {
-  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }) : plain(look)]);
+  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }, look.flat ? { normalMap: null } : {}) : plain(look)]);
   return used.has(ROAD_WALL.mosaic.material) ? [...looks, [ROAD_WALL.mosaic.material, seatMosaicMaterial()]] : looks;
 }
 

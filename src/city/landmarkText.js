@@ -24,9 +24,10 @@ function inked(context, letter, x, y, size, stroke) {
   context.strokeText(letter, x, y);
 }
 
-function drawColumn(context, text, [centre, top, bottom], width, { ink, font, stroke = 0 }) {
+// 見 docs/技術規範.md 第 9 節第 169 條「校名柱」：letterFill 沒設照舊用 TEXT.fill。
+function drawColumn(context, text, [centre, top, bottom], width, { ink, font, stroke = 0, letterFill = TEXT.fill }) {
   const letters = [...text];
-  const size = Math.min(width, ((bottom - top) / letters.length) * TEXT.fill);
+  const size = Math.min(width, ((bottom - top) / letters.length) * letterFill);
   const step = (bottom - top) / letters.length;
   context.fillStyle = css(ink);
   context.font = `${TEXT.weight} ${Math.round(size)}px ${font}`;
@@ -75,7 +76,7 @@ export function lanternMap({ front, back, ground, ink, aspect }) {
   return finished(canvas);
 }
 
-export function plaqueMap({ text, ground, ink, upright, aspect, frame = true, font = TEXT.font, panels = false, stroke = 0 }) {
+export function plaqueMap({ text, ground, ink, upright, aspect, frame = true, font = TEXT.font, panels = false, stroke = 0, letterFill = TEXT.fill }) {
   const short = TEXT.plaqueShort;
   const long = Math.round(short * aspect);
   const [width, height] = upright ? [short, long] : [long, short];
@@ -84,7 +85,7 @@ export function plaqueMap({ text, ground, ink, upright, aspect, frame = true, fo
   context.strokeStyle = css(ink);
   context.lineWidth = edge / 2;
   if (frame) context.strokeRect(edge / 2, edge / 2, width - edge, height - edge);
-  const pen = { ink, font, stroke };
+  const pen = { ink, font, stroke, letterFill };
   if (upright) drawColumn(context, text, [width / 2, edge * 1.5, height - edge * 1.5], width - edge * 3, pen);
   else if (panels) drawPanels(context, text, [edge * 1.5, width - edge * 1.5, height / 2], height - edge * 3, pen);
   else drawRow(context, text, [edge * 1.5, width - edge * 1.5, height / 2], height - edge * 3, pen);

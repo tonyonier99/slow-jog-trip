@@ -16,6 +16,11 @@ const SIDES = Object.freeze([-1, 1]);
 const lineY = (profile) => profile.lift + ROAD_DETAIL.lineLift;
 const setts = (road) => CITY.settLanes && road.class === "lane";
 const calmAt = ([x, z]) => Boolean(CITY.calmLanes) && x > CITY.calmLanes.rect[0] && z > CITY.calmLanes.rect[1] && x < CITY.calmLanes.rect[2] && z < CITY.calmLanes.rect[3];
+// 見 docs/技術規範.md 第 9 節第 172 條（CITY.ownCrossings）。
+const OWN_CROSSING_SNAP = 0.5;
+const ownCrossing = ([x, z]) => (CITY.ownCrossings ?? []).some(([ox, oz]) => Math.hypot(x - ox, z - oz) < OWN_CROSSING_SNAP);
+// 見 docs/技術規範.md 第 9 節第 179 條（CITY.paintSkip：框內不畫車道線；沒設照舊）。
+const paintSkipped = ([x, z]) => (CITY.paintSkip ?? []).some(([x0, z0, x1, z1]) => x > x0 && z > z0 && x < x1 && z < z1);
 
 function footStrip(roads, roadClass, spec, tile, probe) {
   const strip = createStrip(tile);
@@ -58,6 +63,9 @@ function surfaces(roads, mats, probe, opening) {
   return group;
 }
 
+// 見 docs/技術規範.md 第 9 節第 176 條「193 縣道公園側」（CITY.sidewalkSkip：這條路在框內那段不鋪人行道；沒設照舊）。
+const sidewalkSkipped = (road, [x, z]) => (CITY.sidewalkSkip ?? []).some(({ name, ring }) => road.name === name && insideRing(x, z, ring));
+
 function sidewalks(roads, probe, mats) {
   const strip = createStrip(mats.concrete.userData.tile);
   const height = ROAD_DETAIL.sidewalkHeight;
@@ -67,7 +75,7 @@ function sidewalks(roads, probe, mats) {
       const center = side * (profile.carriage / 2 + profile.sidewalk / 2);
       const inner = offsetPieces(road.line, side * (profile.carriage / 2), ROAD_DETAIL.sidewalkStep);
       offsetPieces(road.line, center, ROAD_DETAIL.sidewalkStep).forEach((piece, index) => {
-        if (probe.inCarriageway(...piece.mid) || probe.inBuilding(...piece.mid)) return;
+        if (probe.inCarriageway(...piece.mid) || probe.inBuilding(...piece.mid) || sidewalkSkipped(road, piece.mid)) return;
         strip.quad(piece.a, piece.b, profile.sidewalk, height);
         strip.wall(inner[index].a, inner[index].b, 0, height);
       });
@@ -98,7 +106,7 @@ function paintLines(entry, lines, strip, probe, hole) {
   lines.forEach(({ offset, dashed }) => {
     offsetPieces(road.line, offset, ROAD_DETAIL.lineStep).forEach((piece) => {
       if (dashed && piece.order % 2 === 1) return;
-      if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid)) || (hole && insideRing(...piece.mid, hole))) return;
+      if (probe.inCarriageway(...piece.mid, index) || (road.class === "lane" && calmAt(piece.mid)) || paintSkipped(piece.mid) || (hole && insideRing(...piece.mid, hole))) return;
       strip.quad(piece.a, piece.b, ROAD_DETAIL.lineWidth, lineY(profile));
     });
   });
@@ -116,7 +124,7 @@ function markings(roads, probe, yellow, hole) {
 }
 
 function crosswalks(plan, probe, strip) {
-  plan.points.filter((point) => point.kind === "crossing" && !calmAt(point.at)).forEach(({ at: [x, z] }) => {
+  plan.points.filter((point) => point.kind === "crossing" && !calmAt(point.at) && !ownCrossing(point.at)).forEach(({ at: [x, z] }) => {
     const road = probe.drivableRoadAt(x, z);
     if (!road) return;
     const [dx, dz] = road.dir;

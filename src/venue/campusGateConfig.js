@@ -1,9 +1,12 @@
 import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
 import { SCHOOL_REPLACES } from "./schoolFrontConfig.js";
 import { BOUND_SITES } from "./campusBoundsConfig.js";
+import { OUTER_WALL_SITES } from "./outerWallConfig.js";
+import { EAST_SITES } from "./eastGateConfig.js";
 import { PLAZA_SITES } from "./campusPlazaConfig.js";
 import { MEILUN_CAMPUS_SITES } from "./meilunCampusDress.js";
 import { EDGING_SITES } from "./campusEdgingConfig.js";
+import { REC_HALL } from "./recHallConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -24,12 +27,15 @@ export const GATE_LOOK = Object.freeze({
 
 export const GATE_BARS = Object.freeze({ color: 0xf0efea, pitch: 0.12, wire: 0.28, far: Object.freeze([0.25, 0.6]), opacity: 0.97, roughness: 0.55, metalness: 0.2, diagonal: false, bars: true });
 
+// 見 docs/技術規範.md 第 9 節第 172 條「方尖碑」。
 export const PYLON = Object.freeze({
-  base: Object.freeze([3.2, 2.4]),
-  top: Object.freeze([2.5, 1.9]),
-  height: 16.5,
-  plinth: Object.freeze({ grow: 0.5, height: 0.35 }),
-  wing: Object.freeze({ length: 5.2, thick: 1.5, high: 5.4, low: 3.1, back: 0.25 }),
+  base: Object.freeze([2.9, 2.0]),
+  top: Object.freeze([0.9, 0.7]),
+  height: 16.6,
+  lean: 1,
+  tip: Object.freeze({ height: 1.6, point: 0.06 }),
+  plinth: Object.freeze({ grow: 0.3, height: 0.35 }),
+  wing: Object.freeze({ length: 3.8, thick: 1.3, high: 6.4, low: 0.4, back: 0.2 }),
 });
 
 export const GUARD_DRUM = Object.freeze({
@@ -55,7 +61,8 @@ export const GUARD_BOOTH = Object.freeze({
 });
 
 // 見 docs/技術規範.md 第 9 節第 80 條：西門南側是灰色平頂警衛亭（2025-10 街景），尺寸照照片目測。
-export const GUARD_BOOTH_WEST = Object.freeze({ ...GUARD_BOOTH, size: Object.freeze([6.2, 4.4]), base: 1.05, glass: 1.3, band: 0.65, pane: 1.1, roof: Object.freeze({ out: 0.3, thick: 0.22 }), canopy: null });
+// 見 docs/技術規範.md 第 9 節第 172 條「警衛亭」。
+export const GUARD_BOOTH_WEST = Object.freeze({ ...GUARD_BOOTH, size: Object.freeze([8.0, 6.0]), base: 0.95, glass: 1.45, band: 0.7, pane: 1.3, roof: Object.freeze({ out: 0.65, thick: 0.2 }), canopy: null, wall: "ashlar" });
 
 export const BOOTH_STYLES = Object.freeze({ north: GUARD_BOOTH, west: GUARD_BOOTH_WEST });
 
@@ -78,20 +85,21 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads", "daises", "edgings", "drains", "joints", "pits"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads", "daises", "edgings", "drains", "joints", "pits", "walls", "hipKiosks", "westGates", "recHalls", "cubes", "eastGates"]);
 // 見 docs/技術規範.md 第 9 節第 136 條：rise 是整組零件往上抬的高度（站在抬高平台上的那一組），沒寫是 0。
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, rise: 0, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({
   fengchia: Object.freeze({
-    replaces: Object.freeze(["逢甲大學大門警衛室"]),
+    replaces: Object.freeze(["逢甲大學大門警衛室", ...REC_HALL.names]),
     noInfill: Object.freeze([Object.freeze([at(-276.5, -111), at(-235, -111), at(-235, 300), at(-276.5, 300)])]),
     palms: Object.freeze({ from: at(-86, -111.3), to: at(-8, -112.9), count: 9 }),
     sites: Object.freeze([
       site({
         pylons: Object.freeze([Object.freeze({ at: at(-269.6, 223.3), yaw: WEST })]),
-        booths: Object.freeze([Object.freeze({ at: at(-266.2, 243.4), yaw: WEST, style: "west" })]),
-        aprons: Object.freeze([Object.freeze([at(-276.3, 228.7), at(-263.8, 228.7), at(-263.8, 237.2), at(-276.3, 237.2)])]),
+        booths: Object.freeze([Object.freeze({ at: at(-266.1, 243.1), yaw: WEST, style: "west" })]),
+        // 見 docs/技術規範.md 第 9 節第 172 條「路面」。
+        westGates: Object.freeze([Object.freeze({ at: at(-277, 233) })]),
         ...GATE_EXTRAS.fengchia.west,
       }),
       site({
@@ -102,8 +110,12 @@ export const CAMPUS_GATES = Object.freeze({
       }),
       ...GROUND_SITES.fengchia.map(site),
       ...BOUND_SITES.fengchia.map(site),
+      ...OUTER_WALL_SITES.fengchia.map(site),
+      ...EAST_SITES.map(site),
       ...PLAZA_SITES.fengchia.map(site),
       ...EDGING_SITES.map(site),
+      // 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
+      site({ recHalls: Object.freeze([REC_HALL.spot]) }),
     ]),
   }),
   meilun: Object.freeze({

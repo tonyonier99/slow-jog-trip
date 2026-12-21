@@ -5,6 +5,8 @@ import { EDGE, PALISADE, STONE_WALL, WALK } from "./edgeConfig.js";
 import { offsetLine } from "./edgePlace.js";
 import { palisadeFoot } from "./edgeParts.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
+import { fenceRows } from "./roadWall.js";
+import { metricGrid } from "../city/landmarkParts.js";
 import { buildMeshFences } from "./meshFence.js";
 import { buildMedianTufts } from "./medianDress.js";
 import { segmentsOf } from "../city/planMath.js";
@@ -81,11 +83,17 @@ function bikePathLines(paths) {
   return paths.flatMap((line) => [-1, 1].flatMap((side) => segmentsOf(offsetLine(line, side * (width / 2 - lineInset))).filter(([from, to]) => !inGap(from, to)).map(([from, to]) => ({ kind: "line", from, to, width: lineWidth, pitch: 0 }))));
 }
 
-function barsMesh(palisade) {
+// 規則見 docs/技術規範.md 第 9 節第 173 條：193 縣道牆的直條跟著牆頂高低走。
+function barsGeometry(palisade) {
   const { from, to, length, yaw, height } = palisade;
+  if (palisade.roadWall) return metricGrid("bars", fenceRows(palisade), [palisade.out[0], 0, palisade.out[1]]).geometry;
+  return metricPlane(length, height).rotateY(yaw).translate((from[0] + to[0]) / 2, palisadeFoot(palisade) + height / 2, (from[1] + to[1]) / 2);
+}
+
+function barsMesh(palisade) {
   const { bars } = PALISADE;
   const color = palisade.roadWall ? ROAD_WALL.fence.bars : bars.color;
-  const geometry = metricPlane(length, height).rotateY(yaw).translate((from[0] + to[0]) / 2, palisadeFoot(palisade) + height / 2, (from[1] + to[1]) / 2);
+  const geometry = barsGeometry(palisade);
   const mesh = new THREE.Mesh(geometry, chainLinkMaterial(color, bars, "edge-palisade"));
   mesh.castShadow = false;
   return mesh;

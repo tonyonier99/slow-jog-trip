@@ -9,7 +9,7 @@ const storeyTops = (count, first, offset) => Object.freeze(Array.from({ length: 
 const C = Object.freeze({
   steel: 0xc8cdd0, darkSteel: 0x3c4043, step: 0xb5b3ad, ramp: 0xb9b8b2, tank: 0xc3c7c9, tankLeg: 0x6d7072,
   brick: 0xa4473c, canopyDark: 0x45494c, canopyGrey: 0xa9aaa5, white: 0xe7e5df, sill: 0xf1eee6, cream: 0xe9e6dc, engLedge: 0xcfcabd,
-  frame: 0xb4b5b0, glass: 0x5c6870, civilLedge: 0xc9c8c2, xuesiStep: 0xb2aca2, podium: 0x9d9c97,
+  frame: 0xb4b5b0, glass: 0x5c6870, xuesiStep: 0xb2aca2, podium: 0x9d9c97,
   // 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：理學西面入口雨遮照 R16 是木褐色（原本深灰）。
   sciCanopy: 0x7a5b40,
 });
@@ -24,17 +24,6 @@ const ramp = (near, span, rise, reach) => ({ kind: "ramp", near, span, rise, out
 const panel = (near, span, y, reach, color, extra = {}) => ({ kind: "panel", near, span, y, out: reach, color, ...extra });
 // 見 docs/技術規範.md 第 9 節第 93 條「入口雨遮」：入口雨遮與柱照實際公尺（一層高），不跟樓高換算。
 const canopy = (near, span, y, reach, color) => panel(near, span, y, reach, color, { fixed: true });
-
-// 見 docs/技術規範.md 第 9 節第 89 條「土木水利館北面」。
-const CIVIL_N = at(-237.6, -26.0);
-export const CIVIL_EXTRA = list(
-  { kind: "ledges", near: CIVIL_N, span: pair(-21.6, -3.2), levels: storeyTops(4, 1, -0.3), thick: 0.16, out: pair(0, 0.9), color: C.civilLedge, fullOnly: true },
-  { kind: "ledges", near: CIVIL_N, span: pair(3.2, 21.7), levels: storeyTops(4, 1, -0.3), thick: 0.16, out: pair(0, 0.9), color: C.civilLedge, fullOnly: true },
-  canopy(CIVIL_N, pair(-3.8, 3.8), pair(3.0, 3.28), pair(1.4, 3.6), C.civilLedge),
-  steps(CIVIL_N, pair(-2.8, 2.8), 3, 1.4),
-  tank(CIVIL_N, 12, -6, 16),
-  tank(CIVIL_N, -14, -7, 16),
-);
 
 // 見 docs/技術規範.md 第 9 節第 89 條「學思樓」。
 const XUESI_FLOORS = 11;

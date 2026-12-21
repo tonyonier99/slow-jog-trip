@@ -1,5 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 89 條。
 import { daisEdges, daisPads } from "./daisPlan.js";
+import { RENYAN_FRONT } from "./renyanFrontConfig.js";
+import { civilStepPad, civilTowerSolid } from "./civilHall.js";
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -66,7 +68,7 @@ const LIBRARY_NORTH_PADS = list(
 
 // 見 docs/技術規範.md 第 9 節第 95 條「台階要能走」：原本只有外觀、走上去會穿過去的台階補上高度（尺寸與 campusHallModels.js、campusModelConfig.js 同一組）。
 const STAIR_PADS = list(
-  pad(-237.6, -27.91, 0, [-2.8, 2.8], [-0.51, 0.51], 0, 0.45, 3, -1),
+  civilStepPad(),
   // 見 docs/技術規範.md 第 9 節第 154 條「台階級深」：忠勤 6 級×0.30、平台延到 213.72（與 campusModelConfig.js 的 ZQ_STAIR 同一組）。
   pad(-225, 214.62, 0, [-7, 7], [-0.9, 0.9], 0, 0.9, 6, 1),
   pad(-225, 211.04, 0, [-9.2, 9.2], [-2.68, 2.68], 0.9, 0.9, 0, 1),
@@ -169,27 +171,31 @@ const LIBRARY_STEP_SOLIDS = list(rect(-33.4, 211.9, -32.2, 217.0), rect(-19.8, 2
 // 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：田徑場兩座足球門、北側小球場兩座足球門（含門口，整座不能進）、理學東攀岩塔 1.1 公尺高的台座。
 const GOAL_SOLIDS = list(rect(47.3, -4.75, 49.4, 2.75), rect(-49.4, -2.75, -47.3, 4.75), rect(-78.5, 58.4, -71.0, 60.9), rect(-64.4, 58.3, -56.9, 60.9));
 const CLIMB_PLINTH = rect(-89.8, -39.3, -81.7, -31.3);
-const ENTRY_SOLIDS = Object.freeze([line([90.6, 189.8], [92.2, 189.8], [92.2, 194.8], [90.6, 194.8]), line([-240.8, -27.4], [-234.4, -27.4], [-234.4, -26], [-240.8, -26]), WENHWA_PLANTER, ...GOAL_SOLIDS, CLIMB_PLINTH, ...LIBRARY_STEP_SOLIDS]);
+const ENTRY_SOLIDS = Object.freeze([line([90.6, 189.8], [92.2, 189.8], [92.2, 194.8], [90.6, 194.8]), civilTowerSolid(), WENHWA_PLANTER, ...GOAL_SOLIDS, CLIMB_PLINTH, ...LIBRARY_STEP_SOLIDS]);
 
 const bench = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
 
 // 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：紅磚廣場整片墊高 0.9（B73 從南邊低處往北約 6 階上到廣場、兩側紅磚擋土牆＋牆頂欄杆／綠籬）。
 const span = (a, b) => Object.freeze([a, b]);
+// 見 docs/技術規範.md 第 9 節第 175 條「人言前廣場」：平台南緣 195 → 206。
+const RENYAN_SOUTH_EDGE = 206;
+const RENYAN_EDGE_HEDGE = RENYAN_SOUTH_EDGE - 0.9;
 export const RENYAN_DAIS = Object.freeze({
-  rect: Object.freeze([-84, 140.6, -22, 195]),
+  rect: Object.freeze([-84, 140.6, -22, RENYAN_SOUTH_EDGE]),
   height: 0.9,
   walled: Object.freeze(["south", "west", "east"]),
   wall: Object.freeze({ look: "redTile", thick: 0.3 }),
   coping: Object.freeze({ look: "granite", height: 0.06, over: 0.03 }),
   // 見 docs/技術規範.md 第 9 節第 151 條「階梯尺寸」：級高 0.15、級深 0.35 → 0.30；「人言平台台階」：深灰 mosStep 的踢面背光時整條全黑，改跟壓頂同一種淺花崗石（推測）。
-  stair: Object.freeze({ rise: 0.15, run: 0.3, look: "granite" }),
+  // 見 docs/技術規範.md 第 9 節第 175 條「人言台階」。
+  stair: Object.freeze({ rise: 0.15, run: 0.3, look: "renyanStep" }),
   stairs: list({ side: "south", span: span(-60.5, -49.5) }, { side: "west", span: span(172.6, 180) }, { side: "east", span: span(164.5, 171.5) }),
   // 平台邊高差 0.9 公尺屬開放邊，欄杆高度見 docs/技術規範.md 第 9 節第 149 條「欄杆高度」。
   rail: Object.freeze({ look: "railSteel", height: 1.1, every: 1.6, post: 0.03, sides: 8, bar: 0.045, bars: Object.freeze([0.5, 1]), inset: 0.18 }),
-  railed: list({ side: "south", span: span(-84, -60.5) }, { side: "south", span: span(-49.5, -22) }, { side: "west", span: span(142, 172.6) }, { side: "west", span: span(180, 195) }, { side: "east", span: span(142, 164.5) }, { side: "east", span: span(171.5, 195) }),
-  hedge: Object.freeze({ line: line([-48.3, 194.1], [-27.1, 194.1]), scale: 0.75, lift: 0 }),
+  railed: list({ side: "south", span: span(-84, -60.5) }, { side: "south", span: span(-49.5, -22) }, { side: "west", span: span(142, 172.6) }, { side: "west", span: span(180, RENYAN_SOUTH_EDGE) }, { side: "east", span: span(142, 164.5) }, { side: "east", span: span(171.5, RENYAN_SOUTH_EDGE) }),
+  hedge: Object.freeze({ line: line([-48.3, RENYAN_EDGE_HEDGE], [-27.1, RENYAN_EDGE_HEDGE]), scale: 0.75, lift: 0 }),
   // 見 docs/技術規範.md 第 9 節第 139 條「人言平台」：B73 台階西側牆頂後是一整排綠籬（原本只有東側）。
-  westHedge: Object.freeze({ line: line([-83, 194.1], [-61.8, 194.1]), scale: 0.85, lift: 0 }),
+  westHedge: Object.freeze({ line: line([-83, RENYAN_EDGE_HEDGE], [-61.8, RENYAN_EDGE_HEDGE]), scale: 0.85, lift: 0 }),
 });
 const planter = (x0, z0, x1, z1, look = "concrete") => Object.freeze({ look, capped: true, ring: line([x0, z0], [x0, z1], [x1, z1], [x1, z0]) });
 
@@ -241,7 +247,7 @@ export const PLAZA_SITES = Object.freeze({
     {
       view: 120,
       treeRings: list(at(-46, 211), at(-38, 211), at(-14, 211), at(-6, 211)),
-      studs: list(at(-48, 204.5), at(-44, 204.5), at(-40, 204.5), at(-12, 204.5), at(-8, 204.5), at(-4, 204.5)),
+      studs: list(...RENYAN_FRONT.plaza.studs, at(-12, 204.5), at(-8, 204.5), at(-4, 204.5)),
     },
     { view: 140, daises: list(RENYAN_DAIS), stepPads: Object.freeze(daisPads(RENYAN_DAIS)), edgeStops: Object.freeze(daisEdges(RENYAN_DAIS).map((points) => line(...points))) },
   ),

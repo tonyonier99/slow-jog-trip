@@ -9,7 +9,7 @@ import { createFloods } from "./venueFloods.js";
 import { createVenueMaterials, quietNets } from "./venueMaterials.js";
 import { buildPalms } from "./venuePalms.js";
 import { withCoconuts } from "./coconutPalms.js";
-import { buildFanBark } from "./fanBark.js";
+import { createFanBark } from "./fanBark.js";
 import { createPalmGrove } from "./palmLod.js";
 import { arcPieces, standPieces } from "./venueStands.js";
 import { landmarkPieces } from "./campusLandmarks.js";
@@ -66,10 +66,12 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
   const built = structures(layout, textures, plan, grounded);
   const hiding = screenCull([built], screens);
   const grove = QUALITY.id === "low" ? { group: withCoconuts(buildPalms(layout.palms), layout.coconuts), follow: () => {} } : createPalmGrove(layout.palms, layout.coconuts);
+  const bark = createFanBark(layout.palms, textures);
 
   function update(player, dt, hands, arms, sight) {
     floods.follow(player);
     grove.follow(player);
+    bark.follow(player);
     hiding.update(sight.eyePoint());
     const { thrown, bumps } = things.update(player, dt, hands, arms);
     const blows = athletes.update(player, dt, [...fists(hands, arms, player, dt), ...thrown], sight);
@@ -80,7 +82,7 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), built, contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), buildStandChairs(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), grove.group, buildFanBark(layout.palms, textures), buildCampusGates(CITY.venue, textures, plants), ...(hasFlowerBeds(CITY.venue) ? [buildFlowerBeds(CITY.venue)] : [])],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), built, contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), buildStandChairs(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), grove.group, bark.group, buildCampusGates(CITY.venue, textures, plants), ...(hasFlowerBeds(CITY.venue) ? [buildFlowerBeds(CITY.venue)] : [])],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

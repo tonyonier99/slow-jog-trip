@@ -46,13 +46,13 @@ function terraceSpec(venue, track, { from, to, side, rows, color }) {
   return { style: "terrace", at: [(from + to) / 2, side * reach], faceDeg: side < 0 ? 90 : -90, length: to - from, rows, color };
 }
 
-function arcOf(venue, track, { from, to, rows, color, pullIn = 0 }) {
+function arcOf(venue, track, { from, to, rows, color, pullIn = 0, back = null }) {
   const { tread, gap, stepMeters } = STANDS.terrace;
   const inner = track.width + venue.apron.width + venue.apron.band + gap - pullIn;
   const count = Math.ceil((to - from) / stepMeters);
   const stations = Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
   const edge = (offset) => stations.map((station) => track.rib(station, offset));
-  return { rows, color, inner, stations, ring: [...edge(inner), ...edge(inner + rows * tread).reverse()] };
+  return { rows, color, back, inner, stations, ring: [...edge(inner), ...edge(inner + rows * tread).reverse()] };
 }
 
 const along = (length, step, radius) => Array.from({ length: Math.floor(length / step) + 1 }, (_, index) => [-length / 2 + index * step, 0, radius]);

@@ -6,6 +6,7 @@ import { signAtlas } from "./hillSignFaces.js";
 import { deerParts } from "./hillDeer.js";
 import { withSurfaceGrime, withUpright } from "./hillWeather.js";
 import { PROP_SKINS } from "./meilunshanWeather.js";
+import { buildRowHouses, rowHouseStops } from "./rowHouses.js";
 
 const yawOf = ([fx, fz]) => Math.atan2(fx, fz);
 const as = (skin) => (geometry) => ({ skin, geometry });
@@ -188,10 +189,17 @@ function slatParts(board, colors) {
 }
 
 // 路口中線的橘色車阻（C28），見 docs/技術規範.md 第 9 節第 116 條。
+// row.via：見 docs/技術規範.md 第 9 節第 167 條。
+const bollardSpot = (row, t) => {
+  const via = row.via ?? [(row.from[0] + row.to[0]) / 2, (row.from[1] + row.to[1]) / 2];
+  const mix = (i) => (1 - t) * (1 - t) * row.from[i] + 2 * (1 - t) * t * via[i] + t * t * row.to[i];
+  return [mix(0), mix(1)];
+};
+
 function bollardParts(row, colors) {
   return Array.from({ length: row.count }, (_, k) => {
     const t = row.count > 1 ? k / (row.count - 1) : 0;
-    const [x, z] = [row.from[0] + (row.to[0] - row.from[0]) * t, row.from[1] + (row.to[1] - row.from[1]) * t];
+    const [x, z] = bollardSpot(row, t);
     const ground = groundAt(x, z);
     const stem = painted(new THREE.CylinderGeometry(row.radius, row.radius, row.height, row.sides).translate(x, ground + row.height / 2, z), colors.bollard);
     const bands = row.bands.map(([at, tall]) => painted(new THREE.CylinderGeometry(row.radius * row.bandOut, row.radius * row.bandOut, tall, row.sides).translate(x, ground + at, z), colors.bollardBand));
@@ -256,20 +264,40 @@ function benchParts(bench, colors) {
   return [...seats, ...backs, ...legs];
 }
 
-function tirePostParts(post, colors) {
-  const ground = groundAt(...post.at);
-  const tire = painted(new THREE.TorusGeometry(post.tire, post.tube, 6, 14).rotateX(Math.PI / 2).translate(post.at[0], ground + post.tube, post.at[1]), colors.tire);
-  const pole = painted(new THREE.CylinderGeometry(post.radius, post.radius, post.height, 8).translate(post.at[0], ground + post.height / 2, post.at[1]), colors.lotPost);
-  return [tire, pole];
+// post.block：見 docs/技術規範.md 第 9 節第 170 條；沒設照舊輪胎座。
+function postFoot(post, ground, colors) {
+  if (post.block) return painted(new THREE.BoxGeometry(...post.block).translate(post.at[0], ground + post.block[1] / 2, post.at[1]), colors.lotPost);
+  return painted(new THREE.TorusGeometry(post.tire, post.tube, 6, 14).rotateX(Math.PI / 2).translate(post.at[0], ground + post.tube, post.at[1]), colors.tire);
 }
 
+const postReach = (post) => (post.block ? Math.max(post.block[0], post.block[2]) / 2 : post.tire + post.tube);
+
+function tirePostParts(post, colors) {
+  const ground = groundAt(...post.at);
+  const pole = painted(new THREE.CylinderGeometry(post.radius, post.radius, post.height, 8).translate(post.at[0], ground + post.height / 2, post.at[1]), colors.lotPost);
+  return [postFoot(post, ground, colors), pole];
+}
+
+// 見 docs/技術規範.md 第 9 節第 174 條。
+function railCurb(rail) {
+  if (!rail.curb) return [];
+  const { height, thick, sink, piece, color } = rail.curb;
+  return wallSlices({ from: rail.from, to: rail.to, piece }).map((slice) => {
+    const ground = groundAt(...slice.at);
+    return painted(placed(new THREE.BoxGeometry(thick, height + sink, slice.length + 0.01), slice.at, ground + (height - sink) / 2, slice.along), color);
+  });
+}
+
+// rail.color：見 docs/技術規範.md 第 9 節第 170 條；沒設照舊 colors.railing。
 function railingParts(rail, colors) {
+  const tone = colors[rail.color ?? "railing"];
   const [a, b] = [rail.from, rail.to];
   const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const lift = rail.curb ? rail.curb.height : 0;
   const facing = [-(b[1] - a[1]) / span, (b[0] - a[0]) / span];
-  const upright = (t, size) => painted(placed(new THREE.BoxGeometry(size, rail.height, size), at(t), groundAt(...at(t)) + rail.height / 2, facing), colors.railing);
-  const bars = rail.bars.map((y) => painted(placed(new THREE.BoxGeometry(rail.bar, rail.bar, span), at(0.5), groundAt(...at(0.5)) + y, [(b[0] - a[0]) / span, (b[1] - a[1]) / span]), colors.railing));
+  const upright = (t, size) => painted(placed(new THREE.BoxGeometry(size, rail.height, size), at(t), groundAt(...at(t)) + lift + rail.height / 2, facing), tone);
+  const bars = rail.bars.map((y) => painted(placed(new THREE.BoxGeometry(rail.bar, rail.bar, span), at(0.5), groundAt(...at(0.5)) + lift + y, [(b[0] - a[0]) / span, (b[1] - a[1]) / span]), tone));
   const count = (gap) => Math.max(1, Math.round(span / gap));
   return [...Array.from({ length: count(rail.post) + 1 }, (_, k) => upright(k / count(rail.post), rail.postSize)), ...Array.from({ length: count(rail.picket) }, (_, k) => upright((k + 0.5) / count(rail.picket), rail.bar)), ...bars];
 }
@@ -366,6 +394,7 @@ function propPieces(signs, props, look) {
     ...(props.parkBenches ?? []).flatMap((bench) => benchParts(bench, colors)).map(as("metal")),
     ...(props.tirePosts ?? []).flatMap((post) => tirePostParts(post, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap((rail) => railingParts(rail, colors)).map(as("metal")),
+    ...(props.railings ?? []).flatMap(railCurb).map(as("concrete")),
   ];
 }
 
@@ -387,6 +416,8 @@ export function buildHillProps(signs, props, faces, textures) {
   const faceMesh = new THREE.Mesh(mergeGeometries(signs.map((sign, index) => signFace(sign, atlas.rects[index], look))), fixed(new THREE.MeshStandardMaterial({ map: atlas.map, roughness: faces.roughness })));
   Object.assign(faceMesh, { receiveShadow: true });
   group.add(...skinMeshes(propPieces(signs, props, look), textures), faceMesh);
+  // 見 docs/技術規範.md 第 9 節第 167 條。
+  if (props.rowHouses) group.add(buildRowHouses(props.rowHouses, textures, faces));
   return group;
 }
 
@@ -395,8 +426,9 @@ export function propStops(props) {
   const extra = [
     ...(props.pavilions ?? []).flatMap((pav) => [-0.33, 0, 0.33].map((k) => ({ at: along(pav.at, pav.facing, k * pav.size[0], 0), radius: pav.size[1] / 2 }))),
     ...(props.parkBenches ?? []).map((bench) => ({ at: bench.at, radius: bench.length / 2 })),
-    ...(props.tirePosts ?? []).map((post) => ({ at: post.at, radius: post.tire + post.tube })),
+    ...(props.tirePosts ?? []).map((post) => ({ at: post.at, radius: postReach(post) })),
     ...(props.railings ?? []).flatMap((rail) => wallSlices({ from: rail.from, to: rail.to, piece: props.obstacle * 2 }).map((slice) => ({ at: slice.at, radius: props.obstacle }))),
+    ...rowHouseStops(props.rowHouses),
   ];
   const spots = [...extra, ...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stoneWalls ?? []).flatMap(wallStops), ...(props.gardenLamps ?? []).map((lamp) => ({ at: lamp.at, radius: props.obstacle })), ...(props.stops ?? [])];
   return spots.map(({ at, radius }) => ({ x: at[0], z: at[1], radius }));

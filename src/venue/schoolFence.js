@@ -3,6 +3,7 @@ import { metricPlane } from "./chainLink.js";
 import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE, SCHOOL_SIGN } from "./schoolFrontConfig.js";
 import { hash } from "../city/planMath.js";
 import { fenceSegments, inward } from "./schoolFrontPlan.js";
+import { lowBarsSegment, panelSegment, waveSegment } from "./schoolCoastWall.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 41、54、57 條。
 function postsOn([a, b]) {
@@ -47,7 +48,7 @@ function bedSegment([a, b]) {
   return [beam(color, [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb)];
 }
 
-const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment });
+const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment, lowBars: lowBarsSegment, panel: panelSegment, wave: waveSegment });
 
 function bannerFace({ wide, top, pattern }) {
   const { low, thick } = SCHOOL_BANNERS;

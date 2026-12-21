@@ -2,6 +2,7 @@
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, frustum, piece, posed } from "./landmarkParts.js";
 import { mound, moundOpening } from "./landmarkPalaceMound.js";
+import { palacePlatform } from "./landmarkPalaceFootprint.js";
 import { platformRail, plazaRail } from "./landmarkPalaceRail.js";
 import { bracketBand, panelStuds, ridgeCrest } from "./landmarkPalaceCrest.js";
 import { steps, tiledRoof } from "./landmarkRoof.js";
@@ -83,19 +84,28 @@ function gate(front) {
   const posts = G.posts.flatMap((x, index) => gatePost(x, Math.max(G.heights[Math.max(0, index - 1)], G.heights[Math.min(G.heights.length - 1, index)]), z));
   const bays = G.posts.slice(1).map((to, index) => ({ from: G.posts[index], to, top: G.heights[index] }));
   const tops = bays.flatMap((bay, index) => [...lintel(bay, index, z), ...bayTop(bay, index, z)]);
-  return repaint([...posts, ...tops, ...plazaRail()], P.paint.gateRoof);
+  const parts = repaint([...posts, ...tops, ...plazaRail()], P.paint.gateRoof);
+  return G.turn ? parts.map((item) => posed(item, { yaw: G.turn })) : parts;
+}
+
+// 見 docs/技術規範.md 第 9 節第 170 條。
+function hallRoof(fit, body, wallTop) {
+  const turn = Boolean(P.roof.turn);
+  const half = turn ? [fit.depth / 2, fit.width / 2] : [fit.width / 2, fit.depth / 2];
+  const spec = { ...P.roof, half, base: wallTop - T.eave.drop, body: turn ? [body[1], body[0]] : body, soffit: wallTop, steps: P.roofSteps };
+  const parts = [...tiledRoof(spec), ...ridgeCrest(spec)];
+  return turn ? parts.map((item) => posed(item, { yaw: Math.PI / 2 })) : parts;
 }
 
 export function palace(fit) {
   const body = [fit.width / 2 - P.overhang, fit.depth / 2 - P.overhang];
-  const platform = [body[0] + P.platform.margin, body[1] + P.platform.margin];
+  const platform = palacePlatform(fit);
   const floor = P.platform.height;
   const top = floor + P.columnHeight;
   const wallTop = top + P.bracket;
   const xs = steps(P.bays, -body[0], body[0]);
   const bays = xs.slice(1).map((to, index) => ({ from: xs[index], to }));
-  const roofSpec = { ...P.roof, half: [fit.width / 2, fit.depth / 2], base: wallTop - T.eave.drop, body, soffit: wallTop, steps: P.roofSteps };
-  const roof = [...tiledRoof(roofSpec), ...ridgeCrest(roofSpec)];
+  const roof = hallRoof(fit, body, wallTop);
   const base = P.mound ? mound(platform, floor) : [box(P.paint.platform ?? P.paint.base, [platform[0] * 2, floor, platform[1] * 2], [0, 0, 0]), ...approach(platform, floor)];
   const opening = P.mound ? moundOpening(P.mound) : P.ramp.width + 2 * (P.sideStairs.width + P.sideStairs.gap);
   return [

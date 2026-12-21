@@ -3,6 +3,9 @@ import { plaqueMap } from "../city/landmarkText.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS, SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { IRON_BARS } from "./campusBoundsConfig.js";
+import { WALL_LOOK } from "./outerWallConfig.js";
+import { WEST_LOOK } from "./westGateConfig.js";
+import { EAST_LOOK } from "./eastGateConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const shown = ({ text, rtl }) => (rtl ? [...text].reverse().join("") : text);
@@ -11,7 +14,7 @@ function lettering(spec) {
   const [wide, tall] = spec.size;
   const aspect = spec.upright ? tall / wide : wide / tall;
   const ground = spec.ground ?? null;
-  const map = plaqueMap({ text: shown(spec), ground, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font, panels: Boolean(spec.panels), stroke: spec.stroke ?? 0 });
+  const map = plaqueMap({ text: shown(spec), ground, ink: spec.ink, upright: spec.upright, aspect, frame: false, font: spec.font, panels: Boolean(spec.panels), stroke: spec.stroke ?? 0, letterFill: spec.letterFill });
   return new THREE.MeshStandardMaterial({ map, alphaTest: ground === null ? 0.5 : 0, roughness: spec.roughness, metalness: spec.metalness });
 }
 
@@ -25,7 +28,7 @@ function roofGlass() {
 }
 
 export function groundMaterials(makeLook) {
-  const looks = Object.entries(GROUND_LOOK).map(([key, look]) => [key, makeLook(look)]);
+  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK }).map(([key, look]) => [key, makeLook(look)]);
   return Object.fromEntries([
     ...looks,
     ["lamp", glowing(GLOWING.lamp)],

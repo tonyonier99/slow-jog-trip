@@ -13,8 +13,11 @@ import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 const SCREEN_DITHER = "fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))";
 const FLAT_OFFSET =Object.freeze({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
-function baseOf(textures, { texture, tint, roughness, metalness, meters, gain = 1, flat = false }) {
-  if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness });
+// 見 docs/技術規範.md 第 9 節第 178 條「塔身亮度」：glow 是不貼圖材質的自發光強度，沒設照舊。
+const glowOf = (tint, glow) => (glow > 0 ? { emissive: tint, emissiveIntensity: glow } : {});
+
+function baseOf(textures, { texture, tint, roughness, metalness, meters, gain = 1, flat = false, glow = 0 }) {
+  if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, ...glowOf(tint, glow) });
   const relief = WEATHER.relief[texture] ?? 1;
   const color = new THREE.Color(tint).multiplyScalar(gain);
   const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color, roughness, metalness, normalScale: new THREE.Vector2(relief, relief), ...(flat ? FLAT_OFFSET : {}) });

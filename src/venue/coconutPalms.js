@@ -42,22 +42,54 @@ function shaft(sink, top, sides, { length, radius, color }) {
   return [top[0], top[1] + length, top[2]];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 109 條（PALM_ROWS 該場地有 trunk 就改椰子樹幹高度與傾斜，沒設照舊）。
-function trunk(sink, base, seed, sides) {
+const inZone = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+
+// 規則見 docs/技術規範.md 第 9 節第 109 條（PALM_ROWS 該場地有 trunk 就改椰子樹幹高度與傾斜，沒設照舊）；trunkZones 見第 173 條。
+function trunkSpec(base) {
   const style = styleOf(base);
-  const spec = style ? { ...COCONUT_PALM.trunk, ...style.trunk } : { ...COCONUT_PALM.trunk, ...(PALM_ROWS[CITY.venue]?.trunk ?? {}) };
+  if (style) return { ...COCONUT_PALM.trunk, ...style.trunk };
+  const rows = PALM_ROWS[CITY.venue];
+  const zone = (rows?.trunkZones ?? []).find((item) => inZone(base, item.clip));
+  return { ...COCONUT_PALM.trunk, ...(rows?.trunk ?? {}), ...(zone?.trunk ?? {}) };
+}
+
+function axisOf(base, seed, spec) {
   const height = between(spec.height, hash(seed, 1));
   const lean = between(spec.lean, hash(seed, 2));
   const heading = hash(seed, 3) * TAU;
-  const axisAt = (share) => [base[0] + Math.cos(heading) * lean * Math.sin(share * Math.PI * 0.5), height * share, base[1] + Math.sin(heading) * lean * Math.sin(share * Math.PI * 0.5)];
-  const radius = (share) => (share < spec.foot ? spec.base + (spec.mid - spec.base) * (share / spec.foot) : spec.mid + (spec.top - spec.mid) * ((share - spec.foot) / (1 - spec.foot)));
+  const bow = spec.bow ? between(spec.bow, hash(seed, 4)) : 0;
+  const side = heading + Math.PI / 2;
+  return (share) => {
+    const tilt = lean * Math.sin(share * Math.PI * 0.5);
+    const sway = bow * Math.sin(share * Math.PI * 2);
+    return [base[0] + Math.cos(heading) * tilt + Math.cos(side) * sway, height * share, base[1] + Math.sin(heading) * tilt + Math.sin(side) * sway];
+  };
+}
+
+function ringTone(spec, seed) {
   const bark = new THREE.Color(spec.color);
   const scar = bark.clone().multiplyScalar(spec.scar);
+  const foot = spec.footShade ?? [0, 0];
+  return (ring, share) => {
+    const tone = (ring % 2 === 0 ? bark : scar).clone();
+    const mottle = spec.mottle ? 1 - spec.mottle * hash(seed * 97 + ring, 5) : 1;
+    const dirt = share < foot[0] ? 1 - foot[1] * (1 - share / foot[0]) : 1;
+    return tone.multiplyScalar(mottle * dirt);
+  };
+}
+
+function trunk(sink, base, seed, sides) {
+  const style = styleOf(base);
+  const spec = trunkSpec(base);
+  const axisAt = axisOf(base, seed, spec);
+  const radius = (share) => (share < spec.foot ? spec.base + (spec.mid - spec.base) * (share / spec.foot) : spec.mid + (spec.top - spec.mid) * ((share - spec.foot) / (1 - spec.foot)));
+  const toneAt = ringTone(spec, seed);
   const rings = Array.from({ length: spec.rings + 1 }, (_, ring) => ring / spec.rings).map((share) => ringAt(axisAt(share), radius(share), sides));
   rings.slice(1).forEach((upper, ring) => {
+    const tint = toneAt(ring, ring / spec.rings);
     upper.forEach((point, side) => {
       const next = (side + 1) % sides;
-      sink.quad(rings[ring][side], point, upper[next], rings[ring][next], ring % 2 === 0 ? bark : scar);
+      sink.quad(rings[ring][side], point, upper[next], rings[ring][next], tint);
     });
   });
   return style ? shaft(sink, axisAt(1), sides, style.shaft) : axisAt(1);

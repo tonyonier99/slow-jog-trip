@@ -4,6 +4,13 @@ import { QUALITY } from "../quality.js";
 import { BOLLARD, BOOTH_STYLES, GATE_APRON, GATE_SHADELESS, GATE_VIEW, GUARD_BOOTH, GUARD_DRUM, PYLON, SLIDING_GATE } from "./campusGateConfig.js";
 import { boundPieces } from "./campusBounds.js";
 import { mosGatePieces } from "./mosGate.js";
+import { hipKioskPieces, outerWallPieces } from "./outerWall.js";
+import { WALL_SHADELESS } from "./outerWallConfig.js";
+import { westGatePieces } from "./westGate.js";
+import { WEST_SHADELESS } from "./westGateConfig.js";
+import { recHallGroup } from "./recHall.js";
+import { eastGatePieces, eastGatePoints } from "./eastGate.js";
+import { EAST_SHADELESS } from "./eastGateConfig.js";
 import { framePieces, kioskPieces, mirrorPieces } from "./gateBits.js";
 import { bollardSpots, canopyColumns, sitesOf } from "./campusGatePlan.js";
 import { metricPlane } from "./chainLink.js";
@@ -26,22 +33,38 @@ import { drainPieces, edgingPieces, edgingPoints, jointPieces, pitPieces } from 
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
-const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS]);
+const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS, ...WALL_SHADELESS, ...WEST_SHADELESS, ...EAST_SHADELESS]);
+
+const pylonShift = () => (((PYLON.base[0] - PYLON.top[0]) / 2) * (PYLON.lean ?? 0));
+
+// 見 docs/技術規範.md 第 9 節第 172 條「方尖碑」。
+function leaned(item, from, height, shift) {
+  if (!shift) return item;
+  const geometry = item.geometry.clone();
+  const position = geometry.getAttribute("position");
+  for (let index = 0; index < position.count; index += 1) position.setX(index, position.getX(index) + (shift * Math.max(0, position.getY(index) - from)) / height);
+  geometry.computeVertexNormals();
+  return piece(item.material, geometry);
+}
 
 function pylonName() {
   const { base, top, height, plinth } = PYLON;
   const lean = (base[1] - top[1]) / 2;
   const up = (SIGN_LETTERS.pylonName.lift - plinth.height) / height;
-  return letterPlate("pylonName", base[1] / 2 - lean * up, -Math.atan2(lean, height));
+  const plate = letterPlate("pylonName", base[1] / 2 - lean * up, -Math.atan2(lean, height));
+  return posed(plate, { at: [pylonShift() * up, 0, 0] });
 }
 
 export function pylonPieces() {
-  const { base, top, height, plinth, wing } = PYLON;
+  const { base, top, height, plinth, wing, tip } = PYLON;
   const near = -base[0] / 2;
+  const shift = pylonShift();
+  const point = tip ? [posed(frustum("ashlar", top, [tip.point, tip.point], tip.height, [0, plinth.height + height, 0]), { at: [shift, 0, 0] })] : [];
   return [
     box("concrete", [base[0] + plinth.grow * 2, plinth.height, base[1] + plinth.grow * 2], [0, 0, 0]),
-    frustum("ashlar", base, top, height, [0, plinth.height, 0]),
-    slopedWall("ashlar", [near - wing.length, near], [wing.high, wing.low], wing.thick, -wing.back),
+    leaned(frustum("ashlar", base, top, height, [0, plinth.height, 0]), plinth.height, height, shift),
+    ...point,
+    slopedWall("ashlar", [near - wing.length, near + (shift * (wing.high - plinth.height)) / height], [wing.high, wing.low], wing.thick, -wing.back),
     pylonName(),
   ];
 }
@@ -117,11 +140,12 @@ function boothCanopy(width, depth, style) {
 export function boothPieces(style = GUARD_BOOTH) {
   const [width, depth] = style.size;
   const { base, glass, band, frame, roof } = style;
+  const wall = style.wall ?? "concrete";
   return [
-    box("concrete", [width, base, depth], [0, 0, 0]),
+    box(wall, [width, base, depth], [0, 0, 0]),
     box("litGlass", [width - frame, glass, depth - frame], [0, base, 0]),
     ...boothFrames(width, depth, style),
-    box("concrete", [width, band, depth], [0, base + glass, 0]),
+    box(wall, [width, band, depth], [0, base + glass, 0]),
     box("concrete", [width + roof.out * 2, roof.thick, depth + roof.out * 2], [0, base + glass + band, 0]),
     ...boothCanopy(width, depth, style),
   ];
@@ -195,9 +219,14 @@ function groundPieces(site) {
     ...site.lawnDress.flatMap(lawnDressPieces),
     ...site.floods.flatMap(floodPieces),
     ...site.plates.flatMap(({ key, at, yaw }) => set([letterPlate(key, 0)], { at, yaw })),
+    ...site.cubes.flatMap(({ at, yaw, parts }) => set(parts.map(({ material, size, from }) => box(material, size, from)), { at, yaw })),
     ...site.bounds.flatMap(boundPieces),
     ...site.mosGates.flatMap(mosGatePieces),
     ...site.kiosks.flatMap((spot) => set(kioskPieces(), spot)),
+    ...site.walls.flatMap(outerWallPieces),
+    ...site.hipKiosks.flatMap((spot) => set(hipKioskPieces(), spot)),
+    ...site.westGates.flatMap(westGatePieces),
+    ...site.eastGates.flatMap(eastGatePieces),
     ...site.frames.flatMap((spot) => set(framePieces(), spot)),
     ...site.mirrors.flatMap((spot) => set(mirrorPieces(), spot)),
     ...plazaPieces(site),
@@ -220,13 +249,14 @@ function siteGroup(site, materials, textures, plants) {
   if (site.aprons.length > 0) group.add(apronMesh(site.aprons, textures));
   group.add(plazaModelGroup(site));
   siteHedgeMeshes(site, plants).forEach((mesh) => group.add(mesh));
+  site.recHalls.forEach((spot) => group.add(recHallGroup(spot, textures)));
   return group;
 }
 
 function siteCentre(site) {
-  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.frames, ...site.mirrors].map(({ at }) => at);
+  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.hipKiosks, ...site.frames, ...site.mirrors, ...site.westGates, ...site.recHalls, ...site.cubes].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
-  const points = [...spots, ...lines, ...site.hedges.flatMap(({ line }) => line), ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site), ...edgingPoints(site)];
+  const points = [...spots, ...lines, ...site.hedges.flatMap(({ line }) => line), ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.walls.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site), ...edgingPoints(site), ...site.eastGates.flatMap(eastGatePoints)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }

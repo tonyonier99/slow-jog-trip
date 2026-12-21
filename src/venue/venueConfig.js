@@ -1,3 +1,5 @@
+import { EAST_TRACK_FENCE } from "./eastGateConfig.js";
+
 const lanes = (count) => Object.freeze({ straight: 84.39, radius: 36.5, lanes: count, laneWidth: 1.22 });
 
 export const THIN_LINE = Object.freeze({ minHalfPixels: 0.7, padPixels: 1, maxGrow: 400, boost: 2.5, aheadMeters: 1, roughness: 0.8, order: Object.freeze({ base: -4, marks: -3 }), wear: Object.freeze({ meters: 0.3, fineMeters: 0.05, from: 0.42, to: 0.78, alpha: 0.85, dirtMeters: 4.5, dirt: 0.74, chipMeters: 0.03, chip: Object.freeze([0.74, 0.8]), chipFade: Object.freeze([0.4, 1.2]), grainMeters: 0.006, grain: 0.35 }) });
@@ -120,11 +122,12 @@ export const VENUES = Object.freeze({
       item("bench", [46, OUTER + 4], -90),
       item("cones", [10, 12], -90, { count: 6, gap: 5 }),
       item("cones", [10, 20], -90, { count: 6, gap: 5 }),
-      ...row([OUTER + 50, -44], [OUTER + 50, 44], 4).map((at) => item("lightPole", at, 180)),
+      // 見 docs/技術規範.md 第 9 節第 179 條「東側燈柱」。
       item("lightPole", [-(OUTER + 44), 46], 0),
       item("lightPole", [-(OUTER + 44), -46], 0),
       item("fence", [-69, -(OUTER + 14)], 90, { length: 40, height: 6, color: 0x3f7a55 }),
-      item("fence", [OUTER + 52, 0], 0, { length: 96, height: 3, color: 0x3f7a55 }),
+      // 見 docs/技術規範.md 第 9 節第 179 條「東側步道矮鐵網」。
+      item("fence", EAST_TRACK_FENCE.at, 0, EAST_TRACK_FENCE),
     ]),
     people: Object.freeze({
       joggers: 9,
@@ -182,8 +185,9 @@ export const VENUES = Object.freeze({
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（D05：彎道看台 6 階、往跑道靠 1.5 公尺但讓出「田徑場外圈」步道；顏色照 2026 街景留藍）。
     arcs: Object.freeze([
-      Object.freeze({ from: 81, to: 186, rows: 6, color: 0x38629f, pullIn: 1.5 }),
-      Object.freeze({ from: 306, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5 }),
+      // 背牆材質見第 160 條「彎道看台背牆」；東北彎道（193 縣道那頭）階數見第 176 條「D14 灰色量體」。
+      Object.freeze({ from: 81, to: 186, rows: 3, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
+      Object.freeze({ from: 306, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
     ]),
     kit: Object.freeze([
       item("cauldron", [-(84.39 / 2 + OUTER + 16), -18], 0),

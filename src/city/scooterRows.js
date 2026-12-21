@@ -97,6 +97,23 @@ function placeable(probe, onSidewalkCentre, taken, keepClear) {
   return (scooter) => scooterEnds(scooter).every(clear);
 }
 
+// 見 docs/技術規範.md 第 9 節第 168 條「西安街」：site.lines 指定一條線，沿線每 R.pitch 停一台（車身轉 turn），沒設照舊。
+function lineCandidates(lines) {
+  return lines.flatMap(({ line, turn }, lineIndex) =>
+    line.slice(1).flatMap((to, index) => {
+      const from = line[index];
+      const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      const along = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+      return slotsOf(length, lineIndex * 31 + index).map(({ s, salt }) => ({
+        kind: "scooter",
+        x: from[0] + along[0] * s,
+        z: from[1] + along[1] * s,
+        yaw: yawOf(along) + turn + (hash(salt, R.salt + 7) - 0.5) * 2 * R.wobble,
+      }));
+    }),
+  );
+}
+
 export function planScooterRows(buildings, roads, probe, obstacles) {
   const site = R.sites[ACTIVE_CITY];
   if (!site) return NOTHING;
@@ -110,6 +127,12 @@ export function planScooterRows(buildings, roads, probe, obstacles) {
     return zone ? rowOnEdge(building, edge, edgeIndex, zone) : [];
   }));
   const scooters = [];
+  const lineFits = (scooter) => scooterEnds(scooter).every(({ x, z, radius }) => !probe.inBuilding(x, z) && taken(x, z).every((other) => Math.hypot(other.x - x, other.z - z) >= other.radius + radius + R.spacing));
+  lineCandidates(site.lines ?? []).forEach((scooter) => {
+    if (!lineFits(scooter)) return;
+    scooters.push(scooter);
+    accepted.push(...scooterEnds(scooter));
+  });
   candidates.forEach((choices) => {
     const scooter = choices.find(fits);
     if (!scooter) return;

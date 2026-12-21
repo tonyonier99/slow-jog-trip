@@ -131,7 +131,8 @@ function gableFrame(shape, side, face, floor) {
   ];
 }
 
-function hipGables(shape) {
+// 見 docs/技術規範.md 第 9 節第 174 條。
+function hipGables(shape, plain = false) {
   if (shape.kind !== "irimoya") return [];
   const { recess, board, proud } = T.gable;
   const spots = steps(GABLE_STEPS, shape.inset - shape.b, shape.b - shape.inset);
@@ -144,7 +145,7 @@ function hipGables(shape) {
       metricGrid("plaster", [spots.map((z) => [x, floor, z]), spots.map((z) => [x, roofline(z), z])], [side, 0, 0]),
       metricGrid("lacquer", [spots.map((z) => [face, Math.max(floor, roofline(z) - board), z]), spots.map((z) => [face, roofline(z), z])], [side, 0, 0]),
       metricGrid("kawara", [spots.map((z) => [x, floor, z]), spots.map((z) => [side * (shape.a - shape.inset), floor, z])], [0, 1, 0]),
-      ...gableFrame(shape, side, face, floor),
+      ...(plain ? [] : gableFrame(shape, side, face, floor)),
     ];
   });
 }
@@ -176,7 +177,7 @@ export function tiledRoof(spec) {
     ...rafters(shape, spec.body, spec.soffit),
     ...ridge(shape),
     ...slopeRidges(shape),
-    ...hipGables(shape),
+    ...hipGables(shape, spec.plainGable),
     ...vergeEnds(shape, spec.body, spec.soffit, size[0]),
   ];
 }

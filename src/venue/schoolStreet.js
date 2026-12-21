@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { box, beam, piece, posed, post } from "../city/landmarkParts.js";
+import { box, beam, disc, piece, posed, post } from "../city/landmarkParts.js";
 import { clipRing } from "../city/convexClip.js";
 import { palmRowOf } from "./palmRows.js";
-import { CHEVRON, CONE, LAMP_POST, MEDIAN_LAMP, PALM_PIT, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
+import { CHEVRON, CONE, KEEP_RIGHT, LAMP_POST, MEDIAN_LAMP, PALM_PIT, POLE_BOARD, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
+import { streetExtras } from "./schoolStreetExtras.js";
 import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
 import { paintMesh } from "./schoolPaint.js";
 import { QUALITY } from "../quality.js";
@@ -21,8 +22,8 @@ function stripeShape(ring, depth) {
   return new THREE.ShapeGeometry(shape).translate(0, 0, depth);
 }
 
-function chevronStripes() {
-  const [width, height] = CHEVRON.panel;
+function chevronStripes(panel = CHEVRON.panel) {
+  const [width, height] = panel;
   const { stripe, slope, proud } = CHEVRON;
   const frame = [[-width / 2, 0], [width / 2, 0], [width / 2, height], [-width / 2, height]];
   const count = Math.ceil((height + width * slope) / (stripe * 2)) + 1;
@@ -32,7 +33,35 @@ function chevronStripes() {
     return clipRing(band, frame);
   })
     .filter((ring) => ring.length >= 3)
-    .map((ring) => piece("chevronBlack", stripeShape(ring, CHEVRON.panel[2] / 2 + proud)));
+    .map((ring) => piece("chevronBlack", stripeShape(ring, panel[2] / 2 + proud)));
+}
+
+function arrowShape() {
+  const { length, shaft, head, headLength, turn } = KEEP_RIGHT.arrow;
+  const [tail, neck, tip] = [-length / 2, length / 2 - headLength, length / 2];
+  const outline = [[tail, -shaft / 2], [neck, -shaft / 2], [neck, -head / 2], [tip, 0], [neck, head / 2], [neck, shaft / 2], [tail, shaft / 2]];
+  return new THREE.ShapeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)))).rotateZ(turn);
+}
+
+// 見 docs/技術規範.md 第 9 節第 163 條「分隔島靠右標誌」。
+function keepRightPieces({ at, yaw }) {
+  const { pole, sign, arrow, back, board } = KEEP_RIGHT;
+  const front = sign.out + sign.thick / 2;
+  const face = [
+    disc("signBlue", sign.radius, sign.thick, [0, sign.lift, sign.out], sign.sides),
+    disc("signBack", sign.radius, back.thick, [0, sign.lift, sign.out - back.gap], sign.sides),
+    piece("signWhite", arrowShape().translate(0, sign.lift, front + arrow.proud)),
+  ];
+  const plate = [box("chevronYellow", board.size, [0, 0, 0]), ...chevronStripes(board.size)].map((item) => posed(item, { at: [0, board.lift, sign.out] }));
+  const local = [post("poleGrey", pole.radius, pole.height, [0, 0, 0], pole.sides), ...face, ...plate];
+  return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
+}
+
+// 見 docs/技術規範.md 第 9 節第 166 條「號誌柱導標」。
+function poleBoardPieces({ at, yaw }) {
+  const { size, lift, out } = POLE_BOARD;
+  const local = [box("chevronYellow", size, [0, 0, 0]), ...chevronStripes(size)].map((item) => posed(item, { at: [0, lift, out] }));
+  return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
 function chevronPieces({ at, yaw }) {
@@ -92,7 +121,7 @@ const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => pa
 function streetParts(venueId, street) {
   const tins = street.tins.flatMap((fence, index) => segmentsOf(fence).map((segment) => tinSegment(segment, street.tinSheets?.[index])));
   const pits = pitSpots(venueId, street);
-  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
+  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...(street.keepRight ?? []).flatMap(keepRightPieces), ...(street.poleBoards ?? []).flatMap(poleBoardPieces), ...streetExtras(street),...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
   return { tins, pits, props };
 }
 

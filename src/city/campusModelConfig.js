@@ -1,5 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
-import { RAMP_RAIL_BARS, REC_NORTH } from "./campusMassConfig.js";
+import { CAMPUS_LEVELS, RAMP_RAIL_BARS, REC_NORTH } from "./campusMassConfig.js";
 import { libSecond, recSecond } from "./campusFacadeSecond.js";
 import { LIB_EAST_BRICK } from "./campusBrickFaces.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
@@ -174,6 +174,8 @@ export const QIU_MODELS = list(
 );
 
 // 見 docs/技術規範.md 第 9 節第 121 條「科航門廳」：雨棚柱照 B59 改鋼灰（原本跟窗框同色近黑）。
+// 見 docs/技術規範.md 第 9 節第 162 條「科航四面一致」。
+export const SCI_TONE = 0x9e9f9a;
 const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60, post: 0x868b8e });
 // 見 docs/技術規範.md 第 9 節第 107 條：科航外框照政府圖資後北牆是一整道；第 145 條「R09 鏡射」：面對字牆時門廳在左、字牆在右，門廳改掛在字牆往東 24 公尺（x 約 18），整組左右翻過來。
 const SCI_FACE = pair(-6, 286.7);
@@ -188,7 +190,10 @@ const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(
 const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.21, 0.31) });
 const sciGrille = (y, glass = SCI.louver, rows = SCI_GRILLE.rows) => ({ kind: "grid", near: SCI_FACE, span: SCI_GRILLE.span, y, out: SCI_GRILLE.out, glass, barColor: SCI_GRILLE.bar, bar: 0.06, cols: 1, rows });
 // 見 docs/技術規範.md 第 9 節第 156 條「科航斜撐」：B01 巷內右手邊（科航北面西段，正值朝西）每層一個 X 形鋼斜撐的開間，後面深色玻璃（開間數、寬度推測）。
-const SCI_BRACE = Object.freeze({ bays: list(pair(12.6, 18.8), pair(18.8, 25)), levels: list(0.6, 4.2, 7.8, 11.4, 15), out: 0.45, size: 0.2, glass: 0x394147, steel: 0x9ea3a6, post: 0.32, beam: 0.28 });
+// 見 docs/技術規範.md 第 9 節第 159 條「科航層數」：斜撐開間跟著樓層數一路到頂（一樓 4.2、每層 3.6）。
+const SCI_STOREYS = Object.freeze({ first: 4.2, each: 3.6, base: 0.6 });
+const sciBraceLevels = (storeys) => list(SCI_STOREYS.base, ...Array.from({ length: storeys }, (_, index) => SCI_STOREYS.first + index * SCI_STOREYS.each));
+const SCI_BRACE = Object.freeze({ bays: list(pair(12.6, 18.8), pair(18.8, 25)), levels: sciBraceLevels(CAMPUS_LEVELS.科學與航太館), out: 0.45, size: 0.2, glass: 0x394147, steel: 0x9ea3a6, post: 0.32, beam: 0.28 });
 const braceStruts = (width) => list(...SCI_BRACE.levels.slice(1).flatMap((top, index) => {
   const bottom = SCI_BRACE.levels[index];
   return [{ from: list(0, bottom, SCI_BRACE.out), to: list(width, top, SCI_BRACE.out) }, { from: list(width, bottom, SCI_BRACE.out), to: list(0, top, SCI_BRACE.out) }];
@@ -205,7 +210,16 @@ function sciBraceBay([s0, s1]) {
     { kind: "struts", near: SCI_FACE, span: pair(s0, s1), struts: braceStruts(s1 - s0), size, color: steel, fixed: true },
   ];
 }
+// 見 docs/技術規範.md 第 9 節第 159 條「科航南面」：A65（96 巷往北）南面是灰色清水框架，每層一道外凸陽台板＋實心欄牆（開間、出挑推測）。
+const SCI_SOUTH = Object.freeze({ near: pair(-3, 300), span: pair(-31, 31), color: 0x9d9e99, slab: Object.freeze({ thick: 0.22, out: pair(0, 1.3) }), rail: Object.freeze({ thick: 0.95, out: pair(1.18, 1.32) }), pier: Object.freeze({ every: 6.2, width: 0.5 }) });
+const sciSouthLevels = (lift) => list(...SCI_BRACE.levels.slice(1, -1).map((y) => y + lift));
+const SCI_SOUTH_MODELS = [
+  { kind: "ledges", near: SCI_SOUTH.near, span: SCI_SOUTH.span, levels: sciSouthLevels(-SCI_SOUTH.slab.thick), thick: SCI_SOUTH.slab.thick, out: SCI_SOUTH.slab.out, color: SCI_SOUTH.color, fixed: true },
+  { kind: "ledges", near: SCI_SOUTH.near, span: SCI_SOUTH.span, levels: sciSouthLevels(0), thick: SCI_SOUTH.rail.thick, out: SCI_SOUTH.rail.out, color: SCI_SOUTH.color, fixed: true },
+  { kind: "piers", near: SCI_SOUTH.near, span: SCI_SOUTH.span, y: pair(0, SCI_BRACE.levels[SCI_BRACE.levels.length - 1]), every: SCI_SOUTH.pier.every, width: SCI_SOUTH.pier.width, out: SCI_SOUTH.rail.out[1], color: SCI_SOUTH.color, fixed: true },
+];
 export const SCI_MODELS = list(
+  ...SCI_SOUTH_MODELS,
   { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
   { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, 6.4), y: pair(7.6, 7.85), out: pair(0, 3.2), color: SCI.canopy },
   { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.post },
@@ -229,10 +243,37 @@ export const WENHWA_NORTH_MODELS = list(
   { kind: "grid", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(1.05, 4.0), out: pair(0.2, 0.28), glass: WENHWA.glass, barColor: WENHWA.frame, bar: 0.08, cols: 28, rows: 2 },
   { kind: "panel", near: WENHWA_NORTH, span: pair(-1.9, 11.1), y: pair(4.0, 4.75), out: pair(0, 0.35), color: WENHWA.band },
   { kind: "panel", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(4.75, 5.05), out: pair(0, 1.4), color: WENHWA.wall },
-  { kind: "piers", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(5.05, 12.4), every: 1.25, width: 0.07, out: 0.55, color: WENHWA.fin, fullOnly: true },
+  // 見 docs/技術規範.md 第 9 節第 164 條「北段鋁鰭片」：A15 鰭片整面密排、看不到後面的窗，原本每 1.25 公尺一片 7 公分寬只像幾條細線。
+  { kind: "piers", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(5.05, 12.4), every: 0.55, width: 0.16, out: 0.6, color: WENHWA.fin, fullOnly: true },
 );
 
+// 見 docs/技術規範.md 第 9 節第 159 條「戶外梯」：沿牆面平行的一跑直梯（一級一塊）＋兩側斜扶手與立柱；from 是地面那端、to 是上端（span 座標）。
+// 見 docs/技術規範.md 第 9 節第 162 條「扶手高度」。
+const OUTDOOR_STAIR = Object.freeze({ rise: 0.17, tread: 0.12, rail: 0.9, post: 1.6, bar: 0.05, stringer: 0.14, step: 0xc4c3bd, railColor: 0xe9e9e5 });
+const stairStep = ({ near, from, to, top, out }, index, count) => {
+  const [a, b] = [from + ((to - from) * index) / count, from + ((to - from) * (index + 1)) / count];
+  const y = (top * (index + 1)) / count;
+  return { kind: "panel", near, span: pair(Math.min(a, b), Math.max(a, b)), y: pair(Math.max(0, y - OUTDOOR_STAIR.tread), y), out, color: OUTDOOR_STAIR.step, fixed: true };
+};
+const stairStringers = ({ near, from, to, top, out }) => ({ kind: "struts", near, span: pair(0, 0), struts: list(...out.map((t) => ({ from: [from, 0, t], to: [to, top - OUTDOOR_STAIR.tread, t] }))), size: OUTDOOR_STAIR.stringer, color: OUTDOOR_STAIR.step, fixed: true });
+const stairRail = ({ from, to, top }, t) => {
+  const posts = Math.max(1, Math.round(Math.abs(to - from) / OUTDOOR_STAIR.post));
+  const at = (k) => [from + ((to - from) * k) / posts, (top * k) / posts];
+  const uprights = Array.from({ length: posts + 1 }, (_, k) => ({ from: [at(k)[0], at(k)[1], t], to: [at(k)[0], at(k)[1] + OUTDOOR_STAIR.rail, t] }));
+  return [{ from: [from, OUTDOOR_STAIR.rail, t], to: [to, top + OUTDOOR_STAIR.rail, t] }, ...uprights];
+};
+const outdoorStair = (spec) => {
+  const count = Math.round(spec.top / OUTDOOR_STAIR.rise);
+  const rails = spec.out.flatMap((t) => stairRail(spec, t));
+  return [
+    ...Array.from({ length: count }, (_, index) => stairStep(spec, index, count)),
+    stairStringers(spec),
+    { kind: "struts", near: spec.near, span: pair(0, 0), struts: list(...rails), size: OUTDOOR_STAIR.bar, color: OUTDOOR_STAIR.railColor, fixed: true },
+  ];
+};
+
 export const WENHWA_SOUTH_MODELS = list(
+  ...outdoorStair({ near: WENHWA_SOUTH, from: 29.6, to: 22.1, top: 4.6, out: pair(0.4, 1.8) }),
   { kind: "grid", near: WENHWA_SOUTH, span: pair(-20.6, 19.6), y: pair(0.2, 3.4), out: pair(0.02, 0.1), glass: WENHWA.shop, barColor: WENHWA.frame, bar: 0.08, cols: 16, rows: 1 },
   { kind: "columns", near: WENHWA_SOUTH, span: pair(-22.1, 22.1), at: list(2.4, 9.6, 16.8, 24, 31.2, 38.4), t: 1.75, radius: 0.32, y: pair(0, 3.6), sides: 12, color: WENHWA.column },
   { kind: "panel", near: WENHWA_SOUTH, span: pair(-22.1, 22.1), y: pair(3.6, 4.1), out: pair(0, 2.2), color: WENHWA.slab },
@@ -264,18 +305,8 @@ export const ZHONGQIN_MODELS = list(
 );
 
 
-// 見 docs/技術規範.md 第 9 節第 80 條：商學大樓南面圓筒玻璃磚樓梯間（A55、B05，位置推測在東段）；土木水利館北面中央凸出、比屋頂高的樓梯塔（B19）。
+// 見 docs/技術規範.md 第 9 節第 80 條：商學大樓南面圓筒玻璃磚樓梯間（A55、B05，位置推測在東段）。土木水利館樓梯塔見第 178 條（venue/civilHallConfig.js）。
 export const BUSINESS_MODELS = list({ kind: "columns", near: pair(76, 302.8), span: pair(0, 0), at: list(0), t: 0.7, radius: 2.3, y: pair(0, 36.2), sides: 18, color: 0xc7d1cf });
-// 見 docs/技術規範.md 第 9 節第 149 條「土木水利館比例」：B19 樓梯塔寬約 1.3 個層高（4.7 公尺，原本 6.4）；屋頂一圈厚簷（窗頂到女兒牆頂約 2.2 公尺，原本約 1.2）。
-const CIVIL = Object.freeze({ near: pair(-237.6, -26.0), tower: 2.4, wall: 0xd3d2cc, eave: Object.freeze({ span: pair(-21.75, 21.75), y: pair(18.0, 19.35), out: pair(0, 0.85) }) });
-// 見 docs/技術規範.md 第 9 節第 156 條「土木樓梯塔」：B19 樓梯塔正面是兩道白色直鰭夾一列窄窗，鰭一路伸出屋頂成塔冠（原本只有灰色平板）；尺寸推測。
-const CIVIL_FINS = Object.freeze({ at: list(-1.45, 1.45), half: 0.22, y: pair(1.0, 21.4), out: pair(1.4, 2.05), color: 0xe9e8e3 });
-export const CIVIL_MODELS = list(
-  { kind: "panel", near: CIVIL.near, span: pair(-CIVIL.tower, CIVIL.tower), y: pair(0, 19.6), out: pair(0, 1.4), color: CIVIL.wall },
-  { kind: "grid", near: CIVIL.near, span: pair(-1.1, 1.1), y: pair(3.4, 15.4), out: pair(1.4, 1.46), glass: 0x5c6870, barColor: CIVIL.wall, bar: 0.08, cols: 1, rows: 4 },
-  { kind: "panel", near: CIVIL.near, span: CIVIL.eave.span, y: CIVIL.eave.y, out: CIVIL.eave.out, color: CIVIL.wall, fixed: true },
-  ...CIVIL_FINS.at.map((s) => ({ kind: "panel", near: CIVIL.near, span: pair(s - CIVIL_FINS.half, s + CIVIL_FINS.half), y: CIVIL_FINS.y, out: CIVIL_FINS.out, color: CIVIL_FINS.color })),
-);
 
 // 見 docs/技術規範.md 第 9 節第 130 條「育樂館一樓」：B13、B15 一樓開口上緣約 3 公尺，上面是外凸的分段金屬板帶（兼雨遮），一樓在陰影裡。
 // 育樂館一樓 5.0 跟全校 4.2 不同，這組照實際公尺寫、不用 lifted 換算。
@@ -291,8 +322,20 @@ const recShop = (span, cols) => ({ kind: "grid", near: recAt(-233.65, 28.6), spa
 // 見 docs/技術規範.md 第 9 節第 156 條「育樂館一樓店面」：B13 北面兩端是店面（玻璃上一道紅色招牌板，素面不寫字），中段格窗下一道鐵捲門。
 const REC_SHOP = Object.freeze({ sign: pair(2.9, 3.4), signOut: pair(0, 0.26), signColor: 0xb3352d, shutter: pair(0.15, 1.1), shutterOut: pair(0.1, 0.16), shutterColor: 0xb0583c });
 const recSign = (span) => ({ kind: "panel", near: recAt(-233.65, 28.6), span, y: REC_SHOP.sign, out: REC_SHOP.signOut, color: REC_SHOP.signColor, fixed: true });
+// 見 docs/技術規範.md 第 9 節第 159 條「育樂館西面」：G3、B15 西面一樓是深色店面＋素面白招牌板，二樓下半是分段白板、上半一道深色凹窗帶（每段寬、招牌位置推測）。
+const REC_WEST = Object.freeze({ near: recAt(-260.1, 67.7), span: pair(-36.5, 36.5), strip: pair(7.0, 8.15), stripOut: pair(0.13, 0.19), stripGlass: 0x3e484e, cols: 24, shops: list(pair(-31, -20.5), pair(-14, -3.5), pair(4.5, 15), pair(21.5, 30)), sign: pair(2.95, 3.35), signOut: pair(0.04, 0.12), signColor: 0xe6e4dd });
+const recWestShop = (span) => [
+  { kind: "grid", near: REC_WEST.near, span, y: REC.shop, out: pair(0.02, 0.1), glass: REC.glass, barColor: REC.frame, bar: 0.08, cols: 4, rows: 2 },
+  { kind: "panel", near: REC_WEST.near, span: pair(span[0] + 1, span[1] - 1), y: REC_WEST.sign, out: REC_WEST.signOut, color: REC_WEST.signColor, fixed: true },
+];
+const REC_WEST_MODELS = [
+  { kind: "grid", near: REC_WEST.near, span: REC_WEST.span, y: REC_WEST.strip, out: REC_WEST.stripOut, glass: REC_WEST.stripGlass, barColor: REC.joint, bar: 0.12, cols: REC_WEST.cols, rows: 1 },
+  ...REC_WEST.shops.flatMap(recWestShop),
+  ...outdoorStair({ near: REC_WEST.near, from: 28.6, to: 36.4, top: 5.0, out: pair(1.3, 2.5) }),
+];
 export const REC_MODELS = list(
   ...recBand(recAt(-233.65, 28.6), pair(-27.9, 27.9)),
+  ...REC_WEST_MODELS,
   ...recBand(recAt(-260.1, 67.7), pair(-37.5, 37.5)),
   ...recBand(recAt(-204.3, 65.5), pair(-37.5, 37.5)),
   recShop(pair(-26.5, -13), 6),

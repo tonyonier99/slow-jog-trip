@@ -1,13 +1,19 @@
 import { CITY, ROAD_DETAIL, ROADS } from "./cityConfig.js";
 
-export function profileOf(road) {
-  const spec = ROADS[road.class];
+export const profileOf = (road) => profileWith(road, ROADS, CITY);
+
+// 第 169 條「小地圖」：小地圖工具用同一套算法、傳入該地點的道路設定。
+export function profileWith(road, roads, city) {
+  const spec = roads[road.class];
   if (!spec) return null;
   if (!spec.drivable) return { ...spec, width: road.width ?? spec.width, carriage: road.width ?? spec.width, sidewalk: 0, lanes: 0 };
   if (road.width) return { ...spec, width: road.width, laneWidth: road.width, carriage: road.width, sidewalk: 0, lanes: 1 };
   const fallback = road.oneway ? Math.ceil(spec.lanes / 2) : spec.lanes;
   const lanes = Math.min(ROAD_DETAIL.maxLanes, road.lanes ?? fallback);
-  return { ...spec, sidewalk: CITY.sidewalk ?? spec.sidewalk, lanes, carriage: lanes * spec.laneWidth };
+  const sidewalk = city.sidewalk ?? spec.sidewalk;
+  // 見 docs/技術規範.md 第 9 節第 163 條「193 縣道車道寬」。
+  if (road.laneWidth) return { ...spec, sidewalk, lanes, laneWidth: road.laneWidth, carriage: lanes * road.laneWidth, width: Math.max(spec.width, lanes * road.laneWidth + 2 * sidewalk) };
+  return { ...spec, sidewalk, lanes, carriage: lanes * spec.laneWidth };
 }
 
 export const reachOf = (profile) => Math.max(profile.width, profile.carriage + 2 * profile.sidewalk) / 2 + CITY.bridgeSlack;

@@ -1,0 +1,101 @@
+import { beam, box, grid, metricGrid, piece, posed } from "../city/landmarkParts.js";
+import { metricPlane } from "./chainLink.js";
+import { SEAT_MOSAIC_ROWS } from "./seatMosaic.js";
+import { ROAD_WALL } from "./roadWallConfig.js";
+import { PERGOLA, SCHOOL_FENCE } from "./schoolFrontConfig.js";
+
+// 規則見 docs/技術規範.md 第 9 節第 160 條（海岸路波浪頂白牆、灰色伸縮門、民權路低欄杆、藤架）。
+const TURN = Math.PI * 2;
+
+function segmentFrame([a, b]) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const dir = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  const inside = [-dir[1], dir[0]];
+  const at = (along, offset, y) => [a[0] + dir[0] * along + inside[0] * offset, y, a[1] + dir[1] * along + inside[1] * offset];
+  return { length, dir, inside, at, yaw: Math.atan2(-dir[1], dir[0]) };
+}
+
+function steps(length, step) {
+  const count = Math.max(1, Math.round(length / step));
+  return Array.from({ length: count + 1 }, (_, index) => (length * index) / count);
+}
+
+function wavePieces(frame) {
+  const { thick, mid, swing, period, step, color } = SCHOOL_FENCE.wave;
+  const top = (along) => mid + swing * Math.sin((TURN * along) / period);
+  const marks = steps(frame.length, step);
+  const row = (offset, high) => marks.map((along) => frame.at(along, offset, high ? top(along) : 0));
+  const [road, yard] = [-thick / 2, thick / 2];
+  const roadSide = [-frame.inside[0], 0, -frame.inside[1]];
+  const end = (along, sign) => metricGrid(color, [[frame.at(along, road, 0), frame.at(along, yard, 0)], [frame.at(along, road, top(along)), frame.at(along, yard, top(along))]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
+  return [
+    metricGrid(color, [row(road, false), row(road, true)], roadSide),
+    metricGrid(color, [row(yard, false), row(yard, true)], [frame.inside[0], 0, frame.inside[1]]),
+    metricGrid(color, [row(road, true), row(yard, true)], [0, 1, 0]),
+    end(0, -1),
+    end(frame.length, 1),
+  ];
+}
+
+function mosaicPieces(frame, salt) {
+  const { thick } = SCHOOL_FENCE.wave;
+  const { every, span, height, lift, proud } = SCHOOL_FENCE.wave.mosaic;
+  const count = Math.floor((frame.length - span) / every);
+  const offset = -thick / 2 - proud;
+  const [low, high] = [lift - height / 2, lift + height / 2];
+  return Array.from({ length: Math.max(0, count) }, (_, index) => {
+    const middle = every * (index + 0.5) + span / 2;
+    const rowIndex = (salt + index) % SEAT_MOSAIC_ROWS;
+    const [v0, v1] = [1 - (rowIndex + 1) / SEAT_MOSAIC_ROWS, 1 - rowIndex / SEAT_MOSAIC_ROWS];
+    const points = [[frame.at(middle - span / 2, offset, low), frame.at(middle + span / 2, offset, low)], [frame.at(middle - span / 2, offset, high), frame.at(middle + span / 2, offset, high)]];
+    return grid(ROAD_WALL.mosaic.material, points, [[[0, v0], [1, v0]], [[0, v1], [1, v1]]], [-frame.inside[0], 0, -frame.inside[1]]);
+  });
+}
+
+export const waveSegment = (segment, index) => {
+  const frame = segmentFrame(segment);
+  return [...wavePieces(frame), ...mosaicPieces(frame, index * 3)];
+};
+
+export function panelSegment([a, b]) {
+  const { lift, height, thick, frame: rim, color, frameColor } = SCHOOL_FENCE.panel;
+  const { length, yaw } = segmentFrame([a, b]);
+  const middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const rail = (y) => beam(frameColor, [a[0], y, a[1]], [b[0], y, b[1]], [thick + rim / 2, rim]);
+  return [posed(box(color, [length, height, thick], [0, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }), rail(lift + rim / 2), rail(lift + height - rim / 2)];
+}
+
+export function lowBarsSegment([a, b]) {
+  const { curb, height, post, rail, postEvery, frame: paint = "white", bars = "bars" } = SCHOOL_FENCE.lowBars;
+  const frame = segmentFrame([a, b]);
+  const top = curb[1] + height;
+  const panel = metricPlane(frame.length, height - rail).rotateY(frame.yaw).translate((a[0] + b[0]) / 2, curb[1] + (height - rail) / 2, (a[1] + b[1]) / 2);
+  const posts = steps(frame.length, postEvery).map((along) => frame.at(along, 0, curb[1]));
+  return [
+    beam("concrete", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb),
+    piece(bars, panel),
+    beam(paint, [a[0], top - rail / 2, a[1]], [b[0], top - rail / 2, b[1]], [rail, rail]),
+    ...posts.map((at) => posed(box(paint, [post, height, post], [0, 0, 0]), { yaw: frame.yaw, at })),
+  ];
+}
+
+export const pergolaPosts = ({ from, to }) => {
+  const frame = segmentFrame([from, to]);
+  return steps(frame.length, PERGOLA.postEvery).flatMap((along) => [0, PERGOLA.depth].map((offset) => frame.at(along, offset, 0)));
+};
+
+export function pergolaPieces({ from, to }) {
+  const { depth, height, post, beam: rafter, wood, canopy, fringe } = PERGOLA;
+  const frame = segmentFrame([from, to]);
+  const line = (offset, y) => [frame.at(-canopy.over, offset, y), frame.at(frame.length + canopy.over, offset, y)];
+  const along = (offset, y, size, material) => {
+    const [p, q] = line(offset, y);
+    return beam(material, [p[0], p[1], p[2]], [q[0], q[1], q[2]], size);
+  };
+  return [
+    ...pergolaPosts({ from, to }).map((at) => posed(box(wood, [post, height, post], [0, 0, 0]), { yaw: frame.yaw, at })),
+    ...[0, depth].map((offset) => along(offset, height - rafter[1] / 2, rafter, wood)),
+    along(depth / 2, height + canopy.thick / 2, [depth + canopy.over * 2, canopy.thick], canopy.color),
+    along(-canopy.over, height - fringe.drop / 2, [fringe.thick, fringe.drop], fringe.color),
+  ];
+}

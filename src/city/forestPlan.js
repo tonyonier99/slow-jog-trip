@@ -227,6 +227,7 @@ function sightOf(line, x, z) {
 
 const sightHit = (forest, x, z, reach) => (forest.sightlines ?? []).find((line) => sightOf(line, x, z) < line[reach]) ?? null;
 const clearSight = (forest, list) => list.filter(({ x, z }) => !sightHit(forest, x, z, "trees"));
+// 見 docs/技術規範.md 第 9 節第 174 條。
 const lowSight = (forest, list) =>
   list.map((item) => {
     const line = sightHit(forest, item.x, item.z, "shrubs");
@@ -255,7 +256,7 @@ export function planForest(plan, probe, forest) {
     deep: clearSight(forest, trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep"), scaleOf(deep, "deep"))),
     shrubs: lowSight(forest, [...shrubs(keep([...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)], shrub.spacing * 0.5), shrub, salt.shrub), ...deepShrubs(roads, forest, keep), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge), ...rowShrubs(forest.rows, salt.shrub + 5)]),
     herbs: [...herbs(keep([...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)], herb.spacing * 0.45), forest, salt.herb), ...rowHerbs(forest.rows, forest, salt.shrub + 5)],
-    crowns: crowns(roads, forest, ok),
+    crowns: crowns(roads, forest, ok).filter(({ x, z }) => !sightHit(forest, x, z, "crowns")),
     obstacles: edgeTrees.map(({ x, z, scale }) => ({ x, z, radius: edge.obstacle * scale })),
   });
 }

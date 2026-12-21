@@ -42,8 +42,10 @@ function blob(material, [x, z], radius, { sides, rough, lift }, key) {
   return piece(material, geometry);
 }
 
-function pathStops({ line, width, seed }) {
-  const { step, wiggle } = LAWN_DRESS.path;
+// 見 docs/技術規範.md 第 9 節第 159 條「草坪土徑硬邊」：小徑可帶 look 蓋掉 LAWN_DRESS.path 的欄位；沒帶照舊。
+const pathLook = (spec) => ({ ...LAWN_DRESS.path, ...(spec.look ?? {}) });
+
+function pathStops({ line, width, seed }, { step, wiggle }) {
   return line.slice(1).flatMap((to, leg) => {
     const from = line[leg];
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -58,8 +60,7 @@ function pathStops({ line, width, seed }) {
   });
 }
 
-function stopPieces({ key, side, at }, width) {
-  const { grow, worn, core, crumbs } = LAWN_DRESS.path;
+function stopPieces({ key, side, at }, width, { grow, worn, core, crumbs }) {
   const halfWidth = width / 2;
   const kept = [blob(worn.material, at, halfWidth * worn.scale * (1 + (noise(key + 0.3) - 0.5) * grow), worn, key + 0.1)];
   if (noise(key + 0.7) > core.gaps) kept.push(blob(core.material, at, halfWidth * (1 + (noise(key) - 0.5) * grow), core, key));
@@ -70,7 +71,10 @@ function stopPieces({ key, side, at }, width) {
   return kept;
 }
 
-const pathPieces = (spec) => pathStops(spec).flatMap((stop) => stopPieces(stop, spec.width));
+function pathPieces(spec) {
+  const look = pathLook(spec);
+  return pathStops(spec, look).flatMap((stop) => stopPieces(stop, spec.width, look));
+}
 
 export function lawnDressPieces(spec) {
   return [...spec.circles.flatMap(circlePieces), ...spec.stones.flatMap(stonePieces), ...spec.paths.flatMap(pathPieces), ...lawnRockPieces(spec.rocks ?? [])];

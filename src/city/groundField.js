@@ -124,26 +124,30 @@ function alongFit(pad, natural, frame) {
   return { at: (x, z) => h0 + tilt * (x * ax + z * az - p0), span };
 }
 
+// pad.inward：只在範圍內往邊緣淡出、範圍外完全不動（不吃進旁邊的路面）；沒設照舊往外淡出。見 docs/技術規範.md 第 9 節第 161 條。
+const inwardWeight = (depth, blend) => (depth >= blend ? 1 : fade(blend - depth, 0, blend));
+
 function settledPad(pad, natural, frame) {
   const ring = openRing(pad.ring);
   if (pad.along) {
     const fit = alongFit({ ...pad, ring }, natural, frame);
-    return { ring, levelAt: fit.at, apron: pad.apron, blend: Math.max(pad.blend, fit.span / GROUND.pads.maxSlope) };
+    return { ring, levelAt: fit.at, apron: pad.apron, inward: pad.inward, blend: pad.inward ? pad.blend : Math.max(pad.blend, fit.span / GROUND.pads.maxSlope) };
   }
   const inside = insideHeights({ ...pad, ring }, natural, frame);
   const level = levelOf(pad, inside);
   const span = inside.reduce((most, value) => Math.max(most, Math.abs(value - level)), 0);
-  return { ring, levelAt: () => level, apron: pad.apron, blend: Math.max(pad.blend, span / GROUND.pads.maxSlope) };
+  return { ring, levelAt: () => level, apron: pad.apron, inward: pad.inward, blend: pad.inward ? pad.blend : Math.max(pad.blend, span / GROUND.pads.maxSlope) };
 }
 
 function padWeights(natural, frame, pads) {
   const weight = new Float32Array(natural.length);
   const total = new Float32Array(natural.length);
   const sum = new Float32Array(natural.length);
-  pads.map((pad) => settledPad(pad, natural, frame)).forEach(({ ring, levelAt, apron, blend }) => {
+  pads.map((pad) => settledPad(pad, natural, frame)).forEach(({ ring, levelAt, apron, blend, inward }) => {
     const [within, near] = [ringTester(ring), edgeDistance(ring, apron + blend)];
-    eachCell(frame, ring, apron + blend, (index, x, z) => {
-      const w = fade(within(x, z) ? -near(x, z) : near(x, z), apron, blend);
+    eachCell(frame, ring, inward ? 0 : apron + blend, (index, x, z) => {
+      if (inward && !within(x, z)) return;
+      const w = inward ? inwardWeight(near(x, z), blend) : fade(within(x, z) ? -near(x, z) : near(x, z), apron, blend);
       weight[index] = Math.max(weight[index], w);
       total[index] += w;
       sum[index] += w * levelAt(x, z);
@@ -176,16 +180,51 @@ function closestOnLine(x, z, line) {
 const riseNear = (rise, ends, x, z) => (ends ?? []).reduce((lift, end) => lift + (end.rise - lift) * fade(Math.hypot(x - end.at[0], z - end.at[1]), end.flat ?? 0, end.reach), rise);
 export const insetNear = (ends, x, z) => (ends ?? []).reduce((inset, end) => (end.inset !== undefined && Math.hypot(x - end.at[0], z - end.at[1]) < end.flat ? Math.min(inset, end.inset) : inset), GROUND.terraceWall.inset);
 
+function pointAlong(line, along) {
+  let left = along;
+  for (let index = 1; index < line.length; index += 1) {
+    const [a, b] = [line[index - 1], line[index]];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (left <= length || index === line.length - 1) {
+      const t = length === 0 ? 0 : Math.max(0, Math.min(1, left / length));
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    left -= length;
+  }
+  return line[0];
+}
+
+const lineLength = (line) => line.slice(1).reduce((sum, b, index) => sum + Math.hypot(b[0] - line[index][0], b[1] - line[index][1]), 0);
+
+// ledge.smooth（window 公尺、from 起算沿線距離、ramp 漸入公尺）：base 線上的地面高改用前後 window 公尺平均，牆頂成平順斜線；見 docs/技術規範.md 第 9 節第 165 條。沒設照舊。
+function baseHeight(ground, base, smooth) {
+  const raw = (point) => gridHeight(ground, ...point);
+  if (!smooth) return raw;
+  const profile = Array.from({ length: Math.ceil(lineLength(base)) + 1 }, (_, step) => raw(pointAlong(base, step)));
+  const mean = profile.map((_, step) => {
+    const part = profile.slice(Math.max(0, step - smooth.window), step + smooth.window + 1);
+    return part.reduce((sum, value) => sum + value, 0) / part.length;
+  });
+  return (point, along) => {
+    const step = Math.min(mean.length - 1, Math.max(0, along));
+    const [low, t] = [Math.floor(step), step - Math.floor(step)];
+    const even = mean[low] + (mean[Math.min(mean.length - 1, low + 1)] - mean[low]) * t;
+    const share = Math.min(1, Math.max(0, (along - smooth.from) / smooth.ramp));
+    return raw(point) + (even - raw(point)) * share;
+  };
+}
+
 function withLedges(heights, natural, frame, ledges) {
   const out = Float32Array.from(heights);
   const ground = { ...frame, heights: natural };
-  ledges.forEach(({ ring, base, rise, flat, blend, faces, ends }) => {
+  ledges.forEach(({ ring, base, rise, flat, blend, faces, ends, smooth }) => {
     const open = openRing(ring);
+    const height = baseHeight(ground, base, smooth);
     eachCell(frame, open, frame.cell, (index, x, z) => {
       if (!insideRing(x, z, open) || -ringDistance(x, z, open, faces) < insetNear(ends, x, z)) return;
-      const { distance, point } = closestOnLine(x, z, base);
+      const { distance, point, along } = closestOnLine(x, z, base);
       const w = fade(distance, flat, blend);
-      out[index] += (gridHeight(ground, ...point) + riseNear(rise, ends, x, z) - out[index]) * w;
+      out[index] += (height(point, along) + riseNear(rise, ends, x, z) - out[index]) * w;
     });
   });
   return out;

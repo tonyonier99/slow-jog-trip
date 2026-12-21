@@ -17,6 +17,9 @@ export const CLIMB_TOWER = Object.freeze({
 // 見 docs/技術規範.md 第 9 節第 60、74 條；第 156 條「體育館屋頂」：B74 從操場看屋頂環中間高兩端低，拱改沿長邊起拱（across），高差 6.5（推測）。
 export const GYM_VAULT = Object.freeze({ across: true, rise: 6.5, eave: 7, segments: 40, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", endBars: Object.freeze({ from: 4.6, every: 3.6, thick: 0.9, out: 1.4, material: "skinStained" }), arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }), ribs: Object.freeze({ every: 2.2, size: Object.freeze([0.28, 0.5]), drop: 0.3, material: "roofWhite" }) });
 
+// 見 docs/技術規範.md 第 9 節第 159 條「體育館北面圓柱」：G4 北面玻璃牆前一排大圓柱（直徑約為柱距的兩成，推測 1.5 公尺、柱距 8.5）；side −1 是朝西安街那一面。
+export const GYM_FRONT_COLUMNS = Object.freeze({ side: -1, radius: 0.75, every: 8.5, margin: 3, inset: 0.3, sides: 16, material: "columnGrey" });
+
 export const GYM_DRUM = Object.freeze({
   fine: QUALITY.id === "high",
   at: Object.freeze([-11, -60.5]),
@@ -99,7 +102,8 @@ export const RENYAN = Object.freeze({
   floor: 3.6,
   floors: 12,
   base: 2,
-  zones: Object.freeze({ end: 0.15, red: 0.14, glass: 0.16 }),
+  // 見 docs/技術規範.md 第 9 節第 175 條「人言立面分段」：B73 端塔約佔一成、紅磚翼約兩成（原本 0.15／0.14）。
+  zones: Object.freeze({ end: 0.11, red: 0.18, glass: 0.16 }),
   glassStoreys: Object.freeze([2, 8]),
   proud: 0.2,
   window: Object.freeze({ pitch: 1.62, width: 1.0, height: 1.5, sill: 1.05, edge: 0.35 }),
@@ -123,17 +127,23 @@ export const RENYAN = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 156 條「人言南面」：B73 中段是米白直條夾窄窗（直條約占六成），原本 8 道 1.0 公尺直條、玻璃占三分之二，遠看是一片藍玻璃。
   south: Object.freeze({
     out: 1.0,
-    stripTop: 10,
+    // 見 docs/技術規範.md 第 9 節第 175 條「人言南面中段」：B73 米白中段頂在第 10 層、直條到第 8 層、上面兩層是素面加一道橫線；中段上方露出後面的紅磚。
+    stripTop: 8,
+    bayTop: 10,
+    cornice: Object.freeze({ height: 0.35, out: 0.15, lines: Object.freeze([0, 1]) }),
     strips: 12,
     mullion: 1.25,
     mullionProud: 0.18,
     band: 0.22,
-    grid: Object.freeze({ columns: 6, width: 2.1, height: 2.1, sill: 0.8 }),
+    grid: Object.freeze({ columns: 0, width: 2.1, height: 2.1, sill: 0.8 }),
     entrance: Object.freeze({ share: 0.3, from: 1, to: 4, out: 2.2, frame: 0.6 }),
     towerPanes: Object.freeze({ columns: 2, width: 1.5, height: 2.0, sill: 0.9 }),
-    endStrips: Object.freeze({ count: 3, width: 0.55, from: 2, inset: 0.3 }),
+    // 見 docs/技術規範.md 第 9 節第 175 條「人言端塔」：B73 端塔直條玻璃比牆深（material 沒設照舊用 curtain）。
+    endStrips: Object.freeze({ count: 3, width: 0.55, from: 2, inset: 0.3, material: "skinPane" }),
   }),
   endRoof: Object.freeze({ rise: 3.0, eave: 0.45, material: "frameRed" }),
+  // 見 docs/技術規範.md 第 9 節第 175 條「人言端塔」：B73 端塔頂比紅磚翼低約一層（沒設照舊同高）。
+  endDrop: 1,
   endCornice: Object.freeze({ storey: 10, height: 0.45, out: 0.18, material: "skinPodium" }),
   podium: Object.freeze({ bay: 3.5, glass: 2.6, band: 0.5, bandMaterial: "roofWhite", from: 0.4 }),
   coping: Object.freeze({ height: 0.55, out: 0.25 }),

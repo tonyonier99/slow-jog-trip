@@ -33,11 +33,16 @@ function define(look, handler) {
   return district;
 }
 
+// SOUTH.yard：見 docs/技術規範.md 第 9 節第 161 條。
+function pushYardItems(buffers, building) {
+  if (SOUTH.yard.items) pushHouseYard(buffers, building);
+}
+
 function home(buffers, building) {
-  pushTownhouse(buffers, building, { arcade: false, board: false, windows: false });
+  pushTownhouse(buffers, building, { arcade: false, board: false, windows: false, ...SOUTH.yard.townhouse });
   hinted(buffers, HOUSE_KIT.shed.wallTile, () => pushFrontAwning(buffers, building));
-  pushHouseDress(buffers, building);
-  pushHouseYard(buffers, building);
+  pushHouseDress(buffers, building, SOUTH.yard.dress);
+  pushYardItems(buffers, building);
 }
 
 const WIN_FRAME = new THREE.Color(WIN.frame);
@@ -58,23 +63,28 @@ function pushWindowBank(buffers, frame, edge, bank) {
   for (let index = 0; index < bank.count; index += 1) pushCottageWindow(buffers, frame, start + index * bank.pitch, bank);
 }
 
-function pushCottageWindows(buffers, building) {
-  building.edges.filter((edge) => edge.length >= WIN.minEdge).forEach((edge) => {
+function pushCottageWindows(buffers, building, win = WIN) {
+  building.edges.filter((edge) => edge.length >= win.minEdge).forEach((edge) => {
     const frame = frameOf(edge);
-    if (WIN.bank && edge.length >= WIN.bank.minEdge) return pushWindowBank(buffers, frame, edge, WIN.bank);
-    const count = Math.max(1, Math.floor(edge.length / WIN.bay));
-    for (let index = 0; index < count; index += 1) pushCottageWindow(buffers, frame, ((index + 0.5) * edge.length) / count);
+    if (win.bank && edge.length >= win.bank.minEdge) return pushWindowBank(buffers, frame, edge, win.bank);
+    const count = Math.max(1, Math.floor(edge.length / win.bay));
+    for (let index = 0; index < count; index += 1) pushCottageWindow(buffers, frame, ((index + 0.5) * edge.length) / count, win);
   });
 }
 
+// 附屬建物的窗比照 C28 民宅的實體鋁窗（推測）：見 docs/技術規範.md 第 9 節第 161 條。
+function annex(buffers, building) {
+  pushCottageWindows(buffers, building, ANNEX.cottage);
+}
+
 function cottage(buffers, building) {
-  pushHouseDress(buffers, building);
+  pushHouseDress(buffers, building, SOUTH.yard.dress);
   pushCottageWindows(buffers, building);
 }
 
 function shed(buffers, building, look) {
   pushBarn(buffers, building, look);
-  pushHouseYard(buffers, building);
+  pushYardItems(buffers, building);
 }
 
 const shedLook = (tin, index) => ({ ...NO_WINDOWS, match: Object.freeze({ all: true }), roofKit: false, signs: false, levels: SOUTH.shedLevels, wallTextures: SOUTH.shedWalls, pitchedRoof: gable(SOUTH.shedRise), detail: NO_DETAIL, roofColor: tin.roof, roofTint: tin.tint, tones: tin.tones, id: `shed-${index}`, only: (source) => inSouth(source) && isShed(source) && Math.floor(hash(keyOf(source), SOUTH.salt + 1) * SOUTH.tins.length) === index });
@@ -82,8 +92,10 @@ const shedLook = (tin, index) => ({ ...NO_WINDOWS, match: Object.freeze({ all: t
 const homeLook = Object.freeze({ match: Object.freeze({ all: true }), roofKit: false, signs: false, shopFront: false, levels: SOUTH.homeLevels, wallTextures: SOUTH.homeWalls, tones: SOUTH.homeTones, windowWide: SOUTH.windowWide, windowTall: SOUTH.windowTall, roofColor: SOUTH.homeRoof, pitchedRoof: null, detail: SOUTH.homeDetail, id: "home", only: inSouth });
 
 const nearAny = (spots) => (source) => spots.some(([x, z]) => Math.hypot(centreOf(source)[0] - x, centreOf(source)[1] - z) < ANNEX.match);
-const annexLook = (spots, levels, roofColor, pitchedRoof, id) => Object.freeze({ match: Object.freeze({ all: true }), roofKit: false, signs: false, shopFront: false, levels, wallTextures: ANNEX.walls, tones: ANNEX.tones, windowWide: ANNEX.windowWide, windowTall: ANNEX.windowTall, roofColor, pitchedRoof, detail: Object.freeze({ ...NO_DETAIL, ...ANNEX.detail }), canopies: ANNEX.canopies, id, only: nearAny(spots) });
-const ANNEXES = Object.freeze([annexLook(ANNEX.halls, ANNEX.hallLevels, ANNEX.roofColor, Object.freeze({ inset: 0.5, rise: ANNEX.roofRise }), "shrine-hall"), annexLook(ANNEX.porch, ANNEX.porchLevels, ANNEX.porchRoof, null, "shrine-porch")]);
+const annexWindows = ANNEX.cottage ? NO_WINDOWS : Object.freeze({ windowWide: ANNEX.windowWide, windowTall: ANNEX.windowTall });
+const annexLook = (spots, levels, roofColor, pitchedRoof, id) => Object.freeze({ match: Object.freeze({ all: true }), roofKit: false, signs: false, shopFront: false, levels, wallTextures: ANNEX.walls, tones: ANNEX.tones, ...annexWindows, roofColor, pitchedRoof, detail: Object.freeze({ ...NO_DETAIL, ...ANNEX.detail }), canopies: ANNEX.canopies, id, only: nearAny(spots) });
+const annexOf = (look) => (ANNEX.cottage ? define(look, annex) : look);
+const ANNEXES = Object.freeze([annexOf(annexLook(ANNEX.halls, ANNEX.hallLevels, ANNEX.roofColor, Object.freeze({ inset: 0.5, rise: ANNEX.roofRise }), "shrine-hall")), annexOf(annexLook(ANNEX.porch, ANNEX.porchLevels, ANNEX.porchRoof, null, "shrine-porch"))]);
 
 const nearLow = (source) => SOUTH.lowHomes.some(([x, z]) => Math.hypot(centreOf(source)[0] - x, centreOf(source)[1] - z) < SOUTH.lowMatch);
 const lowHomeLook = Object.freeze({ ...homeLook, levels: Object.freeze([1, 1]), pitchedRoof: gable(SOUTH.lowRise), id: "low-home", only: nearLow });

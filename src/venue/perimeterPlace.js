@@ -95,6 +95,9 @@ function shrubsOf(gates, space) {
   );
 }
 
+// 見 docs/技術規範.md 第 9 節第 179 條（trees.skip：框內不種外圍樹；沒設照舊）。
+const skipped = (rects = [], x, z) => rects.some(([x0, z0, x1, z1]) => x > x0 && z > z0 && x < x1 && z < z1);
+
 function treesOf(track, spec, space) {
   if (!spec) return [];
   const lap = track.lapOf(0);
@@ -106,7 +109,7 @@ function treesOf(track, spec, space) {
       return track.rib(along, offset + (hash(seed, PERIMETER_TREES.salt + 1) - 0.5) * PERIMETER_TREES.jitter);
     }),
   );
-  return spots.reduce((kept, [x, z]) => {
+  return spots.filter(([x, z]) => !skipped(spec.skip, x, z)).reduce((kept, [x, z]) => {
     const crowded = kept.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < spec.every * PERIMETER_TREES.crowd);
     return crowded || space.blocked(x, z, PERIMETER_TREES.clear) ? kept : [...kept, [x, z]];
   }, []);

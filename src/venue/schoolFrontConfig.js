@@ -37,11 +37,22 @@ export const SCHOOL_PAINT = Object.freeze({
     bannerGold: 0xd9b25a,
     steel: 0xc3c7ca,
     drainPipe: 0x8c9094,
+    // 見 docs/技術規範.md 第 9 節第 160 條「海岸路圍牆、伸縮門、藤架」。
+    gateGrey: 0x9ea2a3,
+    vine: 0x56743c,
+    whitewash: 0xeeede8,
+    // 見 docs/技術規範.md 第 9 節第 163 條「體育館藍玻璃帶」。
+    ribbonBlue: 0x5f8fae,
+    // 見 docs/技術規範.md 第 9 節第 166 條「科學館前停車場」。
+    lotGrey: 0x8e8f8c,
   }),
   skins: Object.freeze({ tile: Object.freeze({ texture: "rectangular_facade_tiles", meters: 1.6, gain: 3.0 }), glass: Object.freeze({ texture: null, meters: 1, roughness: 0.3, gain: 1.7 }) }),
 });
 
 export const SCHOOL_BARS = Object.freeze({ color: 0xc9cdd1, pitch: 0.12, wire: 0.28, far: Object.freeze([0.25, 0.6]), opacity: 0.97, roughness: 0.55, metalness: 0.2, diagonal: false, bars: true });
+
+// 見 docs/技術規範.md 第 9 節第 166 條「民權路深色矮欄杆」。
+export const SCHOOL_BARS_DARK = Object.freeze({ ...SCHOOL_BARS, color: 0x4d5458, pitch: 0.13, wire: 0.3 });
 
 // 規則見 docs/技術規範.md 第 9 節第 141 條（照 campus_3：白牆、深出簷加斜撐、長向上段直條窗）。
 export const GYM_HALL = Object.freeze({
@@ -63,6 +74,8 @@ export const GYM_HALL = Object.freeze({
   doors: Object.freeze({ width: 3.2, height: 3.1, out: 0.06 }),
   // 規則見 docs/技術規範.md 第 9 節第 138 條（體育館兩端山牆：門兩側一樓窗、上段一條高窗帶、門框與窗框）。
   ends: Object.freeze({ windows: Object.freeze({ low: 1.3, high: 2.8, width: 3, every: 6.2, doorClear: 3.5 }), band: Object.freeze({ low: 6.4, high: 8.6, inset: 3.1, mullionEvery: 2 }), frame: 0.1, out: 0.06 }),
+  // 見 docs/技術規範.md 第 9 節第 163 條「體育館藍玻璃帶」（H05，高度推測）。
+  ribbons: Object.freeze({ side: 1, bands: Object.freeze([Object.freeze([3.9, 5.7]), Object.freeze([6.7, 8.9])]), out: 0.1, inset: 1.2, mullionEvery: 1.55, mullion: 0.09, material: "ribbonBlue", canopy: Object.freeze({ width: 9, thick: 0.18, depth: 2.2, lift: 3.15, shift: 0, material: "bannerTeal" }) }),
 });
 
 export const POOL_HALL = Object.freeze({
@@ -98,7 +111,22 @@ export const SCHOOL_FENCE = Object.freeze({
   planter: Object.freeze({ wall: Object.freeze([0.22, 0.7]), width: 1.3, soil: 0.55, color: "wallGrey" }),
   hedge: Object.freeze({ inset: 0.75 }),
   bed: Object.freeze({ curb: Object.freeze([0.15, 0.22]), color: "concrete" }),
+  // 見 docs/技術規範.md 第 9 節第 160 條：沒列在這裡的種類才沿圍牆內側種綠籬（原本是「不是 bars 就種」）。
+  bare: Object.freeze(["bars", "panel", "wave"]),
+  // 見 docs/技術規範.md 第 9 節第 160 條「民權路科學館段圍欄」（H10、H11：矮緣石上約 0.9 公尺欄杆）。
+  // 顏色與高度見 docs/技術規範.md 第 9 節第 166 條「民權路深色矮欄杆」。
+  lowBars: Object.freeze({ curb: Object.freeze([0.25, 0.35]), height: 0.8, post: 0.07, rail: 0.05, postEvery: 2.5, frame: "metal", bars: "barsDark" }),
+  // 見 docs/技術規範.md 第 9 節第 160 條「海岸路圍牆」（H12、H13：白牆頂起伏、牆面零星馬賽克花）。
+  wave: Object.freeze({ thick: 0.24, mid: 0.88, swing: 0.13, period: 5.4, step: 0.45, color: "whitewash", mosaic: Object.freeze({ every: 6.5, span: 2.8, height: 0.3, lift: 0.45, proud: 0.012 }) }),
+  // 見 docs/技術規範.md 第 9 節第 160 條「海岸路伸縮門」（H03：灰色整片門板）。
+  panel: Object.freeze({ lift: 0.08, height: 1.7, thick: 0.08, frame: 0.08, color: "gateGrey", frameColor: "metal" }),
 });
+
+// 見 docs/技術規範.md 第 9 節第 166 條「科學館前停車場」。
+export const SCHOOL_LOT = Object.freeze({ lift: 0.025, color: "lotGrey", line: Object.freeze({ width: 0.1, lift: 0.006, color: "white" }), stall: Object.freeze({ width: 2.5, depth: 5 }) });
+
+// 見 docs/技術規範.md 第 9 節第 160 條「藤架」（H12：廣場後方一長排爬滿藤蔓的棚架，尺寸推測）；垂藤長度見第 171 條。
+export const PERGOLA = Object.freeze({ depth: 2.8, height: 2.7, postEvery: 3.2, post: 0.16, beam: Object.freeze([0.14, 0.22]), wood: "woodBrown", canopy: Object.freeze({ thick: 0.32, over: 0.35, color: "vine" }), fringe: Object.freeze({ drop: 0.6, thick: 0.1, color: "vine" }), stop: 0.25 });
 
 export const SCHOOL_BANNERS = Object.freeze({
   low: 0.78,
@@ -122,11 +150,12 @@ export const SCHOOL_BANNERS = Object.freeze({
 
 export const GATE_PILLAR = Object.freeze({
   // 第 143 條照 campus_9、campus_12：深紅褐石材柱身、深色石座約一成二、寬高比約 1:6；高度與石座見第 157 條「校名柱」。
-  size: Object.freeze([1.25, 8.6, 0.75]),
-  base: Object.freeze({ height: 1.15, grow: 0.08, material: "pillarBase" }),
+  // 寬、厚、高與石座見 docs/技術規範.md 第 9 節第 169 條「校名柱」。
+  size: Object.freeze([1.4, 9.0, 0.8]),
+  base: Object.freeze({ height: 1.35, grow: 0.08, material: "pillarBase" }),
   // 規則見 docs/技術規範.md 第 9 節第 131 條（校門門柱）；第 143 條石材分塊改 1.9 公尺一道。
   joints: Object.freeze({ every: 1.9, columns: 1, width: 0.012, proud: 0.004 }),
-  radius: 0.7,
+  radius: 0.8,
 });
 
 // 尺寸見 docs/技術規範.md 第 9 節第 94 條（照 1.7 公尺人物尺規縮小）。
@@ -162,30 +191,53 @@ export const SCHOOL_FRONT = Object.freeze({
       Object.freeze({ kind: "gym", at: at(127.8, -154.7), toward: at(165.8, -203.5), depth: 31.15 }),
       Object.freeze({ kind: "library", at: at(115.6, -270), toward: at(145.9, -308.5), depth: 26.3, front: 1.15 }),
       // 第 119 條：照 r02 尺規，拱窗樓臨路面往校內退 8 公尺（原本 at(46.4, -179.2)、toward(104.1, -248.7)，貼著 OSM 科學館臨路邊）。
-      Object.freeze({ kind: "arcade", at: at(52.5, -174.1), toward: at(110.2, -243.6), depth: 9.45 }),
+      // 第 169 條「科學館立面分段」：原本一棟 at(52.5, -174.1)～(110.2, -243.6)、深 9.45；拆成西南格子段往校內退 3 公尺、東北拱段往路邊出 3 公尺，朝校內那面仍對齊。
+      Object.freeze({ kind: "arcade", part: "wing", at: at(54.81, -172.18), toward: at(75.89, -197.57), depth: 6.45 }),
+      Object.freeze({ kind: "arcade", part: "main", named: true, at: at(71.27, -201.41), toward: at(107.89, -245.52), depth: 12.45 }),
+      // 見 docs/技術規範.md 第 9 節第 171 條「海岸路白色玻璃樓專屬建模」（第 160 條推測的外框往西南 5、往校內 3 公尺，長 33 → 30）。
+      Object.freeze({ kind: "glass", at: at(294.31, -247.27), toward: at(273.93, -225.26), depth: 8.56 }),
       Object.freeze({ kind: "pool", at: at(175.1, -123.7), toward: at(108.4, -45.3), hall: Object.freeze({ x: span(6.7, 64.8), z: span(0, 27.8) }), annex: Object.freeze({ x: span(0, 6.7), z: span(0, 18.3) }), shed: Object.freeze({ x: span(64.8, 103), z: span(0, 13.4) }) }),
     ]),
     fences: Object.freeze([
       Object.freeze({ kind: "bed", line: line([1.6, -133.6], [18.1, -155.8], [45.3, -189.9]) }),
-      Object.freeze({ kind: "low", line: line([45.3, -189.9], [72.5, -223.9], [101.4, -260.8], [110.4, -253.9]) }),
-      Object.freeze({ kind: "low", line: line([115.05, -260.8], [106.9, -267.8], [111.8, -274.1]) }),
+      // 第 160 條「民權路科學館段圍欄」：H10、H11 科學館前是矮緣石加低欄杆，校門前一小段維持矮牆。
+      // 停車場開口見 docs/技術規範.md 第 9 節第 166 條「科學館前停車場」。
+      Object.freeze({ kind: "lowBars", line: line([45.3, -189.9], [61.55, -210.21]) }),
+      Object.freeze({ kind: "lowBars", line: line([74.05, -225.86], [86, -241]) }),
+      // 見 docs/技術規範.md 第 9 節第 166 條「校門口綠籬」。
+      Object.freeze({ kind: "bed", line: line([86, -241], [101.4, -260.8], [110.4, -253.9]) }),
+      Object.freeze({ kind: "bed", line: line([115.05, -260.8], [106.9, -267.8], [111.8, -274.1]) }),
       Object.freeze({ kind: "bed", line: line([111.8, -274.33], [137.71, -307.62]) }),
       Object.freeze({ kind: "planter", line: line([138.2, -308], [160.8, -337]), banners: true }),
-      Object.freeze({ kind: "bars", line: line([182.2, -117], [225.0, -163.1], [299.1, -243.2]) }),
-      Object.freeze({ kind: "bars", line: line([192.2, -334.75], [303.9, -248.4], [299.1, -243.2]) }),
+      // 第 160 條「海岸路圍牆、伸縮門、藤架」：H03 路口旁灰色伸縮門、H12～H13 廣場後與體育館前是波浪頂白牆。
+      // 伸縮門兩側原本 1.8 公尺白直條欄杆，照 H03 改矮緣石低欄杆，見 docs/技術規範.md 第 9 節第 171 條「海岸路伸縮門兩側」。
+      Object.freeze({ kind: "lowBars", hedge: false, line: line([299.1, -243.2], [294.84, -238.61]) }),
+      Object.freeze({ kind: "panel", line: line([294.84, -238.61], [290.09, -233.47]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: line([290.09, -233.47], [278.54, -220.99], [275.01, -224.25]) }),
+      Object.freeze({ kind: "wave", line: line([275.01, -224.25], [230.2, -175.81], [229.66, -168.15], [225.0, -163.1], [182.2, -117]) }),
+      // 見 docs/技術規範.md 第 9 節第 171 條「民權八街圍牆」（H01、H14：矮緣石上深色低欄杆，後面一排綠籬）。
+      // 綠籬只種西段 40 公尺（H01、H14 看得到的那段；整條種起點精緻版多約 2.4 萬三角形）。
+      Object.freeze({ kind: "lowBars", line: line([192.2, -334.75], [223.84, -310.29]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: line([223.84, -310.29], [303.9, -248.4]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: line([303.9, -248.4], [299.1, -243.2]) }),
     ]),
     huts: Object.freeze([Object.freeze({ at: at(113.5, -250.5), yaw: 2.478 })]),
-    parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(117.5, -258.0) })]),
+    // 長度見 docs/技術規範.md 第 9 節第 169 條「圖資大樓」（campus_9 木柵門從校名柱一路到樓前灰柱）。
+    parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(119.42, -256.33) })]),
     pillars: Object.freeze([Object.freeze({ at: at(115.5, -260.4), yaw: 2.478 })]),
     posts: Object.freeze([Object.freeze({ at: at(110.9, -254.4), yaw: 2.478 })]),
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
     flags: Object.freeze([Object.freeze({ at: at(158.1, -254.1), yaw: -2.255 })]),
+    pergolas: Object.freeze([Object.freeze({ from: at(272.54, -222.46), to: at(233.15, -179.89) })]),
+    // 見 docs/技術規範.md 第 9 節第 166 條「科學館前停車場」（H11，位置與大小推測）；深度見第 169 條「科學館樓前的樹」。
+    lots: Object.freeze([Object.freeze({ from: at(61.55, -210.21), to: at(74.05, -225.86), depth: 9 })]),
     lawnKerbs: true,
   }),
 });
 
 // 第 143 條：小零件（包圍球半徑 < radius）按 cell 公尺分格各自合併，離鏡頭超過 view 公尺收起；沒設照舊整批一個網格。
 // 第 155 條「起點繪製」：streetMerged 為真時路邊零件併進大零件那一塊網格（同一種材質）；沒設照舊各一塊。
-export const SCHOOL_FINE = Object.freeze({ meilun: Object.freeze({ radius: 1.6, cell: 160, view: 160, streetMerged: true }) });
+// 見 docs/技術規範.md 第 9 節第 166 條「起點挪額度」。
+export const SCHOOL_FINE = Object.freeze({ meilun: Object.freeze({ radius: 1.6, cell: 160, view: 160, streetMerged: true, fineShadow: false }) });
 
-export const SCHOOL_REPLACES =Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館"]) });
+export const SCHOOL_REPLACES =Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館", "海岸路白色玻璃樓"]) });

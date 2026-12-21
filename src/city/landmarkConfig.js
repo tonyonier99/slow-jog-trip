@@ -23,7 +23,7 @@ export const LANDMARKS = Object.freeze({
   fengchia: Object.freeze([]),
   meilun: Object.freeze([]),
   qijiaochuan: Object.freeze([]),
-  meilunshan: list([{ name: "花蓮縣忠烈祠（推測外框）", kind: "palace", front: SHRINE.front, at: SHRINE.hall }]),
+  meilunshan: list([{ name: "花蓮縣忠烈祠（推測外框）", kind: "palace", front: SHRINE.front, at: SHRINE.hall, fit: SHRINE.hallFit }]),
 });
 
 export const LANDMARK_TEXT = Object.freeze({

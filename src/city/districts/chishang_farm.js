@@ -93,7 +93,8 @@ function sideOf(building, front) {
   return building.edges[(index + 1) % building.edges.length];
 }
 
-export function pushTownhouse(buffers, building, { arcade = true, board = true, windows = true } = {}) {
+// yard、life、sideYard：門前水泥地、門前機車椅子盆栽、側邊農具箱子，沒設照舊都放；見 docs/技術規範.md 第 9 節第 161 條。
+export function pushTownhouse(buffers, building, { arcade = true, board = true, windows = true, yard = true, life = true, sideYard = true } = {}) {
   const left = meter(buffers);
   const roof = wallTopOf(building);
   const [front] = frontEdges(building);
@@ -109,9 +110,9 @@ export function pushTownhouse(buffers, building, { arcade = true, board = true, 
     if (board && door && hasShopBoard(building)) pushShopBoard(buffers, building, front, FARM.arcade.depth);
   }
   for (let storey = 2; storey < building.levels; storey += 1) pushBalcony(buffers, building, front, storey);
-  pushYard(buffers, front);
-  pushFrontLife(buffers, building, front, restOf(front, door));
-  pushSideYard(buffers, building, sideOf(building, front));
+  if (yard) pushYard(buffers, front);
+  if (life) pushFrontLife(buffers, building, front, restOf(front, door));
+  if (sideYard) pushSideYard(buffers, building, sideOf(building, front));
   if (!windows) return;
   pushWindows(buffers, building, front, { skip: door ? [door] : [], left, reserve: FARM.frontReserve });
   pushOtherWindows(buffers, building, front, left);

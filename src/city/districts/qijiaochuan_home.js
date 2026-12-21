@@ -47,7 +47,8 @@ function pushPots(buffers, frame, index, length) {
   }
 }
 
-export function pushHouseDress(buffers, building) {
+// pots、mailColors：見 docs/技術規範.md 第 9 節第 161 條；沒設照舊。
+export function pushHouseDress(buffers, building, { pots = true, mailColors = D.mailbox.colors } = {}) {
   const [front] = frontEdges(building);
   if (!front || front.length < D.mailbox.at + 1) return;
   const frame = frameOf(front);
@@ -55,9 +56,9 @@ export function pushHouseDress(buffers, building) {
   pushBox(buffers, frame, [plate.at, plate.at + plate.size[0]], [plate.lift, plate.lift + plate.size[1]], [0, plate.proud], PLATE);
   if (hash(building.index, salts.mail) < mailbox.share) {
     const [wide, tall, deep] = mailbox.size;
-    pushSolidBox(buffers, frame, [mailbox.at, mailbox.at + wide], [mailbox.lift, mailbox.lift + tall], [0, deep], tone(mailbox.colors, building.index, salts.mailColor));
+    pushSolidBox(buffers, frame, [mailbox.at, mailbox.at + wide], [mailbox.lift, mailbox.lift + tall], [0, deep], tone(mailColors, building.index, salts.mailColor));
   }
-  pushPots(buffers, frame, building.index, front.length);
+  if (pots) pushPots(buffers, frame, building.index, front.length);
 }
 
 const spotAt = (frame, s, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];

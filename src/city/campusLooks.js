@@ -1,5 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 49、60、79 條（逢甲校舍逐棟照維基共享資源照片；專屬模型在 campusModelConfig.js）。
-import { ADMIN_MODELS, LIBRARY_MODELS, QIU_MODELS, SCI_MODELS, WENHWA_NORTH_MODELS, WENHWA_SOUTH_MODELS, ZHONGQIN_MODELS } from "./campusModelConfig.js";
+import { ADMIN_MODELS, LIBRARY_MODELS, QIU_MODELS, SCI_MODELS, SCI_TONE, WENHWA_NORTH_MODELS, WENHWA_SOUTH_MODELS, ZHONGQIN_MODELS } from "./campusModelConfig.js";
 import { EE_SPLIT, ENG_COURT, GOV_OUTLINES, INNO_SHRINK, REC_OUTLINE } from "./campusHallLooks.js";
 import { CAMPUS_LEVELS, lifted, liftSpec } from "./campusMassConfig.js";
 import { ANNEX_BREEZE_EXTRA, ANNEX_EXTRA, XUESI_EXTRA, XUESI_STEPS_EXTRA, ZHONGQIN_EXTRA, xuesiTerrace } from "./campusHallModels.js";
@@ -118,8 +118,8 @@ export const CAMPUS_LOOKS = Object.freeze({
       ),
       models: lifted([...ZHONGQIN_MODELS, ...ZHONGQIN_EXTRA]),
     }),
-    // 見 docs/技術規範.md 第 9 節第 142 條「科航館」：牆材改小口磚。
-    look({ name: "科學與航太館", detail: BARE_DETAIL, corridor: false, wall: "tw_small_tile", tone: 0xf1f1ed, window: Object.freeze({ wide: 0.34, tall: 0.26 }), models: lifted(SCI_MODELS) }),
+    // 見 docs/技術規範.md 第 9 節第 162 條「科航四面一致」。
+    look({ name: "科學與航太館", detail: BARE_DETAIL, corridor: false, wall: "brushed_concrete", tone: SCI_TONE, window: Object.freeze({ wide: 0.82, tall: 0.56 }), models: lifted(SCI_MODELS) }),
     xuesiLook({ name: "學思樓", blocks: liftedList({ near: list(-222, -74.1), width: 6.5, low: 0, high: XUESI.towerTop, out: 1.8, color: XUESI.tower }), models: lifted(XUESI_EXTRA) }),
     ...XUESI_WING.map(({ name, south, half }, index) => xuesiLook({ name, detailAt: XUESI.wingDetailAt, models: lifted([...xuesiTerrace(south, CAMPUS_LEVELS[name], half), ...(index === XUESI.stepsOn ? XUESI_STEPS_EXTRA : [])]) })),
     look({ name: "文華創意中心", corridor: false, wall: "brushed_concrete", tone: WENHWA.south, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.5, tall: 0.42 }), models: lifted(WENHWA_SOUTH_MODELS) }),

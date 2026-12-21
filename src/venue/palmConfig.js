@@ -1,6 +1,19 @@
 // 出處：docs/技術規範.md 第 9 節第 12 條（美崙椰子樹）。
 // 見 docs/技術規範.md 第 9 節第 94 條：哪些場地的扇葉棕櫚樹幹改用樹皮貼圖；沒列的場地照舊。
-export const FAN_BARK = Object.freeze({ meilun: Object.freeze({ texture: "bark_014", meters: 1.1, gain: 1.6, roughness: 0.95, lowSides: 6, rings: 8 }) });
+export const FAN_BARK = Object.freeze({ meilun: Object.freeze({ texture: "bark_014", meters: 1.1, gain: 1.6, roughness: 0.95, lowSides: 6, rings: 8, lod: true }) });
+
+// 見 docs/技術規範.md 第 9 節第 173 條「193 縣道椰子樹幹」：框到的扇葉棕櫚（193 縣道座椅牆外那排）樹幹壓暗、細環紋、基部粗、微彎；沒框到照舊。
+export const FAN_ZONES = Object.freeze({
+  meilun: Object.freeze([
+    Object.freeze({
+      clip: Object.freeze([-25, -55, 135, 130]),
+      lean: Object.freeze([0.2, 1.1]),
+      bow: Object.freeze([0.1, 0.32]),
+      radii: Object.freeze({ base: 0.27, foot: 0.06, mid: 0.15, top: 0.13 }),
+      bark: Object.freeze({ tint: Object.freeze([1.05, 1.12, 1.3]), mottle: 0.28, footShade: Object.freeze([0.1, 0.35]), rings: 16 }),
+    }),
+  ]),
+});
 
 // 規則見 docs/技術規範.md 第 9 節第 105 條：有列的場地，扇葉棕櫚多畫一圈下垂的枯葉裙、葉尖更垂（照蒲葵）；沒列的照舊。
 export const FAN_SKIRT = Object.freeze({
@@ -65,6 +78,8 @@ export const COCONUT_PALM = Object.freeze({
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
   styles: Object.freeze({
     royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.8, rings: 26 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ cardTint: ROYAL_LEAF_TINT, droop: 0.68, hang: ROYAL_CARD.hang, elevationDeg: Object.freeze([66, -20]), cross: ROYAL_CARD.cross }) }),
+    // 見 docs/技術規範.md 第 9 節第 171 條「海岸路校園側椰子樹幹」（H03、H05、H12、H13：細、灰褐、有環紋，不像白水管）。
+    coastRoyal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([9.5, 12]), base: 0.22, mid: 0.17, top: 0.15, lean: Object.freeze([0.1, 0.6]), color: 0x7f7668, scar: 0.72, rings: 26 }), shaft: Object.freeze({ length: 0.7, radius: 0.15, color: 0x6d6a4c }), crown: Object.freeze({ cardTint: ROYAL_LEAF_TINT, droop: 0.68, hang: ROYAL_CARD.hang, elevationDeg: Object.freeze([66, -20]), cross: ROYAL_CARD.cross }) }),
   }),
   low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
   far: Object.freeze({ segments: 4, sides: 5 }),
@@ -74,6 +89,9 @@ export const COCONUT_PALM = Object.freeze({
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 export const PALM_LOD = Object.freeze({ near: 40, band: 6, margin: 4, refreshStep: 4, shadowReach: 110 });
+
+// 見 docs/技術規範.md 第 9 節第 173 條「193 縣道椰子樹幹」（D09～D14、wall_*、road_north：灰褐、細環紋、基部略粗、微彎）。
+const MEILUN_ROAD_TRUNK = Object.freeze({ color: 0x75695a, scar: 0.8, rings: 24, mottle: 0.22, footShade: Object.freeze([0.12, 0.3]), base: 0.3, foot: 0.07, mid: 0.17, top: 0.13, bow: Object.freeze([0.08, 0.35]) });
 
 const row = (from, to, count, scale = 1, fullOnly = false, style = null) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly, style });
 
@@ -85,12 +103,15 @@ export const PALM_ROWS = Object.freeze({
     jitter: 0.8,
   }),
   meilun: Object.freeze({
-    coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
+    // 海岸路校園側一排大王椰子、公園側椰子往東北延到民權八街口，見 docs/技術規範.md 第 9 節第 160 條「海岸路椰子」。
+    coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30), row([306.7, -227.7], [216.4, -130.1], 16), row([295.6, -235.2], [162.5, -91.6], 25, 1, false, "coastRoyal")]),
     fan: Object.freeze([row([189.9, -129.6], [151.1, -87.9], 6, 0.3, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.3, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     // 見 docs/技術規範.md 第 9 節第 157 條「193 縣道椰子樹」。
     jitter: 1.0,
     // 規則見 docs/技術規範.md 第 9 節第 125 條（椰子樹高）；斜度見第 157 條「193 縣道椰子樹」。
     trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.2, 1.3]), base: 0.24, mid: 0.16, top: 0.13 }),
+    // 見 docs/技術規範.md 第 9 節第 173 條「193 縣道椰子樹幹」（只框田徑場外 193 縣道那一段）。
+    trunkZones: Object.freeze([Object.freeze({ clip: Object.freeze([-25, -55, 135, 130]), trunk: MEILUN_ROAD_TRUNK })]),
     crownVary: Object.freeze({ length: Object.freeze([0.6, 0.85]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([15, 24]), top: Object.freeze([48, 66]), leaf: Object.freeze({ width: Object.freeze([0.62, 1.2]), twistDeg: Object.freeze([-28, 28]), crop: Object.freeze([0, 0.32]), mirror: 0.5, torn: Object.freeze({ share: 0.18, keep: Object.freeze([0.45, 0.75]) }), dead: Object.freeze({ from: 0.82, share: 0.55, color: 0x8a6a3c, droop: 2.2 }) }) }),
   }),
 });

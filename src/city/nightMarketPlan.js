@@ -98,14 +98,20 @@ function lineSpots(line, street, probe, market) {
   }).flat();
 }
 
+const BACK_MATCH = 0.5;
+const keptOut = (spot, zones) => zones.some(({ rect: [x0, z0, x1, z1], back }) =>
+  spot.x > x0 && spot.x < x1 && spot.z > z0 && spot.z < z1 && -(spot.out[0] * back[0] + spot.out[1] * back[1]) > BACK_MATCH);
+
+// 見 docs/技術規範.md 第 9 節第 172 條「攤車」。
 export function stallSpots(roads, probe, walkable, taken, market = MARKET_LOOK) {
   if (!market) return [];
   const { stall } = market;
   const junctions = junctionsOf(roads, market.streets);
   return roads
-    .filter((road) => market.stallStreets.includes(road.name))
+    .filter((road) => market.stallStreets.includes(road.name) && !road.noStalls)
     .flatMap((road) => lineSpots(road.line, road.name, probe, market))
     .filter((spot) => spot.slot % stall.gapEvery !== stall.gapEvery - 1)
+    .filter((spot) => !keptOut(spot, market.stallKeepOut ?? []))
     .filter((spot) => !nearJunction(spot.x, spot.z, junctions, stall.junctionClear))
     .filter((spot) => !crowded(spot, taken, stall.radius * stall.overlap))
     .map((spot) => placement(spot, probe, walkable, stall))

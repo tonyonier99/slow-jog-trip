@@ -15,7 +15,18 @@ function hexPoints([cx, cy], { width, height, tip, peak }) {
   return corners.map(([x, y]) => new THREE.Vector2(x, y));
 }
 
+// 見 docs/技術規範.md 第 9 節第 171 條「科學館六角窗板接縫」：hex.edge 設了就從那一端半格起排、panel 照 phase 接續；沒設照舊置中。
+function edgeCells(length, hex) {
+  const count = Math.floor((length - hex.margin - hex.every / 2) / hex.every) + 1;
+  const columnAt = (index) => (hex.edge === "end" ? length - hex.every / 2 - index * hex.every : hex.every / 2 + index * hex.every);
+  return Array.from({ length: hex.rows * count }, (_, index) => {
+    const [row, column] = [Math.floor(index / count), index % count];
+    return { at: [columnAt(column), hex.base + row * hex.pitch], panel: (column + (hex.phase ?? 0)) % hex.panelEvery === 0 };
+  });
+}
+
 export function hexCells(length, hex) {
+  if (hex.edge) return edgeCells(length, hex);
   const columns = Math.floor((length - hex.margin * 2) / hex.every) + 1;
   const start = (length - (columns - 1) * hex.every) / 2;
   return Array.from({ length: hex.rows * columns }, (_, index) => {

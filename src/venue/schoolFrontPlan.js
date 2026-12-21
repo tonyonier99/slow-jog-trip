@@ -3,7 +3,8 @@ import { SIDE_GATE_STOPS, SIDE_GATES } from "./schoolSideGateConfig.js";
 import { courtStops } from "./schoolCourtConfig.js";
 import { bowStops } from "./schoolBowStops.js";
 import { flagStops } from "./schoolYard.js";
-import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
+import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, PERGOLA, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
+import { pergolaPosts } from "./schoolCoastWall.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -51,7 +52,8 @@ export const fenceStops = (fence) => fenceSegments(fence).flatMap((segment) => [
 export function hedgeRuns(venueId) {
   const school = schoolOf(venueId);
   if (!school) return [];
-  return school.fences.filter((fence) => fence.kind !== "bars").map((fence) => {
+  // 見 docs/技術規範.md 第 9 節第 171 條：單段圍牆設 hedge: false 就不種綠籬；沒設照種類決定。
+  return school.fences.filter((fence) => !SCHOOL_FENCE.bare.includes(fence.kind) && fence.hedge !== false).map((fence) => {
     const inset = fenceDepth(fence) > 0 ? fenceDepth(fence) / 2 : SCHOOL_FENCE.hedge.inset;
     return fenceSegments(fence).map((segment) => shifted(segment, inset)).flatMap(([a, b], index) => (index === 0 ? [a, b] : [b]));
   });
@@ -88,5 +90,5 @@ function sideGateStops(venueId) {
 
 export function schoolObstacles(venueId) {
   const school = schoolOf(venueId);
-  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...sideGateStops(venueId), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.flags ?? []).flatMap(flagStops), ...schoolStreetObstacles(venueId)] : [];
+  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...sideGateStops(venueId), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.pergolas ?? []).flatMap(pergolaPosts).map(([x, , z]) => circle([x, z], PERGOLA.stop)), ...(school.flags ?? []).flatMap(flagStops), ...schoolStreetObstacles(venueId)] : [];
 }

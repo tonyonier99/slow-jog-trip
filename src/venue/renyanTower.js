@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { box, disc, frustum, piece, posed, post } from "../city/landmarkParts.js";
 import { RENYAN } from "./campusLookConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
-import { crownWidth, renyanSouth } from "./renyanSouth.js";
+import { renyanNorth } from "./renyanNorth.js";
+import { crownWidth, endHeight, renyanSouth } from "./renyanSouth.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
@@ -91,7 +92,8 @@ function lowPanes(brick, base, floor, low) {
 
 // 見 docs/技術規範.md 第 9 節第 74 條。
 function endFace(depth, side, width, height) {
-  const { floor, floors, base, endWindows: ew, endFace: ef, proud } = RENYAN;
+  const { floor, base, endWindows: ew, endFace: ef, proud } = RENYAN;
+  const floors = Math.round(height / floor);
   const outer = depth + 2 * (proud + T.endOut);
   const brick = outer * ef.brickShare;
   const margin = (outer - brick) / 2;
@@ -164,9 +166,13 @@ function roofKit(fit, height) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 175 條「人言端塔」：端塔降低時，紅磚核心只到紅磚翼外緣，端塔量體自己是實心（沒設 endDrop 照舊整寬）。
+const coreWidth = (fit, zones) => (RENYAN.endDrop ? 2 * zones.red[1] : fit.width - T.coreInset);
+
 export function renyanTower(fit) {
   const { floor, floors, base, glassStoreys } = RENYAN;
   const height = floors * floor;
+  const ends = endHeight(height);
   const zones = zonesOf(fit.width);
   const wings = SIDES.flatMap((side) => {
     const red = side > 0 ? zones.red : [-zones.red[1], -zones.red[0]];
@@ -175,16 +181,17 @@ export function renyanTower(fit) {
       ...punched(fit.depth, red, [base, floors]),
       ...curtainBay(fit.depth, glass),
       ...punched(fit.depth, glass, [glassStoreys[1], floors]),
-      ...endBay(fit.depth, side, zones, height),
-      ...endFace(fit.depth, side, fit.width, height),
+      ...endBay(fit.depth, side, zones, ends),
+      ...endFace(fit.depth, side, fit.width, ends),
     ];
   });
   return [
-    box(SKIN.brick, [fit.width - T.coreInset, height, fit.depth], [0, 0, 0]),
+    box(SKIN.brick, [coreWidth(fit, zones), height, fit.depth], [0, 0, 0]),
     ...podium(fit.depth, zones),
     ...wings,
     ...centreTower(fit.depth, zones, height),
     ...roofKit(fit, height),
     ...renyanSouth(fit, zones, paneBox),
+    ...renyanNorth(fit, zones),
   ];
 }

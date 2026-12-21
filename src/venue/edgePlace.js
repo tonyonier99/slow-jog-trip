@@ -1,4 +1,4 @@
-import { closestOnSegment, insideRing, pointsAlong, segmentsOf } from "../city/planMath.js";
+import { closestOnSegment, hash, insideRing, pointsAlong, segmentsOf } from "../city/planMath.js";
 import { EDGE, MESH_FENCE, PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { createSpace } from "./perimeterSpace.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
@@ -56,7 +56,10 @@ function roadWallStops(palisade) {
   const { back, depth, stop } = ROAD_WALL.seat;
   const shift = back + depth - stop.radius;
   const [ox, oz] = palisade.out;
-  return stopsAlong([palisade.from, palisade.to].map(([x, z]) => [x + ox * shift, z + oz * shift]), stop.every, stop.radius);
+  const line = (by) => [palisade.from, palisade.to].map(([x, z]) => [x + ox * by, z + oz * by]);
+  const { berm } = ROAD_WALL;
+  const bermStops = berm ? stopsAlong(line(-(ROAD_WALL.depth / 2 + berm.width - berm.stop)), stop.every, berm.stop) : [];
+  return [...stopsAlong(line(shift), stop.every, stop.radius), ...bermStops];
 }
 
 function palmPits(palisade, palms) {
@@ -128,8 +131,22 @@ function rowPoints(row, space, clear, plan) {
 const keptRows = (rows) => (QUALITY.id === "low" ? rows.filter((row) => !row.fullOnly) : rows);
 const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null, row.kit ?? null, null, row.pit ?? null]));
 
+// 規則見 docs/技術規範.md 第 9 節第 173 條（row.scatter：每株前後左右錯開、大小不一；沒設照舊排成一直線同大小）。
+function scattered(row, index, [x, z], at) {
+  if (!row.scatter) return [x, z, row.scale];
+  const { shift, scale } = row.scatter;
+  const seed = index * 1000 + at;
+  const [dx, dz] = [(hash(seed, 41) - 0.5) * 2 * shift, (hash(seed, 42) - 0.5) * 2 * shift];
+  return [x + dx, z + dz, row.scale * (scale[0] + (scale[1] - scale[0]) * hash(seed, 43))];
+}
+
 function rowShrubs(plantings, space, plan) {
-  return keptRows(plantings?.shrubs ?? []).flatMap((row, index) => rowPoints(row, space, plantings.shrubClear, plan).map(([x, z], at) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale: row.scale, tint: plantings.tints[at % plantings.tints.length] })));
+  return keptRows(plantings?.shrubs ?? []).flatMap((row, index) =>
+    rowPoints(row, space, plantings.shrubClear, plan)
+      .map((point, at) => [scattered(row, index, point, at), at])
+      .filter(([[x, z]]) => !row.scatter || !space.blocked(x, z, plantings.shrubClear))
+      .map(([[x, z, scale], at]) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale, tint: plantings.tints[at % plantings.tints.length] })),
+  );
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 108 條（EDGE.walks 的 grates：沿人行道緣石外側、每隔幾公尺一個溝蓋；沒設就不放）。

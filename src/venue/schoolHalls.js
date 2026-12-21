@@ -4,6 +4,7 @@ import { GYM_HALL, POOL_HALL } from "./schoolFrontConfig.js";
 import { hallFrame } from "./schoolFrontPlan.js";
 import { libraryPieces } from "./schoolLibrary.js";
 import { arcadePieces } from "./schoolArcade.js";
+import { coastGlassHallPieces } from "./coastGlassHall.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 41、54、88 條。
 const mid = ([a, b]) => (a + b) / 2;
@@ -51,7 +52,22 @@ function gymSlits(length, depth) {
   const { low, high, width, perBay, out, sill, material = "glass" } = GYM_HALL.slits;
   const posts = stations(0, length, GYM_HALL.pilaster.every);
   const xs = posts.slice(1).flatMap((x, index) => Array.from({ length: perBay }, (_, k) => posts[index] + ((x - posts[index]) * (k + 1)) / (perBay + 1)));
-  return [-out / 2, depth + out / 2].flatMap((z) => xs.flatMap((x) => [box(material, [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
+  const sides = [[-1, -out / 2], [1, depth + out / 2]].filter(([side]) => side !== GYM_HALL.ribbons?.side).map(([, z]) => z);
+  return sides.flatMap((z) => xs.flatMap((x) => [box(material, [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
+}
+
+// 見 docs/技術規範.md 第 9 節第 163 條「體育館藍玻璃帶」（H05：臨海岸路那一面上段是兩條藍玻璃帶、入口一片藍綠雨遮；沒設照舊兩面直條窗）。
+function gymRibbons(length, depth) {
+  const spec = GYM_HALL.ribbons;
+  if (!spec) return [];
+  const { side, bands, out, inset, mullionEvery, mullion, material, canopy } = spec;
+  const face = side < 0 ? 0 : depth;
+  const z = face + (side * out) / 2;
+  const bars = stations(inset, length - inset, mullionEvery);
+  return [
+    ...bands.flatMap(([low, high]) => [box(material, [length - inset * 2, high - low, out], [length / 2, low, z]), ...bars.map((x) => box("metal", [mullion, high - low, out * 2], [x, low, face + side * out]))]),
+    box(canopy.material, [canopy.width, canopy.thick, canopy.depth], [length / 2 + canopy.shift, canopy.lift, face + (side * canopy.depth) / 2]),
+  ];
 }
 
 function gymStruts(length, depth) {
@@ -113,6 +129,7 @@ function gymPieces(length, depth) {
     gable(GYM_HALL.body, [0, 0, depth], wall, top, [-1, 0, 0]),
     gable(GYM_HALL.body, [length, 0, depth], wall, top, [1, 0, 0]),
     ...gymSlits(length, depth),
+    ...gymRibbons(length, depth),
     ...gymStruts(length, depth),
     ...gymPilasters(length, depth),
     ...sideOpenings(length, depth, GYM_HALL.windows),
@@ -203,7 +220,8 @@ const BUILDERS = Object.freeze({
   gym: (frame, hall) => gymPieces(frame.length, hall.depth),
   pool: (frame, hall) => poolPieces(hall),
   library: (frame, hall) => libraryPieces(frame.length, hall.depth),
-  arcade: (frame, hall) => arcadePieces(frame.length, hall.depth),
+  arcade: (frame, hall) => arcadePieces(frame.length, hall.depth, hall.part),
+  glass: (frame, hall) => coastGlassHallPieces(frame.length, hall.depth),
 });
 
 export function hallPieces(hall) {

@@ -1,4 +1,5 @@
 // 地點 meilunshan 照街景補的牌子與路邊小物（位置與尺寸）。規則見 docs/技術規範.md 第 9 節第 75、78、81、92 條。
+import { ROW_HOUSES } from "./meilunshanRow.js";
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const text = (value, ink, share = 1) => Object.freeze({ value, ink, share });
@@ -47,6 +48,8 @@ export const SIGN_FACES = Object.freeze({
 export const HILL_SIGNS = list(
   { id: "accident", at: point(100.2, 57.2), facing: point(0.8, 0.6), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
   { id: "slowWalk", at: point(88.5, 55.5), facing: point(0.95, 0.3), size: point(0.8, 0.9), bottom: 1.2, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
+  // 見 docs/技術規範.md 第 9 節第 167 條。
+  { id: "slowWalkCurve", at: point(76.3, 60.2), facing: point(-0.12, -0.99), size: point(1.5, 1.0), bottom: 0.9, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
   { id: "slow", at: point(82, 46.4), facing: point(0.99, 0.12), size: point(0.6, 0.6), bottom: 1.6, posts: 1, round: true, ground: INK.white, frame: INK.red, rows: Object.freeze([text("慢", INK.black)]) },
   { id: "signalAhead", at: point(58.3, 89.6), facing: point(-0.835, 0.551), size: point(0.5, 1.6), bottom: 1.9, posts: 1, postHeight: 5.4, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口號誌", INK.black)]) },
   { id: "notice", at: point(-11.6, 30), facing: point(-0.6, 0.8), size: point(2.0, 1.3), bottom: 0.7, posts: 2, ground: 0x2f7d55, frame: INK.white, panel: Object.freeze({ color: INK.white, from: 0.42 }) },
@@ -63,7 +66,9 @@ export const HILL_SIGNS = list(
   { id: "onewayPlate", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
   { id: "islandSign", at: point(103.9, 66.8), facing: point(-0.8, 0.6), size: point(1.3, 0.95), bottom: 0.55, posts: 2, ground: INK.white, frame: 0x2f7d55, panel: Object.freeze({ color: 0x2f7d55, from: 0.8 }) },
   // 見 docs/技術規範.md 第 9 節第 158 條。
-  { id: "pavilionBoard", at: point(-69.1, 85.4), facing: point(-0.82, 0.57), size: point(0.32, 1.0), bottom: 0.9, posts: 1, ground: INK.white, frame: 0xd2d3cf },
+  // 第 165 條：涼亭轉向後掛到正面中段那根柱。
+  // 見 docs/技術規範.md 第 9 節第 170 條。
+  { id: "pavilionBoard", at: point(-62.98, 84.33), facing: point(-0.82, 0.57), size: point(0.32, 1.0), bottom: 0.9, posts: 1, ground: INK.white, frame: 0xd2d3cf },
   { id: "warnC03",at: point(-21.6, 63), facing: point(0, -1), size: point(1.0, 1.0), bottom: 1.5, posts: 1, triangle: true, ground: INK.white, frame: INK.red },
 );
 
@@ -77,12 +82,16 @@ export const STATUE_SIGN = Object.freeze({
 
 // 忠烈祠主殿前的御路與兩側台階不能走進去（人會陷在台階裡），沿台階擺一排擋點（見 docs/技術規範.md 第 9 節第 96 條）。
 const stop = (x, z) => Object.freeze({ at: point(x, z), radius: 1.2 });
-const STAIR_STOPS = Object.freeze([stop(-99.1, 58.9), stop(-100.7, 60.1), stop(-102.3, 61.3), stop(-97.7, 60.8), stop(-99.3, 62.0), stop(-100.9, 63.2), stop(-96.2, 62.8), stop(-97.9, 64.0), stop(-99.5, 65.1), stop(-94.8, 64.7), stop(-96.4, 65.9), stop(-98.1, 67.1)]);
+// 第 165 條：主殿正面改朝東南，擋點跟著搬到新台階（主殿本地 x ±1.2／±3.6、z 7.32／9.32／11.32 換算）。
+// 見 docs/技術規範.md 第 9 節第 174 條。
+const STAIR_STOPS = Object.freeze([stop(-89.4, 65.36), stop(-87.47, 63.94), stop(-85.53, 62.53), stop(-83.59, 61.11), stop(-88.22, 66.97), stop(-86.29, 65.56), stop(-84.35, 64.14), stop(-82.41, 62.73), stop(-87.04, 68.59), stop(-85.11, 67.17), stop(-83.17, 65.76), stop(-81.23, 64.34), stop(-85.87, 70.2), stop(-83.93, 68.79), stop(-81.99, 67.37), stop(-80.05, 65.96)]);
 
 const BENCH_SLAB = Object.freeze({ top: 0.09, leg: 0.16, inset: 0.25 });
+// 見 docs/技術規範.md 第 9 節第 174 條。
+const RED_RAIL_CURB = Object.freeze({ height: 0.28, thick: 0.3, sink: 0.25, piece: 1, color: 0xa9aaa5 });
 
 export const HILL_PROPS = Object.freeze({
-  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x9a9b96, benchFrame: 0x3b3d3e, tire: 0x1e1e1f, lotPost: 0xe2b524, railing: 0x3e4447 }),
+  colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x9a9b96, benchFrame: 0x3b3d3e, tire: 0x1e1e1f, lotPost: 0xe2b524, railing: 0x3e4447, redRail: 0x6a2b26 }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
   mirrors: list({ at: point(93.7, 59.8), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
   // 第 153 條：凸面鏡鏡面往外鼓（推測 0.45 弧度）。
@@ -107,16 +116,22 @@ export const HILL_PROPS = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 158 條。
     { at: point(-16.9, 79.4), facing: point(0.34, 0.94), scale: 1.15, base: DEER_BASE, colors: Object.freeze({ body: 0xc79a45, back: 0xb3863a, base: 0x8e8b82 }), shape: DEER },
     { at: point(-16.0, 81.6), facing: point(0.9, 0.42), scale: 0.85, base: DEER_BASE, colors: Object.freeze({ body: 0xe9e2cf, back: 0xddd3bb, base: 0x8e8b82 }), shape: DEER },
-    { at: point(-83.6, 67.2), facing: point(-0.83, 0.55), scale: 1, base: Object.freeze([1.1, 1.3, 2.4]), colors: Object.freeze({ body: 0x4f4330, back: 0x463b2a, base: 0xd8d6cf }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
+    // 第 165 條：銅馬搬到新台階腳右側（從停車場看），馬頭朝西南（照 C18）；位置見第 174 條。
+    { at: point(-76.5, 66.7), facing: point(-0.81, 0.59), scale: 1, base: Object.freeze([1.1, 0.6, 2.6]), colors: Object.freeze({ body: 0x3d3a33, back: 0x35322c, base: 0x5c5d5b }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
   ),
-  gantries: list({ posts: Object.freeze([point(-79.8, 95.2), point(-76.8, 99.8)]), height: 4.2, post: 0.22, beam: 0.2, sink: 0.3 }),
+  // 見 docs/技術規範.md 第 9 節第 170 條。
+  gantries: list({ posts: Object.freeze([point(-63.7, 103.7), point(-67.5, 110.0)]), height: 4.2, post: 0.22, beam: 0.2, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   // C28：路口南側分岔的中線一排橘色車阻；位置照 C28 校正後的拍攝點（96.5, 79）看過去推的，見 docs/技術規範.md 第 9 節第 116 條。
   // 第 140 條（照 E2、E3）：沿斜紋槽化區西南緣（分岔中線）延長到 20 公尺、約 1.8 公尺一支，槽化區沿新興路那一緣再一排。
   // 第 147 條：E2 沿槽化區邊數得約 14 支、間距約 1.4～1.6 公尺（原 1.9），這一排 11→13 支；位置沒有新證據不動。
   bollards: list(
-    { from: point(90.8, 68.8), to: point(103.0, 83.2), count: 13, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(93.0, 65.9), to: point(100.4, 64.4), count: 5, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    { from: point(90.8, 68.8), to: point(97.4, 76.6), count: 6, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    // 見 docs/技術規範.md 第 9 節第 167 條。
+    { from: point(102.6, 82.4), via: point(99.4, 78.6), to: point(101.4, 75.6), count: 8, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    // 第 161 條：照 E3 沿新興路那一緣約 1.2 公尺一支（5→7 支）；照 F3、C28 槽化區尖端也有導桿，補 2 支把兩排接起來。
+    { from: point(93.0, 65.9), to: point(100.4, 64.4), count: 7, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    { from: point(91.4, 67.9), to: point(92.3, 66.7), count: 2, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
   ),
   // C28：左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，沿路邊白線外 1 公尺；擋土牆本身是墊高地（C28_YARD）的牆面，矮牆坐在院子地面上（perch：往院子裡取地面高的距離，inset：矮牆中心離牆面）。見 docs/技術規範.md 第 9 節第 126、132 條。
   // 照片：矮牆是灰色水泥，上緣一排密集的短圓柱（柱比縫寬），總高不變 0.68（第 132 條）：見第 135 條。
@@ -128,10 +143,19 @@ export const HILL_PROPS = Object.freeze({
   // 第 140 條：位置是從 C17～C20（2018 年上傳者環景，朝向不準）與 C13、E8 的角度推的，誤差約 2～4 公尺；見 docs/技術規範.md 第 9 節第 140 條。
   // 第 153 條（推測，沒有近照）：屋頂坡度 0.6→0.95、屋面改漆面浪板（PROP_SKINS.roof）、石桌改桌面＋桌腳、四張石凳、柱腳水泥墩、兩端與中間橫樑。
   // 位置、朝向、rise 見 docs/技術規範.md 第 9 節第 158 條。
-  pavilions: list({ at: point(-67.7, 84.3), facing: point(0.57, 0.82), size: point(8, 3.2), bay: 2.7, post: 0.15, height: 2.5, sink: 0.3, rise: 0.35, eave: 0.4, roof: 0.1, beam: 0.16, table: Object.freeze([1.4, 0.75, 0.8]), roofSkin: "roof", tableTop: Object.freeze({ top: 0.1, leg: Object.freeze([0.45, 0.4]) }), stools: Object.freeze({ at: Object.freeze([-0.4, 0.4]), gap: 0.35, radius: 0.19, height: 0.42, sides: 12 }), footings: Object.freeze({ size: 0.3, height: 0.25 }), ties: Object.freeze([-0.5, 0, 0.5]) }),
+  // 第 165 條：facing 是正面（短邊）方向，長邊在它的垂直方向；長軸改順著停車場東北緣 (0.57, 0.82)（照 C19 長邊朝鏡頭、C20 長邊往前延伸）。
+  // 位置見 docs/技術規範.md 第 9 節第 170 條。
+  pavilions: list({ at: point(-63.6, 80.8), facing: point(-0.82, 0.57), size: point(6.5, 3.0), bay: 2.17, post: 0.15, height: 2.5, sink: 0.3, rise: 0.35, eave: 0.4, roof: 0.1, beam: 0.16, table: Object.freeze([1.4, 0.75, 0.8]), roofSkin: "roof", tableTop: Object.freeze({ top: 0.1, leg: Object.freeze([0.45, 0.4]) }), stools: Object.freeze({ at: Object.freeze([-0.4, 0.4]), gap: 0.35, radius: 0.19, height: 0.42, sides: 12 }), footings: Object.freeze({ size: 0.3, height: 0.25 }), ties: Object.freeze([-0.5, 0, 0.5]) }),
   parkBenches: list({ at: point(66.2, 67.4), facing: point(0.5, 0.87), length: 1.6, seat: 0.43, depth: 0.45, slats: 5, slat: 0.035, leg: 0.05, back: Object.freeze({ slats: 3, height: 0.38, from: 0.08, tilt: 0.2, lean: 0.03 }) }),
-  tirePosts: list({ at: point(-73.6, 88.2), tire: 0.3, tube: 0.1, radius: 0.04, height: 1.25 }, { at: point(-70.2, 93.1), tire: 0.3, tube: 0.1, radius: 0.04, height: 1.25 }),
-  railings: list({ from: point(-74.3, 101.0), to: point(-64.9, 94.8), height: 1.0, post: 2.0, postSize: 0.06, picket: 0.16, bar: 0.025, bars: Object.freeze([0.12, 0.96]) }),
+  // 見 docs/技術規範.md 第 9 節第 170 條。
+  tirePosts: list({ at: point(-75.1, 86.4), block: Object.freeze([0.4, 0.22, 0.4]), radius: 0.04, height: 1.25 }, { at: point(-71.5, 91.5), tire: 0.3, tube: 0.1, radius: 0.04, height: 1.25 }, { at: point(-70.2, 93.1), tire: 0.3, tube: 0.1, radius: 0.04, height: 1.25 }),
+  railings: list(
+    { from: point(-74.3, 101.0), to: point(-64.9, 94.8), height: 1.0, post: 2.0, postSize: 0.06, picket: 0.16, bar: 0.025, bars: Object.freeze([0.12, 0.96]) },
+    // 見 docs/技術規範.md 第 9 節第 170 條。
+    { from: point(-75.83, 77.05), to: point(-82.33, 81.55), height: 0.7, post: 1.8, postSize: 0.06, picket: 0.14, bar: 0.03, bars: Object.freeze([0.1, 0.66]), color: "redRail", curb: RED_RAIL_CURB },
+  ),
   obstacle: 0.35,
   stops: STAIR_STOPS,
+  // 見 docs/技術規範.md 第 9 節第 167 條。
+  rowHouses: ROW_HOUSES,
 });

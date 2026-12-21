@@ -40,11 +40,19 @@ export function footprintBox(building, front) {
   };
 }
 
+// 見 docs/技術規範.md 第 9 節第 174 條。
+function resized(box, fit) {
+  if (!fit) return box;
+  const shift = fit.shift ?? 0;
+  const center = [box.center[0] + Math.sin(box.yaw) * shift, box.center[1] + Math.cos(box.yaw) * shift];
+  return { ...box, center, width: fit.width ?? box.width, depth: fit.depth ?? box.depth };
+}
+
 export function pickLandmarks(plan, specs) {
   const found = specs
     .map((spec) => ({ spec, building: plan.buildings.find((building) => building.name === spec.name || (spec.at && insideRing(spec.at[0], spec.at[1], openRing(building.ring)))) }))
     .filter(({ building }) => building)
-    .map(({ spec, building }) => ({ spec, building, box: footprintBox(building, spec.front) }));
+    .map(({ spec, building }) => ({ spec, building, box: resized(footprintBox(building, spec.front), spec.fit) }));
   const taken = new Set(found.map(({ building }) => building));
   return {
     found,

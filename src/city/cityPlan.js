@@ -4,6 +4,7 @@ import { createCityCollision, createLiveObstacles, withObstacles, withSolids } f
 import { splitCanopies } from "./canopies.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { withPlanMoves } from "./planWarp.js";
+import { withRoadWidths } from "./roadWidths.js";
 import { placeClutter } from "./clutterPlacement.js";
 import { placeFurniture } from "./furniturePlacement.js";
 import { withInfill } from "./infill.js";
@@ -55,10 +56,9 @@ const withExtraAreas = (plan) => (CITY.extraAreas ? { ...plan, areas: [...plan.a
 const editedRing = (ring, edits) => ring.flatMap((point) => edits.find(({ at }) => near(point, at))?.with ?? [point]);
 const withAreaEdits = (plan) => (CITY.areaEdits ? { ...plan, areas: plan.areas.map((area) => ({ ...area, ring: editedRing(area.ring, CITY.areaEdits) })) } : plan);
 
-// 見 docs/技術規範.md 第 9 節第 81 條（CITY.roadWidths：指定幾條路的寬度，中心線不動；沒設定的地點原樣）。
 const near = (point, at) => Math.hypot(point[0] - at[0], point[1] - at[1]) < 0.5;
-const widthFor = (road) => (CITY.roadWidths ?? []).find(({ start, next }) => near(road.line[0], start) && near(road.line[1], next))?.width;
-const withRoadWidths = (plan) => (CITY.roadWidths ? { ...plan, roads: plan.roads.map((road) => (widthFor(road) ? { ...road, width: widthFor(road) } : road)) } : plan);
+// 見 docs/技術規範.md 第 9 節第 81、163 條；第 169 條「小地圖」：搬到 roadWidths.js 跟小地圖工具共用。
+const withCityRoadWidths = (plan) => withRoadWidths(plan, CITY.roadWidths);
 
 // 見 docs/技術規範.md 第 9 節第 121 條「鋪面缺口」（CITY.extraRoads：整群搬動之後補的短步道，不跟著搬；沒設定的地點原樣）。
 const withExtraRoads = (plan) => (CITY.extraRoads ? { ...plan, roads: [...plan.roads, ...CITY.extraRoads] } : plan);
@@ -66,7 +66,7 @@ const withExtraRoads = (plan) => (CITY.extraRoads ? { ...plan, roads: [...plan.r
 const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...plan, roads: plan.roads.filter((road) => !road.ghost) } : plan);
 
 export function prepareCity(source) {
-  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withAreaEdits(withExtraRoads(withPlanMoves(withRoadWidths(source), CITY.planMoves)))))), CITY.venue);
+  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withAreaEdits(withExtraRoads(withPlanMoves(withCityRoadWidths(source), CITY.planMoves)))))), CITY.venue);
   const surveyed = withLevelsByName(withAdditions(measured, [...(CITY.additions ?? []), ...(CITY.backdrops ?? [])]), CITY.levelsByName, CITY.storeysByName);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);

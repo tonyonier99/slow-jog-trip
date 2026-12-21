@@ -1,4 +1,7 @@
+import { EAST_WALK_SQUASH, EAST_WALK_TREES } from "../venue/eastGateConfig.js";
+
 // 規則見 docs/技術規範.md 第 9 節第 76、89 條（學思湖邊的垂柳與南洋杉；位置照照片推測）、第 79 條（大草坪邊的大樹）。
+import { civilTrees } from "../venue/civilHall.js";
 // 見 docs/技術規範.md 第 9 節第 118 條「樹」：南洋杉照 B52、B54 收窄（squash 是水平方向的比例）。
 const ARAUCARIA_SQUASH = 0.75;
 const SLIM_BROADLEAF_SQUASH = 0.6;
@@ -16,6 +19,11 @@ const pitted = (spec) => Object.freeze({ ...spec, pit: "plaza" });
 const RENYAN_FRONT_TREE_Z = 198.8;
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
 const young = (x, z, scale = 0.7) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, pit: "soil", stake: true });
+// 見 docs/技術規範.md 第 9 節第 175 條「人言前大樹」：B73 台階右後方一排大樹冠（位置用照片角度反推，推測）。
+const RENYAN_B73_TREES = Object.freeze([
+  pitted(tree(-45, 199, "round", 1.6)),
+  pitted(tree(-36, 197.5, "round", 1.5)),
+]);
 const PLAZA_TREES = Object.freeze([
   ...[162, 170, 186, 194].map((z) => young(98.5, z)),
   ...[145, 165, 185, 205, 225].map((x) => young(x, 50, 0.65)),
@@ -23,6 +31,7 @@ const PLAZA_TREES = Object.freeze([
   young(-154, -88, 0.75),
   ...[-46, -38, -14, -6].map((x) => tree(x, 211, "banyan", 0.85)),
   ...[-78, -66].map((x) => tree(x, RENYAN_FRONT_TREE_Z, "round", 1.2)),
+  ...RENYAN_B73_TREES,
 ]);
 
 // 見 docs/技術規範.md 第 9 節第 95 條「大草坪」（第 113 條：圓冠樹照 B83 放大約三成）：B83（2026）與空拍 R05 草坪內散植松類與闊葉樹，原本只有邊緣一圈；位置避開踩出來的小徑（推測）。
@@ -48,13 +57,22 @@ const PHOTO_TREES = Object.freeze([
   ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
   // 見 docs/技術規範.md 第 9 節第 121 條「缺的樹」：B37 工學館西側大榕樹；B32 建築館西側綠帶的松樹與龍柏（龍柏用 pine 收窄，推測）。位置照照片推測。
   pitted(tree(-182, 160, "banyan", 1.4)),
+  // 見 docs/技術規範.md 第 9 節第 162 條「育樂館東側榕樹」、第 177 條（第二輪放大並補兩棵）。
+  ...[[-197.5, 39.5, 1.75], [-197, 51, 1.9], [-196, 62.5, 2.0], [-197, 74, 1.9], [-195.5, 86, 1.8]].map(([x, z, scale]) => pitted(tree(x, z, "banyan", scale))),
+  // 見 docs/技術規範.md 第 9 節第 162 條「育樂館西側植栽帶」、第 177 條（第二輪移到綠籬線上、改大樹）。
+  ...[[-273.4, 38, "canopy", 1.7], [-273, 55, "round", 1.75], [-272.5, 74, "banyan", 1.5], [-272.1, 93, "banyan", 1.45]].map(([x, z, kit, scale]) => tree(x, z, kit, scale)),
   // 見 docs/技術規範.md 第 9 節第 123 條「松柏」：逢甲沒有載入 pine 組（treeConfig.js 的 PLANT_KITS.local.pine 只有美崙山），所以 pine 會隨機換成行道樹組，遠看是闊葉樹；A09、A10、B43 文華路綠籬後是層狀枝的高針葉樹，3 棵松樹改用已載入的南洋杉組，並沿綠籬補 5 棵；3 棵龍柏照舊（建築館西三角形預算）。
   ...[[-274.5, 137, 0.85], [-274.5, 147, 0.8], [-274, 163, 0.9], ...WENHWA_CONIFERS].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
   ...[[-273.5, 141.5], [-274.5, 152], [-274, 166]].map(([x, z]) => juniper(x, z)),
+  // 見 docs/技術規範.md 第 9 節第 178 條「土木水利館」：北面入口前與東面臨學思湖那排大樹。
+  ...civilTrees().map(({ at: [x, z], kit, scale, squash }) => pitted({ ...tree(x, z, kit, scale), ...(squash ? { squash } : {}) })),
 ]);
 
 // 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：榕樹與圓冠樹模型（assets/trees/banyan、round 的 mesh.glb）樹根貼地處半徑約 1.06、0.70，擋人的圓照這個放大（再乘樹的 scale）。
 export const TRUNK_REACH = Object.freeze({ banyan: 1.0, round: 0.7 });
+
+// 見 docs/技術規範.md 第 9 節第 168 條「北門」：A33～A36 北門白牆後一棵冠幅很大的雨豆樹（位置推測）。
+const OUTER_TREES = Object.freeze([tree(-108, -100.5, "spread", 1.6), ...EAST_WALK_TREES.map(([x, z, scale]) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, squash: EAST_WALK_SQUASH, stake: true }))]);
 
 export const CAMPUS_TREES = Object.freeze({
   fengchia: Object.freeze([
@@ -73,5 +91,6 @@ export const CAMPUS_TREES = Object.freeze({
     ...PLAZA_TREES,
     ...LAWN_INNER_TREES,
     ...PHOTO_TREES,
+    ...OUTER_TREES,
   ]),
 });

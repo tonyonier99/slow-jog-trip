@@ -1,8 +1,9 @@
 // 規則見 docs/技術規範.md 第 9 節第 80 條（原本沒有照片的 11 棟，照 2010～2026 年街景逐棟改層數、牆色、窗下牆與入口；看不到的面維持通用外觀）。
 import { CAMPUS_LEVELS, lifted, liftSpec, recNorth } from "./campusMassConfig.js";
-import { BUSINESS_MODELS, CIVIL_MODELS, LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
+import { BUSINESS_MODELS, LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
 import { ARCH_NORTH_SKIP, ARCH_SECOND, CIVIL_SECOND, COMMS_SECOND, ENGINEERING_SECOND } from "./campusFacadeSecond.js";
-import { ARCH_EXTRA, BUSINESS_EXTRA, CIVIL_EXTRA, COMMS_EXTRA, COMMS_STAIR_EXTRA, EE_EXTRA, EE_SLABS, ENGINEERING_EXTRA, HUMANITIES_EXTRA, INNO_EXTRA, LANGUAGE_EXTRA, PIPE_EXTRA } from "./campusHallModels.js";
+import { civilHallModels } from "../venue/civilHall.js";
+import { ARCH_EXTRA, BUSINESS_EXTRA, COMMS_EXTRA, COMMS_STAIR_EXTRA, EE_EXTRA, EE_SLABS, ENGINEERING_EXTRA, HUMANITIES_EXTRA, INNO_EXTRA, LANGUAGE_EXTRA, PIPE_EXTRA } from "./campusHallModels.js";
 import { BRICK_FACE, HUMANITIES_SOUTH } from "./campusBrickFaces.js";
 
 const HALL_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
@@ -80,6 +81,8 @@ const BUSINESS_COOLER = 0.95;
 const CIVIL_WINDOW = Object.freeze({ wide: 0.86, tall: 0.6 });
 // 見 docs/技術規範.md 第 9 節第 128 條「土木水利館」：B49 一跨約 1.3～1.9 個層高（含透視壓縮），壁柱間距 4.2→5.4。
 const CIVIL_PIER = Object.freeze({ every: 5.4, width: 0.5, out: 0.3, above: 0 });
+// 見 docs/技術規範.md 第 9 節第 178 條「預算」：北面冷氣照照片另擺（campusFacadeSecond.js 的 CIVIL_SECOND），通用隨機冷氣拿掉。
+const CIVIL_COOLER = 0;
 // 見 docs/技術規範.md 第 9 節第 123 條「育樂館」：B13、B15 二樓整面是分段金屬板、看不到窗。
 const REC_PANEL = Object.freeze({ storeys: Object.freeze([1, 2]), color: 0xcfd2d2, share: 1, out: 0.12 });
 export const HALL_LOOKS = Object.freeze({
@@ -89,7 +92,7 @@ export const HALL_LOOKS = Object.freeze({
     look({ name: "資訊電機館", wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0.5), spandrels: Object.freeze({ storeys: storeys(6), color: C.orange, share: 0.3, out: 0.03 }), pilasters: Object.freeze({ every: 4.4, width: 0.45, out: 0.35, above: 0, color: C.pier }), brim: Object.freeze({ out: 1.0, thick: 0.3, drop: 0, color: C.pier, back: 0.2 }), porch: liftedPorch([-13.1, 168], { color: 0xa9aaa5, width: 7.5, depth: 2.8, low: 3.2, high: 3.6, post: 0.35 }), models: lifted([...EE_EXTRA, ...EE_SLABS, ...PIPE_EXTRA.ee]) }),
     look({ name: "育樂館", wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: REC_PANEL.storeys, color: REC_PANEL.color, share: REC_PANEL.share, out: REC_PANEL.out }), models: REC_MODELS }),
     look({ name: "語文大樓", wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }), models: lifted(LANGUAGE_EXTRA) }),
-    look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(CIVIL_WINDOW.wide, CIVIL_WINDOW.tall), pilasters: Object.freeze({ ...CIVIL_PIER, color: C.civil }), models: lifted([...CIVIL_MODELS, ...CIVIL_EXTRA, ...CIVIL_SECOND]) }),
+    look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(CIVIL_WINDOW.wide, CIVIL_WINDOW.tall), pilasters: Object.freeze({ ...CIVIL_PIER, color: C.civil }), detail: detail(CIVIL_COOLER), models: lifted([...civilHallModels(), ...CIVIL_SECOND]) }),
     look({ name: "人文社會館", wall: "white_stucco_02", tone: C.white, window: window(0.84, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.pink, share: 0.4, out: 0.04 }), porch: liftedPorch([10, 112.4], { color: C.glassCanopy, width: 8, depth: 3, low: 3.1, high: 3.3, post: 0.18 }), models: lifted([...HUMANITIES_EXTRA, ...HUMANITIES_SOUTH]) }),
     look({ name: "電子通訊館", wall: "tw_small_tile", tone: C.commsWhite, window: window(0.92, 0.46), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(5), color: C.commsBand, share: 0.3, out: 0.03 }), models: lifted([...COMMS_EXTRA, ...COMMS_STAIR_EXTRA, ...COMMS_SECOND]) }),
     look({ name: "第一招待所", wall: "white_stucco_02", tone: C.guest, roof: "greyHip", window: window(0.6, 0.55), detail: detail(0) }),

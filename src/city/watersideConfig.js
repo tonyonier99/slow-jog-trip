@@ -33,7 +33,8 @@ const POND_MIRROR = Object.freeze({
   wall: 0xa29e94,
   farShade: 0.6,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
-  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 4.2, color: 0x86a08a, share: 0.82 }) }),
+  // 見 docs/技術規範.md 第 9 節第 159 條「春雨塘水面」：淺水岸色 4.2 公尺寬、八成二蓋過整個小池，池面一片乳白；收窄、改深橄欖綠（推測）。
+  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 2.6, color: 0x56654a, share: 0.5 }) }),
 });
 
 const STYLES = Object.freeze({

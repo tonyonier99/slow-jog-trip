@@ -1,3 +1,5 @@
+import { EAST_FENCE_LOOK, EAST_TRACK_FENCE } from "./eastGateConfig.js";
+
 const look = (tint, roughness = 0.85, metalness = 0) => Object.freeze({ tint, roughness, metalness });
 const textured = (texture, tint, meters, gain = 1) => Object.freeze({ texture, tint, meters, gain });
 const MEILUN_COURT_BLUE = 0x3e6b9e;
@@ -49,6 +51,8 @@ export const VENUE_LOOK = Object.freeze({
   pinkColumn: textured("white_stucco_02", 0xdcc0b8, 2.5),
   facadeTile: textured("rectangular_facade_tiles", 0xfff9ee, 1.6, 4.4),
   facadeCream: textured("rectangular_facade_tiles", 0xfff5e0, 1.2, 5.2),
+  // 見 docs/技術規範.md 第 9 節第 175 條「人言北面」：只有人言大樓用。
+  renyanGranite: textured("rectangular_facade_tiles", 0xc99088, 2.4, 3.2),
 });
 
 const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });
@@ -64,6 +68,8 @@ export const NETTING = Object.freeze({
 export const FENCE_LOOK = Object.freeze({
   0x3f7a55: Object.freeze({ wire: 0x2f4f3c, windscreen: 2.6, cloth: 0x2d5a40, curb: 0 }),
   0x9aa3a8: Object.freeze({ wire: 0x9aa3a8, windscreen: 0, cloth: 0, curb: 0.5 }),
+  // 見 docs/技術規範.md 第 9 節第 179 條「東側步道矮鐵網」。
+  [EAST_TRACK_FENCE.color]: EAST_FENCE_LOOK,
   rail: 0.05,
   cloth: 0.03,
   curbWidth: 0.2,

@@ -2,7 +2,8 @@
 import { QUALITY } from "../quality.js";
 import { BANYAN_ISLAND, C28_YARD, NORTH_CURVE_EDGE, START_SLOPE, STATUE, WEDGE_EDGE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
-import { ROADSIDE } from "./meilunshanRoadside.js";
+import { ROADSIDE, XINXING_DITCH } from "./meilunshanRoadside.js";
+import { ROW_POT_ROWS } from "./meilunshanRow.js";
 
 const range = (low, high) => Object.freeze([low, high]);
 const ring = (...points) => Object.freeze(points.map(([x, z]) => Object.freeze([x, z])));
@@ -29,8 +30,41 @@ const MOUND_ROWS = Object.freeze([
   Object.freeze({ line: MOUND_LINE, side: 1, offset: 1.3, lift: 1.0, spacing: 1.8, scale: range(1.9, 2.6) }),
 ]);
 
+// 主殿台階兩旁草坡植栽、C28 院後土坡植栽：見 docs/技術規範.md 第 9 節第 161 條。
+const STAIR_TINTS = Object.freeze([0xffffff, 0xd9e6bc, 0xc4d39c, 0xeee3b0]);
+const stairRow = (from, to, lift, scale, mix) => Object.freeze({ line: ring(from, to), side: 1, offset: 0, lift, spacing: 0.7, scale, tints: STAIR_TINTS, ...(mix ? { mix, herbScale: range(0.6, 0.9) } : {}) });
+// 第 165 條：主殿正面改朝東南，跟著搬到新台階兩旁（本地座標不變、z 隨台基縮 0.28）；另見第 174 條。
+const STAIR_SLOPE_ROWS = Object.freeze([
+  stairRow([-80.29, 65.38], [-79.56, 64.86], 2.8, range(0.55, 0.75), Object.freeze({ fern: 2, shrub: 1 })),
+  stairRow([-86.34, 69.8], [-87.07, 70.35], 2.8, range(0.55, 0.75), Object.freeze({ fern: 2, shrub: 1 })),
+  stairRow([-81.45, 63.78], [-80.3, 62.93], 3.74, range(0.7, 0.95)),
+  stairRow([-87.52, 68.2], [-88.68, 69.05], 3.74, range(0.7, 0.95)),
+  stairRow([-82.63, 62.17], [-81.03, 61.0], 4.6, range(0.6, 0.85), Object.freeze({ fern: 1, shrub: 2 })),
+  stairRow([-88.68, 66.59], [-90.28, 67.76], 4.6, range(0.6, 0.85), Object.freeze({ fern: 1, shrub: 2 })),
+]);
+
+const YARD_BANK = ring([87.6, 95.0], [83.4, 89.5], [75.8, 78.0]);
+const YARD_BANK_ROWS = Object.freeze([
+  Object.freeze({ line: YARD_BANK, side: 1, offset: 0.9, lift: 0, spacing: 1.3, scale: range(1.4, 2.0), tints: STAIR_TINTS }),
+  Object.freeze({ line: YARD_BANK, side: 1, offset: 1.8, lift: 0, spacing: 0.6, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.7, 1.1) }),
+]);
+
 // C28 民宅院子擋土牆腳（路那側）的雜草，見 docs/技術規範.md 第 9 節第 132 條。
 const YARD_WEEDS = Object.freeze({ line: C28_YARD.wall, side: 1, offset: 0.3, lift: 0, spacing: 0.5, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.4, 0.7) });
+
+const YARD_FRONT = ring(...START_SLOPE.ring.slice(0, 3));
+const YARD_CORNER = ring([47.6, 97.5], [45.9, 99.0], [46.5, 99.6], [50.3, 104.5], [53.5, 108.6]);
+// 見 docs/技術規範.md 第 9 節第 167 條。
+const ROW_BACK = ring([56.5, 112.5], [63.5, 107.5], [69.5, 102.2], [76.5, 97.2], [85.5, 91.5], [88.5, 95.5], [79.5, 101.5], [72.5, 107], [66, 112], [59, 116.5]);
+
+// 新興路南側亂石溝與溝邊石牆頂的雜草（照 F1、F2）：見 docs/技術規範.md 第 9 節第 161 條。
+const DITCH_WEEDS = Object.freeze([
+  Object.freeze({ line: XINXING_DITCH.line, side: 1, offset: XINXING_DITCH.floor[1] - 0.15, lift: 0, spacing: 0.55, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.5, 0.9) }),
+  Object.freeze({ line: XINXING_DITCH.bankLine, side: 1, offset: XINXING_DITCH.bank + 0.25, lift: ROADSIDE.kinds.ditchBank.height - 0.25, spacing: 0.8, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.6, 1.0) }),
+  // 見 docs/技術規範.md 第 9 節第 167 條。
+  Object.freeze({ line: YARD_FRONT, side: 1, offset: 0.25, lift: 0, spacing: 0.5, scale: range(0.45, 0.65), mix: Object.freeze({ fern: 3, shrub: 1 }), herbScale: range(0.6, 1.0) }),
+  ...[0.25, -0.25].map((offset) => Object.freeze({ line: YARD_CORNER, side: 1, offset, lift: 0, spacing: 0.7, scale: range(0.6, 0.9), mix: Object.freeze({ shrub: 2, fern: 1 }), herbScale: range(0.8, 1.2) })),
+]);
 
 // 楔形地南牆後（C34、C36）林下灌木與蕨類，牆內 2.7 公尺起（牆腳那條沒墊高）：見 docs/技術規範.md 第 9 節第 132 條。
 const WALL_BACK_LINE = ring(WEDGE_EDGE[4], WEDGE_EDGE[3], [65.25, 75.31]);
@@ -53,7 +87,8 @@ const ISLAND_ROWS = Object.freeze([
   Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 4.5, lift: 0, spacing: 2.2, scale: range(1.6, 2.4) }),
 ]);
 // 第二棵見 docs/技術規範.md 第 9 節第 158 條。
-const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), Object.freeze({ at: Object.freeze([-11.6, 47]), kit: "canopy", scale: 0.9, yaw: 0.8 })]);
+// 第三棵：主殿草坡西緣的松樹（照 C18 主殿左前方）：見 docs/技術規範.md 第 9 節第 165、167、170 條。
+const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), Object.freeze({ at: Object.freeze([-11.6, 47]), kit: "canopy", scale: 0.9, yaw: 0.8 }), Object.freeze({ at: Object.freeze([-87.8, 85.5]), kit: "spread", scale: 1.5, yaw: 1.3 })]);
 
 const ZONES = Object.freeze([
   START_WOODS,
@@ -74,25 +109,34 @@ const STATUE_SIGHT = Object.freeze({ from: Object.freeze([58.5, 84.4]), to: STAT
 // E5 機位看「美崙山公園」字牆五個字：見 docs/技術規範.md 第 9 節第 144 條。
 const nameSight = (to) => Object.freeze({ from: Object.freeze([100, 62]), to: Object.freeze(to), along: range(0.3, 1.0), trees: 2.5, shrubs: 2.5, shrubScale: 0.3 });
 const NAME_SIGHTS = Object.freeze([nameSight([104.9, 48.0]), nameSight([107.6, 48.6]), nameSight([110.3, 49.2])]);
+// 見 docs/技術規範.md 第 9 節第 167 條。
+const CURVE_SIGN_SIGHT = Object.freeze({ from: Object.freeze([75, 51]), to: Object.freeze([76.3, 60.6]), along: range(0.5, 1.0), trees: 1.8, shrubs: 1.8, shrubScale: 0.3 });
 // 北彎道白牆前後的灌木壓低、不種樹（原本灌木穿出牆面）：見 docs/技術規範.md 第 9 節第 144 條。
 const NORTH_WALL_HUG = Object.freeze({ from: NORTH_CURVE_EDGE[0], to: NORTH_CURVE_EDGE[1], along: range(-0.05, 1.05), trees: 0.8, shrubs: 1.8, shrubScale: 0.6 });
 
 // 見 docs/技術規範.md 第 9 節第 158 條。
 const LOWER_LANE = ring([-86.1, 92.5], [-64.9, 130]);
 const openLine = (from, to, trees) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), along: range(0, 1), trees, shrubs: 0, shrubScale: 1 });
-const OPEN_LINES = Object.freeze([openLine([-88, 89], [-62, 135], 7), openLine([-58.1, 163.3], [-68.8, 156.9], 5.5), openLine([-68.8, 156.9], [-89.4, 128.8], 5.5)]);
+// C13_SIGHT：見 docs/技術規範.md 第 9 節第 174 條。
+const C13_SIGHT = Object.freeze({ from: Object.freeze([-75.1, 112]), to: SHRINE.paifang, along: range(0.05, 0.85), trees: 6, crowns: 7, shrubs: 0, shrubScale: 1 });
+const C18_HORSE_SIGHT = Object.freeze({ from: Object.freeze([-72, 88]), to: Object.freeze([-76.5, 66.7]), along: range(0.1, 0.9), trees: 2.5, shrubs: 3, shrubScale: 0.3 });
+const C13_SKIP_STEPS = Object.freeze([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]);
+const C13_SKIP_RADIUS = 5;
+const sightPoint = (t) => Object.freeze(C13_SIGHT.from.map((value, index) => value + (C13_SIGHT.to[index] - value) * t));
+export const C13_TREE_SKIP = Object.freeze(C13_SKIP_STEPS.map((t) => Object.freeze({ at: sightPoint(t), radius: C13_SKIP_RADIUS })));
+const OPEN_LINES = Object.freeze([openLine([-88, 89], [-62, 135], 7), openLine([-58.1, 163.3], [-68.8, 156.9], 5.5), openLine([-68.8, 156.9], [-89.4, 128.8], 5.5), C13_SIGHT, C18_HORSE_SIGHT]);
 const WEST_HEDGE = ring([-63.9, 159.8], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]);
-const BRICK_BED = ROADSIDE.runs.find((run) => run.kind === "brickBed");
+const BRICK_BEDS = ROADSIDE.runs.filter((run) => run.kind === "brickBed");
 const HEDGE_ROWS = Object.freeze([
   Object.freeze({ line: LOWER_LANE, side: -1, offset: 3.8, lift: 0, spacing: 0.9, scale: range(0.6, 0.85) }),
   Object.freeze({ line: WEST_HEDGE, side: -1, offset: 5.0, lift: 0, spacing: 1.0, scale: range(0.8, 1.1) }),
-  Object.freeze({ line: BRICK_BED.line, side: BRICK_BED.side, offset: BRICK_BED.offset, lift: ROADSIDE.kinds.brickBed.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.5, 0.65) }),
+  ...BRICK_BEDS.map((bed) => Object.freeze({ line: bed.line, side: bed.side, offset: bed.offset, lift: ROADSIDE.kinds.brickBed.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.5, 0.65) })),
 ]);
 
 export const FOREST = Object.freeze({
-  sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, NORTH_WALL_HUG, ...OPEN_LINES]),
+  sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, CURVE_SIGN_SIGHT, NORTH_WALL_HUG, ...OPEN_LINES]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
-  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineAsphalt", "hillLot", "shrineLawn", "shoulder", "parkBricks"]),
+  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineOldLot", "shrineAsphalt", "hillLot", "shrineLawn", "shoulder", "parkBricks", "ditch", "islandFloor"]),
   woodsReach: 9,
   maskCell: 3,
   roads: Object.freeze(["lane", "path", "street"]),
@@ -107,8 +151,8 @@ export const FOREST = Object.freeze({
     ...CAMERA_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
-  groves: Object.freeze([START_SLOPE.ring, STATUE_BACK]),
-  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS]),
+  groves: Object.freeze([ROW_BACK, STATUE_BACK]),
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...STAIR_SLOPE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
   specimens: ISLAND_TREES,
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),

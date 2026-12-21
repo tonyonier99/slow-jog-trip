@@ -16,7 +16,9 @@ function slotsOf({ from, to, pitch }) {
   return Array.from({ length: count }, (_, index) => ({ x: from[0] + dx * pitch * (index + 0.5), z: from[1] + dz * pitch * (index + 0.5), yaw }));
 }
 
+// 見 docs/技術規範.md 第 9 節第 163 條「招呼站混停」（mark.park 指定停哪一種；沒設照舊用格距認）。
 function bayKind(mark) {
+  if (mark.park) return CURB_PARKING.kinds[mark.park] ?? null;
   return Object.values(CURB_PARKING.kinds).find((kind) => kind.pitch === mark.pitch) ?? null;
 }
 

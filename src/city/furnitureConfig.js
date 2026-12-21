@@ -15,6 +15,9 @@ export const LAMP_SHAPE = Object.freeze({
   lightGlow: 0.3,
 });
 
+// 見 docs/技術規範.md 第 9 節第 176 條「193 縣道路燈」：CITY.extraLamps 設 curve 的燈，燈臂是從桿頂往外彎的四分之一圓（半徑、段數），燈頭接在臂尾。
+export const CURVED_LAMP = Object.freeze({ radius: 1.5, segments: 5, head: Object.freeze([0.55, 0.12, 0.22]), headTilt: 0.08 });
+
 export const SIGNAL_SHAPE = Object.freeze({
   lens: Object.freeze({ radius: 0.13, depth: 0.05, sides: 12, front: 0.14 }),
   pole: Object.freeze({ top: 0.09, base: 0.11, sides: 8, extra: 0.4 }),

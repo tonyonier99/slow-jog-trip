@@ -26,6 +26,8 @@ const xinyiBed = ([t0, t1]) => ({ look: "concrete", capped: true, boxHedge: XINY
 const XINYI_BEDS = Object.freeze([[5, 15], [19, 29], [33, 41]]);
 const FACING_COURTYARD = -0.684;
 const XINYI_SEATS = Object.freeze({ out: 8.5, along: Object.freeze([10, 24, 37]), bin: 17 });
+const FACING_COAST = 0.824;
+const COAST_PLAZA_SEATS = Object.freeze([[271.75, -219.1], [267.0, -213.96], [262.24, -208.82], [257.49, -203.69], [252.74, -198.55], [247.98, -193.41]]);
 
 export const MEILUN_CAMPUS_SITES = list(
   { view: 55, benches: list(seat(194.5, -138.3, FACING_GYM), seat(200.0, -144.3, FACING_GYM), seat(205.4, -150.3, FACING_GYM)), bins: list(at(210.8, -156.2)) },
@@ -43,4 +45,6 @@ export const MEILUN_CAMPUS_SITES = list(
     benches: list(...XINYI_SEATS.along.map((t) => seat(...xinyiPoint(t, XINYI_SEATS.out), FACING_COURTYARD))),
     bins: list(xinyiPoint(XINYI_SEATS.bin, XINYI_SEATS.out)),
   },
+  // 見 docs/技術規範.md 第 9 節第 160 條「海岸路廣場長椅」（H12：白牆前一排長椅面向海岸路）。
+  { view: 55, benches: list(...COAST_PLAZA_SEATS.map(([x, z]) => seat(x, z, FACING_COAST))) },
 );

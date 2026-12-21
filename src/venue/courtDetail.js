@@ -98,12 +98,18 @@ function withGaps(edge) {
   return gaps.map((_, index) => cuts.slice(index * 2, index * 2 + 2)).concat([cuts.slice(-2)]).filter(([a, b]) => b > a).map(([a, b]) => piece(edge, a, b));
 }
 
+// 見 docs/技術規範.md 第 9 節第 175 條「人言北面圍網」：TENNIS_SCREEN 的 bare 範圍內的邊只留鐵網、不掛擋風布（沒設照舊每邊都掛）。
+const bareEdge = (spec, edge) => (spec.bare ?? []).some(([x0, z0, x1, z1]) => {
+  const [x, z] = along(edge, 0.5);
+  return x >= x0 && x <= x1 && z >= z0 && z <= z1;
+});
+
 function tennisSides({ ring, sport }) {
   // 規則見 docs/技術規範.md 第 9 節第 109 條（TENNIS_SCREEN 的 sports：哪些球場掛擋風網，沒設只掛網球場）。
   const spec = TENNIS_SCREEN[CITY.venue] ?? null;
   const screen = spec && (spec.sports ?? ["tennis"]).includes(sport) ? spec : null;
   const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
-  return edgesOf(ring).flatMap(withGaps).flatMap((edge) => [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]);
+  return edgesOf(ring).flatMap(withGaps).flatMap((edge) => [...fenceAlong(edge, height), ...(screen && !bareEdge(screen, edge) ? screenAlong(edge, screen) : [])]);
 }
 
 export function buildCourtDetail(plan) {

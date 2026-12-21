@@ -98,11 +98,16 @@ export function withSolids(collision, rings) {
   return Object.freeze({ ...collision, isWalkable, resolveMove, probe });
 }
 
+// 見 docs/技術規範.md 第 9 節第 164 條「文華路可站」：CITY.walkBeyond 列出的矩形 [x0, z0, x1, z1] 雖在地圖邊緣外也算可走；沒設照舊。
+const WALK_BEYOND = CITY.walkBeyond ?? Object.freeze([]);
+const inWalkBeyond = (x, z) => WALK_BEYOND.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+
 export function createCityCollision(plan, waterside = NO_WATERSIDE) {
   const { solids, opens, waters, rivers, roads } = buildGrids(plan);
   const limit = plan.size / 2 - CITY.edgeMargin;
   const own = frameOf(plan).own;
-  const outside = own ? (x, z) => !insideConvex(own, [x, z]) : (x, z) => Math.abs(x) > limit || Math.abs(z) > limit;
+  const beyondEdge = own ? (x, z) => !insideConvex(own, [x, z]) : (x, z) => Math.abs(x) > limit || Math.abs(z) > limit;
+  const outside = (x, z) => beyondEdge(x, z) && !inWalkBeyond(x, z);
   const near = (grid, x, z) => grid.at(x, z).filter((item) => distanceToSegment(x, z, item.a, item.b) <= item.reach);
   const onRoad = (x, z) => near(roads, x, z).length > 0;
   const onSpan = spanFinder(waterside.spans);

@@ -182,11 +182,13 @@ function arcShell(arc, at) {
   const outer = arc.inner + arc.rows * tread;
   const height = arc.rows * riser;
   const color = shaded(arc.color);
+  // 見 docs/技術規範.md 第 9 節第 160 條：arc.back 指定背牆材質（D14、D15 從路上看到的是水泥背牆）；沒設照舊用座位色。
+  const wall = arc.back ?? color;
   const back = arc.stations.slice(1).map((to, index) => {
     const from = arc.stations[index];
     const [x, , z] = at(from, outer, 0);
     const [cx, , cz] = at(from, arc.inner, 0);
-    return metricGrid(color, [[at(from, outer, 0), at(to, outer, 0)], [at(from, outer, height), at(to, outer, height)]], [x - cx, 0, z - cz]);
+    return metricGrid(wall, [[at(from, outer, 0), at(to, outer, 0)], [at(from, outer, height), at(to, outer, height)]], [x - cx, 0, z - cz]);
   });
   const ends = [[arc.stations[0], -1], [arc.stations.at(-1), 1]].flatMap(([along, side]) => Array.from({ length: arc.rows }, (_, row) => {
     const [near, top] = [arc.inner + row * tread, (row + 1) * riser];

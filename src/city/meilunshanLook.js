@@ -16,6 +16,11 @@ const WEDGE_TIP = Object.freeze({
   arc: line([100.1, 52.82], [100.84, 53.21], [101.35, 53.86], [101.55, 54.67], [101.41, 55.49], [100.95, 56.18], [100.25, 56.62]),
   ends: Object.freeze([Object.freeze({ at: point(101.5, 54.7), flat: 5, reach: 14, rise: 0.95, inset: 0.45 })]),
 });
+// 第 165 條：楔形地南牆深色大彩繪的東端（牆線上，照 F1、F2、E7 推）；新興路擋土牆牆頂平滑（沿 XINXING_EDGE 前後 10 公尺平均，雕塑前那段不動）；west 接 wedge 那端牆高。
+const MURAL_FROM = point(40.3, 92.36);
+const XINXING_SMOOTH = Object.freeze({ window: 10, from: 60, ramp: 8 });
+const CURVE_SMOOTH = Object.freeze({ window: 6, from: 0, ramp: 1 });
+const WEST_JOIN =Object.freeze([Object.freeze({ at: point(20, 107.9), flat: 0, reach: 20, rise: 2.3 })]);
 const PARK_TOP = line([84.61, 59.46], [69.63, 69.31], [58.43, 76.3], [46.11, 84.39]);
 export const WEDGE_AREA_EDITS = Object.freeze([
   Object.freeze({ at: point(23.4, 101.9), with: line([23.03, 101.49]) }),
@@ -66,15 +71,14 @@ export const PARK_BRICKS = Object.freeze({
   look: Object.freeze({ color: 0x8a5444, lift: 0.03, texture: "brick_4", tile: 1.4, tint: 0xc98f7c, matte: true }),
 });
 
-// 起跑點右手邊的亂石坡（見 docs/技術規範.md 第 9 節第 92、96 條）：沿路一道石砌坡面，坡頂再往後爬升（incline）；坡上種樹（FOREST.groves），原本兩棟鐵皮屋拿掉（gone）。
+// 見 docs/技術規範.md 第 9 節第 92、96、167 條。
 export const START_SLOPE = Object.freeze({
-  ring: line([75.8, 78.0], [59.7, 88.6], [67.3, 100.1], [83.4, 89.5]),
-  base: line([77.4, 76.7], [58.2, 89.4]),
-  rise: 1.6,
-  flat: 7,
-  blend: 7,
-  bank: Object.freeze({ height: 0.8, scale: 4, seed: 11, clear: 0.4 }),
-  incline: Object.freeze({ rise: 2.6, run: 7 }),
+  ring: line([75.8, 78.0], [52.63, 93.74], [47.0, 98.75], [54.75, 108.95], [54.6, 109.9], [56.3, 111.0], [62.4, 106.4], [68.0, 99.9], [74.3, 95.6], [80.5, 91.6], [83.4, 89.5]),
+  base: line([77.4, 76.7], [52.4, 93.2], [44.45, 99.07]),
+  faces: Object.freeze(["masonry", "masonry", "masonry", "masonry", "none", "none", "none", "none", "none", "none", "rubble"]),
+  rise: 0.9,
+  flat: 15,
+  blend: 1,
   gone: line([68.2, 92.0], [75.4, 85.6]),
 });
 
@@ -105,7 +109,6 @@ const swell = (ring, height, scale, seed) => Object.freeze({ ring, height, scale
 const SWELLS = Object.freeze([
   swell(line([106, 60], [111, 56], [150, 40], [134, 66], [110, 90], [104, 80], [110, 72]), 1.4, 8, 3),
   swell(line([-30, 152], [-8, 137], [6, 127], [10, 131], [-4, 146], [-22, 160]), 1.0, 7, 7),
-  { ...swell(START_SLOPE.ring, START_SLOPE.bank.height, START_SLOPE.bank.scale, START_SLOPE.bank.seed), clear: START_SLOPE.bank.clear, late: true, incline: Object.freeze({ ...START_SLOPE.incline, base: START_SLOPE.base }) },
 ]);
 
 const lowered = (...points) => Object.freeze(points.map((item) => Object.freeze(item)));
@@ -153,9 +156,12 @@ const XINXING_BEND_PAD = Object.freeze({ ring: line([-86.32, 124.38], [-94.28, 1
 // gone、island 見 docs/技術規範.md 第 9 節第 158 條。
 export const HILL_LOT = Object.freeze({ ring: line([-8.0, 19.5], [4.8, 20.2], [23.7, 21.9], [23, 29.2], [20.4, 57.8], [3.7, 56.4], [-8.3, 55.2], [-8.0, 19.5]), gone: point(8.1, 40), island: line([-14, 40], [-9, 39], [-9.5, 52], [-14, 53], [-14, 40]) });
 
+// 岔路草地島（照 C01～C03 島面平、四周水泥矮牆）只整島內、不動旁邊路面：見 docs/技術規範.md 第 9 節第 161 條。
+const ISLAND_PAD = Object.freeze({ ring: line([-13.3, 41.2], [-9.7, 40.5], [-10.1, 50.9], [-13.3, 51.7], [-13.3, 41.2]), along: point(0, 1), apron: 0, blend: 1.4, inward: true });
+
 export const MEILUNSHAN_GROUND = Object.freeze({
   grid: "assets/city/meilunshan/ground",
-  pads: Object.freeze([...LOT_PADS, XINXING_BEND_PAD]),
+  pads: Object.freeze([...LOT_PADS, XINXING_BEND_PAD, ISLAND_PAD]),
   swells: SWELLS,
   grade: Object.freeze({ sample: 1, passes: 700, join: 1.5, maxGrade: 0.13, limit: Object.freeze(["lane", "street"]), segment: 4, apron: 2.5, blend: 6, maxSlope: 0.5, reach: 12, bucket: 10, area: Object.freeze([-125, -170, 120, 170]), areaFade: 25, dips: NORTH_DIPS }),
   wall: MOSAIC_WALL,
@@ -166,15 +172,19 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   ledges: Object.freeze([
     // 第 140 條：楔形地南牆西段與 west 第一段改成程式畫的大彩繪（painted，照 E7 的主題）。
     // 東端圓弧與端頭變矮：見 docs/技術規範.md 第 9 節第 144 條。
-    Object.freeze({ id: "wedge", ring: line(...WEDGE_TIP.arc, ...WEDGE_EDGE.slice(1), [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, railless: Object.freeze(["stone"]), ends: WEDGE_TIP.ends, faces: Object.freeze([...WEDGE_TIP.arc.slice(1).map(() => "wave"), "wave", "wave", "wave", "deep", "painted", "none", "stone", "stone", "tip"]) }),
-    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["painted", "wave", "wave", "plain", "none", "none", "none"]) }),
+    // 第 165 條：深色大彩繪與淺色牆分界從 x 32 移到 MURAL_FROM（照 F1、F2、E7、C31、C34），中間那段改 deep；牆頂沿新興路平滑（XINXING_SMOOTH）。
+    Object.freeze({ id: "wedge", ring: line(...WEDGE_TIP.arc, ...WEDGE_EDGE.slice(1, 5), MURAL_FROM, WEDGE_EDGE[5], [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, smooth: XINXING_SMOOTH, rail: true, railless: Object.freeze(["stone"]), ends: WEDGE_TIP.ends, faces: Object.freeze([...WEDGE_TIP.arc.slice(1).map(() => "wave"), "wave", "wave", "wave", "deep", "deep", "painted", "none", "stone", "stone", "tip"]) }),
+    // 第 165 條：西端封口不立牆（坡地取樣假牆），接 wedge 那端牆高漸變到 2.3。
+    Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, smooth: XINXING_SMOOTH, ends: WEST_JOIN, rail: true, faces: Object.freeze(["painted", "wave", "wave", "none", "none", "none", "none"]) }),
     // 第 147 條：字牆不加壓頂（壓頂浮在牆頂後上方約 0.3 公尺、一條白線）。
     Object.freeze({ id: "parkName", ring: PARK_NAME.ring, base: PARK_NAME.base, rise: PARK_NAME.rise, flat: 30, blend: 1, rail: false, coping: false, faces: PARK_NAME.faces }),
-    Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
+    // 第 165 條：背面那邊不立牆（原本 (72, 100) 朝北看到的歪白板）。
+    Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: START_SLOPE.faces }),
     Object.freeze({ id: "c28yard", ring: C28_YARD.ring, base: C28_YARD.wall, rise: C28_YARD.rise, flat: 30, blend: 1, coping: false, faces: C28_YARD.faces, ends: C28_YARD.ends }),
     Object.freeze({ id: "banyanIsland", ring: BANYAN_ISLAND.ring, base: BANYAN_ISLAND.base, rise: BANYAN_ISLAND.rise, flat: 30, blend: 1, coping: false, faces: BANYAN_ISLAND.faces }),
     // 見 docs/技術規範.md 第 9 節第 158 條。
-    Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 1.3, flat: 2, blend: 7, faces: Object.freeze(["mural"]) }),
+    // 第 165 條：背面與兩端不立牆（林子裡一道素白假牆）；牆頂平滑（原本一片片錯開）。
+    Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 1.3, flat: 2, blend: 7, smooth: CURVE_SMOOTH, faces: Object.freeze(["mural", "none", "none", "none"]) }),
   ]),
 });
 
@@ -205,9 +215,8 @@ const C28_HOME = Object.freeze({ bright: 1, lift: 1.8, windows: false, levels: O
 export const COTTAGE_WINDOWS = Object.freeze({ bay: 4.4, minEdge: 3, width: 1.5, sill: 1.6, height: 1.25, bar: 0.06, proud: 0.05, pane: 0.02, frame: 0xeef0ef, louver: 0xc4c9c9, bank: Object.freeze({ minEdge: 9, count: 4, width: 1.2, pitch: 1.32, sill: 1.55, height: 1.5, at: 0.55 }) });
 
 // 逐棟指定：見 docs/技術規範.md 第 9 節第 87、92 條（起跑點遠處兩棟大樓改淺色）。
+// 見 docs/技術規範.md 第 9 節第 167 條。
 const PICKS = Object.freeze([
-  pickHome([61.0, 97.0], { levels: Object.freeze([1, 1]), wallTextures: one("dark_wooden_planks"), tones: one(0xe2dacd), roofColor: 0x6d8290, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 0.7 }), detail: Object.freeze({ ...QUIET, cooler: 0, hood: 0 }), windowWide: Object.freeze([0.62, 0.7]), windowTall: Object.freeze([0.55, 0.6]) }),
-  pickHome([54.3, 102.5], { levels: Object.freeze([2, 2]), wallTextures: one("beige_wall_001"), tones: one(0xe6dcc0), roofColor: 0x7d5a3c, pitchedRoof: Object.freeze({ gable: true, inset: 0.5, rise: 1.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.6, cage: 1, cageBays: 0.6 }) }),
   pickHome([86.9, 83.2], C28_HOME, "cottage"),
   pickShed([21.5, 121.3], tin(0xa3adb2, 0xb4bec3, [0xc6d6df]), { rise: 1.8 }),
   pickPlain([291.1, -9.8], FAR_EAST),
@@ -233,9 +242,11 @@ export const XINXING_SOUTH = Object.freeze({
   homeRoof: 0x8e8c86,
   homeDetail: HOME_DETAIL,
   dressed: Object.freeze(["high"]),
-  lowHomes: Object.freeze([point(86.6, 81.7), point(54.4, 102.5)]),
+  lowHomes: Object.freeze([point(86.6, 81.7)]),
   lowMatch: 4,
   lowRise: 1.4,
+  // 見 docs/技術規範.md 第 9 節第 161 條。
+  yard: Object.freeze({ items: false, townhouse: Object.freeze({ yard: false, life: false, sideYard: false }), dress: Object.freeze({ pots: false, mailColors: Object.freeze([0xa9adaf, 0x6d7174, 0xc2c4c3]) }) }),
 });
 
 // 民宅舊化（雨痕、窗下水痕、牆面髒污加深）：見 docs/技術規範.md 第 9 節第 126 條。

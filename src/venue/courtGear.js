@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { beam, box, lathe, metricGrid, piece, post } from "../city/landmarkParts.js";
-import { BASKETBALL, TENNIS, VOLLEYBALL } from "./surroundConfig.js";
+import { BASKETBALL, HOOP_RING, TENNIS, VOLLEYBALL } from "./surroundConfig.js";
+import { CITY } from "../city/cityConfig.js";
 import { metricPlane } from "./chainLink.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -25,6 +26,7 @@ export function hoopUnit() {
   const [, height, thick] = hoop.board;
   const ring = rimFromBoard + ringRadius + thick / 2;
   const armLevel = hoop.boardBottom + height / 2;
+  const { tubeSides, segments } = HOOP_RING[CITY.venue] ?? HOOP_RING.default;
   return [
     ...boardFace(hoop),
     box("concrete", base, [0, 0, -reach]),
@@ -32,7 +34,7 @@ export function hoopUnit() {
     tube("hoopPole", [0, armLevel, -reach], [0, armLevel, -thick], arm),
     tube("hoopPole", [0, armLevel - 0.9, -reach], [0, armLevel - 0.05, -thick - 0.4], arm * 0.7),
     box("rim", [0.12, 0.04, rimFromBoard + 0.05], [0, rim - 0.04, thick / 2 + (rimFromBoard + 0.05) / 2]),
-    piece("rim", new THREE.TorusGeometry(ringRadius, ringTube, 6, 28).rotateX(QUARTER).translate(0, rim, ring)),
+    piece("rim", new THREE.TorusGeometry(ringRadius, ringTube, tubeSides, segments).rotateX(QUARTER).translate(0, rim, ring)),
     lathe("hoopNet", hoop.net, [0, rim, ring], 16),
   ];
 }

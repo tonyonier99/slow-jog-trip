@@ -66,7 +66,7 @@ function plainPalisade(palisade) {
   ];
 }
 
-const palisadeFrame = (palisade) => (palisade.roadWall ? [...roadWallPieces(palisade), ...fencePanels(palisade, palisadeFoot(palisade))] : plainPalisade(palisade));
+const palisadeFrame = (palisade) => (palisade.roadWall ? [...roadWallPieces(palisade), ...fencePanels(palisade)] : plainPalisade(palisade));
 
 function kerbPieces(line) {
   const { width, height } = WALK.kerb;

@@ -1,3 +1,5 @@
+import { EAST_PERIMETER_SKIP } from "./eastGateConfig.js";
+
 const run = (from, to, offset) => Object.freeze({ from, to, offset });
 const gate = (along, offset, width, title) => Object.freeze({ along, offset, width, title });
 
@@ -83,9 +85,10 @@ export const PERIMETER = Object.freeze({
   fengchia: Object.freeze({
     hedges: Object.freeze([run(0, 398.2, 16.45)]),
     gates: Object.freeze([gate(178, 16.45, 5, "逢甲大學 操場"), gate(229, 16.45, 5, "逢甲大學 操場"), gate(352, 16.45, 5, "逢甲大學 操場")]),
-    shed: Object.freeze({ along: 318, offset: 27 }),
+    // 見 docs/技術規範.md 第 9 節第 162 條「攀岩塔旁白盒」。
+    shed: null,
     racks: Object.freeze([Object.freeze({ along: 366, offset: 21.8, slots: 9 }), Object.freeze({ along: 372.5, offset: 21.8, slots: 9 })]),
-    trees: Object.freeze({ rows: Object.freeze([22.5, 27, 31.5]), every: 7.5 }),
+    trees: Object.freeze({ rows: Object.freeze([22.5, 27, 31.5]), every: 7.5, skip: EAST_PERIMETER_SKIP }),
     pines: Object.freeze([Object.freeze([-104, -39]), Object.freeze([-124, -56]), Object.freeze([-112, -57])]),
   }),
   meilun: Object.freeze({

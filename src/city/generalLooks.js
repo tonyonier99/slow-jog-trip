@@ -24,6 +24,15 @@ const dorm = (at, levels) => look({ at: list(...at), within: 9, levels, grille: 
 
 const DORM_ZONE = list(list(-60, -150), list(0, -150), list(55, -150));
 
+// 見 docs/技術規範.md 第 9 節第 166 條「民權路對面舊宿舍」（棟中心、牆色、窗寬、窗高，推測）。
+const oldDorm = (spec) => look({ shop: false, clutter: false, grille: false, wall: "white_stucco_02", roofBands: list(), detail: SHED, ...spec });
+const OLD_DORMS = list(
+  list(list(62.5, -291.0), 0x7a6650, 0.7, 0.55),
+  list(list(54.6, -277.9), 0x4b3f35, 0.45, 0.45),
+  list(list(42.1, -264.9), 0x8a7a66, 0.6, 0.42),
+  list(list(81.7, -307.2), 0x6b5642, 0.5, 0.58),
+);
+
 const HUALIEN_SALMON = list(0xe6c2b6, 0xeac9bd, 0xe0b9ac);
 const HUALIEN_CREAM = list(0xebe5d6, 0xe3ddce, 0xefece4);
 const HUALIEN_HEPING_GREY = 0xd3d4d0;
@@ -34,6 +43,9 @@ const MEILUN_TALL_WEST = Object.freeze([
   Object.freeze({ at: list(-102.1, -172.4), levels: 6, wall: "rectangular_facade_tiles", tone: 0xa05e4a }),
 ]);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
+const RIBBON_WINDOW = Object.freeze({ wide: 0.98, tall: 0.5 });
+// 見 docs/技術規範.md 第 9 節第 163 條「信義樓五層樓梯塔」：H14 樓梯塔每層一條橫向百葉開口。
+const XINYI_STAIR_WINDOW = Object.freeze({ wide: 0.6, tall: 0.28 });
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, coolerSide: true, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
 // 規則見 docs/技術規範.md 第 9 節第 105 條：忠孝樓、仁愛樓的窗加鐵窗（立面貼圖的窗格欄杆）與水泥色雨遮。
 // 第 119 條：鐵窗改成立體鐵窗籠（房屋套件），約四成五的窗。
@@ -75,9 +87,15 @@ export const GENERAL_LOOKS = Object.freeze({
     look({ at: list(200, -368), within: 6, levels: 7, wall: "rectangular_facade_tiles", tone: 0xe4c2b2, shop: false, grille: false, roofBands: list(), detail: TOWER }),
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
     // 見 docs/技術規範.md 第 9 節第 155 條「舊宿舍外牆」（日式木造宿舍深褐牆，推測）。
-    look({ names: list("花蓮高中舊宿舍", "花戀高中舊宿舍", "郭子究音樂文化館"), shop: false, clutter: false, grille: false, wall: "white_stucco_02", tone: 0x5e4c3c, window: Object.freeze({ wide: 0.55, tall: 0.5 }), roofBands: list(), detail: SHED }),
+    // 各棟深淺與窗大小不同見 docs/技術規範.md 第 9 節第 166 條「民權路對面舊宿舍」。
+    ...OLD_DORMS.map(([at, tone, wide, tall]) => oldDorm({ at: list(...at), within: 4, tone, window: Object.freeze({ wide, tall }) })),
+    oldDorm({ names: list("花蓮高中舊宿舍", "花戀高中舊宿舍", "郭子究音樂文化館"), tone: 0x5e4c3c, window: Object.freeze({ wide: 0.55, tall: 0.5 }) }),
     look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x6fb3b0, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
+    // 見 docs/技術規範.md 第 9 節第 163 條「白樓帶狀窗」「仁愛樓拆棟」（H03、H04、H12：整排橫向帶狀玻璃窗）。
+    look({ name: TRACK_STREET_NAMES.coastWhite, shop: false, wall: "white_stucco_02", tone: 0xf1f1ee, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: SHED }),
+    look({ name: TRACK_STREET_NAMES.xinyiStair, shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: XINYI_STAIR_WINDOW, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
+    look({ name: TRACK_STREET_NAMES.renaiNorth, shop: false, wall: "white_stucco_02", tone: 0xedede8, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     // 規則見 docs/技術規範.md 第 9 節第 146 條（brushed_concrete 背面近看幾乎全黑，改白色粉刷牆配同一灰）。
     look({ name: "和平樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

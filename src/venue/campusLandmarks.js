@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { beam, box, piece, posed, post } from "../city/landmarkParts.js";
-import { CLIMB_TOWER, GYM_DRUM, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
+import { CLIMB_TOWER, GYM_DRUM, GYM_FRONT_COLUMNS, GYM_SKIN, GYM_VAULT } from "./campusLookConfig.js";
 import { CAMPUS } from "./venueKitConfig.js";
 import { gymDress } from "./landmarkDress.js";
 import { renyanTower } from "./renyanTower.js";
@@ -89,6 +89,13 @@ function vault(fit, base) {
 // 見 docs/技術規範.md 第 9 節第 156 條「體育館屋頂」：GYM_VAULT.across 為真時拱頂改成沿長邊起拱（從長邊看是中間高、兩端低的弧形屋頂環）；沒設照舊。
 const roofOf = (fit, base) => (GYM_VAULT.across ? vault({ ...fit, width: fit.depth, depth: fit.width }, base).map((item) => posed(item, { yaw: Math.PI / 2 })) : vault(fit, base));
 
+function frontColumns(fit, height) {
+  const { side, radius, every, margin, inset, sides, material } = GYM_FRONT_COLUMNS;
+  const span = fit.width - 2 * margin;
+  const count = Math.max(1, Math.round(span / every));
+  return Array.from({ length: count + 1 }, (_, index) => post(material, radius, height, [-span / 2 + (span * index) / count, 0, side * (fit.depth / 2 - inset)], sides));
+}
+
 function gymCore(fit) {
   const { height, glass, columnEvery, column } = CAMPUS.gym;
   const count = Math.max(2, Math.round(fit.width / columnEvery));
@@ -98,6 +105,7 @@ function gymCore(fit) {
     ...skin(fit, CAMPUS.gym),
     ...stainedBands(fit, CAMPUS.gym),
     ...columns,
+    ...frontColumns(fit, glass),
     ...roofOf(fit, height),
     ...gymDress(fit),
   ];

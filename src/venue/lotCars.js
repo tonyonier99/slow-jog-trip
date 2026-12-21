@@ -27,7 +27,7 @@ function bumpers({ x, z, yaw, model, length: fixedLength, width: fixedWidth }) {
 
 function stallFrame(stall, index) {
   const [x, z] = stall.at(0, 0);
-  const [fx, fz] = stall.at(0, 1);
+  const [fx, fz] = stall.along ? stall.at(1, 0) : stall.at(0, 1);
   const length = Math.hypot(fx - x, fz - z) || 1;
   const flip = hash(index, LOT_PARKED.salt + 1) < LOT_PARKED.flip ? Math.PI : 0;
   return { x, z, yaw: yawOf([fx - x, fz - z]) + flip, across: [-(fz - z) / length, (fx - x) / length] };

@@ -46,10 +46,13 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "bands", rect: rect(-193, 105, -88, 150) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-250, 205, -150, 258) }),
       Object.freeze({ kind: "checker", rect: rect(-250, 213, -108, 250) }),
-      Object.freeze({ kind: "redGrid", rect: rect(-84, 142, -22, 195) }),
-      Object.freeze({ kind: "libGrey", rect: rect(-92, 195, 8, 292) }),
+      Object.freeze({ kind: "redGrid", rect: rect(-84, 142, -22, 206) }),
+      Object.freeze({ kind: "libGrey", rect: rect(-92, 206, 8, 292) }),
       Object.freeze({ kind: "libGrey", rect: rect(-50, 292, -34, 308) }),
-      Object.freeze({ kind: "purpleHerring", rect: rect(-62, 205, -45, 218) }),
+      // 見 docs/技術規範.md 第 9 節第 175 條「人言台階前地面」：B73 鏡頭前（台階西側到花台南面）整片是灰紫色磚，原本只鋪到 x −62。
+      Object.freeze({ kind: "purpleHerring", rect: rect(-86, 205, -45, 222) }),
+      // 見 docs/技術規範.md 第 9 節第 175 條「人言前廣場」：台階前一塊淺紅方磚（B73）。
+      Object.freeze({ kind: "redGrid", rect: rect(-61, 206, -48.6, 211.5) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-108.5, 245.5, -62.5, 267.8) }),
       Object.freeze({ kind: "redPaverFine", rect: rect(-15, 133, 92, 156) }),
       Object.freeze({ kind: "strips", rect: rect(60, 30, 108, 205) }),
@@ -58,7 +61,11 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "lawnWalk", rect: rect(-196, 20, -92, 108), only: "paving" }),
       Object.freeze({ kind: "lotPaver", rect: rect(-10, 137, 89, 160), only: "lot" }),
       Object.freeze({ kind: "redPaverFine", rect: rect(-266, 273, -180, 303), only: "lot" }),
+      // 見 docs/技術規範.md 第 9 節第 159 條「地下停車場入口」：文華南端車道口是灰色水泥坡道，原本像柏油上貼一塊紅磚。
+      Object.freeze({ kind: "lotPaver", rect: rect(-271, 12.5, -255, 21), only: "paving" }),
       Object.freeze({ kind: "laneBrick", rect: rect(-22, 146, 93, 153.5), only: "road" }),
+      // 見 docs/技術規範.md 第 9 節第 175 條「人言北面車道」：B22 網球場圍網到人言北面花台之間整條是柏油，原本車道兩側是灰磚。
+      Object.freeze({ kind: "courtAsphalt", rect: rect(-90, 103.9, -24, 116.5) }),
     ]),
     fade: Object.freeze({ tone: Object.freeze([25, 90]), joint: 0.6 }),
     stainMeters: Object.freeze([9, 2.3]),

@@ -36,6 +36,11 @@ export const SCOOTER_ROWS = Object.freeze({
         zone("其他", EVERYWHERE, { fronts: 0.3, homes: 0.15 }),
       ]),
       keepClear: Object.freeze([clear(-262, 236, 12), ...ENTRY_CLEAR]),
+      // 見 docs/技術規範.md 第 9 節第 168 條「西安街」：A29～A32 圍牆外、A38～A39 大樓前一整排機車（車身垂直牆面）。
+      lines: Object.freeze([
+        Object.freeze({ line: Object.freeze([Object.freeze([-274, -111.2]), Object.freeze([-262, -110.0]), Object.freeze([-128, -109.0])]), turn: Math.PI / 2 }),
+        Object.freeze({ line: Object.freeze([Object.freeze([-88, -109.6]), Object.freeze([-6, -111.0])]), turn: Math.PI / 2 }),
+      ]),
     }),
     meilun: Object.freeze({
       zones: Object.freeze([

@@ -32,24 +32,26 @@ export const SCHOOL_FACADES = f({
       stair: f({ wall: 0.2, out: 0.04, window: f([0.7, 0.55]), windowLift: 2.4, proud: 0.015, stopEvery: 0.5, stopRadius: 0.15 }),
     }),
     corridors: f([
-      f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 5 }),
+      // 信義樓層數見 docs/技術規範.md 第 9 節第 163 條「信義樓五層樓梯塔」（翼四層；屋頂欄杆、水塔、屋突同步）。
+      f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 4 }),
       f({ name: "和平樓", from: f([223.3, -280.4]), to: f([277.0, -238.5]), toward: COURTYARD, levels: 3 }),
       f({ name: "綜合大樓", from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, levels: 5 }),
       f({ name: "忠孝樓", from: f([210.0, -282.5]), to: f([186.0, -253.3]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
       f({ name: "忠孝樓", from: f([179.1, -258.7]), to: f([166.7, -244.5]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
       f({ name: "忠孝樓", from: f([173.7, -238.6]), to: f([164.6, -227.7]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
       f({ name: "仁愛樓", from: f([226.8, -257.9]), to: f([207.1, -234.2]), toward: INNER_SOUTH, levels: 2, parapet: OLD_BALCONY }),
-      f({ name: "仁愛樓", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 2, parapet: OLD_BALCONY }),
+      // 見 docs/技術規範.md 第 9 節第 163 條「仁愛樓拆棟」。
+      f({ name: "仁愛樓北段", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 4 }),
     ]),
     // 見 docs/技術規範.md 第 9 節第 152 條（和平樓第 3 邊貼信義樓牆不立；信義樓外框照 plan.json）。
     roofRails: f([
       f({ ring: f([f([223.3, -280.4]), f([277.0, -238.5]), f([283.7, -247.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04, open: f([3]) }),
-      f({ ring: f([f([185.1, -322.8]), f([179.8, -315.9]), f([223.3, -280.4]), f([229.6, -287.9])]), levels: 5, height: 1.1, every: 1.5, post: 0.04 }),
+      f({ ring: f([f([185.1, -322.8]), f([179.8, -315.9]), f([223.3, -280.4]), f([229.6, -287.9])]), levels: 4, height: 1.1, every: 1.5, post: 0.04 }),
     ]),
     tank: f({ radius: 1.05, height: 2.3, stand: 0.8, legs: 0.1, sides: 14 }),
-    tanks: f([f({ at: f([190.6, -313.2]), levels: 5 }), f({ at: f([193.0, -311.2]), levels: 5 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([110.5, -219.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
+    tanks: f([f({ at: f([190.6, -313.2]), levels: 4 }), f({ at: f([193.0, -311.2]), levels: 4 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([110.5, -219.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
     stairHouses: f([
-      f({ at: f([219.5, -289.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.886, levels: 5 }),
+      f({ at: f([219.5, -289.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.886, levels: 4 }),
       f({ at: f([236.0, -273.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.912, levels: 3 }),
       f({ at: f([127.0, -208.0]), size: f([4.0, 3.0, 4.5]), yaw: -0.6, levels: 5 }),
     ]),

@@ -14,8 +14,8 @@ export const WALL_SKIN = Object.freeze({
   plaster: Object.freeze({ texture: "white_stucco_02", tile: 4.5, mean: 0.62, depth: 0.3 }),
   // 牆腳洗石子帶改用水泥嵌卵石貼圖（原本河石貼圖近看像塑膠顆粒）：見 docs/技術規範.md 第 9 節第 144 條。
   pebble: Object.freeze({ texture: "pebble_embedded_concrete", tile: 0.9, mean: 0.27, contrast: 0.8 }),
-  // tint 見 docs/技術規範.md 第 9 節第 158 條。
-  stone: Object.freeze({ texture: "japanese_stone_wall", tile: 2.2, tint: 0x7c7b77, gain: 2.2 }),
+  // tint 見 docs/技術規範.md 第 9 節第 158、167 條。
+  stone: Object.freeze({ texture: "pebble_embedded_concrete", tile: 0.9, tint: 0x9c9c99, gain: 3.6 }),
   bands: Object.freeze({
     period: 18, segment: 9, paint: 0.92, chip: 0.05, chipDepth: 0.16,
     blue: pair(0.05, 0.17), sage: pair(0.05, 0.16), sageFrom: 0.62,
@@ -29,7 +29,8 @@ export const WALL_SKIN = Object.freeze({
     // 第 150 條：照 E1、E3、C28 是深灰圓卵石砌在深色灰漿裡，改用卵石貼圖、層縫變細變暗（原本切石一層層像疊板）。
     texture: "cobblestone_floor_08", course: 0.42, tilt: 0.9, wander: 2.6, sizes: pair(1.5, 2.1), seam: 0.01, mortar: 0x4a4843,
     // 第 147 條：relief 0.25→0.1（路口石島在大太陽下近看一片黑白雜點）；第 150 條：0.1→0（層與層交界凹凸跳動成一道道亮白橫線）。
-    tint: 0x83817b, gain: 0.95, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.0,
+    // 第 161 條：照 E1、E3、F3 卵石本身偏淺灰褐（灰漿才是深色），tint 0x83817b→0x9a958a、gain 0.95→1.05。
+    tint: 0x9a958a, gain: 1.05, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.0,
     weep: Object.freeze({ every: 2.2, at: 0.38, radius: 0.045, color: 0x1b1a18, reach: 0.45, stain: 0.35 }),
     weeds: Object.freeze({ scale: 1.6, from: 0.35, edge: 0.12, reach: 0.9, dark: 0x2f3a20, light: 0x5d6b3a }),
   }),
@@ -144,6 +145,8 @@ const slab = (size, jointDepth) => Object.freeze({
 
 // 停車場切割縫：近看不要發黑；街景 C17 的縫很淡（見 docs/技術規範.md 第 9 節第 92、98 條）。
 export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0, fade: pair(3, 10) }) });
+// 見 docs/技術規範.md 第 9 節第 170、174 條。
+export const OLD_LOT_SLAB = Object.freeze({ ...LOT_SLAB, tone: pair(0.8, 1.12), stain: Object.freeze({ scale: 0.25, from: 0.2, depth: 0.85 }), blot: pair(0.42, 1.12), blotScale: 0.2, weeds: Object.freeze({ width: 0.07, scale: 0.45, from: 0.48, color: 0x5c6640 }) });
 // 殿前石板：花崗石小塊錯縫（貼圖自己的縫），不再另畫 1.6 公尺格線；深淺改成大片斑駁（見 docs/技術規範.md 第 9 節第 98 條）；兩色方格沿祠堂軸線（第 120 條）。
 export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }), checker: Object.freeze({ size: 0.9, angle: -0.9399, tone: pair(0.7, 1.05), each: pair(0.94, 1.05), joint: 0.025, seam: 0.4 }) });
 
@@ -159,6 +162,9 @@ export const SHRINE_PLASTER = Object.freeze({
   // 第 147 條：中間御路石改白色花崗石＋近看石紋凹凸，不再是一片平的米色板。第 153 條：凹凸太深像一堆碎石，調淺。
   rampStone: Object.freeze({ texture: "white_stucco_02", tint: 0xe2ded3, meters: 2.4, grime: skin("shrine-ramp", { texture: "concrete_wall_007", tile: 3.2, mean: 0.5, depth: 0.15, relief: 0.1 }, { weather: calmer(0.3), topMoss: 0.25, bump: Object.freeze({ depth: 0.08, fade: pair(3, 10) }) }) }),
   lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),
+  // 見 docs/技術規範.md 第 9 節第 170 條。
+  glazeTile: Object.freeze({ texture: "grey_roof_tiles", tint: 0xf0b048, meters: 2.4 }),
+  gableBlue: Object.freeze({ texture: "white_stucco_02", tint: 0x8eaac2, meters: 1.2 }),
   green: Object.freeze({ texture: "white_stucco_02", tint: 0x3f7a72, meters: 1.2 }),
   soffit: Object.freeze({ texture: "white_stucco_02", tint: 0x34504c, meters: 1.2 }),
   // 第 147 條：草坡的凹凸與深淺減半，近看不再像起毛的地毯。

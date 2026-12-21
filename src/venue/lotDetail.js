@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { AREAS } from "../city/cityConfig.js";
+import { AREAS, CITY } from "../city/cityConfig.js";
 import { assemble, posed } from "../city/landmarkParts.js";
 import { insideRing, openRing, ringCenter } from "../city/planMath.js";
 import { createFlat } from "./flatMesh.js";
@@ -26,6 +26,17 @@ function rowsAcross(width) {
   ]);
 }
 
+// 見 docs/技術規範.md 第 9 節第 162 條「平行停車格」。
+const parallelSpec = (ring) => (CITY.lotParallel ?? []).find(({ at }) => insideRing(at[0], at[1], ring)) ?? null;
+
+function rowsOf(box, ring) {
+  const spec = parallelSpec(ring);
+  if (!spec) return rowsAcross(box.width);
+  const side = Math.sign(box.short[0] * spec.toward[0] + box.short[1] * spec.toward[1]) || 1;
+  const [size, depth] = LOT.parallel;
+  return [{ from: side * (box.width / 2 - spec.inset), depth, facing: -side, size, along: true }];
+}
+
 function stallFits(box, ring, a, row) {
   const inset = LOT.inset;
   const near = row.from + row.facing * inset;
@@ -48,7 +59,7 @@ function rowLines(box, ring, row) {
 function lotLines(lot) {
   const ring = openRing(lot.ring);
   const box = orientedBox(ring);
-  return rowsAcross(box.width).flatMap((row) => rowLines(box, ring, row)).map((line) => line.map((point) => boxPoint(box, point)));
+  return rowsOf(box, ring).flatMap((row) => rowLines(box, ring, row)).map((line) => line.map((point) => boxPoint(box, point)));
 }
 
 function rowStalls(box, ring, row) {
@@ -56,14 +67,14 @@ function rowStalls(box, ring, row) {
   const start = -(count * row.size) / 2;
   return Array.from({ length: count }, (_, index) => start + index * row.size)
     .filter((a) => stallFits(box, ring, a, row))
-    .map((a) => ({ centre: [a + row.size / 2, row.from + (row.facing * row.depth) / 2], facing: row.facing }));
+    .map((a) => ({ centre: [a + row.size / 2, row.from + (row.facing * row.depth) / 2], facing: row.facing, ...(row.along ? { along: true } : {}) }));
 }
 
 export function stallsOf(plan) {
   return plan.areas.filter((area) => area.kind === "lot").flatMap((lot) => {
     const ring = openRing(lot.ring);
     const box = orientedBox(ring);
-    return rowsAcross(box.width).flatMap((row) => rowStalls(box, ring, row)).map((stall) => ({ ...stall, lowCars: lot.lowCars !== false, at: (lx, lz) => boxPoint(box, [stall.centre[0] + lx, stall.centre[1] + stall.facing * lz]) }));
+    return rowsOf(box, ring).flatMap((row) => rowStalls(box, ring, row)).map((stall) => ({ ...stall, lowCars: lot.lowCars !== false, at: (lx, lz) => boxPoint(box, [stall.centre[0] + lx, stall.centre[1] + stall.facing * lz]) }));
   });
 }
 

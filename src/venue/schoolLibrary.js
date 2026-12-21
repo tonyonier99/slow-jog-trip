@@ -5,8 +5,19 @@ import { faceBox, facesOf, framedWindow, stations } from "./schoolFaces.js";
 // 規則見 docs/技術規範.md 第 9 節第 88、99 條。
 const storeyLows = (from = 0) => Array.from({ length: LIBRARY_BLOCK.storeys - from }, (_, index) => (index + from) * LIBRARY_BLOCK.storey + LIBRARY_BLOCK.window.sill);
 
+// 見 docs/技術規範.md 第 9 節第 169 條「圖資大樓」：設了 shade 就在每扇窗上方加一片水平遮陽板，沒設照舊。
+function shadeOver(face, [u, low], base) {
+  const { window, shade } = LIBRARY_BLOCK;
+  if (!shade) return [];
+  const half = window.width / 2 + shade.over;
+  const y = low + window.height + window.frame + shade.gap;
+  return [faceBox(shade.material, face, [u - half, u + half], [y, y + shade.thick], [base, base + shade.out])];
+}
+
+const libraryWindow = (face, spot, base) => [...framedWindow(face, spot, LIBRARY_BLOCK.window, base), ...shadeOver(face, spot, base)];
+
 function windowGrid(face, columns, from = 0, base = 0) {
-  return columns.flatMap((u) => storeyLows(from).flatMap((low) => framedWindow(face, [u, low], LIBRARY_BLOCK.window, base)));
+  return columns.flatMap((u) => storeyLows(from).flatMap((low) => libraryWindow(face, [u, low], base)));
 }
 
 function longColumns(length, skip) {
@@ -62,12 +73,14 @@ function bayPieces(face) {
     faceBox("frameWhite", face, [z0 - bay.cap.out, z1 + bay.cap.out], [bay.high, bay.high + bay.cap.thick], [0, bay.out + bay.cap.out]),
     ...[[z0, z0 + bay.columns], [z1 - bay.columns, z1]].map((span) => faceBox("libGrey", face, span, [0, bay.low], [bay.out - bay.columns, bay.out])),
     ...entrancePieces(face),
-    ...LIBRARY_BLOCK.bayColumns.flatMap((u) => storeyLows(1).flatMap((low) => framedWindow(face, [u, low], LIBRARY_BLOCK.window, bay.out))),
+    ...LIBRARY_BLOCK.bayColumns.flatMap((u) => storeyLows(1).flatMap((low) => libraryWindow(face, [u, low], bay.out))),
   ];
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 141 條（長向立面每兩列窗之間一道紅磚壁柱）。
+// 第 169 條「圖資大樓」：piers 設 null 就不加壁柱。
 function brickPiers(face, columns) {
+  if (!LIBRARY_BLOCK.piers) return [];
   const { everyOther, width, out } = LIBRARY_BLOCK.piers;
   return columns.slice(1).map((u, index) => (u + columns[index]) / 2).filter((_, index) => index % everyOther === everyOther - 1).map((u) => faceBox("brickTile", face, [u - width / 2, u + width / 2], [0, LIBRARY_BLOCK.wall], [0, out]));
 }

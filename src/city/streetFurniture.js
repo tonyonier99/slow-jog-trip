@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { CITY, FURNITURE, INSTANCES, TREE_LOOK, VENDING_LOOK } from "./cityConfig.js";
 import { part, placeInstances } from "./instances.js";
 import { segmentsOf } from "./planMath.js";
-import { EXPRESSWAY_LOOK, FURNITURE_METAL, LAMP_SHAPE, SIGNAL_SHAPE, VENDING_SHAPE } from "./furnitureConfig.js";
+import { CURVED_LAMP, EXPRESSWAY_LOOK, FURNITURE_METAL, LAMP_SHAPE, SIGNAL_SHAPE, VENDING_SHAPE } from "./furnitureConfig.js";
 import { PLANT_SIZES, TREE_LOD } from "./treeConfig.js";
 import { litterParts } from "./treeKit.js";
 import { plantGrandTrees, plantShrubs, plantStreetTrees } from "./plantPlanting.js";
@@ -22,6 +22,30 @@ function lampParts() {
     part(new THREE.CylinderGeometry(pole.top, pole.base, height, pole.sides), metal, [0, height / 2, 0]),
     part(new THREE.BoxGeometry(arm, thick, thick), metal, [arm / 2, height - armDrop, 0]),
     part(new THREE.BoxGeometry(...head), glow(light, lightGlow), [arm - headBack, height - headDrop, 0]),
+  ];
+}
+
+function armSegment([ax, ay], [bx, by], thick) {
+  const length = Math.hypot(bx - ax, by - ay);
+  return part(new THREE.BoxGeometry(length, thick, thick).rotateZ(Math.atan2(by - ay, bx - ax)), metal, [(ax + bx) / 2, (ay + by) / 2, 0]);
+}
+
+// 見 docs/技術規範.md 第 9 節第 176 條「193 縣道路燈」：桿子到彎臂起點，彎臂四分之一圓往外，燈頭在臂尾。
+function curvedLampParts() {
+  const height = CITY.lampHeight ?? FURNITURE.lampHeight;
+  const { pole, arm: thick, light, lightGlow } = LAMP_SHAPE;
+  const { radius, segments, head, headTilt } = CURVED_LAMP;
+  const foot = height - radius;
+  const joint = (index) => {
+    const angle = (index / segments) * (Math.PI / 2);
+    return [radius * (1 - Math.cos(angle)), foot + radius * Math.sin(angle)];
+  };
+  const joints = Array.from({ length: segments + 1 }, (_, index) => joint(index));
+  const [tipX, tipY] = joints[segments];
+  return [
+    part(new THREE.CylinderGeometry(pole.top, pole.base, foot, pole.sides), metal, [0, foot / 2, 0]),
+    ...joints.slice(1).map((point, index) => armSegment(joints[index], point, thick)),
+    part(new THREE.BoxGeometry(...head).rotateZ(-headTilt), glow(light, lightGlow), [tipX + head[0] / 2, tipY - head[1] / 2, 0]),
   ];
 }
 
@@ -100,7 +124,8 @@ function litter(placements, crown) {
 export function buildFurniture(plan, placed, loaded) {
   const group = new THREE.Group();
   group.add(
-    placeInstances(lampParts(), placed.lamps),
+    placeInstances(lampParts(), placed.lamps.filter((lamp) => !lamp.curve)),
+    placeInstances(curvedLampParts(), placed.lamps.filter((lamp) => lamp.curve)),
     placeInstances(signalParts(), placed.signals),
     ...plantStreetTrees(loaded.plants, placed.trees),
     ...litter(placed.trees.filter(littered), average(FURNITURE.treeCrown)),

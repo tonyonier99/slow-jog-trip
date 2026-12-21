@@ -39,11 +39,14 @@ function glowPlacements(plan, probe) {
 
 // 見 docs/技術規範.md 第 9 節第 94 條：CITY.signalPosts 把某個號誌點換成指定的幾支（位置與朝向）；沒設定照舊。
 const SIGNAL_MATCH = 1;
-const postsAt = ([x, z]) => (CITY.signalPosts ?? []).find(({ point }) => Math.hypot(point[0] - x, point[1] - z) < SIGNAL_MATCH)?.posts ?? null;
+const postsAt = ([x, z]) => (CITY.signalPosts ?? []).find(({ point, added }) => !added && Math.hypot(point[0] - x, point[1] - z) < SIGNAL_MATCH)?.posts ?? null;
+
+// 見 docs/技術規範.md 第 9 節第 160 條：signalPosts 標 added 的是圖資沒有號誌點、照照片補的柱子；沒設照舊。
+const addedPosts = () => (CITY.signalPosts ?? []).filter(({ added }) => added).flatMap(({ posts }) => posts);
 
 function signalPlacements(plan, probe) {
   const signals = plan.points.filter((point) => point.kind === "traffic_signals");
-  const fixed = signals.flatMap(({ at }) => postsAt(at) ?? []).map(({ at: [x, z], yaw }) => ({ x, z, yaw }));
+  const fixed = [...signals.flatMap(({ at }) => postsAt(at) ?? []), ...addedPosts()].map(({ at: [x, z], yaw }) => ({ x, z, yaw }));
   return [...fixed, ...signals
     .filter(({ at }) => !postsAt(at))
     .map(({ at: [x, z] }) => ({ x, z, road: probe.drivableRoadAt(x, z) }))

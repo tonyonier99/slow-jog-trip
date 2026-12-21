@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { CITY } from "../city/cityConfig.js";
-import { FAN_BARK, FAN_PALM, FAN_SKIRT } from "./palmConfig.js";
+import { FAN_BARK, FAN_PALM, FAN_SKIRT, FAN_ZONES } from "./palmConfig.js";
 
 const TAU = 2 * Math.PI;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
@@ -43,14 +43,23 @@ function tube(sink, axis, radii, sides, tintAt) {
   }
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 173 條：FAN_ZONES 框到的扇葉棕櫚改樹幹樣子；沒框到照舊。
+export function fanZoneOf(base) {
+  return (FAN_ZONES[CITY.venue] ?? []).find(({ clip: [x0, z0, x1, z1] }) => base[0] >= x0 && base[0] <= x1 && base[1] >= z0 && base[1] <= z1) ?? null;
+}
+
 export function trunkShape(base, seed, rings = FAN_PALM.trunk.rings) {
   const { trunk: spec } = FAN_PALM;
+  const zone = fanZoneOf(base);
   const height = between(spec.height, hash(seed, 1)) * (base[2] ?? 1);
-  const lean = between(spec.lean, hash(seed, 2));
+  const lean = between(zone?.lean ?? spec.lean, hash(seed, 2));
   const heading = hash(seed, 3) * TAU;
-  const axisAt = (share) => [base[0] + Math.cos(heading) * lean * share * share, height * share, base[1] + Math.sin(heading) * lean * share * share];
+  const bow = zone ? between(zone.bow, hash(seed, 8)) : 0;
+  const sway = (share) => bow * Math.sin(share * Math.PI * 2);
+  const axisAt = (share) => [base[0] + Math.cos(heading) * lean * share * share - Math.sin(heading) * sway(share), height * share, base[1] + Math.sin(heading) * lean * share * share + Math.cos(heading) * sway(share)];
   const shares = Array.from({ length: rings + 1 }, (_, ring) => ring / rings);
-  const radius = (share) => (share < spec.foot ? spec.base + (spec.mid - spec.base) * (share / spec.foot) : spec.mid + (spec.top - spec.mid) * ((share - spec.foot) / (1 - spec.foot)));
+  const { base: thick, foot, mid, top } = { ...spec, ...(zone?.radii ?? {}) };
+  const radius = (share) => (share < foot ? thick + (mid - thick) * (share / foot) : mid + (top - mid) * ((share - foot) / (1 - foot)));
   return { axis: shares.map(axisAt), radii: shares.map(radius), top: axisAt(1) };
 }
 
@@ -62,7 +71,7 @@ function trunk(sink, base, seed, sides) {
   const scar = bark.clone().multiplyScalar(spec.scar);
   if (!FAN_BARK[CITY.venue]) tube(sink, axis, radii, sides, (ring) => (ring % 2 === 0 ? bark : scar));
   const bootTop = add(top, [0, boot.length, 0]);
-  tube(sink, [top, bootTop], [spec.top, boot.radius], sides, () => new THREE.Color(boot.color));
+  tube(sink, [top, bootTop], [fanZoneOf(base)?.radii?.top ?? spec.top, boot.radius], sides, () => new THREE.Color(boot.color));
   return bootTop;
 }
 

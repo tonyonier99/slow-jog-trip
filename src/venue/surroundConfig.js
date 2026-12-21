@@ -84,7 +84,8 @@ export const TENNIS = Object.freeze({
 // 規則見 docs/技術規範.md 第 9 節第 35 條。
 export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5, gates: Object.freeze([Object.freeze({ at: Object.freeze([215.3, -184.4]), width: 3.2 })]) }), fengchia: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4, small: Object.freeze({ limited: Object.freeze(["basketball"]), maxArea: 1200 }) }) });
 
-export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06 }), meilun: Object.freeze({ height: 1.8, lift: 0.05, thick: 0.03, out: 0.06, sports: Object.freeze(["tennis", "basketball"]), panels: Object.freeze({ every: 2.5, hem: 0.07, seam: 0.05, proud: 2 }) }) });
+// 見 docs/技術規範.md 第 9 節第 175 條「人言北面圍網」：bare 是 [x0, z0, x1, z1]，B22 網球場南邊（車道側）只有黑色鐵網。
+export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06, bare: Object.freeze([Object.freeze([-92, 100, -30, 108])]) }), meilun: Object.freeze({ height: 1.8, lift: 0.05, thick: 0.03, out: 0.06, sports: Object.freeze(["tennis", "basketball"]), panels: Object.freeze({ every: 2.5, hem: 0.07, seam: 0.05, proud: 2 }) }) });
 
 export const VOLLEYBALL = Object.freeze({
   size: Object.freeze([18, 9]),
@@ -115,6 +116,9 @@ export const BENCH_FACING = Object.freeze({ reach: 30 });
 
 // 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：沒設定的城市照舊（球網只擋兩根柱、車只有頭尾兩個圓）。
 export const NET_STOPS = Object.freeze({ fengchia: Object.freeze({ every: 0.35 }) });
+
+// 見 docs/技術規範.md 第 9 節第 176 條「籃框圈」：籃框鐵圈的管面數與一圈的段數；沒列的場地照舊 6、28。
+export const HOOP_RING = Object.freeze({ default: Object.freeze({ tubeSides: 6, segments: 28 }), meilun: Object.freeze({ tubeSides: 4, segments: 18 }) });
 
 export const LOT_PARKED = Object.freeze({
   fengchia: Object.freeze({ car: 0.62, scooter: 0.18, bumpers: 3 }),

@@ -35,8 +35,10 @@ const BASE_ROADS = Object.freeze({
 });
 
 // 見 docs/技術規範.md 第 9 節第 124 條（CITY.roadLooks：個別地點改某一類道路的設定，例如車道寬；沒設定照舊）。
-const tunedRoad = ([kind, spec]) => [kind, CITY.roadLooks[kind] ? Object.freeze({ ...spec, ...CITY.roadLooks[kind] }) : spec];
-export const ROADS = CITY.roadLooks ? Object.freeze(Object.fromEntries(Object.entries(BASE_ROADS).map(tunedRoad))) : BASE_ROADS;
+// 第 169 條「小地圖」：roadsFor 給小地圖工具算任一地點的道路設定。
+const tunedRoad = (looks) => ([kind, spec]) => [kind, looks[kind] ? Object.freeze({ ...spec, ...looks[kind] }) : spec];
+export const roadsFor = (city) => (city.roadLooks ? Object.freeze(Object.fromEntries(Object.entries(BASE_ROADS).map(tunedRoad(city.roadLooks)))) : BASE_ROADS);
+export const ROADS = roadsFor(CITY);
 
 export const ROAD_DETAIL = Object.freeze({
   maxLanes: 6,

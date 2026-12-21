@@ -51,13 +51,15 @@ function colouredShape(ring, lift, colorHex, tile = 1, dense = 0) {
 }
 
 const shownRing = (ring, ground) => keptRing(openRing(ring), ground);
+// 見 docs/技術規範.md 第 9 節第 174 條。
+const slabKey = (kind) => (AREAS[kind].slab ? JSON.stringify(AREAS[kind].slab) : "");
 
 function areaMeshes(plan, look, pits, ground) {
   const groups = new Map();
   plan.areas.filter((area) => AREAS[area.kind] && usable(area)).forEach((area) => {
     const ring = shownRing(area.ring, ground);
     if (ring.length < MIN_RING_POINTS) return;
-    const key = `${areaTexture(area.kind)}|${Boolean(AREAS[area.kind].variety)}`;
+    const key = `${areaTexture(area.kind)}|${Boolean(AREAS[area.kind].variety)}|${slabKey(area.kind)}`;
     if (!groups.has(key)) groups.set(key, { kind: area.kind, shapes: [] });
     groups.get(key).shapes.push(colouredShape(ring, AREAS[area.kind].lift, areaTint(area.kind), areaTile(area.kind), AREAS[area.kind].dense));
   });

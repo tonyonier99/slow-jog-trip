@@ -1,7 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 85 條（各棟大樓牆面：牆色、磁磚分割、樓層線、窗框、女兒牆、落水管；顏色與尺寸照 sv/ 街景目測，是推測）。
 // tones 要跟該棟 look 的 tone 完全一樣才會套到（比對頂點色）。
 // 見 docs/技術規範.md 第 9 節第 113 條（第 118 條：理學牆色改成不偏黃）：各棟 lift 照街景照片背光面明度逐棟校正（第 110 條 keepShade 後整體偏暗）；逢甲智慧創新港自己一組粉紅磚色。
-import { LIB_NORTH } from "./campusModelConfig.js";
+import { LIB_NORTH, SCI_TONE } from "./campusModelConfig.js";
 
 const tile = (size, spec = {}) => Object.freeze({ size: Object.freeze(size), joint: 0.004, grout: 0.8, tone: 0.06, offset: 0.5, ...spec });
 const band = (color, height, shade = 0.75) => Object.freeze({ color, height, shade });
@@ -22,6 +22,7 @@ const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep:
 const SMALL_TILE = tile([0.23, 0.065], { joint: 0.004, grout: 0.84, tone: 0.05 });
 const MOSAIC = tile([0.1, 0.1], { joint: 0.003, grout: 0.88, tone: 0.04, offset: 0 });
 const WASH = tile([1.2, 0.8], { joint: 0.008, grout: 0.8, tone: 0.03, offset: 0 });
+const FORMWORK = tile([1.8, 0.9], { joint: 0.006, grout: 0.82, tone: 0.04, offset: 0 });
 
 // 見 docs/技術規範.md 第 9 節第 121 條「立面受光面」：資電牆底色去黃（受光面 b* +3.4，照片 +0.2）。
 const EE_COOL_BASE = 0xc4c7cb;
@@ -53,7 +54,11 @@ export const HALL_SKINS = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：圖書館原本沒有自己一組（灰），照 B64 白框白柱補一組；tones 要跟 campusLooks.js 的 LIBRARY.concrete 相同。
     // 第 123 條「圖書館西面上框」：背光的西面仍比照片灰，lift 4.18→5.4、底色再白。
     skin([0xd4d4cf], { name: "逢甲大學圖書館", base: 0xededea, grain: 0.05, tile: WASH, frame: 0x9fa4a7, parapet: parapet(0xf4f4f1), lift: 5.4 }),
-    // 見 docs/技術規範.md 第 9 節第 142 條「科航館」：R09 放大看是橫貼的淺灰白小口磚（不是第 139 條的大片石材分格）。
-    skin([0xf1f1ed], { name: "科學與航太館", base: 0xdfded9, grain: 0.05, tile: SMALL_TILE, band: band(0xcfcec8, 0.18), frame: 0xb2b6b9, parapet: parapet(0xe9e8e3), lift: 3.6 }),
+    // 見 docs/技術規範.md 第 9 節第 162 條「科航四面一致」。
+    skin([SCI_TONE], { name: "科學與航太館", base: 0xa9aaa5, grain: 0.07, tile: FORMWORK, band: band(0x8c8d88, 0.3), frame: 0x4f5458, parapet: parapet(0xb0b1ac, 0x8a8984), pipes: pipes(6, 0x8f918f), lift: 2.0 }),
+    // 見 docs/技術規範.md 第 9 節第 159 條「文華創意中心」：tones 跟 campusLooks.js 的 WENHWA 南北兩段相同；G1、B45 是淺灰清水模（模板分格）。
+    skin([0xb9bab5, 0xcfd0cb], { name: "文華創意中心", base: 0xc8c7c1, grain: 0.08, tile: FORMWORK, frame: 0x5f6467, parapet: parapet(0xd2d1cb, 0x8a8984), lift: 3.0 }),
+    // 見 docs/技術規範.md 第 9 節第 159 條「校內一層小屋」：tones 跟 generalLooks.js 的 CAMPUS_SHED_GREY 相同。
+    skin([0xc5c7c4], { name: "校內一層小屋", base: 0xe4e3de, grain: 0.05, frame: 0x8e9396, parapet: parapet(0xecebe6), lift: 3.4 }),
   ]),
 });
