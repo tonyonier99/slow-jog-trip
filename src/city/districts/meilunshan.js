@@ -82,7 +82,7 @@ const shedLook = (tin, index) => ({ ...NO_WINDOWS, match: Object.freeze({ all: t
 const homeLook = Object.freeze({ match: Object.freeze({ all: true }), roofKit: false, signs: false, shopFront: false, levels: SOUTH.homeLevels, wallTextures: SOUTH.homeWalls, tones: SOUTH.homeTones, windowWide: SOUTH.windowWide, windowTall: SOUTH.windowTall, roofColor: SOUTH.homeRoof, pitchedRoof: null, detail: SOUTH.homeDetail, id: "home", only: inSouth });
 
 const nearAny = (spots) => (source) => spots.some(([x, z]) => Math.hypot(centreOf(source)[0] - x, centreOf(source)[1] - z) < ANNEX.match);
-const annexLook = (spots, levels, roofColor, pitchedRoof, id) => Object.freeze({ match: Object.freeze({ all: true }), roofKit: false, signs: false, shopFront: false, levels, wallTextures: ANNEX.walls, tones: ANNEX.tones, windowWide: ANNEX.windowWide, windowTall: ANNEX.windowTall, roofColor, pitchedRoof, detail: NO_DETAIL, id, only: nearAny(spots) });
+const annexLook = (spots, levels, roofColor, pitchedRoof, id) => Object.freeze({ match: Object.freeze({ all: true }), roofKit: false, signs: false, shopFront: false, levels, wallTextures: ANNEX.walls, tones: ANNEX.tones, windowWide: ANNEX.windowWide, windowTall: ANNEX.windowTall, roofColor, pitchedRoof, detail: Object.freeze({ ...NO_DETAIL, ...ANNEX.detail }), canopies: ANNEX.canopies, id, only: nearAny(spots) });
 const ANNEXES = Object.freeze([annexLook(ANNEX.halls, ANNEX.hallLevels, ANNEX.roofColor, Object.freeze({ inset: 0.5, rise: ANNEX.roofRise }), "shrine-hall"), annexLook(ANNEX.porch, ANNEX.porchLevels, ANNEX.porchRoof, null, "shrine-porch")]);
 
 const nearLow = (source) => SOUTH.lowHomes.some(([x, z]) => Math.hypot(centreOf(source)[0] - x, centreOf(source)[1] - z) < SOUTH.lowMatch);

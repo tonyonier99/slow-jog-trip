@@ -55,7 +55,8 @@ export const WALK = Object.freeze({
   shoulder: 2.1,
   width: 4.2,
   kerb: Object.freeze({ width: 0.18, height: 0.14 }),
-  grate: Object.freeze({ size: Object.freeze([1.0, 0.45]), thick: 0.03, lift: 0.025, inset: 0.32 }),
+  // 規則見 docs/技術規範.md 第 9 節第 148 條（溝蓋近看：深色槽底＋鍍鋅鋼條與長邊框；沒設 bars 照舊一整塊）。
+  grate: Object.freeze({ size: Object.freeze([1.0, 0.45]), thick: 0.03, lift: 0.025, inset: 0.32, bars: Object.freeze({ count: 16, width: 0.026, rim: 0.05, rise: 0.004, metal: "steel" }) }),
   plazaReach: 2.5,
   sideStep: 4,
   median: Object.freeze({ kind: "green", edge: 2.9, every: 6, minWidth: 1.5, trees: Object.freeze({ step: 2, clear: 1.6 }) }),
@@ -147,7 +148,7 @@ export const EDGE = Object.freeze({
     palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([87, 53.76]), height: 1.1, roadWall: true }),
     // 規則見 docs/技術規範.md 第 9 節第 115 條。
     // 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島）。
-    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "canopy", scale: 1.55, squash: 0.62 }), dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }) }),
+    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "canopy", scale: 1.55, squash: 0.62 }), dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }), cuts: Object.freeze([Object.freeze({ slice: 0.75, ring: Object.freeze([[69.79, -230.65], [57.27, -240.63], [52.91, -235.15], [65.43, -225.17]].map((point) => Object.freeze(point))) })]) }),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（lineGaps：步道穿過民權路那段不畫邊線）。
     bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1, lineGaps: Object.freeze([Object.freeze([-54, -116, -26, -86])]) }),
     plantings: Object.freeze({
@@ -167,7 +168,7 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
         Object.freeze({ from: Object.freeze([105.5, -252.5]), to: Object.freeze([105.6, -252.6]), every: 5, scale: 1.6 }),
         Object.freeze({ from: Object.freeze([69.1, -240]), to: Object.freeze([79, -252.5]), every: 7, scale: 1.15 }),
-        Object.freeze({ from: Object.freeze([101, -281]), to: Object.freeze([119.6, -305]), every: 8, scale: 1.2 }),
+        Object.freeze({ from: Object.freeze([104.7, -285.7]), to: Object.freeze([119.6, -305]), every: 8, scale: 1.2 }),
         Object.freeze({ from: Object.freeze([116.0, -275.0]), to: Object.freeze([135.6, -300.3]), every: 6.4, scale: 1.05 }),
         Object.freeze({ from: Object.freeze([79.9, -227.6]), to: Object.freeze([97.1, -249.7]), every: 5.6, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([120.0, -243.9]), to: Object.freeze([128.7, -237.2]), every: 10, scale: 1.35, fullOnly: true, kit: "spread", pit: "soil" }),
@@ -175,7 +176,8 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([-150, -358]), to: Object.freeze([340, -358]), every: 13, scale: 1.25, fullOnly: true, clip: Object.freeze([-150, 140, -360, -356]) }),
         Object.freeze({ from: Object.freeze([-150, -358]), to: Object.freeze([340, -358]), every: 13, scale: 1.25, fullOnly: true, clip: Object.freeze([192, 340, -360, -356]) }),
         Object.freeze({ from: Object.freeze([170.1, -289.4]), to: Object.freeze([187.2, -275.5]), every: 7, scale: 1.2, kit: "spread", pit: "soil" }),
-        Object.freeze({ from: Object.freeze([163.7, -283.0]), to: Object.freeze([142.2, -256.7]), every: 8, scale: 1.15, kit: "spread", pit: "soil" }),
+        // 規則見 docs/技術規範.md 第 9 節第 148 條（圖資大樓東北面樹冠穿牆：離牆 2.8 → 5.3 公尺）。
+        Object.freeze({ from: Object.freeze([165.7, -281.5]), to: Object.freeze([144.2, -255.2]), every: 8, scale: 1.05, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([121.5, -236.1]), to: Object.freeze([143.2, -218.4]), every: 7, scale: 1.15, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([174.7, -258.6]), to: Object.freeze([151.9, -230.7]), every: 10, scale: 1.3, fullOnly: true, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([291.1, -246.2]), to: Object.freeze([222.0, -163.2]), every: 8, scale: 1.2, kit: "spread", pit: "soil" }),

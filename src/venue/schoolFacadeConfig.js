@@ -10,7 +10,8 @@ const OLD_BALCONY = 0.25;
 export const SCHOOL_FACADES = f({
   meilun: f({
     storey: 3.6,
-    corridor: f({ depth: 1.2, slab: 0.24, parapet: 0.8, wall: 0.14, rail: 1.1, bar: f([0.06, 0.05]), column: 0.42, every: 4.2, plinth: 0.9, parapetFace: "tile" }),
+    // 規則見 docs/技術規範.md 第 9 節第 148 條（走廊深 1.2 → 2.4、水塔放大）。
+    corridor: f({ depth: 2.4, slab: 0.24, parapet: 0.8, wall: 0.14, rail: 1.1, bar: f([0.06, 0.05]), column: 0.42, every: 4.2, plinth: 0.9, parapetFace: "tile" }),
     // 第 119 條：走廊柱旁落水管、近看材質（洗石子、油漆牆裙、樓板水痕），貼圖都是專案原有的。
     pipes: f({ every: 3, offset: 1, radius: 0.06, gap: 0.03, low: 0.12, sides: 8 }),
     closeUp: f({
@@ -40,8 +41,12 @@ export const SCHOOL_FACADES = f({
       f({ name: "仁愛樓", from: f([226.8, -257.9]), to: f([207.1, -234.2]), toward: INNER_SOUTH, levels: 2, parapet: OLD_BALCONY }),
       f({ name: "仁愛樓", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 2, parapet: OLD_BALCONY }),
     ]),
-    roofRails: f([f({ ring: f([f([223.3, -280.4]), f([277.0, -238.5]), f([283.7, -247.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04 })]),
-    tank: f({ radius: 0.75, height: 1.6, stand: 0.6, legs: 0.08, sides: 12 }),
+    // 見 docs/技術規範.md 第 9 節第 152 條（和平樓第 3 邊貼信義樓牆不立；信義樓外框照 plan.json）。
+    roofRails: f([
+      f({ ring: f([f([223.3, -280.4]), f([277.0, -238.5]), f([283.7, -247.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04, open: f([3]) }),
+      f({ ring: f([f([185.1, -322.8]), f([179.8, -315.9]), f([223.3, -280.4]), f([229.6, -287.9])]), levels: 5, height: 1.1, every: 1.5, post: 0.04 }),
+    ]),
+    tank: f({ radius: 1.05, height: 2.3, stand: 0.8, legs: 0.1, sides: 14 }),
     tanks: f([f({ at: f([190.6, -313.2]), levels: 5 }), f({ at: f([193.0, -311.2]), levels: 5 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([110.5, -219.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
     stairHouses: f([
       f({ at: f([219.5, -289.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.886, levels: 5 }),
@@ -59,7 +64,7 @@ export const SCHOOL_FACADES = f({
     porches: f([f({ corridor: 2, share: 0.5, width: 8.0, reach: 4.2, bulge: 1.3, low: 3.0, thick: 0.95, column: 0.36, columnSpread: 2.8, inset: 0.9, sides: 20, paint: "porchBrown", columnPaint: "tileColumn" })]),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（綜合大樓：入口上方每層弧形陽台照 campus_8；面草地那面三、四樓弧形外凸陽台＋深色窗帶照 campus_7）。
     bows: f([
-      f({ from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, span: f([6.1, 14.5]), near: 1.2, bulge: 0.9, floors: f([1, 2, 3, 4]), slab: 0.22, parapet: f({ height: 1.0, material: "tile" }), material: "white" }),
+      f({ from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, span: f([6.1, 14.5]), near: 2.4, bulge: 0.9, floors: f([1, 2, 3, 4]), slab: 0.22, parapet: f({ height: 1.0, material: "tile" }), material: "white" }),
       f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, span: f([3.6, 15.4]), near: 0, bulge: 1.6, floors: f([2, 3]), slab: 0.25, parapet: f({ height: 1.05, material: "pinkWall" }), glass: f({ material: "glass", inset: 0.25 }), material: "white", cap: f({ out: 0.3, thick: 0.35 }) }),
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（綜合大樓面草地那面兩根直通屋頂的淺綠玻璃圓柱樓梯間，照 campus_7；位置照照片比例推測）。

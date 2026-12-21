@@ -25,9 +25,10 @@ export const WALL_SKIN = Object.freeze({
   rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.75, calm: Object.freeze({ size: 0.05, from: 0.25, to: 0.9, share: 0.6, wide: 2.6, bump: 0.08 }), growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.68, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
   // C28 民宅院子的亂石砌擋土牆（見 docs/技術規範.md 第 9 節第 132 條）。
   masonry: Object.freeze({
-    course: 0.42, tilt: 0.6, wander: 2.6, sizes: pair(1.1, 1.9), seam: 0.025, mortar: 0x9a968b,
-    // 第 147 條：relief 0.25→0.1（路口石島在大太陽下近看一片黑白雜點）。
-    tint: 0xb3aea2, gain: 1.95, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.1,
+    // 第 150 條：照 E1、E3、C28 是深灰圓卵石砌在深色灰漿裡，改用卵石貼圖、層縫變細變暗（原本切石一層層像疊板）。
+    texture: "cobblestone_floor_08", course: 0.42, tilt: 0.9, wander: 2.6, sizes: pair(1.5, 2.1), seam: 0.01, mortar: 0x4a4843,
+    // 第 147 條：relief 0.25→0.1（路口石島在大太陽下近看一片黑白雜點）；第 150 條：0.1→0（層與層交界凹凸跳動成一道道亮白橫線）。
+    tint: 0x83817b, gain: 0.95, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.0,
     weep: Object.freeze({ every: 2.2, at: 0.38, radius: 0.045, color: 0x1b1a18, reach: 0.45, stain: 0.35 }),
     weeds: Object.freeze({ scale: 1.6, from: 0.35, edge: 0.12, reach: 0.9, dark: 0x2f3a20, light: 0x5d6b3a }),
   }),
@@ -105,7 +106,8 @@ const calmer = (depth) => Object.freeze({ ...SURFACE_GRIME.weather, streak: Obje
 // 牆頂欄杆與壓頂：柱與壓頂加雨痕、青苔與髒污（見 docs/技術規範.md 第 9 節第 111、116 條）。
 const RAIL_GRIME = Object.freeze({ texture: "concrete_wall_007", tile: 1.2, mean: 0.5, depth: 0.35, relief: 0.3 });
 export const RAIL_SKIN = Object.freeze({
-  post: Object.freeze({ texture: "white_stucco_02", tint: 0xe8e5dc, grime: skin("rail-post", RAIL_GRIME, { weather: calmer(0.5), topMoss: 0.5, bump: Object.freeze({ depth: 0.25, fade: pair(3, 9) }) }) }),
+  // 第 150 條：照 C31、C34 柱子是刷白的，提亮、雨痕減淡。
+  post: Object.freeze({ texture: "white_stucco_02", tint: 0xf4f2ec, grime: skin("rail-post", RAIL_GRIME, { weather: calmer(0.25), topMoss: 0.5, bump: Object.freeze({ depth: 0.25, fade: pair(3, 9) }) }) }),
   bar: Object.freeze({ texture: "painted_metal_004", tint: 0x94453e, roughness: 0.65 }),
   coping: skin("wall-coping", RAIL_GRIME, { weather: calmer(0.35), topMoss: 0.6, bump: Object.freeze({ depth: 0.25, fade: pair(3, 9) }) }),
 });
@@ -135,7 +137,7 @@ const slab = (size, jointDepth) => Object.freeze({
 });
 
 // 停車場切割縫：近看不要發黑；街景 C17 的縫很淡（見 docs/技術規範.md 第 9 節第 92、98 條）。
-export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0.05, fade: pair(3, 10) }) });
+export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0, fade: pair(3, 10) }) });
 // 殿前石板：花崗石小塊錯縫（貼圖自己的縫），不再另畫 1.6 公尺格線；深淺改成大片斑駁（見 docs/技術規範.md 第 9 節第 98 條）；兩色方格沿祠堂軸線（第 120 條）。
 export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }), checker: Object.freeze({ size: 0.9, angle: -0.9399, tone: pair(0.7, 1.05), each: pair(0.94, 1.05), joint: 0.025, seam: 0.4 }) });
 
@@ -154,6 +156,18 @@ export const SHRINE_PLASTER = Object.freeze({
   soffit: Object.freeze({ texture: "white_stucco_02", tint: 0x34504c, meters: 1.2 }),
   // 第 147 條：草坡的凹凸與深淺減半，近看不再像起毛的地毯。
   lawnBank: Object.freeze({ texture: "grass_006", tint: 0xb2c27c, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.3, relief: 0.15 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.08, fade: pair(3, 9) }) }) }),
+});
+
+// 公園步道（path）照 E8 是灰色 I 形連鎖磚，不再是一片素面淺灰：見 docs/技術規範.md 第 9 節第 150 條。
+export const PARK_PATHS = Object.freeze({
+  paving: Object.freeze({ texture: "concrete_pavers", tile: 1.3, tint: 0xc2c4c3 }),
+  path: Object.freeze({ surface: "paving" }),
+});
+
+// 坡地建築露出的地基（推測：清水模板混凝土、模板分割縫與繫件孔，頂上一道深色壓帶接牆，壓帶顏色壓暗也蓋住牆腳交界的閃爍）：見 docs/技術規範.md 第 9 節第 150 條。
+export const HILL_FOOTING = Object.freeze({
+  texture: "concrete_wall_008", tile: 2.4, tint: 0xc4c6c3, roughness: 0.92,
+  cap: Object.freeze({ height: 0.28, tint: 0x75736c, line: Object.freeze({ width: 0.02, depth: 0.45 }) }),
 });
 
 export const HOUSE_WEAR_LOOK = Object.freeze({

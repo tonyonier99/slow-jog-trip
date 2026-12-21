@@ -15,7 +15,8 @@ const ADMIN = Object.freeze({ white: 0xeeede8, pilaster: 0xf1f0eb });
 const ANNEX = Object.freeze({ wall: 0xa7b09f, mint: 0xa8c2b0, screen: 0xe4e6e0, hole: 0x3c4146, canopy: 0xa9aaa5 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：照 B64 西面上框是一道厚的白色框（原本 0.26 公尺灰色薄板看不出來）；照片柱子與上段牆也是白的，牆色 0xa7a8a4 調亮。
 // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面上框」：簷口再調白（照片 B64 上框近白）。
-const LIBRARY = Object.freeze({ concrete: 0xd4d4cf, brim: 0xf2f2ee, brimThick: 1.2 });
+// 見 docs/技術規範.md 第 9 節第 151 條「圖書館東面飛簷」：B66 東面紅磚翼頂只有薄壓簷，出挑 3.6 → 0.7。
+const LIBRARY = Object.freeze({ concrete: 0xd4d4cf, brim: 0xf2f2ee, brimThick: 1.2, eastFace: Object.freeze([1, 250]), eastBrim: 0.7 });
 // 見 docs/技術規範.md 第 9 節第 142 條「學思樓」：陽台板與樓梯塔改暖灰褐、窗改連續帶窗（R01 每層一整條深色帶窗）。
 const XUESI = Object.freeze({ shade: 0xb2ada1, tower: 0xbdb7aa, tone: 0xa9a8a3, stepsOn: 0, towerTop: 41, wingDetailAt: list(-252, -62), window: Object.freeze({ wide: 0.98, tall: 0.5 }) });
 // 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：主樓 12 層，南翼由北往南 9、9、7 層（層數在 campusMassConfig.js）。
@@ -100,7 +101,7 @@ export const CAMPUS_LOOKS = Object.freeze({
       wall: "brushed_concrete",
       tone: LIBRARY.concrete,
       window: Object.freeze({ wide: 0.95, tall: 0.9 }),
-      brim: Object.freeze({ out: 3.6, thick: LIBRARY.brimThick, drop: 0, color: LIBRARY.brim, back: 0.3 }),
+      brim: Object.freeze({ out: 3.6, thick: LIBRARY.brimThick, drop: 0, color: LIBRARY.brim, back: 0.3, trim: list({ near: LIBRARY.eastFace, out: LIBRARY.eastBrim }) }),
       roofTower: Object.freeze({ size: list(26, 6.5, 16), along: 0.5, color: LIBRARY.concrete, mast: null }),
       models: lifted(LIBRARY_MODELS),
     }),
@@ -126,12 +127,13 @@ export const CAMPUS_LOOKS = Object.freeze({
   ),
 });
 
-// 見 docs/技術規範.md 第 9 節第 80 條：文華創意中心在摩斯門（z −47～−31.5）斷開成南北兩段，原本 OSM 外框的第一點落在南段內所以被取代。
+// 見 docs/技術規範.md 第 9 節第 80 條：文華創意中心在摩斯門斷開成南北兩段，原本 OSM 外框的第一點落在南段內所以被取代。
+// 第 149 條「摩斯門比例」：通道寬 15.5→10（z −44.25～−34.25），兩段各往通道伸 2.75 公尺、沿原本的東西牆斜率。
 const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
 export const CAMPUS_ADDITIONS = Object.freeze({
   fengchia: Object.freeze([
-    Object.freeze({ name: WENHWA.northName, use: "university", levels: CAMPUS_LEVELS[WENHWA.northName], ring: ring([-271.86, -47.0], [-266.16, -47.0], [-267.9, -97.5], [-273.6, -97.3]) }),
-    Object.freeze({ name: "文華創意中心", use: "university", levels: CAMPUS_LEVELS.文華創意中心, ring: ring([-270.0, 13.0], [-263.9, 12.8], [-265.62, -31.5], [-271.33, -31.5]) }),
+    Object.freeze({ name: WENHWA.northName, use: "university", levels: CAMPUS_LEVELS[WENHWA.northName], ring: ring([-271.77, -44.25], [-266.07, -44.25], [-267.9, -97.5], [-273.6, -97.3]) }),
+    Object.freeze({ name: "文華創意中心", use: "university", levels: CAMPUS_LEVELS.文華創意中心, ring: ring([-270.0, 13.0], [-263.9, 12.8], [-265.73, -34.25], [-271.41, -34.25]) }),
     Object.freeze({ name: "學思樓", use: "university", levels: CAMPUS_LEVELS.學思樓, inPlace: true, ring: XUESI_BAR }),
     ...XUESI_WING.map(({ name, ring: wing }) => Object.freeze({ name, use: "university", levels: CAMPUS_LEVELS[name], ring: wing })),
     ...EE_SPLIT,

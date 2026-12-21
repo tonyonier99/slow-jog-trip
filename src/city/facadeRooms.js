@@ -81,9 +81,15 @@ facadeMirror = pane * homeWindow * (1.0 - frosted) * (1.0 - cover * 0.9) * (1.0 
 #endif
 `;
 
-export const GLASS_ROUGH = `roughnessFactor = mix(roughnessFactor, mix(${f(GLASS.roughness[0])}, ${f(GLASS.roughness[1])}, facadePane), facadeGlass);`;
+// 見 docs/技術規範.md 第 9 節第 148 條「走廊玻璃」：城市設了 glassMirror 才改；沒設時兩段字串跟原本一字不差。
+const TUNE = CITY.glassMirror;
+export const GLASS_MIRROR = TUNE ? `facadeMirror *= ${f(TUNE.mirror)};` : "";
+export const GLASS_MIRROR_KEY = TUNE ? `-mirror${f(TUNE.mirror)}-${f(TUNE.metal)}` : "";
+const GLASS_BASE_METAL = TUNE ? f(TUNE.metal) : "0.55";
 
-export const GLASS_METAL = "metalnessFactor = mix(mix(metalnessFactor, 0.55, facadeGlass), 1.0, facadeMirror);";
+export const GLASS_ROUGH =`roughnessFactor = mix(roughnessFactor, mix(${f(GLASS.roughness[0])}, ${f(GLASS.roughness[1])}, facadePane), facadeGlass);`;
+
+export const GLASS_METAL = `metalnessFactor = mix(mix(metalnessFactor, ${GLASS_BASE_METAL}, facadeGlass), 1.0, facadeMirror);`;
 
 export const GLASS_NORMAL = `
 normal = normalize(mix(normal, nonPerturbedNormal, facadeGlass));

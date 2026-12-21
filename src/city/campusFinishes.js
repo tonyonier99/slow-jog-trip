@@ -19,9 +19,9 @@ float finNoise(vec2 p) {
   vec2 b = smoothstep(0.0, 1.0, fract(p));
   return mix(mix(finHash(c), finHash(c + vec2(1.0, 0.0)), b.x), mix(finHash(c + vec2(0.0, 1.0)), finHash(c + vec2(1.0, 1.0)), b.x), b.y);
 }
-vec3 finTiles(vec3 col, vec2 uv, vec2 size, float joint, float grout, float tone) {
+vec3 finTiles(vec3 col, vec2 uv, vec2 size, float joint, float grout, float tone, float offset) {
   float row = floor(uv.y / size.y);
-  float x = uv.x / size.x + 0.5 * mod(row, 2.0);
+  float x = uv.x / size.x + offset * mod(row, 2.0);
   vec2 l = vec2(fract(x) * size.x, fract(uv.y / size.y) * size.y);
   float d = min(min(l.x, size.x - l.x), min(l.y, size.y - l.y));
   float aa = max(length(fwidth(uv)) * 0.6, 0.0004);
@@ -35,11 +35,13 @@ vec3 finTiles(vec3 col, vec2 uv, vec2 size, float joint, float grout, float tone
 
 const matchOf = (finish) => finish.colors.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");
 
+// 見 docs/技術規範.md 第 9 節第 149 條「圖書館北面實牆」：offset 是上下排錯開的比例（磚 0.5、清水模板 0 對縫）；沒設 0.5。
+const BOND = 0.5;
 function tileCase(finish) {
-  const { size: [w, h], joint, grout, tone, streak } = finish;
+  const { size: [w, h], joint, grout, tone, streak, offset = BOND, flat = false } = finish;
   return `if (finUpright && (${matchOf(finish)})) {
-    diffuseColor.rgb = finTiles(diffuseColor.rgb, finUv, vec2(${f(w)}, ${f(h)}), ${f(joint)}, ${f(grout)}, ${f(tone)});
-    diffuseColor.rgb *= 1.0 - ${f(streak)} * smoothstep(0.55, 0.9, finNoise(vec2(finUv.x * 2.3, finUv.y * 0.35)));
+    diffuseColor.rgb = finTiles(diffuseColor.rgb, finUv, vec2(${f(w)}, ${f(h)}), ${f(joint)}, ${f(grout)}, ${f(tone)}, ${f(offset)});
+    diffuseColor.rgb *= 1.0 - ${f(streak)} * smoothstep(0.55, 0.9, finNoise(vec2(finUv.x * 2.3, finUv.y * 0.35)));${flat ? "\n    finPlain = true;" : ""}
   }`;
 }
 
@@ -47,7 +49,7 @@ function stoneCase(finish) {
   const { size: [w, h], joint, grout, tone, rise, nosing, dirt } = finish;
   return `if (${matchOf(finish)}) {
     vec2 stoneUv = finUpright ? finUv : vFinPos.xz;
-    diffuseColor.rgb = finTiles(diffuseColor.rgb, stoneUv, vec2(${f(w)}, ${f(h)}), ${f(joint)}, ${f(grout)}, ${f(tone)});
+    diffuseColor.rgb = finTiles(diffuseColor.rgb, stoneUv, vec2(${f(w)}, ${f(h)}), ${f(joint)}, ${f(grout)}, ${f(tone)}, ${f(BOND)});
     diffuseColor.rgb *= 0.94 + 0.12 * finNoise(stoneUv * 3.1);
     if (finUpright) {
       float inRise = fract(vFinPos.y / ${f(rise)}) * ${f(rise)};
@@ -57,10 +59,19 @@ function stoneCase(finish) {
   }`;
 }
 
-const caseOf = (finish) => (finish.kind === "stone" ? stoneCase(finish) : tileCase(finish));
+// 見 docs/技術規範.md 第 9 節第 149 條「玻璃近看像粉刷」：plain 把牆面貼圖的顆粒拿掉，只留頂點色乘固定亮度。
+const plainCase = (finish) => `if (${matchOf(finish)}) {
+    diffuseColor.rgb = diffuse * vColor.rgb * ${f(finish.level)};
+    finPlain = true;
+  }`;
+const PLAIN_NORMAL = "if (finPlain) normal = nonPerturbedNormal;";
+
+const CASES = Object.freeze({ stone: stoneCase, plain: plainCase });
+const caseOf = (finish) => (CASES[finish.kind] ?? tileCase)(finish);
 
 function body(finishes) {
   return `
+bool finPlain = false;
 if (vFacade.x <= 0.0) {
   bool finUpright = abs(vFinNormal.y) < 0.5;
   vec2 finUv = vec2(dot(vFinPos.xz, normalize(vec2(-vFinNormal.z, vFinNormal.x) + vec2(0.00001))), vFinPos.y);
@@ -72,7 +83,8 @@ if (vFacade.x <= 0.0) {
 function withFinishes(material, finishes) {
   return extendShader(material, "campus-finishes", (shader) => {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
-    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", HEAD), "#include <color_fragment>", body(finishes));
+    const colored = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", HEAD), "#include <color_fragment>", body(finishes));
+    shader.fragmentShader = injectAfter(colored, "#include <normal_fragment_maps>", PLAIN_NORMAL);
   });
 }
 

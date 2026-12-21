@@ -28,7 +28,8 @@ export const GYM_DRUM = Object.freeze({
   sides: QUALITY.id === "high" ? 40 : 16,
   slab: Object.freeze({ thick: 0.38, out: 1.5, material: "roofWhite" }),
   band: Object.freeze({ height: 1.0, out: 0.12, material: "skinStained" }),
-  rail: Object.freeze({ height: 1.05, thick: 0.06, back: 0.12, material: "gridRail" }),
+  // 欄杆高度見 docs/技術規範.md 第 9 節第 149 條「欄杆高度」。
+  rail: Object.freeze({ height: 1.1, thick: 0.06, back: 0.12, material: "gridRail" }),
   planter: Object.freeze({ height: 0.45, width: 0.5, material: "concrete" }),
   columns: Object.freeze({ count: QUALITY.id === "high" ? 9 : 6, sides: QUALITY.id === "high" ? 12 : 8, radius: 0.42, material: "concrete" }),
   crown: Object.freeze({ height: 1.3, out: 0.4 }),
@@ -48,7 +49,8 @@ export const GYM_STAIR = Object.freeze({
   storeys: Object.freeze([0, 1]),
   waist: 0.2,
   stringer: Object.freeze([0.16, 0.42]),
-  rail: Object.freeze({ height: 1.05, cap: 0.05, post: 0.05, postEvery: 1.6, material: "gridRail", capMaterial: "roofWhite" }),
+  // 欄杆高度見 docs/技術規範.md 第 9 節第 149 條「欄杆高度」。
+  rail: Object.freeze({ height: 0.9, cap: 0.05, post: 0.05, postEvery: 1.6, material: "gridRail", capMaterial: "roofWhite" }),
   material: "concrete",
 });
 
@@ -81,7 +83,8 @@ export const GYM_SKIN = Object.freeze({
   inset: 1.4,
   minGap: 2,
   band: Object.freeze({ slab: 0.8, planter: 0.45, out: 0.7, material: "skinStained" }),
-  rail: Object.freeze({ height: 1.05, back: 0.15, material: "gridRail", capMaterial: "roofWhite", cap: 0.05 }),
+  // 欄杆高度見 docs/技術規範.md 第 9 節第 149 條「欄杆高度」。
+  rail: Object.freeze({ height: 1.1, back: 0.15, material: "gridRail", capMaterial: "roofWhite", cap: 0.05 }),
   louver: Object.freeze({ at: 0.62, thick: 0.14, out: 1.1, material: "concrete" }),
   greens: Object.freeze({ share: 0.9, levels: 2, sides: Object.freeze([1, -1]) }),
   stained: Object.freeze({
@@ -113,7 +116,7 @@ export const RENYAN = Object.freeze({
     gable: 3,
     crownShare: 0.16,
     oculus: Object.freeze({ radius: 0.55, ring: 0.14, lift: 1.25, rim: "skinCream", face: "archDark", sides: 28 }),
-    loggia: Object.freeze({ height: 2.5, openings: 3, pier: 0.7, proud: 0.32, rail: 1.05, railThick: 0.08, material: "archDark", railMaterial: "roofWhite" }),
+    loggia: Object.freeze({ height: 2.5, openings: 3, pier: 0.7, proud: 0.32, rail: 1.1, railThick: 0.08, material: "archDark", railMaterial: "roofWhite" }),
     slots: Object.freeze({ height: 3, openings: 4, pier: 0.9, proud: 0.32, rail: 0, railThick: 0, gap: 0.4, material: "archDark", railMaterial: "roofWhite" }),
   }),
   jambs: Object.freeze({ width: 0.2, proud: 0.06, over: 0.15, material: "skinCream" }),

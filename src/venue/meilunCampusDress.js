@@ -18,6 +18,15 @@ const gymBed = (t0, t1) => ({ look: "concrete", capped: true, ring: line(gymPoin
 const gymHedge = (t0, t1) => ({ line: line(gymPoint(t0 + 0.4, (GYM_FACE.near + GYM_FACE.far) / 2), gymPoint(t1 - 0.4, (GYM_FACE.near + GYM_FACE.far) / 2)), ...BED });
 const GYM_BEDS = Object.freeze([[8, 20], [30, 42]]);
 
+// 規則見 docs/技術規範.md 第 9 節第 148 條（信義樓前中庭花台：方塊綠籬，位置推測）。
+const XINYI_FACE = Object.freeze({ from: at(179.8, -315.9), along: at(0.775, 0.632), out: at(-0.632, 0.775), near: 6.0, far: 7.6 });
+const xinyiPoint = (t, o) => at(XINYI_FACE.from[0] + XINYI_FACE.along[0] * t + XINYI_FACE.out[0] * o, XINYI_FACE.from[1] + XINYI_FACE.along[1] * t + XINYI_FACE.out[1] * o);
+const XINYI_HEDGE = Object.freeze({ box: Object.freeze({ width: 1.0, height: 0.95 }) });
+const xinyiBed = ([t0, t1]) => ({ look: "concrete", capped: true, boxHedge: XINYI_HEDGE, ring: line(xinyiPoint(t0, XINYI_FACE.near), xinyiPoint(t0, XINYI_FACE.far), xinyiPoint(t1, XINYI_FACE.far), xinyiPoint(t1, XINYI_FACE.near)) });
+const XINYI_BEDS = Object.freeze([[5, 15], [19, 29], [33, 41]]);
+const FACING_COURTYARD = -0.684;
+const XINYI_SEATS = Object.freeze({ out: 8.5, along: Object.freeze([10, 24, 37]), bin: 17 });
+
 export const MEILUN_CAMPUS_SITES = list(
   { view: 55, benches: list(seat(194.5, -138.3, FACING_GYM), seat(200.0, -144.3, FACING_GYM), seat(205.4, -150.3, FACING_GYM)), bins: list(at(210.8, -156.2)) },
   { view: 50, benches: list(seat(210.8, -207.2, FACING_COURT), seat(229.8, -230.4, FACING_COURT)), bins: list(at(208.0, -183.0)) },
@@ -28,4 +37,10 @@ export const MEILUN_CAMPUS_SITES = list(
     lawnDress: list({ circles: NONE, stones: list({ from: at(92, -202), to: at(114, -184), count: 11 }), paths: NONE }),
   },
   { view: 50, planters: list(...GYM_BEDS.map(([t0, t1]) => gymBed(t0, t1))), hedges: list(...GYM_BEDS.map(([t0, t1]) => gymHedge(t0, t1))) },
+  {
+    view: 50,
+    planters: list(...XINYI_BEDS.map(xinyiBed)),
+    benches: list(...XINYI_SEATS.along.map((t) => seat(...xinyiPoint(t, XINYI_SEATS.out), FACING_COURTYARD))),
+    bins: list(xinyiPoint(XINYI_SEATS.bin, XINYI_SEATS.out)),
+  },
 );

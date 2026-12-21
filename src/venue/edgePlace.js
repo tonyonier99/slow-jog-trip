@@ -256,7 +256,7 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const verge = steps.map((at) => [offsetAt(at, edgeFromLane), offsetAt(at, kerbAt)]);
   const plaza = [ends[0], ends[1], ...[1, 0].map((index) => offsetAt(endMarks[index], kerbAt + width - WALK.plazaReach))];
   const treeReach = QUALITY.id === "low" ? laneSpec.beyond : laneSpec.treesBeyond ?? laneSpec.beyond;
-  const median = openedMedian(far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] }, laneSpec.open);
+  const median = cutMedian(openedMedian(far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] }, laneSpec.open), laneSpec.cuts);
   const verges = vergeOf(offsetAt, endMarks, project(near.line, sums, [frame.x, frame.z]));
   const medianKerbs = laneSpec.medianKerb ? kerbsAround(median.rings) : [];
   const look = laneSpec.median;
@@ -289,10 +289,14 @@ function slicedAcross(rings, open) {
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 115 條。
+const centre = (ring) => ring.reduce(([x, z], [px, pz]) => [x + px / ring.length, z + pz / ring.length], [0, 0]);
+
+// 見 docs/技術規範.md 第 9 節第 152 條（lane.cuts：側街穿過分隔島的地方整段拿掉，不鋪開口；沒設定照舊）。
+const cutMedian = (median, cuts = []) => cuts.reduce((kept, cut) => ({ ...kept, rings: slicedAcross(kept.rings, cut).filter((ring) => !insideRing(...centre(ring), cut.ring)), trees: kept.trees.filter(([x, z]) => !insideRing(x, z, cut.ring)) }), median);
+
 function openedMedian({ rings: whole, trees }, open) {
   if (!open) return { rings: whole, trees, opening: null };
   const rings = slicedAcross(whole, open);
-  const centre = (ring) => ring.reduce(([x, z], [px, pz]) => [x + px / ring.length, z + pz / ring.length], [0, 0]);
   const opened = (ring) => insideRing(...centre(ring), open.ring);
   return { rings: rings.filter((ring) => !opened(ring)), trees: trees.filter(([x, z]) => !insideRing(x, z, open.ring)), opening: { rings: rings.filter(opened), hole: open.ring } };
 }

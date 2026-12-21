@@ -22,7 +22,8 @@ export const ROAD_MARKS = Object.freeze({
   yellow: 0xd9a628,
   step: 4,
   lane: Object.freeze({ width: 0.1, inset: 0.3, along: HILL_ROAD, reach: 3 }),
-  street: Object.freeze({ edge: Object.freeze({ width: 0.12, inset: 0.1 }), centre: Object.freeze({ width: 0.1, gap: 0.12 }) }),
+  // 第 150 條：照 C31、E6 白邊線離路緣約 0.25 公尺（原 0.1，貼在路邊）。
+  street: Object.freeze({ edge: Object.freeze({ width: 0.12, inset: 0.25 }), centre: Object.freeze({ width: 0.1, gap: 0.12 }) }),
   grid: Object.freeze({ width: 0.12, spacing: 1.6 }),
   grids: Object.freeze([
     Object.freeze({ road: point(87.7, 65.1), length: 15, width: 6 }),

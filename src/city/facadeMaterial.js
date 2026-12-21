@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { injectAfter as after } from "../shaderInject.js";
 import { CITY, FACADE } from "./cityConfig.js";
 import { districtTextures } from "./districts/index.js";
-import { GLASS_METAL, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD, ROOM_LOOK, ROOM_VERTEX_BODY, ROOM_VERTEX_HEAD, roomGlow } from "./facadeRooms.js";
+import { GLASS_METAL, GLASS_MIRROR, GLASS_MIRROR_KEY, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD, ROOM_LOOK, ROOM_VERTEX_BODY, ROOM_VERTEX_HEAD, roomGlow } from "./facadeRooms.js";
 import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
 import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
@@ -161,6 +161,7 @@ if (vFacade.x > 0.0) {
     fill = mix(fill, frame, mullion);
     ${ROOM_LOOK}
     ${VARY_MIRROR}
+    ${GLASS_MIRROR}
     float sill = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.035, low);
     float sillShade = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.1, low - 0.035);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.7), sill);
@@ -230,7 +231,7 @@ function wallMaterial(textures, name, night) {
     fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
     shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${BRIGHT_KEY}${plinth.key}${turn.key}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${BRIGHT_KEY}${plinth.key}${turn.key}${GLASS_MIRROR_KEY}`;
   return material;
 }
 

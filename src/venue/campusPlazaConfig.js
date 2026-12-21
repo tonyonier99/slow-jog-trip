@@ -167,9 +167,11 @@ export const RENYAN_DAIS = Object.freeze({
   walled: Object.freeze(["south", "west", "east"]),
   wall: Object.freeze({ look: "redTile", thick: 0.3 }),
   coping: Object.freeze({ look: "granite", height: 0.06, over: 0.03 }),
-  stair: Object.freeze({ rise: 0.15, run: 0.35, look: "mosStep" }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「階梯尺寸」：級高 0.15、級深 0.35 → 0.30；「人言平台台階」：深灰 mosStep 的踢面背光時整條全黑，改跟壓頂同一種淺花崗石（推測）。
+  stair: Object.freeze({ rise: 0.15, run: 0.3, look: "granite" }),
   stairs: list({ side: "south", span: span(-60.5, -49.5) }, { side: "west", span: span(172.6, 180) }, { side: "east", span: span(164.5, 171.5) }),
-  rail: Object.freeze({ look: "steel", height: 0.9, every: 1.6, post: 0.03, sides: 8, bar: 0.045, bars: Object.freeze([0.5, 1]), inset: 0.18 }),
+  // 平台邊高差 0.9 公尺屬開放邊，欄杆高度見 docs/技術規範.md 第 9 節第 149 條「欄杆高度」。
+  rail: Object.freeze({ look: "railSteel", height: 1.1, every: 1.6, post: 0.03, sides: 8, bar: 0.045, bars: Object.freeze([0.5, 1]), inset: 0.18 }),
   railed: list({ side: "south", span: span(-84, -60.5) }, { side: "south", span: span(-49.5, -22) }, { side: "west", span: span(142, 172.6) }, { side: "west", span: span(180, 195) }, { side: "east", span: span(142, 164.5) }, { side: "east", span: span(171.5, 195) }),
   hedge: Object.freeze({ line: line([-48.3, 194.1], [-27.1, 194.1]), scale: 0.75, lift: 0 }),
   // 見 docs/技術規範.md 第 9 節第 139 條「人言平台」：B73 台階西側牆頂後是一整排綠籬（原本只有東側）。

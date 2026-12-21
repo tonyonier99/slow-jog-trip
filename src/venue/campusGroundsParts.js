@@ -117,15 +117,17 @@ function porchGlass() {
 export const porchPieces = () => [...porchFrame(), ...porchGlass()];
 
 export function nameWallPieces() {
-  const { stone, plinth } = NAME_WALL;
+  const { stone, plinth, rear } = NAME_WALL;
   const back = -plinth[2] / 2 + stone[2] / 2 + 0.1;
-  return [box("redTile", plinth, [0, 0, 0]), box("darkStone", stone, [0, plinth[1], back]), letterPlate("wallName", back + stone[2] / 2)];
+  const cladding = box(rear.look, [stone[0] + rear.thick * 2, stone[1] + rear.thick, rear.thick], [0, plinth[1], back - stone[2] / 2 - rear.thick / 2]);
+  return [box("redTile", plinth, [0, 0, 0]), box("darkStone", stone, [0, plinth[1], back]), cladding, letterPlate("wallName", back + stone[2] / 2)];
 }
 
+// 見 docs/技術規範.md 第 9 節第 148 條「布告欄背面」：有公告的那面，背面也是絨布板。
 function boardFace(notice) {
   const { width, height, bottom, depth } = BOARD;
-  if (!notice) return box("boardFace", [width, height, 0.01], [0, bottom, depth / 2 + 0.005]);
-  return plate(NOTICE_BOARD.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012]);
+  if (!notice) return [box("boardFace", [width, height, 0.01], [0, bottom, depth / 2 + 0.005])];
+  return [plate(NOTICE_BOARD.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012]), box("noticeBack", [width, height, 0.01], [0, bottom, -depth / 2 - 0.005])];
 }
 
 export function boardPieces(notice = false) {
@@ -135,7 +137,7 @@ export function boardPieces(notice = false) {
     box("concrete", bed, [0, 0, 0]),
     ...[-1, 1].map((side) => post("white", stand.radius, tall, [side * (width / 2 - stand.inset), 0, -depth], stand.sides)),
     box("white", [width + frame * 2, height + frame * 2, depth], [0, bottom - frame, 0]),
-    boardFace(notice),
+    ...boardFace(notice),
     box("white", [width + frame * 2 + 0.1, header, depth + 0.06], [0, bottom + height + frame, 0]),
   ];
 }

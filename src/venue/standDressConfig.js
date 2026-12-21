@@ -43,6 +43,8 @@ export const GRIME = Object.freeze({
   streak: Object.freeze({ alpha: Object.freeze([0.25, 0.75]), reach: Object.freeze([0.35, 1]), midShare: 0.55 }),
   splash: Object.freeze({ height: 0.55, alpha: Object.freeze([0.3, 0.6]), mid: Object.freeze([0.2, 0.6]) }),
   drip: 1.4,
+  // 見 docs/技術規範.md 第 9 節第 152 條「看台污漬片」：翼部背牆外面離座位最後一排的距離（牆厚）。
+  wingBack: 0.3,
   salt: 61,
 });
 

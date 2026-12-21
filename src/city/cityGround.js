@@ -54,6 +54,6 @@ export function dressGround(world, prepared, report) {
   pinBuildings(parts, prepared.ground.sites);
   drapeParts(parts, prepared.ground.field);
   const group = new THREE.Group();
-  group.add(buildFootings(prepared.ground.sites), buildLedgeWalls(prepared.ground.edges, CITY.ground.wall, CITY.ground.rail, world.kit.textures), buildStairs(prepared.ground.runs), buildStatueSite(CITY.statue, loadModel, report, CITY.signFaces), buildForest(prepared.ground.forest, world.kit.loaded.plants, CITY.forest), buildRoadside(CITY.roadside, world.kit.textures), buildVerge(prepared.plan, CITY.verge, world.kit.textures), buildFlowerSpray(CITY.flowerSpray, prepared.ground.forest?.shrubs, report), buildHillProps(CITY.hillSigns, CITY.hillProps, CITY.signFaces, world.kit.textures));
+  group.add(buildFootings(prepared.ground.sites, world.kit.textures), buildLedgeWalls(prepared.ground.edges, CITY.ground.wall, CITY.ground.rail, world.kit.textures), buildStairs(prepared.ground.runs), buildStatueSite(CITY.statue, loadModel, report, CITY.signFaces), buildForest(prepared.ground.forest, world.kit.loaded.plants, CITY.forest), buildRoadside(CITY.roadside, world.kit.textures), buildVerge(prepared.plan, CITY.verge, world.kit.textures), buildFlowerSpray(CITY.flowerSpray, prepared.ground.forest?.shrubs, report), buildHillProps(CITY.hillSigns, CITY.hillProps, CITY.signFaces, world.kit.textures));
   return group;
 }

@@ -10,7 +10,7 @@ const L = M.looks;
 const HALF = M.gap / 2;
 const ROOF_LOOK = QUALITY.id === "low" ? L.glass : L.roof;
 const PLAZA_TOP = M.steps.rise * M.steps.count;
-const STREET_SPAN = Object.freeze([-HALF - 0.55, M.pots[M.pots.length - 1].at[0] + 1.3]);
+const STREET_SPAN = Object.freeze([M.street, M.pots[M.pots.length - 1].at[0] + 1.3]);
 
 function worldOf({ at, yaw }) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
@@ -32,7 +32,15 @@ function streetSteps() {
 function plazaSlabs() {
   const front = span(STREET_SPAN);
   const back = M.inner.door + M.walls.thick;
-  return [box(L.tile, [front.width, PLAZA_TOP, M.steps.from], [front.mid, 0, M.steps.from / 2]), box(L.tile, [M.gap, PLAZA_TOP, -back], [0, 0, back / 2])];
+  return [
+    ...skinnedSlab([front.width, M.steps.from], [front.mid, M.steps.from / 2]),
+    ...skinnedSlab([M.gap, -back], [0, back / 2]),
+  ];
+}
+
+function skinnedSlab([width, depth], [x, z]) {
+  const { skin } = M.plaza;
+  return [box(L.step, [width, PLAZA_TOP - skin, depth], [x, 0, z]), box(L.tile, [width, skin, depth], [x, PLAZA_TOP - skin, z])];
 }
 
 const BAND_THICK = 0.004;

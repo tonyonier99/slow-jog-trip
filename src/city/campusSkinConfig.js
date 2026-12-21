@@ -11,8 +11,11 @@ const pipes = (every, color = 0x8d8f8e) => Object.freeze({ every, width: 0.11, c
 export const HALL_WEAR = Object.freeze({ streakShare: 0.3 });
 const HALL_PLINTH = Object.freeze({ height: 0.45, color: 0x8f8c86, lip: 0.03, lipShade: 0.7, grain: 0.12 });
 // 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：掛在牆上的零件（柱、上框）沒有牆面座標，套不到上面的 skin，也逃不出立面的亮度壓縮；認頂點色後只乘 lift。
+// 見 docs/技術規範.md 第 9 節第 151 條「育樂館上半牆」：整層窗下牆板沒有牆面座標（aFacade 0），走零件提亮；色要跟 campusHallLooks.js 的 REC_PANEL.color 相同。
+export const REC_PANEL_TONE = 0xcfd2d2;
+const REC_PANEL_LIFT = 2.6;
 export const MODEL_LIFTS = Object.freeze({
-  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 })]),
+  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 }), Object.freeze({ tones: Object.freeze([LIB_NORTH.flank]), lift: 1.45 }), Object.freeze({ tones: Object.freeze([REC_PANEL_TONE]), lift: REC_PANEL_LIFT })]),
 });
 const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep: 0.35, grain: 0, tile: null, band: null, parapet: null, pipes: null, plinth: HALL_PLINTH, lift: 1.72, ...spec });
 

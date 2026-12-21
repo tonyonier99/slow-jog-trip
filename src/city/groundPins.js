@@ -1,6 +1,8 @@
 // 規則見 docs/技術規範.md 第 9 節第 72 條：建築整棟用同一個底高（不跟著坡度歪），坡下那側露出的地基另外補一圈。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { extendShader, injectAfter } from "../shaderInject.js";
+import { CITY } from "./cityConfig.js";
 import { GROUND } from "./groundConfig.js";
 import { surfaceAt } from "./groundHeight.js";
 import { distanceToSegment, insideRing, openRing } from "./planMath.js";
@@ -83,27 +85,57 @@ export function pinBuildings(parts, sites) {
   });
 }
 
-function skirtWall(a, b, level) {
+function skirtSpan(a, b, level) {
   const { dig, rise, minShow } = GROUND.footing;
   const bottom = Math.min(surfaceAt(...a), surfaceAt(...b), surfaceAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) - dig;
   if (level - bottom < minShow + dig) return null;
-  const top = level + rise;
+  return { a, b, bottom, top: level + rise };
+}
+
+const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
+
+function skirtQuad({ a, b, bottom, top }, tile = 0) {
   const corners = [[a[0], bottom, a[1]], [b[0], bottom, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]];
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap((k) => corners[k]), 3));
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(QUAD.flatMap((k) => corners[k]), 3));
+  if (!tile) return geometry;
+  const run = Math.hypot(b[0] - a[0], b[1] - a[1]) / tile;
+  const uvs = [[0, bottom / tile], [run, bottom / tile], [run, top / tile], [0, top / tile]];
+  const depth = [bottom - top, bottom - top, 0, 0];
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(QUAD.flatMap((k) => uvs[k]), 2));
+  geometry.setAttribute("capDepth", new THREE.Float32BufferAttribute(QUAD.map((k) => depth[k]), 1));
   return geometry;
 }
 
-export function buildFootings(sites) {
-  const walls = sites.flatMap(({ ring, level }) => ring.map((point, index) => skirtWall(point, ring[(index + 1) % ring.length], level))).filter(Boolean);
-  const group = new THREE.Group();
-  if (walls.length === 0) return group;
-  const geometry = mergeGeometries(walls);
+function footingMesh(quads, material) {
+  const geometry = mergeGeometries(quads);
   geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ color: GROUND.footing.tint, roughness: 0.95, side: THREE.DoubleSide });
-  material.defines = { GROUND_FIXED: "" };
-  const mesh = new THREE.Mesh(geometry, material);
-  Object.assign(mesh, { receiveShadow: true, castShadow: false });
-  group.add(mesh);
-  return group;
+  material.defines = { ...material.defines, GROUND_FIXED: "" };
+  return Object.assign(new THREE.Mesh(geometry, material), { receiveShadow: true, castShadow: false });
+}
+
+const glsl = (value) => value.toFixed(4);
+const rgb = (hex) => new THREE.Color(hex).toArray().map(glsl).join(", ");
+
+// CITY.footing（{ texture, tile, tint, roughness, cap: { height, tint, line } }）：露出的地基貼材質、頂上 cap.height 公尺塗成壓帶色、帶底一道陰影縫；沒設照舊單色。見 docs/技術規範.md 第 9 節第 150 條。
+function lookedMaterial(look, textures) {
+  const plain = new THREE.MeshStandardMaterial({ ...textures.set(look.texture), color: 0xffffff, roughness: look.roughness, side: THREE.DoubleSide });
+  const { height, tint, line } = look.cap;
+  return extendShader(plain, `footing:${JSON.stringify(look)}`, (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "attribute float capDepth;\nvarying float vCapDepth;"), "#include <begin_vertex>", "vCapDepth = capDepth;");
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", "varying float vCapDepth;"), "#include <map_fragment>", `
+  float capBand = step(-${glsl(height)}, vCapDepth);
+  float capSeam = 1.0 - smoothstep(0.0, ${glsl(line.width)}, abs(vCapDepth + ${glsl(height)}));
+  float capGrain = 0.85 + 0.3 * dot(diffuseColor.rgb, vec3(0.3333));
+  diffuseColor.rgb = mix(diffuseColor.rgb * vec3(${rgb(look.tint)}), vec3(${rgb(tint)}) * capGrain, capBand) * (1.0 - ${glsl(line.depth)} * capSeam);`);
+  });
+}
+
+export function buildFootings(sites, textures = null) {
+  const spans = sites.flatMap(({ ring, level }) => ring.map((point, index) => skirtSpan(point, ring[(index + 1) % ring.length], level))).filter(Boolean);
+  const group = new THREE.Group();
+  if (spans.length === 0) return group;
+  const look = textures ? CITY.footing : null;
+  const material = look ? lookedMaterial(look, textures) : new THREE.MeshStandardMaterial({ color: GROUND.footing.tint, roughness: 0.95, side: THREE.DoubleSide });
+  return group.add(footingMesh(spans.map((span) => skirtQuad(span, look?.tile ?? 0)), material));
 }

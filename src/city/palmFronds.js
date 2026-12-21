@@ -6,6 +6,8 @@ import { LEAF_CARDS, LEAF_COVERAGE } from "./palmFrondConfig.js";
 
 const TAU = 2 * Math.PI;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+// 見 docs/技術規範.md 第 9 節第 151 條「大王椰子葉色」：crown.cardTint 只在有設的樹種乘上去，沒設照舊。
+const WHITE = 0xffffff;
 const between = ([low, high], share) => low + (high - low) * share;
 const add = (a, b, scale = 1) => [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale];
 
@@ -81,7 +83,7 @@ function oneFrond(sink, top, frame, { crown, card }, tint) {
 }
 
 function frondTint(card, crown, frame, salt) {
-  const color = new THREE.Color(card.young).lerp(new THREE.Color(card.old), frame.share * frame.share);
+  const color = new THREE.Color(card.young).lerp(new THREE.Color(card.old), frame.share * frame.share).multiply(new THREE.Color(crown.cardTint ?? WHITE));
   return { color: color.multiplyScalar(card.gain * (1 - crown.jitter / 2 + crown.jitter * hash(salt, 7))), roll: hash(salt, 5), salt };
 }
 

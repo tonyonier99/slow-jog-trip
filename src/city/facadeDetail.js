@@ -51,7 +51,8 @@ const HOOD_ROLL = DETAIL.hood.skip;
 
 function traitsOf(building) {
   const share = { ...CITY.detail, ...(building.district?.detail ?? {}), ...(building.named?.detail ?? {}) };
-  const canopies = building.named?.canopies?.map(tone);
+  // 街區樣式也可指定雨遮顏色（district.canopies，沒設照舊）：見 docs/技術規範.md 第 9 節第 150 條。
+  const canopies = (building.named?.canopies ?? building.district?.canopies)?.map(tone);
   return {
     share,
     awnings: canopies ?? COLORS.awnings,

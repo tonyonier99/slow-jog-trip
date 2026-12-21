@@ -35,7 +35,7 @@ export function slopeRail(from, to, { height, bar }, posts) {
 
 const slopeAt = ({ riser, base, tread }, z) => base + (z / tread) * riser;
 
-export function aisle(x, shape) {
+export function aisle(x, shape, rail = STAND_DETAIL.handrail) {
   const { width, lift, stepsPerRow, treadShare, color, shade } = STAND_DETAIL.aisle;
   const [left, right] = [x - width / 2, x + width / 2];
   const corner = (side, rowShare) => [side, slopeAt(shape, rowShare * shape.tread) + lift, rowShare * shape.tread];
@@ -46,7 +46,6 @@ export function aisle(x, shape) {
     return [band(paintKey(color), from, from + unit * treadShare), band(paintKey(shade), from + unit * treadShare, from + unit)];
   }).flat();
   const run = shape.rows * shape.tread;
-  const rail = STAND_DETAIL.handrail;
   const posts = Math.max(2, Math.round(run / rail.postEvery) + 1);
   return [...bands, ...slopeRail([x, slopeAt(shape, 0), 0], [x, slopeAt(shape, run), run], rail, posts)];
 }

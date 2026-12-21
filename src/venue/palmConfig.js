@@ -41,6 +41,8 @@ export const FAN_PALM = Object.freeze({
 });
 
 // 出處：docs/技術規範.md 第 9 節第 57 條（海岸路邊的椰子樹）。
+// 見 docs/技術規範.md 第 9 節第 151 條「大王椰子葉色」：逢甲大王椰子葉遠看灰綠像枯掉，葉片卡乘上偏綠色（推測）。
+const ROYAL_LEAF_TINT = 0x9fe070;
 export const COCONUT_PALM = Object.freeze({
   trunk: Object.freeze({ height: Object.freeze([8, 12.5]), base: 0.26, foot: 0.06, mid: 0.17, top: 0.14, lean: Object.freeze([1.2, 4.2]), sides: 8, rings: 18, color: 0x8d8576, scar: 0.84 }),
   crown: Object.freeze({
@@ -60,7 +62,7 @@ export const COCONUT_PALM = Object.freeze({
   }),
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
   styles: Object.freeze({
-    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.8, rings: 26 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ droop: 0.68, hang: 0.7, elevationDeg: Object.freeze([66, -20]), cross: Object.freeze([70]) }) }),
+    royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.8, rings: 26 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ cardTint: ROYAL_LEAF_TINT, droop: 0.68, hang: 0.7, elevationDeg: Object.freeze([66, -20]), cross: Object.freeze([70]) }) }),
   }),
   low: Object.freeze({ fronds: 9, segments: 4, leaflets: 1, sides: 5 }),
   far: Object.freeze({ segments: 4, sides: 5 }),
@@ -82,7 +84,7 @@ export const PALM_ROWS = Object.freeze({
   }),
   meilun: Object.freeze({
     coconut: Object.freeze([row([209.4, -122.6], [-15.3, 119.1], 30)]),
-    fan: Object.freeze([row([191.8, -127.9], [153.0, -86.2], 6, 0.3, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.3, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
+    fan: Object.freeze([row([189.9, -129.6], [151.1, -87.9], 6, 0.3, true), row([146.0, -78.5], [120.0, -50.5], 4, 0.3, true), row([-115.2, 49.6], [-52.3, 99.0], 4, 1, true)]),
     jitter: 2.6,
     // 規則見 docs/技術規範.md 第 9 節第 125 條（椰子樹高）。
     trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.4, 2.2]), base: 0.24, mid: 0.16, top: 0.13 }),

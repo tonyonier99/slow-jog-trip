@@ -98,14 +98,16 @@ function boardHedge(spot) {
   return { line: [localToWorld(spot, [-half, 0]), localToWorld(spot, [half, 0])], scale: BOARD.hedge.scale, lift: BOARD.hedge.lift };
 }
 
-function planterHedge({ ring }) {
+// 見 docs/技術規範.md 第 9 節第 148 條「信義樓前花台」。
+function planterHedge({ ring, boxHedge }) {
   const [a, b, c, d] = ring;
   const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   const inset = PLANTER.wall + PLANTER.hedge.scale;
   const [start, end] = [mid(a, b), mid(c, d)];
   const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
   const step = [(end[0] - start[0]) / length, (end[1] - start[1]) / length];
-  return { line: [[start[0] + step[0] * inset, start[1] + step[1] * inset], [end[0] - step[0] * inset, end[1] - step[1] * inset]], scale: PLANTER.hedge.scale, lift: PLANTER.hedge.lift };
+  const line = [[start[0] + step[0] * inset, start[1] + step[1] * inset], [end[0] - step[0] * inset, end[1] - step[1] * inset]];
+  return { line, scale: PLANTER.hedge.scale, lift: PLANTER.hedge.lift, ...(boxHedge ?? {}) };
 }
 
 export function hedgeRuns(gates) {

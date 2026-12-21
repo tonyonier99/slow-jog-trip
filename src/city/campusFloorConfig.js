@@ -6,8 +6,10 @@ const pattern = (spec) => Object.freeze({ grain: 0.9, stain: 0.3, joint: Object.
 
 export const FLOOR_KINDS = Object.freeze({
   greyRun: pattern({ stain: 0.45, layout: "run", size: Object.freeze([0.3, 0.15]), axis: "x", tones: tones([0x9e9d98, 0.55], [0x8b8a86, 0.3], [0xb3b1ab, 0.15]) }),
-  slabMix: pattern({ layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xbdbcb6, 0.5], [0xaeada7, 0.4], [0x9d9c96, 0.1]), joint: Object.freeze({ color: 0x77756f, width: 0.006 }) }),
-  planks: pattern({ layout: "run", size: Object.freeze([0.9, 0.15]), axis: "x", tones: tones([0x9a8b7a, 0.5], [0x857767, 0.3], [0xaa9c8b, 0.2]), joint: Object.freeze({ color: 0x55504a, width: 0.005 }) }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「學思樓前石板污漬」：理學西側到學思樓一帶大石板滿是深色水漬斑，污漬 0.3 → 0.12。
+  slabMix: pattern({ stain: 0.12, layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xbdbcb6, 0.5], [0xaeada7, 0.4], [0x9d9c96, 0.1]), joint: Object.freeze({ color: 0x77756f, width: 0.006 }) }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「木棧板」：原本灰褐、縫細到看不出是木板；改成暖褐木色、板長 1.8、縫寬 8 公釐深色（推測）。
+  planks: pattern({ grain: 1.1, layout: "run", size: Object.freeze([1.8, 0.14]), axis: "x", tones: tones([0x9a7656, 0.45], [0x86654a, 0.35], [0xab8766, 0.2]), joint: Object.freeze({ color: 0x3a2f27, width: 0.008 }) }),
   bands: pattern({ stain: 0.6, layout: "grid", size: Object.freeze([0.6, 0.6]), tones: tones([0xaaa9a3, 0.6], [0x9d9c96, 0.4]), band: Object.freeze({ every: 9.6, width: 1.2, color: 0xdcc78c, axes: Object.freeze([1, 0]) }) }),
   redGrid: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xdba091, 0.5], [0xcf9384, 0.35], [0xe4ae9f, 0.15]), joint: Object.freeze({ color: 0x9a6a5e, width: 0.006 }), band: Object.freeze({ every: 3.0, width: 0.3, color: 0xa65a4b, axes: Object.freeze([1, 1]) }) }),
   checker: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x8f8480, 0.6], [0x7f7470, 0.4]), checker: Object.freeze({ cell: 1.5, border: 0.3, colors: Object.freeze([0xa44a44, 0xd59a92]) }) }),

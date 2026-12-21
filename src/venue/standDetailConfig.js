@@ -15,6 +15,9 @@ export const STAND_DETAIL = Object.freeze({
     doors: Object.freeze({ wing: 2 }),
     roofLip: 1.5,
     backWall: Object.freeze({ rail: 0.15, windows: 0.3 }),
+    // 規則見 docs/技術規範.md 第 9 節第 148 條（看台最上排護欄 1.1、走道扶手 0.9）。
+    topRail: Object.freeze({ height: 1.1, bar: 0.05, postEvery: 2 }),
+    handrail: Object.freeze({ height: 0.9, bar: 0.05, postEvery: 2.4 }),
     entrance: Object.freeze({ side: -1, from: 2.4, to: 6.4 }),
     ribs: Object.freeze({ every: 2.6, size: Object.freeze([0.32, 1.05]), crossEvery: 3 }),
     backWindows: Object.freeze({ every: 4.2, size: Object.freeze([1.35, 1.5]), lifts: Object.freeze([1.4]), proud: 0.03, bars: 4, bar: 0.035 }),

@@ -45,7 +45,23 @@ export function pushBlocks(out, building, blocks) {
   blocks.forEach((block) => pushBlock(out, building, block));
 }
 
-export function pushBrim(out, building, top, { out: reach, thick, drop, color, back }) {
+// 見 docs/技術規範.md 第 9 節第 151 條「圖書館東面飛簷」：trim 每筆把離 near 最近的長邊出挑改成 out，相鄰邊在那個角只伸到同樣長；沒設照舊。
+function trimmedReach(building, reach, trim) {
+  const edges = longEdges(building);
+  const cut = new Map(trim.map(({ near, out }) => [edges.reduce((best, item) => (gapTo(item, near) < gapTo(best, near) ? item : best)), out]));
+  const reachOf = (edge) => (cut.has(edge) ? cut.get(edge) : reach);
+  const atCorner = (point) => edges.find((edge) => cut.has(edge) && (edge.a === point || edge.b === point));
+  return (edge) => {
+    const [start, end] = [atCorner(edge.a), atCorner(edge.b)];
+    return { reach: reachOf(edge), start: start && start !== edge ? reachOf(start) : reachOf(edge), end: end && end !== edge ? reachOf(end) : reachOf(edge) };
+  };
+}
+
+export function pushBrim(out, building, top, { out: reach, thick, drop, color, back, trim = [] }) {
   const paint = new THREE.Color(color);
-  longEdges(building).forEach((edge) => pushSlab(out, frameOf(edge), [-reach, edge.length + reach], [top - drop - thick, top - drop], [-back, reach], paint));
+  const spanOf = trimmedReach(building, reach, trim);
+  longEdges(building).forEach((edge) => {
+    const { reach: own, start, end } = spanOf(edge);
+    pushSlab(out, frameOf(edge), [-start, edge.length + end], [top - drop - thick, top - drop], [-back, own], paint);
+  });
 }

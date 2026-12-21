@@ -162,7 +162,8 @@ export const VENUES = Object.freeze({
     }),
     screens: Object.freeze(["gym"]),
     // 見 docs/技術規範.md 第 9 節第 128 條「效能」：只列四層以上、比 SCREEN_CULL.height 高的校舍。
-    screenHalls: Object.freeze(["理學大樓", "土木水利館", "學思樓", "建築館", "忠勤樓", "工學館"]),
+    // 見 docs/技術規範.md 第 9 節第 151 條「人文南效能」：人文社會館（四層、牆頂 18 公尺）也算擋住。
+    screenHalls: Object.freeze(["理學大樓", "土木水利館", "學思樓", "建築館", "忠勤樓", "工學館", "人文社會館"]),
   }),
   meilun: Object.freeze({
     size: 700,

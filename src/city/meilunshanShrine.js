@@ -11,7 +11,8 @@ export const SHRINE = Object.freeze({
   lowerLot: closed([-86.9, 84.3], [-76, 76.8], [-63.6, 94.7], [-75.2, 102.3]),
   paifang: point(-106.3, 72),
   lawn: closed([-80, 54], [-72, 68], [-76, 76.8], [-86.9, 84.3], [-93, 80], [-95.5, 77.07], [-86.4, 71]),
-  parking: closed([-122, 20], [-96, 20], [-85, 38], [-92, 46.5], [-101, 49.5], [-110, 52], [-122, 46]),
+  // 第 150 條：南緣接到主殿台基與廣場邊（原本中間露出車道柏油、往東北收成一條尖舌）。
+  parking: closed([-122, 20], [-96, 20], [-85, 38], [-90.5, 48.6], [-99.8, 51.0], [-110.6, 58.2], [-122, 46]),
   clearings: Object.freeze([
     Object.freeze({ at: point(-97, 71), radius: 15 }),
     Object.freeze({ at: point(-102, 40), radius: 18 }),
@@ -38,4 +39,7 @@ export const SHRINE_ANNEX = Object.freeze({
   porchRoof: 0xdcdad2,
   windowWide: Object.freeze([0.3, 0.42]),
   windowTall: Object.freeze([0.5, 0.62]),
+  // 第 150 條（推測，沒有照片）：每扇窗上方一道水泥雨遮，顏色同牆的淺灰。
+  detail: Object.freeze({ hood: 1 }),
+  canopies: Object.freeze([0xd6d3cb]),
 });

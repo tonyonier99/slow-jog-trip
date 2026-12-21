@@ -43,7 +43,8 @@ export const BANYAN_ISLAND = Object.freeze({
   base: line([120.2, 55.55], [111.32, 59.19], [101.6, 63.6], [101.4, 70.2], [105.79, 80.11], [111.59, 86.95]),
   // 亂石砌（masonry）並補背後東北邊那段（照 E3、E4；原本露出拉長的土面）：見 docs/技術規範.md 第 9 節第 144 條。
   faces: Object.freeze(["masonry", "masonry", "masonry", "none", "none", "masonry", "masonry", "masonry"]),
-  rise: 1.5,
+  // 第 150 條：照 E3 用旁邊 0.8 公尺導桿比，石牆約 1.25 公尺（原 1.5）。
+  rise: 1.25,
 });
 export const ROAD_APRONS = Object.freeze([
   Object.freeze({ ring: WEDGE_APRON, wall: WEDGE_EDGE, lift: 0.04 }),
@@ -135,12 +136,19 @@ export const MOSAIC_WALL = Object.freeze({
 });
 
 export const WALL_RAIL = Object.freeze({
-  post: Object.freeze({ size: 0.24, height: 0.64, spacing: 1.2, merge: 2.5 }),
+  // 第 150 條：照 E7、C31、C34 柱距約 2 公尺（原 1.2，同一段牆柱子多了將近一倍）。
+  post: Object.freeze({ size: 0.24, height: 0.64, spacing: 2, merge: 2.5 }),
   bar: Object.freeze({ radius: 0.028, sides: 8, at: 0.51 }),
 });
 
+// 上山車道東側那排停車格：地形橫向約 20 度坡，整平成沿車道方向的斜面（車不再前高後低、懸空）：見 docs/技術規範.md 第 9 節第 150 條。
+const LOT_PADS = Object.freeze([Object.freeze({ ring: line([-8.3, 21.2], [-1.9, 21.2], [-1.9, 55.2], [-8.3, 55.2]), along: point(0, 1), apron: 0, blend: 1.5 })]);
+// 同一個停車場（OSM 範圍，西緣收到整平區內）鋪水泥：原本埋在林地底下只露出碎片。
+export const HILL_LOT = Object.freeze({ ring: line([-8.0, 19.5], [4.8, 20.2], [23.7, 21.9], [23, 29.2], [20.4, 57.8], [3.7, 56.4], [-8.3, 55.2], [-8.0, 19.5]) });
+
 export const MEILUNSHAN_GROUND = Object.freeze({
   grid: "assets/city/meilunshan/ground",
+  pads: LOT_PADS,
   swells: SWELLS,
   grade: Object.freeze({ sample: 1, passes: 700, join: 1.5, maxGrade: 0.13, limit: Object.freeze(["lane", "street"]), segment: 4, apron: 2.5, blend: 6, maxSlope: 0.5, reach: 12, bucket: 10, area: Object.freeze([-125, -170, 120, 170]), areaFade: 25, dips: NORTH_DIPS }),
   wall: MOSAIC_WALL,
@@ -230,7 +238,7 @@ const tiers = (...list) => Object.freeze(list.map(([level, upTo = Infinity]) => 
 // 路邊停車傾斜上限（弧度，約 6 度）：見 docs/技術規範.md 第 9 節第 144 條。
 export const HILL_CAR_TILT = Object.freeze({ most: 0.1 });
 export const HILL_VEHICLE_LEVELS = Object.freeze({
-  car: Object.freeze({ high: tiers([0, 5], [1, 45], [2]), low: tiers([0, 8], [2]) }),
+  car: Object.freeze({ high: tiers([0, 5], [1, 45], [2]), low: tiers([1, 8], [2]) }),
   // 最細那級的車用第 1 級模型投影（第 147 條）。
   shadowProxy: Object.freeze({ level: 1 }),
 });

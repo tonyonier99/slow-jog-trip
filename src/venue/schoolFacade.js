@@ -52,9 +52,11 @@ function pipePieces(spec, facades) {
   });
 }
 
-function roofRailPieces({ ring, levels, height, every, post: thick }, storey) {
+// 見 docs/技術規範.md 第 9 節第 152 條（open：貼著較高鄰棟牆面的那幾邊不立欄杆；沒設定照舊整圈）。
+function roofRailPieces({ ring, levels, height, every, post: thick, open = [] }, storey) {
   const y = levels * storey;
   return ring.flatMap((a, k) => {
+    if (open.includes(k)) return [];
     const b = ring[(k + 1) % ring.length];
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const count = Math.max(2, Math.round(length / every) + 1);

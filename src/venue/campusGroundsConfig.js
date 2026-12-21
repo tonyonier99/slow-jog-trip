@@ -26,11 +26,17 @@ export const GROUND_LOOK = Object.freeze({
   paving: look(0x9a9c9b, 0.85, null, { texture: "granite_tile_04", meters: 2, gain: 1.2, flat: true }),
   terrazzo: look(0x94704f, 0.6, "masonry", { texture: "concrete_wall_008", meters: 2.4, gain: 1.05 }),
   steel: look(0xd4d7d9, 0.28, "metal", { metalness: 0.85 }),
-  grate: look(0x2c2d2e, 0.6, "metal", { metalness: 0.55 }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「人言平台欄杆擋鏡頭」：鏡頭貼近時欄杆淡出。
+  railSteel: look(0xd4d7d9, 0.28, "metal", { metalness: 0.85, near: Object.freeze([0.45, 1.1]) }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「溝蓋反光」：鑄鐵溝蓋斜看是一塊白板（metal 類會疊上淺色金屬貼圖 metal_041a），改成不疊貼圖的粗糙深色鑄鐵（推測）。
+  grate: look(0x2c2d2e, 0.9, null, { metalness: 0.15 }),
   darkStone: look(0x3a3634, 0.3, null, { texture: "granite_tile_04", meters: 4, gain: 0.55 }),
   redTile: look(0x9a5a48, 0.75, "masonry", { texture: "brick_4", meters: 1.2, gain: 1.1 }),
-  blocks: look(0x9fb3ae, 0.18, null, { metalness: 0.15 }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「玻璃磚牆」：北門玻璃磚牆整片發白光：原本白色灰縫寬 14 公分佔七成，收成 3.5 公分，露出後面的玻璃磚（磚面偏青灰，推測）。
+  blocks: look(0x8fa5a2, 0.3, null, { metalness: 0.1 }),
   boardFace: look(0xd8d6ce, 0.6, null),
+  // 見 docs/技術規範.md 第 9 節第 148 條「布告欄背面」。
+  noticeBack: look(0x4b6a52, 0.95, null),
   pondWater: look(0x2a3320, 0.82, null, { metalness: 0 }),
   timber: look(0x4a3b30, 0.7, null, { texture: "dark_wooden_planks", meters: 1.5, gain: 0.9 }),
   redTimber: look(0x8a4632, 0.7, null, { texture: "dark_wooden_planks", meters: 1.2, gain: 1.15 }),
@@ -38,7 +44,9 @@ export const GROUND_LOOK = Object.freeze({
   slab: look(0x7a5045, 0.82, null, { texture: "granite_tile_04", meters: 1.4, gain: 1.15, flat: true }),
   pebble: look(0xcbc9c1, 0.9, null, { texture: "pebble_embedded_concrete", meters: 1.1, gain: 1.25, flat: true }),
   // 見 docs/技術規範.md 第 9 節第 139 條「荷葉」：粗糙度 0.55 時水平葉面反天空、遠看成淡黃綠紙片（巡查 w42）。
-  lotus: look(0x41602a, 0.85, null),
+  // 見 docs/技術規範.md 第 9 節第 151 條「睡蓮葉」：葉面朝天反光發白，壓暗偏藍綠（推測）。
+  lotus: look(0x2c4a26, 0.9, null),
+  reed: look(0x4f6a2e, 0.85, null),
   shoreRock: look(0x9a958a, 0.85, "masonry", { texture: "japanese_stone_wall", meters: 1.3, gain: 1.1 }),
   shoreRockDark: look(0x6e695f, 0.9, "masonry", { texture: "japanese_stone_wall", meters: 1.1, gain: 1.0 }),
   sandRock: look(0xc2b493, 0.85, "masonry", { texture: "japanese_stone_wall", meters: 1.3, gain: 1.15 }),
@@ -50,7 +58,8 @@ export const GROUND_LOOK = Object.freeze({
   mosSett: look(0xd2d2d0, 0.85, null, { texture: "cobblestone_floor_08", meters: MOS_SETT_METERS, gain: 1.2 }),
   mosBand: look(0x4c4c4a, 0.85, null, { texture: "cobblestone_floor_08", meters: MOS_SETT_METERS, gain: 0.85, flat: true }),
   darkPost: look(0x262729, 0.45, "metal", { metalness: 0.4 }),
-  mosStep: look(0x6e6f6d, 0.8, null, { texture: "granite_tile_04", meters: 1.2, gain: 1.0 }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「摩斯門台階踢面」：0x6e6f6d 的踢面背光時整條全黑，調亮到灰色花崗石（推測）。
+  mosStep: look(0x9a9a95, 0.8, null, { texture: "granite_tile_04", meters: 1.2, gain: 1.1 }),
 });
 
 export const LAKE_DRESS = Object.freeze({
@@ -58,11 +67,13 @@ export const LAKE_DRESS = Object.freeze({
   deck: Object.freeze({ height: 0.14, material: "granite" }),
   // 見 docs/技術規範.md 第 9 節第 136 條「春雨塘棚架」（尺寸照照片目測推測）。
   pergola: Object.freeze({ post: 0.16, height: 2.6, every: 3, beam: 0.16, slat: Object.freeze([0.06, 0.14]), slatEvery: 0.4, deck: Object.freeze({ height: 0.15, out: 0.5 }), look: "redTimber", deckLook: "timber" }),
-  stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.5, rough: 0.28, above: 0.3, segments: Object.freeze([9, 6]), detail: 1, stretch: Object.freeze([0.8, 1.35]), materials: Object.freeze(["shoreRock", "shoreRockDark"]), tilt: 0, run: 1, gaps: 0 }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「湖中大石」：水裡的大石是 80 面的尖角多面體、像紙摺的，細分加一級、起伏 0.28 → 0.18（推測）。
+  stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.5, rough: 0.18, above: 0.3, segments: Object.freeze([9, 6]), detail: 2, stretch: Object.freeze([0.8, 1.35]), materials: Object.freeze(["shoreRock", "shoreRockDark"]), tilt: 0, run: 1, gaps: 0 }),
   edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.28, 0.6]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 4, gaps: 0.78, salt: 70000 }),
   // 見 docs/技術規範.md 第 9 節第 133 條「春雨塘岸石」：學校新聞照片是大塊扁平的淺米色石，改大、改扁、改淺色。
   softStones: Object.freeze({ every: 1.4, keep: 0.55, inset: Object.freeze([0.05, 0.45]), size: Object.freeze([0.35, 0.8]), squash: 0.42, rough: 0.16, stretch: Object.freeze([0.8, 1.5]), detail: 1, above: 0.55, tilt: 0.2, materials: Object.freeze(["sandRock", "shoreRock"]), run: 3, gaps: 0.5, salt: 95000 }),
-  shoreTufts: Object.freeze({ every: 1.3, keep: 0.55, out: Object.freeze([0.25, 0.7]), height: Object.freeze([0.8, 1.4]), radius: Object.freeze([0.07, 0.12]), blades: 5, lean: 0.35, spread: 0.22, run: 3, gaps: 0.45, sides: 3, material: "lotus", salt: 91000 }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「岸邊草叢」：葉片寬 14～24 公分像寬板，收細到 5～9 公分、葉數 5 → 8；葉色另用 reed（推測）。
+  shoreTufts: Object.freeze({ every: 1.3, keep: 0.55, out: Object.freeze([0.25, 0.7]), height: Object.freeze([0.8, 1.4]), radius: Object.freeze([0.025, 0.045]), blades: 8, lean: 0.35, spread: 0.22, run: 3, gaps: 0.45, sides: 3, material: "reed", salt: 91000 }),
   lawnRocks: Object.freeze({ squash: 0.5, rough: 0.28, above: 0.55, segments: Object.freeze([11, 7]), material: "granite", salt: 81000 }),
   lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76]), Object.freeze([32, 238]), Object.freeze([44, 244.5]), Object.freeze([36.5, 249])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
 });
@@ -88,7 +99,7 @@ export const GLOWING = Object.freeze({
 });
 
 export const ROOF_GLASS = Object.freeze({ color: 0xc7d8de, opacity: 0.32, roughness: 0.05, metalness: 0.1 });
-export const BLOCK_GRID = Object.freeze({ color: 0xe8eae5, pitch: 0.2, wire: 0.14, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.6, metalness: 0, diagonal: false });
+export const BLOCK_GRID = Object.freeze({ color: 0xc9cbc6, pitch: 0.2, wire: 0.035, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.6, metalness: 0, diagonal: false });
 
 export const ENTRANCE = Object.freeze({
   podium: Object.freeze({ width: 12.5, depth: 3.4, height: 0.6 }),
@@ -116,6 +127,8 @@ export const PORCH = Object.freeze({
 export const NAME_WALL = Object.freeze({
   stone: Object.freeze([6.4, 1.25, 0.45]),
   plinth: Object.freeze([7.4, 0.3, 1.6]),
+  // 見 docs/技術規範.md 第 9 節第 151 條「名牌牆背面」：背面整片黑石逆光全黑，背面與側邊包淺灰花崗石（推測）。
+  rear: Object.freeze({ look: "granite", thick: 0.04 }),
   bed: Object.freeze({ scale: 0.5, lift: 0.3 }),
 });
 
@@ -194,7 +207,7 @@ export const FLOOD_LAMP = Object.freeze({ size: Object.freeze([0.42, 0.24, 0.2])
 
 export const GROUND_VIEW = Object.freeze({ low: 60 });
 
-export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "sandRock","mosaicLight", "mosaicDark", "mosSett", "mosBand", "mosStep", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
+export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "sandRock","mosaicLight", "mosaicDark", "mosSett", "mosBand", "mosStep", "paving", "slab", "pebble", "lotus", "trodden", "worn", "grate", "steel", "railSteel", "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
 
 export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp", "mosaicDark", "mosBand"]);
 

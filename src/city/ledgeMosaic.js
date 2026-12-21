@@ -93,7 +93,7 @@ function masonryCourse(M) {
     float pick = mosaicHash( vec2( course, 13.0 ) );
     float scale = mix( ${f(M.sizes[0])}, ${f(M.sizes[1])}, pick );
     vec2 shift = vec2( mosaicHash( vec2( course, 3.0 ) ), mosaicHash( vec2( course, 5.0 ) ) );
-    vec3 rock = texture2D( wallStone, vMosaic.xy / scale + shift ).rgb;
+    vec3 rock = texture2D( ${M.texture ? "wallMasonry" : "wallStone"}, vMosaic.xy / scale + shift ).rgb;
     float edge = min( fract( lane ), 1.0 - fract( lane ) ) * ${f(M.course)};
     float seam = 1.0 - smoothstep( ${f(M.seam * 0.4)}, ${f(M.seam)}, edge );
     float tint = mix( ${f(M.patch[0])}, ${f(M.patch[1])}, mosaicNoise( vMosaic.xy / ${f(M.patchScale)} + pick * 7.0 ) );

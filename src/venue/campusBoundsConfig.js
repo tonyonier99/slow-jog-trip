@@ -24,20 +24,23 @@ export const BOUND_GREENS = Object.freeze({
 
 // 摩斯門：在文華創意中心中段開出的通道。座標系：x 沿大樓往南、z 往文華路（外）為正，原點在缺口中心的臨街牆面上。
 // 見 docs/技術規範.md 第 9 節第 121 條「摩斯門」：台階外移到路邊、雨遮前緣對政府資料；第 123 條：拼花鋪面、方格雨遮、圓柱、空橋玻璃帶。
+// 見 docs/技術規範.md 第 9 節第 149 條「摩斯門比例」：A17、A22 空橋寬／高約 2.5（原本 3.6），通道寬 15.5→10，門 8.2 不變；臨街台階與廣場前緣照舊（street）。
 export const MOS_GATE = Object.freeze({
-  gap: 15.5,
+  gap: 10,
+  street: -8.3,
   depth: 5.7,
   steps: Object.freeze({ count: 4, rise: 0.165, run: 0.7, from: 12.4, nose: 0.06 }),
-  plaza: Object.freeze({ cell: 3.2, band: 0.3, diagonal: 0.25 }),
+  // 見 docs/技術規範.md 第 9 節第 151 條「摩斯門平台側面」：平台側面原本也貼小方石，改成石材立面，小方石只鋪頂面 skin 厚。
+  plaza: Object.freeze({ cell: 3.2, band: 0.3, diagonal: 0.25, skin: 0.02 }),
   inner: Object.freeze({ count: 2, rise: 0.165, run: 0.6, door: -5.75, landing: 1.4, ramp: 6.5 }),
   walkable: true,
   edgeStop: Object.freeze({ every: 0.8, radius: 0.3 }),
   walls: Object.freeze({ door: 8.2, thick: 0.55, height: 4.0 }),
   shutter: Object.freeze({ low: 3.5, box: Object.freeze([0.45, 0.45]), guide: 0.12 }),
   bridge: Object.freeze({ low: 4.1, glass: Object.freeze([5.1, 7.3]), roof: 7.9, inset: 0.25, mullion: 1.55, bar: 0.07 }),
-  column: Object.freeze({ at: at(-6.9, 8.9), size: 0.8, height: 10.6, sides: 20 }),
+  column: Object.freeze({ at: at(-6.9, 8.9), size: 0.8, height: 9.4, sides: 20 }),
   struts: list({ from: at(6.2, 9.4), to: at(3.6, 5.9), radius: 0.26 }),
-  canopy: Object.freeze({ x: Object.freeze([-8.3, 8.3]), z: Object.freeze([-0.7, 11.7]), low: 10.4, high: 11.4, frame: Object.freeze([0.22, 0.38]), slat: Object.freeze({ every: 1.2, width: 0.08, depth: 0.22 }), cross: Object.freeze({ every: 1.2, width: 0.08, depth: 0.22 }) }),
+  canopy: Object.freeze({ x: Object.freeze([-8.3, 8.3]), z: Object.freeze([-0.7, 11.7]), low: 9.2, high: 10.0, frame: Object.freeze([0.22, 0.38]), slat: Object.freeze({ every: 1.2, width: 0.08, depth: 0.22 }), cross: Object.freeze({ every: 1.2, width: 0.08, depth: 0.22 }) }),
   shops: list({ face: -1, glass: Object.freeze([0.62, 3.3]), band: Object.freeze([3.3, 3.95]), inset: 0.3, mullion: 1.4 }, { face: 1, glass: Object.freeze([0.62, 3.3]), band: Object.freeze([3.3, 3.6]), inset: 0.3, mullion: 1.8 }),
   planter: Object.freeze({ x: Object.freeze([-13.5, -8.4]), z: Object.freeze([12.1, 15.1]), wall: 0.28, height: 0.9, hedge: Object.freeze({ scale: 0.7, lift: 0.55 }) }),
   pots: list({ at: at(9.2, 14.0) }, { at: at(11.4, 14.0) }, { at: at(14.2, 13.7) }),
@@ -61,7 +64,7 @@ export const BOUND_SITES = Object.freeze({
     {
       view: 150,
       mosGates: list(wenhwaGate),
-      plates: list({ key: "wenhwaName", at: at(-268.45, -31.56), yaw: NORTH }),
+      plates: list({ key: "wenhwaName", at: at(-268.55, -34.31), yaw: NORTH }),
       hedges: list({ line: line([-274.9, -90.5], [-273.4, -48.2]), scale: 0.6, lift: 1.05 }),
     },
     { view: 120, pavings: list({ ring: line([-277.5, -109.8], [-262, -109], [-262, -98.6], [-273.6, -98.6]), look: "mosaicLight" }), mirrors: list({ at: at(-276.9, -108.9), yaw: Math.PI / 4 }) },

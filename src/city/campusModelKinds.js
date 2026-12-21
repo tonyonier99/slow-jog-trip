@@ -96,7 +96,26 @@ function pushVault(out, frame, span, { y, out: reach, sides, color }) {
   }
 }
 
+// 見 docs/技術規範.md 第 9 節第 149 條「圖書館東面」：山牆門廊頂上的三角形山牆＋兩片斜屋面（前後兩面都有三角形）。
+function pushGable(out, frame, span, { base, apex, out: [t0, t1], roof, color, roofColor = color }) {
+  const world = worldOf(frame);
+  const paint = tone(color);
+  const [s0, s1] = span;
+  const mid = (s0 + s1) / 2;
+  const face = (t, sign) => pushPanel(out, [world(s0, base, t), world(s1, base, t), world(mid, apex, t), world(mid, apex, t)], [frame.out[0] * sign, 0, frame.out[1] * sign], paint);
+  face(t1, 1);
+  face(t0, -1);
+  const slope = (edge, sign) => {
+    const run = Math.abs(mid - edge);
+    const normal = unit([frame.along[0] * sign * (apex - base), run, frame.along[1] * sign * (apex - base)]);
+    pushPanel(out, [world(edge, base + roof, t0), world(edge, base + roof, t1), world(mid, apex + roof, t1), world(mid, apex + roof, t0)], normal, tone(roofColor));
+  };
+  slope(s0, -1);
+  slope(s1, 1);
+}
+
 export const EXTRA_KINDS = Object.freeze({
+  gable: (out, frame, span, spec) => pushGable(out, frame, span, spec),
   ledges: (out, frame, span, spec) => pushLedges(out, frame, span, spec),
   guard: (out, frame, span, spec) => pushGuard(out, frame, span, spec),
   ramp: (out, frame, span, spec) => pushRamp(out, frame, span, spec),

@@ -1,6 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
 import { RAMP_RAIL_BARS, REC_NORTH } from "./campusMassConfig.js";
 import { libSecond, recSecond } from "./campusFacadeSecond.js";
+import { LIB_EAST_BRICK } from "./campusBrickFaces.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
@@ -9,12 +10,11 @@ const pair = (a, b) => Object.freeze([a, b]);
 const LIB = Object.freeze({ glass: 0x5f7682, bar: 0xc4c7c4, pier: 0xdcdcd7, wall: 0xe4e4df, flank: 0xeeece6, canopy: 0xb3b8bb, canopyEdge: 0xd6d9da, strut: 0x9ea3a6, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7, door: 0x353d43, doorBar: 0xa3a7a8, planter: 0xb9b8b2 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：B64（2026）西面柱與門框牆是白的，西面另用 westPier／westWall；北面 B65（2010）是金屬柱，不改。
 // 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：北面整天背光，柱與上框改成自己一組色（campusSkinConfig.js 的 MODEL_LIFTS 用這兩個色認出來再提亮）。
-export const LIB_NORTH = Object.freeze({ pier: 0xf1f2ee, attic: 0xf3f4f0 });
+// 見 docs/技術規範.md 第 9 節第 149 條「圖書館北面實牆」：門兩側到頂的實牆（flank）也認色提亮，另加 R03 的清水模板分割。
+export const LIB_NORTH = Object.freeze({ pier: 0xf1f2ee, attic: 0xf3f4f0, flank: LIB.flank });
 const LIB_NEAR = pair(-26, 221.5);
-const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
-// 見 docs/技術規範.md 第 9 節第 136 條「圖書館南牆」：南牆往北收後，東西兩面的玻璃格與墩柱南端跟著縮（東面正值朝北、西面正值朝南）。
-const LIB_EAST_SPAN = pair(-26.7, 28);
+// 見 docs/技術規範.md 第 9 節第 136 條「圖書館南牆」：南牆往北收後，西面的玻璃格與墩柱南端跟著縮（西面正值朝南）；東面第 149 條改紅磚（campusBrickFaces.js）。
 const LIB_WEST_SPAN = pair(-28, 27.1);
 export const LIB_WEST_STEPS = Object.freeze({ span: pair(-8, 8), count: 6, rise: 0.15, run: 0.35 });
 
@@ -91,9 +91,7 @@ export const LIBRARY_MODELS = list(
   libCheek(1, pair(0, 1.5), pair(7.6, 9.6)),
   libPlanter(-1),
   libPlanter(1),
-  { kind: "grid", near: LIB_EAST, span: LIB_EAST_SPAN, y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
-  { kind: "piers", near: LIB_EAST, span: LIB_EAST_SPAN, y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
-  { kind: "panel", near: LIB_EAST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.wall },
+  ...LIB_EAST_BRICK,
   { kind: "grid", near: LIB_WEST, span: LIB_WEST_SPAN, y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
   { kind: "piers", near: LIB_WEST, span: LIB_WEST_SPAN, y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.westPier },
   { kind: "panel", near: LIB_WEST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.westWall },
@@ -107,7 +105,7 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_WEST, span: pair(6.2, 8.2), y: pair(1.6, 11.2), out: pair(0.96, 1.02), color: LIB.banner },
   { kind: "panel", near: LIB_NEAR, span: LIB_ATTIC.span, y: LIB_ATTIC.y, out: LIB_ATTIC.out, color: LIB_NORTH.attic },
   ...LIB_RAMPS,
-  ...libSecond(LIB_NEAR, LIB_EAST, LIB_EAST_SPAN),
+  ...libSecond(LIB_NEAR),
 );
 
 // 見 docs/技術規範.md 第 9 節第 142 條「行政大樓」：門廊實牆與柱照 R07 改白。
@@ -181,8 +179,9 @@ const lobbySpan = (from, to) => pair(SCI_LOBBY_AT - to, SCI_LOBBY_AT - from);
 
 // 見 docs/技術規範.md 第 9 節第 142 條「科航館」：R09 字牌那面牆幾乎沒有窗（只有上下兩道寬約 4.8 公尺的橫向百葉＋頂上一道窗），百葉是淺框深色橫條；門廳上方每層一道外伸遮陽板。
 // 見 docs/技術規範.md 第 9 節第 145 條「科航字牆」：外推 0.13 蓋過窗框與窗台，字牆上只剩百葉；字牌（campusGroundsConfig.js 的 sciName）跟著外移。
-const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(0, 0.13), color: 0xf1f1ed });
-const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.14, 0.24) });
+// 見 docs/技術規範.md 第 9 節第 149 條「科航字牆窗台痕」：窗台零件伸出 0.16，字牆 0.13 蓋不住，外推到 0.2。
+const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(0, 0.2), color: 0xf1f1ed });
+const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.21, 0.31) });
 const sciGrille = (y, glass = SCI.louver, rows = SCI_GRILLE.rows) => ({ kind: "grid", near: SCI_FACE, span: SCI_GRILLE.span, y, out: SCI_GRILLE.out, glass, barColor: SCI_GRILLE.bar, bar: 0.06, cols: 1, rows });
 export const SCI_MODELS = list(
   { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
@@ -219,7 +218,7 @@ export const WENHWA_SOUTH_MODELS = list(
   { kind: "panel", near: WENHWA_SOUTH, span: pair(5.5, 13.5), y: pair(6.62, 7.05), out: pair(1.18, 1.3), color: WENHWA.parapet },
 );
 
-const ZHONGQIN = Object.freeze({ column: 0xeeeeea, canopy: 0xe6e6e1, step: 0xb5b3ad, lobby: 0x343a3e });
+const ZHONGQIN = Object.freeze({ column: 0xeeeeea, canopy: 0xe6e6e1, step: 0xb5b3ad, lobby: 0x4f5c66, mullion: 0xc4c7c5, bar: 0.1, cols: 8, rows: 3 });
 const ZHONGQIN_FRONT = pair(-225, 208.4);
 // 見 docs/技術規範.md 第 9 節第 139 條「忠勤門廊」：R06、r22 門廊是成對的方柱、兩柱之間中段一道橫樑（原本圓柱）。
 const ZHONGQIN_PAIRS = list(pair(-7.3, -6.2), pair(-2.1, -1.0), pair(1.0, 2.1), pair(6.2, 7.3));
@@ -230,7 +229,8 @@ const zqPair = ([a, b]) => [
 ];
 
 export const ZHONGQIN_MODELS = list(
-  { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-8, 8), y: pair(0, 6.6), out: pair(0, 0.08), color: ZHONGQIN.lobby },
+  // 見 docs/技術規範.md 第 9 節第 151 條「忠勤門廳」：門廳整片近黑色板看起來像黑牆，改成帶分格框的深色玻璃（分格推測）。
+  { kind: "grid", near: ZHONGQIN_FRONT, span: pair(-8, 8), y: pair(0, 6.6), out: pair(0, 0.08), glass: ZHONGQIN.lobby, barColor: ZHONGQIN.mullion, bar: ZHONGQIN.bar, cols: ZHONGQIN.cols, rows: ZHONGQIN.rows },
   ...ZHONGQIN_PAIRS.flatMap(zqPair),
   { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-9.2, 9.2), y: pair(7.6, 8.4), out: pair(0, 5.2), color: ZHONGQIN.canopy },
   { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-9.2, 9.2), y: pair(0, 0.9), out: pair(0, 5.0), color: ZHONGQIN.step },
@@ -240,14 +240,19 @@ export const ZHONGQIN_MODELS = list(
 
 // 見 docs/技術規範.md 第 9 節第 80 條：商學大樓南面圓筒玻璃磚樓梯間（A55、B05，位置推測在東段）；土木水利館北面中央凸出、比屋頂高的樓梯塔（B19）。
 export const BUSINESS_MODELS = list({ kind: "columns", near: pair(76, 302.8), span: pair(0, 0), at: list(0), t: 0.7, radius: 2.3, y: pair(0, 36.2), sides: 18, color: 0xc7d1cf });
+// 見 docs/技術規範.md 第 9 節第 149 條「土木水利館比例」：B19 樓梯塔寬約 1.3 個層高（4.7 公尺，原本 6.4）；屋頂一圈厚簷（窗頂到女兒牆頂約 2.2 公尺，原本約 1.2）。
+const CIVIL = Object.freeze({ near: pair(-237.6, -26.0), tower: 2.4, wall: 0xd3d2cc, eave: Object.freeze({ span: pair(-21.75, 21.75), y: pair(18.0, 19.35), out: pair(0, 0.85) }) });
 export const CIVIL_MODELS = list(
-  { kind: "panel", near: pair(-237.6, -26.0), span: pair(-3.2, 3.2), y: pair(0, 19.6), out: pair(0, 1.4), color: 0xd3d2cc },
-  { kind: "grid", near: pair(-237.6, -26.0), span: pair(-1.1, 1.1), y: pair(3.4, 15.4), out: pair(1.4, 1.46), glass: 0x5c6870, barColor: 0xd3d2cc, bar: 0.08, cols: 1, rows: 4 },
+  { kind: "panel", near: CIVIL.near, span: pair(-CIVIL.tower, CIVIL.tower), y: pair(0, 19.6), out: pair(0, 1.4), color: CIVIL.wall },
+  { kind: "grid", near: CIVIL.near, span: pair(-1.1, 1.1), y: pair(3.4, 15.4), out: pair(1.4, 1.46), glass: 0x5c6870, barColor: CIVIL.wall, bar: 0.08, cols: 1, rows: 4 },
+  { kind: "panel", near: CIVIL.near, span: CIVIL.eave.span, y: CIVIL.eave.y, out: CIVIL.eave.out, color: CIVIL.wall, fixed: true },
 );
 
 // 見 docs/技術規範.md 第 9 節第 130 條「育樂館一樓」：B13、B15 一樓開口上緣約 3 公尺，上面是外凸的分段金屬板帶（兼雨遮），一樓在陰影裡。
 // 育樂館一樓 5.0 跟全校 4.2 不同，這組照實際公尺寫、不用 lifted 換算。
-const REC = Object.freeze({ band: pair(3.0, 4.85), out: pair(0, 1.2), panel: 0xcfd2d2, joint: 0xb3b8ba, glass: 0x2f383d, frame: 0x8e9192, shop: pair(0.15, 2.9) });
+// 見 docs/技術規範.md 第 9 節第 149 條「育樂館比例」：B13 用門高 2.1 當尺規（板縫 6.3 公尺對得上），板帶下緣 3.5、高約 2.2。
+// 見 docs/技術規範.md 第 9 節第 151 條「育樂館店面玻璃」：一樓在板帶陰影裡，0x2f383d 的玻璃看起來是整片黑板，調亮成反光的灰綠玻璃（推測）。
+const REC = Object.freeze({ band: pair(3.4, 5.4), out: pair(0, 1.2), panel: 0xcfd2d2, joint: 0xb3b8ba, glass: 0x56656c, frame: 0x8e9192, shop: pair(0.15, 2.9) });
 const recBand = (near, span) => [
   { kind: "panel", near, span, y: REC.band, out: REC.out, color: REC.panel },
   { kind: "piers", near, span, y: REC.band, every: 6.2, width: 0.22, out: REC.out[1] + 0.06, color: REC.joint },

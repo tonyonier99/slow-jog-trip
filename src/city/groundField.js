@@ -108,25 +108,45 @@ const fade = (distance, apron, blend) => {
   return 1 - t * t * (3 - 2 * t);
 };
 
+// pad.along（單位向量）：整平成沿這個方向的斜面（最小平方），橫向水平；沒設照舊整成一個高度。見 docs/技術規範.md 第 9 節第 150 條。
+function alongFit(pad, natural, frame) {
+  const [ax, az] = pad.along;
+  const within = ringTester(pad.ring);
+  const rows = [];
+  eachCell(frame, pad.ring, 0, (index, x, z) => {
+    if (within(x, z)) rows.push([x * ax + z * az, natural[index]]);
+  });
+  const mean = (k) => rows.reduce((sum, row) => sum + row[k], 0) / rows.length;
+  const [p0, h0] = [mean(0), mean(1)];
+  const spread = rows.reduce((sum, [p]) => sum + (p - p0) ** 2, 0);
+  const tilt = spread > 0 ? rows.reduce((sum, [p, h]) => sum + (p - p0) * (h - h0), 0) / spread : 0;
+  const span = rows.reduce((most, [p, h]) => Math.max(most, Math.abs(h - h0 - tilt * (p - p0))), 0);
+  return { at: (x, z) => h0 + tilt * (x * ax + z * az - p0), span };
+}
+
 function settledPad(pad, natural, frame) {
   const ring = openRing(pad.ring);
+  if (pad.along) {
+    const fit = alongFit({ ...pad, ring }, natural, frame);
+    return { ring, levelAt: fit.at, apron: pad.apron, blend: Math.max(pad.blend, fit.span / GROUND.pads.maxSlope) };
+  }
   const inside = insideHeights({ ...pad, ring }, natural, frame);
   const level = levelOf(pad, inside);
   const span = inside.reduce((most, value) => Math.max(most, Math.abs(value - level)), 0);
-  return { ring, level, apron: pad.apron, blend: Math.max(pad.blend, span / GROUND.pads.maxSlope) };
+  return { ring, levelAt: () => level, apron: pad.apron, blend: Math.max(pad.blend, span / GROUND.pads.maxSlope) };
 }
 
 function padWeights(natural, frame, pads) {
   const weight = new Float32Array(natural.length);
   const total = new Float32Array(natural.length);
   const sum = new Float32Array(natural.length);
-  pads.map((pad) => settledPad(pad, natural, frame)).forEach(({ ring, level, apron, blend }) => {
+  pads.map((pad) => settledPad(pad, natural, frame)).forEach(({ ring, levelAt, apron, blend }) => {
     const [within, near] = [ringTester(ring), edgeDistance(ring, apron + blend)];
     eachCell(frame, ring, apron + blend, (index, x, z) => {
       const w = fade(within(x, z) ? -near(x, z) : near(x, z), apron, blend);
       weight[index] = Math.max(weight[index], w);
       total[index] += w;
-      sum[index] += w * level;
+      sum[index] += w * levelAt(x, z);
     });
   });
   return { weight, level: sum.map((value, index) => (total[index] > 0 ? value / total[index] : 0)) };

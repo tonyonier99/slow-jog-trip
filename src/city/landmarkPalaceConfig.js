@@ -12,7 +12,8 @@ export const PALACE_HALL = Object.freeze({
   doorBays: both([1, 2, 3]),
   door: 0.72,
   bracket: 0.9,
-  roof: Object.freeze({ kind: "irimoya", rise: 4.5, curve: 0.55, lift: 0.8, gableAt: 0.55 }),
+  // 見技術規範第 150 條。
+  roof: Object.freeze({ kind: "irimoya", rise: 3.8, curve: 0.55, lift: 0.8, gableAt: 0.55 }),
   roofSteps: both([12, 22]),
   ramp: Object.freeze({ width: 3.6, slope: 0.56, thick: 0.3 }),
   sideStairs: Object.freeze({ width: 2.4, steps: 19, run: 0.3, gap: 0.3 }),

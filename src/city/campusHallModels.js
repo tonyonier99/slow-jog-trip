@@ -109,15 +109,22 @@ export const HUMANITIES_EXTRA = list(
 
 // 見 docs/技術規範.md 第 9 節第 89 條「工學館東面」。
 const ENG_E = at(-90.7, 176.3);
+// 見 docs/技術規範.md 第 9 節第 149 條「工學館入口雨遮」：B35 入口是白色懸挑雨遮，靠牆上斜撐撐住、前面沒有落地柱（位置照原本門口）。
+const ENG_STRUT = Object.freeze({ spots: list(-3.6, -1.2, 1.2, 3.6), wall: 1.5, tip: 2.78, reach: 2.9, size: 0.12 });
+const ENG_EAST = Object.freeze({ wingStoreys: 4, mainStoreys: 5, mainFrom: 12.8, wingRoof: 12.8 });
+const engLedges = (span, count) => ({ kind: "ledges", near: ENG_E, span, levels: storeyTops(count, 0, 2.75), thick: 0.12, out: pair(0, 0.6), color: C.engLedge });
+const engStruts = () => list(...ENG_STRUT.spots.map((s) => ({ from: list(s, ENG_STRUT.wall, 0.05), to: list(s, ENG_STRUT.tip, ENG_STRUT.reach) })));
 export const ENGINEERING_EXTRA = list(
   canopy(ENG_E, pair(-4.5, 4.5), pair(2.8, 3.05), pair(0, 3.2), C.sill),
-  canopy(ENG_E, pair(-4.4, -4.1), pair(0, 2.8), pair(2.8, 3.1), C.sill),
-  canopy(ENG_E, pair(4.1, 4.4), pair(0, 2.8), pair(2.8, 3.1), C.sill),
+  canopy(ENG_E, pair(-4.5, 4.5), pair(2.72, 2.8), pair(0.3, 3.2), C.white),
+  { kind: "struts", near: ENG_E, span: pair(0, 0), struts: engStruts(), size: ENG_STRUT.size, color: C.sill, fixed: true },
   steps(ENG_E, pair(-3.5, 3.5), 3, 0, 0.35),
-  { kind: "ledges", near: ENG_E, span: pair(-25, -5), levels: storeyTops(5, 0, 2.75), thick: 0.12, out: pair(0, 0.6), color: C.engLedge },
-  { kind: "ledges", near: ENG_E, span: pair(5, 25), levels: storeyTops(5, 0, 2.75), thick: 0.12, out: pair(0, 0.6), color: C.engLedge },
-  tank(ENG_E, -10, -10, 16),
-  tank(ENG_E, 14, -12, 16),
+  // 見 docs/技術規範.md 第 9 節第 151 條「工學館東翼頂」：東翼四層（屋頂 15 公尺）、只有南端併進五層主段，五層的線腳、水塔、落水管不能浮在四層屋頂上。
+  engLedges(pair(-25, -ENG_EAST.mainFrom), ENG_EAST.mainStoreys),
+  engLedges(pair(-ENG_EAST.mainFrom, -5), ENG_EAST.wingStoreys),
+  engLedges(pair(5, 25), ENG_EAST.wingStoreys),
+  tank(ENG_E, -10, -10, ENG_EAST.wingRoof),
+  tank(ENG_E, 14, -12, ENG_EAST.wingRoof),
 );
 
 // 見 docs/技術規範.md 第 9 節第 89 條「資訊電機館」。
@@ -228,5 +235,5 @@ const pipes = (near, spots, top) => spots.map((s) => panel(near, pair(s - PIPE.s
 export const PIPE_EXTRA = Object.freeze({
   ee: list(...pipes(at(41.2, 198.2), [-41, -25, -9, 9, 25, 41], 18.3)),
   business: list(...pipes(at(58.7, 303.25), [-28.5, -4, 24], 34.6)),
-  engineering: list(...pipes(at(-90.7, 176.3), [-23, 23], 16)),
+  engineering: list(...pipes(at(-90.7, 176.3), [23], ENG_EAST.wingRoof), ...pipes(at(-90.7, 176.3), [-23], 16)),
 });

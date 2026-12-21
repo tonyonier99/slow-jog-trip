@@ -8,6 +8,9 @@ const MINE = CITY.facadeLook?.recess ?? {};
 const R = { ...BASE, ...MINE, slab: { ...BASE.slab, ...(MINE.slab ?? {}) }, spill: { ...BASE.spill, ...(MINE.spill ?? {}) } };
 const f = (value) => value.toFixed(3);
 const LEVEL = f(CITY.levelHeight);
+// 見 docs/技術規範.md 第 9 節第 149 條「近看灰白格」：設了 recess.near 時，凹窗視差與壁柱明暗在這段距離內淡掉；沒設照舊。
+const NEAR = R.near ? `float recessNear = smoothstep(${f(R.near[0])}, ${f(R.near[1])}, length(vRoomRay));\nrecessDepth *= recessNear;` : "";
+const nearOf = (term) => (R.near ? `${term} * recessNear` : term);
 
 export const RECESS_HEAD = `
 #define RECESS ${R.on ? 1 : 0}
@@ -31,6 +34,7 @@ export const RECESS_SHIFT = `
 float gx = lx;
 float gy = ly;
 float recessDepth = mix(mix(${f(R.home)}, ${f(R.shop)}, shop), ${f(R.door)}, door);
+${NEAR}
 float bayMeters = vFacade.x / bays;
 #if RECESS == 1
 if (vRoomRay.z > 0.001) {
@@ -53,11 +57,11 @@ float recessShadow = facadeSunShadow(vec2(gx, gy), recessDepth, vec4(left, right
 
 const reliefOf = (relief) => (relief ? `
   float pierAt = fract(lx + ${f(relief.pier)});
-  diffuseColor.rgb *= 1.0 + ${f(relief.pierLift)} * (1.0 - opening) * step(pierAt, ${f(relief.pier * 2)});
-  diffuseColor.rgb *= 1.0 - ${f(relief.pierShade)} * (1.0 - opening) * inside(pierAt, ${f(relief.pier * 2)}, ${f(relief.pier * 2 + relief.pierEdge)});
+  diffuseColor.rgb *= 1.0 + ${nearOf(f(relief.pierLift))} * (1.0 - opening) * step(pierAt, ${f(relief.pier * 2)});
+  diffuseColor.rgb *= 1.0 - ${nearOf(f(relief.pierShade))} * (1.0 - opening) * inside(pierAt, ${f(relief.pier * 2)}, ${f(relief.pier * 2 + relief.pierEdge)});
   float haloX = max(max(left - lx, lx - right), 0.0) * bayMeters;
   float haloY = max(max(low - ly, ly - high), 0.0) * ${LEVEL};
-  diffuseColor.rgb *= 1.0 - ${f(relief.haloDepth)} * (1.0 - opening) * exp(-length(vec2(haloX, haloY)) / ${f(relief.haloReach)});
+  diffuseColor.rgb *= 1.0 - ${nearOf(f(relief.haloDepth))} * (1.0 - opening) * exp(-length(vec2(haloX, haloY)) / ${f(relief.haloReach)});
   fill *= ${f(relief.glassDim)} * (1.0 - ${f(relief.headDepth)} * smoothstep(low + (high - low) * ${f(1 - relief.head)}, high, gy));` : "");
 
 export const RECESS_SLAB = `

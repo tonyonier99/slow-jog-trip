@@ -12,7 +12,8 @@ export function groundFeatures(plan, config) {
   const causeways = plan.roads.filter((road) => road.deck).map((road) => ({ line: road.line, half: roadWidth(road) / 2 + GROUND.pads.apron }));
   const grades = config.grade ? plan.roads.filter((road) => !road.deck && !road.steps && config.grade.limit.includes(road.class)).map((road) => ({ line: road.line, half: roadWidth(road) / 2, kind: road.class })) : [];
   const swells = config.swells ? { list: config.swells, roads: plan.roads.map((road) => ({ line: road.line, half: roadWidth(road) / 2 })), buildings: plan.buildings.map(({ ring }) => ring) } : null;
-  return { pads: water, ledges: config.ledges ?? [], causeways, grades, grade: config.grade ?? null, swells };
+  // config.pads：額外整平的地（例如坡上停車格）；沒設照舊。見 docs/技術規範.md 第 9 節第 150 條。
+  return { pads: [...water, ...(config.pads ?? [])], ledges: config.ledges ?? [], causeways, grades, grade: config.grade ?? null, swells };
 }
 
 export const stairWidth = (road) => roadWidth(road);

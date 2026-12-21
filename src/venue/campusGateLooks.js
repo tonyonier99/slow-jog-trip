@@ -6,10 +6,12 @@ import { groundMaterials } from "./campusGroundsLooks.js";
 import { noticeMaterial } from "./noticeBoard.js";
 import { NOTICE_BOARD } from "./noticeBoardConfig.js";
 import { withWeathering } from "./weathering.js";
+import { extendShader, injectAfter } from "../shaderInject.js";
 import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
-const FLAT_OFFSET = Object.freeze({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const SCREEN_DITHER = "fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))";
+const FLAT_OFFSET =Object.freeze({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
 function baseOf(textures, { texture, tint, roughness, metalness, meters, gain = 1, flat = false }) {
   if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness });
@@ -26,8 +28,16 @@ function weathered(textures, material, name) {
   return withWeathering(material, name, WEATHER_PROFILES[name], { bump: QUALITY.id !== "low", surface, maps: surface ? textures.set(surface.texture) : null });
 }
 
+function nearFaded(material, near) {
+  if (!near) return material;
+  const [from, to] = near;
+  return extendShader(material, `near-fade-${from}-${to}`, (shader) => {
+    shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <clipping_planes_fragment>", `if (smoothstep(${from.toFixed(3)}, ${to.toFixed(3)}, length(vViewPosition)) < ${SCREEN_DITHER}) discard;`);
+  });
+}
+
 export function createGateMaterials(textures, notices = false) {
-  const makeLook = (look) => weathered(textures, baseOf(textures, look), look.weather);
+  const makeLook = (look) => nearFaded(weathered(textures, baseOf(textures, look), look.weather), look.near);
   const looks = Object.entries(GATE_LOOK).map(([key, look]) => [key, makeLook(look)]);
   const notice = notices ? [[NOTICE_BOARD.material, noticeMaterial()]] : [];
   return Object.fromEntries([...looks, ["bars", chainLinkMaterial(GATE_BARS.color, GATE_BARS, "campus-gate-bars")], ...Object.entries(groundMaterials(makeLook)), ...notice]);

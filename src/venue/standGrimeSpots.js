@@ -7,7 +7,9 @@ const ALONG_Z = Object.freeze([0, 0, 1]);
 const TO_FIELD = Object.freeze([0, 0, -1]);
 const FACE = STAND_DETAIL.frontFace;
 
+const TO_BACK = Object.freeze([0, 0, 1]);
 const frontal = (left, right, bottom, height, z, mode) => ({ from: [left, bottom, z], along: ALONG_X, normal: TO_FIELD, length: right - left, height, mode });
+const rearward = (left, right, bottom, height, z, mode) => ({ ...frontal(left, right, bottom, height, z, mode), normal: TO_BACK });
 const sideways = (x, side, front, back, bottom, height, mode) => ({ from: [x, bottom, front], along: ALONG_Z, normal: [side, 0, 0], length: back - front, height, mode });
 
 function campus(spec) {
@@ -38,16 +40,17 @@ function county(spec) {
   const { height, thick, span, depth, overhang } = style.roof;
   const roofCentre = run - depth / 2 + STAND_DETAIL.county.roofLip - overhang / 2;
   const roofTop = height + thick + DRESS.county.parapet.height;
-  const front = run - style.centre.depth - DRESS.county.walkway.skin;
-  const body = (style.centre.floors - 1) * style.centre.floorHeight;
-  const walk = DRESS.county.walkway.level;
+  const { skin, level, slab } = DRESS.county.walkway;
+  const front = run - style.centre.depth - skin;
+  const underWalk = level - slab;
+  const backFace = run + GRIME.wingBack;
   return [
     frontal(-span / 2, span / 2, height, roofTop - height, roofCentre - depth / 2, "streak"),
     ...[-1, 1].map((side) => sideways(side * (span / 2), side, roofCentre - depth / 2, roofCentre + depth / 2, height, roofTop - height, "streak")),
-    frontal(-spec.centre / 2, spec.centre / 2, walk, body - walk, front, "streak"),
+    frontal(-spec.centre / 2, spec.centre / 2, 0, underWalk, front, "streak"),
     frontal(-total / 2, total / 2, 0, GRIME.splash.height, FACE, "splash"),
     frontal(-total / 2, total / 2, style.base - GRIME.drip, GRIME.drip, FACE, "streak"),
-    ...[-1, 1].map((side) => frontal(side < 0 ? -total / 2 : spec.centre / 2, side < 0 ? -spec.centre / 2 : total / 2, top, STANDS.rail.height, run, "streak")),
+    ...[-1, 1].map((side) => rearward(side < 0 ? -total / 2 : spec.centre / 2, side < 0 ? -spec.centre / 2 : total / 2, top - GRIME.drip, GRIME.drip, backFace, "streak")),
   ];
 }
 

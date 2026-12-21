@@ -3,9 +3,15 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { withGroundNoise } from "../city/groundNoise.js";
 import { distanceToSegment } from "../city/planMath.js";
 import { TREE_PIT } from "./groundLookConfig.js";
+import { CITY } from "../city/cityConfig.js";
 
 function nearRoad(roads, x, z) {
   return roads.some(({ line }) => line.slice(1).some((to, index) => distanceToSegment(x, z, line[index], to) < TREE_PIT.roadClear));
+}
+
+// 見 docs/技術規範.md 第 9 節第 152 條（CITY.pitMedians：雙向分隔路中間的圖資樹由分隔島自己種，不另做樹穴；沒設定照舊）。
+function inMedian(roads, x, z) {
+  return (CITY.pitMedians ?? []).some(({ name, reach }) => roads.filter((road) => road.name === name && road.line.slice(1).some((to, index) => distanceToSegment(x, z, road.line[index], to) < reach)).length > 1);
 }
 
 export function pitSpots(layout, plan) {
@@ -13,7 +19,7 @@ export function pitSpots(layout, plan) {
   const mapped = plan.points
     .filter((point) => point.kind === "tree")
     .map(({ at }) => at)
-    .filter(([x, z]) => Math.hypot(x - layout.track.centre[0], z - layout.track.centre[1]) < TREE_PIT.reach && !nearRoad(plan.roads, x, z));
+    .filter(([x, z]) => Math.hypot(x - layout.track.centre[0], z - layout.track.centre[1]) < TREE_PIT.reach && !nearRoad(plan.roads, x, z) && !inMedian(plan.roads, x, z));
   // 規則見 docs/技術規範.md 第 9 節第 146 條（EDGE 列樹設了 pit 的也做樹穴）。
   const edged = (plan.edge?.trees ?? []).filter((tree) => tree[5]).map(([x, z]) => [x, z]);
   return [...planted, ...mapped, ...edged].map(([x, z]) => ({ x, z, yaw: layout.track.locate(x, z).yaw }));

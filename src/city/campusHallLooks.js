@@ -1,8 +1,9 @@
 // 規則見 docs/技術規範.md 第 9 節第 80 條（原本沒有照片的 11 棟，照 2010～2026 年街景逐棟改層數、牆色、窗下牆與入口；看不到的面維持通用外觀）。
 import { CAMPUS_LEVELS, lifted, liftSpec, recNorth } from "./campusMassConfig.js";
-import { BUSINESS_MODELS, CIVIL_MODELS, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
+import { BUSINESS_MODELS, CIVIL_MODELS, LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
 import { ARCH_NORTH_SKIP, ARCH_SECOND, CIVIL_SECOND, COMMS_SECOND, ENGINEERING_SECOND } from "./campusFacadeSecond.js";
 import { ARCH_EXTRA, BUSINESS_EXTRA, CIVIL_EXTRA, COMMS_EXTRA, COMMS_STAIR_EXTRA, EE_EXTRA, EE_SLABS, ENGINEERING_EXTRA, HUMANITIES_EXTRA, INNO_EXTRA, LANGUAGE_EXTRA, PIPE_EXTRA } from "./campusHallModels.js";
+import { BRICK_FACE, HUMANITIES_SOUTH } from "./campusBrickFaces.js";
 
 const HALL_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const detail = (cooler) => Object.freeze({ ...HALL_DETAIL, cooler });
@@ -73,7 +74,8 @@ export const GOV_OUTLINES = Object.freeze([
 // 見 docs/技術規範.md 第 9 節第 121 條「比例」：照 B05 商學南面量窗（每層窗高約 0.4、窗寬約占柱距 0.88）。
 const BUSINESS_WINDOW = Object.freeze({ wide: 0.88, tall: 0.4 });
 // 見 docs/技術規範.md 第 9 節第 123 條「土木水利館」：照 B49、B19 改成橫向帶窗（窗占柱距約 0.86）＋每開間凸出壁柱。
-const CIVIL_WINDOW = Object.freeze({ wide: 0.86, tall: 0.48 });
+// 第 149 條「土木水利館比例」：B19 每層窗高約占層高六成（原本 0.48）。
+const CIVIL_WINDOW = Object.freeze({ wide: 0.86, tall: 0.6 });
 // 見 docs/技術規範.md 第 9 節第 128 條「土木水利館」：B49 一跨約 1.3～1.9 個層高（含透視壓縮），壁柱間距 4.2→5.4。
 const CIVIL_PIER = Object.freeze({ every: 5.4, width: 0.5, out: 0.3, above: 0 });
 // 見 docs/技術規範.md 第 9 節第 123 條「育樂館」：B13、B15 二樓整面是分段金屬板、看不到窗。
@@ -86,7 +88,7 @@ export const HALL_LOOKS = Object.freeze({
     look({ name: "育樂館", wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: REC_PANEL.storeys, color: REC_PANEL.color, share: REC_PANEL.share, out: REC_PANEL.out }), models: REC_MODELS }),
     look({ name: "語文大樓", wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }), models: lifted(LANGUAGE_EXTRA) }),
     look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(CIVIL_WINDOW.wide, CIVIL_WINDOW.tall), pilasters: Object.freeze({ ...CIVIL_PIER, color: C.civil }), models: lifted([...CIVIL_MODELS, ...CIVIL_EXTRA, ...CIVIL_SECOND]) }),
-    look({ name: "人文社會館", wall: "white_stucco_02", tone: C.white, window: window(0.84, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.pink, share: 0.4, out: 0.04 }), porch: liftedPorch([10, 112.4], { color: C.glassCanopy, width: 8, depth: 3, low: 3.1, high: 3.3, post: 0.18 }), models: lifted(HUMANITIES_EXTRA) }),
+    look({ name: "人文社會館", wall: "white_stucco_02", tone: C.white, window: window(0.84, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.pink, share: 0.4, out: 0.04 }), porch: liftedPorch([10, 112.4], { color: C.glassCanopy, width: 8, depth: 3, low: 3.1, high: 3.3, post: 0.18 }), models: lifted([...HUMANITIES_EXTRA, ...HUMANITIES_SOUTH]) }),
     look({ name: "電子通訊館", wall: "tw_small_tile", tone: C.commsWhite, window: window(0.92, 0.46), detail: detail(0.6), spandrels: Object.freeze({ storeys: storeys(5), color: C.commsBand, share: 0.3, out: 0.03 }), models: lifted([...COMMS_EXTRA, ...COMMS_STAIR_EXTRA, ...COMMS_SECOND]) }),
     look({ name: "第一招待所", wall: "white_stucco_02", tone: C.guest, roof: "greyHip", window: window(0.6, 0.55), detail: detail(0) }),
     look({ name: "建築館", wall: "white_stucco_02", tone: C.arch, window: window(0.74, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.archRed, share: 0.42, out: 0.03, skip: ARCH_NORTH_SKIP }), models: lifted([...ARCH_EXTRA, ...ARCH_SECOND]) }),
@@ -97,12 +99,17 @@ export const HALL_LOOKS = Object.freeze({
 
 // 第 118 條：圖書館台基石材分割放大、縫加粗（原本 4 毫米縫遠看完全看不到）。
 // 窗下牆與壁柱的面材（顏色要跟上面 spandrels／pilasters 的 color 完全一樣才會套到），見 docs/技術規範.md 第 9 節第 82 條。
+const GLASS_TINTS = Object.freeze([0x5f7682, 0x55666f, 0x353d43, 0x5c6870, 0x6f8290, 0x2e383d, 0x3f494e, 0x34393d, 0x2f383d]);
 const finish = (colors, spec) => Object.freeze({ colors: Object.freeze(colors), joint: 0.006, grout: 0.62, tone: 0.14, streak: 0.16, ...spec });
 const stone = (colors, rise) => finish(colors, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise, dirt: 0.25, nosing: Object.freeze({ height: 0.035, color: 0x55524d }) });
 export const HALL_FINISHES = Object.freeze({
   fengchia: Object.freeze([
-    finish([C.rustBand, C.orange, C.pink, C.redBand, C.archRed, C.greyGreen, C.commsBand], { size: Object.freeze([0.23, 0.065]) }),
+    finish([C.rustBand, C.orange, C.pink, C.redBand, C.archRed, C.greyGreen, C.commsBand, BRICK_FACE.brick], { size: Object.freeze([0.23, 0.065]), flat: true }),
     finish([C.pier, C.gridWhite], { size: Object.freeze([0.6, 0.3]), joint: 0.006, grout: 0.86, tone: 0.03, streak: 0.22 }),
+    // 見 docs/技術規範.md 第 9 節第 149 條「圖書館北面實牆」：R03 清水模板對縫分割約 1.8×1.2。
+    finish([LIB_NORTH.flank, LIB_NORTH.attic], { size: Object.freeze([1.8, 1.2]), joint: 0.015, grout: 0.72, tone: 0.05, streak: 0.1, offset: 0 }),
+    // 第 149 條「玻璃近看像粉刷」：各棟模型玻璃色，亮度 0.8 是牆面貼圖平均亮度（推測）。
+    Object.freeze({ kind: "plain", colors: Object.freeze(GLASS_TINTS), level: 0.8 }),
     stone(STEP_COLORS.library, 0.155),
     stone(STEP_COLORS.others, 0.15),
     finish(STEP_COLORS.podium, { kind: "stone", size: Object.freeze([0.9, 0.45]), joint: 0.012, grout: 0.62, tone: 0.12, rise: 0.15, dirt: 0, nosing: Object.freeze({ height: 0, color: 0x55524d }) }),

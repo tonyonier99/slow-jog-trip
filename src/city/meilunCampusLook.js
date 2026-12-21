@@ -24,30 +24,32 @@ export const PARK_LAWN = Object.freeze({ color: 0x6c9645, lift: 0.024, texture: 
 
 export const SCHOOL_LAWN = Object.freeze({ color: 0x5e7e40, lift: 0.008, texture: "grass_006", tile: 2.4, tint: 0xc4d29a, matte: true, floor: SCHOOL_FLOOR });
 
-// 規則見 docs/技術規範.md 第 9 節第 129、131 條。
+// 規則見 docs/技術規範.md 第 9 節第 129、131 條；第 148 條照 D01 改成以草為主。
 const MEDIAN_FLOOR = Object.freeze({
-  leaves: layer("scattered_leaves_009", 2.6, 2.9, 0x9a8a70),
-  dirt: layer("ground_102", 3.2, 3.1, 0x7e705e, { scale: 0.09, from: 0.68, to: 0.84 }),
-  grass: layer("grass_004", 2.3, 2.7, 0xa3b878, { scale: 0.12, from: 0.2, to: 0.48, share: 0.9 }),
+  leaves: layer("scattered_leaves_009", 2.6, 2.9, 0x8e9068),
+  dirt: layer("ground_102", 3.2, 3.1, 0x7e705e, { scale: 0.09, from: 0.8, to: 0.92 }),
+  grass: layer("grass_004", 2.3, 2.7, 0xa3b878, { scale: 0.12, from: 0.06, to: 0.3, share: 1.0 }),
   tuft: Object.freeze({ scale: 1.6, from: 0.5, depth: 0.4 }),
   shade: pair(0.78, 1.04),
   shadeScale: 0.06,
   roughness: 0.97,
   bump: Object.freeze({ depth: 0.35, fade: pair(3, 10) }),
   patchy: Object.freeze({
-    bare: Object.freeze({ scale: 0.18, from: 0.7, share: 0.65, tint: 0x8a7860 }),
-    dry: Object.freeze({ scale: 0.22, from: 0.5, share: 0.35, tint: 0xb9a578 }),
+    bare: Object.freeze({ scale: 0.18, from: 0.78, share: 0.3, tint: 0x8a7860 }),
+    dry: Object.freeze({ scale: 0.22, from: 0.6, share: 0.2, tint: 0xb9a578 }),
     clump: Object.freeze({ scale: 0.9, from: 0.6, depth: 0.5, relief: 1.4, color: 0x45512a }),
     roll: Object.freeze({ scale: 0.12, step: 0.5, depth: 0.1, light: pair(0.6, -0.8) }),
   }),
 });
 
-export const MEDIAN_VERGE = Object.freeze({ color: 0x5d5a3e, lift: 0.02, texture: "scattered_leaves_009", tile: 2.6, tint: 0xa89c80, matte: true, floor: MEDIAN_FLOOR });
+export const MEDIAN_VERGE = Object.freeze({ color: 0x58633a, lift: 0.02, texture: "scattered_leaves_009", tile: 2.6, tint: 0x9aa47a, matte: true, floor: MEDIAN_FLOOR });
 
 // 規則見 docs/技術規範.md 第 9 節第 146 條（民權五街路邊車 45 公尺外換成方盒級，跑步中看得到；美崙把汽車中級拉到 110 公尺）。
 const tiers = (...list) => Object.freeze(list.map(([level, upTo = Infinity]) => Object.freeze({ level, upTo })));
+// 規則見 docs/技術規範.md 第 9 節第 148 條（機車近看：相鄰兩級的 upTo 要差 24 公尺以上）。
 export const MEILUN_VEHICLE_LEVELS = Object.freeze({
   car: Object.freeze({ high: tiers([0, 15], [1, 110], [2]), low: tiers([0, 8], [1, 35], [2]) }),
+  scooter: Object.freeze({ high: tiers([0, 20], [1, 45], [2, 72]) }),
 });
 
 // 規則見 docs/技術規範.md 第 9 節第 119 條：2025 年街景 D01（民權路對面深灰兩層樓）、D07（民權五街南側藍綠玻璃樓），OSM 沒有或被第 39 條拿掉；加在最後，原有各棟序號不變。

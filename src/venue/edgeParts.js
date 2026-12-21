@@ -73,9 +73,23 @@ function kerbPieces(line) {
   return segmentsOf(line).map(([a, b]) => beam("concrete", [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [width, height]));
 }
 
+const FLAT = -Math.PI / 2;
+
+// 規則見 docs/技術規範.md 第 9 節第 148 條（溝蓋近看）。
+function grateBars({ size, thick, lift, bars }) {
+  if (!bars) return [];
+  const top = lift + thick + bars.rise;
+  const inner = size[0] - bars.rim * 2;
+  const step = inner / bars.count;
+  const slats = Array.from({ length: bars.count }, (_, index) => plate(bars.metal, [bars.width, size[1] - bars.rim * 2], [-inner / 2 + step * (index + 0.5), top, 0], 0, FLAT));
+  const rims = [1, -1].map((side) => plate(bars.metal, [size[0], bars.rim], [0, top, side * (size[1] - bars.rim) / 2], 0, FLAT));
+  return [...slats, ...rims];
+}
+
 function gratePieces(grates) {
   const { size, thick, lift } = WALK.grate;
-  return grates.map(({ x, z, yaw }) => posed(box("archDark", [size[0], thick, size[1]], [0, lift, 0]), { yaw, at: [x, 0, z] }));
+  const parts = [box("archDark", [size[0], thick, size[1]], [0, lift, 0]), ...grateBars(WALK.grate)];
+  return grates.flatMap(({ x, z, yaw }) => parts.map((part) => posed(part, { yaw, at: [x, 0, z] })));
 }
 
 function vergePieces({ line: [a, b] }) {

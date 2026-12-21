@@ -78,7 +78,7 @@ const NORTH_WALL_HUG = Object.freeze({ from: NORTH_CURVE_EDGE[0], to: NORTH_CURV
 export const FOREST = Object.freeze({
   sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, NORTH_WALL_HUG]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
-  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn", "shoulder", "parkBricks"]),
+  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "hillLot", "shrineLawn", "shoulder", "parkBricks"]),
   woodsReach: 9,
   maskCell: 3,
   roads: Object.freeze(["lane", "path", "street"]),
