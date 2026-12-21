@@ -51,7 +51,8 @@ const VIRTUOS = Object.freeze({
   from: list(106, 0.05),
   to: list(246, 10.5),
   lift: 0.02,
-  stripes: Object.freeze({ widths: list(2.6, 1.0), colors: list(0x55793a, 0xb8bcb3), lowScale: 2 }),
+  // 見 docs/技術規範.md 第 9 節第 154 條「共善樓草坡」：B55 草坡是飽和的草綠，原本 0x55793a 在天光下發灰。
+  stripes: Object.freeze({ widths: list(2.6, 1.0), colors: list(0x4a8a2a, 0xb8bcb3), lowScale: 2 }),
   eave: Object.freeze({ drop: 1.0, out: 0.04, color: 0x8d908c }),
 });
 

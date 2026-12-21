@@ -1,7 +1,7 @@
 import { NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_ADDITIONS, CAMPUS_LOOKS } from "./campusLooks.js";
 import { CAMPUS_LEVELS, CAMPUS_STOREYS, CAMPUS_STOREYS_FOR } from "./campusMassConfig.js";
-import { CAMPUS_FLOORS, COURT_WEAR, LAWN_CUTS } from "./campusFloorConfig.js";
+import { CAMPUS_FLOORS, COURT_WEAR, FENGCHIA_AREA_EDITS, FENGCHIA_EXTRA_AREAS, LAWN_CUTS } from "./campusFloorConfig.js";
 import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
 import { HALL_SKINS, MODEL_LIFTS } from "./campusSkinConfig.js";
 import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
@@ -9,11 +9,11 @@ import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { RENYAN_DAIS } from "../venue/campusPlazaConfig.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
-import { MEDIAN_VERGE, MEILUN_VEHICLE_LEVELS, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
+import { MEDIAN_VERGE, MEILUN_D01_LAMPS, MEILUN_D09_LAMPS, MEILUN_KIT_SPLIT, MEILUN_NORTH_VERGE, MEILUN_VEHICLE_LEVELS, MEILUN_WALL_TILE, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
-import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_LOT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
+import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_INSTANCE_SECTORS, HILL_LOT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
@@ -253,13 +253,16 @@ export const CITIES = Object.freeze({
     houseKit: true,
     poles: true,
     polesLow: false,
-    poleFree: Object.freeze([Object.freeze([-275, -108, 266, 300])]),
+    // 見 docs/技術規範.md 第 9 節第 154 條「文華路電桿」：西側停車格走道與西門斑馬線上的電桿拿掉。
+    poleFree: Object.freeze([Object.freeze([-275, -108, 266, 300]), Object.freeze([-282, 20, -275, 112]), Object.freeze([-282, 244, -275, 257])]),
     calmLanes: Object.freeze({ rect: Object.freeze([-270, -108, 92, 300]) }),
     campusFloors: CAMPUS_FLOORS.fengchia,
     campusFinishes: HALL_FINISHES.fengchia,
     hallSkins: HALL_SKINS.fengchia,
     hallModelLifts: MODEL_LIFTS.fengchia,
     lawnCuts: LAWN_CUTS.fengchia,
+    areaEdits: FENGCHIA_AREA_EDITS,
+    extraAreas: FENGCHIA_EXTRA_AREAS,
     courtLook: COURT_WEAR.fengchia,
     batchRoughness: 0.25,
     mergeLines: true,
@@ -272,12 +275,20 @@ export const CITIES = Object.freeze({
     poolWater: Object.freeze({ color: 0x1f8fb8, roughness: 0.04, metalness: 0.25 }),
     // 見 docs/技術規範.md 第 9 節第 142 條「巡查」：p08、p13、p30 冷氣下水痕 0.8～2.2 公尺長、垂過下一層窗，像一撮黑線；縮短。
     coolerDrip: Object.freeze([0.2, 0.5]),
+    // 見 docs/技術規範.md 第 9 節第 154 條「冷氣滴水」：水痕比機身窄、顏色淡一點（推測）。
+    coolerStain: Object.freeze({ widen: 0.4, shade: 0.62 }),
+    // 見 docs/技術規範.md 第 9 節第 154 條「球門網」：繩細一點、繩結小一點（推測）。
+    netLooks: Object.freeze({ goal: Object.freeze({ wire: 0.025, knot: Object.freeze({ size: 1.3, shade: 0.85 }) }) }),
     // 見 docs/技術規範.md 第 9 節第 145 條「白牆像素斑」：掉磚灰縫乘上校舍牆面的 lift 變成一團團白色方塊，也會蓋到拉了窗簾的窗。
     houseAge: Object.freeze({ tilesGone: false }),
     // 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：鋪面上的大樹樹穴 3 公尺見方、水泥框寬 0.18、高 0.15。
     // 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：treeGround 開啟整城城市的樹穴與支架；pitLitter、treePitRoughness、treeGroundRange 見同條。
     treeGround: true,
     pitLitter: false,
+    // 見 docs/技術規範.md 第 9 節第 154 條「落葉圓盤」：圓盤蓋到鋪面與水面，逢甲整城不鋪。
+    treeLitter: false,
+    // 見 docs/技術規範.md 第 9 節第 156 條「鏡頭避樹幹」：第三人稱鏡頭往後拉時也避開樹幹。
+    cameraTrunks: true,
     treePitRoughness: 1,
     treeGroundRange: 40,
     treePitLooks: Object.freeze({ plaza: Object.freeze({ color: 0x4a3d2f, lift: 0.07, size: 3, rim: 0.18, rimHeight: 0.15, rimColor: 0xa3a29c }) }),
@@ -287,7 +298,8 @@ export const CITIES = Object.freeze({
     facadeLook: Object.freeze({
       // 見 docs/技術規範.md 第 9 節第 149 條「近看灰白格」：凹窗視差在 3～9 公尺內淡掉（貼牆時視差錯位成大塊灰白格）。
       recess: Object.freeze({ home: 0.42, near: Object.freeze([3, 9]), side: 0.55, soffit: 0.36, sunShadow: 0.7, glassShadow: 0.62, slab: Object.freeze({ share: 0.06, lift: 1.14, shadow: 0.09, shadowDepth: 0.55 }), relief: Object.freeze({ pier: 0.05, pierLift: 0.08, pierShade: 0.45, pierEdge: 0.04, haloDepth: 0.3, haloReach: 0.45, headDepth: 0.5, head: 0.4, glassDim: 0.7 }) }),
-      weather: Object.freeze({ dripDepth: 0.4, streakDepth: 0.3, patchDepth: 0.13, seamShade: 0.72, seamHeight: 0.035, ledgeDirt: 0.35 }),
+      // 見 docs/技術規範.md 第 9 節第 154 條「牆面條紋」：校舍直條水痕每公尺 4 道太密，改 1.2 道、淡一點。
+      weather: Object.freeze({ dripDepth: 0.4, streakDepth: 0.2, streakColumns: 1.2, patchDepth: 0.13, seamShade: 0.72, seamHeight: 0.035, ledgeDirt: 0.35 }),
       glass: Object.freeze({ coatedShare: 0.38, tilt: 0.05, roughness: Object.freeze([0.02, 0.2]) }),
       vary: Object.freeze({
         keepShade: true,
@@ -325,6 +337,8 @@ export const CITIES = Object.freeze({
     kitAc: "acLow",
     // 見 docs/技術規範.md 第 9 節第 118 條「理學南面三角形」。
     shadowTileSize: 50,
+    // 見 docs/技術規範.md 第 9 節第 154 條「通道東側餘裕」：影子替身切塊後的小塊依 150 公尺大格合併。
+    shadowTileMerge: Object.freeze({ below: 1000, cell: 150 }),
     // 見 docs/技術規範.md 第 9 節第 118 條「立面色相」。
     hallSun: Object.freeze([0.78, 1.0, 1.75]),
     landmarkGlass: Object.freeze({ keys: Object.freeze(["pane"]), mirror: 0.3, far: Object.freeze([40, 90]), farMirror: 0.05, split: 0.55, dark: Object.freeze([0.35, 1.3]) }),
@@ -377,7 +391,12 @@ export const CITIES = Object.freeze({
     additions: TRACK_STREET_ADDITIONS,
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) })]),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（D07、D08：民權五街田徑場側灌木帶裡的路燈）。
-    extraLamps: Object.freeze([[-117.3, 52.8], [-89.8, 74.4], [-62.3, 96.0]].map(([x, z]) => Object.freeze({ x, z, yaw: -2.236 }))),
+    // 見 docs/技術規範.md 第 9 節第 155 條「D01、D09 路燈」：D09 是 193 縣道田徑場側單臂燈（接在既有兩盞之後、落在椰子樹中間），D01 是民權路分隔島雙臂燈（同一點兩盞背對背）。
+    extraLamps: Object.freeze([
+      ...[[-117.3, 52.8], [-89.8, 74.4], [-62.3, 96.0]].map(([x, z]) => Object.freeze({ x, z, yaw: -2.236 })),
+      ...MEILUN_D09_LAMPS.map(([x, z]) => Object.freeze({ x, z, yaw: -0.749 })),
+      ...MEILUN_D01_LAMPS.flatMap(([x, z]) => [-0.665, 2.477].map((yaw) => Object.freeze({ x, z, yaw }))),
+    ]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 })]),
     plantThin: Object.freeze([
@@ -403,6 +422,13 @@ export const CITIES = Object.freeze({
     highFarCull: Object.freeze({ radius: 60, top: 20, range: 150 }),
     // 見 docs/技術規範.md 第 9 節第 148 條「起點餘裕」。
     venueShadowTiles: true,
+    // 見 docs/技術規範.md 第 9 節第 155 條「起點繪製」。
+    wallTileSize: MEILUN_WALL_TILE,
+    kitSplit: MEILUN_KIT_SPLIT,
+    // 見 docs/技術規範.md 第 9 節第 155 條「花中校內鋪面」。
+    campusFloors: CAMPUS_FLOORS.meilun,
+    // 見 docs/技術規範.md 第 9 節第 155 條「民權八街北側圖邊草地」。
+    extraAreas: Object.freeze([Object.freeze({ kind: "green", name: "民權八街北側綠帶", ring: MEILUN_NORTH_VERGE, bare: true })]),
     // 見 docs/技術規範.md 第 9 節第 148 條「走廊玻璃」。
     glassMirror: Object.freeze({ mirror: 0.12, metal: 0.12 }),
     // 見 docs/技術規範.md 第 9 節第 148 條「掉磚斑」（開關沿用第 145 條的 houseAge.tilesGone）。
@@ -430,7 +456,8 @@ export const CITIES = Object.freeze({
     houseKit: true,
     poles: true,
     polesLow: false,
-    poleRoads: Object.freeze(["民權八街", "民權九街1巷", "民權九街2巷", "民權七街", "民權五街"]),
+    // 見 docs/技術規範.md 第 9 節第 157 條「民權五街」。
+    poleRoads: Object.freeze(["民權八街", "民權九街1巷", "民權九街2巷", "民權七街"]),
     poleSides: Object.freeze({ 民權八街: -1 }),
     parkedCars: 0.1,
     vehicles: true,
@@ -591,14 +618,15 @@ export const CITIES = Object.freeze({
       sacred: Object.freeze({ color: 0x4a4630, lift: 0.016, texture: "scattered_leaves_009", tile: 2.6, tint: 0x8e9074, matte: true, floor: FOREST_FLOOR }),
       plaza: SHRINE_LOOKS.plaza,
       shrineLot: SHRINE_LOOKS.lot,
+      shrineAsphalt: SHRINE_LOOKS.asphalt,
       hillLot: SHRINE_LOOKS.lot,
       shrineLawn: SHRINE_LOOKS.lawn,
       parkBricks: PARK_BRICKS.look,
     }),
     areaEdits: WEDGE_AREA_EDITS,
     roadLooks: Object.freeze({ street: STREET_LANES, path: PARK_PATHS.path }),
-    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "hillLot", name: "上山車道旁停車場", ring: HILL_LOT.ring, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true })]),
-    absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone, C28_YARD.gone]),
+    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineAsphalt", name: "忠烈祠南側柏油停車場", ring: SHRINE.southLot, bare: true }), Object.freeze({ kind: "hillLot", name: "上山車道旁停車場", ring: HILL_LOT.ring, bare: true }), Object.freeze({ kind: "shrineLawn", name: "上山車道岔路草地島", ring: HILL_LOT.island, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true })]),
+    absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone, C28_YARD.gone, HILL_LOT.gone]),
     additions: Object.freeze([WAREHOUSE_TRIM.building, C28_YARD.house]),
     poleFree: HILL_POLE_FREE,
     poleShoulder: 0.7,
@@ -635,6 +663,7 @@ export const CITIES = Object.freeze({
     carTilt: HILL_CAR_TILT,
     groundCover: VERGE_FLOOR,
     footing: HILL_FOOTING,
+    landmarkSkirt: false,
     landmarkLook: SHRINE_PLASTER,
     facadeLook: HOUSE_AGE,
     facadeGain: HOUSE_SIDING_GAIN,
@@ -644,6 +673,7 @@ export const CITIES = Object.freeze({
     brightWalls: true,
     kitSplit: HOUSE_KIT_SPLIT,
     bigTiles: BIG_TILES,
+    instanceSectors: HILL_INSTANCE_SECTORS,
     vehicleLevels: HILL_VEHICLE_LEVELS,
     shadowFar: HILL_SHADOW_FAR,
     paintWear: PAINT_WEAR,

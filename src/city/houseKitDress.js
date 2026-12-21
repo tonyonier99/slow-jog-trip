@@ -84,9 +84,9 @@ export function kitCooler(kit, frame, rect, seed, place = "low") {
   if (CITY.houseKit) pushDrip(kit, frame, middle, bottom, size.width, seed);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 125 條：CITY.coolerDrip 換掉冷氣下水痕長度範圍，沒設照舊。
+// 規則見 docs/技術規範.md 第 9 節第 125 條：CITY.coolerDrip 換掉冷氣下水痕長度範圍，沒設照舊；第 154 條「冷氣滴水」：CITY.coolerStain 蓋過寬度與深淺，沒設照舊。
 function pushDrip(kit, frame, middle, top, width, seed) {
-  const { tile: name, widen, proud, shade, edge } = WEAR.stain;
+  const { tile: name, widen, proud, shade, edge } = { ...WEAR.stain, ...(CITY.coolerStain ?? {}) };
   const length = CITY.coolerDrip ?? WEAR.stain.length;
   const tile = tileOf(kit, name);
   const reach = length[0] + (length[1] - length[0]) * hash(seed, WEAR.salts.stain);

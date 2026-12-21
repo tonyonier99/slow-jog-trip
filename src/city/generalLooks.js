@@ -61,7 +61,8 @@ export const GENERAL_LOOKS = Object.freeze({
     dorm([8, -185], 3),
     dorm([7, -129], 4),
     look({ names: list("共善樓"), shop: false, clutter: false, grille: false, levels: 4, wall: "brushed_concrete", tone: 0x6b7074, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: Object.freeze({ cooler: 0, cage: 0, hood: 0, shed: 0 }) }),
-    look({ uses: list("university"), upTo: 1, unnamed: true, shop: false, roof: "metal", wall: "brushed_concrete", tone: CAMPUS_SHED_GREY, grille: false, clutter: false, window: Object.freeze({ wide: 0.88, tall: 0.6 }), detail: SHED }),
+    // 見 docs/技術規範.md 第 9 節第 154 條「校內一層小屋」：第 33 條寫淺灰牆，但 brushed_concrete 貼圖本身深褐，泳池角小亭、南緣車棚在陰影下近黑；改白粉刷貼圖、色不變。
+    look({ uses: list("university"), upTo: 1, unnamed: true, shop: false, roof: "metal", wall: "white_stucco_02", tone: CAMPUS_SHED_GREY, grille: false, clutter: false, window: Object.freeze({ wide: 0.88, tall: 0.6 }), detail: SHED }),
     look({ ...CAMPUS_HALL, uses: list("university", "school", "library") }),
     ...DORM_ZONE.map((at) => look({ ...dorm(at), within: 40, lowDetail: false })),
     look({ uses: list("shed"), wall: "brushed_concrete", tones: list(0x9aa3a6, 0x8c969a, 0xa9ada9, 0x7f8b8f), grille: false, window: Object.freeze({ wide: 0.3, tall: 0.2 }), detail: SHED }),
@@ -73,6 +74,8 @@ export const GENERAL_LOOKS = Object.freeze({
     // 規則見 docs/技術規範.md 第 9 節第 129、131 條（r04 高樓）。
     look({ at: list(200, -368), within: 6, levels: 7, wall: "rectangular_facade_tiles", tone: 0xe4c2b2, shop: false, grille: false, roofBands: list(), detail: TOWER }),
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
+    // 見 docs/技術規範.md 第 9 節第 155 條「舊宿舍外牆」（日式木造宿舍深褐牆，推測）。
+    look({ names: list("花蓮高中舊宿舍", "花戀高中舊宿舍", "郭子究音樂文化館"), shop: false, clutter: false, grille: false, wall: "white_stucco_02", tone: 0x5e4c3c, window: Object.freeze({ wide: 0.55, tall: 0.5 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x6fb3b0, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
     look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

@@ -2,10 +2,11 @@
 const span = (from, to) => Object.freeze([from, to]);
 
 // 圖資大樓的牆色、深藍窗框、藍玻璃、紅磚壁柱：規則見 docs/技術規範.md 第 9 節第 141 條（照 campus_2）。
-const LIB_PAINT = Object.freeze({ frame: "frameNavy", glass: "glassBlue" });
+// 窗框改白、牆色見 docs/技術規範.md 第 9 節第 157 條「圖資大樓窗框與牆色」。
+const LIB_PAINT = Object.freeze({ frame: "frameWhite", glass: "glassBlue" });
 
 export const BLOCK_COLORS = Object.freeze({
-  libGrey: 0xaeb1b2,
+  libGrey: 0xa3a8ad,
   frameNavy: 0x26365a,
   glassBlue: 0x58799b,
   brickTile: 0xbb7056,
@@ -47,8 +48,9 @@ export const LIBRARY_BLOCK = Object.freeze({
   storey: 3.6,
   storeys: 3,
   wall: 11.2,
-  roof: Object.freeze({ out: 1.25, fascia: 0.5, rise: 1.6, thick: 0.16 }),
-  brick: Object.freeze({ z: span(3.6, 9.8), out: 0.78, top: 11.2 }),
+  // 見 docs/技術規範.md 第 9 節第 157 條「圖資大樓平屋頂」。
+  roof: Object.freeze({ out: 1.25, fascia: 0.5, rise: 1.6, thick: 0.16, flat: Object.freeze({ parapet: 0.9, coping: Object.freeze({ out: 0.08, thick: 0.14 }) }) }),
+  brick: Object.freeze({ z: span(3.6, 9.8), out: 0.78, top: 12.1 }),
   stair: Object.freeze({ x: span(9.5, 16), z: span(0, 6.5), top: 14.4, brickFrom: 11.2, out: 0.25 }),
   bay: Object.freeze({ z: span(18.4, 25.6), out: 1.15, low: 3.4, high: 10.9, cap: Object.freeze({ out: 0.35, thick: 0.25 }), columns: 0.55 }),
   pilotis: Object.freeze({ z: span(17.6, 26.3), height: 3.4, proud: 0.02 }),

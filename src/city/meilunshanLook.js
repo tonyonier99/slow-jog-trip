@@ -120,7 +120,7 @@ export const MOSAIC_WALL = Object.freeze({
     ink: 0x2a2b2d,
     slate: 0x8d9195,
     mint: 0x9cc3d6,
-    navy: 0x2f463a,
+    navy: 0x48525f,
     stone: Object.freeze([0x4b4a47, 0x5f5d58]),
     mortar: 0x34332f,
     blue: 0x3a6ea8,
@@ -142,13 +142,20 @@ export const WALL_RAIL = Object.freeze({
 });
 
 // 上山車道東側那排停車格：地形橫向約 20 度坡，整平成沿車道方向的斜面（車不再前高後低、懸空）：見 docs/技術規範.md 第 9 節第 150 條。
-const LOT_PADS = Object.freeze([Object.freeze({ ring: line([-8.3, 21.2], [-1.9, 21.2], [-1.9, 55.2], [-8.3, 55.2]), along: point(0, 1), apron: 0, blend: 1.5 })]);
+// 第二塊是忠烈祠下停車場的黃線車位：見 docs/技術規範.md 第 9 節第 153 條。
+const LOT_PADS = Object.freeze([
+  Object.freeze({ ring: line([-8.3, 21.2], [-1.9, 21.2], [-1.9, 55.2], [-8.3, 55.2]), along: point(0, 1), apron: 0, blend: 1.5 }),
+  Object.freeze({ ring: line([-75.64, 79.02], [-66.52, 92.14], [-71.28, 95.45], [-80.4, 82.33]), along: point(0.57, 0.82), apron: 0, blend: 1.5 }),
+]);
+// 見 docs/技術規範.md 第 9 節第 158 條（新興路 1280～1300 公尺路面）。
+const XINXING_BEND_PAD = Object.freeze({ ring: line([-86.32, 124.38], [-94.28, 131.08], [-117.48, 103.55], [-109.52, 96.85]), along: point(-0.645, -0.765), apron: 0, blend: 2 });
 // 同一個停車場（OSM 範圍，西緣收到整平區內）鋪水泥：原本埋在林地底下只露出碎片。
-export const HILL_LOT = Object.freeze({ ring: line([-8.0, 19.5], [4.8, 20.2], [23.7, 21.9], [23, 29.2], [20.4, 57.8], [3.7, 56.4], [-8.3, 55.2], [-8.0, 19.5]) });
+// gone、island 見 docs/技術規範.md 第 9 節第 158 條。
+export const HILL_LOT = Object.freeze({ ring: line([-8.0, 19.5], [4.8, 20.2], [23.7, 21.9], [23, 29.2], [20.4, 57.8], [3.7, 56.4], [-8.3, 55.2], [-8.0, 19.5]), gone: point(8.1, 40), island: line([-14, 40], [-9, 39], [-9.5, 52], [-14, 53], [-14, 40]) });
 
 export const MEILUNSHAN_GROUND = Object.freeze({
   grid: "assets/city/meilunshan/ground",
-  pads: LOT_PADS,
+  pads: Object.freeze([...LOT_PADS, XINXING_BEND_PAD]),
   swells: SWELLS,
   grade: Object.freeze({ sample: 1, passes: 700, join: 1.5, maxGrade: 0.13, limit: Object.freeze(["lane", "street"]), segment: 4, apron: 2.5, blend: 6, maxSlope: 0.5, reach: 12, bucket: 10, area: Object.freeze([-125, -170, 120, 170]), areaFade: 25, dips: NORTH_DIPS }),
   wall: MOSAIC_WALL,
@@ -159,14 +166,15 @@ export const MEILUNSHAN_GROUND = Object.freeze({
   ledges: Object.freeze([
     // 第 140 條：楔形地南牆西段與 west 第一段改成程式畫的大彩繪（painted，照 E7 的主題）。
     // 東端圓弧與端頭變矮：見 docs/技術規範.md 第 9 節第 144 條。
-    Object.freeze({ id: "wedge", ring: line(...WEDGE_TIP.arc, ...WEDGE_EDGE.slice(1), [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, ends: WEDGE_TIP.ends, faces: Object.freeze([...WEDGE_TIP.arc.slice(1).map(() => "wave"), "wave", "wave", "wave", "deep", "painted", "none", "stone", "stone", "tip"]) }),
+    Object.freeze({ id: "wedge", ring: line(...WEDGE_TIP.arc, ...WEDGE_EDGE.slice(1), [15.3, 100], [77.1, 52.5], [94.4, 51.2]), base: XINXING_EDGE, rise: 2.3, flat: 30, blend: 1, rail: true, railless: Object.freeze(["stone"]), ends: WEDGE_TIP.ends, faces: Object.freeze([...WEDGE_TIP.arc.slice(1).map(() => "wave"), "wave", "wave", "wave", "deep", "painted", "none", "stone", "stone", "tip"]) }),
     Object.freeze({ id: "west", ring: line([20, 107.9], [0, 122.8], [-29.8, 145], [-47.6, 158.4], [-56, 147.2], [-38.2, 133.8], [11.6, 96.7]), base: XINXING_EDGE, rise: 2.0, flat: 3, blend: 9, rail: true, faces: Object.freeze(["painted", "wave", "wave", "plain", "none", "none", "none"]) }),
     // 第 147 條：字牆不加壓頂（壓頂浮在牆頂後上方約 0.3 公尺、一條白線）。
     Object.freeze({ id: "parkName", ring: PARK_NAME.ring, base: PARK_NAME.base, rise: PARK_NAME.rise, flat: 30, blend: 1, rail: false, coping: false, faces: PARK_NAME.faces }),
     Object.freeze({ id: "slope", ring: START_SLOPE.ring, base: START_SLOPE.base, rise: START_SLOPE.rise, flat: START_SLOPE.flat, blend: START_SLOPE.blend, coping: false, faces: Object.freeze(["rubble", "rubble", "plain", "rubble"]) }),
     Object.freeze({ id: "c28yard", ring: C28_YARD.ring, base: C28_YARD.wall, rise: C28_YARD.rise, flat: 30, blend: 1, coping: false, faces: C28_YARD.faces, ends: C28_YARD.ends }),
     Object.freeze({ id: "banyanIsland", ring: BANYAN_ISLAND.ring, base: BANYAN_ISLAND.base, rise: BANYAN_ISLAND.rise, flat: 30, blend: 1, coping: false, faces: BANYAN_ISLAND.faces }),
-    Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 2.2, flat: 2, blend: 7, faces: Object.freeze(["plain"]) }),
+    // 見 docs/技術規範.md 第 9 節第 158 條。
+    Object.freeze({ id: "northCurve", ring: line([73.4, 47.6], [19.5, 89.0], [12.2, 79.5], [66.1, 38.1]), base: NORTH_CURVE_EDGE, rise: 1.3, flat: 2, blend: 7, faces: Object.freeze(["mural"]) }),
   ]),
 });
 
@@ -250,7 +258,8 @@ export const HOUSE_KIT_SPLIT = Object.freeze({ minTriangles: 4000, chunk: 30, mi
 // 第 147 條：離玩家水平超過 reach 公尺（扣包圍半徑）的靜態網格不投影；雕塑不動（keep）。
 export const HILL_SHADOW_FAR = Object.freeze({ reach: 55, biggest: 60, keep: Object.freeze(["statue_fine", "statue_lite", "statue_sign", "statue_sign_face"]) });
 export const BIG_TILES = Object.freeze({ size: 150, minTriangles: 12000, tiers: Object.freeze(["high"]), keepWhole: Object.freeze(["MeshBasicMaterial"]), minPiece: 2500 });
-
+// 成批物件的扇形數只在精緻版改為 4：見 docs/技術規範.md 第 9 節第 153 條。
+export const HILL_INSTANCE_SECTORS = Object.freeze({ high: 4 });
 // C28 民宅白色橫向壁板：見 docs/技術規範.md 第 9 節第 132 條。
 // 第 135 條改用直條白木板貼圖轉 90 度當橫向壁板（exterior_wall_cladding 有錯縫直縫，遠看像磚）：每格 3.6 公尺（一格約 20 片、每片約 0.18 公尺）；
 // 牆腳深灰帶高 1.45（牆底在院子地面下約 0.7，露出約 0.75，照片牆腳約占露出牆高三成）。

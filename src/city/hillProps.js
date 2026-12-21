@@ -64,6 +64,14 @@ function signFace(sign, rect, look) {
   return placed(face, front, groundAt(...sign.at) + sign.bottom + height / 2, sign.facing);
 }
 
+// look.mirror.bulge：凸面鏡鏡面改成往外鼓的球面（弧度，見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊平圓片。
+function mirrorFace(radius, look) {
+  const { bulge, sides, depth } = look.mirror;
+  if (!bulge) return new THREE.CircleGeometry(radius, sides).translate(0, 0, depth / 2 + 0.004);
+  const sphere = radius / Math.sin(bulge);
+  return new THREE.SphereGeometry(sphere, sides, 4, 0, Math.PI * 2, 0, bulge).rotateX(Math.PI / 2).translate(0, 0, depth / 2 + 0.004 - sphere * Math.cos(bulge));
+}
+
 function mirrorParts(mirror, look, colors) {
   const { rim, depth, arm, sides } = look.mirror;
   const top = groundAt(...mirror.at) + mirror.height;
@@ -72,7 +80,7 @@ function mirrorParts(mirror, look, colors) {
     const centre = offsetAlong(mirror.at, facing, arm);
     pieces.push(painted(placed(new THREE.BoxGeometry(look.post.radius, look.post.radius, arm), offsetAlong(mirror.at, facing, arm / 2), top, facing), colors.pole));
     pieces.push(painted(placed(new THREE.CylinderGeometry(mirror.radius + rim, mirror.radius + rim, depth, sides).rotateX(Math.PI / 2), centre, top, facing), colors.mirrorRim));
-    pieces.push(painted(placed(new THREE.CircleGeometry(mirror.radius, sides).translate(0, 0, depth / 2 + 0.004), centre, top, facing), colors.mirror));
+    pieces.push(painted(placed(mirrorFace(mirror.radius, look), centre, top, facing), colors.mirror));
   });
   return pieces;
 }
@@ -81,11 +89,31 @@ function boxAt(item, size, color, lift = 0) {
   return painted(placed(new THREE.BoxGeometry(...size), item.at, groundAt(...item.at) + lift + size[1] / 2, item.yaw ?? [0, 1]), color);
 }
 
+// hut.door：小屋正面（朝 yaw）一扇門板（見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊素牆。
+function hutDoor(hut, ground) {
+  const { width, height, depth, color } = hut.door;
+  const front = offsetAlong(hut.at, hut.yaw, hut.size[2] / 2 + depth / 2);
+  return painted(placed(new THREE.BoxGeometry(width, height, depth), front, ground + height / 2, hut.yaw), color);
+}
+
 function hutParts(hut, colors) {
   const [width, height, depth] = hut.size;
   const ground = groundAt(...hut.at);
   const roof = new THREE.BoxGeometry(width + hut.overhang * 2, 0.12, depth + hut.overhang * 2).rotateX(Math.atan2(hut.roof, depth));
-  return [boxAt({ at: hut.at, yaw: hut.yaw }, [width, height + 0.3, depth], colors.hutWall, -0.3), painted(placed(roof, hut.at, ground + height + hut.roof / 2, hut.yaw), colors.hutRoof)];
+  const door = hut.door ? [hutDoor(hut, ground)] : [];
+  return [boxAt({ at: hut.at, yaw: hut.yaw }, [width, height + 0.3, depth], colors.hutWall, -0.3), painted(placed(roof, hut.at, ground + height + hut.roof / 2, hut.yaw), colors.hutRoof), ...door];
+}
+
+// bench.slab：石椅改成椅面板＋兩塊椅腳（見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊整塊方石。
+function stoneBench(bench, colors) {
+  if (!bench.slab) return [boxAt(bench, bench.size, colors.bench)];
+  const [width, height, length] = bench.size;
+  const { top, leg, inset } = bench.slab;
+  const ground = groundAt(...bench.at);
+  const facing = bench.yaw ?? [0, 1];
+  const seat = painted(placed(new THREE.BoxGeometry(width, top, length), bench.at, ground + height - top / 2, facing), colors.bench);
+  const legs = [-1, 1].map((k) => painted(placed(new THREE.BoxGeometry(width, height - top, leg), offsetAlong(bench.at, facing, k * (length / 2 - inset)), ground + (height - top) / 2, facing), colors.bench));
+  return [seat, ...legs];
 }
 
 function gaugeParts(gauge, colors) {
@@ -175,6 +203,35 @@ function bollardParts(row, colors) {
 const sideOf = ([fx, fz]) => [fz, -fx];
 const along = (at, facing, u, v) => [at[0] + sideOf(facing)[0] * u + facing[0] * v, at[1] + sideOf(facing)[1] * u + facing[1] * v];
 
+// 第 153 條（見 docs/技術規範.md 第 9 節）：pav.tableTop 石桌改桌面＋桌腳、pav.stools 石凳、pav.footings 柱腳水泥墩、pav.ties 兩端與中間橫樑、pav.roofSkin 屋面材質；沒設照舊。
+function pavilionTable(pav, colors) {
+  const yawed = { at: pav.at, yaw: pav.facing };
+  if (!pav.tableTop) return [boxAt(yawed, pav.table, colors.bench)];
+  const [width, height, depth] = pav.table;
+  const { top, leg } = pav.tableTop;
+  return [boxAt(yawed, [width, top, depth], colors.bench, height - top), boxAt(yawed, [leg[0], height - top, leg[1]], colors.bench)];
+}
+
+function pavilionStools(pav, colors) {
+  const S = pav.stools;
+  if (!S) return [];
+  const away = pav.table[2] / 2 + S.gap;
+  return S.at.flatMap((u) => [-1, 1].map((v) => {
+    const [x, z] = along(pav.at, pav.facing, u, v * away);
+    return painted(new THREE.CylinderGeometry(S.radius, S.radius, S.height, S.sides).translate(x, groundAt(x, z) + S.height / 2, z), colors.bench);
+  }));
+}
+
+function pavilionFrame(pav, spots, ground, colors) {
+  const [length, depth] = pav.size;
+  const beam = (size, spot) => painted(placed(new THREE.BoxGeometry(...size), spot, ground + pav.height - pav.beam / 2, pav.facing), colors.wood);
+  const beams = [-1, 1].map((side) => beam([length, pav.beam, pav.beam], along(pav.at, pav.facing, 0, (side * depth) / 2)));
+  const ties = (pav.ties ?? []).map((u) => beam([pav.beam, pav.beam, depth], along(pav.at, pav.facing, u * length, 0)));
+  const F = pav.footings;
+  const feet = F ? spots.map((spot) => painted(placed(new THREE.BoxGeometry(F.size, F.height + pav.sink, F.size), spot, groundAt(...spot) + (F.height - pav.sink) / 2, pav.facing), colors.bench)) : [];
+  return { wood: [...beams, ...ties], feet };
+}
+
 function pavilionParts(pav, colors) {
   const [length, depth] = pav.size;
   const ground = groundAt(...pav.at);
@@ -183,9 +240,11 @@ function pavilionParts(pav, colors) {
   const posts = spots.map((spot) => painted(placed(new THREE.BoxGeometry(pav.post, pav.height + pav.sink, pav.post), spot, groundAt(...spot) + (pav.height - pav.sink) / 2, pav.facing), colors.wood));
   const slope = Math.atan2(pav.rise, depth / 2 + pav.eave);
   const slab = (side) => painted(placed(new THREE.BoxGeometry(length + pav.eave * 2, pav.roof, depth / 2 + pav.eave).rotateX(side * slope).translate(0, 0, (side * (depth / 2 + pav.eave)) / 2), pav.at, ground + pav.height + pav.rise / 2, pav.facing), colors.hutRoof);
-  const beams = [-1, 1].map((side) => painted(placed(new THREE.BoxGeometry(length, pav.beam, pav.beam), along(pav.at, pav.facing, 0, (side * depth) / 2), ground + pav.height - pav.beam / 2, pav.facing), colors.wood));
-  const table = as("stone")(boxAt({ at: pav.at, yaw: pav.facing }, pav.table, colors.bench));
-  return [...[...posts, ...beams].map(woody(true)), ...[-1, 1].map((side) => woody(false)(slab(side))), table];
+  const frame = pavilionFrame(pav, spots, ground, colors);
+  const roofs = [-1, 1].map(slab);
+  const roofed = pav.roofSkin ? roofs.map(as(pav.roofSkin)) : roofs.map(woody(false));
+  const stone = pavilionTable(pav, colors).map(as("stone"));
+  return [...[...posts, ...frame.wood].map(woody(true)), ...roofed, ...stone, ...[...pavilionStools(pav, colors), ...frame.feet].map(as("concrete"))];
 }
 
 function benchParts(bench, colors) {
@@ -230,6 +289,36 @@ function yardTop(slice, perch) {
   return groundAt(...offsetAlong(offsetAlong(slice.from, slice.along, s), slice.facing, perch));
 }
 
+const blockHash = (a, b) => {
+  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+
+function courseEdges(length, width, shifted) {
+  const count = Math.max(1, Math.round(length / width));
+  const step = length / count;
+  const inner = Array.from({ length: shifted ? count : count - 1 }, (_, k) => (shifted ? (k + 0.5) * step : (k + 1) * step));
+  return [0, ...inner, length];
+}
+
+// wall.blocks：見 docs/技術規範.md 第 9 節第 153 條；沒設照舊整條水泥矮牆。
+function blockCourses(slice, wall, colors, { top, box, at }) {
+  const B = wall.blocks;
+  const courses = Math.max(1, Math.round(wall.parapet.height / B.size[1]));
+  const rise = wall.parapet.height / courses;
+  const core = box([slice.length + 0.01, wall.parapet.height, wall.parapet.thick - 2 * B.recess], top + wall.parapet.height / 2, B.mortar);
+  const blocks = Array.from({ length: courses }, (_, row) => {
+    const edges = courseEdges(slice.length, B.size[0], row % 2 === 1);
+    return edges.slice(1).map((end, k) => {
+      const [from, mid] = [edges[k], (edges[k] + end) / 2];
+      const tone = B.tones[0] + (B.tones[1] - B.tones[0]) * blockHash(slice.walked + mid, row);
+      const spot = offsetAlong(at, slice.along, mid - slice.length / 2);
+      return box([end - from - B.joint, rise - B.joint, wall.parapet.thick], top + rise * (row + 0.5), new THREE.Color(colors.wallParapet).multiplyScalar(tone), spot);
+    });
+  });
+  return [core, ...blocks.flat()];
+}
+
 function wallSliceParts(slice, wall, colors) {
   const top = yardTop(slice, wall.perch);
   const { parapet, baluster, cap } = wall;
@@ -238,10 +327,11 @@ function wallSliceParts(slice, wall, colors) {
   const box = (size, y, color, spot = at) => painted(placed(new THREE.BoxGeometry(...size), spot, y, slice.facing), color);
   const count = Math.max(1, Math.round(slice.length / baluster.every));
   const round = (spot) => painted(new THREE.CylinderGeometry(baluster.size / 2, baluster.size / 2, baluster.height, baluster.sides).translate(spot[0], rail + baluster.height / 2, spot[1]), colors.wallParapet);
-  const square = (spot) => box([baluster.size, baluster.height, baluster.size], rail + baluster.height / 2, colors.wallParapet, spot);
+  const square = (spot) => box([baluster.size, baluster.height, baluster.depth ?? baluster.size], rail + baluster.height / 2, colors.wallParapet, spot);
   const posts = Array.from({ length: count }, (_, k) => (baluster.sides ? round : square)(offsetAlong(at, slice.along, ((k + 0.5) / count - 0.5) * slice.length)));
+  const body = wall.blocks ? blockCourses(slice, wall, colors, { top, box, at }) : [box([slice.length + 0.01, parapet.height, parapet.thick], top + parapet.height / 2, colors.wallParapet)];
   return [
-    as("parapet")(box([slice.length + 0.01, parapet.height, parapet.thick], top + parapet.height / 2, colors.wallParapet)),
+    ...body.map(as("parapet")),
     ...posts.map(as("parapet")),
     as("parapet")(box([slice.length + 0.01, cap.height, cap.thick], rail + baluster.height + cap.height / 2, colors.wallParapet)),
   ];
@@ -263,7 +353,7 @@ function propPieces(signs, props, look) {
     ...props.boxes.map((item) => as("metal")(boxAt(item, item.size, colors[item.color]))),
     ...props.huts.flatMap((hut) => hutParts(hut, colors)).map(as("concrete")),
     ...props.gauges.flatMap((gauge) => gaugeParts(gauge, colors)),
-    ...props.benches.map((bench) => as("stone")(boxAt(bench, bench.size, colors.bench))),
+    ...props.benches.flatMap((bench) => stoneBench(bench, colors)).map(as("stone")),
     ...props.signals.flatMap((signal) => signalParts(signal, look, colors)).map(as("metal")),
     ...(props.rocks ?? []).map((rock) => as("stone")(rockAt(rock))),
     ...(props.statues ?? []).flatMap((statue) => deerParts(statue, groundAt(...statue.at), painted, placed)).map(as("concrete")),

@@ -5,7 +5,7 @@ const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) 
 export const ROADSIDE = Object.freeze({
   sites: Object.freeze({
     qijiaochuan: Object.freeze({ area: area([-3892, -1740], [-2600, -1000]), scooterArea: area([-3892, -2452], [-2600, -1000]), classes: Object.freeze(["lane", "street"]), names: null, mirrors: 0.7, boxes: 0.35, scooters: 0.3 }),
-    meilun: Object.freeze({ area: area([-200, 260], [-380, 130]), classes: Object.freeze(["lane", "street", "avenue"]), names: Object.freeze(["民權路", "民權五街", "民權八街"]), mirrors: 0.6, boxes: 0.45, scooters: 0.2 }),
+    meilun: Object.freeze({ area: area([-200, 260], [-380, 130]), classes: Object.freeze(["lane", "street", "avenue"]), names: Object.freeze(["民權路", "民權五街", "民權八街"]), mirrors: 0.6, boxes: 0.45, scooters: 0.2, boxSkip: Object.freeze([Object.freeze([-72, -44, -82, -52])]) }),
   }),
   touch: 1.2,
   mirror: Object.freeze({ across: 0.9, homeReach: 4, radius: 0.3 }),

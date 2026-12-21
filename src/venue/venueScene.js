@@ -32,6 +32,7 @@ import { QUALITY } from "../quality.js";
 import { withShadowProxy } from "../city/shadowProxy.js";
 import { sightScreens } from "./sightScreens.js";
 import { screenCull } from "./screenCull.js";
+import { buildStandChairs } from "./standChairs.js";
 
 const set = (pieces, { x, z, yaw }) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 
@@ -79,7 +80,7 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
   return Object.freeze({
     layout,
     floods,
-    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), built, contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), grove.group, buildFanBark(layout.palms, textures), buildCampusGates(CITY.venue, textures, plants), ...(hasFlowerBeds(CITY.venue) ? [buildFlowerBeds(CITY.venue)] : [])],
+    parts: [buildVenueGround(layout.venue, layout.track, textures), buildSurrounds(plan, plants, textures), buildEdgeGround(plan.edge, textures, plants), trackDetail(layout), built, contactShade(grounded), buildLandmarkGreens(plan, plants), createStandGrime(layout.stands), buildStandChairs(layout.stands), athletes.group, things.group, floods.group, buildGroundLook(layout, textures, plan), buildVista(CITY.venue, terrain), grove.group, buildFanBark(layout.palms, textures), buildCampusGates(CITY.venue, textures, plants), ...(hasFlowerBeds(CITY.venue) ? [buildFlowerBeds(CITY.venue)] : [])],
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,

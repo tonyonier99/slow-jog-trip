@@ -23,12 +23,22 @@ function deerPieces(shape) {
   };
 }
 
+// deer.plinth：座台加一圈座腳與頂緣（見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊整塊方台。
+function plinthParts(deer, ground, lift, slab) {
+  const P = deer.plinth;
+  if (!P) return [];
+  const [width, , depth] = deer.base;
+  return [slab([width + P.out * 2, P.foot, depth + P.out * 2], ground + P.foot, P.color), slab([width + P.lip * 2, P.cap, depth + P.lip * 2], lift, deer.colors.base)];
+}
+
 export function deerParts(deer, ground, painted, placed) {
   const { colors, shape, base } = deer;
   const pieces = deerPieces(shape);
   const lift = ground + base[1];
   const put = (geometry, color) => painted(placed(geometry.scale(deer.scale, deer.scale, deer.scale), deer.at, lift, deer.facing), color);
+  const slab = (size, top, color) => painted(placed(new THREE.BoxGeometry(...size).translate(0, -size[1] / 2, 0), deer.at, top, deer.facing), color);
   return [
+    ...plinthParts(deer, ground, lift, slab),
     painted(placed(new THREE.BoxGeometry(...base).translate(0, -base[1] / 2, 0), deer.at, lift, deer.facing), colors.base),
     ...pieces.body.map((geometry) => put(geometry, colors.body)),
     ...pieces.back.map((geometry) => put(geometry, colors.back)),

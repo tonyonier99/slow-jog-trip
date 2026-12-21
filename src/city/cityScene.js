@@ -164,7 +164,7 @@ function clearBack(probe, player) {
   const blockedAt = reaches.findIndex((reach) => {
     const x = player.x + Math.sin(player.yaw) * reach;
     const z = player.z + Math.cos(player.yaw) * reach;
-    return probe.inBuilding(x, z) || probe.inWater(x, z);
+    return probe.inBuilding(x, z) || probe.inWater(x, z) || (probe.inTrunk ? probe.inTrunk(x, z) : false);
   });
   return blockedAt < 0 ? back : blockedAt === 0 ? 0 : reaches[blockedAt - 1];
 }

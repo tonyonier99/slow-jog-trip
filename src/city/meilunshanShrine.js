@@ -9,6 +9,8 @@ export const SHRINE = Object.freeze({
   front: point(-0.76, 0.65),
   plaza: closed([-99.6, 51.1], [-86.4, 71], [-103.8, 82.6], [-117, 62.7]),
   lowerLot: closed([-86.9, 84.3], [-76, 76.8], [-63.6, 94.7], [-75.2, 102.3]),
+  // 見 docs/技術規範.md 第 9 節第 158 條。
+  southLot: closed([-75.2, 102.3], [-63.6, 94.7], [-56, 108], [-67.8, 119.8]),
   paifang: point(-106.3, 72),
   lawn: closed([-80, 54], [-72, 68], [-76, 76.8], [-86.9, 84.3], [-93, 80], [-95.5, 77.07], [-86.4, 71]),
   // 第 150 條：南緣接到主殿台基與廣場邊（原本中間露出車道柏油、往東北收成一條尖舌）。
@@ -24,6 +26,7 @@ export const SHRINE_LOOKS = Object.freeze({
   plaza: Object.freeze({ color: 0x9a9a96, lift: 0.07, texture: "concrete_floor_01", tile: 2.4, tint: 0xb9bcc0, slab: PLAZA_SLAB }),
   lawn: Object.freeze({ color: 0x5e7e40, lift: 0.1, dense: 0.5, variety: true, texture: "grass_006", tile: 2.4, tint: 0xa9b57e, matte: true }),
   lot: Object.freeze({ color: 0x8e8c86, lift: 0.09, texture: "brushed_concrete", tile: 3, tint: 0xd2d0c8, slab: LOT_SLAB }),
+  asphalt: Object.freeze({ color: 0x5a5b5e, lift: 0.09, texture: "asphalt_02", tile: 3, tint: 0xa3a4a6 }),
 });
 
 export const SHRINE_ANNEX = Object.freeze({

@@ -11,7 +11,8 @@ export const BOUND_STYLES = Object.freeze({
   iron: Object.freeze({ wall: Object.freeze([0.32, 0.42]), wallLook: "concrete", post: Object.freeze({ size: 0.46, height: 2.35, every: 3.4, look: "concrete", cap: 0.06 }), bars: 2.1, rail: 0.06, railLook: "metal" }),
   stone: Object.freeze({ wall: Object.freeze([0.36, 0.62]), wallLook: "granite", post: Object.freeze({ size: 0.52, height: 1.95, every: 2.9, look: "granite", cap: 0.08 }), bars: 1.8, rail: 0.05, railLook: "metal" }),
   pier: Object.freeze({ wall: Object.freeze([0.42, 1.05]), wallLook: "concrete", post: Object.freeze({ size: 0.5, height: 1.45, every: 3.2, look: "concrete", cap: 0.06 }), bars: 2.0, rail: 0.05, railLook: "metal" }),
-  low: Object.freeze({ wall: Object.freeze([0.3, 0.85]), wallLook: "concrete", post: null, bars: 0, rail: 0, railLook: "metal" }),
+  // 見 docs/技術規範.md 第 9 節第 154 條「夜市段圍牆」：A06 文華路 z≈300 是約 2 公尺的實心牆（原本 0.85 一整條平板），加高並每 3.2 公尺一根壁柱（推測）。
+  low: Object.freeze({ wall: Object.freeze([0.3, 1.9]), wallLook: "concrete", post: Object.freeze({ size: 0.42, height: 2.0, every: 3.2, look: "concrete", cap: 0.05 }), bars: 0, rail: 0, railLook: "metal" }),
   hedge: Object.freeze({ wall: null, post: null, bars: 0, rail: 0, railLook: "metal", lowHedge: Object.freeze({ size: Object.freeze([0.8, 1.45]), look: "lotus" }) }),
 });
 
@@ -19,7 +20,8 @@ export const BOUND_STOPS = Object.freeze({ every: 0.9, radius: 0.32 });
 
 export const BOUND_GREENS = Object.freeze({
   hedge: Object.freeze({ scale: 1.55, lift: 0, inset: 0 }),
-  vines: Object.freeze({ scale: 1.05, lift: 0.55, inset: 0.05 }),
+  // 見 docs/技術規範.md 第 9 節第 154 條「南牆爬藤」：爬藤原本沿牆中線、把石柱整根包住；改種在牆外側、縮小。
+  vines: Object.freeze({ scale: 0.8, lift: 0.4, inset: 0.6 }),
 });
 
 // 摩斯門：在文華創意中心中段開出的通道。座標系：x 沿大樓往南、z 往文華路（外）為正，原點在缺口中心的臨街牆面上。
@@ -55,7 +57,8 @@ export const FRAME_GATE = Object.freeze({ width: 4.2, height: 3.6, post: Object.
 
 export const MIRROR = Object.freeze({ pole: 0.045, height: 2.6, radius: 0.42, rim: 0.05, poleLook: "metal", rimLook: "yellow", faceLook: "glass" });
 
-export const EAST_GRID = Object.freeze({ material: "darkStone", line: 0.22, thick: 0.008, y: 0.056, step: 4.8 });
+// 見 docs/技術規範.md 第 9 節第 154 條「東側廣場格線」：近黑 22 公分寬像貼膠帶，改中灰石材、14 公分（推測）。
+export const EAST_GRID = Object.freeze({ material: "mosaicDark", line: 0.14, thick: 0.008, y: 0.056, step: 4.8 });
 
 const wenhwaGate = Object.freeze({ at: at(-271.6, -39.25), yaw: -1.5363 });
 
@@ -65,12 +68,14 @@ export const BOUND_SITES = Object.freeze({
       view: 150,
       mosGates: list(wenhwaGate),
       plates: list({ key: "wenhwaName", at: at(-268.55, -34.31), yaw: NORTH }),
-      hedges: list({ line: line([-274.9, -90.5], [-273.4, -48.2]), scale: 0.6, lift: 1.05 }),
+      // 見 docs/技術規範.md 第 9 節第 154 條「文華北段花台南端」：花台到 z −97.3，綠籬原本從 −90.5 才開始，南端 7 公尺是空水泥槽。
+      hedges: list({ line: line([-275.13, -96.8], [-273.4, -48.2]), scale: 0.6, lift: 1.05 }),
     },
     { view: 120, pavings: list({ ring: line([-277.5, -109.8], [-262, -109], [-262, -98.6], [-273.6, -98.6]), look: "mosaicLight" }), mirrors: list({ at: at(-276.9, -108.9), yaw: Math.PI / 4 }) },
     { view: 115, bounds: list({ kind: "iron", line: line([-262, -108.4], [-226, -108], [-185, -107.75]) }) },
     { view: 115, bounds: list({ kind: "iron", line: line([-185, -107.75], [-150, -107.55], [-110.4, -107.3]) }) },
-    { view: 115, bounds: list({ kind: "hedge", line: line([-274.6, 24.4], [-274.5, 28.5]) }, { kind: "hedge", line: line([-274.42, 31.5], [-272.49, 109.5]) }), pavings: list({ ring: line([-281.5, 28.6], [-263, 28.6], [-263, 31.4], [-281.5, 31.4]) }) },
+    // 見 docs/技術規範.md 第 9 節第 154 條「西側停車格綠籬」：車頭插進綠籬，綠籬往校內移 0.8。
+    { view: 115, bounds: list({ kind: "hedge", line: line([-273.8, 24.4], [-273.7, 28.5]) }, { kind: "hedge", line: line([-273.62, 31.5], [-271.69, 109.5]) }), pavings: list({ ring: line([-281.5, 28.6], [-263, 28.6], [-263, 31.4], [-281.5, 31.4]) }) },
     { view: 115, bounds: list({ kind: "hedge", line: line([-272.34, 115.5], [-270.1, 205.8], [-269.72, 221]) }), frames: list({ at: at(-270.9, 112.5), yaw: WEST }) },
     { view: 115, bounds: list({ kind: "low", line: line([-272.6, 251], [-270.6, 300], [-270.2, 318.9]) }) },
     { view: 115, bounds: list({ kind: "pier", line: line([-262, 319.09], [-200, 317.71], [-145, 316.5]) }) },

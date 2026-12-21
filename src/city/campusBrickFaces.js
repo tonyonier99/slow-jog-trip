@@ -61,8 +61,22 @@ const libPorch = () => {
     panel(LIB_E, pair(-P.half, P.half), P.beam, P.out, BRICK_FACE.brick),
     { kind: "gable", near: LIB_E, span: pair(-P.half - 0.2, P.half + 0.2), base: P.beam[1], apex: P.apex, out: pair(P.out[0], P.out[1] + 0.1), roof: P.roof, color: BRICK_FACE.brick, roofColor: BRICK_FACE.coping, fixed: true },
     glass(LIB_E, pair(-P.doorHalf, P.doorHalf), P.door, pair(0.1, 0.18), { tint: GLASS.door, bar: GLASS.doorBar, cols: 4, rows: 1 }),
+    ...libPorchStair(),
   ];
 };
+
+// 見 docs/技術規範.md 第 9 節第 156 條「圖書館東面入口」：B66 山牆門廊前是紅磚墊高平台＋紅磚台階，兩側紅磚側牆（級數、高度推測；可走面在 campusPlazaConfig.js 的 LIB_EAST_PADS）。
+export const LIB_EAST_STAIR = Object.freeze({ landing: 0.9, landingOut: pair(0.42, 3.0), half: 2.6, count: 6, rise: 0.15, run: 0.3, cheekOut: 4.8 });
+function libPorchStair() {
+  const S = LIB_EAST_STAIR;
+  const { half: porch } = LIB_PORCH;
+  return [
+    panel(LIB_E, pair(-porch, porch), pair(0, S.landing), S.landingOut, BRICK_FACE.brick),
+    { kind: "steps", near: LIB_E, span: pair(-S.half, S.half), count: S.count, rise: S.rise, run: S.run, from: S.landingOut[1], color: BRICK_FACE.brick, fixed: true },
+    panel(LIB_E, pair(S.half, porch), pair(0, S.landing), pair(S.landingOut[1], S.cheekOut), BRICK_FACE.brick),
+    panel(LIB_E, pair(-porch, -S.half), pair(0, S.landing), pair(S.landingOut[1], S.cheekOut), BRICK_FACE.brick),
+  ];
+}
 
 export const LIB_EAST_BRICK = list(...LIB_WINGS.flatMap(libWing), ...libThird(), ...libPorch());
 

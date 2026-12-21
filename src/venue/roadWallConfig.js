@@ -2,8 +2,9 @@
 const look = (tint, roughness, metalness = 0) => Object.freeze({ tint, roughness, metalness });
 const textured = (texture, tint, meters, roughness = 0.9) => Object.freeze({ texture, tint, meters, roughness });
 
+// 見 docs/技術規範.md 第 9 節第 157 條「193 縣道外牆」。
 export const ROAD_WALL_LOOKS = Object.freeze({
-  riverRubble: textured("cobblestone_floor_08", 0xaaa9a2, 1.4),
+  riverRubble: textured("cobblestone_floor_08", 0xd4d0c6, 2.0),
   wallGrass: textured("grass_004", 0x93a866, 1.6, 1),
   galv: look(0xb3b8ba, 0.38, 0.75),
 });
@@ -20,17 +21,17 @@ export const ROAD_WALL = Object.freeze({
     depth: 0.5,
     inset: 1.2,
     lengths: Object.freeze([6.4, 5.2, 7.0, 5.8, 4.6, 6.8]),
-    gap: 0.7,
+    gap: 0.25,
     step: 0.35,
     wave: Object.freeze({ mid: 0.6, swing: 0.14, period: 6.2 }),
     stop: Object.freeze({ every: 1, radius: 0.35 }),
   }),
-  mosaic: Object.freeze({ share: 0.48, min: 1.8, max: 3.0, minSegment: 3, height: 0.34, lift: 0.27, proud: 0.012, material: "seatMosaic" }),
+  mosaic: Object.freeze({ share: 0.62, min: 2.2, max: 4.3, minSegment: 3, height: 0.34, lift: 0.27, proud: 0.012, material: "seatMosaic" }),
   fence: Object.freeze({ height: 1.1, panel: 2.2, gap: 0.12, tube: 0.045, sides: 6, corner: 0.16, cornerSteps: 3, foot: 0.08, material: "galv", bars: 0xb9bdbf }),
-  pit: Object.freeze({ size: 1.1, curb: Object.freeze([0.1, 0.06]), lift: 0.21, soil: Object.freeze({ thick: 0.01, sink: 0.025 }), material: "wallGrass", reach: 4 }),
+  pit: Object.freeze({ size: 1.1, curb: Object.freeze([0.05, 0.012]), lift: 0.21, soil: Object.freeze({ thick: 0.01, sink: 0.025 }), material: "wallGrass", reach: 4 }),
 });
 
-// 規則見 docs/技術規範.md 第 9 節第 9 條例外與第 141 條（碎石馬賽克花朵圖）。
+// 規則見 docs/技術規範.md 第 9 節第 9 條例外與第 141 條（碎石馬賽克花朵圖）；第 157 條「193 縣道外牆」。
 export const SEAT_MOSAIC = Object.freeze({
   pixels: Object.freeze([1024, 128]),
   margin: 5,
@@ -41,7 +42,7 @@ export const SEAT_MOSAIC = Object.freeze({
   grout: 0xaba79f,
   whites: Object.freeze([0xf3f1ec, 0xe9e6df, 0xdedad1, 0xf7f6f2, 0xd3d0c8]),
   rim: Object.freeze({ color: 0xbdb9b0, width: 3 }),
-  flower: Object.freeze({ radius: Object.freeze([0.33, 0.4]), petals: 5, petalLength: 1, petalWidth: 0.36, core: 0.26, wobble: 0.14 }),
+  flower: Object.freeze({ radius: Object.freeze([0.33, 0.4]), petals: 7, petalLength: 1, petalWidth: 0.3, core: 0.26, wobble: 0.14 }),
   palette: Object.freeze({
     purple: Object.freeze([0x7a4fa3, 0x64408c]),
     pink: Object.freeze([0xe07aa4, 0xc95b8c]),

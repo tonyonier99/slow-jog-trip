@@ -35,8 +35,7 @@ function rugbyPosts() {
   ];
 }
 
-function highJump() {
-  const { mat, standard, bar, gap, cover, seams, upright, crossbar } = KIT.highJump;
+function jumpMat({ mat, standard, bar, gap, cover, seams, upright, crossbar }) {
   const z = upright.standoff;
   const top = mat[1] + cover.thick;
   return [
@@ -50,6 +49,14 @@ function highJump() {
     ]),
     box("white", [gap - 2 * upright.size, crossbar, crossbar], [0, bar, z]),
   ];
+}
+
+const highJump = () => jumpMat(KIT.highJump);
+
+// 見 docs/技術規範.md 第 9 節第 155 條「撐竿跳」：海綿墊加兩側立柱，墊前一個插竿穴。
+function poleVault() {
+  const { plantBox } = KIT.poleVault;
+  return [...jumpMat(KIT.poleVault), box("steel", plantBox.size, [0, 0, plantBox.at])];
 }
 
 function bars() {
@@ -90,6 +97,7 @@ const MAKERS = Object.freeze({
   shotCircle: shotRing,
   longJump,
   highJump,
+  poleVault,
   bars,
   bench,
   cones,

@@ -90,7 +90,9 @@ function sunk(parts) {
 // 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 pitLitter 為 false 時，有樹穴的樹不鋪落葉圓盤；沒設照舊。
 const littered = (tree) => CITY.pitLitter !== false || !tree.look?.pit;
 
+// 見 docs/技術規範.md 第 9 節第 154 條「落葉圓盤」：城市設 treeLitter 為 false 時整城不鋪落葉圓盤；沒設照舊。
 function litter(placements, crown) {
+  if (CITY.treeLitter === false) return [];
   const parts = litterParts(crown);
   return parts.length > 0 && placements.length > 0 ? [placeInstances(parts, placements, { range: TREE_LOD.litterRange })] : [];
 }

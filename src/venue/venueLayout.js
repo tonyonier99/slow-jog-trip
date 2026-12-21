@@ -65,6 +65,7 @@ const FOOTPRINTS = Object.freeze({
   rugbyPosts: () => pair(KIT.rugbyPosts.gap / 2, KIT.rugbyPosts.radius),
   hurdle: () => pair(KIT.hurdle.width / 2 - 0.15, KIT.hurdle.radius),
   highJump: () => [[0, -KIT.highJump.mat[2] / 2, KIT.highJump.radius]],
+  poleVault: () => [[0, -KIT.poleVault.mat[2] / 2, KIT.poleVault.radius]],
   bars: () => Array.from({ length: KIT.bars.heights.length + 1 }, (_, index) => [(index - KIT.bars.heights.length / 2) * KIT.bars.gap, 0, KIT.bars.radius]),
   bench: () => pair(KIT.bench.length / 3, KIT.bench.radius),
   lightPole: () => [[0, 0, KIT.lightPole.radius]],

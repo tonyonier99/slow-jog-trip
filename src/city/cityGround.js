@@ -33,18 +33,22 @@ function statueStops(statue) {
   return statue ? [{ x: statue.at[0], z: statue.at[1], radius: statue.obstacle }] : [];
 }
 
+// CITY.landmarkSkirt === false：地標（自己有台基或土丘）不補坡下露出的地基；見 docs/技術規範.md 第 9 節第 153 條。沒設照舊。
+const withoutSkirt = (site) => ({ ...site, skirt: false });
+
 export function prepareGround(grid, prepared) {
   if (!grid) return prepared;
-  const rings = [...prepared.buildings.map(({ ring }) => ring), ...prepared.landmarks.found.map(({ building }) => building.ring)];
   const field = shapeGround(grid, prepared.plan.size, groundFeatures(prepared.plan, CITY.ground));
   const surface = (x, z) => gridHeight(field, x, z);
   const runs = stairRuns(prepared.plan.roads, stairWidth, surface);
   useGround(field, runs);
   installGroundLift(field);
+  const landmarkSites = settleFootprints(prepared.landmarks.found.map(({ building }) => building.ring));
+  const sites = [...settleFootprints(prepared.buildings.map(({ ring }) => ring)), ...(CITY.landmarkSkirt === false ? landmarkSites.map(withoutSkirt) : landmarkSites)];
   const edges = ledgeEdges(CITY.ground.ledges, surface);
   const forest = planForest(prepared.plan, prepared.collision.probe, CITY.forest);
   const collision = withObstacles(prepared.collision, [...wallObstacles(edges, GROUND.wallStop), ...statueStops(CITY.statue), ...propStops(CITY.hillProps), ...(forest?.obstacles ?? [])]);
-  return { ...prepared, collision, ground: Object.freeze({ field, runs, edges, forest, sites: settleFootprints(rings) }) };
+  return { ...prepared, collision, ground: Object.freeze({ field, runs, edges, forest, sites }) };
 }
 
 export function dressGround(world, prepared, report) {

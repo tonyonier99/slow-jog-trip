@@ -105,6 +105,12 @@ export const STANDS = Object.freeze({
   terrace: Object.freeze({ tread: 0.75, riser: 0.38, gap: 1.5, stepMeters: 2.5 }),
 });
 
+// 見 docs/技術規範.md 第 9 節第 155 條「主看台座椅」（單椅尺寸推測：座寬 0.44、座深 0.36、座高 0.4、椅背頂 0.78）。
+export const STAND_CHAIR = Object.freeze({
+  size: Object.freeze({ width: 0.44, depth: 0.36, seat: 0.4, front: 0.1, back: 0.78, thick: 0.04 }),
+  roughness: 0.6,
+});
+
 export const MURAL = Object.freeze({
   period: 4.6,
   lift: 0.12,
@@ -139,6 +145,19 @@ export const KIT = Object.freeze({
     seams: Object.freeze({ count: 3, width: 0.06, proud: 0.005, color: 0x1b3567 }),
     upright: Object.freeze({ size: 0.06, foot: Object.freeze([0.6, 0.06, 0.45]), peg: Object.freeze([0.06, 0.06, 0.12]), standoff: 0.3 }),
     crossbar: 0.06,
+  }),
+  // 見 docs/技術規範.md 第 9 節第 155 條「撐竿跳」（墊 6×6×0.8、立柱 5.2、橫竿 4.5，推測）。
+  poleVault: Object.freeze({
+    mat: Object.freeze([6, 0.8, 6]),
+    standard: 5.2,
+    bar: 4.5,
+    gap: 6.6,
+    radius: 4.4,
+    cover: Object.freeze({ thick: 0.12, overhang: 0.05, color: 0x23488c }),
+    seams: Object.freeze({ count: 4, width: 0.06, proud: 0.005, color: 0x1b3567 }),
+    upright: Object.freeze({ size: 0.1, foot: Object.freeze([0.9, 0.08, 0.7]), peg: Object.freeze([0.08, 0.08, 0.5]), standoff: -1.2 }),
+    crossbar: 0.04,
+    plantBox: Object.freeze({ size: Object.freeze([0.6, 0.03, 1.0]), at: 0.5 }),
   }),
   bars: Object.freeze({ gap: 1.6, heights: Object.freeze([2, 2.3]), tube: 0.045, cap: 0.1, radius: 0.2 }),
   bench: Object.freeze({ length: 1.8, seat: 0.45, depth: 0.4, back: 0.85, plank: 0.05, legInset: 0.15, backPlanks: 3, radius: 0.5 }),

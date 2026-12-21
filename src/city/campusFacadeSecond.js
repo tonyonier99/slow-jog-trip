@@ -58,7 +58,12 @@ const floorTops = (count) => list(...Array.from({ length: count }, (_, index) =>
 const SHADE = Object.freeze({ out: 0.75, thick: 0.18, color: 0xe4e2dc });
 const ARCH_N = at(-251, 119.3);
 export const ARCH_NORTH_SKIP = list({ at: ARCH_N, within: 4 });
-export const ARCH_SECOND = list({ kind: "ledges", near: ARCH_N, span: pair(-9.4, 9.4), levels: floorTops(4), thick: SHADE.thick, out: pair(0, SHADE.out), color: SHADE.color });
+// 見 docs/技術規範.md 第 9 節第 156 條「建築館北面」：B33 北面西端（正值朝西）一整道到頂的深灰實牆量體，遮陽板只到它旁邊。
+const ARCH_CORE = Object.freeze({ span: pair(4.6, 9.8), y: pair(0, 16.6), out: pair(0, 0.9), color: 0x76797b });
+export const ARCH_SECOND = list(
+  { kind: "ledges", near: ARCH_N, span: pair(-9.4, ARCH_CORE.span[0]), levels: floorTops(4), thick: SHADE.thick, out: pair(0, SHADE.out), color: SHADE.color },
+  { kind: "panel", near: ARCH_N, span: ARCH_CORE.span, y: ARCH_CORE.y, out: ARCH_CORE.out, color: ARCH_CORE.color },
+);
 const COMMS_N = at(64.5, 112.3);
 // 見 docs/技術規範.md 第 9 節第 142 條「電通館」：B26 東半（正值朝西，負值是東半）二到四樓窗下是暗紅帶；西端樓梯間玻璃旁一段整面實牆、沒有窗。
 const COMMS_RED = Object.freeze({ span: pair(-24.5, -1.5), storeys: list(1, 2, 3), share: 0.3, out: pair(0.03, 0.07), color: 0x8e4f4c });

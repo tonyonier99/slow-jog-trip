@@ -1,6 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 102、106 條：台基做成草坡（四面斜坡、頂上一圈白色壓邊、坡面有起伏），正面一道白色石階、兩側白色立柱欄杆。
 import { PALACE_HALL as P } from "./landmarkPalaceConfig.js";
-import { moundBase, moundReach } from "./landmarkPalaceFootprint.js";
+import { moundReach, moundToe } from "./landmarkPalaceFootprint.js";
 import { box, metricGrid, posed } from "./landmarkParts.js";
 import { stairs } from "./landmarkTimber.js";
 
@@ -151,7 +151,7 @@ function flights(M, floor, front) {
 
 export function mound(platform, floor) {
   const M = P.mound;
-  const { top, base } = moundBase(platform, floor);
+  const { top, base } = moundToe(platform, floor);
   return [
     box(P.paint.base, [platform[0] * 2, M.curb, platform[1] * 2], [0, top, 0]),
     ...slopes(P.paint.mound, platform, base, [-M.sink, top], moundOpening(M) / 2),

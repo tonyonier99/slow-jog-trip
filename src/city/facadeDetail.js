@@ -271,8 +271,11 @@ function pushPlainBuilding(buffers, building) {
   pushRoofKit(buffers, building, traits.share);
 }
 
-// kitSplit 沒有 names 時每一格都拆（見 docs/技術規範.md 第 9 節第 135 條）。
-const splitFor = (buildings) => (CITY.kitSplit && (!CITY.kitSplit.names || buildings.some((building) => CITY.kitSplit.names.includes(building.name))) ? CITY.kitSplit : null);
+// kitSplit 沒有 names 時每一格都拆（見 docs/技術規範.md 第 9 節第 135 條）；within 見第 157 條「D08 三角形」。
+const inside = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+const named = (buildings, split) => !split.names || buildings.some((building) => split.names.includes(building.name));
+const placed = (buildings, split) => !split.within || buildings.some((building) => split.within.some((box) => inside(building.center, box)));
+const splitFor = (buildings) => (CITY.kitSplit && named(buildings, CITY.kitSplit) && placed(buildings, CITY.kitSplit) ? CITY.kitSplit : null);
 
 export function startFacadeDetail(buildings, material, labels, probe, roofs, house = null) {
   const sheet = createLabelSheet();

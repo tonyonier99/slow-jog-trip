@@ -11,6 +11,7 @@ import { FENCE, FENCE_LOOK, FLAG, NETTING, PALM, STANDS, VENUE_LOOK } from "./ve
 import { withWeathering } from "./weathering.js";
 import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 import { QUALITY } from "../quality.js";
+import { CITY } from "../city/cityConfig.js";
 import { VENUES } from "./venueConfig.js";
 import { DRESS } from "./standDressConfig.js";
 import { sandWear } from "./sandLook.js";
@@ -68,7 +69,8 @@ export const rubberKey = (color) => `${RUBBERY}${color.toString(COLOR_BASE)}`;
 export const meshKey = (color) => `${MESH}${color.toString(COLOR_BASE)}`;
 export const wireKey = (color) => `${WIRE}${color.toString(COLOR_BASE)}`;
 
-const netted = (name) => chainLinkMaterial(NETTING[name].color, { ...NETTING[name], ...(NET_WEAR[name] ?? {}) }, `venue-net-${name}`);
+// 見 docs/技術規範.md 第 9 節第 154 條「球門網」：CITY.netLooks 逐種蓋過網的樣子，沒設照舊。
+const netted = (name) => chainLinkMaterial(NETTING[name].color, { ...NETTING[name], ...(NET_WEAR[name] ?? {}), ...(CITY.netLooks?.[name] ?? {}) }, `venue-net-${name}`);
 const NETTED = Object.freeze({ net: "goal", cageNet: "cage", railBars: "rail", ladderRungs: "rungs", gridRail: "grid" });
 
 export function quietNets(group) {

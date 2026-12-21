@@ -195,7 +195,9 @@ function offFootways(placements, radius, probe) {
     .filter((item) => item && !probe.inBuilding(item.x, item.z) && !probe.inCarriageway(item.x, item.z) && !probe.inWater(item.x, item.z));
 }
 
-const asObstacles = (placements, radius) => placements.map(({ x, z, scale = 1, look }) => ({ x, z, radius: (CITY.trunkReach?.[look?.kit] ?? radius) * scale }));
+// 見 docs/技術規範.md 第 9 節第 156 條「鏡頭避樹幹」：樹幹障礙物多標 trunk，給 CITY.cameraTrunks 的鏡頭避讓用；碰撞不變。
+const TRUNK_KINDS = Object.freeze(["trees", "grandTrees"]);
+const asObstacles = (placements, radius, kind) => placements.map(({ x, z, scale = 1, look }) => ({ x, z, radius: (CITY.trunkReach?.[look?.kit] ?? radius) * scale, ...(TRUNK_KINDS.includes(kind) ? { trunk: true } : {}) }));
 
 export function placeFurniture(plan, probe) {
   const placed = {
@@ -209,7 +211,7 @@ export function placeFurniture(plan, probe) {
   };
   const { poles, wires } = polePlacements(plan, probe);
   const solid = { ...placed, poles };
-  const obstacles = Object.keys(solid).flatMap((kind) => asObstacles(solid[kind], OBSTACLES[kind]));
+  const obstacles = Object.keys(solid).flatMap((kind) => asObstacles(solid[kind], OBSTACLES[kind], kind));
   const glows = CITY.streetLamps ? glowPlacements(plan, probe) : [];
   return { ...solid, wires, manholes: manholePlacements(plan, probe), glows, obstacles };
 }

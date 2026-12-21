@@ -63,12 +63,15 @@ function besideRoad(road, spot, out, seed) {
   return [spot.at[0] - spot.dir[1] * offset * side, spot.at[1] + spot.dir[0] * offset * side, side];
 }
 
+// 見 docs/技術規範.md 第 9 節第 155 條「停車格裡的電箱」：site.boxSkip（[x0, x1, z0, z1] 清單）範圍內不放電箱；沒設照舊。
+const boxSkipped = (site, x, z) => (site.boxSkip ?? []).some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+
 function boxesOf(roads, probe, site) {
   return roads.flatMap((road, roadIndex) =>
     alongRoad(road, ROADSIDE.box.every, roadIndex * 977).flatMap((spot) => {
       if (hash(spot.seed, ROADSIDE.salt + 2) > site.boxes) return [];
       const [x, z, side] = besideRoad(road, spot, ROADSIDE.box.out + ROADSIDE.box.radius, spot.seed);
-      if (probe.inBuilding(x, z) || probe.inCarriageway(x, z) || probe.inWater(x, z) || !inArea(site.area, [x, z])) return [];
+      if (probe.inBuilding(x, z) || probe.inCarriageway(x, z) || probe.inWater(x, z) || !inArea(site.area, [x, z]) || boxSkipped(site, x, z)) return [];
       return [{ x, z, yaw: yawAlong(spot.dir) + (side > 0 ? Math.PI : 0) }];
     }),
   );

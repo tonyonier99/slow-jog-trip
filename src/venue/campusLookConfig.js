@@ -14,8 +14,8 @@ export const CLIMB_TOWER = Object.freeze({
   holds: Object.freeze({ faces: Object.freeze([0, Math.PI / 2, Math.PI, -Math.PI / 2]), count: 110, from: 0.4, to: 12.5, margin: 0.6, proud: 0.12, size: Object.freeze([0.12, 0.3]), tall: 0.8, materials: Object.freeze(["frameRed", "blueStep", "cone", "hurdleBlack"]) }),
 });
 
-// 見 docs/技術規範.md 第 9 節第 60、74 條。
-export const GYM_VAULT = Object.freeze({ rise: 8.5, eave: 7, segments: 28, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", endBars: Object.freeze({ from: 4.6, every: 3.6, thick: 0.9, out: 1.4, material: "skinStained" }), arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }), ribs: Object.freeze({ every: 2.2, size: Object.freeze([0.28, 0.5]), drop: 0.3, material: "roofWhite" }) });
+// 見 docs/技術規範.md 第 9 節第 60、74 條；第 156 條「體育館屋頂」：B74 從操場看屋頂環中間高兩端低，拱改沿長邊起拱（across），高差 6.5（推測）。
+export const GYM_VAULT = Object.freeze({ across: true, rise: 6.5, eave: 7, segments: 40, skylight: Object.freeze({ width: 1.4, share: 0.85, lift: 0.08, every: 9 }), end: "skinCurtain", endBars: Object.freeze({ from: 4.6, every: 3.6, thick: 0.9, out: 1.4, material: "skinStained" }), arch: Object.freeze({ tube: 0.35, sides: 6, material: "roofWhite" }), ribs: Object.freeze({ every: 2.2, size: Object.freeze([0.28, 0.5]), drop: 0.3, material: "roofWhite" }) });
 
 export const GYM_DRUM = Object.freeze({
   fine: QUALITY.id === "high",
@@ -120,11 +120,12 @@ export const RENYAN = Object.freeze({
     slots: Object.freeze({ height: 3, openings: 4, pier: 0.9, proud: 0.32, rail: 0, railThick: 0, gap: 0.4, material: "archDark", railMaterial: "roofWhite" }),
   }),
   jambs: Object.freeze({ width: 0.2, proud: 0.06, over: 0.15, material: "skinCream" }),
+  // 見 docs/技術規範.md 第 9 節第 156 條「人言南面」：B73 中段是米白直條夾窄窗（直條約占六成），原本 8 道 1.0 公尺直條、玻璃占三分之二，遠看是一片藍玻璃。
   south: Object.freeze({
     out: 1.0,
     stripTop: 10,
-    strips: 8,
-    mullion: 1.0,
+    strips: 12,
+    mullion: 1.25,
     mullionProud: 0.18,
     band: 0.22,
     grid: Object.freeze({ columns: 6, width: 2.1, height: 2.1, sill: 0.8 }),

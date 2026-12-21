@@ -143,7 +143,7 @@ export const SIGN_LETTERS = Object.freeze({
   adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([3.7, 0.72]), lift: liftHeight(9.35), across: 0, gap: 0.03, ink: 0xb8913f }),
   sciName: letters({ text: "科學與航太館", upright: false, rtl: false, size: Object.freeze([4.6, 0.62]), lift: liftHeight(4.75), across: 0, gap: 0.02, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: liftHeight(2.97), across: 4.65, gap: 0.2, ink: 0xb8913f }),
-  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.72, 5.8]), lift: 4.4, across: 0, gap: 0.015, ink: 0xd6b46a, metalness: 0.45 }),
+  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([0.74, 6.0]), lift: 5.3, across: 0, gap: 0.015, ink: 0xd6b46a, metalness: 0.45 }),
   parkGate: letters({ text: "出口 Exit　入口 Entrance", panels: true, upright: false, rtl: false, size: Object.freeze([5.4, 0.42]), lift: 2.85, across: 0, gap: 0.01, ink: 0x1b1b1b, ground: 0xe2b72e, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   parkName: letters({ text: "體育館停車場", upright: true, rtl: false, size: Object.freeze([0.6, 2.4]), lift: 1.75, across: 5.2, gap: 0.01, ink: 0x1f4f8f, ground: 0xf2f1ec, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   xuesiName: letters({ text: "學思樓", upright: true, rtl: false, size: Object.freeze([0.9, 3.4]), lift: XUESI_NAME_LIFT, across: 0, gap: 0.02, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
@@ -264,8 +264,8 @@ export const GROUND_SITES = Object.freeze({
       // 見 docs/技術規範.md 第 9 節第 139 條「人言平台」：夜間光源放置時會再加上腳下地面高（平台頂 0.9），這裡只寫離平台面的高度。
       lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
     },
-    { view: 140, pavilions: list({ at: at(-196, -54), yaw: SOUTH }) },
-    { view: 75, lakeDress: list({ venue: "fengchia", rings: Object.freeze([0, 1]), corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
+    // 見 docs/技術規範.md 第 9 節第 154 條「通道東側餘裕」：涼亭與學思湖岸邊同一個場地，同材質（木料、屋瓦、花崗石）合成一次繪製。
+    { view: 140, pavilions: list({ at: at(-196, -54), yaw: SOUTH }), lakeDress: list({ venue: "fengchia", rings: Object.freeze([0, 1]), corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
     // 見 docs/技術規範.md 第 9 節第 110 條：春雨塘自己一個場地（原本跟學思湖同一個場地，走到春雨塘時看不到它的荷葉與岸邊）。
     {
       view: 75,

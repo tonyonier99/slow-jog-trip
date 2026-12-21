@@ -86,6 +86,9 @@ function vault(fit, base) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 156 條「體育館屋頂」：GYM_VAULT.across 為真時拱頂改成沿長邊起拱（從長邊看是中間高、兩端低的弧形屋頂環）；沒設照舊。
+const roofOf = (fit, base) => (GYM_VAULT.across ? vault({ ...fit, width: fit.depth, depth: fit.width }, base).map((item) => posed(item, { yaw: Math.PI / 2 })) : vault(fit, base));
+
 function gymCore(fit) {
   const { height, glass, columnEvery, column } = CAMPUS.gym;
   const count = Math.max(2, Math.round(fit.width / columnEvery));
@@ -95,7 +98,7 @@ function gymCore(fit) {
     ...skin(fit, CAMPUS.gym),
     ...stainedBands(fit, CAMPUS.gym),
     ...columns,
-    ...vault(fit, height),
+    ...roofOf(fit, height),
     ...gymDress(fit),
   ];
 }

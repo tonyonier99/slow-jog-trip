@@ -56,7 +56,8 @@ export const GYM_HALL = Object.freeze({
   ridge: Object.freeze([0.18, 0.5]),
   pilaster: Object.freeze({ every: 6.2, width: 0.6, out: 0.3 }),
   struts: Object.freeze({ drop: 2.6, reach: 0.85, size: Object.freeze([0.28, 0.32]), material: "white" }),
-  slits: Object.freeze({ low: 4.0, high: 9.1, width: 0.75, perBay: 3, out: 0.08, sill: Object.freeze([0.12, 0.14]) }),
+  // 直條材質見 docs/技術規範.md 第 9 節第 157 條「體育館」。
+  slits: Object.freeze({ low: 4.0, high: 9.1, width: 0.75, perBay: 3, out: 0.08, sill: Object.freeze([0.12, 0.14]), material: "woodBrown" }),
   clerestory: Object.freeze({ low: 6.4, high: 8.6, inset: 1.2, out: 0.06, mullionEvery: 2, mullion: 0.09 }),
   windows: Object.freeze({ low: 1.3, high: 2.8, width: 3, out: 0.05, every: 6.2 }),
   doors: Object.freeze({ width: 3.2, height: 3.1, out: 0.06 }),
@@ -120,9 +121,9 @@ export const SCHOOL_BANNERS = Object.freeze({
 });
 
 export const GATE_PILLAR = Object.freeze({
-  // 第 143 條照 campus_9、campus_12：深紅褐石材柱身、深色石座約一成二、寬高比約 1:6。
-  size: Object.freeze([1.25, 7.6, 0.75]),
-  base: Object.freeze({ height: 0.95, grow: 0.08, material: "pillarBase" }),
+  // 第 143 條照 campus_9、campus_12：深紅褐石材柱身、深色石座約一成二、寬高比約 1:6；高度與石座見第 157 條「校名柱」。
+  size: Object.freeze([1.25, 8.6, 0.75]),
+  base: Object.freeze({ height: 1.15, grow: 0.08, material: "pillarBase" }),
   // 規則見 docs/技術規範.md 第 9 節第 131 條（校門門柱）；第 143 條石材分塊改 1.9 公尺一道。
   joints: Object.freeze({ every: 1.9, columns: 1, width: 0.012, proud: 0.004 }),
   radius: 0.7,
@@ -184,6 +185,7 @@ export const SCHOOL_FRONT = Object.freeze({
 });
 
 // 第 143 條：小零件（包圍球半徑 < radius）按 cell 公尺分格各自合併，離鏡頭超過 view 公尺收起；沒設照舊整批一個網格。
-export const SCHOOL_FINE = Object.freeze({ meilun: Object.freeze({ radius: 1.6, cell: 160, view: 160 }) });
+// 第 155 條「起點繪製」：streetMerged 為真時路邊零件併進大零件那一塊網格（同一種材質）；沒設照舊各一塊。
+export const SCHOOL_FINE = Object.freeze({ meilun: Object.freeze({ radius: 1.6, cell: 160, view: 160, streetMerged: true }) });
 
 export const SCHOOL_REPLACES =Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館"]) });

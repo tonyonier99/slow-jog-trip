@@ -69,5 +69,12 @@ export const PROP_SPOTS = Object.freeze({
     spot("bin", [4, OUTER + 5.5]),
     spot("fountain", [-12, -(OUTER + 3)], 90),
     spot("sign", [-51, -(OUTER + 3)], 90, { text: "美崙田徑場須知" }),
+    // 見 docs/技術規範.md 第 9 節第 155 條「後直道垃圾桶、飲水機」（位置推測）。
+    spot("bin", [-33, OUTER + 5.5]),
+    spot("bin", [12.5, OUTER + 5.5]),
+    spot("fountain", [10, OUTER + 5.5], -90),
+    // 見 docs/技術規範.md 第 9 節第 155 條「海岸路公園垃圾桶」（長椅旁，位置推測）。
+    spot("bin", [-57.5, OUTER + 29]),
+    spot("bin", [32.5, OUTER + 29]),
   ]),
 });

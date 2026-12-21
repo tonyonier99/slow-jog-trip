@@ -13,7 +13,8 @@ const POND_MIRROR = Object.freeze({
   reach: 160,
   sky: 0.55,
   share: 0.9,
-  light: 1.7,
+  // 見 docs/技術規範.md 第 9 節第 154 條「湖水色」：校舍倒影乘 1.7 倍，整片湖面是乳白灰綠；降到 1.2、牆色壓暗（推測，B77 湖面偏深）。
+  light: 1.2,
   soft: 0.05,
   blur: Object.freeze({ taps: 5, spread: 0.014, grain: 0.55, drift: 0.12, jitter: 0.02 }),
   skyPatch: Object.freeze({ dim: 0.3, share: 0.6, scale: 0.32, drift: 0.05 }),
@@ -29,7 +30,7 @@ const POND_MIRROR = Object.freeze({
   ]),
   window: Object.freeze({ from: 0.4, shade: 0.55 }),
   tree: 0x24341f,
-  wall: 0xbdb8ad,
+  wall: 0xa29e94,
   farShade: 0.6,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
   shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 4.2, color: 0x86a08a, share: 0.82 }) }),

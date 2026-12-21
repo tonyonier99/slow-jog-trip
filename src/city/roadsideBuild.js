@@ -126,16 +126,29 @@ function fixedMaterial(roughness, skin, textures) {
   return material;
 }
 
+function runPiece(run, config) {
+  const look = config.kinds[run.kind];
+  const skinName = look.skin ?? "concrete";
+  const skin = PROP_SKINS[skinName];
+  const geometry = look.shape === "rail" ? railRun(run, look, config, skin.grain.upright) : boxRun(run, look, config);
+  return { key: `${skinName}|${look.roughness}`, skin, roughness: look.roughness, geometry };
+}
+
+// config.batch：同材質（皮＋粗糙度）的各段併成一個網格，見 docs/技術規範.md 第 9 節第 153 條；沒設照舊一段一個網格。
+function batched(pieces) {
+  const keys = [...new Set(pieces.map((piece) => piece.key))];
+  return keys.map((key) => {
+    const mine = pieces.filter((piece) => piece.key === key);
+    return { ...mine[0], geometry: mine.length > 1 ? mergeGeometries(mine.map((piece) => piece.geometry)) : mine[0].geometry };
+  });
+}
+
 export function buildRoadside(config, textures) {
   const group = new THREE.Group();
   group.name = "roadside";
   if (!config) return group;
-  const meshes = config.runs.map((run) => {
-    const look = config.kinds[run.kind];
-    const skin = PROP_SKINS[look.skin ?? "concrete"];
-    const geometry = look.shape === "rail" ? railRun(run, look, config, skin.grain.upright) : boxRun(run, look, config);
-    return Object.assign(new THREE.Mesh(geometry, fixedMaterial(look.roughness, skin, textures)), { receiveShadow: true, castShadow: false });
-  });
+  const pieces = config.runs.map((run) => runPiece(run, config));
+  const meshes = (config.batch ? batched(pieces) : pieces).map(({ geometry, skin, roughness }) => Object.assign(new THREE.Mesh(geometry, fixedMaterial(roughness, skin, textures)), { receiveShadow: true, castShadow: false }));
   if (meshes.length > 0) group.add(...meshes);
   return group;
 }

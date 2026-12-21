@@ -14,8 +14,16 @@ function longColumns(length, skip) {
   return stations(longInset, length - longInset, longEvery).filter((u) => !skip || u + window.width / 2 < skip[0] || u - window.width / 2 > skip[1]);
 }
 
+// 見 docs/技術規範.md 第 9 節第 157 條「圖資大樓平屋頂」。
+function flatRoof(length, depth) {
+  const { wall, roof } = LIBRARY_BLOCK;
+  const { parapet, coping } = roof.flat;
+  return [box("libGrey", [length, parapet, depth], [length / 2, wall, depth / 2]), box("frameWhite", [length + coping.out * 2, coping.thick, depth + coping.out * 2], [length / 2, wall + parapet, depth / 2])];
+}
+
 function roofPieces(length, depth) {
   const { wall, roof } = LIBRARY_BLOCK;
+  if (roof.flat) return flatRoof(length, depth);
   const { out, fascia, rise, thick } = roof;
   const [x0, x1, mid] = [-out, length + out, depth / 2];
   const ridge = wall + fascia + rise;

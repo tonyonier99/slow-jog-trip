@@ -132,7 +132,7 @@ function lookedMaterial(look, textures) {
 }
 
 export function buildFootings(sites, textures = null) {
-  const spans = sites.flatMap(({ ring, level }) => ring.map((point, index) => skirtSpan(point, ring[(index + 1) % ring.length], level))).filter(Boolean);
+  const spans = sites.filter((site) => site.skirt !== false).flatMap(({ ring, level }) => ring.map((point, index) => skirtSpan(point, ring[(index + 1) % ring.length], level))).filter(Boolean);
   const group = new THREE.Group();
   if (spans.length === 0) return group;
   const look = textures ? CITY.footing : null;

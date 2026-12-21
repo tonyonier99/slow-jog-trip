@@ -48,10 +48,10 @@ function sideOpenings(length, depth, spec) {
 
 // 規則見 docs/技術規範.md 第 9 節第 141 條（體育館長向上段直條窗、出簷斜撐）。
 function gymSlits(length, depth) {
-  const { low, high, width, perBay, out, sill } = GYM_HALL.slits;
+  const { low, high, width, perBay, out, sill, material = "glass" } = GYM_HALL.slits;
   const posts = stations(0, length, GYM_HALL.pilaster.every);
   const xs = posts.slice(1).flatMap((x, index) => Array.from({ length: perBay }, (_, k) => posts[index] + ((x - posts[index]) * (k + 1)) / (perBay + 1)));
-  return [-out / 2, depth + out / 2].flatMap((z) => xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
+  return [-out / 2, depth + out / 2].flatMap((z) => xs.flatMap((x) => [box(material, [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
 }
 
 function gymStruts(length, depth) {

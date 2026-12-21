@@ -55,6 +55,8 @@ export const FACADE_LOOK = Object.freeze({
     soffitShade: 0.68,
     ledgeDirt: 0.25,
     streakDepth: 0.22,
+    // 見 docs/技術規範.md 第 9 節第 154 條「牆面條紋」：每公尺幾道直條水痕（原本寫死 4.0）。
+    streakColumns: 4,
     seamShade: 0.82,
     seamHeight: 0.025,
   }),

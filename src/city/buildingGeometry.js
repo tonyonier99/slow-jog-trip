@@ -360,7 +360,9 @@ export function buildBuildings(buildings, materials, roofs) {
   });
   const group = new THREE.Group();
   const wallTiles = CITY.wallTileTiers.includes(QUALITY.id);
-  byWall.forEach((buffers, wall) => group.add(wallTiles ? splitIntoTiles(toMesh(buffers, materials[wall])) : toMesh(buffers, materials[wall])));
+  // 見 docs/技術規範.md 第 9 節第 155 條「起點繪製」（CITY.wallTileSize）。
+  const wallTile = CITY.wallTileSize ?? CITY.tileSize;
+  byWall.forEach((buffers, wall) => group.add(wallTiles ? splitIntoTiles(toMesh(buffers, materials[wall]), wallTile) : toMesh(buffers, materials[wall])));
   tiledMeshes(tiled, roofs).forEach((mesh) => group.add(mesh));
   return withShadowProxy(group, { tiled: true });
 }

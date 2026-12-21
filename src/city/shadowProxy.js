@@ -37,12 +37,39 @@ function shadowOnly(mesh) {
   return mesh;
 }
 
+const trianglesOf = (geometry) => geometry.getAttribute("position").count / 3;
+
+function cellOf(geometry, cell) {
+  geometry.computeBoundingSphere();
+  const { x, z } = geometry.boundingSphere.center;
+  return `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
+}
+
+// CITY.shadowTileMerge（{ below, cell }）：切塊後不到 below 個三角形的小塊，同一個 cell 公尺大格裡的併成一塊（少送幾次投影）；
+// 沒設照舊。見 docs/技術規範.md 第 9 節第 154 條「通道東側餘裕」。
+function withSmallTilesMerged(split, material) {
+  const setting = CITY.shadowTileMerge;
+  if (!setting || !split.isGroup) return split;
+  const small = split.children.filter((piece) => trianglesOf(piece.geometry) < setting.below);
+  const keyed = small.map((piece) => [cellOf(piece.geometry, setting.cell), piece]);
+  const byCell = keyed.reduce((found, [key, piece]) => found.set(key, [...(found.get(key) ?? []), piece]), new Map());
+  const merged = [...byCell.values()].filter((pieces) => pieces.length > 1).map((pieces) => {
+    const mesh = new THREE.Mesh(mergeGeometries(pieces.map((piece) => piece.geometry)), material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = false;
+    pieces.forEach((piece) => split.remove(piece));
+    return mesh;
+  });
+  if (merged.length > 0) split.add(...merged);
+  return split;
+}
+
 function proxyOf(geometries, side, tiled) {
   const merged = mergeGeometries(geometries.map((geometry) => (geometry.index ? geometry.toNonIndexed() : geometry)));
   const mesh = new THREE.Mesh(merged, proxyMaterial(side));
   mesh.castShadow = true;
   mesh.receiveShadow = false;
-  const split = tiled ? splitIntoTiles(mesh, CITY.shadowTileSize ?? CITY.tileSize) : mesh;
+  const split = tiled ? withSmallTilesMerged(splitIntoTiles(mesh, CITY.shadowTileSize ?? CITY.tileSize), mesh.material) : mesh;
   split.traverse((node) => {
     if (node.isMesh) shadowOnly(node);
   });

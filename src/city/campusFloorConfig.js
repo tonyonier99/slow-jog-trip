@@ -2,6 +2,8 @@
 const rect = (west, north, east, south) => Object.freeze([west, north, east, south]);
 const tones = (...items) => Object.freeze(items.map(([color, share]) => Object.freeze({ color, share })));
 const CRACKS = Object.freeze({ meters: 3.2, keep: 0.45, depth: 0.7, color: 0x3a3733 });
+// 見 docs/技術規範.md 第 9 節第 156 條「鋪面裂縫像電線」：逢甲東側車道與停車場的裂縫又長又平滑，像地上拖著電線；改細碎、淡一點。
+const FINE_CRACKS = Object.freeze({ ...CRACKS, meters: 1.1, keep: 0.3, depth: 0.32 });
 const pattern = (spec) => Object.freeze({ grain: 0.9, stain: 0.3, joint: Object.freeze({ color: 0x5f5d59, width: 0.008 }), ...spec });
 
 export const FLOOR_KINDS = Object.freeze({
@@ -16,13 +18,17 @@ export const FLOOR_KINDS = Object.freeze({
   purpleHerring: pattern({ stain: 0.5, layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x958784, 0.5], [0x857774, 0.35], [0xa39794, 0.15]) }),
   libGrey: pattern({ stain: 0.55, layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x9a9995, 0.55], [0x878683, 0.45]), field: Object.freeze({ cell: 6, dark: 0.78 }) }),
   redPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), cracks: CRACKS, tones: tones([0x9c5848, 0.5], [0x8a4b3e, 0.3], [0xae6a57, 0.2]) }),
+  redPaverFine: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), cracks: FINE_CRACKS, tones: tones([0x9c5848, 0.5], [0x8a4b3e, 0.3], [0xae6a57, 0.2]) }),
   // 見 docs/技術規範.md 第 9 節第 145 條「鋪面重複感」：共善樓西側大片長條磚四色明暗差太大，遠看一格一格跳；收窄到兩成內。
   strips: pattern({ layout: "run", size: Object.freeze([0.6, 0.15]), axis: "z", tones: tones([0xa7a6a1, 0.35], [0x9a9994, 0.3], [0x8e8d89, 0.15], [0xb3b2ad, 0.2]) }),
-  laneBrick: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "x", cracks: CRACKS, stain: 0.45, tones: tones([0x9a5546, 0.5], [0x87493c, 0.3], [0xa9624f, 0.2]), band: Object.freeze({ every: 6, width: 0.4, color: 0x7d7a74, axes: Object.freeze([1, 0]) }) }),
-  lotPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), stain: 0.5, cracks: CRACKS, tones: tones([0x8d8b85, 0.5], [0x7a7873, 0.3], [0x9e9c96, 0.2]) }),
+  // 見 docs/技術規範.md 第 9 節第 156 條「紅磚車道灰條」：橫向分隔帶原本是灰色、像一條柏油，改深紅磚收邊。
+  laneBrick: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "x", cracks: FINE_CRACKS, stain: 0.45, tones: tones([0x9a5546, 0.5], [0x87493c, 0.3], [0xa9624f, 0.2]), band: Object.freeze({ every: 6, width: 0.2, color: 0x6b3b31, axes: Object.freeze([1, 0]) }) }),
+  lotPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), stain: 0.5, cracks: FINE_CRACKS, tones: tones([0x8d8b85, 0.5], [0x7a7873, 0.3], [0x9e9c96, 0.2]) }),
   libLight: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0xb6b4ae, 0.5], [0xa4a29d, 0.35], [0xc6c4be, 0.15]) }),
   lawnWalk: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "z", tones: tones([0xa04f3f, 0.5], [0x8e4537, 0.3], [0xb2604c, 0.2]), band: Object.freeze({ every: 4.8, width: 0.3, color: 0xc98a74, axes: Object.freeze([0, 1]) }) }),
   eastTile: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xc6c5bf, 0.6], [0xb8b7b1, 0.4]), joint: Object.freeze({ color: 0x8d8b85, width: 0.005 }) }),
+  // 見 docs/技術規範.md 第 9 節第 157 條「北中庭地面」。
+  courtAsphalt: pattern({ stain: 0.5, layout: "grid", size: Object.freeze([4, 4]), cracks: CRACKS, tones: tones([0x63625d, 0.5], [0x5a5954, 0.3], [0x6c6b65, 0.2]), joint: Object.freeze({ color: 0x5f5e59, width: 0.002 }) }),
 });
 
 // 依序套用，後面的蓋掉前面的；only 限定只套在底層地面（ground）、人字磚步道（paving）或停車場面（lot，停車場只吃寫明 lot 的區）；範圍是照街景與平面圖估的（推測）。
@@ -45,13 +51,13 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "libGrey", rect: rect(-50, 292, -34, 308) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-62, 205, -45, 218) }),
       Object.freeze({ kind: "purpleHerring", rect: rect(-108.5, 245.5, -62.5, 267.8) }),
-      Object.freeze({ kind: "redPaver", rect: rect(-15, 133, 92, 156) }),
+      Object.freeze({ kind: "redPaverFine", rect: rect(-15, 133, 92, 156) }),
       Object.freeze({ kind: "strips", rect: rect(60, 30, 108, 205) }),
       Object.freeze({ kind: "eastTile", rect: rect(88, 235, 124, 305) }),
       Object.freeze({ kind: "libLight", rect: rect(1, 214, 19.5, 284) }),
       Object.freeze({ kind: "lawnWalk", rect: rect(-196, 20, -92, 108), only: "paving" }),
       Object.freeze({ kind: "lotPaver", rect: rect(-10, 137, 89, 160), only: "lot" }),
-      Object.freeze({ kind: "redPaver", rect: rect(-266, 273, -180, 303), only: "lot" }),
+      Object.freeze({ kind: "redPaverFine", rect: rect(-266, 273, -180, 303), only: "lot" }),
       Object.freeze({ kind: "laneBrick", rect: rect(-22, 146, 93, 153.5), only: "road" }),
     ]),
     fade: Object.freeze({ tone: Object.freeze([25, 90]), joint: 0.6 }),
@@ -66,6 +72,26 @@ export const CAMPUS_FLOORS = Object.freeze({
     lotPaints: Object.freeze([rect(-188.1, 279.8, -183.1, 284.9), rect(-188.0, 290.8, -183.0, 295.9), rect(-8.2, 141.7, -3.1, 146.7)].map((area) => Object.freeze({ rect: area, fill: 0x1d5fc4, border: 0x2a6fd6, width: 0.12, share: 0.6 }))),
     lotPatches: Object.freeze({ cell: Object.freeze([5.2, 2.6]), share: 0.18, fill: Object.freeze([0.45, 0.9]), tone: 0.8, seam: Object.freeze({ width: 0.03, tone: 0.62 }) }),
   }),
+  // 見 docs/技術規範.md 第 9 節第 155 條「花中校內鋪面」：五塊中庭各自一種鋪面（推測，無街景）。
+  meilun: Object.freeze({
+    zones: Object.freeze([
+      Object.freeze({ kind: "greyRun", rect: rect(150, -168, 188, -132) }),
+      Object.freeze({ kind: "slabMix", rect: rect(118, -200, 150, -168) }),
+      Object.freeze({ kind: "redPaver", rect: rect(150, -282, 178, -255) }),
+      Object.freeze({ kind: "eastTile", rect: rect(170, -312, 200, -286) }),
+      Object.freeze({ kind: "libGrey", rect: rect(84, -245, 104, -222) }),
+      // 見 docs/技術規範.md 第 9 節第 157 條「北中庭地面」。
+      Object.freeze({ kind: "courtAsphalt", rect: rect(168, -240, 200, -206) }),
+    ]),
+    fade: Object.freeze({ tone: Object.freeze([25, 90]), joint: 0.6 }),
+    stainMeters: Object.freeze([9, 2.3]),
+    mottle: Object.freeze([Object.freeze({ meters: 38, depth: 0.9 }), Object.freeze({ meters: 13, depth: 0.3 })]),
+    grainMeters: 1.7,
+    grainMean: 0.42,
+    albedo: 0.21,
+    roughness: 0.9,
+    grainTexture: "white_stucco_02",
+  }),
 });
 
 // 見 docs/技術規範.md 第 9 節第 85、89 條：水湳校區那一大塊草地只留這些長方形，挖掉的是資電館東側與共善樓北側的灰磚廣場（照 sv/ 街景 B08、B56、A46～A48 目測，範圍是推測）。
@@ -78,6 +104,16 @@ export const LAWN_CUTS = Object.freeze({
     Object.freeze({ name: "學思園", keep: Object.freeze([rect(-201, -80.5, -111, -53.5)]) }),
   ]),
 });
+
+// 見 docs/技術規範.md 第 9 節第 156 條「資電北面圓筒前」：B07 圓筒前是草地與木桌椅，不是停車場；OSM 資電北側那條停車帶東半（x 44 以東）截掉、補一塊草地（範圍推測）。
+const spot = (x, z) => Object.freeze([x, z]);
+export const FENGCHIA_AREA_EDITS = Object.freeze([
+  Object.freeze({ at: spot(87.1, 156.1), with: Object.freeze([spot(44, 156.9)]) }),
+  Object.freeze({ at: spot(87.1, 152.4), with: Object.freeze([spot(44, 153.2)]) }),
+]);
+export const FENGCHIA_EXTRA_AREAS = Object.freeze([
+  Object.freeze({ kind: "lawn", name: "資電北圓筒前草地", ring: Object.freeze([spot(44.6, 153.2), spot(44.6, 158.2), spot(87.1, 157.4), spot(87.1, 152.4)]), bare: true }),
+]);
 
 // 見 docs/技術規範.md 第 9 節第 85 條：逢甲球場比預設更舊（褪色、鞋印磨損加深），數值是照街景 B26、G16 目測（推測）；第 113 條：褪色深度照 B26 量測調淺（球場綠的飽和度原本只有照片三成）；第 121 條再調淺。
 export const COURT_WEAR = Object.freeze({

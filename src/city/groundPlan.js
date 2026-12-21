@@ -44,14 +44,16 @@ function edgeSamples(a, b, inward, heightAt, ends) {
 // faces 裡寫 "none" 的邊不立牆（兩塊墊高地相接的那條邊、或路面比墊高地還高的那側；見 docs/技術規範.md 第 9 節第 111 條）。
 const NO_WALL = "none";
 
+// 見 docs/技術規範.md 第 9 節第 158 條（railless）。
 export function ledgeEdges(ledges, heightAt) {
-  return ledges.flatMap(({ ring, faces = [], rail = false, coping = true, ends }) => {
+  return ledges.flatMap(({ ring, faces = [], rail = false, railless = [], coping = true, ends }) => {
     const open = openRing(ring);
     return open.flatMap((a, index) => {
       if (faces[index] === NO_WALL) return [];
       const b = open[(index + 1) % open.length];
       const inward = inwardAt(open, a, b);
-      return [{ inward, rail, coping, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt, ends) }];
+      const railed = rail && !railless.includes(faces[index]);
+      return [{ inward, rail: railed, coping, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt, ends) }];
     });
   });
 }

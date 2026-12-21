@@ -160,7 +160,8 @@ export const VENUES = Object.freeze({
       landmarks: Object.freeze({ 人言大樓: "tower", 體育館: "gym", 攀岩場: "climbing" }),
       lawns: Object.freeze(["way/1094423062"]),
     }),
-    screens: Object.freeze(["gym"]),
+    // 見 docs/技術規範.md 第 9 節第 154 條「人言雨遮餘裕」：人言大樓（tower）也算擋住。
+    screens: Object.freeze(["gym", "tower"]),
     // 見 docs/技術規範.md 第 9 節第 128 條「效能」：只列四層以上、比 SCREEN_CULL.height 高的校舍。
     // 見 docs/技術規範.md 第 9 節第 151 條「人文南效能」：人文社會館（四層、牆頂 18 公尺）也算擋住。
     screenHalls: Object.freeze(["理學大樓", "土木水利館", "學思樓", "建築館", "忠勤樓", "工學館", "人文社會館"]),
@@ -168,15 +169,16 @@ export const VENUES = Object.freeze({
   meilun: Object.freeze({
     size: 700,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: 132.9, chute: 20 }),
-    colors: Object.freeze({ track: 0xe0746c, dZone: 0xd26a64, apron: 0x3b7656, band: 0x3b7656 }),
+    // 跑道色與線的透明度見 docs/技術規範.md 第 9 節第 157 條「跑道」。
+    colors: Object.freeze({ track: 0xdc6f76, dZone: 0xcc6870, apron: 0x3b7656, band: 0x3b7656 }),
     // 規則見 docs/技術規範.md 第 9 節第 127 條（D05、D06 跑道線較淡）。
-    lineFade: 0.28,
+    lineFade: 0.18,
     // 規則見 docs/技術規範.md 第 9 節第 143 條（D06：內場沒有足球門與球場線）。
     infield: Object.freeze({ surface: "meadow", length: 105 }),
     apron: Object.freeze({ width: 7, band: 0, verge: 15 }),
     start: Object.freeze({ lane: 4, along: 6 }),
     stands: Object.freeze([
-      Object.freeze({ style: "county", at: Object.freeze([0.5, -(OUTER + 11.4)]), faceDeg: 90, wing: 28.7, centre: 13, rows: 14, title: "美崙田徑場" }),
+      Object.freeze({ style: "county", at: Object.freeze([0.5, -(OUTER + 11.4)]), faceDeg: 90, wing: 28.7, centre: 13, rows: 14, title: "美崙田徑場", chairs: Object.freeze({ span: 42, gap: 0.5, at: 0.4, range: 70 }) }),
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（D05：彎道看台 6 階、往跑道靠 1.5 公尺但讓出「田徑場外圈」步道；顏色照 2026 街景留藍）。
     arcs: Object.freeze([
@@ -191,6 +193,12 @@ export const VENUES = Object.freeze({
       item("blocks", [-57.6, -(36.5 + 8.6)], 0),
       item("bench", [-16, OUTER + 5.5], -90),
       item("bench", [22, OUTER + 5.5], -90),
+      // 見 docs/技術規範.md 第 9 節第 155 條「撐竿跳」「後直道長椅」（位置推測）。
+      item("poleVault", [-62, -5], 0),
+      item("bench", [-30, OUTER + 5.5], -90),
+      item("bench", [-36, OUTER + 5.5], -90),
+      // 見 docs/技術規範.md 第 9 節第 155 條「海岸路公園長椅」（路對面公園草地上、面向馬路，位置推測）。
+      ...[-60, -20, 30, 70].map((along) => item("bench", [along, OUTER + 29], -90)),
       item("cones", [-20, 14], -90, { count: 5, gap: 5 }),
       item("cones", [-20, 22], -90, { count: 5, gap: 5 }),
       // 規則見 docs/技術規範.md 第 9 節第 141 條（旗桿移進椰子樹列，讓出座椅牆）。

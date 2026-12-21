@@ -89,13 +89,24 @@ function pitGrass(spots, yaw, textures) {
 
 const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => palmRowOf(venueId, "fan", index)).map(([x, z]) => [x, z]);
 
-export function buildSchoolStreet(venueId, textures) {
-  const street = streetOf(venueId);
-  if (!street) return [];
+function streetParts(venueId, street) {
   const tins = street.tins.flatMap((fence, index) => segmentsOf(fence).map((segment) => tinSegment(segment, street.tinSheets?.[index])));
   const pits = pitSpots(venueId, street);
   const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
-  const meshes = [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
+  return { tins, pits, props };
+}
+
+// 見 docs/技術規範.md 第 9 節第 155 條「起點繪製」：路邊零件併進校舍零件那一塊網格（同一種材質）。
+export function schoolStreetProps(venueId) {
+  const street = streetOf(venueId);
+  return street ? streetParts(venueId, street).props : [];
+}
+
+export function buildSchoolStreet(venueId, textures, { propsMerged = false } = {}) {
+  const street = streetOf(venueId);
+  if (!street) return [];
+  const { tins, pits, props } = streetParts(venueId, street);
+  const meshes = propsMerged ? [] : [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
   if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
   if (pits.length > 0) meshes.push(pitGrass(pits, street.palmPits.yaw, textures));
   return meshes;

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SKY } from "../street/streetConfig.js";
 import { CITY, INSTANCES } from "./cityConfig.js";
+import { QUALITY } from "../quality.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 // 擺放可帶 pitch／roll（順著坡傾斜），見 docs/技術規範.md 第 9 節第 96 條。
@@ -13,8 +14,9 @@ const FULL_TURN = Math.PI * 2;
 const NEAR_ZONE = 0;
 const OUT_OF_REACH = -1;
 const LAYER = "instanceLayer";
-// 見 docs/技術規範.md 第 9 節第 134 條（CITY.instanceSectors、CITY.propFarRange）。
-const SECTORS = CITY.instanceSectors ?? INSTANCES.sectors;
+// 見 docs/技術規範.md 第 9 節第 134 條（CITY.instanceSectors、CITY.propFarRange）；instanceSectors 也可以依畫質分開給（第 153 條）。
+const OWN_SECTORS = CITY.instanceSectors;
+const SECTORS = (typeof OWN_SECTORS === "object" ? OWN_SECTORS?.[QUALITY.id] : OWN_SECTORS) ?? INSTANCES.sectors;
 export const PROP_FAR_RANGE = CITY.propFarRange ?? INSTANCES.farRange;
 
 function painted(geometry, color) {

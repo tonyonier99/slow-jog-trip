@@ -17,6 +17,16 @@ export function moundBase(platform, floor) {
   return { top, base: { left: platform[0] + out(M.runs.left), right: platform[0] + out(M.runs.right), back: platform[1] + out(M.runs.back), front: platform[1] + out(moundReach(M)), foot: M.foot } };
 }
 
+// plinth.onSlope：見 docs/技術規範.md 第 9 節第 153 條。
+export function moundToe(platform, floor) {
+  const { top, base } = moundBase(platform, floor);
+  const W = P.mound.plinth;
+  if (!W?.onSlope) return { top, base };
+  const keep = (top - W.height) / (top + P.mound.sink);
+  const pull = (edge, value) => platform[edge] + (value - platform[edge]) * keep;
+  return { top, base: { left: pull(0, base.left), right: pull(0, base.right), back: pull(1, base.back), front: pull(1, base.front), foot: base.foot } };
+}
+
 // 坡面與地面（y = 0）交線圍成的四邊形，局部座標。
 export function moundRing(fit) {
   const platform = palacePlatform(fit);

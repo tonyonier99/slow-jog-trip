@@ -1,5 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 89 條（逢甲 8 棟教學大樓的立體細節）。
 import { RAMP_RAIL_BARS } from "./campusMassConfig.js";
+import { ZQ_STAIR } from "./campusModelConfig.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 const at = (x, z) => Object.freeze([x, z]);
@@ -53,8 +54,11 @@ export const XUESI_EXTRA = list(
 const XUESI_TERRACE = Object.freeze({ inset: 0.35, height: 1.1, every: 1.6, half: 5.2 });
 // 見 docs/技術規範.md 第 9 節第 145 條「學思樓字牆」：R01、R02 東面台階左上（南段）一整塊沒有窗的清水混凝土實牆，「學思樓」直書掛在上面。
 const XUESI_NAME_WALL = Object.freeze({ span: pair(-8.4, -1.2), y: pair(1.5, 28.8), out: pair(0, 1.4), color: 0xbdb7aa });
+// 見 docs/技術規範.md 第 9 節第 154 條「台階級深」：10 級×0.40 改×0.30，下緣（離牆 4.0）不動，門前平台 1.0。
+const XUESI_STAIR = Object.freeze({ count: 10, rise: 0.15, run: 0.3, landing: 1.0 });
 export const XUESI_STEPS_EXTRA = list(
-  { kind: "steps", near: XUESI_E, span: pair(-8, 8), count: 10, rise: 0.15, run: 0.4, from: 0, color: C.xuesiStep },
+  panel(XUESI_E, pair(-8, 8), pair(0, XUESI_STAIR.rise * XUESI_STAIR.count), pair(0, XUESI_STAIR.landing), C.xuesiStep),
+  { kind: "steps", near: XUESI_E, span: pair(-8, 8), count: XUESI_STAIR.count, rise: XUESI_STAIR.rise, run: XUESI_STAIR.run, from: XUESI_STAIR.landing, color: C.xuesiStep },
   panel(XUESI_E, XUESI_NAME_WALL.span, XUESI_NAME_WALL.y, XUESI_NAME_WALL.out, XUESI_NAME_WALL.color),
 );
 export const xuesiTerrace = (south, levels, half = XUESI_TERRACE.half) =>
@@ -64,6 +68,7 @@ export const xuesiTerrace = (south, levels, half = XUESI_TERRACE.half) =>
 const SCI_W = at(-190.8, -10.9);
 const SCI_FINS = at(-184.4, 4.5);
 const SCI_N = at(-134.7, -32.2);
+const SCI_SOUTH = Object.freeze({ near: at(-160, 10.15), span: pair(-24, 24), every: 1.8, width: 0.16, out: 0.6 });
 export const SCIENCE_EXTRA = list(
   canopy(SCI_W, pair(-7, -1), pair(3.0, 3.3), pair(0, 2.8), C.sciCanopy),
   canopy(SCI_W, pair(-7, -1), pair(2.85, 3.42), pair(2.7, 2.85), C.sciCanopy),
@@ -73,6 +78,8 @@ export const SCIENCE_EXTRA = list(
   ...[pair(-7, -6.5), pair(-1.5, -1)].map((span) => panel(SCI_W, span, pair(0, 0.45), pair(2.6, 3.62), C.podium)),
   ramp(SCI_W, pair(-1, 8), pair(0.45, 0), pair(0, 1.5)),
   { kind: "piers", near: SCI_FINS, span: pair(-5.5, 5.5), y: pair(3.2, 16), every: 0.9, width: 0.12, out: 0.75, color: C.cream },
+  // 見 docs/技術規範.md 第 9 節第 156 條「理學南面直鰭」：B54 南面二樓以上一整排白色直鰭（間距推測）。
+  { kind: "piers", near: SCI_SOUTH.near, span: SCI_SOUTH.span, y: pair(3.2, 16), every: SCI_SOUTH.every, width: SCI_SOUTH.width, out: SCI_SOUTH.out, color: C.cream },
   tank(SCI_N, 4, -6, 16),
   tank(SCI_N, -20, -6, 16),
 );
@@ -80,7 +87,7 @@ export const SCIENCE_EXTRA = list(
 // 見 docs/技術規範.md 第 9 節第 89 條「忠勤樓」。
 const ZQ_FRONT = at(-225, 208.4);
 export const ZHONGQIN_EXTRA = list(
-  handrails(ZQ_FRONT, pair(-7, 7), 6, 5.0, [0.02, 0.5, 0.98], 0.36),
+  handrails(ZQ_FRONT, pair(-7, 7), 6, ZQ_STAIR.from, [0.02, 0.5, 0.98], ZQ_STAIR.run),
   tank(at(-251, 208.9), 0, -5, 22.4),
   tank(at(-199, 207.8), 0, -5, 22.4),
 );
@@ -110,7 +117,8 @@ export const HUMANITIES_EXTRA = list(
 // 見 docs/技術規範.md 第 9 節第 89 條「工學館東面」。
 const ENG_E = at(-90.7, 176.3);
 // 見 docs/技術規範.md 第 9 節第 149 條「工學館入口雨遮」：B35 入口是白色懸挑雨遮，靠牆上斜撐撐住、前面沒有落地柱（位置照原本門口）。
-const ENG_STRUT = Object.freeze({ spots: list(-3.6, -1.2, 1.2, 3.6), wall: 1.5, tip: 2.78, reach: 2.9, size: 0.12 });
+// 第 154 條「工學館雨遮下鏡頭穿模」：斜撐原本在雨遮下面（牆 1.5 公尺→前緣 2.78），第三人稱鏡頭貼牆時整根橫在畫面前；改成雨遮上方的斜拉桿（牆 4.4→前緣頂 3.05，推測）。
+const ENG_STRUT = Object.freeze({ spots: list(-3.6, -1.2, 1.2, 3.6), wall: 4.4, tip: 3.05, reach: 2.9, size: 0.08 });
 const ENG_EAST = Object.freeze({ wingStoreys: 4, mainStoreys: 5, mainFrom: 12.8, wingRoof: 12.8 });
 const engLedges = (span, count) => ({ kind: "ledges", near: ENG_E, span, levels: storeyTops(count, 0, 2.75), thick: 0.12, out: pair(0, 0.6), color: C.engLedge });
 const engStruts = () => list(...ENG_STRUT.spots.map((s) => ({ from: list(s, ENG_STRUT.wall, 0.05), to: list(s, ENG_STRUT.tip, ENG_STRUT.reach) })));

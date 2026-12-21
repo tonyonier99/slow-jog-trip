@@ -244,7 +244,9 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const ends = [-1, 1].map((sign) => frame.spot((sign * stand.length) / 2, STAND_BACK.wingFace));
   const endMarks = ends.map((point) => project(near.line, sums, point));
   const marks = [...endMarks].sort((a, b) => a - b);
-  const [from, to] = [Math.max(0, marks[0] - laneSpec.beyond), Math.min(sums[sums.length - 1], marks[1] + laneSpec.beyond)];
+  // 見 docs/技術規範.md 第 9 節第 155 條（lane.stretch：人行道兩頭各自延伸幾公尺；lane.capBack：起頭那端緣石轉過去收邊；沒設照舊）。
+  const [back, ahead] = laneSpec.stretch ?? [laneSpec.beyond, laneSpec.beyond];
+  const [from, to] = [Math.max(0, marks[0] - back), Math.min(sums[sums.length - 1], marks[1] + ahead)];
   const probe = pointAt(near.line, sums, (marks[0] + marks[1]) / 2);
   const toStand = [frame.x - probe.at[0], frame.z - probe.at[1]];
   const side = Math.sign(probe.dir[0] * toStand[1] - probe.dir[1] * toStand[0]) || 1;
@@ -261,7 +263,8 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const medianKerbs = laneSpec.medianKerb ? kerbsAround(median.rings) : [];
   const look = laneSpec.median;
   const trees = look?.tree ? median.trees.map(([x, z]) => [x, z, look.tree.scale, look.tree.kit, look.tree.squash]) : median.trees;
-  return { strip, shoulder: verge, plaza, kerb: steps.map((at) => offsetAt(at, kerbAt)), trees, median: median.rings, medianKind: look?.kind ?? WALK.median.kind, medianTree: look?.tree ?? null, opening: median.opening, medianKerbs, verges };
+  const kerb = [...(laneSpec.capBack ? [offsetAt(from, kerbAt + width)] : []), ...steps.map((at) => offsetAt(at, kerbAt))];
+  return { strip, shoulder: verge, plaza, kerb, trees, median: median.rings, medianKind: look?.kind ?? WALK.median.kind, medianTree: look?.tree ?? null, opening: median.opening, medianKerbs, verges };
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 115 條。

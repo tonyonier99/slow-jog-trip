@@ -15,7 +15,8 @@ const NEAR_FADE = 1.5;
 const PLANTER = ROADSIDE.kinds.planter;
 const PLANTER_SOIL = 0.1;
 // 花台混種：灌木、大葉、蕨類三種，灌木深淺四色（街景 C04 每個花台的綠色深淺不同），見 docs/技術規範.md 第 9 節第 98 條。
-const PLANTER_MIX = Object.freeze({ shrub: 3, broad: 2, fern: 1 });
+// 見 docs/技術規範.md 第 9 節第 158 條。
+const PLANTER_MIX = Object.freeze({ shrub: 1 });
 const PLANTER_TINTS = Object.freeze([0xffffff, 0xdfe9c2, 0xc9dba6, 0xeee6b8]);
 const PLANTER_ROWS = Object.freeze(ROADSIDE.runs.filter((run) => run.kind === "planter").map((run) => Object.freeze({ line: run.line, side: run.side, offset: run.offset, segment: PLANTER.segment, lift: PLANTER.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.45, 0.75), mix: PLANTER_MIX, herbScale: range(0.55, 0.85), tints: PLANTER_TINTS })));
 
@@ -51,7 +52,8 @@ const ISLAND_ROWS = Object.freeze([
   Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 1.8, lift: 0, spacing: 0.8, scale: range(0.5, 0.75), mix: Object.freeze({ fern: 2, shrub: 1 }), herbScale: range(0.6, 1.0) }),
   Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 4.5, lift: 0, spacing: 2.2, scale: range(1.6, 2.4) }),
 ]);
-const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 })]);
+// 第二棵見 docs/技術規範.md 第 9 節第 158 條。
+const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), Object.freeze({ at: Object.freeze([-11.6, 47]), kit: "canopy", scale: 0.9, yaw: 0.8 })]);
 
 const ZONES = Object.freeze([
   START_WOODS,
@@ -75,10 +77,22 @@ const NAME_SIGHTS = Object.freeze([nameSight([104.9, 48.0]), nameSight([107.6, 4
 // 北彎道白牆前後的灌木壓低、不種樹（原本灌木穿出牆面）：見 docs/技術規範.md 第 9 節第 144 條。
 const NORTH_WALL_HUG = Object.freeze({ from: NORTH_CURVE_EDGE[0], to: NORTH_CURVE_EDGE[1], along: range(-0.05, 1.05), trees: 0.8, shrubs: 1.8, shrubScale: 0.6 });
 
+// 見 docs/技術規範.md 第 9 節第 158 條。
+const LOWER_LANE = ring([-86.1, 92.5], [-64.9, 130]);
+const openLine = (from, to, trees) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), along: range(0, 1), trees, shrubs: 0, shrubScale: 1 });
+const OPEN_LINES = Object.freeze([openLine([-88, 89], [-62, 135], 7), openLine([-58.1, 163.3], [-68.8, 156.9], 5.5), openLine([-68.8, 156.9], [-89.4, 128.8], 5.5)]);
+const WEST_HEDGE = ring([-63.9, 159.8], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]);
+const BRICK_BED = ROADSIDE.runs.find((run) => run.kind === "brickBed");
+const HEDGE_ROWS = Object.freeze([
+  Object.freeze({ line: LOWER_LANE, side: -1, offset: 3.8, lift: 0, spacing: 0.9, scale: range(0.6, 0.85) }),
+  Object.freeze({ line: WEST_HEDGE, side: -1, offset: 5.0, lift: 0, spacing: 1.0, scale: range(0.8, 1.1) }),
+  Object.freeze({ line: BRICK_BED.line, side: BRICK_BED.side, offset: BRICK_BED.offset, lift: ROADSIDE.kinds.brickBed.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.5, 0.65) }),
+]);
+
 export const FOREST = Object.freeze({
-  sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, NORTH_WALL_HUG]),
+  sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, NORTH_WALL_HUG, ...OPEN_LINES]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
-  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "hillLot", "shrineLawn", "shoulder", "parkBricks"]),
+  skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineAsphalt", "hillLot", "shrineLawn", "shoulder", "parkBricks"]),
   woodsReach: 9,
   maskCell: 3,
   roads: Object.freeze(["lane", "path", "street"]),
@@ -86,14 +100,15 @@ export const FOREST = Object.freeze({
     Object.freeze({ at: STATUE.at, radius: 6.5 }),
     Object.freeze({ at: Object.freeze([64.5, 65.5]), radius: 6 }),
     ...SHRINE.clearings,
-    Object.freeze({ at: Object.freeze([-20.5, 79.5]), radius: 3.4 }),
+    // 見 docs/技術規範.md 第 9 節第 158 條。
+    Object.freeze({ at: Object.freeze([-17.2, 80.8]), radius: 2.6 }),
     // 第 140 條：木造涼亭四周不長樹（樹幹會穿過亭子）。
-    Object.freeze({ at: Object.freeze([-70.5, 64]), radius: 6.5 }),
+    Object.freeze({ at: Object.freeze([-67.7, 84.3]), radius: 6.5 }),
     ...CAMERA_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
   groves: Object.freeze([START_SLOPE.ring, STATUE_BACK]),
-  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS]),
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS]),
   specimens: ISLAND_TREES,
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
@@ -134,7 +149,7 @@ export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 1
 const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);
 export const FLOWER_SPRAY = Object.freeze({
   atlas: "assets/flowers/ixora/flowers.webp",
-  lines: Object.freeze([MOUND_LINE]),
+  lines: Object.freeze([MOUND_LINE, LOWER_LANE]),
   near: 0.6,
   perShrub: Object.freeze({ high: 22, low: 10 }),
   cluster: Object.freeze({ count: 1, spread: 0 }),

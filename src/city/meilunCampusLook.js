@@ -52,6 +52,16 @@ export const MEILUN_VEHICLE_LEVELS = Object.freeze({
   scooter: Object.freeze({ high: tiers([0, 20], [1, 45], [2, 72]) }),
 });
 
+// 規則見 docs/技術規範.md 第 9 節第 155 條「起點繪製」（外牆網格每 450 公尺一塊）。
+export const MEILUN_WALL_TILE = 450;
+
+// 規則見 docs/技術規範.md 第 9 節第 155 條「D01、D09 路燈」：D09 沿田徑場外圈 w=54.9、每 30.7 公尺（椰子樹間距 10.22 的三倍，站在兩棵中間）；D01 接著既有四盞分隔島燈同一直線、每 35 公尺（中間兩盞往西挪 2 公尺，原位會被讓開步道的檢查剔掉）。
+export const MEILUN_D09_LAMPS = Object.freeze([[113.06, -40.93], [92.42, -18.75], [71.52, 3.72], [50.61, 26.19], [29.77, 48.59], [8.86, 71.06], [-12.04, 93.53]].map((point) => Object.freeze(point)));
+export const MEILUN_D01_LAMPS = Object.freeze([[-31.6, -110.4], [-11.6, -139.1], [10.0, -166.6], [33.2, -192.9]].map((point) => Object.freeze(point)));
+
+// 規則見 docs/技術規範.md 第 9 節第 155 條「民權八街北側圖邊草地」（圖資到 z −350 為止，路北側人行道外原是一片柏油；改草地，推測）。
+export const MEILUN_NORTH_VERGE = Object.freeze([[190, -354], [335, -354], [335, -380], [190, -380], [190, -354]].map((point) => Object.freeze(point)));
+
 // 規則見 docs/技術規範.md 第 9 節第 119 條：2025 年街景 D01（民權路對面深灰兩層樓）、D07（民權五街南側藍綠玻璃樓），OSM 沒有或被第 39 條拿掉；加在最後，原有各棟序號不變。
 const closed = (...points) => Object.freeze([...points, points[0]].map(([x, z]) => Object.freeze([x, z])));
 export const TRACK_STREET_NAMES = Object.freeze({ darkGrey: "民權路對面深灰樓", tealGlass: "民權五街藍綠玻璃樓" });
@@ -59,4 +69,9 @@ export const TRACK_STREET_ADDITIONS = Object.freeze([
   // 規則見 docs/技術規範.md 第 9 節第 138 條（深灰樓隨分隔島加寬往西退）。
   Object.freeze({ name: TRACK_STREET_NAMES.darkGrey, use: "yes", levels: 2, ring: closed([-51.2, -117.7], [-75.9, -86.2], [-86.9, -94.8], [-62.2, -126.3]) }),
   Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 3, ring: closed([-98.9, 85.5], [-71.5, 107.3], [-78.2, 115.7], [-105.6, 93.9]) }),
+  // 規則見 docs/技術規範.md 第 9 節第 155 條（海岸路與民權八街轉角那棟南面退到離路中線 5.9 公尺以上，讓出人行道；原位取代，外觀序號不變）。
+  Object.freeze({ use: "yes", inPlace: true, takes: closed([268.6, -333], [270.6, -333], [270.6, -331], [268.6, -331]), ring: closed([269.6, -332], [286.1, -318.6], [284, -316.5], [283, -311.9], [279.3, -308.8], [279.2, -304.9], [281.2, -303.1], [286.1, -295.7], [314.7, -272], [306.9, -263.2], [278.4, -286.4], [269.8, -290.3], [248.8, -306.8]) }),
 ]);
+
+// 見 docs/技術規範.md 第 9 節第 157 條「D08 三角形」。
+export const MEILUN_KIT_SPLIT = Object.freeze({ minTriangles: 4000, chunk: 40, minPiece: 600, within: Object.freeze([Object.freeze([-200, 40, -40, 200])]) });

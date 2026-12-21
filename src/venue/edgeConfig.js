@@ -27,6 +27,15 @@ const MEDIAN_DRESS = Object.freeze({
 // 規則見 docs/技術規範.md 第 9 節第 141 條（193 縣道人行道是灰色方磚，鋪到緣石）。
 const SQUARE_PAVING = Object.freeze({ texture: "granite_tile_04", tint: 0xd2d2ce, tile: 2.0 });
 
+// 規則見 docs/技術規範.md 第 9 節第 155 條（海岸路公園側草地，貼圖與色調跟美崙海濱公園草坪同一組）。
+const PARK_VERGE = Object.freeze({ texture: "grass_006", tint: 0x9fc070, tile: 2.4, lift: 0.06 });
+
+// 規則見 docs/技術規範.md 第 9 節第 155 條（海岸路與民權八街轉角北側空地改碎石停車場，推測）。
+const CORNER_LOT = Object.freeze({ kind: "lot", ring: Object.freeze([[316, -273.5], [329, -278.5], [344.5, -294.3], [340.5, -301], [326, -311], [314, -301], [303.5, -288.5], [316, -273.5]].map((point) => Object.freeze(point))), lowCars: false, gravel: 60 });
+
+// 規則見 docs/技術規範.md 第 9 節第 155 條「民權路西側空街廓」（兩條單行道之間的空柏油街廓改草地，離兩邊路中線各 6 公尺，推測）。
+const MINQUAN_BLOCK_LAWN = Object.freeze({ kind: "lawn", ring: Object.freeze([[-165.6, 5.3], [-126.8, -48.1], [-110.8, -36.4], [-149.6, 17.0], [-165.6, 5.3]].map((point) => Object.freeze(point))) });
+
 export const STONE_WALL =Object.freeze({ material: "rock", cap: Object.freeze([0.55, 0.08]), radius: 0.35, stopEvery: 1, pier: Object.freeze({ size: Object.freeze([0.75, 1.45]), cap: Object.freeze([0.9, 0.12]) }), hedgeTrim: 1.4 });
 
 // 規則見 docs/技術規範.md 第 9 節第 127 條：綠色鐵網圍籬（網面＋立柱與上橫桿各一個網格）。
@@ -143,12 +152,22 @@ export const EDGE = Object.freeze({
       Object.freeze({ road: "海岸路", from: 3.05, to: 14, clip: Object.freeze([100, 190, -260, -30]), grates: 11 }),
       Object.freeze({ road: "海岸路", from: 3.05, to: 6.95, clip: Object.freeze([-70, 100, -60, 125]), paving: SQUARE_PAVING, grates: 11 }),
       Object.freeze({ road: "海岸路", from: 3.05, to: 5.0, clip: Object.freeze([-70, 100, -60, 125]), paving: SQUARE_PAVING, lift: 0.165, kerb: false }),
+      // 規則見 docs/技術規範.md 第 9 節第 155 條（海岸路與民權八街轉角：轉角那棟前面補人行道，推測）。
+      Object.freeze({ road: "民權八街", from: -2.7, to: -5.2, clip: Object.freeze([238, 312, -312, -250]) }),
+      // 規則見 docs/技術規範.md 第 9 節第 155 條「民權八街北側人行道」（推測）。
+      Object.freeze({ road: "民權八街", from: -2.7, to: -5.2, clip: Object.freeze([182, 238, -352, -300]) }),
+      Object.freeze({ road: "海岸路", from: 3.05, to: 6.95, clip: Object.freeze([311, 350, -295, -253]) }),
+      // 規則見 docs/技術規範.md 第 9 節第 155 條（海岸路公園側照 D09、D11：路緣石外直接是草地）。
+      Object.freeze({ road: "海岸路", from: -3.6, to: -14.5, clip: Object.freeze([-34, 30, 60, 126]), paving: PARK_VERGE, lift: PARK_VERGE.lift }),
+      Object.freeze({ road: "海岸路", from: -3.6, to: -12, clip: Object.freeze([30, 300, -240, 60]), paving: PARK_VERGE, lift: PARK_VERGE.lift }),
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 141 條（193 縣道牆照 2026-10 街景重做）。
     palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([87, 53.76]), height: 1.1, roadWall: true }),
     // 規則見 docs/技術規範.md 第 9 節第 115 條。
     // 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島）。
-    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "canopy", scale: 1.55, squash: 0.62 }), dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }), cuts: Object.freeze([Object.freeze({ slice: 0.75, ring: Object.freeze([[69.79, -230.65], [57.27, -240.63], [52.91, -235.15], [65.43, -225.17]].map((point) => Object.freeze(point))) })]) }),
+    // 規則見 docs/技術規範.md 第 9 節第 155 條（人行道往西南接到民權五街口斑馬線、緣石轉過去收邊）。
+    // 分隔島樹的大小見 docs/技術規範.md 第 9 節第 157 條「民權路分隔島樹」。
+    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, stretch: Object.freeze([80, 42]), capBack: true, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "spread", scale: 1.5, squash: 0.7 }), dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }), cuts: Object.freeze([Object.freeze({ slice: 0.75, ring: Object.freeze([[69.79, -230.65], [57.27, -240.63], [52.91, -235.15], [65.43, -225.17]].map((point) => Object.freeze(point))) })]) }),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（lineGaps：步道穿過民權路那段不畫邊線）。
     bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1, lineGaps: Object.freeze([Object.freeze([-54, -116, -26, -86])]) }),
     plantings: Object.freeze({
@@ -159,7 +178,8 @@ export const EDGE = Object.freeze({
       // 規則見 docs/技術規範.md 第 9 節第 146 條（校內樹穴）。
       trees: Object.freeze([
         // 規則見 docs/技術規範.md 第 9 節第 143 條（D07：路邊是矮灌木，樹退後、變稀）。
-        Object.freeze({ from: Object.freeze([-122.8, 39.85]), to: Object.freeze([-38.6, 105.85]), every: 13, scale: 1.1 }),
+        // 間距與大小見 docs/技術規範.md 第 9 節第 157 條「民權五街路樹」。
+        Object.freeze({ from: Object.freeze([-122.8, 39.85]), to: Object.freeze([-38.6, 105.85]), every: 13, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([65.6, 84.7]), to: Object.freeze([154.0, -10.2]), every: 5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([69.9, 88.8]), to: Object.freeze([158.3, -6.1]), every: 5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([74.3, 92.9]), to: Object.freeze([162.7, -2.0]), every: 5, scale: 1.3 }),
@@ -178,17 +198,21 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([170.1, -289.4]), to: Object.freeze([187.2, -275.5]), every: 7, scale: 1.2, kit: "spread", pit: "soil" }),
         // 規則見 docs/技術規範.md 第 9 節第 148 條（圖資大樓東北面樹冠穿牆：離牆 2.8 → 5.3 公尺）。
         Object.freeze({ from: Object.freeze([165.7, -281.5]), to: Object.freeze([144.2, -255.2]), every: 8, scale: 1.05, kit: "spread", pit: "soil" }),
-        Object.freeze({ from: Object.freeze([121.5, -236.1]), to: Object.freeze([143.2, -218.4]), every: 7, scale: 1.15, kit: "spread", pit: "soil" }),
+        // 見 docs/技術規範.md 第 9 節第 157 條「綜合大樓入口」。
+        Object.freeze({ from: Object.freeze([121.5, -236.1]), to: Object.freeze([126.9, -231.7]), every: 7, scale: 1.15, kit: "spread", pit: "soil" }),
+        Object.freeze({ from: Object.freeze([137.8, -222.8]), to: Object.freeze([143.2, -218.4]), every: 7, scale: 1.15, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([174.7, -258.6]), to: Object.freeze([151.9, -230.7]), every: 10, scale: 1.3, fullOnly: true, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([291.1, -246.2]), to: Object.freeze([222.0, -163.2]), every: 8, scale: 1.2, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([246.9, -247.4]), to: Object.freeze([271.7, -227.2]), every: 8, scale: 1.1, kit: "spread", pit: "soil" }),
         Object.freeze({ from: Object.freeze([96.6, -215.1]), to: Object.freeze([141.6, -178.5]), every: 8, scale: 1.2, kit: "spread", pit: "soil" }),
-        Object.freeze({ from: Object.freeze([80.2, -195.0]), to: Object.freeze([125.1, -158.3]), every: 8, scale: 1.25, fullOnly: true, kit: "spread" }),
+        // 見 docs/技術規範.md 第 9 節第 157 條「科學館前草地」。
+        Object.freeze({ from: Object.freeze([80.2, -195.0]), to: Object.freeze([125.1, -158.3]), every: 19, scale: 0.95, fullOnly: true, kit: "spread" }),
         Object.freeze({ from: Object.freeze([149.6, -204.2]), to: Object.freeze([137.0, -188.7]), every: 8, scale: 1.15, kit: "spread", pit: "soil" }),
         // 規則見 docs/技術規範.md 第 9 節第 138 條（體育館東側空地沿圍牆一排樹）。
         Object.freeze({ from: Object.freeze([192.9, -134.4]), to: Object.freeze([214.7, -158.1]), every: 8, scale: 1.1, kit: "spread", pit: "soil" }),
         // 規則見 docs/技術規範.md 第 9 節第 143 條（北中庭老榕樹照 campus_4、campus_5；南中庭兩塊草地各一棵）。
-        Object.freeze({ from: Object.freeze([185.36, -223.06]), to: Object.freeze([185.46, -223.16]), every: 5, scale: 1.9, kit: "banyan" }),
+        // 樹冠大小見第 157 條「北中庭老榕樹」。
+        Object.freeze({ from: Object.freeze([185.36, -223.06]), to: Object.freeze([185.46, -223.16]), every: 5, scale: 2.4, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([205.28, -246.89]), to: Object.freeze([205.38, -246.99]), every: 5, scale: 1.1, kit: "spread" }),
         Object.freeze({ from: Object.freeze([213.71, -256.77]), to: Object.freeze([213.81, -256.87]), every: 5, scale: 1.1, kit: "spread" }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -5.5, every: 7, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
@@ -214,7 +238,7 @@ export const EDGE = Object.freeze({
       ]),
     }),
     courts: Object.freeze([Object.freeze({ sport: "basketball", ring: Object.freeze([[243.7, -243.5], [268.5, -223.3], [228.0, -173.7], [203.2, -194.0], [243.7, -243.5]].map((point) => Object.freeze(point))) })]),
-    areas: Object.freeze([...[Object.freeze([[167.0, -285.5], [184.0, -271.6], [172.6, -257.7], [155.6, -271.6], [167.0, -285.5]].map((point) => Object.freeze(point))), Object.freeze([[143.2, -253.3], [157.2, -241.9], [152.1, -235.7], [138.2, -247.1], [143.2, -253.3]].map((point) => Object.freeze(point))), Object.freeze([[97.8, -210.3], [121.1, -191.3], [108.4, -175.8], [85.2, -194.8], [97.8, -210.3]].map((point) => Object.freeze(point))), Object.freeze([[-34.3, -77.8], [-18.3, -98.3], [-10.0, -91.8], [-26.1, -71.3], [-34.3, -77.8]].map((point) => Object.freeze(point)))].map((ring) => Object.freeze({ kind: "lawn", ring })), Object.freeze({ kind: "lot", ring: Object.freeze([[-58.5, -101.0], [-106.2, -49.7], [-133.8, -75.9], [-86.1, -127.1], [-58.5, -101.0]].map((point) => Object.freeze(point))), lowCars: false, gravel: true }), Object.freeze({ kind: "lot", ring: Object.freeze([[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3], [121.8, -263.3]].map((point) => Object.freeze(point))), lowCars: false, gravel: 30 })]),
+    areas: Object.freeze([...[Object.freeze([[167.0, -285.5], [184.0, -271.6], [172.6, -257.7], [155.6, -271.6], [167.0, -285.5]].map((point) => Object.freeze(point))), Object.freeze([[143.2, -253.3], [157.2, -241.9], [152.1, -235.7], [138.2, -247.1], [143.2, -253.3]].map((point) => Object.freeze(point))), Object.freeze([[90.9, -216.0], [128.1, -185.6], [115.4, -170.1], [78.3, -200.5], [90.9, -216.0]].map((point) => Object.freeze(point))), Object.freeze([[-34.3, -77.8], [-18.3, -98.3], [-10.0, -91.8], [-26.1, -71.3], [-34.3, -77.8]].map((point) => Object.freeze(point)))].map((ring) => Object.freeze({ kind: "lawn", ring })), Object.freeze({ kind: "lot", ring: Object.freeze([[-58.5, -101.0], [-106.2, -49.7], [-133.8, -75.9], [-86.1, -127.1], [-58.5, -101.0]].map((point) => Object.freeze(point))), lowCars: false, gravel: true }), Object.freeze({ kind: "lot", ring: Object.freeze([[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3], [121.8, -263.3]].map((point) => Object.freeze(point))), lowCars: false, gravel: 30 }), CORNER_LOT, MINQUAN_BLOCK_LAWN]),
     standBack: 0,
     stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([21.77, -205.39]), Object.freeze([-40.93, -125.39])]), size: Object.freeze([0.45, 1.25]), hedge: 0.5 })]),
     // 規則見 docs/技術規範.md 第 9 節第 127 條（停車場綠色鐵網圍籬，照 D03；校門旁那塊的哪幾邊有圍籬是推測）。

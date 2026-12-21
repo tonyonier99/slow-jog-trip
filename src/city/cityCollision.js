@@ -78,7 +78,15 @@ export function withObstacles(collision, obstacles, live = NO_LIVE) {
     const allowed = live.blocked(from.x, from.z, CITY.bodyRadius) ? isClear : isWalkable;
     return [to, { x: to.x, z: from.z }, { x: from.x, z: to.z }].find(allowed) ?? from;
   };
-  return Object.freeze({ ...collision, isWalkable, resolveMove });
+  return Object.freeze({ ...collision, isWalkable, resolveMove, ...trunkProbe(collision, obstacles) });
+}
+
+// 見 docs/技術規範.md 第 9 節第 156 條「鏡頭避樹幹」：CITY.cameraTrunks 為真時 probe 多一個 inTrunk（樹幹碰撞半徑內）給第三人稱鏡頭用；沒設照舊。
+function trunkProbe(collision, obstacles) {
+  if (CITY.cameraTrunks !== true) return {};
+  const trunks = obstacleGrid(obstacles.filter((obstacle) => obstacle.trunk));
+  const before = collision.probe.inTrunk;
+  return { probe: Object.freeze({ ...collision.probe, inTrunk: (x, z) => trunks(x, z, 0) || (before ? before(x, z) : false) }) };
 }
 
 export function withSolids(collision, rings) {
