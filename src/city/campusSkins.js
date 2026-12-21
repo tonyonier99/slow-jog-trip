@@ -2,6 +2,8 @@
 import * as THREE from "three";
 import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
 import { CITY, FACADE } from "./cityConfig.js";
+import { WALL_STREAK } from "./facadeMaterial.js";
+import { HALL_WEAR } from "./campusSkinConfig.js";
 
 const f = (value) => Number(value).toFixed(5);
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
@@ -21,6 +23,7 @@ if (aFacade.x > 0.0) {
 const HEAD = `
 varying float vSkinY;
 float skinLift = 1.0;
+float skinHit = 0.0;
 vec3 skinFrame = vec3(-1.0);
 vec3 skinSun = vec3(1.0);
 float skinHash(vec2 p) { return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453); }
@@ -79,6 +82,17 @@ function pipePart({ pipes }) {
   }`;
 }
 
+function plinthPart({ plinth, lift }) {
+  if (!plinth) return "";
+  const { height, color, lip, lipShade, grain } = plinth;
+  return `{
+    float foot = step(vWall.y, ${f(height)});
+    vec3 stone = ${v3(color)} / ${f(lift)} * (1.0 + ${f(grain)} * (skinHash(floor(vec2(vWall.x, vSkinY) * 30.0)) - 0.5));
+    c = mix(c, stone, foot);
+    c *= 1.0 - ${f(1 - lipShade)} * step(${f(height - lip)}, vWall.y) * foot;
+  }`;
+}
+
 // 見 docs/技術規範.md 第 9 節第 118 條「立面色相」：CITY.hallSun（rgb 倍數）只乘在對到的那幾棟牆面的直射日光上，沒設照舊。
 const sunPart = () => (CITY.hallSun ? `skinSun = vec3(${CITY.hallSun.map(f).join(", ")});` : "");
 const SUN = "reflectedLight.directDiffuse *= mix(skinSun, vec3(1.0), facadeGlass);";
@@ -92,22 +106,31 @@ function caseOf(skin) {
     ${bandPart(skin)}
     ${parapetPart(skin)}
     ${pipePart(skin)}
+    ${plinthPart(skin)}
     diffuseColor.rgb = c;
     skinFrame = ${v3(skin.frame)};
     skinLift = ${f(skin.lift)};
+    skinHit = 1.0;
     ${sunPart()}
   }`;
 }
+
+// 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：CITY.hallModelLifts 給沒有牆面座標的零件（柱、上框）認色提亮；沒設不產生。
+const modelCase = ({ tones, lift }) => `if (${matchOf({ tones })}) skinLift = ${f(lift)};`;
+const modelPart = (lifts) => (lifts?.length ? `else {\n  ${lifts.map(modelCase).join(" else ")}\n}` : "");
 
 const body = (skins) => `
 if (vFacade.x > 0.0) {
   float top = vFacade.z * ${LEVEL};
   float sy = mod(vWall.y, ${LEVEL});
   ${skins.map(caseOf).join(" else ")}
-}
+} ${modelPart(CITY.hallModelLifts)}
 `;
 
 const LIFT = "diffuseColor.rgb *= mix(skinLift, 1.0, facadeGlass);";
+
+// 見 docs/技術規範.md 第 9 節第 145 條「白牆直條紋」。
+const softStreak = (fragment) => injectInstead(fragment, WALL_STREAK, `mix(1.0, ${f(HALL_WEAR.streakShare)}, skinHit) * ${WALL_STREAK}`);
 
 function withSkins(material, skins) {
   return extendShader(material, "campus-skins", (shader) => {
@@ -115,7 +138,7 @@ function withSkins(material, skins) {
     let fragment = injectAfter(shader.fragmentShader, "#include <common>", HEAD);
     fragment = injectAfter(fragment, "#include <color_fragment>", body(skins));
     fragment = injectInstead(fragment, FRAME_LINE, `${FRAME_LINE}\nif (skinFrame.x >= 0.0) frame = skinFrame;`);
-    fragment = injectAfter(fragment, "#include <alphahash_fragment>", LIFT);
+    fragment = softStreak(injectAfter(fragment, "#include <alphahash_fragment>", LIFT));
     shader.fragmentShader = CITY.hallSun ? injectAfter(fragment, "#include <lights_fragment_end>", SUN) : fragment;
   });
 }

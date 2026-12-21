@@ -14,12 +14,25 @@ function keyOf(position, normal, triangle, chunk) {
   return `${facingOf(normal, triangle * 3)},${Math.floor(x / chunk)},${Math.floor(z / chunk)}`;
 }
 
-function bucketsOf(geometry, chunk) {
+const cellOf = (key) => key.slice(key.indexOf(",") + 1);
+
+function mergeSmall(runs, keys, minPiece) {
+  if (!minPiece) return runs;
+  const small = runs.filter((run) => run.length < minPiece);
+  const cells = small.reduce((groups, run) => {
+    const cell = cellOf(keys[run[0]]);
+    return { ...groups, [cell]: [...(groups[cell] ?? []), ...run] };
+  }, {});
+  return [...runs.filter((run) => run.length >= minPiece), ...Object.values(cells)];
+}
+
+function bucketsOf(geometry, split) {
   const normal = geometry.getAttribute("normal").array;
   const position = geometry.getAttribute("position").array;
-  const keys = Array.from({ length: geometry.getAttribute("position").count / 3 }, (_, triangle) => keyOf(position, normal, triangle, chunk));
+  const keys = Array.from({ length: geometry.getAttribute("position").count / 3 }, (_, triangle) => keyOf(position, normal, triangle, split.chunk));
   const order = keys.map((_, triangle) => triangle).sort((a, b) => (keys[a] < keys[b] ? -1 : keys[a] > keys[b] ? 1 : a - b));
-  return order.reduce((runs, triangle, slot) => (slot > 0 && keys[order[slot - 1]] === keys[triangle] ? (runs[runs.length - 1].push(triangle), runs) : [...runs, [triangle]]), []);
+  const runs = order.reduce((list, triangle, slot) => (slot > 0 && keys[order[slot - 1]] === keys[triangle] ? (list[list.length - 1].push(triangle), list) : [...list, [triangle]]), []);
+  return mergeSmall(runs, keys, split.minPiece);
 }
 
 function pick(attribute, triangles) {
@@ -40,7 +53,7 @@ function partMesh(source, triangles) {
 
 export function splitByFacing(mesh, split) {
   if (!split || mesh.geometry.getAttribute("position").count / 3 < split.minTriangles) return [mesh];
-  const parts = bucketsOf(mesh.geometry, split.chunk).map((triangles) => partMesh(mesh, triangles));
+  const parts = bucketsOf(mesh.geometry, split).map((triangles) => partMesh(mesh, triangles));
   mesh.geometry.dispose();
   return parts;
 }

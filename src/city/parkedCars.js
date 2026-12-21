@@ -83,7 +83,10 @@ function tilted(car) {
   const [ax, az] = [Math.cos(car.yaw), -Math.sin(car.yaw)];
   const [sx, sz] = [Math.sin(car.yaw), Math.cos(car.yaw)];
   const rise = (dx, dz, reach) => groundAt(car.x + dx * reach, car.z + dz * reach) - groundAt(car.x - dx * reach, car.z - dz * reach);
-  return { ...car, pitch: Math.atan2(rise(ax, az, length / 2), length), roll: Math.atan2(-rise(sx, sz, width / 2), width) };
+  // CITY.carTilt.most：前後、左右傾最多幾弧度（車邊緊貼擋土牆時取到牆上高度會整台翻起來）：見 docs/技術規範.md 第 9 節第 144 條。
+  const most = CITY.carTilt.most;
+  const limit = (angle) => Math.max(-most, Math.min(most, angle));
+  return { ...car, pitch: limit(Math.atan2(rise(ax, az, length / 2), length)), roll: limit(Math.atan2(-rise(sx, sz, width / 2), width)) };
 }
 
 export function buildCars(cars, textures = null) {

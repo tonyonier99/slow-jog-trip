@@ -40,6 +40,8 @@ const REPAINT = `
 }
 `;
 
+// 見 docs/技術規範.md 第 9 節第 145 條「白牆像素斑」：城市設 houseAge.tilesGone 為 false 就不畫掉磚；沒設照舊。
+const TILES_GONE = CITY.houseAge?.tilesGone ?? true;
 const [COLUMNS, ROWS] = W.tiles.grid;
 const MISSING = `
 {
@@ -61,6 +63,7 @@ ${body}
 
 export function houseAgeOf(name) {
   if (!ON) return { glsl: "", key: "" };
-  const parts = [BASE, W.repaint.walls.includes(name) ? REPAINT : "", W.tiles.walls.includes(name) ? MISSING : ""];
-  return { glsl: wallOnly(parts.join("\n")), key: `-age${W.repaint.walls.includes(name) ? "r" : ""}${W.tiles.walls.includes(name) ? "t" : ""}` };
+  const tiles = TILES_GONE && W.tiles.walls.includes(name);
+  const parts = [BASE, W.repaint.walls.includes(name) ? REPAINT : "", tiles ? MISSING : ""];
+  return { glsl: wallOnly(parts.join("\n")), key: `-age${W.repaint.walls.includes(name) ? "r" : ""}${tiles ? "t" : ""}` };
 }

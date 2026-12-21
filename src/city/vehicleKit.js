@@ -27,12 +27,14 @@ function meshesByName(scene) {
   return found;
 }
 
+const withCaster = (kit) => (CITY.vehicleLevels?.shadowProxy ? { ...kit, caster: Object.assign(kit.body.clone(), { colorWrite: false, depthWrite: false }) } : kit);
+
 function loadKit(textures) {
   if (!kits.has(textures)) {
     const maps = textures.set(VEHICLES.atlas);
     const loading = import("three/addons/loaders/GLTFLoader.js")
       .then(({ GLTFLoader }) => new GLTFLoader().loadAsync(VEHICLES.file))
-      .then((gltf) => ({ meshes: meshesByName(gltf.scene), body: vehicleMaterial(maps), shadow: vehicleShadowMaterial(maps) }));
+      .then((gltf) => withCaster({ meshes: meshesByName(gltf.scene), body: vehicleMaterial(maps), shadow: vehicleShadowMaterial(maps) }));
     kits.set(textures, loading);
   }
   return kits.get(textures);
@@ -58,15 +60,27 @@ function standIn(kind, item, mesh) {
   return { ...item, scale: sizes[item.model].length / sizes[mesh].length };
 }
 
-function bandPieces(kit, list, kind, { level, from, range }, options) {
+// shadowProxy（{ level }）：比這一級細的車改用這一級的模型投影（這份在主畫面不寫顏色也不寫深度），省影子的三角形；沒設照舊（第 147 條）。
+const PROXY = CITY.vehicleLevels?.shadowProxy ?? null;
+const proxied = (level) => PROXY !== null && level < PROXY.level;
+
+function modelPieces(kit, list, kind, { level, from, range }, { castShadow, material, shadowReach }) {
   const models = [...new Set(list.map(({ model }) => meshModel(kind, model, level)))];
   return models.map((model) => {
     const members = list.filter((item) => meshModel(kind, item.model, level) === model).map((item) => standIn(kind, item, model));
     const geometry = kit.meshes[`${model}_${level}`];
     if (!geometry) throw new Error(`車輛模型檔裡找不到 ${model}_${level}`);
-    const piece = kind === "scooter" ? { geometry, material: kit.body, tinted: true, loaded: true, layered: true } : { geometry, material: kit.body, tinted: true, loaded: true };
-    return placeInstances([piece], members, { castShadow: options.castShadow && VEHICLES.castShadow[kind] && castsAt(level), range, from, shadowReach: reachAt(level, options.shadowReach) });
+    const piece = kind === "scooter" ? { geometry, material, tinted: true, loaded: true, layered: true } : { geometry, material, tinted: true, loaded: true };
+    return placeInstances([piece], members, { castShadow, range, from, shadowReach });
   });
+}
+
+function bandPieces(kit, list, kind, band, options) {
+  const casts = options.castShadow && VEHICLES.castShadow[kind] && castsAt(band.level);
+  const shadowReach = reachAt(band.level, options.shadowReach);
+  const proxy = casts && proxied(band.level);
+  const shown = modelPieces(kit, list, kind, band, { castShadow: casts && !proxy, material: kit.body, shadowReach });
+  return proxy ? [...shown, ...modelPieces(kit, list, kind, { ...band, level: PROXY.level }, { castShadow: true, material: kit.caster, shadowReach })] : shown;
 }
 
 function shadowPiece(kit, list, kind) {

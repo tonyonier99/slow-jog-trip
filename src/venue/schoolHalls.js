@@ -26,9 +26,24 @@ function pitchedRoof(material, [x0, x1], [z0, z1], low, rise, { eave, thick }) {
   return [z0 - eave, z1 + eave].map((z) => beam(material, [ridge[0], low - eave * run, z], ridge, [width, thick]));
 }
 
-function sideOpenings(length, depth, { low, high, width, out, every }) {
+// 規則見 docs/技術規範.md 第 9 節第 146 條（設了 frame 就加窗框、中櫺與突出窗台；沒設照舊只有玻璃）。
+function openingFrame(x, z, sign, { low, high, width, frame }) {
+  const { bar, depth, sill } = frame;
+  const face = z + sign * depth / 2;
+  return [
+    box("sash", [width + bar * 2, bar, depth], [x, high, face]),
+    box("sash", [bar, high - low, depth], [x - width / 2 - bar / 2, low, face]),
+    box("sash", [bar, high - low, depth], [x + width / 2 + bar / 2, low, face]),
+    box("sash", [bar, high - low, depth], [x, low, face]),
+    box("concrete", [width + sill[0], sill[1], depth + sill[0]], [x, low - sill[1], z + sign * (depth + sill[0]) / 2]),
+  ];
+}
+
+function sideOpenings(length, depth, spec) {
+  const { low, high, width, out, every } = spec;
   const xs = stations(every / 2, length - every / 2, every);
-  return xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, -out / 2]), box("glass", [width, high - low, out], [x, low, depth + out / 2])]);
+  const frames = (x) => (spec.frame ? [...openingFrame(x, -out, -1, spec), ...openingFrame(x, depth + out, 1, spec)] : []);
+  return xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, -out / 2]), box("glass", [width, high - low, out], [x, low, depth + out / 2]), ...frames(x)]);
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 141 條（體育館長向上段直條窗、出簷斜撐）。

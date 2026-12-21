@@ -76,7 +76,8 @@ export const GENERAL_LOOKS = Object.freeze({
     look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x6fb3b0, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
     look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
-    look({ name: "和平樓", shop: false, wall: "brushed_concrete", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
+    // 規則見 docs/技術規範.md 第 9 節第 146 條（brushed_concrete 背面近看幾乎全黑，改白色粉刷牆配同一灰）。
+    look({ name: "和平樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-70.6, -161.3), within: 4, levels: 3, wall: "white_stucco_02", tone: 0xeeece6, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     ...MEILUN_TALL_WEST.map(({ at, levels, wall, tone }) => look({ at, within: 5, levels, wall, tone, grille: false, roofBands: list(), detail: TOWER })),
     look({ at: list(-40, -155), within: 22, levels: 2, wall: "white_stucco_02", tone: 0xefede7, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

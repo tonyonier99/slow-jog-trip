@@ -165,6 +165,8 @@ export const TREE_GROUND = Object.freeze({
     rim: 0.1,
     rimHeight: 0.1,
     rimColor: 0x9a9a94,
+    fillRoughness: 1,
+    rimRoughness: 0.9,
     looks: Object.freeze({ grass: Object.freeze({ color: 0x4d6531, lift: 0.06 }), soil: Object.freeze({ color: 0x3e3429, lift: 0.05 }) }),
   }),
 });

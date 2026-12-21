@@ -152,16 +152,20 @@ function closestOnLine(x, z, line) {
   return { ...best, length: walked };
 }
 
+// ledge.ends（沿牆變高度）：見 docs/技術規範.md 第 9 節第 144 條。
+const riseNear = (rise, ends, x, z) => (ends ?? []).reduce((lift, end) => lift + (end.rise - lift) * fade(Math.hypot(x - end.at[0], z - end.at[1]), end.flat ?? 0, end.reach), rise);
+export const insetNear = (ends, x, z) => (ends ?? []).reduce((inset, end) => (end.inset !== undefined && Math.hypot(x - end.at[0], z - end.at[1]) < end.flat ? Math.min(inset, end.inset) : inset), GROUND.terraceWall.inset);
+
 function withLedges(heights, natural, frame, ledges) {
   const out = Float32Array.from(heights);
   const ground = { ...frame, heights: natural };
-  ledges.forEach(({ ring, base, rise, flat, blend, faces }) => {
+  ledges.forEach(({ ring, base, rise, flat, blend, faces, ends }) => {
     const open = openRing(ring);
     eachCell(frame, open, frame.cell, (index, x, z) => {
-      if (!insideRing(x, z, open) || -ringDistance(x, z, open, faces) < GROUND.terraceWall.inset) return;
+      if (!insideRing(x, z, open) || -ringDistance(x, z, open, faces) < insetNear(ends, x, z)) return;
       const { distance, point } = closestOnLine(x, z, base);
       const w = fade(distance, flat, blend);
-      out[index] += (gridHeight(ground, ...point) + rise - out[index]) * w;
+      out[index] += (gridHeight(ground, ...point) + riseNear(rise, ends, x, z) - out[index]) * w;
     });
   });
   return out;

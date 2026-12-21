@@ -44,6 +44,12 @@ const MEDIAN_FLOOR = Object.freeze({
 
 export const MEDIAN_VERGE = Object.freeze({ color: 0x5d5a3e, lift: 0.02, texture: "scattered_leaves_009", tile: 2.6, tint: 0xa89c80, matte: true, floor: MEDIAN_FLOOR });
 
+// 規則見 docs/技術規範.md 第 9 節第 146 條（民權五街路邊車 45 公尺外換成方盒級，跑步中看得到；美崙把汽車中級拉到 110 公尺）。
+const tiers = (...list) => Object.freeze(list.map(([level, upTo = Infinity]) => Object.freeze({ level, upTo })));
+export const MEILUN_VEHICLE_LEVELS = Object.freeze({
+  car: Object.freeze({ high: tiers([0, 15], [1, 110], [2]), low: tiers([0, 8], [1, 35], [2]) }),
+});
+
 // 規則見 docs/技術規範.md 第 9 節第 119 條：2025 年街景 D01（民權路對面深灰兩層樓）、D07（民權五街南側藍綠玻璃樓），OSM 沒有或被第 39 條拿掉；加在最後，原有各棟序號不變。
 const closed = (...points) => Object.freeze([...points, points[0]].map(([x, z]) => Object.freeze([x, z])));
 export const TRACK_STREET_NAMES = Object.freeze({ darkGrey: "民權路對面深灰樓", tealGlass: "民權五街藍綠玻璃樓" });

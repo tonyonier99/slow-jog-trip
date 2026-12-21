@@ -24,6 +24,9 @@ export const SURROUND_LOOK = Object.freeze({
   fenceMesh: chain(0x34493d),
   wallMesh: chain(0x8f9a9f),
   screen: look(0x2c5640, 0.95),
+  // 規則見 docs/技術規範.md 第 9 節第 146 條（擋風布相鄰兩幅深淺略不同、深色包邊）。
+  screenAlt: look(0x30604a, 0.95),
+  screenHem: look(0x1f3a2c, 0.8),
 });
 
 export const SURROUND_FLAT = Object.freeze({
@@ -81,7 +84,7 @@ export const TENNIS = Object.freeze({
 // 規則見 docs/技術規範.md 第 9 節第 35 條。
 export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5, gates: Object.freeze([Object.freeze({ at: Object.freeze([215.3, -184.4]), width: 3.2 })]) }), fengchia: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4, small: Object.freeze({ limited: Object.freeze(["basketball"]), maxArea: 1200 }) }) });
 
-export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06 }), meilun: Object.freeze({ height: 1.8, lift: 0.05, thick: 0.03, out: 0.06, sports: Object.freeze(["tennis", "basketball"]) }) });
+export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06 }), meilun: Object.freeze({ height: 1.8, lift: 0.05, thick: 0.03, out: 0.06, sports: Object.freeze(["tennis", "basketball"]), panels: Object.freeze({ every: 2.5, hem: 0.07, seam: 0.05, proud: 2 }) }) });
 
 export const VOLLEYBALL = Object.freeze({
   size: Object.freeze([18, 9]),

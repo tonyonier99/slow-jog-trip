@@ -95,13 +95,17 @@ const postMaterial = (map, textures) => grimed(fixedMaterial(RAIL_SKIN.post.tint
 function railGeometries(edges, rail, coping) {
   const posts = [];
   const bars = [];
+  const placed = [];
   const every = Math.max(1, Math.round(rail.post.spacing / GROUND.terraceWall.step));
   edges.filter((edge) => edge.rail).forEach(({ inward, samples }) => runsOf(samples).forEach((run) => {
     if (Math.max(...run.map((sample) => Math.abs(sample.high - sample.low))) < GROUND.terraceWall.railFrom) return;
     const yaw = Math.atan2(inward[0], inward[1]);
     const spots = run.filter((_, index) => index % every === 0 || index === run.length - 1);
     const base = (sample) => shifted(sample, inward, rail.post.size, top(sample) + coping);
-    spots.forEach((sample) => posts.push(new THREE.BoxGeometry(rail.post.size, rail.post.height, rail.post.size).rotateY(yaw).translate(...base(sample).map((v, k) => (k === 1 ? v + rail.post.height / 2 : v)))));
+    // 牆角兩段欄杆的端柱靠太近只留一根（原本角上兩根柱子疊在一起）：見 docs/技術規範.md 第 9 節第 144 條。
+    const fresh = spots.map(base).filter(([x, , z]) => !placed.some(([px, , pz]) => Math.hypot(x - px, z - pz) < rail.post.size * rail.post.merge));
+    placed.push(...fresh);
+    fresh.forEach((spot) => posts.push(new THREE.BoxGeometry(rail.post.size, rail.post.height, rail.post.size).rotateY(yaw).translate(...spot.map((v, k) => (k === 1 ? v + rail.post.height / 2 : v)))));
     spots.slice(1).forEach((b, index) => {
       const [p, q] = [base(spots[index]), base(b)].map(([x, y, z]) => new THREE.Vector3(x, y + rail.bar.at, z));
       const bar = new THREE.CylinderGeometry(rail.bar.radius, rail.bar.radius, p.distanceTo(q), rail.bar.sides, 1, true);

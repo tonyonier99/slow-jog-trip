@@ -14,7 +14,9 @@ export function pitSpots(layout, plan) {
     .filter((point) => point.kind === "tree")
     .map(({ at }) => at)
     .filter(([x, z]) => Math.hypot(x - layout.track.centre[0], z - layout.track.centre[1]) < TREE_PIT.reach && !nearRoad(plan.roads, x, z));
-  return [...planted, ...mapped].map(([x, z]) => ({ x, z, yaw: layout.track.locate(x, z).yaw }));
+  // 規則見 docs/技術規範.md 第 9 節第 146 條（EDGE 列樹設了 pit 的也做樹穴）。
+  const edged = (plan.edge?.trees ?? []).filter((tree) => tree[5]).map(([x, z]) => [x, z]);
+  return [...planted, ...mapped, ...edged].map(([x, z]) => ({ x, z, yaw: layout.track.locate(x, z).yaw }));
 }
 
 function curbs({ x, z, yaw }) {

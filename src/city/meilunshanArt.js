@@ -9,18 +9,20 @@ const MURAL = Object.freeze({
   // 方磚縫和磚面色差的強度（0 沒有、1 同一般馬賽克牆）與方磚邊長（公尺）：街景 E7 牆高約 2.3 公尺、直向約 11 塊磚。
   tiles: 0.5,
   tileSize: 0.21,
+  // 磚縫顏色、人物大小、白浪帶：見 docs/技術規範.md 第 9 節第 144 條。
+  grout: Object.freeze({ color: 0xc4c6c4, mix: 0.75 }),
   ground: 0x596064,
   blotch: Object.freeze({ count: 70, size: pair(0.02, 0.07), shades: Object.freeze([0x4f5559, 0x656c70, 0x5d6468]), alpha: 0.55 }),
   topBand: Object.freeze({ from: 0.93, color: 0xe2e0d8 }),
   waves: Object.freeze([
-    Object.freeze({ level: 0.3, swing: 0.07, length: 0.23, phase: 0.1, fill: 0x8fb3c8, edge: 0xf2f1ea, edgeWidth: 0.035 }),
-    Object.freeze({ level: 0.2, swing: 0.06, length: 0.17, phase: 0.55, fill: 0xe9e8e1, edge: 0x6f93ad, edgeWidth: 0.018 }),
-    Object.freeze({ level: 0.1, swing: 0.04, length: 0.11, phase: 0.3, fill: 0xd6e2e6, edge: 0xffffff, edgeWidth: 0.02 }),
+    Object.freeze({ level: 0.3, swing: 0.05, length: 0.23, phase: 0.1, fill: 0x8fb3c8, edge: 0xf2f1ea, edgeWidth: 0.05 }),
+    Object.freeze({ level: 0.22, swing: 0.028, length: 0.31, phase: 0.55, fill: 0xebeae3, edge: 0xf7f6f0, edgeWidth: 0.02 }),
+    Object.freeze({ level: 0.09, swing: 0.03, length: 0.11, phase: 0.3, fill: 0xd6e2e6, edge: 0xffffff, edgeWidth: 0.02 }),
   ]),
   curls: Object.freeze({ every: 0.085, radius: 0.045, width: 0.012, color: 0xf7f6f0, at: 0.31 }),
   figures: Object.freeze([
-    Object.freeze({ x: 0.2, base: 0.22, height: 0.62, lean: 0.12, robe: 0xeee9dc, sash: 0xd98c72, hair: 0x2e2a28, skin: 0xe8c9a8 }),
-    Object.freeze({ x: 0.64, base: 0.24, height: 0.5, lean: -0.1, robe: 0xf1ede2, sash: 0x7aa6c2, hair: 0x3a2f2a, skin: 0xe2c19e }),
+    Object.freeze({ x: 0.2, base: 0.1, height: 0.8, lean: 0.12, robe: 0xeee9dc, sash: 0xd98c72, hair: 0x2e2a28, skin: 0xe8c9a8 }),
+    Object.freeze({ x: 0.64, base: 0.12, height: 0.76, lean: -0.1, robe: 0xf1ede2, sash: 0x7aa6c2, hair: 0x3a2f2a, skin: 0xe2c19e }),
   ]),
   birds: Object.freeze({
     colors: Object.freeze([0xf4f3ee, 0x9cc3d6, 0xdfe9ee]),

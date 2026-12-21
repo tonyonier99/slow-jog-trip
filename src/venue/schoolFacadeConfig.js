@@ -42,12 +42,14 @@ export const SCHOOL_FACADES = f({
     ]),
     roofRails: f([f({ ring: f([f([223.3, -280.4]), f([277.0, -238.5]), f([283.7, -247.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04 })]),
     tank: f({ radius: 0.75, height: 1.6, stand: 0.6, legs: 0.08, sides: 12 }),
-    tanks: f([f({ at: f([190.6, -313.2]), levels: 5 }), f({ at: f([193.0, -311.2]), levels: 5 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([120.0, -212.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
+    tanks: f([f({ at: f([190.6, -313.2]), levels: 5 }), f({ at: f([193.0, -311.2]), levels: 5 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([110.5, -219.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
     stairHouses: f([
       f({ at: f([219.5, -289.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.886, levels: 5 }),
       f({ at: f([236.0, -273.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.912, levels: 3 }),
       f({ at: f([127.0, -208.0]), size: f([4.0, 3.0, 4.5]), yaw: -0.6, levels: 5 }),
     ]),
+    // 規則見 docs/技術規範.md 第 9 節第 146 條（綜合大樓頂樓退縮）。
+    penthouses: f([f({ at: f([120.3, -214.85]), size: f([12, 3.4, 9]), yaw: -0.607, levels: 5, paint: "pinkWall", coping: f({ material: "porchBrown", out: 0.25, thick: 0.3 }), windows: f({ material: "hexGlass", size: 0.6, every: 1.8, lift: 1.6, proud: 0.04 }) })]),
     names: f([
       f({ text: "信義樓", corridor: 0, share: 0.5, size: f([3.0, 0.7]) }),
       f({ text: "和平樓", corridor: 1, share: 0.5, size: f([3.0, 0.7]) }),
@@ -61,9 +63,10 @@ export const SCHOOL_FACADES = f({
       f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, span: f([3.6, 15.4]), near: 0, bulge: 1.6, floors: f([2, 3]), slab: 0.25, parapet: f({ height: 1.05, material: "pinkWall" }), glass: f({ material: "glass", inset: 0.25 }), material: "white", cap: f({ out: 0.3, thick: 0.35 }) }),
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 143 條（綜合大樓面草地那面兩根直通屋頂的淺綠玻璃圓柱樓梯間，照 campus_7；位置照照片比例推測）。
+    // 規則見 docs/技術規範.md 第 9 節第 146 條（玻璃圓柱樓梯間）。
     towers: f([
-      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 2.0, out: 0.75, radius: 1.0, height: 19.4, sides: 16, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
-      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 17.0, out: 0.75, radius: 1.0, height: 19.4, sides: 16, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
+      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 2.0, out: 0.32, radius: 0.36, height: 19.4, sides: 12, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
+      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 17.0, out: 0.32, radius: 0.36, height: 19.4, sides: 12, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
     ]),
     letters: f({ ink: 0xc09a4e, roughness: 0.4, metalness: 0.45, lift: 0.05, gap: 0.02 }),
   }),

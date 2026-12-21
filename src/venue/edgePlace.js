@@ -126,7 +126,7 @@ function rowPoints(row, space, clear, plan) {
 }
 
 const keptRows = (rows) => (QUALITY.id === "low" ? rows.filter((row) => !row.fullOnly) : rows);
-const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null, row.kit ?? null]));
+const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null, row.kit ?? null, null, row.pit ?? null]));
 
 function rowShrubs(plantings, space, plan) {
   return keptRows(plantings?.shrubs ?? []).flatMap((row, index) => rowPoints(row, space, plantings.shrubClear, plan).map(([x, z], at) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale: row.scale, tint: plantings.tints[at % plantings.tints.length] })));

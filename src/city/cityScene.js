@@ -11,6 +11,7 @@ import { buildLandmarks } from "./landmarkModels.js";
 import { buildBuildings } from "./buildingGeometry.js";
 import { buildGround, groundSide } from "./cityGeometry.js";
 import { tileBigMeshes } from "./bigTiles.js";
+import { farShadowCull } from "./shadowFarCull.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";
 import { buildRiverbank } from "./riverbank.js";
 import { buildTerraces } from "./riverTerraces.js";
@@ -28,6 +29,7 @@ import { hillFloorCover } from "./hillFloor.js";
 import { treeTexturesReady } from "./treeKit.js";
 import { buildRoads } from "./roadGeometry.js";
 import { buildFurniture } from "./streetFurniture.js";
+import { buildTreeGround } from "./treeGround.js";
 import { createGroundMaterials } from "../street/materials.js";
 import { createTextureBank } from "../street/textureBank.js";
 import { campusFloors } from "./campusFloors.js";
@@ -218,6 +220,7 @@ function buildWorld(prepared, kit, troupe) {
     ...banks,
     roads,
     furniture,
+    ...(CITY.treeGround ? [buildTreeGround(placed.trees)] : []),
     poles,
     buildClutter(clutter.byKind, loaded, textures),
     buildRoadside(prepared.roadside),
@@ -365,6 +368,8 @@ export async function createCity(container, report, startHint = null) {
   if (groundDress) scene.add(groundDress);
   world.bigTiled.forEach(tileBigMeshes);
   mergeSceneLines(scene);
+  const farShadows = farShadowCull(scene, CITY.shadowFar);
+  if (farShadows) scene.add(farShadows);
   const warm = (group) => renderer.compileAsync(group, camera, scene);
   const hooks = segmentHooks(world.lamps);
   const { river, collision } = await riverFor(riverIndex, { kit: world.kit, scene, base: prepared.collision, report, startHint: startHint ?? startPoint(), warm, hooks });

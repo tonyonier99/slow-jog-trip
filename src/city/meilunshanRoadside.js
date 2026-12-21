@@ -16,14 +16,18 @@ export const ROADSIDE = Object.freeze({
     woodRail: Object.freeze({ shape: "rail", skin: "wood", post: Object.freeze({ size: 0.1, height: 0.95, spacing: 2.0 }), bars: Object.freeze([0.45, 0.85]), radius: 0.045, sides: 4, color: 0x8a7660, roughness: 0.85 }),
   }),
   runs: Object.freeze([
-    Object.freeze({ kind: "woodRail", side: 1, offset: 5.8, line: line([28.4, 106.0], [5.1, 123.3]) }),
-    Object.freeze({ kind: "woodRail", side: 1, offset: 5.4, line: line([-45.5, 161.1], [-58.1, 163.3], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]) }),
+    // 新興路改 7.5 公尺寬後，兩段木欄杆跟著貼近路面：見 docs/技術規範.md 第 9 節第 144 條。
+    Object.freeze({ kind: "woodRail", side: 1, offset: 4.15, line: line([28.4, 106.0], [5.1, 123.3]) }),
+    Object.freeze({ kind: "woodRail", side: 1, offset: 4.15, line: line([-45.5, 161.1], [-58.1, 163.3], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]) }),
     Object.freeze({ kind: "planter", side: 1, offset: 3.2, line: line([-17, 72], [-18, 61], [-17, 48], [-16, 28]) }),
     // C01／C03／C04：花台後一道木欄杆（見 docs/技術規範.md 第 9 節第 137 條）。
     Object.freeze({ kind: "woodRail", side: 1, offset: 4.4, line: line([-17, 72], [-18, 61], [-17, 48], [-16, 28]) }),
     Object.freeze({ kind: "parapet", side: 1, offset: 3.0, line: line([-15.6, 12], [-12, -30], [-11, -36], [-7, -58], [-2, -66], [1, -74], [9, -112], [14.9, -142.9], [14.4, -155]) }),
     Object.freeze({ kind: "curb", side: -1, offset: 2.65, line: line([-18.3, 61.3], [-16.8, 47.6], [-16, 27.9], [-13.5, 0], [-11.8, -29.7]) }),
     Object.freeze({ kind: "curb", side: -1, offset: 1.95, line: line([-75, -80.1], [-74.1, -72.5], [-74.6, -61.8], [-76, -48]) }),
+    // 第 147 條：忠烈祠東南草坡跟殿前石板、下停車場交界補水泥路緣（線就是 SHRINE.lawn 的邊）。
+    Object.freeze({ kind: "curb", side: 1, offset: 0, line: line([-86.4, 71], [-95.5, 77.07]) }),
+    Object.freeze({ kind: "curb", side: 1, offset: 0, line: line([-76, 76.8], [-86.9, 84.3]) }),
     Object.freeze({ kind: "pipeRail", side: -1, offset: 2.2, line: line([14, -162], [-1, -153], [-17, -140], [-30, -113]) }),
   ]),
 });

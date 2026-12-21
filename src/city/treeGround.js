@@ -2,6 +2,15 @@
 import * as THREE from "three";
 import { part, placeInstances } from "./instances.js";
 import { TREE_GROUND as G } from "./qijiaochuanBanks.js";
+import { CITY } from "./cityConfig.js";
+
+// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 treePitLooks 可多加幾種樹穴（各自的邊長、框寬、框高、框色）；沒設照舊。
+const PIT_LOOKS = { ...G.pit.looks, ...(CITY.treePitLooks ?? {}) };
+// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 treePitRoughness 時，土與水泥框用同一個粗糙度，兩種材質合成一組，少一次繪製；沒設照舊（土 1、框 0.9）。
+const FILL_ROUGHNESS = CITY.treePitRoughness ?? G.pit.fillRoughness;
+const RIM_ROUGHNESS = CITY.treePitRoughness ?? G.pit.rimRoughness;
+// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 treeGroundRange 時樹穴與支架只畫到這個距離；沒設照舊。
+const RANGE = CITY.treeGroundRange ?? G.range;
 
 const UP = new THREE.Vector3(0, 1, 0);
 const FULL_TURN = Math.PI * 2;
@@ -25,9 +34,9 @@ function stakeParts() {
 }
 
 function pitParts(look) {
-  const { size, rim, rimHeight, rimColor } = G.pit;
-  const fill = new THREE.MeshStandardMaterial({ color: look.color, roughness: 1 });
-  const edge = new THREE.MeshStandardMaterial({ color: rimColor, roughness: 0.9 });
+  const { size, rim, rimHeight, rimColor } = { ...G.pit, ...look };
+  const fill = new THREE.MeshStandardMaterial({ color: look.color, roughness: FILL_ROUGHNESS });
+  const edge = new THREE.MeshStandardMaterial({ color: rimColor, roughness: RIM_ROUGHNESS });
   const half = size / 2;
   const side = (x, z, wide, deep) => part(new THREE.BoxGeometry(wide, rimHeight, deep), edge, [x, rimHeight / 2, z]);
   return [
@@ -44,10 +53,10 @@ const spotOf = ({ x, z, yaw }) => ({ x, z, yaw });
 export function buildTreeGround(trees) {
   const group = new THREE.Group();
   const staked = trees.filter((tree) => tree.look?.stake).map(spotOf);
-  if (staked.length > 0) group.add(placeInstances(stakeParts(), staked, { castShadow: true, range: G.range }));
-  Object.entries(G.pit.looks).forEach(([kind, look]) => {
+  if (staked.length > 0) group.add(placeInstances(stakeParts(), staked, { castShadow: true, range: RANGE }));
+  Object.entries(PIT_LOOKS).forEach(([kind, look]) => {
     const pits = trees.filter((tree) => tree.look?.pit === kind).map((tree) => ({ x: tree.x, z: tree.z, yaw: tree.look.face }));
-    if (pits.length > 0) group.add(placeInstances(pitParts(look), pits, { range: G.range }));
+    if (pits.length > 0) group.add(placeInstances(pitParts(look), pits, { range: RANGE }));
   });
   return group;
 }

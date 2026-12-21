@@ -14,7 +14,8 @@ export const FLOOR_KINDS = Object.freeze({
   purpleHerring: pattern({ stain: 0.5, layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x958784, 0.5], [0x857774, 0.35], [0xa39794, 0.15]) }),
   libGrey: pattern({ stain: 0.55, layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0x9a9995, 0.55], [0x878683, 0.45]), field: Object.freeze({ cell: 6, dark: 0.78 }) }),
   redPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), cracks: CRACKS, tones: tones([0x9c5848, 0.5], [0x8a4b3e, 0.3], [0xae6a57, 0.2]) }),
-  strips: pattern({ layout: "run", size: Object.freeze([0.6, 0.15]), axis: "z", tones: tones([0xa7a6a1, 0.35], [0x8c8b87, 0.3], [0x71706d, 0.15], [0xc0bfba, 0.2]) }),
+  // 見 docs/技術規範.md 第 9 節第 145 條「鋪面重複感」：共善樓西側大片長條磚四色明暗差太大，遠看一格一格跳；收窄到兩成內。
+  strips: pattern({ layout: "run", size: Object.freeze([0.6, 0.15]), axis: "z", tones: tones([0xa7a6a1, 0.35], [0x9a9994, 0.3], [0x8e8d89, 0.15], [0xb3b2ad, 0.2]) }),
   laneBrick: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "x", cracks: CRACKS, stain: 0.45, tones: tones([0x9a5546, 0.5], [0x87493c, 0.3], [0xa9624f, 0.2]), band: Object.freeze({ every: 6, width: 0.4, color: 0x7d7a74, axes: Object.freeze([1, 0]) }) }),
   lotPaver: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), stain: 0.5, cracks: CRACKS, tones: tones([0x8d8b85, 0.5], [0x7a7873, 0.3], [0x9e9c96, 0.2]) }),
   libLight: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0xb6b4ae, 0.5], [0xa4a29d, 0.35], [0xc6c4be, 0.15]) }),

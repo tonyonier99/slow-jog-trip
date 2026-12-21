@@ -51,7 +51,12 @@ export const XUESI_EXTRA = list(
 
 // 見 docs/技術規範.md 第 9 節第 90 條「學思樓分段」：南翼三段，東面大台階掛在北段（第 95 條改，原本中段），每段屋頂南緣一道欄杆。
 const XUESI_TERRACE = Object.freeze({ inset: 0.35, height: 1.1, every: 1.6, half: 5.2 });
-export const XUESI_STEPS_EXTRA = list({ kind: "steps", near: XUESI_E, span: pair(-8, 8), count: 10, rise: 0.15, run: 0.4, from: 0, color: C.xuesiStep });
+// 見 docs/技術規範.md 第 9 節第 145 條「學思樓字牆」：R01、R02 東面台階左上（南段）一整塊沒有窗的清水混凝土實牆，「學思樓」直書掛在上面。
+const XUESI_NAME_WALL = Object.freeze({ span: pair(-8.4, -1.2), y: pair(1.5, 28.8), out: pair(0, 1.4), color: 0xbdb7aa });
+export const XUESI_STEPS_EXTRA = list(
+  { kind: "steps", near: XUESI_E, span: pair(-8, 8), count: 10, rise: 0.15, run: 0.4, from: 0, color: C.xuesiStep },
+  panel(XUESI_E, XUESI_NAME_WALL.span, XUESI_NAME_WALL.y, XUESI_NAME_WALL.out, XUESI_NAME_WALL.color),
+);
 export const xuesiTerrace = (south, levels, half = XUESI_TERRACE.half) =>
   list({ kind: "guard", near: south, span: pair(-half, half), levels: list(levels * 3.2), t: -XUESI_TERRACE.inset, height: XUESI_TERRACE.height, bar: 0.05, post: 0.05, every: XUESI_TERRACE.every, mid: 0.5, color: C.steel, fullOnly: true });
 
@@ -64,6 +69,8 @@ export const SCIENCE_EXTRA = list(
   canopy(SCI_W, pair(-7, -1), pair(2.85, 3.42), pair(2.7, 2.85), C.sciCanopy),
   panel(SCI_W, pair(-7, -1), pair(0, 0.45), pair(0, 2.6), C.podium),
   steps(SCI_W, pair(-6.5, -1.5), 3, 2.6),
+  // 見 docs/技術規範.md 第 9 節第 145 條「階梯側牆」：巡查 f22 三階台階兩端露空，補到最外一階的側牆。
+  ...[pair(-7, -6.5), pair(-1.5, -1)].map((span) => panel(SCI_W, span, pair(0, 0.45), pair(2.6, 3.62), C.podium)),
   ramp(SCI_W, pair(-1, 8), pair(0.45, 0), pair(0, 1.5)),
   { kind: "piers", near: SCI_FINS, span: pair(-5.5, 5.5), y: pair(3.2, 16), every: 0.9, width: 0.12, out: 0.75, color: C.cream },
   tank(SCI_N, 4, -6, 16),

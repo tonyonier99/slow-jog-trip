@@ -1,7 +1,8 @@
 import { RENYAN_DAIS, RENYAN_PLAZA_DRESS } from "./campusPlazaConfig.js";
 import { liftHeight, RAMP_RAIL_BARS } from "../city/campusMassConfig.js";
-// 見 docs/技術規範.md 第 9 節第 90 條：學思樓 12 層後，直書樓名移到樓梯塔上段。
-const XUESI_NAME_LIFT = 32;
+import { XUESI_EDGING } from "./campusEdgingConfig.js";
+// 見 docs/技術規範.md 第 9 節第 145 條「學思樓字牆」：直書樓名掛在東面實牆約七成高。
+const XUESI_NAME_LIFT = 20;
 // 見 docs/技術規範.md 第 9 節第 104 條「棟名加深」。
 const NAME_INK = 0x1c1e20;
 const NAME_METAL = 0.05;
@@ -232,6 +233,7 @@ export const GROUND_SITES = Object.freeze({
       planters: list({ ring: Object.freeze([at(-127.6, -33.4), at(-127.6, -35.6), at(-121.4, -35.6), at(-121.4, -33.4)]) }, { ring: Object.freeze([at(-125.2, -39.4), at(-125.2, -41.6), at(-121.6, -41.6), at(-121.6, -39.4)]) }),
       hedges: list({ line: Object.freeze([at(-135, -33.2), at(-128.4, -33.2)]), scale: 0.85, lift: 0 }, { line: Object.freeze([at(-100.6, -33.4), at(-94, -33.4)]), scale: 0.85, lift: 0 }),
       lights: list({ at: at(-114.5, -34.4), y: 3.7 }),
+      ...XUESI_EDGING,
     },
     {
       view: 100,
@@ -265,7 +267,8 @@ export const GROUND_SITES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 101 條「春雨塘」：疊石跌水那一角（學校新聞照片；位置推測）。
     { view: 110, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: NONE_LIST, rocks: list({ at: at(25.2, 241.2), size: 0.95 }, { at: at(25.0, 243.0), size: 0.8 }, { at: at(25.6, 239.6), size: 0.7 }, { at: at(24.3, 242.1), size: 1.1 }, { at: at(26.2, 244.3), size: 0.55 }) }) },
     { view: 120, plates: list({ key: "adminName", at: at(-219.9, 246.37), yaw: NORTH }), slabGrids: list({ from: at(-232.5, 226.3), to: at(-207.3, 247.9) }) },
-    { view: 120, plates: list({ key: "sciName", at: at(-6, 286.45), yaw: NORTH }) },
+    // 見 docs/技術規範.md 第 9 節第 145 條「科航字牆」：字牆外推 0.13 後，字牌跟著往外 0.1。
+    { view: 120, plates: list({ key: "sciName", at: at(-6, 286.35), yaw: NORTH }) },
     // 見 docs/技術規範.md 第 9 節第 101 條「棟名字」：照片看得到入口的棟才掛，位置在入口上方（字的位置推測）。
     { view: 120, plates: list({ key: "bizName", at: at(93.05, 292.5), yaw: EAST }) },
     { view: 120, plates: list({ key: "eeName", at: at(-13.5, 168), yaw: WEST }) },
@@ -273,7 +276,8 @@ export const GROUND_SITES = Object.freeze({
     { view: 120, plates: list({ key: "civilName", at: at(-237.6, -27.8), yaw: NORTH }) },
     { view: 120, plates: list({ key: "langName", at: at(-217, 141.85), yaw: SOUTH }) },
     { view: 120, plates: list({ key: "engName", at: at(-90.1, 176.3), yaw: EAST }) },
-    { view: 160, plates: list({ key: "xuesiName", at: at(-222, -72.25), yaw: SOUTH }) },
+    // 見 docs/技術規範.md 第 9 節第 145 條「學思樓字牆」：棟名從細高塔南面移到東面台階左上的實牆（campusHallModels.js 的 XUESI_NAME_WALL）。
+    { view: 160, plates: list({ key: "xuesiName", at: at(-236.95, -61.1), yaw: EAST }) },
     { view: 110, hedges: B54_BEDS, solids: list(b54Solid(-1), b54Solid(1)) },
     // 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：下段台階兩側花台上的綠籬（花台高 0.75，campusModelConfig.js 的 LIB_STEPS）。
     { view: 110, hedges: list({ line: Object.freeze([at(-45.5, 209.25), at(-38, 209.25)]), scale: 0.6, lift: 0.75 }, { line: Object.freeze([at(-14, 209.25), at(-6.5, 209.25)]), scale: 0.6, lift: 0.75 }) },

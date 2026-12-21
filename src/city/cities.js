@@ -3,17 +3,17 @@ import { CAMPUS_ADDITIONS, CAMPUS_LOOKS } from "./campusLooks.js";
 import { CAMPUS_LEVELS, CAMPUS_STOREYS, CAMPUS_STOREYS_FOR } from "./campusMassConfig.js";
 import { CAMPUS_FLOORS, COURT_WEAR, LAWN_CUTS } from "./campusFloorConfig.js";
 import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
-import { HALL_SKINS } from "./campusSkinConfig.js";
+import { HALL_SKINS, MODEL_LIFTS } from "./campusSkinConfig.js";
 import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { RENYAN_DAIS } from "../venue/campusPlazaConfig.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
-import { MEDIAN_VERGE, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
+import { MEDIAN_VERGE, MEILUN_VEHICLE_LEVELS, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
-import { BIG_TILES, C28_YARD, HILL_NIGHT, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
+import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
@@ -258,6 +258,7 @@ export const CITIES = Object.freeze({
     campusFloors: CAMPUS_FLOORS.fengchia,
     campusFinishes: HALL_FINISHES.fengchia,
     hallSkins: HALL_SKINS.fengchia,
+    hallModelLifts: MODEL_LIFTS.fengchia,
     lawnCuts: LAWN_CUTS.fengchia,
     courtLook: COURT_WEAR.fengchia,
     batchRoughness: 0.25,
@@ -271,6 +272,15 @@ export const CITIES = Object.freeze({
     poolWater: Object.freeze({ color: 0x1f8fb8, roughness: 0.04, metalness: 0.25 }),
     // 見 docs/技術規範.md 第 9 節第 142 條「巡查」：p08、p13、p30 冷氣下水痕 0.8～2.2 公尺長、垂過下一層窗，像一撮黑線；縮短。
     coolerDrip: Object.freeze([0.2, 0.5]),
+    // 見 docs/技術規範.md 第 9 節第 145 條「白牆像素斑」：掉磚灰縫乘上校舍牆面的 lift 變成一團團白色方塊，也會蓋到拉了窗簾的窗。
+    houseAge: Object.freeze({ tilesGone: false }),
+    // 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：鋪面上的大樹樹穴 3 公尺見方、水泥框寬 0.18、高 0.15。
+    // 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：treeGround 開啟整城城市的樹穴與支架；pitLitter、treePitRoughness、treeGroundRange 見同條。
+    treeGround: true,
+    pitLitter: false,
+    treePitRoughness: 1,
+    treeGroundRange: 40,
+    treePitLooks: Object.freeze({ plaza: Object.freeze({ color: 0x4a3d2f, lift: 0.07, size: 3, rim: 0.18, rimHeight: 0.15, rimColor: 0xa3a29c }) }),
     hedgeLite: Object.freeze({ segment: 0.7, rows: 1, across: 1 }),
     kitSplit: Object.freeze({ minTriangles: 30000, chunk: 40, names: Object.freeze(["商學大樓", "資訊電機館", "逢甲大學圖書館"]) }),
     venueShadowTiles: true,
@@ -412,6 +422,7 @@ export const CITIES = Object.freeze({
     poleSides: Object.freeze({ 民權八街: -1 }),
     parkedCars: 0.1,
     vehicles: true,
+    vehicleLevels: MEILUN_VEHICLE_LEVELS,
     streetLamps: true,
     detail: Object.freeze({ balcony: 0.35, cage: 0.3, cageBays: 0.3, juliet: 0, shutter: 0, cooler: 0.3, awning: 0.2, laundry: 0.2, tank: true }),
     windowWide: Object.freeze([0.46, 0.8]),
@@ -564,6 +575,8 @@ export const CITIES = Object.freeze({
       park: Object.freeze({ color: 0x4a4630, lift: 0.024, texture: "scattered_leaves_009", tile: 2.6, tint: 0x8e9074, matte: true, floor: FOREST_FLOOR }),
       green: Object.freeze({ color: 0x4d5432, lift: 0.02, texture: "scattered_leaves_009", tile: 2.6, tint: 0x9aa07c, matte: true, floor: VERGE_FLOOR }),
       forest: Object.freeze({ color: 0x3f3d2a, lift: 0.022, texture: "scattered_leaves_009", tile: 2.8, tint: 0x7e8066, matte: true, floor: FOREST_FLOOR }),
+      // 第 147 條：忠烈祠範圍底層改成跟公園同一種落葉地面，林地縫隙不再露出米色三角。
+      sacred: Object.freeze({ color: 0x4a4630, lift: 0.016, texture: "scattered_leaves_009", tile: 2.6, tint: 0x8e9074, matte: true, floor: FOREST_FLOOR }),
       plaza: SHRINE_LOOKS.plaza,
       shrineLot: SHRINE_LOOKS.lot,
       shrineLawn: SHRINE_LOOKS.lawn,
@@ -606,7 +619,7 @@ export const CITIES = Object.freeze({
     sharpImpostor: Object.freeze({ qualities: Object.freeze(["low"]), kits: Object.freeze(["canopy", "tall", "banyan", "spread", "round", "pine", "shrub"]), file: "impostor_mid.webp" }),
     peopleFarFade: Object.freeze([14, 18]),
     peopleFarTiers: Object.freeze(["high", "low"]),
-    carTilt: true,
+    carTilt: HILL_CAR_TILT,
     groundCover: VERGE_FLOOR,
     landmarkLook: SHRINE_PLASTER,
     facadeLook: HOUSE_AGE,
@@ -618,6 +631,7 @@ export const CITIES = Object.freeze({
     kitSplit: HOUSE_KIT_SPLIT,
     bigTiles: BIG_TILES,
     vehicleLevels: HILL_VEHICLE_LEVELS,
+    shadowFar: HILL_SHADOW_FAR,
     paintWear: PAINT_WEAR,
     houseWear: true,
     houseWearLook: HOUSE_WEAR_LOOK,

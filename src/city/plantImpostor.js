@@ -3,6 +3,7 @@ import { injectAfter, injectInstead } from "../shaderInject.js";
 import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, leafGlow } from "./leafLight.js";
 import { FAR_ONLY, PLANT_BAYER, PLANT_LEAF_COLOR, PLANT_ORIGIN, leafSheen } from "./plantMaterials.js";
 import { PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
+import { QUALITY } from "../quality.js";
 
 const f = (value) => value.toFixed(4);
 const CORNERS = Object.freeze([[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]);
@@ -19,6 +20,7 @@ function sharedLayout(kits) {
 function vertexHead(kits, { views, columns, rows }) {
   const shapes = kits.map(({ manifest }) => `vec2(${f(manifest.impostor.size)}, ${f(manifest.impostor.bottom)})`).join(", ");
   return `${VARYINGS}
+${BARK ? "varying vec2 vPlantCard;" : ""}
 attribute vec2 plantCorner;
 attribute float instanceLayer;
 const vec2 PLANT_SHAPES[${kits.length}] = vec2[${kits.length}](${shapes});
@@ -45,6 +47,7 @@ vPlantUvB = plantTile(plantFrame + 1.0, plantCorner);
 vec3 transformed = vec3(plantLook.y, 0.0, -plantLook.x) * plantCorner.x * plantShape.x + vec3(0.0, plantShape.y + plantCorner.y * plantShape.x, 0.0);
 vPlantBasis = mat3(viewMatrix * plantPlace);
 vPlantFade = smoothstep(${f(band[0])}, ${f(band[1])}, distance(plantPlace[3].xyz, cameraPosition));
+${BARK ? "vPlantCard = vec2(plantCorner.x * plantShape.x, plantShape.y + plantCorner.y * plantShape.x);" : ""}
 ${LEAF_WORLD}`;
 }
 
@@ -103,13 +106,22 @@ vec4 plantSoftNormalAt(vec2 uv) {
 const SOFT = PLANT_LOD.impostorSoft ?? null;
 const COLOR_AT = SOFT ? "plantSoftColorAt" : "plantColorAt";
 const NORMAL_AT = SOFT ? "plantSoftNormalAt" : "plantNormalAt";
+const BARK = SOFT?.bark ?? null;
 const softHead = (count) => (SOFT ? `${softColor(SOFT)}\n${softNormal(SOFT, count)}` : "");
+
+// impostorSoft.bark（{ texture, meters, strength }）：放大時貼片的樹幹部分（法線 a＝0）疊樹皮貼圖，除以貼圖平均色保持原本明暗；沒設照舊（第 147 條）。
+const BARK_HEAD = BARK ? `varying vec2 vPlantCard;\nuniform sampler2D uPlantBark;\nfloat plantMagnify(vec2 uv) { return ${magnifyOf(SOFT)}; }` : "";
+const BARK_SAMPLE = BARK ? `
+{
+  vec3 barkTone = texture2D(uPlantBark, vPlantCard / ${f(BARK.meters)}).rgb / max(textureLod(uPlantBark, vec2(0.5), 20.0).rgb, vec3(0.02));
+  diffuseColor.rgb *= mix(vec3(1.0), barkTone, (1.0 - plantLeaf) * plantMagnify(vPlantUvA) * ${f(BARK.strength)});
+}` : "";
 
 const SAMPLE = `
 vec4 plantColor = mix(${COLOR_AT}(vPlantUvA), ${COLOR_AT}(vPlantUvB), vPlantBlend);
 vec4 plantNormal = mix(${NORMAL_AT}(vPlantUvA), ${NORMAL_AT}(vPlantUvB), vPlantBlend);
 float plantLeaf = plantNormal.a;
-diffuseColor *= plantColor;`;
+diffuseColor *= plantColor;${BARK_SAMPLE}`;
 
 const TINT = `
 #if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
@@ -121,7 +133,7 @@ diffuseColor.rgb *= ${f(PLANT_LOOK.impostorLight)};`;
 
 function fragmentHead(count) {
   const samplers = Array.from({ length: count }, (_, index) => `uniform sampler2D uPlantColor${index};\nuniform sampler2D uPlantNormal${index};`).join("\n");
-  return `${VARYINGS}\n${samplers}\n${picker("plantColorAt", "uPlantColor", count)}\n${picker("plantNormalAt", "uPlantNormal", count)}\n${softHead(count)}\n${PLANT_BAYER}\n${PLANT_LEAF_COLOR}\n${LEAF_LIGHT_HEAD.replace("varying vec3 vLeafWorld;", "")}`;
+  return `${VARYINGS}\n${samplers}\n${BARK_HEAD}\n${picker("plantColorAt", "uPlantColor", count)}\n${picker("plantNormalAt", "uPlantNormal", count)}\n${softHead(count)}\n${PLANT_BAYER}\n${PLANT_LEAF_COLOR}\n${LEAF_LIGHT_HEAD.replace("varying vec3 vLeafWorld;", "")}`;
 }
 
 function fragment(source, count) {
@@ -133,16 +145,27 @@ function fragment(source, count) {
   return injectAfter(lit, "#include <normal_fragment_begin>", "normal = normalize(vPlantBasis * (plantNormal.xyz * 2.0 - 1.0));");
 }
 
+let sharedBark = null;
+function barkTexture() {
+  if (sharedBark) return sharedBark;
+  const url = `assets/textures/${QUALITY.textures.folder}/${BARK.texture}_diff.jpg`;
+  sharedBark = new THREE.TextureLoader().load(url, undefined, undefined, () => { throw new Error(`貼片樹皮貼圖載入失敗：${url}`); });
+  sharedBark.colorSpace = THREE.SRGBColorSpace;
+  sharedBark.wrapS = sharedBark.wrapT = THREE.RepeatWrapping;
+  return sharedBark;
+}
+
 export function impostorMaterial(kits, band) {
   const layout = sharedLayout(kits);
   const material = new THREE.MeshStandardMaterial({ alphaTest: PLANT_LOOK.impostorAlphaTest, alphaToCoverage: PLANT_LOD.alphaToCoverage, roughness: PLANT_LOOK.leafRoughness });
-  const textures = kits.flatMap(({ textures: own }, index) => [[`uPlantColor${index}`, { value: own.impostor }], [`uPlantNormal${index}`, { value: own.impostorNormal }]]);
+  const own = kits.flatMap(({ textures: kit }, index) => [[`uPlantColor${index}`, { value: kit.impostor }], [`uPlantNormal${index}`, { value: kit.impostorNormal }]]);
+  const textures = BARK ? [...own, ["uPlantBark", { value: barkTexture() }]] : own;
   material.onBeforeCompile = (shader) => {
     textures.forEach(([name, uniform]) => { shader.uniforms[name] = uniform; });
     shader.vertexShader = injectInstead(injectAfter(shader.vertexShader, "#include <common>", vertexHead(kits, layout)), "#include <begin_vertex>", billboard(layout.views, kits.length, band));
     shader.fragmentShader = fragment(shader.fragmentShader, kits.length);
   };
-  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}${SOFT?.detail ? "-grain" : ""}-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
+  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}${SOFT?.detail ? "-grain" : ""}${BARK ? "-bark" : ""}-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
   return material;
 }
 

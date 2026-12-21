@@ -106,8 +106,9 @@ export const HILL_PROPS = Object.freeze({
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   // C28：路口南側分岔的中線一排橘色車阻；位置照 C28 校正後的拍攝點（96.5, 79）看過去推的，見 docs/技術規範.md 第 9 節第 116 條。
   // 第 140 條（照 E2、E3）：沿斜紋槽化區西南緣（分岔中線）延長到 20 公尺、約 1.8 公尺一支，槽化區沿新興路那一緣再一排。
+  // 第 147 條：E2 沿槽化區邊數得約 14 支、間距約 1.4～1.6 公尺（原 1.9），這一排 11→13 支；位置沒有新證據不動。
   bollards: list(
-    { from: point(90.8, 68.8), to: point(103.0, 83.2), count: 11, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    { from: point(90.8, 68.8), to: point(103.0, 83.2), count: 13, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
     { from: point(93.0, 65.9), to: point(100.4, 64.4), count: 5, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
   ),
   // C28：左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，沿路邊白線外 1 公尺；擋土牆本身是墊高地（C28_YARD）的牆面，矮牆坐在院子地面上（perch：往院子裡取地面高的距離，inset：矮牆中心離牆面）。見 docs/技術規範.md 第 9 節第 126、132 條。

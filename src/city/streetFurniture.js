@@ -87,6 +87,9 @@ function sunk(parts) {
   });
 }
 
+// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 pitLitter 為 false 時，有樹穴的樹不鋪落葉圓盤；沒設照舊。
+const littered = (tree) => CITY.pitLitter !== false || !tree.look?.pit;
+
 function litter(placements, crown) {
   const parts = litterParts(crown);
   return parts.length > 0 && placements.length > 0 ? [placeInstances(parts, placements, { range: TREE_LOD.litterRange })] : [];
@@ -98,7 +101,7 @@ export function buildFurniture(plan, placed, loaded) {
     placeInstances(lampParts(), placed.lamps),
     placeInstances(signalParts(), placed.signals),
     ...plantStreetTrees(loaded.plants, placed.trees),
-    ...litter(placed.trees, average(FURNITURE.treeCrown)),
+    ...litter(placed.trees.filter(littered), average(FURNITURE.treeCrown)),
     ...plantGrandTrees(loaded.plants, placed.grandTrees),
     ...litter(placed.grandTrees, TREE_LOOK.grand.crown),
     placeInstances(vendingParts(), placed.vendings, { castShadow: true }),

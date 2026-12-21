@@ -1,6 +1,6 @@
 // 地點 meilunshan 的山林（路邊立體樹、樹牆貼片、林下灌木與葉片卡、路面上方的樹冠）。規則見 docs/技術規範.md 第 9 節第 73、81、87、92、96、98 條。
 import { QUALITY } from "../quality.js";
-import { BANYAN_ISLAND, C28_YARD, START_SLOPE, STATUE, XINXING_SOUTH } from "./meilunshanLook.js";
+import { BANYAN_ISLAND, C28_YARD, NORTH_CURVE_EDGE, START_SLOPE, STATUE, WEDGE_EDGE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
 import { ROADSIDE } from "./meilunshanRoadside.js";
 
@@ -32,7 +32,7 @@ const MOUND_ROWS = Object.freeze([
 const YARD_WEEDS = Object.freeze({ line: C28_YARD.wall, side: 1, offset: 0.3, lift: 0, spacing: 0.5, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.4, 0.7) });
 
 // 楔形地南牆後（C34、C36）林下灌木與蕨類，牆內 2.7 公尺起（牆腳那條沒墊高）：見 docs/技術規範.md 第 9 節第 132 條。
-const WALL_BACK_LINE = ring([46.21, 84.39], [58.19, 76.52], [64.5, 74.16]);
+const WALL_BACK_LINE = ring(WEDGE_EDGE[4], WEDGE_EDGE[3], [65.25, 75.31]);
 const WALL_UNDER = Object.freeze([
   Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 2.8, lift: 0, spacing: 0.7, scale: range(0.5, 0.7), mix: Object.freeze({ fern: 1 }), herbScale: range(0.8, 1.3) }),
   Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 3.4, lift: 0, spacing: 1.5, scale: range(2.4, 3.3) }),
@@ -69,9 +69,14 @@ const CAMERA_CLEARINGS = Object.freeze([
 
 // 起跑點（cities.js 的 start）第一人稱看雕塑的視線：兩側 5 公尺內不種樹、3 公尺內灌木壓低，見 docs/技術規範.md 第 9 節第 135 條。
 const STATUE_SIGHT = Object.freeze({ from: Object.freeze([58.5, 84.4]), to: STATUE.at, along: range(0.15, 0.98), trees: 5, shrubs: 3, shrubScale: 1.1 });
+// E5 機位看「美崙山公園」字牆五個字：見 docs/技術規範.md 第 9 節第 144 條。
+const nameSight = (to) => Object.freeze({ from: Object.freeze([100, 62]), to: Object.freeze(to), along: range(0.3, 1.0), trees: 2.5, shrubs: 2.5, shrubScale: 0.3 });
+const NAME_SIGHTS = Object.freeze([nameSight([104.9, 48.0]), nameSight([107.6, 48.6]), nameSight([110.3, 49.2])]);
+// 北彎道白牆前後的灌木壓低、不種樹（原本灌木穿出牆面）：見 docs/技術規範.md 第 9 節第 144 條。
+const NORTH_WALL_HUG = Object.freeze({ from: NORTH_CURVE_EDGE[0], to: NORTH_CURVE_EDGE[1], along: range(-0.05, 1.05), trees: 0.8, shrubs: 1.8, shrubScale: 0.6 });
 
 export const FOREST = Object.freeze({
-  sightlines: Object.freeze([STATUE_SIGHT]),
+  sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, NORTH_WALL_HUG]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
   skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineLawn", "shoulder", "parkBricks"]),
   woodsReach: 9,
@@ -119,8 +124,11 @@ export const FOREST = Object.freeze({
   }),
 });
 
+// 第 147 條：精緻版近處貼片樹的樹幹部分疊一層樹皮貼圖（每 meters 公尺一格、strength 是疊上的比例），貼片放大時才出現。
+const HILL_IMPOSTOR_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, strength: 0.85 });
+
 // 精緻版的樹：立體範圍、立體與貼片的交替帶（公尺）、近處貼片柔化；流暢版只有近處貼片柔化，第 106 條起再疊近處葉片細碎明暗 detail（見 docs/技術規範.md 第 9 節第 92、96、106 條）。
-export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6 }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
+export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6, bark: HILL_IMPOSTOR_BARK }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
 
 // 牌坊前路邊灌木坡上的仙丹花（照 C16 是一簇簇小花；花卡素材見 docs/技術規範.md 第 9 節第 106、111、116 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花簇撒在縮 surface 倍的橢球面上、仰角 rise（弧度），每叢灌木 perShrub 簇（依畫質）、每簇 cluster.count 朵、散在 cluster.spread 公尺內；cells 是貼圖上每朵花的 [u0, v0, u1, v1]。
 const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);

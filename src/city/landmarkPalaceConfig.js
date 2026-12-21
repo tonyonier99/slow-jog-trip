@@ -4,14 +4,15 @@ const both = (items) => Object.freeze(items);
 export const PALACE_HALL = Object.freeze({
   overhang: 2.2,
   platform: Object.freeze({ height: 3.2, margin: 2 }),
-  columnHeight: 5.2,
+  // 第 147 條：照 C18、C19 柱高（欄杆以上露出段）約是草坡台基高的 0.6～0.9 倍，5.2→4.0；屋頂 rise 6→4.5（屋頂約台基高的 1.0～1.25 倍）。
+  columnHeight: 4.0,
   column: 0.25,
   columnSides: both([12, 8]),
   bays: 5,
   doorBays: both([1, 2, 3]),
   door: 0.72,
   bracket: 0.9,
-  roof: Object.freeze({ kind: "irimoya", rise: 6, curve: 0.55, lift: 0.8, gableAt: 0.55 }),
+  roof: Object.freeze({ kind: "irimoya", rise: 4.5, curve: 0.55, lift: 0.8, gableAt: 0.55 }),
   roofSteps: both([12, 22]),
   ramp: Object.freeze({ width: 3.6, slope: 0.56, thick: 0.3 }),
   sideStairs: Object.freeze({ width: 2.4, steps: 19, run: 0.3, gap: 0.3 }),

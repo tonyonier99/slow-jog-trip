@@ -51,9 +51,31 @@ function drawLines(plan, courts) {
   return lineMesh(flat, LINE.color, { roughness: LINE.roughness });
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 146 條（擋風布分幅）。
+function screenPanels(edge, screen, shift) {
+  const { height, lift, thick, panels } = screen;
+  const count = Math.max(1, Math.round(edge.length / panels.every));
+  const cuts = Array.from({ length: count + 1 }, (_, index) => along(edge, index / count));
+  const dir = [(edge.to[0] - edge.from[0]) / edge.length, (edge.to[1] - edge.from[1]) / edge.length];
+  const at = (point, y, more = 0, slide = 0) => {
+    const [x, , z] = shift([point[0] + dir[0] * slide, point[1] + dir[1] * slide], more);
+    return [x, y, z];
+  };
+  const short = (point, y, more, size, cross) => beam(cross.material, at(point, y, more, -size / 2), at(point, y, more, size / 2), cross.shape);
+  const middle = lift + height / 2;
+  const edgeYs = [lift + panels.hem / 2, lift + height - panels.hem / 2];
+  return [
+    ...cuts.slice(1).map((to, index) => beam(index % 2 ? "screenAlt" : "screen", at(cuts[index], middle), at(to, middle), [thick, height])),
+    ...edgeYs.map((y) => beam("screenHem", at(edge.from, y), at(edge.to, y), [thick * panels.proud, panels.hem])),
+    ...cuts.map((point) => short(point, middle, 0, panels.seam, { material: "screenHem", shape: [thick * panels.proud, height] })),
+    ...(panels.ring ? cuts.flatMap((point) => edgeYs.map((y) => short(point, y, 0, panels.ring, { material: "white", shape: [thick * panels.ringProud, panels.ring] }))) : []),
+  ];
+}
+
 function screenAlong(edge, screen) {
   const { height, lift, thick, out } = screen;
-  const shift = (point) => [point[0] + edge.normal[0] * out, lift + height / 2, point[1] + edge.normal[1] * out];
+  const shift = (point, more = 0) => [point[0] + edge.normal[0] * (out + more), lift + height / 2, point[1] + edge.normal[1] * (out + more)];
+  if (screen.panels) return screenPanels(edge, screen, shift);
   return [beam("screen", shift(edge.from), shift(edge.to), [thick, height])];
 }
 

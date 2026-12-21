@@ -1,11 +1,20 @@
 // 規則見 docs/技術規範.md 第 9 節第 85 條（各棟大樓牆面：牆色、磁磚分割、樓層線、窗框、女兒牆、落水管；顏色與尺寸照 sv/ 街景目測，是推測）。
 // tones 要跟該棟 look 的 tone 完全一樣才會套到（比對頂點色）。
 // 見 docs/技術規範.md 第 9 節第 113 條（第 118 條：理學牆色改成不偏黃）：各棟 lift 照街景照片背光面明度逐棟校正（第 110 條 keepShade 後整體偏暗）；逢甲智慧創新港自己一組粉紅磚色。
+import { LIB_NORTH } from "./campusModelConfig.js";
+
 const tile = (size, spec = {}) => Object.freeze({ size: Object.freeze(size), joint: 0.004, grout: 0.8, tone: 0.06, offset: 0.5, ...spec });
 const band = (color, height, shade = 0.75) => Object.freeze({ color, height, shade });
 const parapet = (color, coping = 0x8a8984) => Object.freeze({ color, coping, copingHeight: 0.12, stain: 0.18, reach: 1.6 });
 const pipes = (every, color = 0x8d8f8e) => Object.freeze({ every, width: 0.11, color, shadow: 0.55 });
-const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep: 0.35, grain: 0, tile: null, band: null, parapet: null, pipes: null, lift: 1.72, ...spec });
+// 見 docs/技術規範.md 第 9 節第 145 條「牆腳收邊」「白牆直條紋」：套了牆面的校舍牆腳一道洗石子踢腳（高 0.45、上緣 0.03 收邊線），直條水痕只留共用深度的三成。
+export const HALL_WEAR = Object.freeze({ streakShare: 0.3 });
+const HALL_PLINTH = Object.freeze({ height: 0.45, color: 0x8f8c86, lip: 0.03, lipShade: 0.7, grain: 0.12 });
+// 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：掛在牆上的零件（柱、上框）沒有牆面座標，套不到上面的 skin，也逃不出立面的亮度壓縮；認頂點色後只乘 lift。
+export const MODEL_LIFTS = Object.freeze({
+  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 })]),
+});
+const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep: 0.35, grain: 0, tile: null, band: null, parapet: null, pipes: null, plinth: HALL_PLINTH, lift: 1.72, ...spec });
 
 const SMALL_TILE = tile([0.23, 0.065], { joint: 0.004, grout: 0.84, tone: 0.05 });
 const MOSAIC = tile([0.1, 0.1], { joint: 0.003, grout: 0.88, tone: 0.04, offset: 0 });

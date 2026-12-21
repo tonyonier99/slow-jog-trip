@@ -8,6 +8,8 @@ const pair = (a, b) => Object.freeze([a, b]);
 // 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：北面實牆、壁柱、屋頂實牆照 R03 改淺灰白。
 const LIB = Object.freeze({ glass: 0x5f7682, bar: 0xc4c7c4, pier: 0xdcdcd7, wall: 0xe4e4df, flank: 0xeeece6, canopy: 0xb3b8bb, canopyEdge: 0xd6d9da, strut: 0x9ea3a6, rail: 0xc8cdd0, step: 0xa9a8a3, podium: 0x9d9c97, banner: 0x3e9a9a, frame: 0xe9e8e3, westPier: 0xdedfda, westWall: 0xdcdcd7, door: 0x353d43, doorBar: 0xa3a7a8, planter: 0xb9b8b2 });
 // 見 docs/技術規範.md 第 9 節第 121 條「圖書館上框」：B64（2026）西面柱與門框牆是白的，西面另用 westPier／westWall；北面 B65（2010）是金屬柱，不改。
+// 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：北面整天背光，柱與上框改成自己一組色（campusSkinConfig.js 的 MODEL_LIFTS 用這兩個色認出來再提亮）。
+export const LIB_NORTH = Object.freeze({ pier: 0xf1f2ee, attic: 0xf3f4f0 });
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
@@ -62,11 +64,11 @@ function canopyAt(s) {
 }
 const libStrut = (s, ds) => ({ from: [s, 5.4, 0.62], to: [s + ds, canopyAt(s + ds), 2.7] });
 const LIB_ENTRY_MODELS = list(
-  { kind: "piers", near: LIB_NEAR, span: pair(-26.5, -LIB_ENTRY.pierSide), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
-  { kind: "piers", near: LIB_NEAR, span: pair(LIB_ENTRY.pierSide, 26.5), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
+  { kind: "piers", near: LIB_NEAR, span: pair(-26.5, -LIB_ENTRY.pierSide), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB_NORTH.pier },
+  { kind: "piers", near: LIB_NEAR, span: pair(LIB_ENTRY.pierSide, 26.5), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB_NORTH.pier },
   { kind: "panel", near: LIB_NEAR, span: pair(LIB_ENTRY.glassHalf[0] - LIB_ENTRY.flank, LIB_ENTRY.glassHalf[0]), y: pair(0, 12.8), out: LIB_ENTRY.flankOut, color: LIB.flank },
   { kind: "panel", near: LIB_NEAR, span: pair(LIB_ENTRY.glassHalf[1], LIB_ENTRY.glassHalf[1] + LIB_ENTRY.flank), y: pair(0, 12.8), out: LIB_ENTRY.flankOut, color: LIB.flank },
-  ...LIB_ENTRY.cols.map((s) => ({ kind: "panel", near: LIB_NEAR, span: pair(s - LIB_ENTRY.col / 2, s + LIB_ENTRY.col / 2), y: pair(0, 12.8), out: LIB_ENTRY.colOut, color: LIB.pier })),
+  ...LIB_ENTRY.cols.map((s) => ({ kind: "panel", near: LIB_NEAR, span: pair(s - LIB_ENTRY.col / 2, s + LIB_ENTRY.col / 2), y: pair(0, 12.8), out: LIB_ENTRY.colOut, color: LIB_NORTH.pier })),
   { kind: "grid", near: LIB_NEAR, span: LIB_ENTRY.glassHalf, y: LIB_DOOR.y, out: LIB_DOOR.out, glass: LIB.door, barColor: LIB.doorBar, bar: 0.1, cols: LIB_DOOR.cols, rows: 1, fixed: true },
   { kind: "panel", near: LIB_NEAR, span: LIB_ENTRY.glassHalf, y: LIB_DOOR.lintel, out: LIB_DOOR.lintelOut, color: LIB.flank, fixed: true },
   { kind: "gull", near: LIB_NEAR, span: LIB_CANOPY.span, profile: LIB_CANOPY.profile, depth: LIB_CANOPY.depth, thick: LIB_CANOPY.thick, color: LIB.canopy, edge: Object.freeze({ ...LIB_CANOPY.edge, color: LIB.canopyEdge }), post: 0, inset: 0, posts: list(), fixed: true },
@@ -103,7 +105,7 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_WEST, span: pair(-5.6, 5.6), y: pair(7.3, 8.0), out: pair(0, 1.2), color: LIB.frame },
   // 見 docs/技術規範.md 第 9 節第 118 條「圖書館門廳」：B64 西面入口右側的藍綠色直幅（純色，不寫字）。
   { kind: "panel", near: LIB_WEST, span: pair(6.2, 8.2), y: pair(1.6, 11.2), out: pair(0.96, 1.02), color: LIB.banner },
-  { kind: "panel", near: LIB_NEAR, span: LIB_ATTIC.span, y: LIB_ATTIC.y, out: LIB_ATTIC.out, color: LIB.wall },
+  { kind: "panel", near: LIB_NEAR, span: LIB_ATTIC.span, y: LIB_ATTIC.y, out: LIB_ATTIC.out, color: LIB_NORTH.attic },
   ...LIB_RAMPS,
   ...libSecond(LIB_NEAR, LIB_EAST, LIB_EAST_SPAN),
 );
@@ -171,15 +173,16 @@ export const QIU_MODELS = list(
 
 // 見 docs/技術規範.md 第 9 節第 121 條「科航門廳」：雨棚柱照 B59 改鋼灰（原本跟窗框同色近黑）。
 const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60, post: 0x868b8e });
-// 見 docs/技術規範.md 第 9 節第 107 條：科航外框照政府圖資後北牆是一整道，門廳掛在北牆中點、往西 SCI_LOBBY_AT 公尺（x 約 −30）。
+// 見 docs/技術規範.md 第 9 節第 107 條：科航外框照政府圖資後北牆是一整道；第 145 條「R09 鏡射」：面對字牆時門廳在左、字牆在右，門廳改掛在字牆往東 24 公尺（x 約 18），整組左右翻過來。
 const SCI_FACE = pair(-6, 286.7);
 const SCI_LOBBY = SCI_FACE;
-const SCI_LOBBY_AT = 24;
-const lobbySpan = (from, to) => pair(SCI_LOBBY_AT + from, SCI_LOBBY_AT + to);
+const SCI_LOBBY_AT = -24;
+const lobbySpan = (from, to) => pair(SCI_LOBBY_AT - to, SCI_LOBBY_AT - from);
 
 // 見 docs/技術規範.md 第 9 節第 142 條「科航館」：R09 字牌那面牆幾乎沒有窗（只有上下兩道寬約 4.8 公尺的橫向百葉＋頂上一道窗），百葉是淺框深色橫條；門廳上方每層一道外伸遮陽板。
-const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(0, 0.015), color: 0xf1f1ed });
-const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.02, 0.12) });
+// 見 docs/技術規範.md 第 9 節第 145 條「科航字牆」：外推 0.13 蓋過窗框與窗台，字牆上只剩百葉；字牌（campusGroundsConfig.js 的 sciName）跟著外移。
+const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(0, 0.13), color: 0xf1f1ed });
+const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.14, 0.24) });
 const sciGrille = (y, glass = SCI.louver, rows = SCI_GRILLE.rows) => ({ kind: "grid", near: SCI_FACE, span: SCI_GRILLE.span, y, out: SCI_GRILLE.out, glass, barColor: SCI_GRILLE.bar, bar: 0.06, cols: 1, rows });
 export const SCI_MODELS = list(
   { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },

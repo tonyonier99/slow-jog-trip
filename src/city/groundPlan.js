@@ -2,6 +2,7 @@
 import { GROUND } from "./groundConfig.js";
 import { ROADS } from "./cityConfig.js";
 import { insideRing, openRing } from "./planMath.js";
+import { insetNear } from "./groundField.js";
 
 const roadWidth = (road) => road.width ?? ROADS[road.class]?.width ?? ROADS.path.width;
 
@@ -25,12 +26,15 @@ function inwardAt(ring, [ax, az], [bx, bz]) {
 
 const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4, deep: 5, rubble: 6, masonry: 7, named: 8, painted: 9 });
 
-function edgeSamples(a, b, inward, heightAt) {
-  const { minDrop, step, outside, inset, highProbe } = GROUND.terraceWall;
+function edgeSamples(a, b, inward, heightAt, ends) {
+  const { minDrop, step, outside, highProbe } = GROUND.terraceWall;
   const count = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
   return Array.from({ length: count + 1 }, (_, k) => {
     const [x, z] = [a[0] + ((b[0] - a[0]) * k) / count, a[1] + ((b[1] - a[1]) * k) / count];
-    const high = heightAt(x + inward[0] * (inset + highProbe), z + inward[1] * (inset + highProbe));
+    // ledge.ends[].inset：窄端頭牆內不墊高的那條帶與量高處跟著縮：見 docs/技術規範.md 第 9 節第 144 條。
+    const inset = insetNear(ends, x, z);
+    const probe = inset + highProbe * (inset / GROUND.terraceWall.inset);
+    const high = heightAt(x + inward[0] * probe, z + inward[1] * probe);
     const low = heightAt(x - inward[0] * outside, z - inward[1] * outside);
     return { x, z, high, low, walled: Math.abs(high - low) > minDrop };
   });
@@ -40,13 +44,13 @@ function edgeSamples(a, b, inward, heightAt) {
 const NO_WALL = "none";
 
 export function ledgeEdges(ledges, heightAt) {
-  return ledges.flatMap(({ ring, faces = [], rail = false, coping = true }) => {
+  return ledges.flatMap(({ ring, faces = [], rail = false, coping = true, ends }) => {
     const open = openRing(ring);
     return open.flatMap((a, index) => {
       if (faces[index] === NO_WALL) return [];
       const b = open[(index + 1) % open.length];
       const inward = inwardAt(open, a, b);
-      return [{ inward, rail, coping, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt) }];
+      return [{ inward, rail, coping, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt, ends) }];
     });
   });
 }

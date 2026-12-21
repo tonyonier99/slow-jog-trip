@@ -27,12 +27,15 @@ export const BLOCK_COLORS = Object.freeze({
   flagstone: 0xc2beb4,
   kerbBrick: 0x8a5444,
   redColumn: 0xb0544a,
+  hexInfill: 0xb07a63,
+  hexGlass: 0x3e4b52,
 });
 
 // 第 143 條：綜合大樓淺綠玻璃圓柱樓梯間（不投影）、入口白色小磁磚圓柱。
 export const BLOCK_SKINS = Object.freeze({
   brickTile: Object.freeze({ texture: "brick_4", meters: 0.75, gain: 1.05, normal: 2.4 }),
   glassGreen: Object.freeze({ texture: null, meters: 1, roughness: 0.22, gain: 1.0, shadow: false }),
+  hexGlass: Object.freeze({ texture: null, meters: 1, roughness: 0.25, gain: 1.0, shadow: false }),
   tileColumn: Object.freeze({ texture: "tw_small_tile", meters: 0.9, gain: 1.25 }),
   // 第 143 條：中庭草地、樹穴碎石、亂石鋪面（貼地、不投影）。
   courtLawn: Object.freeze({ texture: "grass_006", meters: 2.4, roughness: 0.95, shadow: false }),
@@ -78,15 +81,18 @@ export const ARCADE_BLOCK = Object.freeze({
     top: 12.05,
     rows: 4,
     pitch: 3.1,
-    base: 1.3,
-    width: 3.3,
-    height: 2.2,
+    // 規則見 docs/技術規範.md 第 9 節第 146 條（科學館六角窗板）。
+    base: 1.4,
+    width: 3.4,
+    height: 2.5,
     tip: 0.55,
-    every: 3.9,
+    peak: 0.32,
+    every: 3.8,
     margin: 2.2,
     thick: 0.45,
     panelEvery: 3,
-    window: Object.freeze({ width: 2.3, height: 1.45, frame: 0.07, mullions: 2, proud: 0.05 }),
+    infill: Object.freeze({ material: "hexInfill", proud: 0.02 }),
+    window: Object.freeze({ width: 2.4, height: 1.5, frame: 0.07, mullions: 2, proud: 0.05, glass: "hexGlass" }),
   }),
 });
 

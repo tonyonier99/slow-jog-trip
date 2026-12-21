@@ -75,6 +75,16 @@ function stairHousePieces({ at, size, yaw, levels }, storey) {
   return [piece("wallGrey", geometry)];
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 146 條（綜合大樓頂樓退縮：屋頂上再一層往內退的量體、兩長面一排小方窗、頂上深色壓簷）。
+function penthousePieces({ at, size, yaw, levels, paint, coping, windows }, storey) {
+  const [wide, tall, deep] = size;
+  const columns = Math.max(1, Math.floor(wide / windows.every));
+  const us = Array.from({ length: columns }, (_, k) => -wide / 2 + (wide * (k + 0.5)) / columns);
+  const panes = [-1, 1].flatMap((side) => us.map((u) => box(windows.material, [windows.size, windows.size, windows.proud * 2], [u, windows.lift, side * deep / 2])));
+  const local = [box(paint, size, [0, 0, 0]), box(coping.material, [wide + coping.out * 2, coping.thick, deep + coping.out * 2], [0, tall, 0]), ...panes];
+  return local.map((item) => piece(item.material, item.geometry.clone().rotateY(yaw).translate(at[0], levels * storey, at[1])));
+}
+
 function porchPieces({ corridor, share, width, reach, low, thick, column, inset, sides, paint, columnPaint }, facades) {
   const frame = frameOf(facades.corridors[corridor]);
   const middle = frame.length * share;
@@ -94,6 +104,7 @@ export function facadePieces(venueId) {
     ...facades.roofRails.flatMap((spec) => roofRailPieces(spec, facades.storey)),
     ...facades.tanks.flatMap((spec) => tankPieces(spec, facades, facades.storey)),
     ...facades.stairHouses.flatMap((spec) => stairHousePieces(spec, facades.storey)),
+    ...(facades.penthouses ?? []).flatMap((spec) => penthousePieces(spec, facades.storey)),
   ];
 }
 

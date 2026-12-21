@@ -6,9 +6,13 @@ import { faceBox } from "./schoolFaces.js";
 import { hallFrame } from "./schoolFrontPlan.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 143 條（科學館校內面蜂巢六角框：整面一塊有厚度的框板，六角洞裡露出後面的磚紅牆，兩格一窗）。
-function hexPoints([cx, cy], { width, height, tip }) {
+// 規則見 docs/技術規範.md 第 9 節第 146 條（peak）。
+function hexPoints([cx, cy], { width, height, tip, peak }) {
   const [half, low, high] = [width / 2, cy - height / 2, cy + height / 2];
-  return [[cx - half, cy], [cx - half + tip, low], [cx + half - tip, low], [cx + half, cy], [cx + half - tip, high], [cx - half + tip, high]].map(([x, y]) => new THREE.Vector2(x, y));
+  const corners = peak
+    ? [[cx - half, low + peak], [cx, low], [cx + half, low + peak], [cx + half, high - peak], [cx, high], [cx - half, high - peak]]
+    : [[cx - half, cy], [cx - half + tip, low], [cx + half - tip, low], [cx + half, cy], [cx + half - tip, high], [cx - half + tip, high]];
+  return corners.map(([x, y]) => new THREE.Vector2(x, y));
 }
 
 export function hexCells(length, hex) {
@@ -27,11 +31,11 @@ function latticeGeometry(length, hex, cells) {
   return mergeVertices(geometry);
 }
 
-function windowPieces(face, [u, y], { width, height, frame, mullions, proud }) {
+function windowPieces(face, [u, y], { width, height, frame, mullions, proud, glass = "glass" }) {
   const [left, right, low, high] = [u - width / 2, u + width / 2, y - height / 2, y + height / 2];
   const bars = Array.from({ length: mullions }, (_, index) => left + ((index + 1) * width) / (mullions + 1));
   return [
-    faceBox("glass", face, [left, right], [low, high], [0, proud]),
+    faceBox(glass, face, [left, right], [low, high], [0, proud]),
     faceBox("frameWhite", face, [left - frame, right + frame], [high, high + frame], [0, proud * 2]),
     faceBox("frameWhite", face, [left - frame, right + frame], [low - frame, low], [0, proud * 2]),
     ...bars.map((x) => faceBox("frameWhite", face, [x - frame / 2, x + frame / 2], [low, high], [0, proud * 2])),
@@ -59,5 +63,6 @@ export function hexNameMesh(hall, name, hex) {
 export function hexFacePieces(face, length, depth, hex) {
   const cells = hexCells(length, hex);
   const lattice = piece("hexFrame", latticeGeometry(length, hex, cells).translate(0, 0, depth));
-  return [lattice, ...cells.filter(({ panel }) => !panel).flatMap(({ at }) => windowPieces(face, at, hex.window))];
+  const infill = hex.infill ? [faceBox(hex.infill.material, face, [0, length], [0, hex.top], [0, hex.infill.proud])] : [];
+  return [lattice, ...infill, ...cells.filter(({ panel }) => !panel).flatMap(({ at }) => windowPieces(face, at, hex.window))];
 }

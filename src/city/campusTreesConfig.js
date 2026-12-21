@@ -10,6 +10,8 @@ const JUNIPER_SCALE = 0.9;
 const juniper = (x, z) => tree(x, z, "juniper", JUNIPER_SCALE);
 const WENHWA_CONIFERS = Object.freeze([[-274, 117, 0.95], [-274, 123, 0.85], [-274, 129, 1.0], [-274, 175, 0.9], [-273, 180, 0.95]]);
 const slimBroadleaf = (x, z, scale) => Object.freeze({ ...tree(x, z, "canopy", scale), squash: SLIM_BROADLEAF_SQUASH });
+// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：種在鋪面上的樹加水泥框樹穴（cities.js 的 treePitLooks.plaza）。
+const pitted = (spec) => Object.freeze({ ...spec, pit: "plaza" });
 // 見 docs/技術規範.md 第 9 節第 139 條「人言平台」：兩棵圓冠樹原本種在平台南牆線上（z 195），退到牆前地面；東邊那棵讓開台階口（x −60.5～−49.5）。
 const RENYAN_FRONT_TREE_Z = 198.8;
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。
@@ -40,12 +42,12 @@ const LAWN_INNER_TREES = Object.freeze([
 const PHOTO_TREES = Object.freeze([
   tree(45.5, 215, "banyan", 0.85),
   tree(57.5, 215.5, "banyan", 0.8),
-  ...[2, 14, 26].map((x) => tree(x, 135.3, "banyan", 1.3)),
-  ...[[-180, 13, 1.9], [-172, 12.4, 2.05], [-164, 13.3, 1.8], [-147, 12.6, 2.0]].map(([x, z, scale]) => slimBroadleaf(x, z, scale)),
-  tree(-140, 13.2, "araucaria", 0.9),
+  ...[2, 14, 26].map((x) => pitted(tree(x, 135.3, "banyan", 1.3))),
+  ...[[-180, 13, 1.9], [-172, 12.4, 2.05], [-164, 13.3, 1.8], [-147, 12.6, 2.0]].map(([x, z, scale]) => pitted(slimBroadleaf(x, z, scale))),
+  pitted(tree(-140, 13.2, "araucaria", 0.9)),
   ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
   // 見 docs/技術規範.md 第 9 節第 121 條「缺的樹」：B37 工學館西側大榕樹；B32 建築館西側綠帶的松樹與龍柏（龍柏用 pine 收窄，推測）。位置照照片推測。
-  tree(-182, 160, "banyan", 1.4),
+  pitted(tree(-182, 160, "banyan", 1.4)),
   // 見 docs/技術規範.md 第 9 節第 123 條「松柏」：逢甲沒有載入 pine 組（treeConfig.js 的 PLANT_KITS.local.pine 只有美崙山），所以 pine 會隨機換成行道樹組，遠看是闊葉樹；A09、A10、B43 文華路綠籬後是層狀枝的高針葉樹，3 棵松樹改用已載入的南洋杉組，並沿綠籬補 5 棵；3 棵龍柏照舊（建築館西三角形預算）。
   ...[[-274.5, 137, 0.85], [-274.5, 147, 0.8], [-274, 163, 0.9], ...WENHWA_CONIFERS].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
   ...[[-273.5, 141.5], [-274.5, 152], [-274, 166]].map(([x, z]) => juniper(x, z)),

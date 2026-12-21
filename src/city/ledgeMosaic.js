@@ -131,7 +131,7 @@ const artStyles = (K, sink) =>
   K.art
     ? `
   else if ( style == 8 ) { ${artTone(K.art, sink, 0, K.art.nameLength)} }
-  else if ( style == 9 ) { ${artTone(K.art, sink, 0.5, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)}; }`
+  else if ( style == 9 ) { ${artTone(K.art, sink, 0.5, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)};${K.art.mural.grout ? ` groutTone = ${rgb(K.art.mural.grout.color)}; groutMix = ${f(K.art.mural.grout.mix)};` : ""} }`
     : "";
 
 function muralTone({ colors: C, mural: M }) {
@@ -184,6 +184,8 @@ export function mosaicColor(look, skin, weather, sink) {
   float square = 0.0;
   float tileSize = ${f(T.square)};
   float plain = 0.0;
+  vec3 groutTone = ${rgb(C.grout)} * 0.55;
+  float groutMix = 0.6;
   int style = int( vMosaic.w + 0.5 );
   if ( style == 0 ) { ${waveTone(look, K)} }
   else if ( style == 1 ) { ${tipTone(look)} tone *= plasterGrain; }
@@ -197,7 +199,7 @@ export function mosaicColor(look, skin, weather, sink) {
   float fine = 1.0 - smoothstep( 0.25, 0.7, length( fwidth( broken ) ) );
   float grout = mosaicGrout( vMosaic.xy, tileSize, ${f(look.grout)} ) * square * ( 1.0 - plain ) * fine;
   float jitter = ( mosaicHash( floor( broken ) ) - 0.5 ) * ${f(look.speckle * 2)} * ( 1.0 - plain ) * square;
-  tone = mix( tone + jitter, ${rgb(C.grout)} * 0.55, grout * 0.6 );
+  tone = mix( tone + jitter, groutTone, grout * groutMix );
   hwRelief += grout * ${f(K.relief.grout)};
   ${grimeGlsl(weather, { along: "vMosaic.x", up: `(vMosaic.y - ${f(sink)})`, fromTop: "(vMosaic.z - vMosaic.y)", target: "tone" })}
   diffuseColor.rgb *= tone;

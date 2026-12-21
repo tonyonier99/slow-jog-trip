@@ -12,7 +12,8 @@ export const WALL_WEATHER = Object.freeze({
 
 export const WALL_SKIN = Object.freeze({
   plaster: Object.freeze({ texture: "white_stucco_02", tile: 4.5, mean: 0.62, depth: 0.3 }),
-  pebble: Object.freeze({ texture: "river_small_rocks", tile: 1.2, mean: 0.36, contrast: 1.0 }),
+  // 牆腳洗石子帶改用水泥嵌卵石貼圖（原本河石貼圖近看像塑膠顆粒）：見 docs/技術規範.md 第 9 節第 144 條。
+  pebble: Object.freeze({ texture: "pebble_embedded_concrete", tile: 0.9, mean: 0.27, contrast: 0.8 }),
   stone: Object.freeze({ texture: "japanese_stone_wall", tile: 2.2, tint: 0xaba9a1, gain: 2.2 }),
   bands: Object.freeze({
     period: 18, segment: 9, paint: 0.92, chip: 0.05, chipDepth: 0.16,
@@ -25,7 +26,8 @@ export const WALL_SKIN = Object.freeze({
   // C28 民宅院子的亂石砌擋土牆（見 docs/技術規範.md 第 9 節第 132 條）。
   masonry: Object.freeze({
     course: 0.42, tilt: 0.6, wander: 2.6, sizes: pair(1.1, 1.9), seam: 0.025, mortar: 0x9a968b,
-    tint: 0xb3aea2, gain: 1.95, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.25,
+    // 第 147 條：relief 0.25→0.1（路口石島在大太陽下近看一片黑白雜點）。
+    tint: 0xb3aea2, gain: 1.95, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.1,
     weep: Object.freeze({ every: 2.2, at: 0.38, radius: 0.045, color: 0x1b1a18, reach: 0.45, stain: 0.35 }),
     weeds: Object.freeze({ scale: 1.6, from: 0.35, edge: 0.12, reach: 0.9, dark: 0x2f3a20, light: 0x5d6b3a }),
   }),
@@ -34,7 +36,8 @@ export const WALL_SKIN = Object.freeze({
   dim: pair(0.86, 1.0),
   dimScale: 0.12,
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
-  relief: Object.freeze({ plaster: 0, pebble: 0.6, stone: 1.2, grout: -0.3 }),
+  // stone 凹凸減半（北側石牆斜看一片雜訊）：見 docs/技術規範.md 第 9 節第 144 條。
+  relief: Object.freeze({ plaster: 0, pebble: 0.6, stone: 0.6, grout: -0.3 }),
   // 第二輪材質（見 docs/技術規範.md 第 9 節第 116 條）：施工縫每 10 公尺、牆頂崩角、牆腳濕痕、素面牆雨痕。
   aged: Object.freeze({
     joint: Object.freeze({ every: 10, width: 0.02, depth: 0.35, relief: 0.4, runWidth: 0.14, runReach: 1.1, runDepth: 0.3 }),
@@ -47,7 +50,8 @@ export const WALL_SKIN = Object.freeze({
 
 export const HILL_ASPHALT = Object.freeze({
   narrow: pair(2.6, 3.4),
-  street: 0.35,
+  // 新興路等大路的舊化與補丁加重（近看太新太勻）：見 docs/技術規範.md 第 9 節第 144 條。
+  street: 0.55,
   fade: pair(14, 40),
   grey: 0.35,
   oxide: 0xaaaaa6,
@@ -58,7 +62,7 @@ export const HILL_ASPHALT = Object.freeze({
   clear: Object.freeze([Object.freeze({ at: pair(-102, 40), radius: 19 }), Object.freeze({ at: pair(-97, 71), radius: 15 }), Object.freeze({ at: pair(-75, 89), radius: 12 })]),
   moss: Object.freeze({ scale: 0.6, depth: 0.55, color: 0x4b5530 }),
   // 補丁（長方形、較新較黑、邊一圈接縫）與灌瀝青的裂縫（黑亮細線），見 docs/技術規範.md 第 9 節第 116 條。
-  patches: Object.freeze({ cell: 9, size: pair(1.2, 3.2), share: 0.22, seam: 0.06, color: 0x4f4d49, depth: 0.5, seamDepth: 0.35 }),
+  patches: Object.freeze({ cell: 9, size: pair(1.2, 3.2), share: 0.32, seam: 0.06, color: 0x4f4d49, depth: 0.5, seamDepth: 0.35 }),
   // 灌縫寬度與霧面：見 docs/技術規範.md 第 9 節第 126 條。
   sealed: Object.freeze({ scale: 0.32, width: 0.04, from: 0.55, patch: 0.07, lane: 1.3, color: 0x1c1c1c, depth: 0.8, roughness: 0.95 }),
 });
@@ -109,11 +113,12 @@ export const RAIL_SKIN = Object.freeze({
 // 小物四種材質：見 docs/技術規範.md 第 9 節第 87 條。
 export const PROP_SKINS = Object.freeze({
   concrete: Object.freeze({ ...SURFACE_GRIME, roughness: 0.85, metalness: 0 }),
-  wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.1, mean: 0.29, depth: 0.85, relief: 0.6, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45) }),
-  stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.7, relief: 0.8 }, { roughness: 0.78, metalness: 0, topMoss: 0.45 }),
+  // 第 147 條：涼亭木料與石桌椅的細紋減淡、凹凸只在 3 公尺內且變小，中距離不再滿是雜點。
+  wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.8, mean: 0.29, depth: 0.4, relief: 0.2, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45), bump: Object.freeze({ depth: 0.07, fade: pair(1.5, 3) }) }),
+  stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.35, relief: 0.3 }, { roughness: 0.78, metalness: 0, topMoss: 0.45, bump: Object.freeze({ depth: 0.2, fade: pair(1.5, 3) }) }),
   // C28 院子擋土牆頂的水泥矮牆：細紋淡、凹凸小（見 docs/技術規範.md 第 9 節第 132 條）。
   parapet: skin("props-parapet", RAIL_GRIME, { roughness: 0.88, metalness: 0, topMoss: 0.4, weather: calmer(0.45), bump: Object.freeze({ depth: 0.15, fade: pair(3, 9) }) }),
-  metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3) }),
+  metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3), bump: Object.freeze({ depth: 0.1, fade: pair(1.5, 3) }) }),
 });
 
 const slab = (size, jointDepth) => Object.freeze({
@@ -142,11 +147,13 @@ export const SHRINE_PLASTER = Object.freeze({
   // 第 140 條：env 1.9→2.5（簷下牆仍比照片暗）。
   plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 2.4, env: 2.5, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.15, relief: 0.15 }, { weather: calmer(0.2), topMoss: 0.2, bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
-  rampStone: Object.freeze({ texture: "concrete_floor_01", tint: 0x74867a, meters: 2.4 }),
+  // 第 147 條：中間御路石改白色花崗石＋近看石紋凹凸，不再是一片平的米色板。
+  rampStone: Object.freeze({ texture: "white_stucco_02", tint: 0xe2ded3, meters: 2.4, grime: skin("shrine-ramp", { texture: "concrete_wall_007", tile: 3.2, mean: 0.5, depth: 0.3, relief: 0.6 }, { weather: calmer(0.3), topMoss: 0.25, bump: Object.freeze({ depth: 0.3, fade: pair(3, 10) }) }) }),
   lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),
   green: Object.freeze({ texture: "white_stucco_02", tint: 0x3f7a72, meters: 1.2 }),
   soffit: Object.freeze({ texture: "white_stucco_02", tint: 0x34504c, meters: 1.2 }),
-  lawnBank: Object.freeze({ texture: "grass_006", tint: 0xb2c27c, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.5, relief: 0.3 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.2, fade: pair(3, 9) }) }) }),
+  // 第 147 條：草坡的凹凸與深淺減半，近看不再像起毛的地毯。
+  lawnBank: Object.freeze({ texture: "grass_006", tint: 0xb2c27c, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.3, relief: 0.15 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.08, fade: pair(3, 9) }) }) }),
 });
 
 export const HOUSE_WEAR_LOOK = Object.freeze({

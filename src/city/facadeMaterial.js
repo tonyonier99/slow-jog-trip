@@ -74,6 +74,8 @@ ${ROW_HEAD}
 ${GROUND_FRAGMENT_HEAD}
 `;
 
+// 見 docs/技術規範.md 第 9 節第 145 條「白牆直條紋」。
+export const WALL_STREAK = "0.2 * smoothstep(0.58, 0.9, streak)";
 const FRAGMENT_COLOR = `${VARY_BASE}
 if (vFacade.x > 0.0) {
   float bays = floor(vFacade.x / ${FACADE.bay.toFixed(2)});
@@ -84,7 +86,7 @@ if (vFacade.x > 0.0) {
   float grimeBase = smoothstep(0.0, 1.8, vWall.y + (vnoise(vec2(vWall.x * 0.7 + vSeed, 3.0)) - 0.5) * 1.4);
   diffuseColor.rgb *= mix(0.6, 1.0, grimeBase);
   float streak = vnoise(vec2(vWall.x * 4.5 + vSeed * 3.0, vWall.y * 0.22));
-  diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.58, 0.9, streak);
+  diffuseColor.rgb *= 1.0 - ${WALL_STREAK};
   diffuseColor.rgb *= 0.88 + 0.22 * vnoise(vWall.xy * 0.3 + vSeed);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.9, 0.8), 0.5 * smoothstep(0.62, 0.95, vnoise(vWall.xy * vec2(0.5, 0.9) + vSeed * 7.0)) * (1.0 - grimeBase * 0.6));
   ${WALL_PATCH}
