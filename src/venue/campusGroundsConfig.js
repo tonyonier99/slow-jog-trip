@@ -1,4 +1,4 @@
-import { RENYAN_PLAZA_DRESS } from "./campusPlazaConfig.js";
+import { RENYAN_DAIS, RENYAN_PLAZA_DRESS } from "./campusPlazaConfig.js";
 import { liftHeight } from "../city/campusMassConfig.js";
 // 見 docs/技術規範.md 第 9 節第 90 條：學思樓 12 層後，直書樓名移到樓梯塔上段。
 const XUESI_NAME_LIFT = 32;
@@ -32,6 +32,7 @@ export const GROUND_LOOK = Object.freeze({
   boardFace: look(0xd8d6ce, 0.6, null),
   pondWater: look(0x2a3320, 0.82, null, { metalness: 0 }),
   timber: look(0x4a3b30, 0.7, null, { texture: "dark_wooden_planks", meters: 1.5, gain: 0.9 }),
+  redTimber: look(0x8a4632, 0.7, null, { texture: "dark_wooden_planks", meters: 1.2, gain: 1.15 }),
   roofTile: look(0x5b5c5a, 0.8, null, { texture: "grey_roof_tiles", meters: 1.6, gain: 0.95 }),
   slab: look(0x7a5045, 0.82, null, { texture: "granite_tile_04", meters: 1.4, gain: 1.15, flat: true }),
   pebble: look(0xcbc9c1, 0.9, null, { texture: "pebble_embedded_concrete", meters: 1.1, gain: 1.25, flat: true }),
@@ -53,6 +54,8 @@ export const GROUND_LOOK = Object.freeze({
 export const LAKE_DRESS = Object.freeze({
   corridor: Object.freeze({ post: 0.2, height: 2.75, every: 2.9, beam: 0.24, roof: Object.freeze({ out: 0.45, thick: 0.22 }) }),
   deck: Object.freeze({ height: 0.14, material: "granite" }),
+  // 見 docs/技術規範.md 第 9 節第 136 條「春雨塘棚架」（尺寸照照片目測推測）。
+  pergola: Object.freeze({ post: 0.16, height: 2.6, every: 3, beam: 0.16, slat: Object.freeze([0.06, 0.14]), slatEvery: 0.4, deck: Object.freeze({ height: 0.15, out: 0.5 }), look: "redTimber", deckLook: "timber" }),
   stones: Object.freeze({ every: 3.2, keep: 0.36, inset: Object.freeze([0.8, 3.2]), size: Object.freeze([0.45, 0.95]), squash: 0.5, rough: 0.28, above: 0.3, segments: Object.freeze([9, 6]), detail: 1, stretch: Object.freeze([0.8, 1.35]), materials: Object.freeze(["shoreRock", "shoreRockDark"]), tilt: 0, run: 1, gaps: 0 }),
   edgeStones: Object.freeze({ every: 0.55, keep: 0.85, inset: Object.freeze([0.1, 0.55]), size: Object.freeze([0.28, 0.6]), squash: 0.7, rough: 0.22, stretch: Object.freeze([0.75, 1.35]), detail: 1, above: 0.5, tilt: 0.5, materials: Object.freeze(["shoreRock", "shoreRockDark"]), run: 4, gaps: 0.78, salt: 70000 }),
   // 見 docs/技術規範.md 第 9 節第 133 條「春雨塘岸石」：學校新聞照片是大塊扁平的淺米色石，改大、改扁、改淺色。
@@ -233,17 +236,24 @@ export const GROUND_SITES = Object.freeze({
     },
     {
       view: 130,
+      // 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：廣場墊高後，廣場上的門廊、名牆、花台、長椅、燈、綠籬整組跟著抬高。
+      rise: RENYAN_DAIS.height,
       porches: list({ at: at(-52.15, 141.2), yaw: SOUTH }),
       nameWalls: list({ at: at(-63.5, 167.5), yaw: SOUTH }),
-      hedges: list({ line: Object.freeze([at(-78.5, 143.2), at(-57.5, 142.9)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-46.8, 142.8), at(-26, 142.5)]), scale: 0.75, lift: 0 }),
+      hedges: list({ line: Object.freeze([at(-78.5, 143.2), at(-57.5, 142.9)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-46.8, 142.8), at(-26, 142.5)]), scale: 0.75, lift: 0 }, RENYAN_DAIS.hedge),
       planters: RENYAN_PLAZA_PLANTERS,
       ...RENYAN_PLAZA_DRESS,
-      lights: list({ at: at(-52.15, 143.4), y: 2.9 }),
+      lights: list({ at: at(-52.15, 143.4), y: 2.9 + RENYAN_DAIS.height }),
     },
     { view: 140, pavilions: list({ at: at(-196, -54), yaw: SOUTH }) },
     { view: 75, lakeDress: list({ venue: "fengchia", rings: Object.freeze([0, 1]), corridor: Object.freeze({ from: at(-199.2, -57.4), to: at(-199.2, -80.5), width: 2.6 }), deck: Object.freeze({ ring: Object.freeze([at(-197.6, -70.1), at(-189.2, -70.1), at(-189.2, -62.5), at(-197.6, -62.5)]) }) }) },
     // 見 docs/技術規範.md 第 9 節第 110 條：春雨塘自己一個場地（原本跟學思湖同一個場地，走到春雨塘時看不到它的荷葉與岸邊）。
-    { view: 75, lakeDress: list({ venue: "fengchia", rings: Object.freeze([2]), spot: at(37.8, 243) }) },
+    {
+      view: 75,
+      lakeDress: list({ venue: "fengchia", rings: Object.freeze([2]), spot: at(37.8, 243), pergola: Object.freeze({ from: at(19.5, 229.5), to: at(28.5, 229.5), width: 3 }) }),
+      stops: Object.freeze([19.5, 22.5, 25.5, 28.5].flatMap((x) => [at(x, 228), at(x, 231)])),
+      stepPads: list({ at: at(24, 229.5), yaw: 0, x: Object.freeze([-5.1, 5.1]), z: Object.freeze([-2, 2]), low: 0.15, high: 0.15, steps: 0, lowSide: 1 }),
+    },
     { view: 120, plates: list({ key: "qiuName", at: at(-93.5, 274.16), yaw: NORTH }), lawnDress: list({ circles: list({ at: at(-86.5, 252.7), radius: 2.3 }), stones: list({ from: at(-98.3, 250.2), to: at(-89.3, 252), count: 7 }), paths: NONE_LIST }), hedges: list({ line: Object.freeze([at(-123.5, 275.1), at(-102.5, 275.1)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-84.5, 275.1), at(-63.5, 275.1)]), scale: 0.75, lift: 0 }) },
     { view: 120, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: list({ line: Object.freeze([at(-100, 27), at(-136, 61), at(-181, 101)]), width: 1.1, seed: 3 }, { line: Object.freeze([at(-96.5, 80), at(-128, 95), at(-140, 105.5)]), width: 0.9, seed: 41 }) }) },
     // 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」（B52：草坪上一叢塊石＋一列踏石，位置推測）。

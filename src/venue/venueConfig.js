@@ -194,7 +194,8 @@ export const VENUES = Object.freeze({
       item("cones", [-20, 22], -90, { count: 5, gap: 5 }),
       item("flagpole", [-5.1, OUTER + 8.8], 0),
     ]),
-    palms: Object.freeze(row([-92, OUTER + 8.8], [92, OUTER + 8.8], 19)),
+    // 規則見 docs/技術規範.md 第 9 節第 138 條（193 縣道椰子樹靠路緣）。
+    palms: Object.freeze(row([-92, OUTER + 10.3], [92, OUTER + 10.3], 19)),
     people: Object.freeze({
       joggers: 7,
       walkers: 7,

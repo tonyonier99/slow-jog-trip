@@ -12,6 +12,8 @@ const MAP_ANCHOR = "#include <map_fragment>";
 // CITY.peopleFarFade：這張圖路人換簡化身體的距離（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEOPLE_FAR.fade。
 const FADE = CITY.peopleFarFade ?? PEOPLE_FAR.fade;
 const [FADE_FROM, FADE_TO] = FADE;
+// CITY.peopleFarCoarse：這張圖更遠處換更粗的簡化身體（見 docs/技術規範.md 第 9 節第 138 條）；沒設定就不換。
+const COARSE = CITY.peopleFarCoarse ?? null;
 const FADE_VERTEX = `vFarFade = smoothstep(${FADE_FROM.toFixed(1)}, ${FADE_TO.toFixed(1)}, distance(modelMatrix[3].xyz, cameraPosition));`;
 const NEAR_KEEP = "if (vFarFade > plantBayer(gl_FragCoord.xy)) discard;";
 const FAR_KEEP = "if (vFarFade <= plantBayer(gl_FragCoord.xy)) discard;";
@@ -82,6 +84,7 @@ function shapeOf(character) {
   const parts = meshes.map(({ geometry, material }) => ({ geometry, map: material.map, color: material.color.clone(), mask: character.masks[material.name] ?? null }));
   const base = {
     geometry: farGeometry(parts, PEOPLE_FAR),
+    coarse: COARSE ? farGeometry(parts, { ...PEOPLE_FAR, cell: COARSE.cell, uvCell: COARSE.uvCell }) : null,
     parts,
     masked: parts.flatMap((item, slot) => (item.mask ? [slot] : [])),
     roughness: meshes[0].material.roughness,
@@ -106,7 +109,7 @@ export function farBodyFor(model, character, colors) {
   far.boundingSphere = shape.sphere.clone();
   far.visible = false;
   near[0].parent.add(far);
-  return Object.freeze({ near: Object.freeze(near), far });
+  return Object.freeze({ near: Object.freeze(near), far, fine: shape.geometry, coarse: shape.coarse });
 }
 
 function showFar(body, distance, shadowed) {
@@ -118,6 +121,7 @@ function showFar(body, distance, shadowed) {
   });
   body.far.visible = distance > from - PEOPLE_FAR.margin;
   body.far.castShadow = shadowed && distance >= to;
+  if (body.coarse) body.far.geometry = distance > COARSE.beyond ? body.coarse : body.fine;
 }
 
 export function placeBody(body, model, sight, shadowWanted) {

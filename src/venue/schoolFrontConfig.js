@@ -51,6 +51,8 @@ export const GYM_HALL = Object.freeze({
   clerestory: Object.freeze({ low: 6.4, high: 8.6, inset: 1.2, out: 0.06, mullionEvery: 2, mullion: 0.09 }),
   windows: Object.freeze({ low: 1.3, high: 2.8, width: 3, out: 0.05, every: 6.2 }),
   doors: Object.freeze({ width: 3.2, height: 3.1, out: 0.06 }),
+  // 規則見 docs/技術規範.md 第 9 節第 138 條（體育館兩端山牆：門兩側一樓窗、上段一條高窗帶、門框與窗框）。
+  ends: Object.freeze({ windows: Object.freeze({ low: 1.3, high: 2.8, width: 3, every: 6.2, doorClear: 3.5 }), band: Object.freeze({ low: 6.4, high: 8.6, inset: 3.1, mullionEvery: 2 }), frame: 0.1, out: 0.06 }),
 });
 
 export const POOL_HALL = Object.freeze({

@@ -36,6 +36,8 @@ export const PROPS = Object.freeze({
   blockRack: Object.freeze({ length: 1.6, depth: 0.5, height: 1, shelves: Object.freeze([0.15, 0.6]), perShelf: 4, tube: 0.04, shelf: 0.03, margin: 0.2, rail: Object.freeze([0.1, 0.04]), pedal: Object.freeze([0.12, 0.14, 0.14]), footprint: 0.45 }),
   bin: Object.freeze({ radius: 0.28, height: 0.85, lid: 0.05, color: 0x2f7d4f, lidColor: 0x24563a, taper: Object.freeze([0.9, 1.05, 0.8]), footprint: 0.35 }),
   fountain: Object.freeze({ body: Object.freeze([0.4, 0.85, 0.4]), basin: Object.freeze([0.55, 0.08, 0.45]), spout: Object.freeze([0.015, 0.12]), footprint: 0.4 }),
+  // 規則見 docs/技術規範.md 第 9 節第 138 條（標準 400 公尺田徑場：障礙賽水池 3.66 公尺見方、橫木高 0.914、橫木 0.127 見方）。
+  waterJump: Object.freeze({ size: 3.66, rim: 0.2, lift: 0.04, water: 0x3e6d78, bar: 0.127, height: 0.914, leg: 0.08, stripes: 3, stripe: 0.2, footprint: 0.3 }),
   sign: Object.freeze({ width: 2.4, height: 0.4, panel: 1.1, bottom: 0.9, post: 0.05, depth: 0.04, panelColor: 0xf2f0ea, footprint: 0.2 }),
 });
 
@@ -56,7 +58,9 @@ export const PROP_SPOTS = Object.freeze({
   meilun: Object.freeze([
     spot("finishPost", [84.39 / 2, -(36.5 - 1)]),
     spot("finishPost", [84.39 / 2, -(OUTER + 1)]),
-    spot("cage", [-62, -18], 23),
+    // 規則見 docs/技術規範.md 第 9 節第 138 條（鐵餅護籠開口在圈心前 7 公尺；障礙賽水池在彎道一道內側）。
+    spot("cage", [-62, -18], 23, { wing: 7 }),
+    spot("waterJump", [59.2, 29.4], 150),
     spot("judges", [84.39 / 2, -(OUTER + 1.5)], 90),
     spot("hurdleCart", [-45, -(OUTER + 3.5)], 90),
     spot("blockRack", [-39, -(OUTER + 3)], 90),

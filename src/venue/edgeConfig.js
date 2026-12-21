@@ -34,7 +34,9 @@ export const PALISADE = Object.freeze({
   post: 0.08,
   rail: 0.06,
   railLifts: Object.freeze([0.12, 1.38]),
-  bars: Object.freeze({ color: 0x8d969b, pitch: 0.125, wire: 0.2, far: Object.freeze([0.25, 0.6]), opacity: 1, roughness: 0.5, metalness: 0.55, diagonal: false, bars: true }),
+  // 規則見 docs/技術規範.md 第 9 節第 138 條（D11～D14 鐵欄是米白色）。
+  frame: "white",
+  bars: Object.freeze({ color: 0xd6cfb2, pitch: 0.125, wire: 0.2, far: Object.freeze([0.25, 0.6]), opacity: 1, roughness: 0.5, metalness: 0.55, diagonal: false, bars: true }),
   radius: 0.35,
   stopEvery: 1,
 });
@@ -72,10 +74,10 @@ export const STAND_BACK = Object.freeze({
   eave: Object.freeze({ span: 32, from: 10.7, depth: 2.2, lift: 10, thick: 0.32, fascia: 0.75, rafterEvery: 1.3, rafter: Object.freeze([0.24, 0.6]), material: "terraceShade", face: "concrete" }),
   planters: Object.freeze([span(8.5, 20), span(-20, -8.5)]),
   shelter: Object.freeze({ from: 9, to: 24, reach: 2.1, high: 2.45, low: 2.1, ribs: 6, rib: 0.06, material: "archDark" }),
-  // 看台背面兩翼的大看板（街景 D01／D04「活力飛揚・精彩花蓮」、D03「花蓮」），只寫字不畫圖，規則見第 108 條。
+  // 看台背面兩翼的大看板，只寫字不畫圖，規則見第 108 條；東北翼改成同一句，見第 138 條。
   banners: Object.freeze([
     Object.freeze({ text: "活力飛揚・精彩花蓮", x: 15.5, lift: 3.6, size: Object.freeze([11, 1.7]), ground: 0xf1f0ea, ink: 0x2c5aa6, proud: 0.08 }),
-    Object.freeze({ text: "花蓮", x: -15.5, lift: 3.2, size: Object.freeze([5.2, 2.6]), ground: 0xf1f0ea, ink: 0x2c5aa6, proud: 0.08 }),
+    Object.freeze({ text: "活力飛揚・精彩花蓮", x: -15.5, lift: 3.6, size: Object.freeze([11, 1.7]), ground: 0xf1f0ea, ink: 0x2c5aa6, proud: 0.08 }),
   ]),
   planter: Object.freeze({ depth: 0.9, height: 0.42, rim: 0.12, shrubEvery: 1.6, shrubScale: 0.62, tints: Object.freeze([0x5f7a3e, 0x6b8442, 0x56703a]) }),
 });
@@ -119,7 +121,8 @@ export const EDGE = Object.freeze({
       Object.freeze({ road: "海岸路", from: 3.05, to: 14, clip: Object.freeze([100, 190, -260, -30]), grates: 11 }),
       Object.freeze({ road: "海岸路", from: 3.05, to: 6.95, clip: Object.freeze([-70, 100, -60, 125]) }),
     ]),
-    palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([87, 53.76]), height: 0.8, base: Object.freeze({ band: 0.45, stone: 0.97, depth: 0.5, cap: Object.freeze([0.55, 0.08]) }) }),
+    // 規則見 docs/技術規範.md 第 9 節第 138 條（東北段腰帶上面是素水泥）。
+    palisade: Object.freeze({ from: Object.freeze([-95, 53.76]), to: Object.freeze([87, 53.76]), height: 0.8, base: Object.freeze({ band: 0.45, stone: 0.97, depth: 0.5, cap: Object.freeze([0.55, 0.08]), plainTo: 0.566 }) }),
     // 規則見 docs/技術規範.md 第 9 節第 115 條。
     // 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島）。
     lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", tree: Object.freeze({ kit: "canopy", scale: 1.55, squash: 0.62 }), dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[93.85, -252.32], [113.31, -277.22], [94.4, -292.0], [74.93, -267.1]].map((point) => Object.freeze(point))) }) }),
@@ -155,20 +158,23 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([96.6, -215.1]), to: Object.freeze([141.6, -178.5]), every: 8, scale: 1.2, kit: "spread" }),
         Object.freeze({ from: Object.freeze([80.2, -195.0]), to: Object.freeze([125.1, -158.3]), every: 8, scale: 1.25, fullOnly: true, kit: "spread" }),
         Object.freeze({ from: Object.freeze([149.6, -204.2]), to: Object.freeze([137.0, -188.7]), every: 8, scale: 1.15, kit: "spread" }),
+        // 規則見 docs/技術規範.md 第 9 節第 138 條（體育館東側空地沿圍牆一排樹）。
+        Object.freeze({ from: Object.freeze([192.9, -134.4]), to: Object.freeze([214.7, -158.1]), every: 8, scale: 1.1, kit: "spread" }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -5.5, every: 7, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: -12, every: 9, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 6, every: 6.5, clip: Object.freeze([-40, 215, -90, 180]) }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 12.5, every: 8, clip: Object.freeze([-40, 215, -90, 180]), fullOnly: true }),
       ]),
+      // 規則見 docs/技術規範.md 第 9 節第 138 條（D08 樹叢加高、D02 綠籬連成一片）。
       shrubs: Object.freeze([
-        Object.freeze({ from: Object.freeze([-126.1, 44.1]), to: Object.freeze([-41.9, 110.1]), every: 1.9, scale: 1.45 }),
-        Object.freeze({ from: Object.freeze([-123.7, 41.1]), to: Object.freeze([-39.5, 107.1]), every: 2.3, scale: 1.8, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([-126.1, 44.1]), to: Object.freeze([-41.9, 110.1]), every: 1.9, scale: 2.0 }),
+        Object.freeze({ from: Object.freeze([-123.7, 41.1]), to: Object.freeze([-39.5, 107.1]), every: 2.3, scale: 2.6, fullOnly: true }),
         Object.freeze({ from: Object.freeze([109.5, -270.6]), to: Object.freeze([129.4, -295.6]), every: 1.1, scale: 1.4 }),
         Object.freeze({ from: Object.freeze([111.4, -270.2]), to: Object.freeze([133.6, -298.8]), every: 1.6, scale: 1.25, fullOnly: true }),
         Object.freeze({ from: Object.freeze([77.4, -228.5]), to: Object.freeze([96.6, -253.2]), every: 1.5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([71, -236.5]), to: Object.freeze([80, -248]), every: 2.4, scale: 1.2, fullOnly: true }),
         Object.freeze({ from: Object.freeze([167.1, -284.7]), to: Object.freeze([156.4, -271.7]), every: 1.4, scale: 1.1 }),
-        Object.freeze({ from: Object.freeze([-35.0, -78.4]), to: Object.freeze([-19.0, -98.8]), every: 1.4, scale: 0.95 }),
+        Object.freeze({ from: Object.freeze([-35.0, -78.4]), to: Object.freeze([-19.0, -98.8]), every: 0.8, scale: 0.95 }),
         Object.freeze({ from: Object.freeze([138.3, -246.2]), to: Object.freeze([151.3, -235.6]), every: 1.4, scale: 1.1, fullOnly: true }),
         Object.freeze({ from: Object.freeze([97.9, -209.4]), to: Object.freeze([120.2, -191.2]), every: 1.6, scale: 1.05, fullOnly: true }),
         Object.freeze({ road: "美崙海濱公園健走步道", offset: 2.9, every: 9, scale: 1.1, clip: Object.freeze([-40, 215, -90, 180]) }),

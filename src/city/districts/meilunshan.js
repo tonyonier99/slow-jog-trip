@@ -6,7 +6,8 @@ import { pushBarn } from "./chishang_shed.js";
 import { pushFrontAwning, pushHouseDress, pushHouseYard } from "./qijiaochuan_home.js";
 import { hinted } from "../houseKitParts.js";
 import { HOUSE_KIT } from "../houseKitConfig.js";
-import { XINXING_SOUTH as SOUTH } from "../meilunshanLook.js";
+import { COTTAGE_WINDOWS as WIN, XINXING_SOUTH as SOUTH } from "../meilunshanLook.js";
+import { frameOf, pushBox } from "../detailBuffers.js";
 import { SHRINE_ANNEX as ANNEX } from "../meilunshanShrine.js";
 import { QUALITY } from "../../quality.js";
 
@@ -39,8 +40,28 @@ function home(buffers, building) {
   pushHouseYard(buffers, building);
 }
 
+const WIN_FRAME = new THREE.Color(WIN.frame);
+const WIN_LOUVER = new THREE.Color(WIN.louver);
+
+function pushCottageWindow(buffers, frame, middle) {
+  const { width, sill, height, bar, proud, pane } = WIN;
+  const [left, right, top] = [middle - width / 2, middle + width / 2, sill + height];
+  pushBox(buffers, frame, [left, right], [sill, top], [0, pane], WIN_LOUVER);
+  [[left, left + bar], [right - bar, right], [middle - bar / 2, middle + bar / 2]].forEach((span) => pushBox(buffers, frame, span, [sill, top], [0, proud], WIN_FRAME));
+  [[sill, sill + bar], [top - bar, top]].forEach((rise) => pushBox(buffers, frame, [left, right], rise, [0, proud], WIN_FRAME));
+}
+
+function pushCottageWindows(buffers, building) {
+  building.edges.filter((edge) => edge.length >= WIN.minEdge).forEach((edge) => {
+    const frame = frameOf(edge);
+    const count = Math.max(1, Math.floor(edge.length / WIN.bay));
+    for (let index = 0; index < count; index += 1) pushCottageWindow(buffers, frame, ((index + 0.5) * edge.length) / count);
+  });
+}
+
 function cottage(buffers, building) {
   pushHouseDress(buffers, building);
+  pushCottageWindows(buffers, building);
 }
 
 function shed(buffers, building, look) {

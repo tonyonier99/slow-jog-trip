@@ -31,11 +31,23 @@ function post(at, top, look, colors) {
   return painted(new THREE.CylinderGeometry(look.radius, look.radius, top - base, look.sides).translate(at[0], (top + base) / 2, at[1]), colors.pole);
 }
 
+// 三角牌（triangle）用三邊的圓柱與圓，尖朝上，見 docs/技術規範.md 第 9 節第 137 條。
+function signBack(sign, width, height, faces) {
+  if (sign.triangle) return new THREE.CylinderGeometry(width / 2, width / 2, faces.thick, 3).rotateX(-Math.PI / 2);
+  if (sign.round) return new THREE.CylinderGeometry(width / 2, width / 2, faces.thick, faces.roundSides).rotateX(Math.PI / 2);
+  return new THREE.BoxGeometry(width, height, faces.thick);
+}
+
+function signShape(sign, width, height, faces) {
+  if (sign.triangle) return new THREE.CircleGeometry(width / 2, 3, Math.PI / 2);
+  return sign.round ? new THREE.CircleGeometry(width / 2, faces.roundSides) : new THREE.PlaneGeometry(width, height);
+}
+
 function signParts(sign, look, colors) {
   const [width, height] = sign.size;
   const ground = groundAt(...sign.at);
   const middle = ground + sign.bottom + height / 2;
-  const back = sign.round ? new THREE.CylinderGeometry(width / 2, width / 2, look.faces.thick, look.faces.roundSides).rotateX(Math.PI / 2) : new THREE.BoxGeometry(width, height, look.faces.thick);
+  const back = signBack(sign, width, height, look.faces);
   const top = ground + (sign.postHeight ?? sign.bottom + height);
   const behind = offsetAlong(sign.at, sign.facing, -(look.faces.thick / 2 + look.post.radius));
   const [sx, sz] = [sign.facing[1], -sign.facing[0]];
@@ -45,7 +57,7 @@ function signParts(sign, look, colors) {
 
 function signFace(sign, rect, look) {
   const [width, height] = sign.size;
-  const face = sign.round ? new THREE.CircleGeometry(width / 2, look.faces.roundSides) : new THREE.PlaneGeometry(width, height);
+  const face = signShape(sign, width, height, look.faces);
   const uv = face.getAttribute("uv");
   for (let i = 0; i < uv.count; i += 1) uv.setXY(i, rect[0] + uv.getX(i) * (rect[2] - rect[0]), rect[1] + uv.getY(i) * (rect[3] - rect[1]));
   const front = offsetAlong(sign.at, sign.facing, look.faces.thick / 2 + 0.004);
@@ -88,6 +100,20 @@ function signalParts(signal, look, colors) {
   const head = offsetAlong(signal.pole, signal.facing, d / 2 + look.post.radius * 2);
   const lamps = [colors.lampOff, colors.lampOff, colors.lampGreen].map((color, k) => painted(placed(new THREE.CylinderGeometry(signal.lamp, signal.lamp, 0.04, 12).rotateX(Math.PI / 2).translate(0, h / 3 - (k * h) / 3, d / 2), head, top, signal.facing), color));
   return [painted(placed(new THREE.BoxGeometry(w, h, d), head, top, signal.facing), colors.signal), ...lamps];
+}
+
+// 庭園燈：細桿＋燈罩＋頂蓋，見 docs/技術規範.md 第 9 節第 137 條。
+function gardenLampParts(lamp) {
+  const [x, z] = lamp.at;
+  const ground = groundAt(x, z);
+  const { head } = lamp;
+  const column = (radius, tall, y, color) => painted(new THREE.CylinderGeometry(radius, radius, tall, lamp.sides).translate(x, y, z), color);
+  const poleTall = lamp.height - head.height - head.capHeight + lamp.sink;
+  return [
+    column(lamp.radius, poleTall, ground - lamp.sink + poleTall / 2, lamp.colors.pole),
+    column(head.radius, head.height, ground + lamp.height - head.capHeight - head.height / 2, lamp.colors.head),
+    column(head.cap, head.capHeight, ground + lamp.height - head.capHeight / 2, lamp.colors.pole),
+  ];
 }
 
 function rockAt(rock) {
@@ -191,6 +217,7 @@ function propPieces(signs, props, look) {
     ...(props.gantries ?? []).flatMap((gantry) => gantryParts(gantry, colors)),
     ...(props.slatBoards ?? []).flatMap((board) => slatParts(board, colors)),
     ...(props.bollards ?? []).flatMap((row) => bollardParts(row, colors)).map(as("metal")),
+    ...(props.gardenLamps ?? []).flatMap(gardenLampParts).map(as("metal")),
     ...(props.stoneWalls ?? []).flatMap((wall) => stoneWallParts(wall, colors)),
   ];
 }
@@ -218,6 +245,6 @@ export function buildHillProps(signs, props, faces, textures) {
 
 export function propStops(props) {
   if (!props) return [];
-  const spots = [...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stoneWalls ?? []).flatMap(wallStops), ...(props.stops ?? [])];
+  const spots = [...props.huts.map((hut) => ({ at: hut.at, radius: Math.max(...hut.size) / 2 })), ...props.gauges.map((gauge) => ({ at: gauge.at, radius: props.obstacle })), ...props.boxes.map((box) => ({ at: box.at, radius: props.obstacle })), ...(props.statues ?? []).map((statue) => ({ at: statue.at, radius: statue.stop ?? props.obstacle * 2 })), ...(props.rocks ?? []).map((rock) => ({ at: rock.at, radius: Math.max(rock.size[0], rock.size[2]) / 2 })), ...(props.gantries ?? []).flatMap((gantry) => gantry.posts.map((at) => ({ at, radius: gantry.post }))), ...(props.stoneWalls ?? []).flatMap(wallStops), ...(props.gardenLamps ?? []).map((lamp) => ({ at: lamp.at, radius: props.obstacle })), ...(props.stops ?? [])];
   return spots.map(({ at, radius }) => ({ x: at[0], z: at[1], radius }));
 }

@@ -3,8 +3,9 @@
 const ARAUCARIA_SQUASH = 0.75;
 const SLIM_BROADLEAF_SQUASH = 0.6;
 const tree = (x, z, kit, scale = 1) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, ...(kit === "araucaria" ? { squash: ARAUCARIA_SQUASH } : {}) });
-const JUNIPER = Object.freeze({ scale: 0.55, squash: 0.45 });
-const juniper = (x, z) => Object.freeze({ ...tree(x, z, "pine", JUNIPER.scale), squash: JUNIPER.squash });
+// 見 docs/技術規範.md 第 9 節第 136 條「龍柏」：改用自己烘焙的龍柏組（tools/campus_trees.json 的 juniper_src，模型高 5 公尺），不再借松樹收窄。
+const JUNIPER_SCALE = 0.9;
+const juniper = (x, z) => tree(x, z, "juniper", JUNIPER_SCALE);
 const WENHWA_CONIFERS = Object.freeze([[-274, 117, 0.95], [-274, 123, 0.85], [-274, 129, 1.0], [-274, 175, 0.9], [-273, 180, 0.95]]);
 const slimBroadleaf = (x, z, scale) => Object.freeze({ ...tree(x, z, "canopy", scale), squash: SLIM_BROADLEAF_SQUASH });
 // 見 docs/技術規範.md 第 9 節第 89 條「廣場」。

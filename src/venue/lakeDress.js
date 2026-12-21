@@ -25,6 +25,23 @@ function corridorPieces({ from, to, width }) {
   return [...posts, slab("timber", [width + beam, beam, length + beam], height - beam), slab("roofTile", [width + roof.out * 2, roof.thick, length + roof.out * 2], height)];
 }
 
+// 見 docs/技術規範.md 第 9 節第 136 條「春雨塘棚架」：學校新聞照片池子右後方的紅褐色木棚架（柱、雙梁、平頂木條），底下一塊矮木平台。
+function pergolaPieces({ from, to, width }) {
+  const { post, height, every, beam, slat, slatEvery, deck, look, deckLook } = LAKE_DRESS.pergola;
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const yaw = Math.atan2(dx, dz);
+  const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  const placed = (material, size, [s, y, t]) => piece(material, box(material, size, [t, y, s]).geometry.clone().rotateY(yaw).translate(mid[0], 0, mid[1]));
+  const count = Math.max(1, Math.round(length / every));
+  const stations = Array.from({ length: count + 1 }, (_, index) => -length / 2 + (length * index) / count);
+  const posts = stations.flatMap((s) => [-1, 1].map((side) => placed(look, [post, height, post], [s, deck.height, (side * width) / 2])));
+  const beams = [-1, 1].map((side) => placed(look, [beam, beam * 1.6, length + beam * 4], [0, deck.height + height - beam * 1.6, (side * width) / 2]));
+  const slats = Array.from({ length: Math.floor(length / slatEvery) + 1 }, (_, index) => placed(look, [width + beam * 4, slat[1], slat[0]], [-length / 2 + index * slatEvery, deck.height + height, 0]));
+  const floor = placed(deckLook, [width + deck.out * 2, deck.height, length + deck.out * 2], [0, 0, 0]);
+  return [...posts, ...beams, ...slats, floor];
+}
+
 function deckPieces({ ring }) {
   const xs = ring.map(([x]) => x);
   const zs = ring.map(([, z]) => z);
@@ -156,6 +173,6 @@ export function lakeDressPieces(spec) {
   // 見 docs/技術規範.md 第 9 節第 110 條：草坡水塘（春雨塘）水線上也零星放幾顆石頭，草坡不再像一塊浮起來的綠板。
   const softEdge = along(rings.filter(({ index }) => soft.includes(index)), LAKE_DRESS.softStones);
   const tufts = rings.flatMap(({ ring, index }) => tuftsAlong(LAKE_DRESS.shoreTufts)(ring, index));
-  const built = spec.corridor ? [...corridorPieces(spec.corridor), ...deckPieces(spec.deck)] : [];
+  const built = [...(spec.corridor ? [...corridorPieces(spec.corridor), ...deckPieces(spec.deck)] : []), ...(spec.pergola ? pergolaPieces(spec.pergola) : [])];
   return [...built, ...scattered, ...edge, ...softEdge, ...tufts, ...lotusPieces(rings)];
 }

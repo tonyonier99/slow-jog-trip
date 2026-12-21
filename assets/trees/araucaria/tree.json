@@ -4,7 +4,7 @@
  "height": 15.0,
  "triangles": {
   "bark": 480,
-  "leaves": 840
+  "leaves": 1400
  },
  "impostor": {
   "size": 15.600000000000001,
@@ -13,21 +13,21 @@
   "columns": 4
  },
  "crown": [
-  3.997700860923472e-05,
-  7.117138323401691,
-  -0.0028866501073598113
+  0.004162021866624406,
+  6.9534842941889865,
+  -0.003082056719624783
  ],
- "reach": 3.104659421408528,
+ "reach": 3.447576864856193,
  "shadow": {
-  "span": 7.7616485535213195
+  "span": 8.618942162140483
  },
  "bytes": {
   "bark.jpg": 311829,
   "bark_nor.jpg": 199931,
-  "impostor.webp": 44864,
-  "impostor_nor.webp": 45674,
-  "leaves.webp": 54390,
-  "shadow.webp": 2992,
-  "mesh.glb": 95096
+  "impostor.webp": 55770,
+  "impostor_nor.webp": 50760,
+  "leaves.webp": 45276,
+  "shadow.webp": 2494,
+  "mesh.glb": 145540
  }
 }

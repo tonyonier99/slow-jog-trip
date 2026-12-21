@@ -275,6 +275,7 @@ export const SCENIC = Object.freeze({
   pitchLimitDeg: 55,
   stickDeadZone: 0.12,
   faceTurnPerSecond: 9,
+  restFaceSpeed: 0.3,
 });
 
 export const ACTIVE_SCENE = "city";

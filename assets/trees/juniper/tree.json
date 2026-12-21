@@ -1,0 +1,33 @@
+{
+ "id": "juniper",
+ "source": "juniper_src",
+ "height": 5.0,
+ "triangles": {
+  "bark": 96,
+  "leaves": 720
+ },
+ "impostor": {
+  "size": 5.2,
+  "bottom": -0.10400000000000001,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  0.005234581904514206,
+  2.7972956619971288,
+  0.003546049261782976
+ ],
+ "reach": 1.317437589306089,
+ "shadow": {
+  "span": 3.2935939732652226
+ },
+ "bytes": {
+  "bark.jpg": 311829,
+  "bark_nor.jpg": 199931,
+  "impostor.webp": 63864,
+  "impostor_nor.webp": 67344,
+  "leaves.webp": 69246,
+  "shadow.webp": 2138,
+  "mesh.glb": 74016
+ }
+}

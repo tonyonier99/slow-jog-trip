@@ -7,6 +7,7 @@ import { HALL_SKINS } from "./campusSkinConfig.js";
 import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
+import { RENYAN_DAIS } from "../venue/campusPlazaConfig.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
 import { MEDIAN_VERGE, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
@@ -311,6 +312,8 @@ export const CITIES = Object.freeze({
     hallSun: Object.freeze([0.78, 1.0, 1.75]),
     landmarkGlass: Object.freeze({ keys: Object.freeze(["pane"]), mirror: 0.3, far: Object.freeze([40, 90]), farMirror: 0.05, split: 0.55, dark: Object.freeze([0.35, 1.3]) }),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 })]),
+    // 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：抬高平台的頂面（cityGeometry.js 的 daisTops）。
+    daises: Object.freeze([RENYAN_DAIS]),
     lawnAreas: Object.freeze([
       Object.freeze({ name: "人言東草坪", ring: Object.freeze([Object.freeze([-48.8, 146]), Object.freeze([-26.6, 146]), Object.freeze([-26.6, 203.3]), Object.freeze([-48.8, 203.3])]) }),
       Object.freeze({ name: "丘逢甲前草坪", ring: Object.freeze([Object.freeze([-104.5, 249.7]), Object.freeze([-103.1, 254.5]), Object.freeze([-97.7, 255.8]), Object.freeze([-82.5, 256]), Object.freeze([-72.5, 254.6]), Object.freeze([-69.1, 249.6])]) }),
@@ -373,7 +376,7 @@ export const CITIES = Object.freeze({
     instanceSectors: 3,
     propFarRange: 200,
     lotCarRange: 200,
-    athleteThinKeep: 3,
+    peopleFarCoarse: Object.freeze({ beyond: 90, cell: 0.1, uvCell: 0.25 }),
     manholeShare: 0.3,
     lowFarCull: Object.freeze({ radius: 40, top: 12, range: 150 }),
     highFarCull: Object.freeze({ radius: 60, top: 20, range: 150 }),
@@ -381,7 +384,7 @@ export const CITIES = Object.freeze({
     pedestrianCrowd: Object.freeze({ count: 9, spawnNear: 30 }),
     peopleFarFade: Object.freeze([14, 18]),
     pedestrianCount: Object.freeze({ high: 6 }),
-    signalPosts: Object.freeze([Object.freeze({ point: Object.freeze([-33.7, 125.6]), posts: Object.freeze([Object.freeze({ at: Object.freeze([-34.7, 117.0]), yaw: -0.749 }), Object.freeze({ at: Object.freeze([-33.3, 135.0]), yaw: 2.392 })]) })]),
+    signalPosts: Object.freeze([Object.freeze({ point: Object.freeze([-33.7, 125.6]), posts: Object.freeze([Object.freeze({ at: Object.freeze([-34.7, 117.0]), yaw: -0.749 }), Object.freeze({ at: Object.freeze([-33.3, 135.0]), yaw: 2.392 })]) }), Object.freeze({ point: Object.freeze([-144.5, 38.6]), posts: Object.freeze([Object.freeze({ at: Object.freeze([-134.5, 48.4]), yaw: 2.366 }), Object.freeze({ at: Object.freeze([-158.4, 39.9]), yaw: 0.093 })]) })]),
     absent: Object.freeze([
       Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2]),
       Object.freeze([-195.0, 200.2]), Object.freeze([-50.6, -191.7]), Object.freeze([-245.2, 151.5]), Object.freeze([178.1, -283.0]), Object.freeze([153.8, -250.7]), Object.freeze([-334.0, -224.2]), Object.freeze([-106.1, 92.1]), Object.freeze([-76.0, 122.0]), Object.freeze([-91.2, 106.8]), Object.freeze([-275.6, 111.9]),
@@ -603,6 +606,7 @@ export const CITIES = Object.freeze({
     facadeTile: HOUSE_SIDING_TILE,
     facadePlinth: HOUSE_PLINTH,
     facadeTurn: HOUSE_SIDING_TURN,
+    brightWalls: true,
     kitSplit: HOUSE_KIT_SPLIT,
     bigTiles: BIG_TILES,
     vehicleLevels: HILL_VEHICLE_LEVELS,

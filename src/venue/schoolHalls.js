@@ -46,6 +46,41 @@ function gymPilasters(length, depth) {
   return stations(0, length, every).flatMap((x) => [box("concrete", [width, GYM_HALL.wall, out], [x, 0, -out / 2]), box("concrete", [width, GYM_HALL.wall, out], [x, 0, depth + out / 2])]);
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 138 條（體育館兩端山牆開窗、門窗加框）。
+const endStations = (depth, { every, doorClear }) => stations(every / 2, depth - every / 2, every).filter((z) => Math.abs(z - depth / 2) > doorClear);
+
+function pane(centre, [low, high], width, face, axis) {
+  const { frame, out } = GYM_HALL.ends;
+  const sized = (across, tall) => (axis === "x" ? [across, tall, out * 2] : [out * 2, tall, across]);
+  const at = (shift, y) => (axis === "x" ? [centre + shift, y, face] : [face, y, centre + shift]);
+  return [
+    box("metal", sized(width + frame * 2, frame), at(0, low - frame)),
+    box("metal", sized(width + frame * 2, frame), at(0, high)),
+    ...[-1, 0, 1].map((side) => box("metal", sized(frame, high - low), at((side * (width + frame)) / 2, low))),
+  ];
+}
+
+function gymEnds(length, depth) {
+  const { windows, band, out } = GYM_HALL.ends;
+  const run = depth - band.inset * 2;
+  const bars = stations(band.inset, depth - band.inset, band.mullionEvery);
+  return [[0, -1], [length, 1]].flatMap(([x, side]) => [
+    ...endStations(depth, windows).map((z) => box("glass", [out, windows.high - windows.low, windows.width], [x + (side * out) / 2, windows.low, z])),
+    box("glass", [out, band.high - band.low, run], [x + (side * out) / 2, band.low, depth / 2]),
+    ...bars.map((z) => box("metal", [out * 2, band.high - band.low, GYM_HALL.clerestory.mullion], [x + side * out, band.low, z])),
+  ]);
+}
+
+function gymFrames(length, depth) {
+  const { windows, doors, ends } = GYM_HALL;
+  const sides = stations(windows.every / 2, length - windows.every / 2, windows.every);
+  const endZs = endStations(depth, ends.windows);
+  return [
+    ...[-ends.out, depth + ends.out].flatMap((z) => sides.flatMap((x) => pane(x, [windows.low, windows.high], windows.width, z, "x"))),
+    ...[-ends.out, length + ends.out].flatMap((x) => [...endZs.flatMap((z) => pane(z, [ends.windows.low, ends.windows.high], ends.windows.width, x, "z")), ...pane(depth / 2, [0, doors.height], doors.width, x, "z")]),
+  ];
+}
+
 function gymPieces(length, depth) {
   const { base, plinth, wall, rise, eave, roofThick, gutter, ridge, doors } = GYM_HALL;
   const top = wall + rise;
@@ -57,6 +92,8 @@ function gymPieces(length, depth) {
     ...gymBand(length, depth),
     ...gymPilasters(length, depth),
     ...sideOpenings(length, depth, GYM_HALL.windows),
+    ...gymEnds(length, depth),
+    ...gymFrames(length, depth),
     ...[0, length].map((x) => box("glass", [doors.out, doors.height, doors.width], [x + (x === 0 ? -doors.out : doors.out) / 2, 0, depth / 2])),
     ...pitchedRoof("white", [0, length], [0, depth], wall, rise, { eave, thick: roofThick }),
     ...[-eave, depth + eave].map((z) => box("metal", [length + eave * 2, gutter[1], gutter[0]], [length / 2, wall - eave * (rise / (depth / 2)) - gutter[1], z])),

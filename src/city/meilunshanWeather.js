@@ -134,7 +134,8 @@ export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: p
 // 牌樓柱與柱座：街景 C13、C16 是亮白色，不加石紋髒污；主殿台基是草坡（照 C18、C19；見 docs/技術規範.md 第 9 節第 98、102 條）。
 export const SHRINE_PLASTER = Object.freeze({
   // 第 135 條：主殿牆與台基照 C19、C22 是亮白色，雨痕調淡。
-  plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 2.4, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.15, relief: 0.15 }, { weather: calmer(0.2), topMoss: 0.2, bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
+  // 第 137 條：env 提高主殿牆在出簷陰影下吃到的環境光（只這種材質，不動全圖）。
+  plaster: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 2.4, env: 1.9, grime: skin("shrine-stone", { texture: "concrete_wall_007", tile: 2.4, mean: 0.5, depth: 0.15, relief: 0.15 }, { weather: calmer(0.2), topMoss: 0.2, bump: Object.freeze({ depth: 0.12, fade: pair(3, 9) }) }) }),
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 3 }),
   rampStone: Object.freeze({ texture: "concrete_floor_01", tint: 0x74867a, meters: 2.4 }),
   lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),

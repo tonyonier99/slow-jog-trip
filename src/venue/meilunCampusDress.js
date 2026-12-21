@@ -1,0 +1,31 @@
+// 規則見 docs/技術規範.md 第 9 節第 138 條（花蓮高中校內補件：沒有校內照片，照台灣高中校園常見的長椅、垃圾桶、花缽、花台、布告欄、草地踏石，擺在遊戲地圖的空地；位置推測）。
+const at = (x, z) => Object.freeze([x, z]);
+const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
+const seat = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
+const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
+const NONE = Object.freeze([]);
+
+const FACING_GYM = -2.32;
+const FACING_COURT = 0.885;
+const FACING_LAWN = 2.456;
+const FACING_PLAZA = 2.678;
+const BED = Object.freeze({ scale: 0.58, lift: 0.348 });
+
+// 體育館西南面牆前的兩座花台（離牆 1.2～2.4 公尺），牆面方向 (0.614, −0.789)、往外 (−0.789, −0.614)。
+const GYM_FACE = Object.freeze({ from: at(127.8, -154.7), along: at(0.614, -0.789), out: at(-0.789, -0.614), near: 1.2, far: 2.4 });
+const gymPoint = (t, o) => at(GYM_FACE.from[0] + GYM_FACE.along[0] * t + GYM_FACE.out[0] * o, GYM_FACE.from[1] + GYM_FACE.along[1] * t + GYM_FACE.out[1] * o);
+const gymBed = (t0, t1) => ({ look: "concrete", capped: true, ring: line(gymPoint(t0, GYM_FACE.near), gymPoint(t1, GYM_FACE.near), gymPoint(t1, GYM_FACE.far), gymPoint(t0, GYM_FACE.far)) });
+const gymHedge = (t0, t1) => ({ line: line(gymPoint(t0 + 0.4, (GYM_FACE.near + GYM_FACE.far) / 2), gymPoint(t1 - 0.4, (GYM_FACE.near + GYM_FACE.far) / 2)), ...BED });
+const GYM_BEDS = Object.freeze([[8, 20], [30, 42]]);
+
+export const MEILUN_CAMPUS_SITES = list(
+  { view: 55, benches: list(seat(194.5, -138.3, FACING_GYM), seat(200.0, -144.3, FACING_GYM), seat(205.4, -150.3, FACING_GYM)), bins: list(at(210.8, -156.2)) },
+  { view: 50, benches: list(seat(210.8, -207.2, FACING_COURT), seat(229.8, -230.4, FACING_COURT)), bins: list(at(208.0, -183.0)) },
+  { view: 50, boards: list({ at: at(146, -246), yaw: FACING_PLAZA }), pots: list(at(173.27, -255.83), at(170.64, -252.82), at(168.01, -249.81)) },
+  {
+    view: 50,
+    benches: list(seat(90.4, -188.6, FACING_LAWN), seat(96.6, -183.5, FACING_LAWN)),
+    lawnDress: list({ circles: NONE, stones: list({ from: at(92, -202), to: at(114, -184), count: 11 }), paths: NONE }),
+  },
+  { view: 50, planters: list(...GYM_BEDS.map(([t0, t1]) => gymBed(t0, t1))), hedges: list(...GYM_BEDS.map(([t0, t1]) => gymHedge(t0, t1))) },
+);

@@ -2,6 +2,7 @@
 import { box, lathe, posed, post } from "../city/landmarkParts.js";
 import { pointsAlong } from "../city/planMath.js";
 import { PLAZA_KIT, PLAZA_MODELS } from "./campusPlazaConfig.js";
+import { daisRing } from "./daisPlan.js";
 
 const K = PLAZA_KIT;
 const NONE = Object.freeze([]);
@@ -49,7 +50,7 @@ export function plazaPieces(site) {
 }
 
 export function plazaPoints(site) {
-  return [...kinds(site, "benches").map(({ at }) => at), ...kinds(site, "bins"), ...kinds(site, "lamps"), ...kinds(site, "treeRings"), ...kinds(site, "studs"), ...kinds(site, "posts"), ...kinds(site, "pots"), ...kinds(site, "stops"), ...kinds(site, "stepPads").map(({ at }) => at)];
+  return [...kinds(site, "benches").map(({ at }) => at), ...kinds(site, "bins"), ...kinds(site, "lamps"), ...kinds(site, "treeRings"), ...kinds(site, "studs"), ...kinds(site, "posts"), ...kinds(site, "pots"), ...kinds(site, "stops"), ...kinds(site, "stepPads").map(({ at }) => at), ...kinds(site, "daises").flatMap(daisRing)];
 }
 
 const circle = ([x, z], radius) => ({ x, z, radius });

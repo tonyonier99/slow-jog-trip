@@ -1,5 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
 import { REC_NORTH } from "./campusMassConfig.js";
+import { libSecond, recSecond } from "./campusFacadeSecond.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
@@ -9,6 +10,9 @@ const LIB = Object.freeze({ glass: 0x5f7682, bar: 0xc4c7c4, pier: 0xaeafab, wall
 const LIB_NEAR = pair(-26, 221.5);
 const LIB_EAST = pair(1, 250);
 const LIB_WEST = pair(-52, 250);
+// 見 docs/技術規範.md 第 9 節第 136 條「圖書館南牆」：南牆往北收後，東西兩面的玻璃格與墩柱南端跟著縮（東面正值朝北、西面正值朝南）。
+const LIB_EAST_SPAN = pair(-26.7, 28);
+const LIB_WEST_SPAN = pair(-28, 27.1);
 export const LIB_WEST_STEPS = Object.freeze({ span: pair(-8, 8), count: 6, rise: 0.15, run: 0.35 });
 
 // 見 docs/技術規範.md 第 9 節第 95 條「圖書館北面入口」（R03：大台階兩側沿台基的無障礙坡道＋不鏽鋼扶手、台基邊欄杆；東側照西側推測；高度改照第 97 條）。
@@ -54,11 +58,11 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 2.4), out: pair(4.5, 7.6), color: LIB.podium },
   { kind: "panel", near: LIB_NEAR, span: pair(-7.4, -7), y: pair(0, 1.5), out: pair(7.6, 9.6), color: LIB.podium },
   { kind: "panel", near: LIB_NEAR, span: pair(7, 7.4), y: pair(0, 1.5), out: pair(7.6, 9.6), color: LIB.podium },
-  { kind: "grid", near: LIB_EAST, span: pair(-28, 28), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
-  { kind: "piers", near: LIB_EAST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
+  { kind: "grid", near: LIB_EAST, span: LIB_EAST_SPAN, y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
+  { kind: "piers", near: LIB_EAST, span: LIB_EAST_SPAN, y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.pier },
   { kind: "panel", near: LIB_EAST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.wall },
-  { kind: "grid", near: LIB_WEST, span: pair(-28, 28), y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
-  { kind: "piers", near: LIB_WEST, span: pair(-28, 28), y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.westPier },
+  { kind: "grid", near: LIB_WEST, span: LIB_WEST_SPAN, y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
+  { kind: "piers", near: LIB_WEST, span: LIB_WEST_SPAN, y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.westPier },
   { kind: "panel", near: LIB_WEST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.westWall },
   // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面台階」：B59（2026，原標科航北側，其實是圖書館西面入口）約 6 階、比門寬、不鏽鋼扶手。
   { kind: "steps", near: LIB_WEST, span: LIB_WEST_STEPS.span, count: LIB_WEST_STEPS.count, rise: LIB_WEST_STEPS.rise, run: LIB_WEST_STEPS.run, from: 0, color: LIB.step },
@@ -70,6 +74,7 @@ export const LIBRARY_MODELS = list(
   { kind: "panel", near: LIB_WEST, span: pair(6.2, 8.2), y: pair(1.6, 11.2), out: pair(0.96, 1.02), color: LIB.banner },
   { kind: "panel", near: LIB_NEAR, span: pair(-15, 15), y: pair(12.8, 18.6), out: pair(-9, -3.2), color: LIB.wall },
   ...LIB_RAMPS,
+  ...libSecond(LIB_NEAR, LIB_EAST, LIB_EAST_SPAN),
 );
 
 const ADMIN = Object.freeze({ wall: 0xeceae4, bay: 0xe6dfcf, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xe6e4de, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
@@ -203,6 +208,7 @@ export const REC_MODELS = list(
   ...recBand(recAt(-204.3, 65.5), pair(-37.5, 37.5)),
   recShop(pair(-26.5, -13), 6),
   recShop(pair(-11, -5.5), 3),
+  ...recSecond(recAt),
 );
 
 // 見 docs/技術規範.md 第 9 節第 82 條：台階與台座的石材面（顏色要跟上面 steps／panel 的 color 完全一樣才會套到）。

@@ -14,9 +14,23 @@ function plain({ tint, roughness, metalness = 0, glow = 0 }) {
   return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glow > 0 ? tint : 0x000000, emissiveIntensity: glow });
 }
 
-function textured(textures, { texture, tint, meters, grime }) {
+// three.js r163 起 envMapIntensity 只作用在材質自己的 envMap，用 scene.environment 時不理它，所以改在著色器把環境漫射光乘上 env。
+function withEnvBoost(material, env) {
+  if (env === 1) return material;
+  const before = material.onBeforeCompile;
+  const key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <lights_fragment_maps>", `#include <lights_fragment_maps>\niblIrradiance *= ${env.toFixed(3)};`);
+  };
+  material.customProgramCacheKey = () => `${key}-env-${env}`;
+  return material;
+}
+
+// env：只提高這種材質吃到的環境漫射光（出簷陰影下的牆），沒設照舊（見 docs/技術規範.md 第 9 節第 137 條）。
+function textured(textures, { texture, tint, meters, grime, env = 1 }) {
   const plainLook = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint });
-  const material = grime ? withSurfaceGrime(plainLook, grime, textures.set(grime.grain.texture).map) : plainLook;
+  const material = withEnvBoost(grime ? withSurfaceGrime(plainLook, grime, textures.set(grime.grain.texture).map) : plainLook, env);
   material.userData.meters = meters;
   return material;
 }

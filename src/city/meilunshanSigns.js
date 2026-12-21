@@ -57,6 +57,8 @@ export const HILL_SIGNS = list(
   { id: "roundA", at: point(90.9, 60.7), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "roundB", at: point(92.1, 60.3), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
+  // C03／C04 花台後的三角警告牌：照片牌面是行人圖，不畫圖，做成紅框白底空牌（見 docs/技術規範.md 第 9 節第 137 條）。
+  { id: "warnC03", at: point(-21.6, 63), facing: point(0, -1), size: point(1.0, 1.0), bottom: 1.5, posts: 1, triangle: true, ground: INK.white, frame: INK.red },
 );
 
 export const STATUE_SIGN = Object.freeze({
@@ -99,6 +101,8 @@ export const HILL_PROPS = Object.freeze({
   // 照片：矮牆是灰色水泥，上緣一排密集的短圓柱（柱比縫寬），總高不變 0.68（第 132 條）：見第 135 條。
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), baluster: Object.freeze({ size: 0.1, height: 0.16, every: 0.16, sides: 8 }), cap: Object.freeze({ height: 0.07, thick: 0.24 }) }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
+  // C03 花台後約 3 公尺的藍灰色庭園燈（見 docs/技術規範.md 第 9 節第 137 條）。
+  gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }),
   obstacle: 0.35,
   stops: STAIR_STOPS,
 });

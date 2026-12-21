@@ -13,7 +13,8 @@ export function stepFree(player, { forward, strafe, turnDeg, pace }, dt, resolve
   const slide = push > 0 ? Math.atan2(-strafe, forward) : (player.slide ?? 0);
   const heading = yaw + slide;
   const faced = player.face ?? 0;
-  const face = faced + wrapAngle(slide - faced) * Math.min(1, SCENIC.faceTurnPerSecond * dt);
+  const faceTarget = push === 0 && speed < SCENIC.restFaceSpeed ? 0 : slide;
+  const face = faced + wrapAngle(faceTarget - faced) * Math.min(1, SCENIC.faceTurnPerSecond * dt);
   const wanted = { x: player.x - Math.sin(heading) * speed * dt, z: player.z - Math.cos(heading) * speed * dt };
   const place = resolveMove(player, wanted);
   return {

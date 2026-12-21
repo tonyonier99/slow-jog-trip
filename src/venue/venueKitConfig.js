@@ -124,7 +124,7 @@ export const MURAL = Object.freeze({
 
 export const KIT = Object.freeze({
   goal: Object.freeze({ width: 7.32, height: 2.44, depth: 1.8, tube: 0.06, radius: 0.5 }),
-  smallGoal: Object.freeze({ width: 3, height: 2, depth: 1.2, tube: 0.04, radius: 0.4 }),
+  smallGoal: Object.freeze({ width: 3, height: 2, depth: 1.2, tube: 0.04, radius: 0.4, fill: 0.75, rows: Object.freeze([0, 0.5, 1]) }),
   rugbyPosts: Object.freeze({ gap: 5.6, height: 9, bar: 3, tube: 0.07, radius: 0.4 }),
   hurdle: Object.freeze({ width: 1.2, height: 0.914, foot: 0.7, footBack: 0.1, tube: 0.02, board: Object.freeze([0.07, 0.02]), stripes: 5, radius: 0.3 }),
   shotCircle: Object.freeze({ radius: 1.0675, rim: 0.06, lift: 0.035, inset: 0.004, sides: 28, board: Object.freeze([1.21, 0.1, 0.112]) }),

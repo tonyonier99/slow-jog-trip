@@ -48,6 +48,7 @@ export const MEDIAN_VERGE = Object.freeze({ color: 0x5d5a3e, lift: 0.02, texture
 const closed = (...points) => Object.freeze([...points, points[0]].map(([x, z]) => Object.freeze([x, z])));
 export const TRACK_STREET_NAMES = Object.freeze({ darkGrey: "民權路對面深灰樓", tealGlass: "民權五街藍綠玻璃樓" });
 export const TRACK_STREET_ADDITIONS = Object.freeze([
-  Object.freeze({ name: TRACK_STREET_NAMES.darkGrey, use: "yes", levels: 2, ring: closed([-47.9, -115.1], [-72.6, -83.6], [-83.6, -92.2], [-58.9, -123.7]) }),
+  // 規則見 docs/技術規範.md 第 9 節第 138 條（深灰樓隨分隔島加寬往西退）。
+  Object.freeze({ name: TRACK_STREET_NAMES.darkGrey, use: "yes", levels: 2, ring: closed([-51.2, -117.7], [-75.9, -86.2], [-86.9, -94.8], [-62.2, -126.3]) }),
   Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 3, ring: closed([-98.9, 85.5], [-71.5, 107.3], [-78.2, 115.7], [-105.6, 93.9]) }),
 ]);

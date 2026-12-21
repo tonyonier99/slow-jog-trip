@@ -17,8 +17,8 @@ const row = (length, step, z, radius) => {
   return Array.from({ length: count + 1 }, (_, index) => [-length / 2 + (length * index) / count, z, radius]);
 };
 
-export function cageOutline() {
-  const { radius, wing, step } = PROPS.cage;
+export function cageOutline(wing = PROPS.cage.wing) {
+  const { radius, step } = PROPS.cage;
   const arcCount = Math.ceil((Math.PI * radius) / step);
   const arc = Array.from({ length: arcCount + 1 }, (_, index) => {
     const angle = Math.PI + (Math.PI * index) / arcCount;
@@ -35,7 +35,8 @@ const FOOTPRINTS = Object.freeze({
     const { width, depth, radius } = KIT.goal;
     return [[-width / 2, 0, radius], [width / 2, 0, radius], [-width / 2, -depth, radius], [0, -depth, radius], [width / 2, -depth, radius]];
   },
-  cage: () => cageOutline().map(([lx, lz]) => [lx, lz, PROPS.cage.footprint]),
+  cage: (item) => cageOutline(item.wing).map(([lx, lz]) => [lx, lz, PROPS.cage.footprint]),
+  waterJump: () => row(PROPS.waterJump.size - PROPS.waterJump.leg * 2, 1, 0, PROPS.waterJump.footprint),
   cornerFlag: () => [[0, 0, PROPS.cornerFlag.footprint]],
   judges: () => row(PROPS.judges.length, PROPS.judges.footprintStep, -(PROPS.judges.tiers * PROPS.judges.tread) / 2, (PROPS.judges.tiers * PROPS.judges.tread) / 2),
   hurdleCart: () => row(PROPS.hurdleCart.length - PROPS.hurdleCart.footprint * 2, PROPS.hurdleCart.length, 0, PROPS.hurdleCart.footprint),
@@ -55,7 +56,7 @@ export function fieldPropsOf(venueId, track) {
   const spots = [...(PROP_SPOTS[venueId] ?? []), ...cornerFlags(VENUES[venueId])];
   return spots.map((item) => {
     const place = placed(track, item.at, item.faceDeg);
-    const circles = FOOTPRINTS[item.kind]().map(([lx, lz, radius]) => {
+    const circles = FOOTPRINTS[item.kind](item).map(([lx, lz, radius]) => {
       const [x, z] = place.spot(lx, lz);
       return { x, z, radius, kind: item.kind };
     });

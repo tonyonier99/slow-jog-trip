@@ -138,8 +138,11 @@ const QUIET = Object.freeze({ ...HOME_DETAIL, balcony: 0, cage: 0, laundry: 0 })
 const pickPlain = (at, look) => Object.freeze({ at: point(...at), kind: "plain", look: Object.freeze(look) });
 const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: one("white_stucco_02"), tones: one(0xe8e5dc), roofColor: 0x9a9c9c, pitchedRoof: null });
 
-// C28 路口民宅（照片：白色橫向壁板平房、深灰牆腳、灰綠斜屋頂、屋簷外伸）：見 docs/技術規範.md 第 9 節第 132、135 條。
-const C28_HOME = Object.freeze({ levels: Object.freeze([1, 1]), wallTextures: one("white_planks_clean"), tones: one(0xe6eef0), roofColor: 0x5d6b63, roofTint: 0x8a9a90, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.6, overhang: 0.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) });
+// C28 路口民宅（照片：白色橫向壁板平房、深灰牆腳、灰綠斜屋頂、屋簷外伸）：見 docs/技術規範.md 第 9 節第 132、135、137 條。
+const C28_HOME = Object.freeze({ bright: 1, lift: 1.8, windows: false, levels: Object.freeze([1, 1]), wallTextures: one("white_planks_clean"), tones: one(0xe6eef0), roofColor: 0x5d6b63, roofTint: 0x8a9a90, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.6, overhang: 0.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) });
+
+// C28 民宅鋁窗（白框、淺灰百葉）：牆面不畫著色器窗（windows: false），改由 cottage 零件放實體窗框；見 docs/技術規範.md 第 9 節第 137 條。
+export const COTTAGE_WINDOWS = Object.freeze({ bay: 4.4, minEdge: 3, width: 1.5, sill: 1.6, height: 1.25, bar: 0.06, proud: 0.05, pane: 0.02, frame: 0xeef0ef, louver: 0xc4c9c9 });
 
 // 逐棟指定：見 docs/技術規範.md 第 9 節第 87、92 條（起跑點遠處兩棟大樓改淺色）。
 const PICKS = Object.freeze([
@@ -187,7 +190,8 @@ export const HILL_VEHICLE_LEVELS = Object.freeze({
 // 民宅立面網格依朝向與位置分塊，背對或在鏡頭後的塊被視錐剔除：見 docs/技術規範.md 第 9 節第 135 條。
 export const HOUSE_KIT_SPLIT = Object.freeze({ minTriangles: 4000, chunk: 30 });
 // 整張圖一塊的地面、路面、電線網格切成 150 公尺一塊（只在精緻版）：見 docs/技術規範.md 第 9 節第 135 條。
-export const BIG_TILES = Object.freeze({ size: 220, minTriangles: 12000, tiers: Object.freeze(["high"]) });
+// 第 137 條：電線整條不切（切了每塊一次繪製）、切完不到 1200 三角形的小塊併成一塊（花台、主殿斜前繪製數）。
+export const BIG_TILES = Object.freeze({ size: 220, minTriangles: 12000, tiers: Object.freeze(["high"]), keepWhole: Object.freeze(["MeshBasicMaterial"]), minPiece: 2500 });
 
 // C28 民宅白色橫向壁板：見 docs/技術規範.md 第 9 節第 132 條。
 // 第 135 條改用直條白木板貼圖轉 90 度當橫向壁板（exterior_wall_cladding 有錯縫直縫，遠看像磚）：每格 3.6 公尺（一格約 20 片、每片約 0.18 公尺）；
@@ -195,6 +199,6 @@ export const BIG_TILES = Object.freeze({ size: 220, minTriangles: 12000, tiers: 
 export const HOUSE_SIDING_GAIN = Object.freeze({ white_planks_clean: 1.45 });
 export const HOUSE_SIDING_TILE = Object.freeze({ white_planks_clean: 3.6 });
 export const HOUSE_SIDING_TURN = Object.freeze(["white_planks_clean"]);
-export const HOUSE_PLINTH = Object.freeze({ white_planks_clean: Object.freeze({ height: 1.45, color: 0x4e5357, mottle: 0.12 }) });
+export const HOUSE_PLINTH = Object.freeze({ white_planks_clean: Object.freeze({ height: 1.15, color: 0x4e5357, mottle: 0.12 }) });
 
 export const HILL_NIGHT =Object.freeze({ sunIntensity: 0.6, environment: 0.06, sunColor: 0x9db0d8 });

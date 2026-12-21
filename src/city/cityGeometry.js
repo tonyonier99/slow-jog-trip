@@ -13,7 +13,8 @@ import { ribbonMesh } from "./ribbon.js";
 import { openRing } from "./planMath.js";
 import { tintedCopy } from "./paving.js";
 import { cutPits } from "./pitMask.js";
-import { keptRing } from "./convexClip.js";
+import { clipRing, keptRing } from "./convexClip.js";
+import { daisRing } from "../venue/daisPlan.js";
 import { densifyFlat } from "./areaDensify.js";
 import { frameOf, onGround } from "./planFrame.js";
 import { BANK, WATERSIDE } from "./watersideConfig.js";
@@ -75,7 +76,11 @@ function framedPlane(frame, tile) {
   const [cx, cz] = frame.centre;
   const half = frame.side / 2;
   const square = [[cx - half, cz - half], [cx + half, cz - half], [cx + half, cz + half], [cx - half, cz + half]];
-  const geometry = flatShape(keptRing(square, frame.ground), 0);
+  return tiledShape(keptRing(square, frame.ground), 0, tile);
+}
+
+function tiledShape(ring, lift, tile) {
+  const geometry = flatShape(ring, lift);
   const position = geometry.getAttribute("position");
   const uv = Float32Array.from({ length: position.count * 2 }, (_, index) => (index % 2 === 0 ? position.getX(index >> 1) : position.getZ(index >> 1)) / tile);
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
@@ -157,10 +162,26 @@ function waterMeshes({ water }, waterMaterial, frame) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：CITY.daises 每塊平台畫一片抬高的底層地面（同一個材質），平台範圍內的區塊（草地等）也切出來跟著抬高；沒設照舊。
+function daisAreas(plan, dais, look) {
+  const ring = daisRing(dais);
+  return plan.areas.filter((area) => AREAS[area.kind] && usable(area)).map((area) => [area.kind, clipRing(openRing(area.ring), ring)]).filter(([, clipped]) => clipped.length >= MIN_RING_POINTS)
+    .map(([kind, clipped]) => mergedMesh([colouredShape(clipped, AREAS[kind].lift + dais.height, areaTint(kind), areaTile(kind))], look.flats(kind)));
+}
+
+function daisTops(plan, base, tile, look) {
+  const daises = CITY.daises ?? [];
+  if (daises.length === 0) return [];
+  const top = mergedMesh(daises.map((dais) => tiledShape(daisRing(dais), dais.height, tile)), base.material);
+  return [top, ...daises.flatMap((dais) => daisAreas(plan, dais, look))];
+}
+
 export function buildGround(plan, waterMaterial, waterside, pits, surface, look, cover = null) {
   const group = new THREE.Group();
   const frame = frameOf(plan);
-  group.add(baseGround(frame, surface, pits, cover));
+  const base = baseGround(frame, surface, pits, cover);
+  group.add(base);
+  daisTops(plan, base, cover?.tile ?? surface.userData.tile, look).forEach((mesh) => group.add(mesh));
 
   areaMeshes(plan, look, pits, frame.ground).forEach((mesh) => group.add(mesh));
   const plots = fieldPlots(plan).filter(({ ring }) => shownRing(ring, frame.ground).length >= MIN_RING_POINTS);

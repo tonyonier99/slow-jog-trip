@@ -51,21 +51,24 @@ function wallPiers(line) {
 // 規則見 docs/技術規範.md 第 9 節第 108 條：palisade 設了 base 就先砌白色腰帶＋亂石牆＋壓頂，欄杆放在牆頂；沒設照舊。
 export const palisadeFoot = (palisade) => (palisade.base ? palisade.base.band + palisade.base.stone + palisade.base.cap[1] : PALISADE.curb[1]);
 
-function palisadeBase({ from, to }, { band, stone, depth, cap }) {
-  const run = (material, low, high, width) => beam(material, [from[0], (low + high) / 2, from[1]], [to[0], (low + high) / 2, to[1]], [width, high - low]);
-  return [run("whitewash", 0, band, depth), run("rock", band, band + stone, depth), run("concrete", band + stone, band + stone + cap[1], cap[0])];
+// base.plainTo：見 docs/技術規範.md 第 9 節第 138 條。
+function palisadeBase({ from, to }, { band, stone, depth, cap, plainTo = 0 }) {
+  const run = (material, low, high, width, a = from, b = to) => beam(material, [a[0], (low + high) / 2, a[1]], [b[0], (low + high) / 2, b[1]], [width, high - low]);
+  const split = [from[0] + (to[0] - from[0]) * plainTo, from[1] + (to[1] - from[1]) * plainTo];
+  const stones = plainTo > 0 ? [run("concrete", band, band + stone, depth, from, split), run("rock", band, band + stone, depth, split, to)] : [run("rock", band, band + stone, depth)];
+  return [run("whitewash", 0, band, depth), ...stones, run("concrete", band + stone, band + stone + cap[1], cap[0])];
 }
 
 function palisadeFrame(palisade) {
   const { from, to, posts, height } = palisade;
-  const { curb, post, rail, railLifts } = PALISADE;
+  const { curb, post, rail, railLifts, frame } = PALISADE;
   const yaw = yawOf(from, to);
   const foot = palisadeFoot(palisade);
   const lifts = railLifts.map((lift) => (lift / PALISADE.height) * height);
   return [
     ...(palisade.base ? palisadeBase(palisade, palisade.base) : [beam("concrete", [from[0], curb[1] / 2, from[1]], [to[0], curb[1] / 2, to[1]], [curb[0], curb[1]])]),
-    ...posts.map(([x, z]) => posed(box("steel", [post, height, post], [0, 0, 0]), { yaw, at: [x, foot, z] })),
-    ...lifts.map((lift) => beam("steel", [from[0], foot + lift, from[1]], [to[0], foot + lift, to[1]], [rail, rail])),
+    ...posts.map(([x, z]) => posed(box(frame, [post, height, post], [0, 0, 0]), { yaw, at: [x, foot, z] })),
+    ...lifts.map((lift) => beam(frame, [from[0], foot + lift, from[1]], [to[0], foot + lift, to[1]], [rail, rail])),
   ];
 }
 

@@ -5,7 +5,7 @@ export const PALACE_HALL = Object.freeze({
   overhang: 2.2,
   platform: Object.freeze({ height: 3.2, margin: 2 }),
   columnHeight: 5.2,
-  column: 0.32,
+  column: 0.25,
   columnSides: both([12, 8]),
   bays: 5,
   doorBays: both([1, 2, 3]),
@@ -18,6 +18,16 @@ export const PALACE_HALL = Object.freeze({
   mound: Object.freeze({ curb: 0.35, sink: 0.8, runs: Object.freeze({ left: 0.5, right: 1.8, back: 1.8 }), foot: 4.5, stairs: Object.freeze({ width: 1.5, steps: 19, run: 0.3 }), landing: Object.freeze({ steps: 5, depth: 1.2 }), cheek: Object.freeze({ thick: 0.35, rise: 0.85 }), ramp: Object.freeze({ width: 2.4, parapet: both([0.3, 0.3]), thick: 0.3, paint: "ramp" }), balustrade: Object.freeze({ post: 0.18, height: 0.95, slack: 0.6, spacing: 1.2, rails: both([0.3, 0.88]), rail: both([0.1, 0.12]), panel: both([0.12, 0.5, 0.32]) }), relief: Object.freeze({ cell: 1, height: 0.28, waves: both([both([1.3, 0.5, 0]), both([-0.45, 1.1, 1.1])]), noise: Object.freeze({ seed: 7, layers: both([both([3.2, 0.7]), both([1.4, 0.35]), both([0.7, 0.15])]) }) }), plinth: Object.freeze({ height: 0.55, paint: "base", tuck: 0.06 }) }),
   // 第 135 條：屋脊與簷邊改同色紅瓦、簷下改青綠彩繪、台基頂改白色石欄杆（照 C19、C22）。
   stoneRail: Object.freeze({ inset: 0.2, spacing: 1.6, height: 1, post: 0.24 }),
+  // 第 137 條：正面退一道前廊（紅柱獨立在牆前）、門扇凸出牆面、屋脊兩端捲尾脊飾與脊上尖飾（照 C19、C22）。
+  porch: 1.1,
+  doorProud: 0.06,
+  crest: Object.freeze({
+    material: "clayTile",
+    foot: both([0.5, 0.75, 0.62]),
+    curl: Object.freeze({ radius: 0.48, pieces: 7, from: -0.9, to: 3.5, size: both([0.3, 0.3, 0.5]), back: 0.1 }),
+    line: both([0.12, 0.66]),
+    spikes: Object.freeze({ material: "soffit", every: 1.6, margin: 1.2, radius: 0.04, height: 0.6, bead: both([0.09, 0.16]), sides: 6 }),
+  }),
   paint: Object.freeze({
     roof: Object.freeze({ kawara: "clayTile", tile: "clayTile", lacquer: "soffit" }),
     gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "gatePost" }),
@@ -41,6 +51,10 @@ export const PALACE_GATE = Object.freeze({
   roofHalfDepth: 1.1,
   roof: Object.freeze({ kind: "hip", rise: 1.5, curve: 0.5, lift: 0.45 }),
   roofSteps: both([5, 10]),
+  // 第 137 條（照 C20、C23）：每座屋頂下一道深色斗栱帶、中間開間重簷（下層短簷）、額枋花板上一排短柱。
+  bracketBand: Object.freeze({ height: 0.42, depth: 0.95, material: "soffit", block: both([0.16, 0.22, 0.14]), every: 0.38 }),
+  skirt: Object.freeze({ bay: 1, gap: 1.0, rise: 0.55, halfDepth: 1.35, over: 0.25 }),
+  studs: Object.freeze({ every: 0.55, size: both([0.09, 0.05]) }),
 });
 
 // 殿前廣場外緣石欄杆（祠堂局部座標，edge 是 SHRINE.plaza 前緣兩角換算；見 docs/技術規範.md 第 9 節第 120 條）。

@@ -10,9 +10,9 @@ const SIDES = Object.freeze([-1, 1]);
 const flatDisc = (material, radius, thick, level) => piece(material, new THREE.CylinderGeometry(radius, radius, thick, 32).translate(0, level, 0));
 const spread = (count, length) => Array.from({ length: count }, (_, index) => (count === 1 ? 0 : -length / 2 + (length * index) / (count - 1)));
 
-function cage() {
+function cage(item) {
   const { height, post: thick, circle, rim, lift } = PROPS.cage;
-  const outline = cageOutline();
+  const outline = cageOutline(item.wing);
   const net = "cageNet";
   return [
     flatDisc("white", circle + rim, lift, lift / 2),
@@ -94,7 +94,23 @@ function finishPost() {
   return [post("white", radius, height, [0, 0, 0], 12), ...bands.map((y) => post("hurdleBlack", radius * bandGrow, band, [0, y - band / 2, 0], 12))];
 }
 
-const MAKERS = Object.freeze({ pitchGoal, finishPost, cage, cornerFlag, judges, hurdleCart, blockRack, bin, fountain, sign });
+// 規則見 docs/技術規範.md 第 9 節第 138 條（障礙賽水池：水面、三邊池緣、池前橫木）。
+function waterJump() {
+  const { size, rim, lift, water, bar, height, leg, stripes, stripe } = PROPS.waterJump;
+  const half = size / 2;
+  const edge = (x, z, width, depth) => box("concrete", [width, lift * 2, depth], [x, 0, z]);
+  return [
+    box(paintKey(water), [size, lift, size], [0, 0, size / 2]),
+    edge(-half - rim / 2, size / 2, rim, size + rim * 2),
+    edge(half + rim / 2, size / 2, rim, size + rim * 2),
+    edge(0, size + rim / 2, size, rim),
+    box("white", [size, bar, bar], [0, height - bar, 0]),
+    ...spread(stripes, size - stripe * 2).map((x) => box("hurdleBlack", [stripe, bar * 1.02, bar * 1.02], [x, height - bar * 1.01, 0])),
+    ...SIDES.map((end) => box("steel", [leg, height - bar, leg], [end * (half - leg), 0, 0])),
+  ];
+}
+
+const MAKERS = Object.freeze({ pitchGoal, finishPost, cage, cornerFlag, judges, hurdleCart, blockRack, bin, fountain, sign, waterJump });
 
 export function propPieces(item) {
   if (!Object.hasOwn(MAKERS, item.kind)) throw new Error(`場地小物裡沒有「${item.kind}」這一種`);

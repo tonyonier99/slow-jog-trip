@@ -38,21 +38,28 @@ function drawColumns(context, columns, rect, look) {
   });
 }
 
+// 三角牌：牌面幾何是外接圓內的正三角形（尖朝上），這裡照同一個外接圓畫，見 docs/技術規範.md 第 9 節第 137 條。
+function triangle(context, cell, radius) {
+  const [cx, cy] = [cell.x + cell.w / 2, cell.y + cell.h / 2];
+  [0, 1, 2].forEach((k) => context.lineTo(cx + radius * Math.cos(-Math.PI / 2 + (k * Math.PI * 2) / 3), cy + radius * Math.sin(-Math.PI / 2 + (k * Math.PI * 2) / 3)));
+  context.closePath();
+}
+
+function fillShape(context, sign, cell, inset) {
+  if (!sign.round && !sign.triangle) return context.fillRect(cell.x + inset, cell.y + inset, cell.w - inset * 2, cell.h - inset * 2);
+  context.beginPath();
+  if (sign.round) context.arc(cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w / 2 - inset * 2, 0, Math.PI * 2);
+  else triangle(context, cell, cell.w / 2 - inset * 4);
+  context.fill();
+}
+
 function drawFace(context, sign, cell, look) {
   const edge = Math.round(Math.min(cell.w, cell.h) * look.frame);
   context.fillStyle = css(sign.frame);
-  if (sign.round) {
-    context.beginPath();
-    context.arc(cell.x + cell.w / 2, cell.y + cell.h / 2, cell.w / 2, 0, Math.PI * 2);
-    context.fill();
-  } else context.fillRect(cell.x, cell.y, cell.w, cell.h);
+  fillShape(context, sign, cell, 0);
   context.fillStyle = css(sign.ground);
+  fillShape(context, sign, cell, edge);
   const inner = { x: cell.x + edge * (sign.round ? 2 : 1), y: cell.y + edge * (sign.round ? 2 : 1), w: cell.w - edge * (sign.round ? 4 : 2), h: cell.h - edge * (sign.round ? 4 : 2) };
-  if (sign.round) {
-    context.beginPath();
-    context.arc(cell.x + cell.w / 2, cell.y + cell.h / 2, inner.w / 2, 0, Math.PI * 2);
-    context.fill();
-  } else context.fillRect(inner.x, inner.y, inner.w, inner.h);
   if (sign.panel) {
     context.fillStyle = css(sign.panel.color);
     context.fillRect(inner.x + edge, inner.y + inner.h * sign.panel.from, inner.w - edge * 2, inner.h * (1 - sign.panel.from) - edge);

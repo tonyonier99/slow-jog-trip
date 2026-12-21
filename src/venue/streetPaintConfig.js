@@ -39,9 +39,8 @@ const word = (text, x, z, yaw) => Object.freeze({ text, at: at(x, z), yaw });
 export const ROAD_TEXT_LOOK = Object.freeze({ size: Object.freeze([1.3, 6]), aspect: 2.4, ink: 0xf1f0ea, lift: 0.056 });
 
 export const ROAD_TEXT = Object.freeze({
+  // 規則見 docs/技術規範.md 第 9 節第 138 條（看台背面那段的路名字拿掉）。
   meilun: Object.freeze([
-    word("路權民", -57, -66.5, -0.665),
-    word("路權民", -73, -46.1, -0.665),
     word("路權民", 149.1, -330.8, -0.663),
     word("路權民", 90.9, -258.3, -0.663),
     word("路權民", 105.5, -276.97, -0.663),

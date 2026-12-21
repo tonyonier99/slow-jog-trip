@@ -60,7 +60,8 @@ const pair = (half, radius) => [[-half, 0, radius], [half, 0, radius]];
 
 const FOOTPRINTS = Object.freeze({
   goal: () => [...pair(KIT.goal.width / 2, NET_RADIUS), [-KIT.goal.width / 2, -KIT.goal.depth, NET_RADIUS], [0, -KIT.goal.depth, NET_RADIUS], [KIT.goal.width / 2, -KIT.goal.depth, NET_RADIUS]],
-  smallGoal: () => [...pair(KIT.smallGoal.width / 2, KIT.smallGoal.radius), [0, -KIT.smallGoal.depth, KIT.smallGoal.radius]],
+  // 見 docs/技術規範.md 第 9 節第 136 條「走得穿的物件」：小球門整個框（前、中、後三排）都擋，原本只有兩根門柱與後面一點，走得進網子裡。
+  smallGoal: () => KIT.smallGoal.rows.flatMap((share) => along(KIT.smallGoal.width, KIT.smallGoal.fill, KIT.smallGoal.radius).map(([lx, , radius]) => [lx, -KIT.smallGoal.depth * share, radius])),
   rugbyPosts: () => pair(KIT.rugbyPosts.gap / 2, KIT.rugbyPosts.radius),
   hurdle: () => pair(KIT.hurdle.width / 2 - 0.15, KIT.hurdle.radius),
   highJump: () => [[0, -KIT.highJump.mat[2] / 2, KIT.highJump.radius]],

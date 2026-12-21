@@ -21,6 +21,7 @@ import { buildSchoolFront } from "./schoolFront.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plazaPieces, plazaPoints } from "./campusPlaza.js";
 import { plazaModelGroup } from "./plazaModels.js";
+import { daisPieces } from "./plazaDais.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
@@ -199,6 +200,7 @@ function groundPieces(site) {
     ...site.frames.flatMap((spot) => set(framePieces(), spot)),
     ...site.mirrors.flatMap((spot) => set(mirrorPieces(), spot)),
     ...plazaPieces(site),
+    ...site.daises.flatMap(daisPieces),
   ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
 }
 
@@ -232,7 +234,7 @@ function viewOf(site) {
 function distant(site, materials, textures, plants) {
   const [x, z] = siteCentre(site);
   const near = siteGroup(site, materials, textures, plants);
-  near.position.set(-x, 0, -z);
+  near.position.set(-x, site.rise, -z);
   const holder = new THREE.Group().add(near);
   const lod = new THREE.LOD();
   lod.position.set(x, 0, z);
