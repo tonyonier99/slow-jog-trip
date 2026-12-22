@@ -9,15 +9,16 @@ export const SHRINE = Object.freeze({
   // 第 165 條：正面改朝東南、面向下停車場（照 C17～C20；原本朝西南對牌樓）。
   front: point(0.59, 0.81),
   // 見 docs/技術規範.md 第 9 節第 174 條。
-  hallFit: Object.freeze({ width: 12.5 }),
+  hallFit: Object.freeze({ width: 13 }),
   plaza: closed([-99.6, 51.1], [-86.4, 71], [-103.8, 82.6], [-117, 62.7]),
-  lowerLot: closed([-86.9, 84.3], [-76, 76.8], [-63.6, 94.7], [-75.2, 102.3]),
+  // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+  lowerLot: closed([-86.9, 84.3], [-84.4, 79.2], [-81, 72.6], [-75.9, 68.7], [-65.6, 75.9], [-61.5, 83.5], [-63.6, 94.7], [-75.2, 102.3]),
   // 見 docs/技術規範.md 第 9 節第 170、174 條。
-  pavilionFloor: closed([-63.33, 84.87], [-59.88, 82.47], [-63.87, 76.73], [-73.2, 73.4], [-76, 76.8], [-63.6, 94.7]),
+  pavilionFloor: closed([-75.9, 68.7], [-74.4, 66.6], [-70.4, 67.4], [-65.2, 70.0], [-64.4, 73.6], [-65.6, 75.9]),
   // 見 docs/技術規範.md 第 9 節第 158 條。
-  southLot: closed([-75.2, 102.3], [-63.6, 94.7], [-56, 108], [-67.8, 119.8]),
+  southLot: closed([-78.2, 101.7], [-75.2, 102.3], [-63.6, 94.7], [-56, 108], [-64, 121], [-67.5, 121.2]),
   paifang: point(-106.3, 72),
-  lawn: closed([-80, 54], [-72, 68], [-76, 76.8], [-86.9, 84.3], [-93, 80], [-95.5, 77.07], [-86.4, 71]),
+  lawn: closed([-80, 54], [-74, 62], [-74.4, 66.6], [-75.9, 68.7], [-81, 72.6], [-84.4, 79.2], [-86.9, 84.3], [-93, 80], [-95.5, 77.07], [-86.4, 71]),
   // 第 150 條：南緣接到主殿台基與廣場邊（原本中間露出車道柏油、往東北收成一條尖舌）。
   parking: closed([-122, 20], [-96, 20], [-85, 38], [-90.5, 48.6], [-99.8, 51.0], [-110.6, 58.2], [-122, 46]),
   clearings: Object.freeze([
@@ -29,11 +30,11 @@ export const SHRINE = Object.freeze({
 
 export const SHRINE_LOOKS = Object.freeze({
   plaza: Object.freeze({ color: 0x9a9a96, lift: 0.07, texture: "concrete_floor_01", tile: 2.4, tint: 0xb9bcc0, slab: PLAZA_SLAB }),
-  lawn: Object.freeze({ color: 0x5e7e40, lift: 0.1, dense: 0.5, variety: true, texture: "grass_006", tile: 2.4, tint: 0xa9b57e, matte: true }),
+  lawn: Object.freeze({ color: 0x4f6a34, lift: 0.1, dense: 0.5, variety: true, texture: "grass_006", tile: 2.4, tint: 0x8f9c66, matte: true }),
   lot: Object.freeze({ color: 0x8e8c86, lift: 0.09, texture: "brushed_concrete", tile: 3, tint: 0xd2d0c8, slab: LOT_SLAB }),
   // 見 docs/技術規範.md 第 9 節第 170 條。
-  oldLot: Object.freeze({ color: 0x8a8c8a, lift: 0.09, texture: "brushed_concrete", tile: 3, tint: 0xc4c7c6, slab: OLD_LOT_SLAB }),
-  asphalt: Object.freeze({ color: 0x5a5b5e, lift: 0.09, texture: "asphalt_02", tile: 3, tint: 0xa3a4a6 }),
+  oldLot: Object.freeze({ color: 0xa3a69f, lift: 0.09, texture: "brushed_concrete", tile: 3, tint: 0xe0eeee, slab: OLD_LOT_SLAB }),
+  asphalt: Object.freeze({ color: 0x4c4d50, lift: 0.09, texture: "asphalt_02", tile: 3, tint: 0x808185 }),
 });
 
 export const SHRINE_ANNEX = Object.freeze({

@@ -62,7 +62,7 @@ export const ROADSIDE = Object.freeze({
     // 第 161 條：島邊照 C01 是約 0.35 公尺的水泥矮牆。
     Object.freeze({ kind: "islandCurb", side: 1, offset: 0, line: HILL_LOT.island }),
     // 見 docs/技術規範.md 第 9 節第 170 條。
-    Object.freeze({ kind: "brickBed", side: -1, offset: 0.7, line: line([-82.5, 81.3], [-86.9, 84.3]) }),
+    Object.freeze({ kind: "brickBed", side: -1, offset: 0.7, line: line([-84.4, 79.2], [-86.9, 84.3]) }),
     Object.freeze({ kind: "brickBed", side: -1, offset: 0.7, line: line([-86.9, 84.3], [-81.5, 92.6]) }),
     Object.freeze({ kind: "rubbleWall", side: -1, offset: 4.3, line: line([-45.5, 161.1], [-52.5, 162.3]) }),
     Object.freeze({ kind: "ditchBank", side: 1, offset: XINXING_DITCH.bank, line: XINXING_DITCH.bankLine }),
@@ -72,7 +72,10 @@ export const ROADSIDE = Object.freeze({
     Object.freeze({ kind: "curb", side: -1, offset: 1.95, line: line([-75, -80.1], [-74.1, -72.5], [-74.6, -61.8], [-76, -48]) }),
     // 第 147 條：忠烈祠東南草坡跟殿前石板、下停車場交界補水泥路緣（線就是 SHRINE.lawn 的邊）。
     Object.freeze({ kind: "curb", side: 1, offset: 0, line: line([-86.4, 71], [-95.5, 77.07]) }),
-    Object.freeze({ kind: "curb", side: 1, offset: 0, line: line([-76, 76.8], [-86.9, 84.3]) }),
+    // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+    Object.freeze({ kind: "curb", side: 1, offset: 0, line: line([-75.9, 68.7], [-81, 72.6], [-84.4, 79.2]) }),
+    Object.freeze({ kind: "islandCurb", side: 1, offset: 0, line: line([-75.9, 68.7], [-65.6, 75.9], [-61.5, 83.5], [-63.6, 94.7]) }),
+    Object.freeze({ kind: "curb", side: -1, offset: 2.75, line: line([-86.1, 92.5], [-64.9, 130]) }),
     Object.freeze({ kind: "pipeRail", side: -1, offset: 2.2, line: line([14, -162], [-1, -153], [-17, -140], [-30, -113]) }),
   ]),
 });

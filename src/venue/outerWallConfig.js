@@ -212,9 +212,9 @@ export const WALL_TREES = list(
   tree(-265.8, 295, "round", 1.35),
   tree(-265.5, 303.5, "banyan", 1.1),
   tree(-265.8, 310, "round", 1.25),
-  tree(-34, 310.3, "spread", 1.2),
-  tree(-15, 310, "spread", 1.1),
-  tree(3, 309.8, "spread", 1.05),
+  tree(-29.4, 306.4, "spread", 0.82),
+  tree(-14.5, 306.2, "spread", 0.72),
+  tree(1.5, 306.0, "spread", 0.75),
 );
 
 // 文華路96巷、逢大路南段可站的範圍（cities.js 的 walkBeyond）：圍牆到巷子對面約 9 公尺。

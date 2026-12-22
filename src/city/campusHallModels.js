@@ -1,6 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 89 條（逢甲 8 棟教學大樓的立體細節）。
 import { RAMP_RAIL_BARS } from "./campusMassConfig.js";
-import { ZQ_STAIR } from "./campusModelConfig.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 const at = (x, z) => Object.freeze([x, z]);
@@ -8,8 +7,8 @@ const storeyTops = (count, first, offset) => Object.freeze(Array.from({ length: 
 
 const C = Object.freeze({
   steel: 0xc8cdd0, darkSteel: 0x3c4043, step: 0xb5b3ad, ramp: 0xb9b8b2, tank: 0xc3c7c9, tankLeg: 0x6d7072,
-  brick: 0xa4473c, canopyDark: 0x45494c, canopyGrey: 0xa9aaa5, white: 0xe7e5df, sill: 0xf1eee6, engLedge: 0xcfcabd,
-  frame: 0xb4b5b0, glass: 0x5c6870, podium: 0x9d9c97,
+  brick: 0xa4473c, canopyDark: 0x45494c, canopyGrey: 0xa9aaa5, white: 0xe7e5df, sill: 0xf1eee6,
+  frame: 0xb4b5b0, glass: 0x5c6870,
 });
 
 const RAIL = Object.freeze({ height: 0.9, every: 1.5, post: 0.05, bar: 0.05, inset: 0.08, color: C.steel });
@@ -17,7 +16,6 @@ const RAMP_RAIL = Object.freeze({ ...RAIL, bars: RAMP_RAIL_BARS });
 
 const tank = (near, s, t, y, size = pair(2.4, 1.5)) => ({ kind: "tank", near, span: pair(s, s), t, y, size: Object.freeze([size[0], size[1], size[0]]), legs: 0.7, leg: 0.14, color: C.tank, legColor: C.tankLeg, fullOnly: true });
 const steps = (near, span, count, from, run = 0.34) => ({ kind: "steps", near, span, count, rise: 0.15, run, from, color: C.step });
-const handrails = (near, span, count, from, shares, run = 0.34) => ({ kind: "rails", near, span, at: list(...shares), count, rise: 0.15, run, from, height: RAIL.height, bar: RAIL.bar, post: RAIL.post, color: C.steel });
 const ramp = (near, span, rise, reach) => ({ kind: "ramp", near, span, rise, out: reach, color: C.ramp, rail: RAMP_RAIL });
 const panel = (near, span, y, reach, color, extra = {}) => ({ kind: "panel", near, span, y, out: reach, color, ...extra });
 // 見 docs/技術規範.md 第 9 節第 93 條「入口雨遮」：入口雨遮與柱照實際公尺（一層高），不跟樓高換算。
@@ -25,81 +23,11 @@ const canopy = (near, span, y, reach, color) => panel(near, span, y, reach, colo
 
 // 理學大樓的零件搬到 scienceHallModels.js（docs/技術規範.md 第 9 節第 183 條）。
 
-// 見 docs/技術規範.md 第 9 節第 89 條「忠勤樓」。
-const ZQ_FRONT = at(-225, 208.4);
-export const ZHONGQIN_EXTRA = list(
-  handrails(ZQ_FRONT, pair(-7, 7), 6, ZQ_STAIR.from, [0.02, 0.5, 0.98], ZQ_STAIR.run),
-  tank(at(-251, 208.9), 0, -5, 22.4),
-  tank(at(-199, 207.8), 0, -5, 22.4),
-);
-
-// 見 docs/技術規範.md 第 9 節第 89 條「行政二館東面」。
-const ANNEX_E = at(-133.2, 266.4);
-export const ANNEX_EXTRA = list(
-  canopy(ANNEX_E, pair(-2.2, 2.2), pair(2.8, 3.0), pair(0, 1.6), C.canopyGrey),
-  steps(ANNEX_E, pair(-1.8, 1.8), 2, 0),
-  tank(ANNEX_E, 6, -8, 12.8),
-);
-
-// 見 docs/技術規範.md 第 9 節第 89 條「人文社會館北入口」。
-const HUM_N = at(10, 112.4);
-export const HUMANITIES_EXTRA = list(
-  panel(HUM_N, pair(-9, -3.3), pair(0, 0.75), pair(0, 2.6), C.brick),
-  panel(HUM_N, pair(3.3, 9), pair(0, 0.75), pair(0, 2.6), C.brick),
-  panel(HUM_N, pair(-3.3, 3.3), pair(0, 0.75), pair(0, 2.6), C.podium),
-  panel(HUM_N, pair(-9.05, 9.05), pair(0.75, 0.79), pair(0, 2.65), C.podium),
-  steps(HUM_N, pair(-3.2, 3.2), 5, 2.6, 0.32),
-  handrails(HUM_N, pair(-3.2, 3.2), 5, 2.6, [0.03, 0.97], 0.32),
-  { kind: "guard", near: HUM_N, span: pair(-9, -3.4), levels: list(0.75), t: 2.5, height: 1.1, bar: 0.05, post: 0.05, every: 1.4, mid: 0.5, color: C.steel },
-  { kind: "guard", near: HUM_N, span: pair(3.4, 9), levels: list(0.75), t: 2.5, height: 1.1, bar: 0.05, post: 0.05, every: 1.4, mid: 0.5, color: C.steel },
-  tank(HUM_N, -12, -7, 12.8),
-);
-
-// 見 docs/技術規範.md 第 9 節第 89 條「工學館東面」。
-const ENG_E = at(-90.7, 176.3);
-// 見 docs/技術規範.md 第 9 節第 149 條「工學館入口雨遮」：B35 入口是白色懸挑雨遮，靠牆上斜撐撐住、前面沒有落地柱（位置照原本門口）。
-// 第 154 條「工學館雨遮下鏡頭穿模」：斜撐原本在雨遮下面（牆 1.5 公尺→前緣 2.78），第三人稱鏡頭貼牆時整根橫在畫面前；改成雨遮上方的斜拉桿（牆 4.4→前緣頂 3.05，推測）。
-const ENG_STRUT = Object.freeze({ spots: list(-3.6, -1.2, 1.2, 3.6), wall: 4.4, tip: 3.05, reach: 2.9, size: 0.08 });
-const ENG_EAST = Object.freeze({ wingStoreys: 4, mainStoreys: 5, mainFrom: 12.8, wingRoof: 12.8 });
-const engLedges = (span, count) => ({ kind: "ledges", near: ENG_E, span, levels: storeyTops(count, 0, 2.75), thick: 0.12, out: pair(0, 0.6), color: C.engLedge });
-const engStruts = () => list(...ENG_STRUT.spots.map((s) => ({ from: list(s, ENG_STRUT.wall, 0.05), to: list(s, ENG_STRUT.tip, ENG_STRUT.reach) })));
-export const ENGINEERING_EXTRA = list(
-  canopy(ENG_E, pair(-4.5, 4.5), pair(2.8, 3.05), pair(0, 3.2), C.sill),
-  canopy(ENG_E, pair(-4.5, 4.5), pair(2.72, 2.8), pair(0.3, 3.2), C.white),
-  { kind: "struts", near: ENG_E, span: pair(0, 0), struts: engStruts(), size: ENG_STRUT.size, color: C.sill, fixed: true },
-  steps(ENG_E, pair(-3.5, 3.5), 3, 0, 0.35),
-  // 見 docs/技術規範.md 第 9 節第 151 條「工學館東翼頂」：東翼四層（屋頂 15 公尺）、只有南端併進五層主段，五層的線腳、水塔、落水管不能浮在四層屋頂上。
-  engLedges(pair(-25, -ENG_EAST.mainFrom), ENG_EAST.mainStoreys),
-  engLedges(pair(-ENG_EAST.mainFrom, -5), ENG_EAST.wingStoreys),
-  engLedges(pair(5, 25), ENG_EAST.wingStoreys),
-  tank(ENG_E, -10, -10, ENG_EAST.wingRoof),
-  tank(ENG_E, 14, -12, ENG_EAST.wingRoof),
-);
 
 // 見 docs/技術規範.md 第 9 節第 101 條「立面元素」：照片有、遊戲原本沒有的凸出物（位置推測的在規範表裡註明）。
-const F = Object.freeze({ arcade: 0xeeede8, plant: 0xd6d5cf, archFrame: 0xe9e8e2, roseTile: 0x9a4a3a, porchPost: 0x3a3330 });
+const F = Object.freeze({ plant: 0xd6d5cf, roseTile: 0x9a4a3a, porchPost: 0x3a3330 });
 const plantRoom = (near, span, reach, roof, height = 2.8) => panel(near, span, pair(roof, roof + height), reach, F.plant, { fullOnly: true });
 const slabLines = (near, span, count, color, reach = pair(0, 0.5)) => ({ kind: "ledges", near, span, levels: storeyTops(count, 1, -0.3), thick: 0.16, out: reach, color });
-const VAULT = Object.freeze({ spring: 2.9, radius: 1.5, reach: 2.4, post: 0.3 });
-const vaults = (near, centres) => [
-  ...centres.map((c) => ({ kind: "vault", near, span: pair(c - VAULT.radius, c + VAULT.radius), y: VAULT.spring, out: pair(0, VAULT.reach), sides: 10, color: F.arcade, fixed: true })),
-  ...[...centres.map((c) => c - VAULT.radius), centres[centres.length - 1] + VAULT.radius].map((s) => canopy(near, pair(s - VAULT.post / 2, s + VAULT.post / 2), pair(0, VAULT.spring), pair(VAULT.reach - VAULT.post, VAULT.reach), F.arcade)),
-];
-
-const LANG_S = at(-217, 141.45);
-export const LANGUAGE_EXTRA = list(...vaults(LANG_S, [-6.4, -3.2, 0, 3.2, 6.4]), plantRoom(LANG_S, pair(-14, -7), pair(-12, -6), 16), tank(LANG_S, 12, -8, 16));
-
-const ARCH_W = at(-260.6, 140);
-export const ARCH_EXTRA = list(
-  panel(ARCH_W, pair(-3.4, -2.8), pair(0, 7.2), pair(0, 1.2), F.archFrame),
-  panel(ARCH_W, pair(2.8, 3.4), pair(0, 7.2), pair(0, 1.2), F.archFrame),
-  panel(ARCH_W, pair(-3.4, 3.4), pair(6.4, 7.2), pair(0, 1.2), F.archFrame),
-  plantRoom(ARCH_W, pair(-4, 4), pair(-14, -7), 16),
-);
-
-
-const COMMS_N = at(64.5, 112.3);
-export const COMMS_EXTRA = list(plantRoom(COMMS_N, pair(-18, -12), pair(-12, -6), 16), tank(COMMS_N, 10, -8, 16));
 
 // 見 docs/技術規範.md 第 9 節第 104 條「立面元素補完」：頂層半圓拱窗用階梯方塊拼出拱頂（牆色底塊蓋住原本的方窗、外圈淺色框、內圈深色玻璃）；位置對齊立面著色器的窗格（邊長 41.7 公尺切 16 格，見 facadeLayout.js baysOf）。
 const ARCH_WINDOW = Object.freeze({ sill: 7.36, top: 9.02, radius: 0.72, frame: 0.1, steps: 5, glass: 0x34393d, trim: 0xe7e4dd, patch: 0x8a6253, patchHalf: 0.9, patchOut: pair(0, 0.03), trimOut: pair(0, 0.05), out: pair(0, 0.07) });
@@ -130,18 +58,3 @@ export const INNO_EXTRA = list(
   ...Array.from({ length: INNO_BAYS.count }, (_, index) => archWindow(INNO_N, (index + 0.5) * INNO_BAYS.bay - INNO_BAYS.offset)).flat(),
 );
 
-// 見 docs/技術規範.md 第 9 節第 104 條「立面元素補完」：電通北面西端的玻璃樓梯間（B26）、行政二館北面花磚牆（B61、B63，蓋在原本 blocks 的 screen 面前，把粗的方洞換成細格）、外牆落水管；位置推測。
-const COMMS_STAIR = at(64.5, 112.3);
-export const COMMS_STAIR_EXTRA = list(
-  panel(COMMS_STAIR, pair(17.9, 23.1), pair(0, 16.4), pair(0, 0.5), C.frame),
-  { kind: "grid", near: COMMS_STAIR, span: pair(18.2, 22.8), y: pair(0.4, 16), out: pair(0.5, 0.56), glass: C.glass, barColor: C.frame, bar: 0.08, cols: 2, rows: 10 },
-);
-const BREEZE = Object.freeze({ void: 0x3b3a36, block: 0xd9d5c9, bar: 0.11, cell: 0.4 });
-const breezeWall = (near, span, y) => ({ kind: "grid", near, span, y, out: pair(0.5, 0.53), glass: BREEZE.void, barColor: BREEZE.block, bar: BREEZE.bar, cols: Math.round((span[1] - span[0]) / BREEZE.cell), rows: Math.round((y[1] - y[0]) / BREEZE.cell) });
-const ANNEX_N = at(-153, 249.3);
-export const ANNEX_BREEZE_EXTRA = list(breezeWall(ANNEX_N, pair(-3.65, 3.65), pair(4.1, 13.2)));
-const PIPE = Object.freeze({ size: 0.14, color: 0x8e8c86 });
-const pipes = (near, spots, top) => spots.map((s) => panel(near, pair(s - PIPE.size / 2, s + PIPE.size / 2), pair(0, top), pair(0.04, 0.04 + PIPE.size), PIPE.color, { fullOnly: true }));
-export const PIPE_EXTRA = Object.freeze({
-  engineering: list(...pipes(at(-90.7, 176.3), [23], ENG_EAST.wingRoof), ...pipes(at(-90.7, 176.3), [-23], 16)),
-});

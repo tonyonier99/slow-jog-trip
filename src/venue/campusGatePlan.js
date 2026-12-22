@@ -55,7 +55,7 @@ export function bollardSpots({ from, to, count }) {
 
 export function palmSpots(venueId) {
   const { palms } = gatesOf(venueId);
-  return palms ? bollardSpots(palms) : [];
+  return palms ? bollardSpots(palms).map((spot) => [...spot, ...(palms.scale ? [palms.scale] : [])]) : [];
 }
 
 const circle = ([x, z], radius) => ({ x, z, radius });

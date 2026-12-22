@@ -28,6 +28,24 @@ export function moundToe(platform, floor) {
   return { top, base: { left: pull(0, base.left), right: pull(0, base.right), back: pull(1, base.back), front: pull(1, base.front), foot: base.foot } };
 }
 
+// P.walk：見 docs/技術規範.md 第 9 節第 174 條「第四輪」；留出正面與側面石階、台基頂可走，回傳幾塊擋人的外框。
+export function walkRings(fit) {
+  const [hx, hz] = palacePlatform(fit);
+  const { stairs, side } = P.mound;
+  const { toe, flank, ground, edge } = P.walk;
+  const body = [fit.width / 2 - P.overhang, fit.depth / 2 - P.overhang];
+  const front = hz + moundReach(P.mound) * (1 - ground / P.platform.height);
+  const [left, right] = [stairs.at - stairs.width / 2 - edge, stairs.at + stairs.width / 2 + edge];
+  const [low, high] = [side.at - side.width / 2 - edge, side.at + side.width / 2 + edge];
+  const [ix, iz, wide] = [hx - edge, hz - edge, hx + flank];
+  return [
+    [[-ix, iz], [left, iz], [left, front], [-toe, front], [-wide, -hz], [-ix, -hz]],
+    [[right, iz], [ix, iz], [ix, high], [wide, high], [toe, front], [right, front]],
+    [[ix, low], [wide, low], [wide, -hz - flank], [-wide, -hz - flank], [-wide, -iz], [ix, -iz]],
+    [[-body[0], -body[1]], [body[0], -body[1]], [body[0], body[1]], [-body[0], body[1]]],
+  ];
+}
+
 // 坡面與地面（y = 0）交線圍成的四邊形，局部座標。
 export function moundRing(fit) {
   const platform = palacePlatform(fit);

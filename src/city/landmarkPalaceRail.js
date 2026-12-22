@@ -30,8 +30,9 @@ function sideRuns([hx, hz], side) {
   return [[[hx, -hz], [-hx, -hz]], ...[-hx, hx].flatMap((x) => (side && Math.sign(x) === side.sign ? split(x) : plain(x)))];
 }
 
-export function platformRail([hx, hz], y, opening, side) {
+// at：正面開口中心（見 docs/技術規範.md 第 9 節第 174 條「第四輪」）；沒設照舊在正中。
+export function platformRail([hx, hz], y, opening, side, at = 0) {
   const spec = { ...R, ...P.stoneRail };
-  const front = opening > 0 ? [[[-hx, hz], [-opening / 2, hz]], [[opening / 2, hz], [hx, hz]]] : [[[-hx, hz], [hx, hz]]];
+  const front = opening > 0 ? [[[-hx, hz], [at - opening / 2, hz]], [[at + opening / 2, hz], [hx, hz]]] : [[[-hx, hz], [hx, hz]]];
   return [...front, ...sideRuns([hx, hz], side)].flatMap(([a, b]) => piece(a, b, spec, y));
 }

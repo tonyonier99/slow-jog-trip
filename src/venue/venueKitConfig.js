@@ -52,7 +52,7 @@ export const VENUE_LOOK = Object.freeze({
   facadeTile: textured("rectangular_facade_tiles", 0xfff9ee, 1.6, 4.4),
   facadeCream: textured("rectangular_facade_tiles", 0xfff5e0, 1.2, 5.2),
   // 見 docs/技術規範.md 第 9 節第 175 條「人言北面」：只有人言大樓用。
-  renyanGranite: textured("rectangular_facade_tiles", 0xc99088, 2.4, 3.2),
+  renyanGranite: textured("rectangular_facade_tiles", 0xb8a8ac, 2.4, 4.8),
 });
 
 const netting = (color, pitch, wire, extra = {}) => Object.freeze({ color, pitch, wire, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.9, metalness: 0, diagonal: false, ...extra });

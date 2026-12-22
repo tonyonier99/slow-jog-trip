@@ -60,7 +60,8 @@ function footWall(bottom, low, facing) {
   return { from: W.height, parts: [wall], skirt: low };
 }
 
-function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, high], gap) {
+// stairs.at：石階離正中多遠（見 docs/技術規範.md 第 9 節第 174 條「第四輪」）；沒設照舊在正中。
+function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, high], [from, to]) {
   const face = (bottom, top, facing) => {
     const { from, parts, skirt } = footWall(bottom, low, facing);
     return [...parts, rolling(material, bottom.map((point) => corner(point, from)), top.map((point) => corner(point, high)), facing, skirt)];
@@ -69,8 +70,8 @@ function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, hi
     face([[right, -back], [-left, -back]], [[hx, -hz], [-hx, -hz]], [0, 0.5, -1]),
     face([[-left, -back], [-foot, front]], [[-hx, -hz], [-hx, hz]], [-1, 0.5, 0]),
     face([[foot, front], [right, -back]], [[hx, hz], [hx, -hz]], [1, 0.5, 0]),
-    face([[-foot, front], [-gap, front]], [[-hx, hz], [-gap, hz]], [0, 0.5, 1]),
-    face([[gap, front], [foot, front]], [[gap, hz], [hx, hz]], [0, 0.5, 1]),
+    face([[-foot, front], [from, front]], [[-hx, hz], [from, hz]], [0, 0.5, 1]),
+    face([[to, front], [foot, front]], [[to, hz], [hx, hz]], [0, 0.5, 1]),
   ].flat();
 }
 
@@ -159,11 +160,13 @@ function sideFlight(M, [hx], floor) {
 export function mound(platform, floor) {
   const M = P.mound;
   const { top, base } = moundToe(platform, floor);
+  const [at, gap] = [M.stairs.at ?? 0, moundOpening(M) / 2];
+  const beside = (items) => (at === 0 ? items : items.map((item) => posed(item, { at: [at, 0, 0] })));
   return [
     box(P.paint.base, [platform[0] * 2, M.curb, platform[1] * 2], [0, top, 0]),
-    ...slopes(P.paint.mound, platform, base, [-M.sink, top], moundOpening(M) / 2),
-    ...flights(M, floor, platform[1]),
+    ...slopes(P.paint.mound, platform, base, [-M.sink, top], [at - gap, at + gap]),
+    ...beside(flights(M, floor, platform[1])),
     ...sideFlight(M, platform, floor),
-    ...(M.landing ? [] : balustrade(M, floor, platform[1], moundReach(M))),
+    ...(M.landing ? [] : beside(balustrade(M, floor, platform[1], moundReach(M)))),
   ];
 }

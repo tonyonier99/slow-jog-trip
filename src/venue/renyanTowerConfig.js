@@ -1,0 +1,51 @@
+// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪」：每個數字都由 B73、B72、B22、B81 的像素換算（公尺；高度從地面量起，share 是佔樓寬的比例）。
+const span = (from, to) => Object.freeze([from, to]);
+const spec = (values) => Object.freeze(values);
+
+export const RENYAN = spec({
+  floor: 3.82,
+  floors: 12,
+  base: 2,
+  endShare: 0.114,
+  southHalf: 0.205,
+  shaftHalf: 0.067,
+  glassHalf: 0.247,
+  wall: spec({ proud: 0.35, course: spec({ height: 0.08, out: 0.03 }), window: spec({ width: 1.3, height: 1.75, sill: 1.4, pitch: 2.05 }), glassGap: 0.03 }),
+  coping: spec({ height: 0.25, out: 0.12 }),
+  seed: Object.freeze([31, 17, 997]),
+  uvShrink: 0.999,
+  ends: spec({
+    inset: span(0.3, 0.9),
+    ledge: 37.1,
+    eave: 45.2,
+    ridge: 49.2,
+    shoulder: 4,
+    lean: 1.5,
+    roof: spec({ thick: 0.22, out: 0.35, material: "frameRed" }),
+    niche: spec({ width: 7, deep: 1.8, top: 32.8, strip: 1.3, stripOut: 0.25, window: spec({ width: 1.2, height: 1.9, sill: 1.1, at: 1.55 }) }),
+    slits: spec({ from: 34.8, to: 43, width: 0.95, gap: 1.5, bar: 0.5 }),
+    small: spec({ columns: Object.freeze([-2.1, -1.1, 0.7, 1.7]), width: 0.65, height: 1.0, sill: 1.6, from: 0, upper: span(39, 42.2) }),
+    band: spec({ width: 2, out: 0.05, slots: 4, slot: 0.42, from: 8.4, to: 35.6 }),
+  }),
+  south: spec({
+    out: 1.0,
+    base: 0.72,
+    bottom: 8.2,
+    top: 43.6,
+    strips: spec({ from: 17.8, to: 35.9, count: 14, gap: 0.32, margin: 0.75 }),
+    lines: spec({ at: Object.freeze([35.9, 40]), height: 0.28, out: 0.2 }),
+    attic: spec({ from: 37.2, height: 1.3, width: 1.05, count: 10 }),
+    low: spec({ from: 9.3, height: 2.3, width: 0.7, perSide: 4, near: 5.2, pitch: 1.75 }),
+    entrance: spec({ width: 7.9, from: 9.2, to: 17.8, frame: 0.75, out: 0.55, transoms: Object.freeze([0.36, 0.68]), transom: 0.3, frameMaterial: "skinBrick" }),
+    porch: spec({ beam: span(7.3, 8.2), over: 0.5, out: 1.35, columns: 8, radius: 0.36, sides: 12, panes: 14, material: "skinPodium" }),
+    wings: spec({ bays: 3, glass: 2.5, from: 0.5, head: 6.7, transom: 3.6, proud: 0.35 }),
+  }),
+  crown: spec({
+    south: spec({ width: 8.1, front: 0.2, deep: 11, eave: 54.3, ridge: 57.7, louvers: Object.freeze([span(-3.1, 0.85), span(0, 3.6), span(3.1, 0.85)]), louver: span(51.4, 53.3), louverMaterial: "archDark", oculus: spec({ radius: 0.6, ring: 0.16, at: 55.7, sides: 24 }), side: spec({ count: 7, width: 0.8, height: 1.6, at: 51.2 }) }),
+    north: spec({ width: 7.7, front: 0.3, deep: 8, eave: 48.9, ridge: 53 }),
+    roof: spec({ thick: 0.2, out: 0.3, material: "frameRed" }),
+  }),
+  shaft: spec({ out: 0.9, top: 40.4, slots: 4, slot: 0.62, from: 8.4, to: 35.2, arches: spec({ count: 3, width: 1.25, from: 36.6, height: 1.9 }), cap: 0.5 }),
+  bays: spec({ storeys: span(2, 8), pilasters: 7, width: 0.62, proud: 0.42, frame: 0.6 }),
+  tanks: spec({ radius: 1.05, height: 2.3, count: 4, spacing: 2.6, at: -0.24, deep: 0.05, plinth: 0.35, material: "steel", plinthMaterial: "concrete", sides: 16 }),
+});

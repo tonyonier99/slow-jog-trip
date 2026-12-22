@@ -6,8 +6,9 @@ import { padHeightAt } from "./stepPads.js";
 let active = null;
 let pads = null;
 
-export function useGround(field, runs) {
-  active = Object.freeze({ field, runs });
+// decks：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+export function useGround(field, runs, decks = []) {
+  active = Object.freeze({ field, runs, decks });
 }
 
 export function useStepPads(list) {
@@ -20,7 +21,8 @@ export const groundField = () => active?.field ?? null;
 
 export function groundAt(x, z) {
   if (active === null) return pads === null ? 0 : padHeightAt(pads, x, z) ?? 0;
-  return stairHeightAt(active.runs, x, z) ?? gridHeight(active.field, x, z);
+  const ground = stairHeightAt(active.runs, x, z) ?? gridHeight(active.field, x, z);
+  return active.decks.reduce((height, deckAt) => Math.max(height, deckAt(x, z) ?? height), ground);
 }
 
 export const surfaceAt = (x, z) => (active === null ? 0 : gridHeight(active.field, x, z));

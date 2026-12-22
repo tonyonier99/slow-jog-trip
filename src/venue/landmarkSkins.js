@@ -65,6 +65,14 @@ function paneFrame({ frame }) {
 `;
 }
 
+// 見 docs/技術規範.md 第 9 節第 175 條「第三輪：北面」：bands 沒設不產生程式碼。
+const bandsOf = ({ bands = [] }) => bands.map(({ from, to, color, metal }) => `
+  {
+    float banded = step(${f(from)}, inCell.y) * step(inCell.y, ${f(to)});
+    diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(color)}, banded);
+    skinMetal = mix(skinMetal, ${f(metal)}, banded);
+  }`).join("");
+
 function glassBody(look, cell, key) {
   return `
 {
@@ -82,6 +90,7 @@ ${GV?.keys.includes(key) ? glassVary() : ""}
   diffuseColor.rgb = mix(diffuseColor.rgb, ${linear(look.curtainTone)} * (0.85 + 0.15 * sin(inCell.x * 60.0)), curtainHere);
   skinLit = step(${f(1 - NIGHT.share)}, skinHash(floor(cellId / vec2(${f(look.litGroup[0])}, ${f(look.litGroup[1])})) + 29.0)) * ${f(look.litGlow)};
   skinRoom = vec3(1.0, 0.95, 0.86) * (${f(look.room)} * (1.0 - uNight) + uNight * skinLit * ${f(NIGHT.glow)}) * mix(0.3, 1.0, skinHash(cellId + 23.0)) * (1.0 - 0.6 * coated * (1.0 - uNight)) * mix(1.0, ${f(TRIM.coveredNight)}, max(blindHere, curtainHere) * uNight);
+  ${bandsOf(look)}
   ${look.frame ? paneFrame(look) : ""}
 }
 `;
@@ -173,5 +182,6 @@ export function landmarkSkins(textures) {
     [SKIN_KEYS.curtain, glassSkin(S.curtain, "curtain", WORLD_CELL(S.curtain))],
     [SKIN_KEYS.shopfront, glassSkin(S.shopfront, "shopfront", WORLD_CELL(S.shopfront))],
     [SKIN_KEYS.lobby, glassSkin(S.lobby, "lobby", PANE_CELL)],
+    [SKIN_KEYS.tall, glassSkin(S.tall, "tall", PANE_CELL)],
   ];
 }

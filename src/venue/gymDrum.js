@@ -1,70 +1,58 @@
-import * as THREE from "three";
-import { box, lathe, piece, post } from "../city/landmarkParts.js";
-import { GYM_DRUM } from "./campusLookConfig.js";
-import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
-import { bandedBlock, bodyLevels } from "./gymSkin.js";
+import { lathe, metricGrid, post } from "../city/landmarkParts.js";
+import { FINE, GYM_DRUM, GYM_LOOKS } from "./gymHallConfig.js";
+import { lerp, range } from "./gymSkin.js";
 
-const range = (count) => Array.from({ length: Math.max(0, count) }, (_, index) => index);
+// 規則見 docs/技術規範.md 第 9 節第 192 條「東南圓筒」。
+const [X, Z] = GYM_DRUM.at;
 
-export function drumLocal(fit) {
-  const [x, z] = [GYM_DRUM.at[0] - fit.center[0], GYM_DRUM.at[1] - fit.center[1]];
-  const facing = [Math.sin(fit.yaw), Math.cos(fit.yaw)];
-  return [x * facing[1] - z * facing[0], x * facing[0] + z * facing[1]];
+const ringLathe = (look, profile) => lathe(GYM_LOOKS[look], profile, [X, 0, Z], GYM_DRUM.sides);
+
+function bandRing({ look, out, y: [low, high] }) {
+  const radius = GYM_DRUM.radius + out;
+  const inside = GYM_DRUM.radius - 1;
+  const wall = ringLathe(look, [[radius, low], [radius, high]]);
+  return out < 0 ? [wall] : [wall, ringLathe(look, [[inside, low], [radius, low]]), ringLathe(look, [[radius, high], [inside, high]])];
 }
 
-function ring(material, radius, [low, high], thick, at) {
-  return lathe(material, [[radius, low], [radius, high], [radius - thick, high], [radius - thick, low], [radius, low]], at, GYM_DRUM.sides);
+const onCircle = (angle, radius) => [X + Math.sin(angle) * radius, Z + Math.cos(angle) * radius];
+
+export function drumColumns() {
+  const { from, to, count, inset } = GYM_DRUM.columns;
+  return range(count).map((index) => onCircle(lerp(from, to, index / (count - 1)), GYM_DRUM.radius - inset));
 }
 
-export function railTube(material, radius, [low, high], [x, y, z], sides) {
-  const geometry = new THREE.CylinderGeometry(radius, radius, high - low, sides, 1, true);
-  const uv = geometry.getAttribute("uv");
-  const girth = 2 * Math.PI * radius;
-  for (let index = 0; index < uv.count; index += 1) uv.setXY(index, uv.getX(index) * girth, uv.getY(index) * (high - low));
-  return piece(material, geometry.translate(x, y + (low + high) / 2, z));
+function bandBars({ out, y: [low, high], bars }) {
+  if (!bars || !FINE) return [];
+  const radius = GYM_DRUM.radius + out + 0.03;
+  const count = Math.round((2 * Math.PI * radius) / bars);
+  const half = 0.035 / radius;
+  const upright = (angle) => metricGrid(GYM_LOOKS.mullion, [low, high].map((y) => [angle - half, angle + half].map((turn) => { const [x, z] = onCircle(turn, radius); return [x, y, z]; })), [Math.sin(angle), 0, Math.cos(angle)]);
+  return range(count).map((index) => (index / count) * 2 * Math.PI).filter((angle) => Math.cos(angle) > -0.45).map(upright);
 }
 
-function storeyKit(radius, level, [x, z]) {
-  const { slab, rail, planter, band } = GYM_DRUM;
-  const edge = radius + slab.out;
-  const floor = post(slab.material, edge, slab.thick, [x, level - slab.thick, z], GYM_DRUM.sides);
-  const parapet = post(band.material, radius + band.out, band.height, [x, level, z], GYM_DRUM.sides);
-  return GYM_DRUM.fine ? [
-    parapet,
-    floor,
-    ring(planter.material, edge - rail.back, [0, planter.height], planter.width, [x, level, z]),
-    railTube(rail.material, edge - rail.back, [planter.height, rail.height], [x, level, z], GYM_DRUM.sides),
-  ] : [floor, parapet];
+function plinth() {
+  const { high, radius, steps, tread, look, sides } = GYM_DRUM.plinth;
+  return range(steps).map((index) => post(GYM_LOOKS[look], radius + tread * index, (high * (steps - index)) / steps, [X, 0, Z], sides));
 }
 
-export function drumLevels() {
-  const { height, ground, floor, crown } = GYM_DRUM;
-  return range(Math.floor((height - ground) / floor) + 1).map((index) => ground + index * floor).filter((level) => level < height - crown.height);
+function podRings() {
+  const { at: [x, z], radius, levels, rings, gap, height, segments, look } = GYM_DRUM.pods;
+  const arc = range(segments + 1).map((index) => lerp(-0.6, Math.PI + 0.2, index / segments)).map((angle) => [x + Math.sin(angle) * radius, z + Math.cos(angle) * radius]);
+  const ringAt = (y) => metricGrid(GYM_LOOKS[look], [arc.map(([px, pz]) => [px, y, pz]), arc.map(([px, pz]) => [px, y + height, pz])], [1, 0, 0]);
+  return levels.flatMap((level) => range(rings).map((index) => ringAt(level + index * gap)));
 }
 
-export function gymDrum(at) {
-  const { radius, height, ground, recess, sides, columns, crown } = GYM_DRUM;
-  const [x, z] = at;
-  const levels = drumLevels();
-  const posts = range(columns.count).map((index) => (index / columns.count) * 2 * Math.PI);
+export function drumPieces() {
+  const { lobby, columns, radius, plinth: base, bands } = GYM_DRUM;
+  const top = bands[bands.length - 1].y[1];
   return [
-    post(SKIN.shopfront, radius - recess, ground, [x, 0, z], sides),
-    ...posts.map((angle) => post(columns.material, columns.radius, ground, [x + Math.sin(angle) * (radius - columns.radius), 0, z + Math.cos(angle) * (radius - columns.radius)], columns.sides)),
-    post(SKIN.curtain, radius, height - ground, [x, ground, z], sides),
-    ...levels.flatMap((level) => storeyKit(radius, level, at)),
-    post(SKIN.stained, radius + crown.out, crown.height, [x, height - crown.height, z], sides),
-  ];
-}
-
-export function drumLink(fit, at, side) {
-  const { link } = GYM_DRUM;
-  const from = Math.abs(at[0]);
-  const span = fit.width / 2 - from;
-  const back = -fit.depth / 2;
-  const deep = at[1] - back;
-  const centre = [side * (from + span / 2), back + deep / 2];
-  return span <= 0 ? [] : [
-    ...bandedBlock({ width: span, depth: deep, bottom: 0, top: link.height, levels: bodyLevels(drumLevels(), 0, link.height), at: centre }),
-    box(SKIN.stained, [span, link.crown, deep], [centre[0], link.height, centre[1]]),
+    ...bands.flatMap(bandRing),
+    ...bands.flatMap(bandBars),
+    post(GYM_LOOKS.roof, radius - 0.2, 0.2, [X, top - 0.4, Z], GYM_DRUM.sides),
+    post(GYM_LOOKS.tan, radius - 0.2, 0.2, [X, bands[0].y[0], Z], GYM_DRUM.sides),
+    post(GYM_LOOKS[lobby.look], lobby.radius, lobby.top - base.high, [X, base.high, Z], GYM_DRUM.sides),
+    ...drumColumns().map(([x, z]) => post(GYM_LOOKS[columns.look], columns.radius, bands[0].y[0] - base.high, [x, base.high, z], 12)),
+    ...plinth(),
+    ...podRings(),
   ];
 }

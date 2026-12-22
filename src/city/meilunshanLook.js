@@ -145,10 +145,8 @@ export const WALL_RAIL = Object.freeze({
 });
 
 // 上山車道東側那排停車格：地形橫向約 20 度坡，整平成沿車道方向的斜面（車不再前高後低、懸空）：見 docs/技術規範.md 第 9 節第 150 條。
-// 第二塊是忠烈祠下停車場的黃線車位：見 docs/技術規範.md 第 9 節第 153 條。
 const LOT_PADS = Object.freeze([
   Object.freeze({ ring: line([-8.3, 21.2], [-1.9, 21.2], [-1.9, 55.2], [-8.3, 55.2]), along: point(0, 1), apron: 0, blend: 1.5 }),
-  Object.freeze({ ring: line([-75.64, 79.02], [-66.52, 92.14], [-71.28, 95.45], [-80.4, 82.33]), along: point(0.57, 0.82), apron: 0, blend: 1.5 }),
 ]);
 // 見 docs/技術規範.md 第 9 節第 158 條（新興路 1280～1300 公尺路面）。
 const XINXING_BEND_PAD = Object.freeze({ ring: line([-86.32, 124.38], [-94.28, 131.08], [-117.48, 103.55], [-109.52, 96.85]), along: point(-0.645, -0.765), apron: 0, blend: 2 });

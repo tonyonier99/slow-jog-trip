@@ -7,6 +7,19 @@ import { CITY } from "./cityConfig.js";
 
 const f = (value) => value.toFixed(4);
 
+// spec.dark：見 docs/技術規範.md 第 9 節第 174 條「第四輪」；沒設不產生程式碼。
+function darkGlsl(D) {
+  if (!D) return "";
+  const zones = D.zones.map(({ at, radius }) => `darkZone = max(darkZone, 1.0 - smoothstep(${f(radius - D.blend)}, ${f(radius)}, length(vWearPos.xz - vec2(${f(at[0])}, ${f(at[1])}))));`).join("\n  ");
+  return `
+if (vAcross.y > 0.5) {
+  float darkZone = 0.0;
+  ${zones}
+  float darkLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(diffuseColor.rgb, (0.5 + darkLuma) * ${v3(D.tone)}, darkZone * ${f(D.share)});
+}`;
+}
+
 const HEAD = `
 uniform sampler2D hillLeaves;
 float hillHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -81,6 +94,6 @@ export function withHillAsphalt(material, spec, textures) {
     shader.uniforms.hillLeaves = { value: leaves };
     const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}\nfloat hillLitter = 0.0;\nfloat hillSealed = 0.0;`);
     const shaded = injectAfter(head, "#include <color_fragment>", body(spec));
-    shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(spec.leaves.roughness)}, hillLitter);${spec.sealed ? `\nroughnessFactor = mix(roughnessFactor, ${f(spec.sealed.roughness)}, hillSealed);` : ""}`);
+    shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(spec.leaves.roughness)}, hillLitter);${spec.sealed ? `\nroughnessFactor = mix(roughnessFactor, ${f(spec.sealed.roughness)}, hillSealed);` : ""}${darkGlsl(spec.dark)}`);
   });
 }

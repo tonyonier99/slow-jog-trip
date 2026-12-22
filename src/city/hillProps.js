@@ -240,6 +240,19 @@ function pavilionFrame(pav, spots, ground, colors) {
   return { wood: [...beams, ...ties], feet };
 }
 
+// pav.shed：單斜鐵皮頂（前高後低）、正面兩道橫木、深色背板、後排長椅；見 docs/技術規範.md 第 9 節第 174 條「第四輪」；沒設照舊雙坡。
+function shedParts(pav, ground, colors) {
+  const [length, depth] = pav.size;
+  const { back, rails, panel, bench } = pav.shed;
+  const reach = depth + pav.eave * 2;
+  const at = (size, u, v, y, color) => painted(placed(new THREE.BoxGeometry(...size), along(pav.at, pav.facing, u, v), ground + y, pav.facing), color);
+  const roof = painted(placed(new THREE.BoxGeometry(length + pav.eave * 2, pav.roof, Math.hypot(reach, back)).rotateX(-Math.atan2(back, reach)), pav.at, ground + pav.height + pav.roof / 2, pav.facing), colors.hutRoof);
+  const front = rails.map((drop) => at([length, pav.beam * 0.8, pav.beam * 0.6], 0, depth / 2 + pav.post / 2, pav.height - drop, colors.wood));
+  const board = at([length, panel, 0.05], 0, -depth / 2, panel / 2, colors.shedDark);
+  const seat = [at([length * 0.92, 0.06, bench[0]], 0, -depth / 2 + bench[0], bench[1], colors.wood), at([length * 0.92, 0.3, 0.05], 0, -depth / 2 + 0.14, bench[1] + 0.35, colors.wood)];
+  return { roofs: [roof], extra: [...front, board, ...seat] };
+}
+
 function pavilionParts(pav, colors) {
   const [length, depth] = pav.size;
   const ground = groundAt(...pav.at);
@@ -249,10 +262,11 @@ function pavilionParts(pav, colors) {
   const slope = Math.atan2(pav.rise, depth / 2 + pav.eave);
   const slab = (side) => painted(placed(new THREE.BoxGeometry(length + pav.eave * 2, pav.roof, depth / 2 + pav.eave).rotateX(side * slope).translate(0, 0, (side * (depth / 2 + pav.eave)) / 2), pav.at, ground + pav.height + pav.rise / 2, pav.facing), colors.hutRoof);
   const frame = pavilionFrame(pav, spots, ground, colors);
-  const roofs = [-1, 1].map(slab);
+  const shed = pav.shed ? shedParts(pav, ground, colors) : { roofs: [-1, 1].map(slab), extra: [] };
+  const { roofs } = shed;
   const roofed = pav.roofSkin ? roofs.map(as(pav.roofSkin)) : roofs.map(woody(false));
   const stone = pavilionTable(pav, colors).map(as("stone"));
-  return [...[...posts, ...frame.wood].map(woody(true)), ...roofed, ...stone, ...[...pavilionStools(pav, colors), ...frame.feet].map(as("concrete"))];
+  return [...[...posts, ...frame.wood, ...shed.extra].map(woody(true)), ...roofed, ...stone, ...[...pavilionStools(pav, colors), ...frame.feet].map(as("concrete"))];
 }
 
 function benchParts(bench, colors) {
@@ -395,6 +409,8 @@ function propPieces(signs, props, look) {
     ...(props.tirePosts ?? []).flatMap((post) => tirePostParts(post, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap((rail) => railingParts(rail, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap(railCurb).map(as("concrete")),
+    // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+    ...(props.stumps ?? []).map((stump) => as("concrete")(painted(new THREE.CylinderGeometry(stump.radius, stump.radius, stump.height, stump.sides).translate(stump.at[0], groundAt(...stump.at) + stump.height / 2, stump.at[1]), colors.stump))),
   ];
 }
 
@@ -427,6 +443,7 @@ export function propStops(props) {
     ...(props.pavilions ?? []).flatMap((pav) => [-0.33, 0, 0.33].map((k) => ({ at: along(pav.at, pav.facing, k * pav.size[0], 0), radius: pav.size[1] / 2 }))),
     ...(props.parkBenches ?? []).map((bench) => ({ at: bench.at, radius: bench.length / 2 })),
     ...(props.tirePosts ?? []).map((post) => ({ at: post.at, radius: postReach(post) })),
+    ...(props.stumps ?? []).map((stump) => ({ at: stump.at, radius: stump.radius })),
     ...(props.railings ?? []).flatMap((rail) => wallSlices({ from: rail.from, to: rail.to, piece: props.obstacle * 2 }).map((slice) => ({ at: slice.at, radius: props.obstacle }))),
     ...rowHouseStops(props.rowHouses),
   ];

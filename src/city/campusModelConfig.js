@@ -1,5 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
 import { wenhwaUpper } from "./wenhwaFins.js";
+import { ZQ_COLORS } from "./zhongqinConfig.js";
 import { CAMPUS_LEVELS, RAMP_RAIL_BARS, REC_NORTH } from "./campusMassConfig.js";
 import { libSecond, recSecond } from "./campusFacadeSecond.js";
 import { LIBRARY_HALL_MODELS } from "./libraryHallModels.js";
@@ -101,51 +102,13 @@ export const LIBRARY_MODELS = list(
   ...libSecond(LIB_NEAR),
 );
 
-// 見 docs/技術規範.md 第 9 節第 142 條「行政大樓」：門廊實牆與柱照 R07 改白。
-const ADMIN = Object.freeze({ wall: 0xf3f2ee, bay: 0xe6dfcf, glass: 0x6f8290, frame: 0xf2f1ec, soffit: 0x8f8d88, column: 0xf1f0eb, screen: 0xf0efea, step: 0xb5b2ab, door: 0x5a3a2c });
-const ADMIN_NEAR = pair(-219.9, 249.8);
-const ADMIN_ROWS = list(pair(3.95, 5.65), pair(6.95, 8.65));
-// 見 docs/技術規範.md 第 9 節第 139 條「行政大樓入口」：R07、R15 中央是一座二、三樓的圓弧凸窗（每層 6 扇窗、頂上「行政大樓」字）夾在兩道凸出的實牆之間，一樓是四根細方柱撐的平頂門廊、門兩側鏤空花磚。
-// 見 docs/技術規範.md 第 9 節第 156 條「行政大樓門廊」：B70 門廊寬約兩個窗開間、出挑約一個半開間（原本寬 15.2、出挑 6.4，比照片寬一倍），改寬 9.2、出挑 4.4（推測）。
-export const ADMIN_FRONT = Object.freeze({ bay: 3.4, flank: 6.2, proud: 1.2, bulge: 2.2, top: 10.6, porch: 4.6, porchOut: 5.6, stepFrom: 1.4, columns: list(-4.25, -1.45, 1.45, 4.25), column: 0.32, slitHalf: pair(4.35, 5.25), screenHalf: pair(1.7, 2.6) });
-const F = ADMIN_FRONT;
-const adminColumn = (s) => ({ kind: "panel", near: ADMIN_NEAR, span: pair(s - F.column / 2, s + F.column / 2), y: pair(0.3, 3.1), out: pair(F.porchOut - 0.5, F.porchOut - 0.5 + F.column), color: ADMIN.column });
-const adminSlit = (sign) => ({ kind: "grid", near: ADMIN_NEAR, span: sign > 0 ? F.slitHalf : mirror(F.slitHalf), y: pair(ADMIN_ROWS[0][0], ADMIN_ROWS[1][1]), out: pair(F.proud, F.proud + 0.06), glass: ADMIN.glass, barColor: ADMIN.frame, bar: 0.07, cols: 1, rows: 3 });
-const adminScreen = (sign) => ({ kind: "grid", near: ADMIN_NEAR, span: sign > 0 ? F.screenHalf : mirror(F.screenHalf), y: pair(0.3, 2.9), out: pair(F.proud, F.proud + 0.08), glass: ADMIN.door, barColor: ADMIN.screen, bar: 0.09, cols: 3, rows: 8 });
-
-export const ADMIN_MODELS = list(
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.flank, F.flank), y: pair(0, F.top), out: pair(0, F.proud), color: ADMIN.wall },
-  { kind: "bay", near: ADMIN_NEAR, span: pair(-F.bay, F.bay), y: pair(3.62, F.top), from: F.proud, bulge: F.bulge, facets: 12, wall: ADMIN.bay, glass: ADMIN.glass, rows: ADMIN_ROWS, inset: 0.12, frames: Object.freeze({ color: ADMIN.frame, width: 0.07 }) },
-  adminSlit(1),
-  adminSlit(-1),
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.porch, F.porch), y: pair(3.1, 3.62), out: pair(F.proud, F.porchOut), color: ADMIN.wall },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.porch + 0.3, F.porch - 0.3), y: pair(3.0, 3.1), out: pair(F.proud, F.porchOut - 0.3), color: ADMIN.soffit },
-  ...F.columns.map(adminColumn),
-  adminScreen(1),
-  adminScreen(-1),
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.porch - 0.3, F.porch + 0.3), y: pair(0, 0.15), out: pair(F.stepFrom, F.porchOut + 0.4), color: ADMIN.step },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.porch, F.porch), y: pair(0.15, 0.3), out: pair(F.stepFrom, F.porchOut), color: ADMIN.step },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-F.flank, F.flank), y: pair(0.15, 0.3), out: pair(F.proud, F.stepFrom), color: ADMIN.step },
-  { kind: "panel", near: ADMIN_NEAR, span: pair(-1.6, 1.6), y: pair(0.3, 2.7), out: pair(F.proud, F.proud + 0.08), color: ADMIN.door },
-);
-
 const QIU_NEAR = pair(-93.5, 277.4);
-
-// 見 docs/技術規範.md 第 9 節第 101 條「丘逢甲綠玻璃」：彩度照 B67 降一半。
-const QIU = Object.freeze({ teal: 0x9fb8b4, topTeal: 0x89a29d, frame: 0xc4c8c4, ribbon: Object.freeze({ storey: 3.2, low: 0.95, high: 2.45, storeys: 4, cols: 40, door: 5.2, doorStorey: 1 }) });
-const qiuRibbon = (storey) => {
-  const { low, high, cols, door } = QIU.ribbon;
-  const y = pair(storey * QIU.ribbon.storey + low, storey * QIU.ribbon.storey + high);
-  const glass = { kind: "grid", near: QIU_NEAR, y, out: pair(0.04, 0.09), glass: QIU.teal, barColor: QIU.frame, bar: 0.06, rows: 2 };
-  return storey === QIU.ribbon.doorStorey
-    ? [{ ...glass, span: pair(-31.2, -door), cols: cols / 2 - 6 }, { ...glass, span: pair(door, 31.2), cols: cols / 2 - 6 }]
-    : [{ ...glass, span: pair(-31.2, 31.2), cols }];
-};
 
 // 見 docs/技術規範.md 第 9 節第 97 條「丘逢甲紀念館台階」（R13、R11：入口在半地下室上面約 3.3 公尺，窄的上段、平台、寬的下段、兩端石座；原本共 1.5）。
 const QIU_STONE = 0xb2aca2;
-const QIU_STAIR = Object.freeze({ top: 3.3, landing: 1.2, rise: 0.15, run: 0.3, upper: 14, lower: 8, door: 0x2c3236, doorTop: 6.1 });
-const QIU_STAIRS = list(
+const QIU_STAIR = Object.freeze({ top: 3.3, landing: 1.2, rise: 0.15, run: 0.3, upper: 14, lower: 8 });
+// 牆面與門廊見 docs/技術規範.md 第 9 節第 193 條（qiuHall*.js）。
+export const QIU_STAIRS = list(
   { kind: "panel", near: QIU_NEAR, span: pair(-5.5, 5.5), y: pair(0, QIU_STAIR.top), out: pair(0, 1), color: QIU_STONE },
   { kind: "steps", near: QIU_NEAR, span: pair(-5.5, 5.5), count: QIU_STAIR.upper, rise: QIU_STAIR.rise, run: QIU_STAIR.run, from: 1, base: QIU_STAIR.landing, color: QIU_STONE },
   { kind: "panel", near: QIU_NEAR, span: pair(-12, 12), y: pair(0, QIU_STAIR.landing), out: pair(5.2, 7.2), color: QIU_STONE },
@@ -154,72 +117,10 @@ const QIU_STAIRS = list(
   { kind: "panel", near: QIU_NEAR, span: pair(5.5, 6.1), y: pair(0, 2.4), out: pair(1, 5.2), color: QIU_STONE },
   { kind: "panel", near: QIU_NEAR, span: pair(-13.3, -12), y: pair(0, 1), out: pair(6.5, 9.6), color: QIU_STONE },
   { kind: "panel", near: QIU_NEAR, span: pair(12, 13.3), y: pair(0, 1), out: pair(6.5, 9.6), color: QIU_STONE },
-  { kind: "panel", near: QIU_NEAR, span: pair(-5.2, 5.2), y: pair(QIU_STAIR.top, QIU_STAIR.doorTop), out: pair(0.02, 0.12), color: QIU_STAIR.door, fixed: true },
 );
 
-export const QIU_MODELS = list(
-  { kind: "grid", near: QIU_NEAR, span: pair(-31.2, 31.2), y: pair(13.05, 15.55), out: pair(0.06, 0.12), glass: QIU.topTeal, barColor: QIU.frame, bar: 0.07, cols: 32, rows: 1 },
-  ...Array.from({ length: QIU.ribbon.storeys }, (_, storey) => qiuRibbon(storey)).flat(),
-  ...QIU_STAIRS,
-);
-
-// 見 docs/技術規範.md 第 9 節第 121 條「科航門廳」：雨棚柱照 B59 改鋼灰（原本跟窗框同色近黑）。
-// 見 docs/技術規範.md 第 9 節第 162 條「科航四面一致」。
+// 見 docs/技術規範.md 第 9 節第 193 條：科學與航太館的零件在 sciAero*.js。
 export const SCI_TONE = 0x9e9f9a;
-const SCI = Object.freeze({ tile: 0xe3e4e0, glass: 0x2e383d, frame: 0x34383b, canopy: 0xa9c2bb, louver: 0x575c60, post: 0x868b8e });
-// 見 docs/技術規範.md 第 9 節第 107 條：科航外框照政府圖資後北牆是一整道；第 145 條「R09 鏡射」：面對字牆時門廳在左、字牆在右，門廳改掛在字牆往東 24 公尺（x 約 18），整組左右翻過來。
-const SCI_FACE = pair(-6, 286.7);
-const SCI_LOBBY = SCI_FACE;
-const SCI_LOBBY_AT = -24;
-const lobbySpan = (from, to) => pair(SCI_LOBBY_AT - to, SCI_LOBBY_AT - from);
-
-// 見 docs/技術規範.md 第 9 節第 142 條「科航館」：R09 字牌那面牆幾乎沒有窗（只有上下兩道寬約 4.8 公尺的橫向百葉＋頂上一道窗），百葉是淺框深色橫條；門廳上方每層一道外伸遮陽板。
-// 見 docs/技術規範.md 第 9 節第 145 條「科航字牆」：外推 0.13 蓋過窗框與窗台，字牆上只剩百葉；字牌（campusGroundsConfig.js 的 sciName）跟著外移。
-// 見 docs/技術規範.md 第 9 節第 149 條「科航字牆窗台痕」：窗台零件伸出 0.16，字牆 0.13 蓋不住，外推到 0.2。
-const SCI_WALL = Object.freeze({ span: pair(-9, 9), y: pair(0, 12.6), out: pair(0, 0.2), color: 0xf1f1ed });
-const SCI_GRILLE = Object.freeze({ span: pair(-2.4, 2.4), bar: 0xb4b7b6, rows: 5, out: pair(0.21, 0.31) });
-const sciGrille = (y, glass = SCI.louver, rows = SCI_GRILLE.rows) => ({ kind: "grid", near: SCI_FACE, span: SCI_GRILLE.span, y, out: SCI_GRILLE.out, glass, barColor: SCI_GRILLE.bar, bar: 0.06, cols: 1, rows });
-// 見 docs/技術規範.md 第 9 節第 156 條「科航斜撐」：B01 巷內右手邊（科航北面西段，正值朝西）每層一個 X 形鋼斜撐的開間，後面深色玻璃（開間數、寬度推測）。
-// 見 docs/技術規範.md 第 9 節第 159 條「科航層數」：斜撐開間跟著樓層數一路到頂（一樓 4.2、每層 3.6）。
-const SCI_STOREYS = Object.freeze({ first: 4.2, each: 3.6, base: 0.6 });
-const sciBraceLevels = (storeys) => list(SCI_STOREYS.base, ...Array.from({ length: storeys }, (_, index) => SCI_STOREYS.first + index * SCI_STOREYS.each));
-const SCI_BRACE = Object.freeze({ bays: list(pair(12.6, 18.8), pair(18.8, 25)), levels: sciBraceLevels(CAMPUS_LEVELS.科學與航太館), out: 0.45, size: 0.2, glass: 0x394147, steel: 0x9ea3a6, post: 0.32, beam: 0.28 });
-const braceStruts = (width) => list(...SCI_BRACE.levels.slice(1).flatMap((top, index) => {
-  const bottom = SCI_BRACE.levels[index];
-  return [{ from: list(0, bottom, SCI_BRACE.out), to: list(width, top, SCI_BRACE.out) }, { from: list(width, bottom, SCI_BRACE.out), to: list(0, top, SCI_BRACE.out) }];
-}));
-function sciBraceBay([s0, s1]) {
-  const { levels, out, size, glass, steel, post, beam } = SCI_BRACE;
-  const [low, high] = [levels[0], levels[levels.length - 1]];
-  const steelPanel = (span, y) => ({ kind: "panel", near: SCI_FACE, span, y, out: pair(0, out + size), color: steel, fixed: true });
-  return [
-    { kind: "grid", near: SCI_FACE, span: pair(s0, s1), y: pair(low, high), out: pair(0.02, 0.1), glass, barColor: steel, bar: 0.08, cols: 2, rows: levels.length - 1, fixed: true },
-    steelPanel(pair(s0 - post / 2, s0 + post / 2), pair(0, high + beam)),
-    steelPanel(pair(s1 - post / 2, s1 + post / 2), pair(0, high + beam)),
-    ...levels.slice(1).map((y) => steelPanel(pair(s0, s1), pair(y, y + beam))),
-    { kind: "struts", near: SCI_FACE, span: pair(s0, s1), struts: braceStruts(s1 - s0), size, color: steel, fixed: true },
-  ];
-}
-// 見 docs/技術規範.md 第 9 節第 159 條「科航南面」：A65（96 巷往北）南面是灰色清水框架，每層一道外凸陽台板＋實心欄牆（開間、出挑推測）。
-const SCI_SOUTH = Object.freeze({ near: pair(-3, 300), span: pair(-31, 31), color: 0x9d9e99, slab: Object.freeze({ thick: 0.22, out: pair(0, 1.3) }), rail: Object.freeze({ thick: 0.95, out: pair(1.18, 1.32) }), pier: Object.freeze({ every: 6.2, width: 0.5 }) });
-const sciSouthLevels = (lift) => list(...SCI_BRACE.levels.slice(1, -1).map((y) => y + lift));
-const SCI_SOUTH_MODELS = [
-  { kind: "ledges", near: SCI_SOUTH.near, span: SCI_SOUTH.span, levels: sciSouthLevels(-SCI_SOUTH.slab.thick), thick: SCI_SOUTH.slab.thick, out: SCI_SOUTH.slab.out, color: SCI_SOUTH.color, fixed: true },
-  { kind: "ledges", near: SCI_SOUTH.near, span: SCI_SOUTH.span, levels: sciSouthLevels(0), thick: SCI_SOUTH.rail.thick, out: SCI_SOUTH.rail.out, color: SCI_SOUTH.color, fixed: true },
-  { kind: "piers", near: SCI_SOUTH.near, span: SCI_SOUTH.span, y: pair(0, SCI_BRACE.levels[SCI_BRACE.levels.length - 1]), every: SCI_SOUTH.pier.every, width: SCI_SOUTH.pier.width, out: SCI_SOUTH.rail.out[1], color: SCI_SOUTH.color, fixed: true },
-];
-export const SCI_MODELS = list(
-  ...SCI_SOUTH_MODELS,
-  { kind: "grid", near: SCI_LOBBY, span: lobbySpan(-4.2, 4.2), y: pair(0, 8.2), out: pair(0.05, 0.14), glass: SCI.glass, barColor: SCI.frame, bar: 0.12, cols: 6, rows: 6 },
-  { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, 6.4), y: pair(7.6, 7.85), out: pair(0, 3.2), color: SCI.canopy },
-  { kind: "panel", near: SCI_LOBBY, span: lobbySpan(-4.6, -4.25), y: pair(0, 7.6), out: pair(2.8, 3.15), color: SCI.post },
-  { kind: "ledges", near: SCI_LOBBY, span: lobbySpan(-5.4, 5.4), levels: list(9.4, 12.6), thick: 0.14, out: pair(0, 0.85), color: SCI.tile },
-  { kind: "panel", near: SCI_FACE, span: SCI_WALL.span, y: SCI_WALL.y, out: SCI_WALL.out, color: SCI_WALL.color },
-  sciGrille(pair(3.1, 3.8)),
-  sciGrille(pair(6.5, 7.2)),
-  sciGrille(pair(9.6, 10.6), 0x4a5257, 2),
-  ...SCI_BRACE.bays.flatMap(sciBraceBay),
-);
 
 // 見 docs/技術規範.md 第 9 節第 164 條「第二輪比例」。
 const WENHWA_NORTH = pair(-284.62, -72.15);
@@ -256,28 +157,6 @@ const outdoorStair = (spec) => {
 
 // 第 164 條「第三輪」：外框退 6.5 公尺，架空層與上層量體改由 venue/mosSouth.js 建，這裡只留南端戶外梯。
 export const WENHWA_SOUTH_MODELS = list(...outdoorStair({ near: WENHWA_SOUTH, from: 29.6, to: 22.1, top: 4.6, out: pair(6.9, 8.3) }));
-
-const ZHONGQIN = Object.freeze({ column: 0xeeeeea, canopy: 0xe6e6e1, step: 0xb5b3ad, lobby: 0x4f5c66, mullion: 0xc4c7c5, bar: 0.1, cols: 8, rows: 3 });
-const ZHONGQIN_FRONT = pair(-225, 208.4);
-// 見 docs/技術規範.md 第 9 節第 154 條「台階級深」：6 級×0.36 改×0.30，下緣（離牆 7.16）不動，平台往外延到 5.36。
-export const ZQ_STAIR = Object.freeze({ from: 5.36, run: 0.3 });
-// 見 docs/技術規範.md 第 9 節第 139 條「忠勤門廊」：R06、r22 門廊是成對的方柱、兩柱之間中段一道橫樑（原本圓柱）。
-const ZHONGQIN_PAIRS = list(pair(-7.3, -6.2), pair(-2.1, -1.0), pair(1.0, 2.1), pair(6.2, 7.3));
-const ZQ_COL = Object.freeze({ half: 0.36, t: pair(3.84, 4.56), y: pair(0.9, 7.6), tie: pair(4.0, 4.55) });
-const zqPair = ([a, b]) => [
-  ...[a, b].map((s) => ({ kind: "panel", near: ZHONGQIN_FRONT, span: pair(s - ZQ_COL.half, s + ZQ_COL.half), y: ZQ_COL.y, out: ZQ_COL.t, color: ZHONGQIN.column })),
-  { kind: "panel", near: ZHONGQIN_FRONT, span: pair(a, b), y: ZQ_COL.tie, out: pair(ZQ_COL.t[0] + 0.08, ZQ_COL.t[1] - 0.08), color: ZHONGQIN.column },
-];
-
-export const ZHONGQIN_MODELS = list(
-  // 見 docs/技術規範.md 第 9 節第 151 條「忠勤門廳」：門廳整片近黑色板看起來像黑牆，改成帶分格框的深色玻璃（分格推測）。
-  { kind: "grid", near: ZHONGQIN_FRONT, span: pair(-8, 8), y: pair(0, 6.6), out: pair(0, 0.08), glass: ZHONGQIN.lobby, barColor: ZHONGQIN.mullion, bar: ZHONGQIN.bar, cols: ZHONGQIN.cols, rows: ZHONGQIN.rows },
-  ...ZHONGQIN_PAIRS.flatMap(zqPair),
-  { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-9.2, 9.2), y: pair(7.6, 8.4), out: pair(0, 5.2), color: ZHONGQIN.canopy },
-  { kind: "panel", near: ZHONGQIN_FRONT, span: pair(-9.2, 9.2), y: pair(0, 0.9), out: pair(0, ZQ_STAIR.from), color: ZHONGQIN.step },
-  { kind: "steps", near: ZHONGQIN_FRONT, span: pair(-7, 7), count: 6, rise: 0.15, run: ZQ_STAIR.run, from: ZQ_STAIR.from, color: ZHONGQIN.step },
-);
-
 
 // 見 docs/技術規範.md 第 9 節第 80 條：商學大樓南面圓筒玻璃磚樓梯間（A55、B05，位置推測在東段）。土木水利館樓梯塔見第 178 條（venue/civilHallConfig.js）。
 export const BUSINESS_MODELS = list({ kind: "columns", near: pair(76, 302.8), span: pair(0, 0), at: list(0), t: 0.7, radius: 2.3, y: pair(0, 36.2), sides: 18, color: 0xc7d1cf });
@@ -322,4 +201,5 @@ export const REC_MODELS = list(
 );
 
 // 見 docs/技術規範.md 第 9 節第 82 條：台階與台座的石材面（顏色要跟上面 steps／panel 的 color 完全一樣才會套到）。
-export const STEP_COLORS = Object.freeze({ library: Object.freeze([LIB.step]), others: Object.freeze([ADMIN.step, ZHONGQIN.step, 0xb2aca2]), podium: Object.freeze([LIB.podium]) });
+const ADMIN_STEP = 0xb5b2ab;
+export const STEP_COLORS = Object.freeze({ library: Object.freeze([LIB.step]), others: Object.freeze([ADMIN_STEP, 0xb5b3ad, ZQ_COLORS.step, 0xb2aca2]), podium: Object.freeze([LIB.podium]) });

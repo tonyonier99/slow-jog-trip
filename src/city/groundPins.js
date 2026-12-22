@@ -74,7 +74,7 @@ export function pinBuildings(parts, sites) {
   parts.forEach((root) => {
     root.updateMatrixWorld(true);
     root.traverse((node) => {
-      if (!node.isMesh || node.isInstancedMesh || node.isSkinnedMesh || fixed(node.material) || !upright(node.geometry)) return;
+      if (!node.isMesh || node.isInstancedMesh || node.isSkinnedMesh || fixed(node.material) || !(node.userData.level || upright(node.geometry))) return;
       const pins = pinsFor(node.geometry, node.matrixWorld, sites, lookup);
       if (!pins) return;
       const geometry = seen.has(node.geometry) ? node.geometry.clone() : node.geometry;

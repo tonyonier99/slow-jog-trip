@@ -166,8 +166,9 @@ export const VENUES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 154 條「人言雨遮餘裕」：人言大樓（tower）也算擋住。
     screens: Object.freeze(["gym", "tower"]),
     // 見 docs/技術規範.md 第 9 節第 128 條「效能」：只列四層以上、比 SCREEN_CULL.height 高的校舍。
+    // 第 187 條「效能」：忠勤樓外框拆成幾塊，高的三塊一起列。
     // 見 docs/技術規範.md 第 9 節第 151 條「人文南效能」：人文社會館（四層、牆頂 18 公尺）也算擋住。
-    screenHalls: Object.freeze(["理學大樓", "土木水利館", "學思樓", "建築館", "忠勤樓", "工學館", "人文社會館"]),
+    screenHalls: Object.freeze(["理學大樓", "土木水利館", "學思樓", "建築館", "忠勤樓", "忠勤樓北段", "忠勤樓西塔", "忠勤樓東塔", "工學館", "人文社會館"]),
   }),
   meilun: Object.freeze({
     size: 700,

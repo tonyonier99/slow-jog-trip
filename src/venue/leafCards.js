@@ -45,7 +45,8 @@ function noise(patch, s, y, salt) {
 function colorOf(look, s, y, seed) {
   const { patch, tint, salt } = look;
   const shade = between(patch.shades, noise(patch, s, y, salt)) * (1 + (hash(seed, salt + 9) - 0.5) * 2 * patch.jitter);
-  return new THREE.Color(tint).multiplyScalar(shade).toArray();
+  const base = Array.isArray(tint) ? new THREE.Color().fromArray(tint) : new THREE.Color(tint);
+  return base.multiplyScalar(shade).toArray();
 }
 
 const cellOf = (seed, salt) => LEAF_CARD_ATLAS.cells[Math.floor(hash(seed, salt) * LEAF_CARD_ATLAS.cells.length)];
@@ -75,8 +76,10 @@ function faceCards(frame, look, side, seed0) {
   });
 }
 
+// top.tint：頂面另一種顏色，沒設跟側面一樣（docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」）。
 function topCards(frame, look, sides, seed0) {
   const { top, salt } = look;
+  const shaded = { ...look, tint: top.tint ?? look.tint };
   const { length, box, spot } = frame;
   const count = Math.max(1, Math.round(length / top.step)) * top.across;
   return Array.from({ length: count }, (_, index) => {
@@ -86,7 +89,7 @@ function topCards(frame, look, sides, seed0) {
     const side = sides[Math.floor(hash(seed, salt + 13) * sides.length)];
     const size = between(top.size, hash(seed, salt + 14));
     const centre = spot(s, (hash(seed, salt + 15) - 0.5) * box.width, y);
-    return { centre, width: size, height: size, facing: frame.facing(side), turn: (hash(seed, salt + 16) - 0.5) * 2 * top.turn, tilt: 0, cell: cellOf(seed, salt + 17), color: colorOf(look, frame.start + s, y, seed) };
+    return { centre, width: size, height: size, facing: frame.facing(side), turn: (hash(seed, salt + 16) - 0.5) * 2 * top.turn, tilt: 0, cell: cellOf(seed, salt + 17), color: colorOf(shaded, frame.start + s, y, seed) };
   });
 }
 

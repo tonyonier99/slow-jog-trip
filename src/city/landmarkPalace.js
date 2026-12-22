@@ -5,6 +5,7 @@ import { mound, moundOpening } from "./landmarkPalaceMound.js";
 import { palacePlatform } from "./landmarkPalaceFootprint.js";
 import { platformRail, plazaRail } from "./landmarkPalaceRail.js";
 import { bracketBand, panelStuds, ridgeCrest } from "./landmarkPalaceCrest.js";
+import { bracketSets, columnLines, entryWalls, paintedLintel, risingWall, sideBays } from "./shrineEntry.js";
 import { steps, tiledRoof } from "./landmarkRoof.js";
 import { brackets, ceiling, columns, frieze, friezeDepth, railing, stairs } from "./landmarkTimber.js";
 import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
@@ -97,23 +98,32 @@ function hallRoof(fit, body, wallTop) {
   return turn ? parts.map((item) => posed(item, { yaw: Math.PI / 2 })) : parts;
 }
 
+function carving(body, top) {
+  const lintels = P.lintelPaint ? paintedLintel(body, top) : repaint(frieze(body, top), P.paint.carving);
+  const sets = P.bracketSets ? bracketSets(body, top, P.bracket) : repaint(brackets(body, top, P.bracket), P.paint.carving);
+  return [...lintels, ...sets, ...repaint([ceiling(body, top)], P.paint.carving)];
+}
+
 export function palace(fit) {
   const body = [fit.width / 2 - P.overhang, fit.depth / 2 - P.overhang];
   const platform = palacePlatform(fit);
   const floor = P.platform.height;
   const top = floor + P.columnHeight;
   const wallTop = top + P.bracket;
-  const xs = steps(P.bays, -body[0], body[0]);
+  // columnShares、entry、bracketSets、lintelPaint：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。沒設照舊。
+  const xs = P.columnShares ? columnLines(body[0]) : steps(P.bays, -body[0], body[0]);
   const bays = xs.slice(1).map((to, index) => ({ from: xs[index], to }));
   const roof = hallRoof(fit, body, wallTop);
   const base = P.mound ? mound(platform, floor) : [box(P.paint.platform ?? P.paint.base, [platform[0] * 2, floor, platform[1] * 2], [0, 0, 0]), ...approach(platform, floor)];
   const opening = P.mound ? moundOpening(P.mound) : P.ramp.width + 2 * (P.sideStairs.width + P.sideStairs.gap);
   return [
     ...base,
-    ...repaint(P.stoneRail ? platformRail(platform.map((value) => value - P.stoneRail.inset), floor, opening, P.mound?.side) : railing(platform.map((value) => value - T.railing.post), floor, opening), P.paint.stone),
+    ...repaint(P.stoneRail ? platformRail(platform.map((value) => value - P.stoneRail.inset), floor, opening, P.mound?.side, P.mound?.stairs.at) : railing(platform.map((value) => value - T.railing.post), floor, opening), P.paint.stone),
     ...columns(xs, [-body[1], body[1]], floor, P.columnHeight, P.column, P.columnSides),
-    ...walls(body, bays, floor, top),
-    ...repaint([...frieze(body, top), ...brackets(body, top, P.bracket), ceiling(body, top)], P.paint.carving),
+    ...(P.entry ? entryWalls(body, bays, floor, top) : walls(body, bays, floor, top)),
+    ...carving(body, top),
+    ...risingWall(platform, floor),
+    ...sideBays(body, floor),
     ...repaint(roof, P.paint.roof),
     ...gate(platform[1] + floor / P.ramp.slope),
   ];

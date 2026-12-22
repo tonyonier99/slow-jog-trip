@@ -56,11 +56,11 @@ export const XUESI_HALL = f({
     front: f({ x: -238.36, span: pair(-64.4, -57.5), y: pair(2.85, 7.4), pitch: 1.7, wall: pair(-73.6, -64.4) }),
   }),
   wingMid: f({
-    x: pair(-257.6, -237), z: pair(-57.4, -49.7), top: 26.0, low: f({ x: pair(-237, -233.92), z: pair(-57.5, -49.4), top: 7.45 }),
-    reveal: f({ width: 0.34, drop: 0.42 }),
+    x: pair(-257.6, -237), z: pair(-57.4, -49.7), top: 26.0, low: f({ x: pair(-237, -235.94), z: pair(-57.5, -49.7), top: 7.45 }),
+    reveal: f({ drop: 0.42 }),
     panel: f({ z: pair(-54.6, -51.4), y: pair(20.4, 23.6) }),
     balcony: f({ levels: count(3, 1), x: pair(-237, -233.0), z: pair(-55.2, -49.75), thick: 0.38, window: f({ span: pair(-53.6, -50.3), y: pair(0.12, 2.5), pitch: 1.1 }) }),
-    pier: f({ z: pair(-56.45, -55.2), x: pair(-237, -232.5), y: pair(6.0, 27.8), foot: pair(-237, -233.86) }),
+    pier: f({ z: pair(-56.45, -55.2), x: pair(-237, -232.5), y: pair(6.0, 27.8), foot: pair(-237, -235.6) }),
   }),
   trays: f({ levels: count(6, 1), drop: 0.55, x: pair(-237.4, -232.6), z: pair(-60.2, -56.5), thick: 0.24, under: 0.3, shaft: f({ x: pair(-239, -237.2), z: pair(-58.7, -56.45), y: pair(2.8, 26.4), slats: 60, slat: 0.07 }) }),
   wingSouth: f({

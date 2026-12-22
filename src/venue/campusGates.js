@@ -9,6 +9,7 @@ import { WALL_SHADELESS } from "./outerWallConfig.js";
 import { westGatePieces } from "./westGate.js";
 import { WEST_SHADELESS } from "./westGateConfig.js";
 import { recHallGroup } from "./recHall.js";
+import { gongHallGroup } from "./gongHall.js";
 import { eastGatePieces, eastGatePoints } from "./eastGate.js";
 import { EAST_SHADELESS } from "./eastGateConfig.js";
 import { framePieces, kioskPieces, mirrorPieces } from "./gateBits.js";
@@ -29,6 +30,9 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plazaPieces, plazaPoints } from "./campusPlaza.js";
 import { plazaModelGroup } from "./plazaModels.js";
 import { daisPieces } from "./plazaDais.js";
+import { yardPieces } from "./renyanYard.js";
+import { lanePieces } from "./renyanLane.js";
+import { gardenGroup, gardenPoints } from "./lakeGarden.js";
 import { drainPieces, edgingPieces, edgingPoints, jointPieces, pitPieces } from "./campusEdgings.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
@@ -237,6 +241,8 @@ function groundPieces(site) {
     ...site.drains.flatMap(drainPieces),
     ...site.joints.flatMap(jointPieces),
     ...site.pits.flatMap(pitPieces),
+    ...site.renyanYards.flatMap(yardPieces),
+    ...site.renyanLanes.flatMap(lanePieces),
   ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
 }
 
@@ -252,13 +258,15 @@ function siteGroup(site, materials, textures, plants) {
   group.add(plazaModelGroup(site));
   siteHedgeMeshes(site, plants).forEach((mesh) => group.add(mesh));
   site.recHalls.forEach((spot) => group.add(recHallGroup(spot, textures)));
+  site.gardens.forEach((spec) => group.add(gardenGroup(spec, textures)));
+  site.gongHalls.forEach(() => group.add(gongHallGroup(textures)));
   return group;
 }
 
 function siteCentre(site) {
-  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.hipKiosks, ...site.frames, ...site.mirrors, ...site.westGates, ...site.recHalls, ...site.cubes].map(({ at }) => at);
+  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.hipKiosks, ...site.frames, ...site.mirrors, ...site.westGates, ...site.recHalls, ...site.gongHalls, ...site.cubes].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
-  const points = [...spots, ...lines, ...site.hedges.flatMap(({ line }) => line), ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.walls.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site), ...edgingPoints(site), ...site.eastGates.flatMap(eastGatePoints)];
+  const points = [...spots, ...lines, ...site.hedges.flatMap(({ line }) => line), ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.walls.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site), ...edgingPoints(site), ...site.eastGates.flatMap(eastGatePoints), ...site.gardens.flatMap(gardenPoints)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }

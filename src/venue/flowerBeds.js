@@ -50,7 +50,7 @@ function bedGeometry(beds) {
   beds.forEach((bed, index) => {
     const flowers = { ...LOOK.flowerKind, ...(bed.flowers ?? {}) };
     scatter(out, bed, index, { density: LOOK.leafDensity, sizes: LOOK.leafSize, heights: LOOK.leafHeight, tilts: LOOK.leafTilt, cells: LOOK.leaves, salt: LOOK.salt, ...bed.leaf });
-    scatter(out, bed, index, { density: flowers.density, sizes: flowers.size, heights: flowers.heights ?? LOOK.flowerHeight, tilts: LOOK.flowerTilt, cells: LOOK.flowers, salt: LOOK.salt + 10 });
+    scatter(out, bed, index, { density: flowers.density, sizes: flowers.size, heights: flowers.heights ?? LOOK.flowerHeight, tilts: LOOK.flowerTilt, cells: flowers.cells ?? LOOK.flowers, salt: LOOK.salt + 10 });
   });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(out.position, 3));

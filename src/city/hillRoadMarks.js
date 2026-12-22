@@ -118,7 +118,7 @@ export function markedRoads(roads, probe, marks, wear) {
   roads.filter(({ profile }) => profile.drivable).forEach((entry) => paintRoad(entry, marks, probe, strips));
   marks.grids.forEach((grid) => gridBox(grid, marks.grid, probe, strips.yellow, liftOf));
   (marks.hatches ?? []).forEach((hatch) => hatchArea(hatch, marks.hatch, probe, strips.white, liftOf));
-  if (marks.stalls) stallLines(marks.stalls).forEach(([a, b, ink]) => strips[ink].quad(a, b, marks.stalls.line, marks.stalls.lift, marks.stalls.line / 2));
+  if (marks.stalls) stallLines(marks.stalls).forEach(([a, b, ink, lift, line]) => strips[ink].quad(a, b, line ?? marks.stalls.line, lift ?? marks.stalls.lift, (line ?? marks.stalls.line) / 2));
   return {
     white: strips.white,
     extra: [strips.yellow.mesh(wear(paint(marks.yellow))), ...marks.words.map((word) => wordMesh(word, marks.word, probe, liftOf))],

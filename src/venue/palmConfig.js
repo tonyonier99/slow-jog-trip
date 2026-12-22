@@ -1,9 +1,36 @@
+import { CIVIL_HALL } from "./civilHallConfig.js";
+
+const CIVIL_PALMS = CIVIL_HALL.palms;
+
+// 見 docs/技術規範.md 第 9 節第 192 條「北面」：體育館北側人行道的蒲葵列（位置、棵數由 A38、A39 反推）。
+export const GYM_PALMS = Object.freeze({ from: Object.freeze([-86, -110.8]), to: Object.freeze([6, -111.8]), count: 12, scale: 0.6 });
+
 // 出處：docs/技術規範.md 第 9 節第 12 條（美崙椰子樹）。
 // 見 docs/技術規範.md 第 9 節第 94 條：哪些場地的扇葉棕櫚樹幹改用樹皮貼圖；沒列的場地照舊。
 export const FAN_BARK = Object.freeze({ meilun: Object.freeze({ texture: "bark_014", meters: 1.1, gain: 1.6, roughness: 0.95, lowSides: 6, rings: 8, lod: true }) });
 
 // 見 docs/技術規範.md 第 9 節第 173 條「193 縣道椰子樹幹」：框到的扇葉棕櫚（193 縣道座椅牆外那排）樹幹壓暗、細環紋、基部粗、微彎；沒框到照舊。
 export const FAN_ZONES = Object.freeze({
+  // 見 docs/技術規範.md 第 9 節第 178 條「第二輪」：A26 步道邊的矮蒲葵，幹短、葉深綠。
+  fengchia: Object.freeze([
+    Object.freeze({
+      clip: Object.freeze([-262, -32, -222, -28]),
+      lean: Object.freeze([0, 0.25]),
+      bow: Object.freeze([0, 0]),
+      rings: 8,
+      nearOnly: true,
+      radii: Object.freeze({ base: 0.3, foot: 0.2, mid: 0.15, top: 0.14 }),
+      crown: Object.freeze({ leaves: 20, petiole: Object.freeze([0.75, 1.1]), fan: Object.freeze([0.75, 1.0]), young: 0x3f6f35, old: 0x55702f, tipDroop: 0.3 }),
+    }),
+    Object.freeze({
+      clip: Object.freeze([-88, -115, 8, -109]),
+      lean: Object.freeze([0, 0.3]),
+      bow: Object.freeze([0, 0.08]),
+      rings: 9,
+      radii: Object.freeze({ base: 0.27, foot: 0.08, mid: 0.17, top: 0.17 }),
+      crown: Object.freeze({ leaves: 24, petiole: Object.freeze([0.75, 1.25]), fan: Object.freeze([1.0, 1.4]), young: 0x47703a, old: 0x7d7440, tipDroop: 0.5, droop: 0.42 }),
+    }),
+  ]),
   meilun: Object.freeze([
     Object.freeze({
       clip: Object.freeze([-25, -55, 135, 130]),
@@ -78,6 +105,8 @@ export const COCONUT_PALM = Object.freeze({
   nuts: Object.freeze({ count: 7, radius: 0.13, drop: 0.35, spread: 0.32, color: 0x6f6a2c }),
   styles: Object.freeze({
     royal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([10, 12.5]), base: 0.34, mid: 0.24, top: 0.22, lean: Object.freeze([0, 0.25]), color: 0xa8a69e, scar: 0.8, rings: 26 }), shaft: Object.freeze({ length: 1.6, radius: 0.2, color: 0x5f7d3a }), crown: Object.freeze({ cardTint: ROYAL_LEAF_TINT, droop: 0.68, hang: ROYAL_CARD.hang, elevationDeg: Object.freeze([66, -20]), cross: ROYAL_CARD.cross }) }),
+    // 見 docs/技術規範.md 第 9 節第 178 條「第二輪」：B50 土木東北角那棵，樹冠高過屋頂、幹白灰。
+    civilRoyal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([14.6, 15]), base: 0.33, mid: 0.24, top: 0.19, lean: Object.freeze([0, 0.2]), color: 0xb5aea4, scar: 0.93, rings: 9 }), shaft: Object.freeze({ length: 1.7, radius: 0.18, color: 0x6c8246 }), crown: Object.freeze({ cardTint: ROYAL_LEAF_TINT, fronds: 9, length: Object.freeze([3.4, 4.4]), droop: 0.5, hang: ROYAL_CARD.hang, elevationDeg: Object.freeze([68, -12]), cross: ROYAL_CARD.cross }) }),
     // 見 docs/技術規範.md 第 9 節第 171 條「海岸路校園側椰子樹幹」（H03、H05、H12、H13：細、灰褐、有環紋，不像白水管）。
     coastRoyal: Object.freeze({ nuts: false, trunk: Object.freeze({ height: Object.freeze([9.5, 12]), base: 0.22, mid: 0.17, top: 0.15, lean: Object.freeze([0.1, 0.6]), color: 0x7f7668, scar: 0.72, rings: 26 }), shaft: Object.freeze({ length: 0.7, radius: 0.15, color: 0x6d6a4c }), crown: Object.freeze({ cardTint: ROYAL_LEAF_TINT, droop: 0.68, hang: ROYAL_CARD.hang, elevationDeg: Object.freeze([66, -20]), cross: ROYAL_CARD.cross }) }),
   }),
@@ -98,8 +127,9 @@ const row = (from, to, count, scale = 1, fullOnly = false, style = null) => Obje
 export const PALM_ROWS = Object.freeze({
   fengchia: Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 118 條「樹」：B53 理學東端、B38 工學館北側廣場的大王椰子（位置照照片推測）；第 121 條把理學東端那排移出建築外框、工學館北側兩棵照 B38 重新校正的機位 (−185, 112) 往西南移近樓前。
-    coconut: Object.freeze([row([-162.2, -36.2], [-153.1, -36], 2, 1.4, false, "royal"), row([-149.5, -36.2], [-141.5, -36], 2, 1.4, false, "royal"), row([-96.5, -18.5], [-99.5, -32.5], 3, 1.3, false, "royal"), row([-172, 148], [-168, 149.5], 2, 1.05, false, "royal"), row([-155, 151], [-154, 151.5], 1, 1, false, "royal")]),
-    fan: Object.freeze([]),
+    coconut: Object.freeze([row([-162.2, -36.2], [-153.1, -36], 2, 1.4, false, "royal"), row([-149.5, -36.2], [-141.5, -36], 2, 1.4, false, "royal"), row([-96.5, -18.5], [-99.5, -32.5], 3, 1.3, false, "royal"), row([-185.1, 151.4], [-179.9, 149.6], 2, 1.2, false, "civilRoyal"), row([-160, 147.8], [-159, 147.8], 1, 1, false, "civilRoyal"), row(CIVIL_PALMS.royal.from, CIVIL_PALMS.royal.to, 1, 1, false, "civilRoyal")]),
+    // 見 docs/技術規範.md 第 9 節第 178 條「第二輪」：A26 步道南側一排矮蒲葵。
+    fan: Object.freeze([row(CIVIL_PALMS.fan.from, CIVIL_PALMS.fan.to, CIVIL_PALMS.fan.count, CIVIL_PALMS.fan.scale, true)]),
     jitter: 0.8,
   }),
   meilun: Object.freeze({

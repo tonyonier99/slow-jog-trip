@@ -1,93 +1,91 @@
-import { box } from "../city/landmarkParts.js";
-import { RENYAN } from "./campusLookConfig.js";
+import { box, disc, post } from "../city/landmarkParts.js";
+import { RENYAN } from "./renyanTowerConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
+import { SIDES, pane, range, slab, spots } from "./renyanKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 58、77 條（人言大樓南面與北面不同；塔頂比下面的中央柱寬）。
-const SIDES = Object.freeze([-1, 1]);
-const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
+// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：南面」。
 const S = RENYAN.south;
 
-export const crownWidth = (zones) => Math.max(zones.centre, (zones.centre + 2 * (zones.e + zones.r + zones.g)) * RENYAN.centre.crownShare);
-
-function stripWall(half, face, [bottom, top]) {
-  const span = 2 * half;
-  const pitch = span / S.strips;
-  const tall = top - bottom;
+function bayWall(half) {
+  const { out, base, bottom, top, strips: s } = S;
+  const wide = 2 * half;
+  const zone = wide - 2 * s.margin;
+  const pitch = zone / s.count;
+  const gaps = spots(s.count, zone);
+  const pillars = range(0, s.count + 1).map((index) => {
+    const edge = index === 0 ? 1 : index === s.count ? -1 : 0;
+    const w = edge ? (pitch - s.gap) / 2 + s.margin : pitch - s.gap;
+    return slab(SKIN.cream, [w, s.to - s.from, out - base], [edge ? -edge * (half - w / 2) : -zone / 2 + index * pitch, s.from], base);
+  });
   return [
-    box(SKIN.curtain, [span, tall, S.band], [0, bottom, face - S.band / 2]),
-    ...range(0, S.strips + 1).map((index) => box(SKIN.cream, [S.mullion, tall, S.mullionProud * 2], [-half + index * pitch, bottom, face - S.band])),
-    ...range(Math.round(bottom / RENYAN.floor), Math.round(top / RENYAN.floor) + 1).map((storey) =>
-      box(SKIN.cream, [span, S.band, S.mullionProud * 2], [0, Math.min(storey * RENYAN.floor, top - S.band), face - S.band])),
+    slab(SKIN.cream, [wide, top - bottom, base], [0, bottom]),
+    slab(SKIN.cream, [wide, s.from - bottom, out - base], [0, bottom], base),
+    slab(SKIN.cream, [wide, top - s.to, out - base], [0, s.to], base),
+    ...pillars,
+    ...gaps.map((x) => pane([s.gap, s.to - s.from], [x, s.from], base + 0.03, SKIN.curtain)),
   ];
 }
 
-function gridWall(half, face, [bottom, top], paneBox) {
-  const { columns, width, height, sill } = S.grid;
-  const pitch = (2 * half) / columns;
-  const storeys = range(Math.round(bottom / RENYAN.floor), Math.round(top / RENYAN.floor));
-  return storeys.flatMap((storey) => range(0, columns).map((index) =>
-    paneBox([width, height, S.band * 2], [-half + (index + 0.5) * pitch, storey * RENYAN.floor + sill, face])));
-}
-
-function entrance(half, wall) {
-  const { share, from, to, out, frame } = S.entrance;
-  const wide = 2 * half * share;
-  const deep = S.out + out;
-  const [bottom, top] = [from * RENYAN.floor, to * RENYAN.floor];
-  const z = wall - deep / 2;
+function bayTrim(half) {
+  const { out, lines, attic, low } = S;
+  const wide = 2 * half;
   return [
-    box(SKIN.cream, [wide, frame, deep], [0, top - frame, z]),
-    box(SKIN.cream, [wide, frame / 2, deep], [0, bottom, z]),
-    ...SIDES.map((side) => box(SKIN.cream, [frame, top - bottom, deep], [side * (wide - frame) / 2, bottom, z])),
-    box(SKIN.curtain, [wide - 2 * frame, top - bottom - frame, S.band], [0, bottom + frame / 2, wall - deep + S.band]),
+    ...lines.at.map((y) => slab(SKIN.cream, [wide + 2 * lines.out, lines.height, out + lines.out], [0, y])),
+    ...spots(attic.count, wide - 1.5).map((x) => pane([attic.width, attic.height], [x, attic.from], out + 0.03)),
+    ...SIDES.flatMap((side) => range(0, low.perSide).map((index) => pane([low.width, low.height], [side * (low.near + index * low.pitch), low.from], out + 0.03, SKIN.lobby))),
   ];
 }
 
-function towerPanes(depth, zones, height, paneBox) {
-  const { columns, width, height: tall, sill } = S.towerPanes;
-  const c = RENYAN.centre;
-  const face = -(depth / 2 + RENYAN.proud + RENYAN.trim.centreOut);
-  const crown = crownWidth(zones);
-  const pitch = crown / columns;
-  const rows = Math.floor((c.rise - c.loggia.height) / RENYAN.floor);
-  return range(0, rows).flatMap((row) => range(0, columns).map((index) =>
-    paneBox([width, tall, S.band], [-crown / 2 + (index + 0.5) * pitch, height + row * RENYAN.floor + sill, face])));
-}
-
-export const endHeight = (height) => height - (RENYAN.endDrop ?? 0) * RENYAN.floor;
-
-function endStrips(depth, zones, height) {
-  const { count, width, from, inset, material = SKIN.curtain } = S.endStrips;
-  const face = -(depth / 2 + RENYAN.proud + RENYAN.trim.endOut);
-  const top = endHeight(height);
-  return SIDES.flatMap((side) => range(0, count).map((index) => {
-    const x = side * (zones.red[1] + inset + ((index + 0.5) / count) * (zones.e - 2 * inset));
-    return box(material, [width, top - from * RENYAN.floor - RENYAN.floor, S.band], [x, from * RENYAN.floor, face - S.band / 2]);
-  }));
-}
-
-// 見 docs/技術規範.md 第 9 節第 175 條「人言南面中段」（沒設 cornice 不畫）。
-function bayCornice(half, face, top) {
-  const c = S.cornice;
-  if (!c) return [];
-  return c.lines.map((below) => box(SKIN.cream, [2 * half + 2 * c.out, c.height, c.out * 2], [0, top - below * RENYAN.floor - c.height, face]));
-}
-
-export function renyanSouth(fit, zones, paneBox) {
-  const { floor, floors, base } = RENYAN;
-  const height = floors * floor;
-  const half = zones.glass[1];
-  const wall = -(fit.depth / 2);
-  const face = wall - S.out;
-  const stripTop = S.stripTop * floor;
-  const bayTop = (S.bayTop ?? floors) * floor;
+function entrance() {
+  const { entrance: e, out } = S;
+  const tall = e.to - e.from;
+  const inner = e.width - 2 * e.frame;
   return [
-    box(SKIN.cream, [2 * half, bayTop - base * floor, S.out], [0, base * floor, wall - S.out / 2]),
-    ...stripWall(half, face, [base * floor, stripTop]),
-    ...gridWall(half, face, [stripTop, bayTop], paneBox),
-    ...bayCornice(half, face, bayTop),
-    ...entrance(half, wall),
-    ...towerPanes(fit.depth, zones, height, paneBox),
-    ...endStrips(fit.depth, zones, height),
+    slab(e.frameMaterial, [e.width, e.frame, out + e.out], [0, e.to - e.frame]),
+    ...SIDES.map((side) => slab(SKIN.cream, [e.frame, tall - e.frame, out + e.out], [side * (e.width - e.frame) / 2, e.from])),
+    pane([inner, tall - e.frame], [0, e.from], out + 0.06, SKIN.tall),
+    ...e.transoms.map((share) => slab(SKIN.cream, [inner, e.transom, 0.25], [0, e.from + share * tall], out)),
   ];
 }
+
+function porch(half) {
+  const { porch: p } = S;
+  const wide = 2 * (half + p.over);
+  const [low, high] = p.beam;
+  return [
+    slab(p.material, [wide, high - low, p.out], [0, low]),
+    ...spots(p.columns, wide - 1).map((x) => post(SKIN.cream, p.radius, low, [x, 0, p.out - 2 * p.radius], p.sides)),
+    ...spots(p.panes, wide).map((x) => pane([wide / p.panes, low], [x, 0], 0.05, SKIN.lobby)),
+  ];
+}
+
+function wingFoot([from, to]) {
+  const { wings: w } = S;
+  const pitch = (to - from) / w.bays;
+  const top = RENYAN.base * RENYAN.floor;
+  const mid = (from + to) / 2;
+  const centres = range(0, w.bays).map((index) => from + (index + 0.5) * pitch);
+  return [
+    slab(SKIN.podium, [to - from, w.from, w.proud], [mid, 0]),
+    slab(SKIN.podium, [to - from, top - w.head, w.proud + 0.1], [mid, w.head]),
+    slab(SKIN.podium, [to - from, w.transom * 0.12, w.proud], [mid, w.transom]),
+    ...range(0, w.bays + 1).map((index) => slab(SKIN.podium, [pitch - w.glass, top, w.proud], [from + index * pitch + (index === 0 ? 0.5 : index === w.bays ? -0.5 : 0) * (pitch - w.glass), 0])),
+    ...centres.map((x) => pane([w.glass, w.head - w.from], [x, w.from], 0.05, SKIN.lobby)),
+  ];
+}
+
+export function renyanSouth(half, reach) {
+  return [...bayWall(half), ...bayTrim(half), ...entrance(), ...porch(half), ...SIDES.flatMap((side) => wingFoot(side > 0 ? [half, reach] : [-reach, -half]))];
+}
+
+export function southCrownFace() {
+  const { louvers, louver: [low, high], louverMaterial, oculus: o } = RENYAN.crown.south;
+  return [
+    ...louvers.map(([x, w]) => slab(louverMaterial, [w, high - low, 0.08], [x, low])),
+    slab(SKIN.cream, [RENYAN.crown.south.width + 0.2, 0.25, 0.2], [0, high + 0.25]),
+    disc(SKIN.cream, o.radius + o.ring, 0.12, [0, o.at, 0.05], o.sides),
+    disc("archDark", o.radius, 0.16, [0, o.at, 0.06], o.sides),
+  ];
+}
+
+export const coreOf = (reach, depth, top) => box(SKIN.brick, [2 * reach, top, depth], [0, 0, 0]);

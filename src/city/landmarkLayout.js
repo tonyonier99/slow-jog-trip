@@ -1,7 +1,7 @@
 import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
 import { MINNAN_SHAPES } from "./landmarkMinnanConfig.js";
 import { PALACE_HALL } from "./landmarkPalaceConfig.js";
-import { moundRing } from "./landmarkPalaceFootprint.js";
+import { moundRing, walkRings } from "./landmarkPalaceFootprint.js";
 
 const DEPTH_STEPS = Object.freeze([-1, 0, 1]);
 
@@ -67,7 +67,7 @@ const OUTLINES = Object.freeze({
   hall: (fit) => [withStairs(hallPlatform(fit), SHAPES.hall.stairs)],
   pagoda: (fit) => [withStairs(pagodaPodium(fit), SHAPES.pagoda.podium.stairs)],
   temple: (fit, spec) => TEMPLE_OUTLINES[spec.style](fit),
-  palace: (fit) => (PALACE_HALL.mound ? [moundRing(fit)] : null),
+  palace: (fit) => (PALACE_HALL.walk ? walkRings(fit) : PALACE_HALL.mound ? [moundRing(fit)] : null),
 });
 
 export function coverRing(fit) {

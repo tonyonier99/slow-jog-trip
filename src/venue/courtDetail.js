@@ -109,7 +109,7 @@ function tennisSides({ ring, sport }) {
   const spec = TENNIS_SCREEN[CITY.venue] ?? null;
   const screen = spec && (spec.sports ?? ["tennis"]).includes(sport) ? spec : null;
   const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
-  return edgesOf(ring).flatMap(withGaps).flatMap((edge) => [...fenceAlong(edge, height), ...(screen && !bareEdge(screen, edge) ? screenAlong(edge, screen) : [])]);
+  return edgesOf(ring).flatMap(withGaps).flatMap((edge) => (spec && bareEdge(spec, edge) ? fenceAlong(edge, height, spec.bareLooks) : [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]));
 }
 
 export function buildCourtDetail(plan) {

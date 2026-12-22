@@ -25,6 +25,6 @@ const accessoriesOf = (salt) => ACCESSORY_ODDS.reduce((mask, odds, bit) => (hash
 
 export function withScooterModel(scooter) {
   const salt = Math.round(scooter.x * 7.1) * 131 + Math.round(scooter.z * 5.3);
-  const model = weighted(SCOOTER_ENTRIES, hash(salt, VEHICLES.salt + 2));
+  const model = scooter.model ?? weighted(SCOOTER_ENTRIES, hash(salt, VEHICLES.salt + 2));
   return { ...scooter, model, tint: pick(VEHICLES.scooterTints, hash(salt, VEHICLES.salt + 3)), layer: accessoriesOf(salt) };
 }

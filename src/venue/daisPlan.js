@@ -27,8 +27,9 @@ export function stairFrame(dais, { side, span: [from, to] }) {
   return { centre, half: (to - from) / 2, depth, out };
 }
 
+// gaps：沒有台階、只留缺口（接斜坡）的一段，沒設照舊。見 docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」。
 function openings(dais, side) {
-  return dais.stairs.filter((stair) => stair.side === side).map(({ span }) => span).sort((a, b) => a[0] - b[0]);
+  return [...dais.stairs, ...(dais.gaps ?? [])].filter((stair) => stair.side === side).map(({ span }) => span).sort((a, b) => a[0] - b[0]);
 }
 
 export function wallRuns(dais, side) {

@@ -11,14 +11,15 @@ import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 const WHITE = new THREE.Color(0xffffff);
 
 // 見 docs/技術規範.md 第 9 節第 139 條「南洋杉」：dim 讓單棵樹的葉色整體壓暗（沒設照舊 1）。
-function softTint(hex, dim = 1) {
+// leaf 再乘一個葉色（例如冬天黃褐的葉），沒設照舊；見第 192 條「樹」。
+function softTint(hex, dim = 1, leaf = 0xffffff) {
   if (hex === undefined) return undefined;
   const color = new THREE.Color(hex);
   const top = Math.max(color.r, color.g, color.b);
-  return color.multiplyScalar(1 / top).lerp(WHITE, 1 - PLANT_LOOK.tintShare).multiplyScalar(dim).getHex();
+  return color.multiplyScalar(1 / top).lerp(WHITE, 1 - PLANT_LOOK.tintShare).multiplyScalar(dim).multiply(new THREE.Color(leaf)).getHex();
 }
 
-const resized = (placements, factor) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * factor, tint: softTint(item.tint, item.dim) }));
+const resized = (placements, factor) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * factor, tint: softTint(item.tint, item.dim, item.leaf) }));
 
 function meshParts(kit, band) {
   const { bark, leaves } = kit.meshes;

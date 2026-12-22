@@ -6,6 +6,7 @@ import { hipKioskStops, outerWallGreens, outerWallStops } from "./outerWall.js";
 import { plazaGlows, plazaObstacles } from "./campusPlaza.js";
 import { recHallHedges, recHallSolids, recHallStops } from "./recHall.js";
 import { eastGateSolids } from "./eastGate.js";
+import { laneStops } from "./renyanLane.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
 const STOP_PAD = 0.1;
@@ -73,6 +74,7 @@ export function groundObstacles(gates) {
     ...gates.mirrors.flatMap(mirrorStops),
     ...gates.recHalls.flatMap(recHallStops),
     ...plazaObstacles(gates),
+    ...gates.renyanLanes.flatMap(laneStops),
   ];
 }
 

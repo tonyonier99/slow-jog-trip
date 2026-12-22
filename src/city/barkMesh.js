@@ -58,8 +58,14 @@ function nearestOn(paths, point) {
   }, { distance: Infinity });
 }
 
+// 見 docs/技術規範.md 第 9 節第 103 條「樹腳落地」：主幹起點壓到這塊碎片最低的頂點，不停在第一段的平均高度。
+function footed({ mids, low }) {
+  const [foot, ...rest] = mids;
+  return [new THREE.Vector3(foot.x, Math.min(foot.y, low), foot.z), ...rest];
+}
+
 function rooted(skeleton, paths, look) {
-  if (skeleton.grounded) return { points: skeleton.mids, base: Math.max(skeleton.base, look.trunkMin), flare: true };
+  if (skeleton.grounded) return { points: footed(skeleton), base: Math.max(skeleton.base, look.trunkMin), flare: true };
   if (paths.length === 0) return { points: skeleton.mids, base: skeleton.base, flare: false };
   const [head, tail] = [nearestOn(paths, skeleton.mids[0]), nearestOn(paths, skeleton.mids.at(-1))];
   const flipped = tail.distance < head.distance;

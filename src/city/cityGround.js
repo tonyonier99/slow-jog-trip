@@ -11,10 +11,12 @@ import { buildFootings, pinBuildings, settleFootprints } from "./groundPins.js";
 import { groundFeatures, ledgeEdges, stairWidth, wallObstacles } from "./groundPlan.js";
 import { buildStairs, buildStatueSite } from "./groundStairs.js";
 import { buildLedgeWalls } from "./ledgeWalls.js";
+import { landmarkDecks, pinRing, walkable } from "./landmarkDecks.js";
 import { stairRuns } from "./stairPlan.js";
 import { planForest } from "./forestPlan.js";
 import { buildForest } from "./forestBuild.js";
 import { buildRoadside } from "./roadsideBuild.js";
+import { buildLeafWalls } from "./shrineLeafWalls.js";
 import { buildVerge } from "./forestVerge.js";
 import { buildFlowerSpray } from "./flowerSpray.js";
 import { buildHillProps, propStops } from "./hillProps.js";
@@ -40,10 +42,13 @@ export function prepareGround(grid, prepared) {
   if (!grid) return prepared;
   const field = shapeGround(grid, prepared.plan.size, groundFeatures(prepared.plan, CITY.ground));
   const surface = (x, z) => gridHeight(field, x, z);
-  const runs = stairRuns(prepared.plan.roads, stairWidth, surface);
+  // CITY.stepPaths、landmarkDecks：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+  const runs = stairRuns([...prepared.plan.roads, ...(CITY.stepPaths ?? [])], stairWidth, surface);
   useGround(field, runs);
   installGroundLift(field);
-  const landmarkSites = settleFootprints(prepared.landmarks.found.map(({ building }) => building.ring));
+  const { found } = prepared.landmarks;
+  const landmarkSites = settleFootprints(found.map(({ building }) => building.ring)).map((site, index) => (walkable(found[index].spec) ? { ...site, ring: pinRing(found[index].box) } : site));
+  useGround(field, runs, landmarkDecks(found, landmarkSites.map(({ level }) => level)));
   const sites = [...settleFootprints(prepared.buildings.map(({ ring }) => ring)), ...(CITY.landmarkSkirt === false ? landmarkSites.map(withoutSkirt) : landmarkSites)];
   const edges = ledgeEdges(CITY.ground.ledges, surface);
   const forest = planForest(prepared.plan, prepared.collision.probe, CITY.forest);
@@ -58,6 +63,6 @@ export function dressGround(world, prepared, report) {
   pinBuildings(parts, prepared.ground.sites);
   drapeParts(parts, prepared.ground.field);
   const group = new THREE.Group();
-  group.add(buildFootings(prepared.ground.sites, world.kit.textures), buildLedgeWalls(prepared.ground.edges, CITY.ground.wall, CITY.ground.rail, world.kit.textures), buildStairs(prepared.ground.runs), buildStatueSite(CITY.statue, loadModel, report, CITY.signFaces), buildForest(prepared.ground.forest, world.kit.loaded.plants, CITY.forest), buildRoadside(CITY.roadside, world.kit.textures), buildVerge(prepared.plan, CITY.verge, world.kit.textures), buildFlowerSpray(CITY.flowerSpray, prepared.ground.forest?.shrubs, report), buildHillProps(CITY.hillSigns, CITY.hillProps, CITY.signFaces, world.kit.textures));
+  group.add(buildFootings(prepared.ground.sites, world.kit.textures), buildLedgeWalls(prepared.ground.edges, CITY.ground.wall, CITY.ground.rail, world.kit.textures), buildStairs(prepared.ground.runs), buildStatueSite(CITY.statue, loadModel, report, CITY.signFaces), buildForest(prepared.ground.forest, world.kit.loaded.plants, CITY.forest), buildRoadside(CITY.roadside, world.kit.textures), buildVerge(prepared.plan, CITY.verge, world.kit.textures), buildFlowerSpray(CITY.flowerSpray, prepared.ground.forest?.shrubs, report), buildHillProps(CITY.hillSigns, CITY.hillProps, CITY.signFaces, world.kit.textures), buildLeafWalls(CITY.leafWalls, world.kit.loaded.plants));
   return group;
 }

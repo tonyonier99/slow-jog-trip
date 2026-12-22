@@ -48,7 +48,6 @@ function middle() {
     ],
     quads: [
       pane(east, panel.z, panel.y, 0.03, C.wallShade),
-      pane(lower, pair(low.z[1] - reveal.width, low.z[1]), pair(0, low.top), 0.02, C.reveal),
       pane(lower, pair(pier.z[1], low.z[1]), pair(low.top - reveal.drop, low.top), 0.03, C.reveal),
       lid(x, top + 0.04, z),
     ],

@@ -86,7 +86,9 @@ function benchYaw(at, plan) {
   return yawOf([dx, dz]);
 }
 
-const benches = (plan) => plan.points.filter((point) => point.kind === "bench").map(({ at }) => ({ at, yaw: benchYaw(at, plan) }));
+// 見 docs/技術規範.md 第 9 節第 189 條「入口前的長椅」：CITY.benchSkip 列出的圖資長椅不放；沒設照舊。
+const benchKept = ({ at: [x, z] }) => !(CITY.benchSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
+const benches = (plan) => plan.points.filter((point) => point.kind === "bench" && benchKept(point)).map(({ at }) => ({ at, yaw: benchYaw(at, plan) }));
 
 export function buildLotDetail(plan) {
   const group = new THREE.Group();

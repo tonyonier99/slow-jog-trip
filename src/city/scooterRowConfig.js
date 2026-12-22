@@ -1,4 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 68、79 條（成排停放的機車）。
+import { GONG_GROUNDS } from "../venue/gongGroundsConfig.js";
+
 const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) });
 const zone = (name, where, shares) => Object.freeze({ name, area: where, fronts: 0, homes: 0, ...shares });
 const clear = (x, z, r) => Object.freeze({ x, z, r });
@@ -8,7 +10,7 @@ const EVERYWHERE = area([-1e5, 1e5], [-1e5, 1e5]);
 const MOS_PASSAGE_CLEAR = clear(-273, -39.2, 7.5);
 // 見 docs/技術規範.md 第 9 節第 164 條「第三輪」：南段架空層裡不停機車。
 const MOS_ARCADE_CLEAR = Object.freeze([-28, -18, -8, 2, 12].map((z) => clear(-275, z, 7)));
-const ENTRY_CLEAR = [clear(10, 110, 11), clear(-16, 174, 11), clear(-192, -10, 10), clear(-89, 176, 6), clear(92.5, 173, 8), clear(28, 199, 9), clear(1, 198, 6), clear(-236, -66, 12), clear(-53, 250, 6)];
+const ENTRY_CLEAR = [clear(10, 110, 11), clear(36, 109.5, 8), clear(-16, 174, 11), clear(-192, -10, 10), clear(-89, 176, 6), clear(92.5, 173, 8), clear(28, 199, 9), clear(1, 198, 6), clear(-236, -66, 12), clear(-53, 250, 6)];
 export const SCOOTER_ROWS = Object.freeze({
   pitch: 0.82,
   pitchJitter: 0.12,
@@ -44,6 +46,8 @@ export const SCOOTER_ROWS = Object.freeze({
       lines: Object.freeze([
         Object.freeze({ line: Object.freeze([Object.freeze([-274, -111.2]), Object.freeze([-262, -110.0]), Object.freeze([-128, -109.0])]), turn: Math.PI / 2 }),
         Object.freeze({ line: Object.freeze([Object.freeze([-88, -109.6]), Object.freeze([-6, -111.0])]), turn: Math.PI / 2 }),
+        // 見 docs/技術規範.md 第 9 節第 194 條「東側路口」。
+        GONG_GROUNDS.scooters,
       ]),
     }),
     meilun: Object.freeze({

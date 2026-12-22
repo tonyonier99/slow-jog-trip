@@ -97,9 +97,9 @@ function placeable(probe, onSidewalkCentre, taken, keepClear) {
   return (scooter) => scooterEnds(scooter).every(clear);
 }
 
-// 見 docs/技術規範.md 第 9 節第 168 條「西安街」：site.lines 指定一條線，沿線每 R.pitch 停一台（車身轉 turn），沒設照舊。
+// 見 docs/技術規範.md 第 9 節第 168 條「西安街」：site.lines 指定一條線，沿線每 R.pitch 停一台（車身轉 turn），沒設照舊；第 194 條「東側路口」：model 指定整排同一種車型，沒設照舊。
 function lineCandidates(lines) {
-  return lines.flatMap(({ line, turn }, lineIndex) =>
+  return lines.flatMap(({ line, turn, model }, lineIndex) =>
     line.slice(1).flatMap((to, index) => {
       const from = line[index];
       const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -109,6 +109,7 @@ function lineCandidates(lines) {
         x: from[0] + along[0] * s,
         z: from[1] + along[1] * s,
         yaw: yawOf(along) + turn + (hash(salt, R.salt + 7) - 0.5) * 2 * R.wobble,
+        ...(model ? { model } : {}),
       }));
     }),
   );

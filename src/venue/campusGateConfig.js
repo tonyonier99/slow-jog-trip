@@ -1,3 +1,4 @@
+import { GYM_PALMS } from "./palmConfig.js";
 import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
 import { SCHOOL_REPLACES } from "./schoolFrontConfig.js";
 import { BOUND_SITES } from "./campusBoundsConfig.js";
@@ -8,6 +9,9 @@ import { MEILUN_CAMPUS_SITES } from "./meilunCampusDress.js";
 import { EDGING_SITES } from "./campusEdgingConfig.js";
 import { REC_HALL } from "./recHallConfig.js";
 import { BUSINESS_SITES } from "./businessYard.js";
+import { GONG } from "./gongHallConfig.js";
+import { GONG_GROUNDS } from "./gongGroundsConfig.js";
+import { GONG_SITES } from "./gongHallPlan.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -87,15 +91,16 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads", "daises", "edgings", "drains", "joints", "pits", "walls", "hipKiosks", "westGates", "recHalls", "cubes", "eastGates"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads", "daises", "edgings", "drains", "joints", "pits", "walls", "hipKiosks", "westGates", "recHalls", "cubes", "eastGates", "renyanYards", "renyanLanes", "gardens", "gongHalls"]);
 // 見 docs/技術規範.md 第 9 節第 136 條：rise 是整組零件往上抬的高度（站在抬高平台上的那一組），沒寫是 0。
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, rise: 0, ...parts });
 
 export const CAMPUS_GATES = Object.freeze({
   fengchia: Object.freeze({
-    replaces: Object.freeze(["逢甲大學大門警衛室", ...REC_HALL.names]),
-    noInfill: Object.freeze([Object.freeze([at(-276.5, -111), at(-235, -111), at(-235, 300), at(-276.5, 300)])]),
-    palms: Object.freeze({ from: at(-86, -111.3), to: at(-8, -112.9), count: 9 }),
+    replaces: Object.freeze(["逢甲大學大門警衛室", ...REC_HALL.names, ...GONG.names]),
+    noInfill: Object.freeze([Object.freeze([at(-276.5, -111), at(-235, -111), at(-235, 300), at(-276.5, 300)]), GONG_GROUNDS.noInfill]),
+    // 見 docs/技術規範.md 第 9 節第 192 條「北面」：A38、A39 是矮而密的蒲葵，約 5.4 公尺一棵。
+    palms: GYM_PALMS,
     sites: Object.freeze([
       site({
         pylons: Object.freeze([Object.freeze({ at: at(-269.6, 223.3), yaw: WEST })]),
@@ -119,6 +124,8 @@ export const CAMPUS_GATES = Object.freeze({
       // 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
       site({ recHalls: Object.freeze([REC_HALL.spot]) }),
       ...BUSINESS_SITES.map(site),
+      // 見 docs/技術規範.md 第 9 節第 194 條「共善樓專屬建模」。
+      ...GONG_SITES.map(site),
     ]),
   }),
   meilun: Object.freeze({

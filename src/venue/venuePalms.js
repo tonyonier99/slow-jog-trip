@@ -66,7 +66,7 @@ export function trunkShape(base, seed, rings = FAN_PALM.trunk.rings) {
 // 見 docs/技術規範.md 第 9 節第 94 條：FAN_BARK 有列這個場地時樹幹另外用樹皮貼圖畫（fanBark.js），這裡只畫葉鞘與葉。
 function trunk(sink, base, seed, sides) {
   const { trunk: spec, boot } = FAN_PALM;
-  const { axis, radii, top } = trunkShape(base, seed);
+  const { axis, radii, top } = trunkShape(base, seed, fanZoneOf(base)?.rings);
   const bark = new THREE.Color(spec.color);
   const scar = bark.clone().multiplyScalar(spec.scar);
   if (!FAN_BARK[CITY.venue]) tube(sink, axis, radii, sides, (ring) => (ring % 2 === 0 ? bark : scar));
@@ -123,9 +123,17 @@ function skirt(sink, top, seed, spec) {
   Array.from({ length: leaves }, (_, leafIndex) => leaf(sink, from, leafIndex, seed + leaves, hang));
 }
 
+// 見 docs/技術規範.md 第 9 節第 178 條「第二輪」：FAN_ZONES 設 crown 的那一塊換葉片大小、葉色與片數上限，設 nearOnly 的遠處不畫；沒設照舊。
+function zonedCrown(spec, base) {
+  const crown = fanZoneOf(base)?.crown;
+  return crown ? { ...spec, ...crown, leaves: Math.min(spec.leaves, crown.leaves) } : spec;
+}
+
 export function fanPalmPieces(spots, level = "near") {
-  const spec = detail(level);
-  return spots.map((base, index) => {
+  const plain = detail(level);
+  const shown = level === "far" ? spots.filter((base) => !fanZoneOf(base)?.nearOnly) : spots;
+  return shown.map((base, index) => {
+    const spec = zonedCrown(plain, base);
     const sink = createSink();
     const seed = index + 1;
     const top = trunk(sink, base, seed, spec.sides);

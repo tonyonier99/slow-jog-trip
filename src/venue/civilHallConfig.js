@@ -1,47 +1,59 @@
-// 規則見 docs/技術規範.md 第 9 節第 178 條（土木水利館專屬建模）。
+// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪」（土木水利館樓前高台、北側木棧步道、樹與字牌；本體在 city/civilHallFaceConfig.js）。
+import { CIVIL_TERRACE, CIVIL_TOWER } from "../city/civilHallFaceConfig.js";
+
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
-const ring = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
+const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
+const list = (...items) => Object.freeze(items);
+const f = (spec) => Object.freeze(spec);
 
-const MAIN = at(-237.65, -26.0);
-const WING = at(-211.3, -31.4);
-const EAST = at(-206.1, -16.4);
-const TOWER = Object.freeze({ span: pair(-21.3, -17.3), east: pair(-21.3, -19.9), slot: pair(-19.9, -18.7), west: pair(-18.7, -17.3) });
-const SILLS = Object.freeze([4.2, 7.8, 11.4, 15.0]);
-const SLATS = Object.freeze(Array.from({ length: 8 }, (_, index) => 0.2 + index * 0.28));
+export const CIVIL_WALK = f({
+  deck: f({ x: pair(-262, -245), z: pair(-35.7, -30.7) }),
+  curb: f({ width: 0.14, height: 0.1 }),
+  north: f({ x: pair(-262, -248.6), z: pair(-39.4, -35.7), soil: 0.12 }),
+  south: f({ x: pair(-262, -245), z: pair(-30.7, -29.35), soil: 0.12 }),
+  arc: f({ x: pair(-260.4, -252.2), height: 0.82, power: 0.55, thick: 0.2, pieces: 14 }),
+  wall: f({ x: pair(-262, -222.7), z: pair(-29.35, -29.15), heights: list(pair(-262, 0.95), pair(-243, 0.95), pair(-238, 0.6), pair(-222.7, 0.6)), soil: 0.12 }),
+  back: pair(-29.15, -26.8),
+  fence: f({ x: pair(-258.6, -222.6), z: -27.45, y: pair(0.35, 2.85), slats: 13, slat: 0.145, thick: 0.05, post: 0.1, every: 2.4 }),
+  flowers: f({ beds: list(f({ x: pair(-261, -249.4), z: pair(-37.6, -35.95), count: 110 }), f({ x: pair(-261, -245.6), z: pair(-30.45, -29.5), count: 90 })), y: pair(0.5, 0.68), size: pair(0.07, 0.15), look: "mosRed" }),
+});
 
-export const CIVIL_HALL = Object.freeze({
-  anchors: Object.freeze({ main: MAIN, wing: WING, east: EAST }),
-  colors: Object.freeze({ tower: 0xe8e7e1, wall: 0xd3d2cc, ledge: 0xc9c8c2, glass: 0x4e5a62, door: 0x6b3d2e, doorGlass: 0x2a2d2f, step: 0xb5b3ad, slat: 0x7b4b33, tank: 0xc3c7c9, tankLeg: 0x6d7072 }),
-  tower: Object.freeze({
-    ...TOWER,
-    body: Object.freeze({ y: pair(0, 21.2), out: pair(0, 5.2) }),
-    piers: Object.freeze({ y: pair(0, 22.4), out: pair(0, 5.9) }),
-    glass: Object.freeze({ y: pair(2.9, 20.6), out: pair(5.2, 5.26), rows: 6, bar: 0.1 }),
-    door: Object.freeze({ frame: pair(0, 2.6), glass: pair(0, 2.4), inset: 0.2, out: pair(5.2, 5.3), glassOut: pair(5.3, 5.34) }),
-    steps: Object.freeze({ span: pair(-21.6, -17.0), count: 3, rise: 0.15, run: 0.34, from: 5.9 }),
+const CIVIL_LEAF = 0xdfe8c4;
+const T = CIVIL_TERRACE;
+const TOWER_SOLID = line([-222.0, -31.0], [-217.6, -31.0], [-217.6, -28.3], [-222.0, -28.3]);
+const tree = (x, z, kit, scale, extra = {}) => f({ at: at(x, z), kit, scale, ...extra });
+
+export const CIVIL_HALL = f({
+  view: 130,
+  bedView: 42,
+  name: f({ at: at(CIVIL_TOWER.centre, CIVIL_TOWER.pier.z), lift: CIVIL_TOWER.name.lift }),
+  pads: f({ steps: T.steps, floor: T.floor, wing: T.wing, high: T.height }),
+  solids: list(TOWER_SOLID),
+  stops: list(
+    line([-217.7, -31.45], [-215.4, -31.45], [-215.4, -33.2]),
+    line([-210.15, -33.5], [-205.85, -33.25], [-205.85, -26.0]),
+    line([-262, -35.7], [-248.6, -35.7], [-248.6, -39.4]),
+    line([-262, -30.7], [-245, -30.7], [-245, -29.3], [-222.6, -29.3], [-222.6, -28.3]),
+  ),
+  terraceHedge: f({ line: line([-209.4, -33.75], [-206.2, -33.75]), scale: 0.55, lift: 0, tint: CIVIL_LEAF }),
+  hedges: f({
+    fern: f({ line: line([-261.5, -38.55], [-249.2, -38.55]), scale: 1.55, lift: 0, tint: CIVIL_LEAF }),
+    flowerNorth: f({ line: line([-261.6, -36.5], [-249, -36.5]), scale: 0.78, lift: 0, tint: CIVIL_LEAF }),
+    flowerSouth: f({ line: line([-261.6, -30.0], [-245.5, -30.0]), scale: 0.75, lift: 0, tint: CIVIL_LEAF }),
+    shrub: f({ line: line([-261.6, -28.45], [-222.9, -28.45]), scale: 1.35, lift: 0, tint: CIVIL_LEAF }),
   }),
-  lit: Object.freeze({ at: at(-218.35, -25.82), yaw: Math.PI - 0.0092, look: "civilWhite", tint: 0xf3f2ed, roughness: 0.85, glow: 0.25, proud: 0.04, strips: Object.freeze([pair(2.6, 2.9), pair(20.6, 21.2)]) }),
-  wingRoof: Object.freeze({ span: pair(-6.3, 5.3), y: pair(18.1, 18.6), out: pair(-0.5, 1.2) }),
-  cornerRoof: Object.freeze({ span: pair(11.5, 16.0), y: pair(18.1, 18.6), out: pair(-0.5, 1.2) }),
-  eave: Object.freeze({ span: pair(-17.3, 21.75), y: pair(18.0, 19.0), out: pair(0, 0.45) }),
-  sills: Object.freeze({ levels: SILLS, thick: 0.18, out: pair(0, 0.3), main: pair(-17.3, 21.7), wing: pair(-5.0, 5.0) }),
-  fence: Object.freeze({ span: pair(3.35, 21.15), levels: SLATS, thick: 0.15, out: pair(0.28, 0.34) }),
-  tanks: Object.freeze([Object.freeze({ s: 12, t: -6 }), Object.freeze({ s: -14, t: -7 })]),
-  tank: Object.freeze({ y: 18.6, size: Object.freeze([2.4, 1.5, 2.4]), legs: 0.7, leg: 0.14 }),
-  name: Object.freeze({ at: at(-217.05, -31.95), lift: 16.6 }),
-  ground: Object.freeze({
-    view: 120,
-    planter: ring([-258.4, -26.6], [-258.4, -29.4], [-241.5, -29.4], [-241.5, -26.6]),
-    planterLook: "boardFace",
+  trees: list(
+    tree(-225.4, -39.0, "canopy", 1.45, { dim: 0.7, squash: 1.1 }),
+    tree(-224.4, -33.4, "canopy", 1.2, { dim: 0.55, squash: 1.15 }),
+    tree(-238.6, -36.9, "canopy", 1.05, { dim: 0.62 }),
+    tree(-250.4, -37.3, "canopy", 1.1, { dim: 0.66 }),
+    tree(-199.6, -31.6, "canopy", 1.6, { dim: 0.38, squash: 1.35 }),
+    tree(-199.0, -19.6, "canopy", 1.75, { dim: 0.36, squash: 1.35 }),
+    tree(-196.2, -40.8, "canopy", 1.9, { dim: 0.5, squash: 1 }),
+  ),
+  palms: f({
+    royal: f({ from: at(-206.2, -36.2), to: at(-206.1, -36.3) }),
+    fan: f({ from: at(-250.9, -30.05), to: at(-236.4, -30.05), count: 3, scale: 0.3 }),
   }),
-  pad: Object.freeze({ at: at(-218.3, -32.41), yaw: 0, x: pair(-2.3, 2.3), z: pair(-0.51, 0.51), low: 0, high: 0.45, steps: 3, lowSide: -1 }),
-  solid: ring([-220.35, -31.9], [-216.35, -31.9], [-216.35, -26.0], [-220.35, -26.0]),
-  trees: Object.freeze([
-    Object.freeze({ at: at(-223, -35.5), kit: "canopy", scale: 1.5 }),
-    Object.freeze({ at: at(-195, -37.5), kit: "canopy", scale: 2.0, squash: 1.9 }),
-    Object.freeze({ at: at(-199.5, -26), kit: "canopy", scale: 2.5, squash: 1.8 }),
-    Object.freeze({ at: at(-200.5, -16.5), kit: "canopy", scale: 2.4, squash: 1.8 }),
-    Object.freeze({ at: at(-199.5, -7), kit: "canopy", scale: 2.5, squash: 1.8 }),
-  ]),
 });

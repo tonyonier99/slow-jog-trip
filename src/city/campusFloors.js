@@ -69,12 +69,16 @@ function cellOf(spec) {
   return `cfGrid(wp, vec2(${f(w)}, ${f(h)}))`;
 }
 
+// 見 docs/技術規範.md 第 9 節第 187 條「廣場」：band 可另設 everyZ（南北向間距）與 cross（交叉點的顏色）；沒設照舊。
 function bandCode({ band }) {
   if (!band) return "";
   const [ax, az] = band.axes;
-  const near = (axis) => `abs(fract(wp.${axis} / ${f(band.every)} + 0.5) - 0.5) * ${f(band.every)}`;
+  const near = (axis) => {
+    const every = f(axis === "y" ? (band.everyZ ?? band.every) : band.every);
+    return `abs(fract(wp.${axis} / ${every} + 0.5) - 0.5) * ${every}`;
+  };
   const parts = [ax ? `step(${near("x")}, ${f(band.width / 2)})` : "0.0", az ? `step(${near("y")}, ${f(band.width / 2)})` : "0.0"];
-  return `col = mix(col, ${v3(band.color)} * mix(0.92, 1.06, cfHash(cell.xy + 4.1)), max(${parts[0]}, ${parts[1]}));`;
+  return `col = mix(col, ${v3(band.color)} * mix(0.92, 1.06, cfHash(cell.xy + 4.1)), max(${parts[0]}, ${parts[1]}));${band.cross ? `\n  col = mix(col, ${v3(band.cross)}, ${parts[0]} * ${parts[1]});` : ""}`;
 }
 
 function checkerCode({ checker }) {
@@ -123,10 +127,18 @@ vec3 cfKind${index}(vec2 wp, float nearFade, float aa) {
 }`;
 }
 
+// 見 docs/技術規範.md 第 9 節第 190 條「北側廣場」：zone 設 turn（軸心、轉角）時 rect 是轉過的座標，給跟大樓一起斜的鋪面帶用；沒設照舊。
+function turnedSpot({ pivot: [x, z], tilt }) {
+  const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)].map(f);
+  const spot = `(wp - vec2(${f(x)}, ${f(z)}))`;
+  return `vec2(${f(x)} + ${spot}.x * ${cos} - ${spot}.y * ${sin}, ${f(z)} + ${spot}.x * ${sin} + ${spot}.y * ${cos})`;
+}
+
 function zoneSelect(zones, names) {
-  return zones.map(({ kind, rect: [west, north, east, south] }) => {
+  return zones.map(({ kind, rect: [west, north, east, south], turn }) => {
     const id = names.indexOf(kind);
-    return `if (wp.x > ${f(west)} && wp.y > ${f(north)} && wp.x < ${f(east)} && wp.y < ${f(south)}) cfKind = ${id};`;
+    const p = turn ? turnedSpot(turn) : "wp";
+    return `if (${p}.x > ${f(west)} && ${p}.y > ${f(north)} && ${p}.x < ${f(east)} && ${p}.y < ${f(south)}) cfKind = ${id};`;
   }).join("\n  ");
 }
 

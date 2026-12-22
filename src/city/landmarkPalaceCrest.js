@@ -21,6 +21,7 @@ function curl(side, end, base) {
 
 function spikes(half, base) {
   const S = P.crest.spikes;
+  if (!S) return [];
   const reach = half - S.margin;
   if (reach <= 0) return [];
   const count = Math.max(1, Math.round((reach * 2) / S.every));

@@ -73,16 +73,19 @@ export function volleyballNetUnit(halfWidth) {
   ];
 }
 
-export function fenceAlong(edge, height = TENNIS.fence.height) {
+// looks：B22 車道側是黑色鐵網與黑柱（docs/技術規範.md 第 9 節第 175 條「第三輪：北面車道」），沒給照舊。
+const FENCE_LOOKS = Object.freeze({ mesh: "fenceMesh", frame: "steel" });
+
+export function fenceAlong(edge, height = TENNIS.fence.height, looks = FENCE_LOOKS) {
   const { postEvery, post: thick, rail } = TENNIS.fence;
   const [from, to] = [edge.from, edge.to];
   const count = Math.max(1, Math.round(edge.length / postEvery));
   const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
   const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
-  const sheet = piece("fenceMesh", metricPlane(edge.length, height).rotateY(yaw).translate(mid[0], height / 2, mid[1]));
+  const sheet = piece(looks.mesh, metricPlane(edge.length, height).rotateY(yaw).translate(mid[0], height / 2, mid[1]));
   const posts = Array.from({ length: count }, (_, index) => {
     const share = index / count;
-    return post("steel", thick, height, [from[0] + (to[0] - from[0]) * share, 0, from[1] + (to[1] - from[1]) * share], 8);
+    return post(looks.frame, thick, height, [from[0] + (to[0] - from[0]) * share, 0, from[1] + (to[1] - from[1]) * share], 8);
   });
-  return [sheet, ...posts, tube("steel", [from[0], height, from[1]], [to[0], height, to[1]], rail), tube("steel", [from[0], height / 2, from[1]], [to[0], height / 2, to[1]], rail)];
+  return [sheet, ...posts, tube(looks.frame, [from[0], height, from[1]], [to[0], height, to[1]], rail), tube(looks.frame, [from[0], height / 2, from[1]], [to[0], height / 2, to[1]], rail)];
 }

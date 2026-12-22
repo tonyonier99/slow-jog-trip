@@ -5,6 +5,7 @@ import { QUALITY } from "../quality.js";
 import { boxHedgeMeshes } from "./campusBoxHedges.js";
 import { siteHedges } from "./campusGatePlan.js";
 import { leafCardMesh } from "./leafCards.js";
+import { crownMeshes } from "./crownCards.js";
 import { modulesAlong } from "./landmarkGreens.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
@@ -42,5 +43,6 @@ export function siteHedgeMeshes(site, plants) {
   const boxes = boxHedgeMeshes(all, leafy);
   if (!leafy) return boxes;
   const cards = carded.length > 0 ? [leafCardMesh(carded, kit)] : [];
-  return [...boxes, ...cards, ...[...new Set(runs.map(keyOf))].map((key) => hedgeMesh(kit, key, runs.filter((run) => keyOf(run) === key).flatMap(sizedModules)))];
+  // 見 docs/技術規範.md 第 9 節第 187 條「雨豆樹」（site.crowns，沒設照舊）。
+  return [...boxes, ...cards, ...crownMeshes(site.crowns ?? [], kit), ...[...new Set(runs.map(keyOf))].map((key) => hedgeMesh(kit, key, runs.filter((run) => keyOf(run) === key).flatMap(sizedModules)))];
 }

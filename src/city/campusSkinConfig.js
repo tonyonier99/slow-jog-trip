@@ -5,6 +5,14 @@ import { LIB_NORTH, SCI_TONE } from "./campusModelConfig.js";
 import { XUESI_COLORS } from "./xuesiHallConfig.js";
 import { SCIENCE_LIFT } from "./scienceHallConfig.js";
 import { BUSINESS_HALL } from "./businessHallConfig.js";
+import { ARCH_LANG_COLORS } from "./archLangConfig.js";
+import { CIVIL_LIFTS } from "./civilHallFaceConfig.js";
+import { ZQ_COLORS } from "./zhongqinConfig.js";
+import { ADMIN_SKINS } from "./adminHallConfig.js";
+import { QIU_SKINS } from "./qiuHallConfig.js";
+import { SCI_SKINS } from "./sciAeroConfig.js";
+import { ENG_LIFTS } from "./engHallConfig.js";
+import { TWIN_SKINS } from "./twinHallsConfig.js";
 
 const tile = (size, spec = {}) => Object.freeze({ size: Object.freeze(size), joint: 0.004, grout: 0.8, tone: 0.06, offset: 0.5, ...spec });
 const band = (color, height, shade = 0.75) => Object.freeze({ color, height, shade });
@@ -17,10 +25,15 @@ const HALL_PLINTH = Object.freeze({ height: 0.45, color: 0x8f8c86, lip: 0.03, li
 // 見 docs/技術規範.md 第 9 節第 151 條「育樂館上半牆」：整層窗下牆板沒有牆面座標（aFacade 0），走零件提亮；色要跟 campusHallLooks.js 的 REC_PANEL.color 相同。
 export const REC_PANEL_TONE = 0xcfd2d2;
 const REC_PANEL_LIFT = 2.6;
+// 見 docs/技術規範.md 第 9 節第 187 條「顏色」：忠勤樓白牆照 A01、B43 的受光面、背光面反推。
+const ZQ_PART_LIFTS = Object.freeze([Object.freeze({ tones: Object.freeze([ZQ_COLORS.wall]), lift: 2.7 }), Object.freeze({ tones: Object.freeze([ZQ_COLORS.warm, ZQ_COLORS.column, ZQ_COLORS.slab]), lift: 1.4 }), Object.freeze({ tones: Object.freeze([...ZQ_COLORS.pale, ZQ_COLORS.frame]), lift: 1.35 })]);
 // 見 docs/技術規範.md 第 9 節第 185 條「北面」：學思樓北面終年背光，牆、樓板、樓層線三色提亮（A29、A30 是淺灰白）。
 const XUESI_NORTH_LIFT = 1.9;
+// 見 docs/技術規範.md 第 9 節第 188 條「顏色」：北面終年背光，白柱、白箱、女兒牆提亮；建築館牆只剩穿堂內側看得到，照陰影裡的白牆壓暗。
+const ARCH_NORTH_LIFT = 2.3;
+const ARCH_PASSAGE_LIFT = 1.5;
 export const MODEL_LIFTS = Object.freeze({
-  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 }), Object.freeze({ tones: Object.freeze([LIB_NORTH.flank]), lift: 1.45 }), Object.freeze({ tones: Object.freeze([REC_PANEL_TONE]), lift: REC_PANEL_LIFT }), Object.freeze({ tones: Object.freeze([XUESI_COLORS.northWall, XUESI_COLORS.northBand, XUESI_COLORS.northShade]), lift: XUESI_NORTH_LIFT }), SCIENCE_LIFT, ...BUSINESS_HALL.partSkins]),
+  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 }), Object.freeze({ tones: Object.freeze([LIB_NORTH.flank]), lift: 1.45 }), Object.freeze({ tones: Object.freeze([REC_PANEL_TONE]), lift: REC_PANEL_LIFT }), Object.freeze({ tones: Object.freeze([XUESI_COLORS.northWall, XUESI_COLORS.northBand, XUESI_COLORS.northShade]), lift: XUESI_NORTH_LIFT }), SCIENCE_LIFT, ...BUSINESS_HALL.partSkins, ...CIVIL_LIFTS, ...ZQ_PART_LIFTS, Object.freeze({ tones: Object.freeze([ARCH_LANG_COLORS.northWhite, ARCH_LANG_COLORS.northBeam]), lift: ARCH_NORTH_LIFT }), ...ADMIN_SKINS, ...SCI_SKINS, ...QIU_SKINS, ...ENG_LIFTS, ...TWIN_SKINS]),
 });
 const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep: 0.35, grain: 0, tile: null, band: null, parapet: null, pipes: null, plinth: HALL_PLINTH, lift: 1.72, ...spec });
 
@@ -37,14 +50,11 @@ export const HALL_SKINS = Object.freeze({
     skin([0xebe4d0], { name: "理學大樓", base: 0xe5e2d8, grain: 0.07, tile: WASH, band: band(0xc0bdb3, 0.32), frame: 0xa7abad, parapet: parapet(0xeeebe3), pipes: pipes(4), lift: 4.38 }),
     // 見 docs/技術規範.md 第 9 節第 128 條「土木水利館」：受光面偏白，底色往 B49 的米灰靠、lift 3.2→2.2。
     skin([0xdcdbd5], { name: "土木水利館", base: 0xd7d4cb, grain: 0.06, tile: WASH, band: band(0x9e9b93, 0.55), frame: 0x5f6467, parapet: parapet(0xe0ddd5, 0x77766f), pipes: pipes(5, 0x9b9d9c), lift: 2.2 }),
-    skin([0xe4e3dd], { name: "忠勤樓", base: 0xe9e8e2, tile: MOSAIC, band: band(0xc9c8c1, 0.2), frame: 0x8e9396, parapet: parapet(0xf0efe9), pipes: pipes(3), lift: 6.2 }),
     skin([0xa7b09f], { name: "行政二館", base: 0x6f6a61, keep: 0.5, tile: SMALL_TILE, band: band(0x55524c, 0.25), frame: 0x3b3f42, parapet: parapet(0x7d796f, 0x4d4a45), pipes: pipes(4, 0x5a5c5a), lift: 2.2 }),
-    skin([0xe4e2dc], { name: "電子通訊館", base: 0xe7e5de, tile: SMALL_TILE, band: band(0xd0cec7, 0.2), frame: 0xa3a7aa, parapet: parapet(0xefeee8), pipes: pipes(4), lift: 4.38 }),
     skin([0xe6e1d3], { name: "工學館", base: 0xe8dacd, tile: SMALL_TILE, band: band(0xcfc3b4, 0.28), frame: 0x9da2a4, parapet: parapet(0xf0e8de), pipes: pipes(4), lift: 4.18 }),
     skin([0xd9d8d2], { name: "商學大樓", base: BUSINESS_HALL.wallSkin.base, tile: BUSINESS_HALL.wallSkin.tile, frame: 0x8f9497, parapet: parapet(BUSINESS_HALL.wallSkin.base), lift: BUSINESS_HALL.wallSkin.lift }),
     skin([0xb4b5b0], { name: "資訊電機館", base: EE_COOL_BASE, grain: 0.06, tile: WASH, band: band(0xa3a39d, 0.35), frame: 0x9a9fa2, parapet: parapet(0xd4d4ce), pipes: pipes(4), lift: 3.59 }),
-    skin([0xebe9e3], { name: "人文社會館", base: 0xeceae3, tile: SMALL_TILE, band: band(0xd2cfc7, 0.22), frame: 0xa9adb0, parapet: parapet(0xf2f1eb), pipes: pipes(4), lift: 4.38 }),
-    skin([0xebeae4], { name: "建築館", base: 0xebe9e2, grain: 0.05, band: band(0xc8c6be, 0.3), frame: 0x8b9093, parapet: parapet(0xf1f0ea), pipes: pipes(4), lift: 4.38 }),
+    skin([0xebeae4], { name: "建築館", base: 0xebe9e2, grain: 0.05, band: band(0xc8c6be, 0.3), frame: 0x8b9093, parapet: parapet(0xf1f0ea), pipes: null, lift: ARCH_PASSAGE_LIFT }),
     // 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：語文照片是偏褐的深灰混凝土；學思 R01、R02 是暖淺灰不是白；科航 R09 是淺灰石材不是白。
     skin([0xe6e5e0], { name: "語文大樓", base: 0x948e83, grain: 0.08, tile: WASH, band: band(0x7d786f, 0.35), frame: 0x5d6164, parapet: parapet(0xa7a399), pipes: pipes(4), lift: 2.1 }),
     skin([0xe3e2dc], { name: "育樂館", base: 0xe6e5df, grain: 0.05, frame: 0x9a9fa2, parapet: parapet(0xeeede7), lift: 7 }),

@@ -61,8 +61,10 @@ export const HILL_ASPHALT = Object.freeze({
   edge: Object.freeze({ rag: 1.6, ragWidth: 0.5 }),
   alligator: Object.freeze({ scale: 2.6, line: 0.09, patch: 0.3, from: 0.55, to: 0.8, edge: 1.2, depth: 0.5 }),
   damp: Object.freeze({ scale: 0.18, depth: 0.16 }),
+  // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+  dark: Object.freeze({ zones: Object.freeze([Object.freeze({ at: pair(-84, 96), radius: 17 }), Object.freeze({ at: pair(-71, 118), radius: 20 }), Object.freeze({ at: pair(-60, 138), radius: 16 })]), blend: 4, tone: 0x4b4b4a, share: 0.92 }),
   leaves: Object.freeze({ texture: "scattered_leaves_009", tile: 2.2, tint: 0xaba595, edge: 1.4, scale: 0.7, from: 0.52, to: 0.85, inner: 0.5, innerBy: Object.freeze({ low: 0.3 }), street: 0.3, roughness: 0.95 }),
-  clear: Object.freeze([Object.freeze({ at: pair(-102, 40), radius: 19 }), Object.freeze({ at: pair(-97, 71), radius: 15 }), Object.freeze({ at: pair(-75, 89), radius: 12 })]),
+  clear: Object.freeze([Object.freeze({ at: pair(-102, 40), radius: 19 }), Object.freeze({ at: pair(-97, 71), radius: 15 }), Object.freeze({ at: pair(-75, 89), radius: 12 }), Object.freeze({ at: pair(-84, 96), radius: 14 }), Object.freeze({ at: pair(-71, 118), radius: 18 })]),
   moss: Object.freeze({ scale: 0.6, depth: 0.55, color: 0x4b5530 }),
   // 補丁（長方形、較新較黑、邊一圈接縫）與灌瀝青的裂縫（黑亮細線），見 docs/技術規範.md 第 9 節第 116 條。
   patches: Object.freeze({ cell: 9, size: pair(1.2, 3.2), share: 0.32, seam: 0.06, color: 0x4f4d49, depth: 0.5, seamDepth: 0.35 }),
@@ -146,7 +148,7 @@ const slab = (size, jointDepth) => Object.freeze({
 // 停車場切割縫：近看不要發黑；街景 C17 的縫很淡（見 docs/技術規範.md 第 9 節第 92、98 條）。
 export const LOT_SLAB = Object.freeze({ ...slab(4, 0.06), weeds: Object.freeze({ width: 0.04, scale: 0.5, from: 0.62, color: 0x6a7449 }), bump: Object.freeze({ depth: 0, fade: pair(3, 10) }) });
 // 見 docs/技術規範.md 第 9 節第 170、174 條。
-export const OLD_LOT_SLAB = Object.freeze({ ...LOT_SLAB, tone: pair(0.8, 1.12), stain: Object.freeze({ scale: 0.25, from: 0.2, depth: 0.85 }), blot: pair(0.42, 1.12), blotScale: 0.2, weeds: Object.freeze({ width: 0.07, scale: 0.45, from: 0.48, color: 0x5c6640 }) });
+export const OLD_LOT_SLAB = Object.freeze({ ...LOT_SLAB, tone: pair(0.9, 1.06), stain: Object.freeze({ scale: 0.45, from: 0.25, depth: 0.7 }), blot: pair(0.45, 1.25), blotScale: 0.4, weeds: Object.freeze({ width: 0.07, scale: 0.45, from: 0.48, color: 0x5c6640 }) });
 // 殿前石板：花崗石小塊錯縫（貼圖自己的縫），不再另畫 1.6 公尺格線；深淺改成大片斑駁（見 docs/技術規範.md 第 9 節第 98 條）；兩色方格沿祠堂軸線（第 120 條）。
 export const PLAZA_SLAB = Object.freeze({ ...slab(2.4, 0), joint: 0.001, tone: pair(0.97, 1.03), blot: pair(0.8, 1.06), blotScale: 0.14, weeds: Object.freeze({ width: 0.004, scale: 0.5, from: 2, color: 0x4f5a31 }), bump: Object.freeze({ depth: 0, fade: pair(3, 9) }), checker: Object.freeze({ size: 0.9, angle: -0.9399, tone: pair(0.7, 1.05), each: pair(0.94, 1.05), joint: 0.025, seam: 0.4 }) });
 
@@ -165,13 +167,19 @@ export const SHRINE_PLASTER = Object.freeze({
   sideStone: Object.freeze({ texture: "white_stucco_02", tint: 0xb0ada3, meters: 2.4, grime: skin("shrine-side-steps", { texture: "concrete_wall_007", tile: 2.6, mean: 0.5, depth: 0.35, relief: 0.12 }, { weather: calmer(0.6), topMoss: 0.55, bump: Object.freeze({ depth: 0.08, fade: pair(3, 10) }) }) }),
   lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),
   // 見 docs/技術規範.md 第 9 節第 170 條。
-  glazeTile: Object.freeze({ texture: "grey_roof_tiles", tint: 0xf0b048, meters: 2.4 }),
+  glazeTile: Object.freeze({ texture: "grey_roof_tiles", tint: 0xff9a45, meters: 2.4 }),
+  // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+  glazeEdge: Object.freeze({ texture: "white_stucco_02", tint: 0xc9652f, meters: 1.2 }),
+  bracketRed: Object.freeze({ texture: "white_stucco_02", tint: 0x8c3426, meters: 1.2 }),
+  doorDark: Object.freeze({ texture: "white_stucco_02", tint: 0x1b1a1a, meters: 1.2 }),
+  windowGold: Object.freeze({ texture: "white_stucco_02", tint: 0x8f8455, meters: 1.2 }),
+  lintelBlue: Object.freeze({ texture: "white_stucco_02", tint: 0x5f86ad, meters: 1.2 }),
   gableBlue: Object.freeze({ texture: "white_stucco_02", tint: 0x8eaac2, meters: 1.2 }),
   green: Object.freeze({ texture: "white_stucco_02", tint: 0x3f7a72, meters: 1.2 }),
   soffit: Object.freeze({ texture: "white_stucco_02", tint: 0x34504c, meters: 1.2 }),
   // 第 147 條：草坡的凹凸與深淺減半，近看不再像起毛的地毯。
   // 第 153 條：近看整片同一種鮮綠像絨布，色調降飽和、大片深淺加重。
-  lawnBank: Object.freeze({ texture: "grass_006", tint: 0x9daa78, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.65, relief: 0.15 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.08, fade: pair(3, 9) }) }) }),
+  lawnBank: Object.freeze({ texture: "grass_006", tint: 0x8f9c66, meters: 1.1, grime: skin("shrine-lawn", { texture: "grass_004", tile: 5.5, mean: 0.5, depth: 0.65, relief: 0.15 }, { weather: calmer(0), topMoss: 0.3, bump: Object.freeze({ depth: 0.08, fade: pair(3, 9) }) }) }),
 });
 
 // 公園步道（path）照 E8 是灰色 I 形連鎖磚，不再是一片素面淺灰：見 docs/技術規範.md 第 9 節第 150 條。

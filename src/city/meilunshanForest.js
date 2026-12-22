@@ -2,6 +2,7 @@
 import { QUALITY } from "../quality.js";
 import { BANYAN_ISLAND, C28_YARD, NORTH_CURVE_EDGE, START_SLOPE, STATUE, WEDGE_EDGE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
+import { SHRINE_GROVES, SHRINE_ROWS, SHRINE_SHADE, SHRINE_TREES, SHRINE_ZONE } from "./meilunshanShrineWoods.js";
 import { ROADSIDE, XINXING_DITCH } from "./meilunshanRoadside.js";
 import { ROW_POT_ROWS } from "./meilunshanRow.js";
 
@@ -30,30 +31,8 @@ const MOUND_ROWS = Object.freeze([
   Object.freeze({ line: MOUND_LINE, side: 1, offset: 1.3, lift: 1.0, spacing: 1.8, scale: range(1.9, 2.6) }),
 ]);
 
-// 主殿台階兩旁草坡植栽、C28 院後土坡植栽：見 docs/技術規範.md 第 9 節第 161 條。
+// C28 院後土坡植栽：見 docs/技術規範.md 第 9 節第 161 條。
 const STAIR_TINTS = Object.freeze([0xffffff, 0xd9e6bc, 0xc4d39c, 0xeee3b0]);
-const stairRow = (from, to, lift, scale, mix) => Object.freeze({ line: ring(from, to), side: 1, offset: 0, lift, spacing: 0.7, scale, tints: STAIR_TINTS, ...(mix ? { mix, herbScale: range(0.6, 0.9) } : {}) });
-// 見 docs/技術規範.md 第 9 節第 174 條。
-const SIDE_LUSH = Object.freeze({ broad: 3, fern: 1, shrub: 1 });
-const SIDE_GRASS = Object.freeze({ fern: 2, shrub: 1 });
-const SIDE_STAIR_ROWS = Object.freeze([
-  stairRow([-81.48, 46.31], [-79.05, 44.54], 2.4, range(1.4, 2.0), SIDE_LUSH),
-  stairRow([-79.05, 44.54], [-76.62, 42.77], 0.5, range(1.6, 2.2), SIDE_LUSH),
-  stairRow([-76.62, 42.77], [-74.59, 41.29], 0, range(1.6, 2.4), SIDE_LUSH),
-  stairRow([-79.82, 48.57], [-77.39, 46.8], 2.4, range(1.0, 1.4), SIDE_GRASS),
-  stairRow([-77.39, 46.8], [-74.96, 45.03], 0.5, range(1.1, 1.5), SIDE_GRASS),
-  stairRow([-74.96, 45.03], [-72.94, 43.56], 0, range(1.2, 1.6), SIDE_GRASS),
-]);
-// 第 165 條：主殿正面改朝東南，跟著搬到新台階兩旁（本地座標不變、z 隨台基縮 0.28）；另見第 174 條。
-const STAIR_SLOPE_ROWS = Object.freeze([
-  stairRow([-80.29, 65.38], [-79.56, 64.86], 2.8, range(0.55, 0.75), Object.freeze({ fern: 2, shrub: 1 })),
-  stairRow([-86.34, 69.8], [-87.07, 70.35], 2.8, range(0.55, 0.75), Object.freeze({ fern: 2, shrub: 1 })),
-  stairRow([-81.45, 63.78], [-80.3, 62.93], 3.74, range(0.7, 0.95)),
-  stairRow([-87.52, 68.2], [-88.68, 69.05], 3.74, range(0.7, 0.95)),
-  stairRow([-82.63, 62.17], [-81.03, 61.0], 4.6, range(0.6, 0.85), Object.freeze({ fern: 1, shrub: 2 })),
-  stairRow([-88.68, 66.59], [-90.28, 67.76], 4.6, range(0.6, 0.85), Object.freeze({ fern: 1, shrub: 2 })),
-  ...SIDE_STAIR_ROWS,
-]);
 
 const YARD_BANK = ring([87.6, 95.0], [83.4, 89.5], [75.8, 78.0]);
 const YARD_BANK_ROWS = Object.freeze([
@@ -99,10 +78,10 @@ const ISLAND_ROWS = Object.freeze([
   Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 4.5, lift: 0, spacing: 2.2, scale: range(1.6, 2.4) }),
 ]);
 // 第二棵見 docs/技術規範.md 第 9 節第 158 條。
-// 第三棵：主殿草坡西緣的松樹（照 C18 主殿左前方）：見 docs/技術規範.md 第 9 節第 165、167、170 條。
-const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), Object.freeze({ at: Object.freeze([-11.6, 47]), kit: "canopy", scale: 0.9, yaw: 0.8 }), Object.freeze({ at: Object.freeze([-87.8, 85.5]), kit: "spread", scale: 1.5, yaw: 1.3 })]);
+const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), Object.freeze({ at: Object.freeze([-11.6, 47]), kit: "canopy", scale: 0.9, yaw: 0.8 })]);
 
 const ZONES = Object.freeze([
+  SHRINE_ZONE,
   START_WOODS,
   Object.freeze({ name: "pines", ring: ring([-125, -112], [-52, -112], [-38, -76], [-44, -10], [-125, -10]), edge: Object.freeze({ pine: 1 }), deep: Object.freeze({ pine: 1 }), open: 0.75, crownKits: Object.freeze(["pine"]), hedge: true }),
   Object.freeze({ name: "hill", ring: ring([-36, 86], [4, 86], [14, 30], [24, -60], [34, -172], [0, -186], [-26, -150], [-34, -60], [-38, 30]), edge: Object.freeze({ tall: 5, canopy: 2, spread: 1 }), deep: Object.freeze({ tall: 4, canopy: 2, banyan: 1 }), open: 0.45 }),
@@ -131,16 +110,16 @@ const LOWER_LANE = ring([-86.1, 92.5], [-64.9, 130]);
 const openLine = (from, to, trees) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), along: range(0, 1), trees, shrubs: 0, shrubScale: 1 });
 // C13_SIGHT：見 docs/技術規範.md 第 9 節第 174 條。
 const C13_SIGHT = Object.freeze({ from: Object.freeze([-75.1, 112]), to: SHRINE.paifang, along: range(0.05, 0.85), trees: 6, crowns: 7, shrubs: 0, shrubScale: 1 });
-const C18_HORSE_SIGHT = Object.freeze({ from: Object.freeze([-72, 88]), to: Object.freeze([-76.5, 66.7]), along: range(0.1, 0.9), trees: 2.5, shrubs: 3, shrubScale: 0.3 });
+const C18_HORSE_SIGHT = Object.freeze({ from: Object.freeze([-73.6, 77.3]), to: Object.freeze([-76.5, 66.7]), along: range(0.1, 0.95), trees: 2.5, shrubs: 3, shrubScale: 0.3 });
 const C13_SKIP_STEPS = Object.freeze([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]);
 const C13_SKIP_RADIUS = 5;
 const sightPoint = (t) => Object.freeze(C13_SIGHT.from.map((value, index) => value + (C13_SIGHT.to[index] - value) * t));
 export const C13_TREE_SKIP = Object.freeze(C13_SKIP_STEPS.map((t) => Object.freeze({ at: sightPoint(t), radius: C13_SKIP_RADIUS })));
-const OPEN_LINES = Object.freeze([openLine([-88, 89], [-62, 135], 7), openLine([-58.1, 163.3], [-68.8, 156.9], 5.5), openLine([-68.8, 156.9], [-89.4, 128.8], 5.5), C13_SIGHT, C18_HORSE_SIGHT]);
+const OPEN_LINES = Object.freeze([openLine([-88, 89], [-62, 135], 7), openLine([-58.1, 163.3], [-68.8, 156.9], 5.5), openLine([-68.8, 156.9], [-89.4, 128.8], 5.5), C13_SIGHT, C18_HORSE_SIGHT, openLine([-66, 42], [-86, 57], 3.4)]);
 const WEST_HEDGE = ring([-63.9, 159.8], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]);
 const BRICK_BEDS = ROADSIDE.runs.filter((run) => run.kind === "brickBed");
 const HEDGE_ROWS = Object.freeze([
-  Object.freeze({ line: LOWER_LANE, side: -1, offset: 3.8, lift: 0, spacing: 0.9, scale: range(0.6, 0.85) }),
+  Object.freeze({ line: LOWER_LANE, side: -1, offset: 3.8, lift: 0, spacing: 0.9, scale: range(0.5, 0.7) }),
   Object.freeze({ line: WEST_HEDGE, side: -1, offset: 5.0, lift: 0, spacing: 1.0, scale: range(0.8, 1.1) }),
   ...BRICK_BEDS.map((bed) => Object.freeze({ line: bed.line, side: bed.side, offset: bed.offset, lift: ROADSIDE.kinds.brickBed.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.5, 0.65) })),
 ]);
@@ -159,13 +138,15 @@ export const FOREST = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 158 條。
     Object.freeze({ at: Object.freeze([-17.2, 80.8]), radius: 2.6 }),
     // 第 140 條：木造涼亭四周不長樹（樹幹會穿過亭子）。
-    Object.freeze({ at: Object.freeze([-67.7, 84.3]), radius: 6.5 }),
+    Object.freeze({ at: Object.freeze([-67.8, 71.4]), radius: 3.6 }),
     ...CAMERA_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
-  groves: Object.freeze([ROW_BACK, STATUE_BACK]),
-  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...STAIR_SLOPE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
-  specimens: ISLAND_TREES,
+  // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+  groves: Object.freeze([ROW_BACK, STATUE_BACK, ...SHRINE_GROVES]),
+  shade: SHRINE_SHADE,
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...SHRINE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
+  specimens: Object.freeze([...ISLAND_TREES, ...SHRINE_TREES]),
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,

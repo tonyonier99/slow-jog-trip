@@ -13,7 +13,12 @@ const LOT_STALLS = Object.freeze({
     Object.freeze({ from: point(-2.5, 22), along: point(0, 1), depth: point(-1, 0), count: 13, width: 2.5, length: 5 }),
     Object.freeze({ from: point(15, 23), along: point(0, 1), depth: point(1, 0), count: 12, width: 2.5, length: 5 }),
     // 第 165 條：照 C17～C20 下停車場沒有停車。
-    Object.freeze({ from: point(-75.6, 79.6), along: point(0.57, 0.82), depth: point(-0.82, 0.57), count: 6, width: 2.5, length: 5, paint: "yellow", empty: true }),
+    // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
+    Object.freeze({ from: point(-72.8, 72.9), along: point(0.8, 0.6), depth: point(-0.6, 0.8), count: 3, width: 2.4, length: 4.6, paint: "yellow", empty: true, lift: 0.105, line: 0.07, double: 0.5 }),
+    Object.freeze({ from: point(-79.4, 80.5), along: point(0.67, -0.74), depth: point(0.74, 0.67), count: 2, width: 2.6, length: 4.2, paint: "yellow", empty: true, lift: 0.105, line: 0.07, double: 0.4 }),
+    Object.freeze({ from: point(-70.2, 86.4), along: point(0.57, 0.82), depth: point(-0.82, 0.57), count: 3, width: 2.5, length: 5, paint: "yellow", empty: true, lift: 0.105, line: 0.07, double: 0.4 }),
+    Object.freeze({ from: point(-75.3, 105.7), along: point(0.87, -0.49), depth: point(0.49, 0.87), count: 1, width: 2.2, length: 5, bare: true, share: 1 }),
+    Object.freeze({ from: point(-70.9, 113.7), along: point(0.87, -0.49), depth: point(0.49, 0.87), count: 1, width: 2.2, length: 5, bare: true, share: 1 }),
   ]),
 });
 
@@ -73,5 +78,5 @@ export const VERGE = Object.freeze({
   // 路肩靠路面那一側的碎石（見 docs/技術規範.md 第 9 節第 116 條）。
   gravel: Object.freeze({ texture: "river_small_rocks", tile: 0.9, tint: 0x9d998e, reach: point(0.2, 0.55), rag: 1.3, patch: 0.45, from: 0.4, share: 0.85 }),
   area: line([112, 50], [50, 86], [-28, 144], [-60, 160], [-125, 90], [-125, -175], [40, -200], [120, -30]),
-  skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 })]),
+  skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 }), Object.freeze({ at: point(-82, 98), radius: 14 }), Object.freeze({ at: point(-70, 118), radius: 18 })]),
 });

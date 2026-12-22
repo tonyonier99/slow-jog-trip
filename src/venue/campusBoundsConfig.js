@@ -2,7 +2,6 @@
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
-const WEST = -Math.PI / 2;
 
 export const IRON_BARS = Object.freeze({ color: 0x1d1e20, pitch: 0.13, wire: 0.22, far: Object.freeze([0.25, 0.6]), opacity: 0.98, roughness: 0.5, metalness: 0.35, diagonal: false, bars: true });
 
@@ -53,7 +52,7 @@ export const BOUND_SITES = Object.freeze({
     { view: 115, bounds: list({ kind: "stone", line: line([-279.9, 20.4], [-279.9, 28.4]) }) },
     // 見 docs/技術規範.md 第 9 節第 162 條「文華路臨街綠籬」（campusGroundsConfig.js 的 WENHWA_STREET_HEDGE）；育樂館西側的矮綠籬改成石緣花台（第 177 條「第三輪」）。
     { view: 115, pavings: list({ ring: line([-281.5, 28.6], [-263, 28.6], [-263, 31.4], [-281.5, 31.4]) }) },
-    { view: 115, bounds: list({ kind: "hedge", line: line([-272.34, 115.5], [-270.1, 205.8], [-269.72, 221]) }), frames: list({ at: at(-270.9, 112.5), yaw: WEST }) },
+    { view: 115, bounds: list({ kind: "hedge", line: line([-272.34, 115.5], [-270.1, 205.8], [-269.72, 221]) }) },
     // 東門廣場格線改由 eastGateConfig.js 專屬建模，見 docs/技術規範.md 第 9 節第 179 條。
   ),
 });
