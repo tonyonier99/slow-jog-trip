@@ -12,6 +12,9 @@ import { buildBuildings } from "./buildingGeometry.js";
 import { buildGround, groundSide } from "./cityGeometry.js";
 import { tileBigMeshes } from "./bigTiles.js";
 import { farShadowCull } from "./shadowFarCull.js";
+import { createShadowCache } from "./shadowCache.js";
+import { freezeStill } from "./stillParts.js";
+import { createSunAim, shadowPixels, shadowReach } from "./sunAim.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";
 import { buildRiverbank } from "./riverbank.js";
 import { buildTerraces } from "./riverTerraces.js";
@@ -145,10 +148,10 @@ function createRenderer(container) {
 function createSun() {
   const sun = new THREE.DirectionalLight();
   sun.castShadow = SKY.shadows;
-  sun.shadow.mapSize.set(SKY.shadowMapSize, SKY.shadowMapSize);
+  sun.shadow.mapSize.setScalar(shadowPixels);
   sun.shadow.bias = SKY.shadowBias;
   const view = sun.shadow.camera;
-  [view.left, view.right, view.top, view.bottom, view.far] = [-SKY.shadowRange, SKY.shadowRange, SKY.shadowRange, -SKY.shadowRange, SKY.shadowFar];
+  [view.left, view.right, view.top, view.bottom, view.far] = [-shadowReach, shadowReach, shadowReach, -shadowReach, SKY.shadowFar];
   return sun;
 }
 
@@ -370,7 +373,7 @@ export async function createCity(container, report, startHint = null) {
   mergeSceneLines(scene);
   const farShadows = farShadowCull(scene, CITY.shadowFar);
   if (farShadows) scene.add(farShadows);
-  const warm = (group) => renderer.compileAsync(group, camera, scene);
+  const warm = (group) => composer.compile(group);
   const hooks = segmentHooks(world.lamps);
   const { river, collision } = await riverFor(riverIndex, { kit: world.kit, scene, base: prepared.collision, report, startHint: startHint ?? startPoint(), warm, hooks });
   const lighting = { scene, renderer, sun, composer, tune: CITY.timeTune, lamps: world.venue ? { setIntensity: (level, look) => [world.lamps, world.venue.floods].forEach((lights) => lights.setIntensity(level, look)) } : world.lamps };
@@ -393,6 +396,13 @@ export async function createCity(container, report, startHint = null) {
   const aim = createChaseCamera(camera, collision.probe);
   const sight = createPeopleSight(camera);
   const keepSmooth = createResolutionGovernor(renderer, composer);
+  const movers = new Set(world.venue?.movers ?? []);
+  const still = [...world.parts, ...(groundDress ? [groundDress] : [])].filter((part) => !movers.has(part));
+  const shadowCache = createShadowCache(renderer, scene, still);
+  freezeStill(still, [world.lamps.group, world.backdrop.group, ...(world.venue ? [world.venue.floods.group] : [])]);
+  const aimSun = createSunAim(sun, shadowCache.redraw);
+
+  await composer.compile();
 
   function render(player, body = NO_BODY) {
     const { headRise, hands, crown } = people.avatar.update({ player, mode: body.mode, cadence: body.cadence, view: body.view, bodyShown: body.body === "shown", arms: body.arms, dt: body.dt });
@@ -405,19 +415,16 @@ export async function createCity(container, report, startHint = null) {
     crowd?.update(player, body.dt, sight);
     world.market?.follow(player);
     const { blows, bumps } = world.venue?.update(player, body.dt, hands, body.arms, sight) ?? QUIET_FIELD;
-    const ground = groundAt(player.x, player.z);
-    sun.target.position.set(player.x, ground, player.z);
-    sun.position.set(player.x + sunOffset[0], sunOffset[1] + ground, player.z + sunOffset[2]);
     world.lamps.follow(player);
     world.details.update(player);
     world.backdrop.follow(player);
     const seconds = performance.now() / MS_PER_SECOND;
     world.water.setTime(seconds);
     world.rice.follow(player, seconds);
-    refreshInstances(player);
+    aimSun(player, sunOffset, refreshInstances(player));
     river?.update(player);
     minimap.update(player, world.venue?.nameAt(player.x, player.z) ?? collision.streetNameAt(player.x, player.z), body.others);
-    viewPlants(camera, castingSun);
+    viewPlants(camera);
     if (body.live) keepSmooth();
     composer.render();
     return { handsOnScreen, blows, bumps };

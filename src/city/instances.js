@@ -157,9 +157,10 @@ export function ringRefresher(root) {
   root.traverse((node) => { if (node.userData.rebuild) rebuilds.push(node.userData.rebuild); });
   let center = null;
   return (player) => {
-    if (center && Math.hypot(player.x - center.x, player.z - center.z) < INSTANCES.refreshStep) return;
+    if (center && Math.hypot(player.x - center.x, player.z - center.z) < INSTANCES.refreshStep) return false;
     center = { x: player.x, z: player.z };
     rebuilds.forEach((rebuild) => rebuild(center));
+    return true;
   };
 }
 

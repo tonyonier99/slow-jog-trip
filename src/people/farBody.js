@@ -5,6 +5,7 @@ import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
 import { PLANT_BAYER } from "../city/plantMaterials.js";
 import { farGeometry } from "./farGeometry.js";
 import { CITY } from "../city/cityConfig.js";
+import { setSpan } from "../drawSpan.js";
 import { isRecolored, tintMath, tintUniforms, TINT_DECLARE } from "./tint.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
@@ -50,7 +51,7 @@ function farFragment(parts, masked) {
 
 function farMaterial(shape, tint) {
   const masked = tint ? shape.masked : [];
-  const material = new THREE.MeshStandardMaterial({ map: shape.parts[0].map, roughness: shape.roughness, metalness: shape.metalness, side: THREE.DoubleSide, alphaTest: PEOPLE_FAR.alphaTest });
+  const material = new THREE.MeshStandardMaterial({ map: shape.parts[0].map, roughness: shape.roughness, metalness: shape.metalness, side: THREE.DoubleSide, shadowSide: THREE.BackSide, alphaTest: PEOPLE_FAR.alphaTest });
   material.envMapIntensity = PEOPLE.envMapIntensity;
   const uniforms = {
     ...Object.fromEntries(shape.parts.flatMap(({ map, color }, slot) => [[`farMap${slot}`, { value: map }], [`farColor${slot}`, { value: color }]])),
@@ -96,7 +97,15 @@ function shapeOf(character) {
   return shape;
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 195 條「看不到的人」：藏起來的人不更新骨架。
+function restWhenHidden(model) {
+  model.updateMatrixWorld = (force) => {
+    if (model.visible) THREE.Object3D.prototype.updateMatrixWorld.call(model, force);
+  };
+}
+
 export function farBodyFor(model, character, colors) {
+  restWhenHidden(model);
   if (!farBodiesOn()) return NO_FAR;
   const near = skinnedParts(model);
   near.forEach((mesh) => {
@@ -108,6 +117,8 @@ export function farBodyFor(model, character, colors) {
   far.bind(near[0].skeleton, near[0].bindMatrix);
   far.boundingSphere = shape.sphere.clone();
   far.visible = false;
+  far.onBeforeRender = () => setSpan(far.geometry, 0, far.userData.shadowOnly ? 0 : Infinity);
+  far.onBeforeShadow = () => setSpan(far.geometry, 0, Infinity);
   near[0].parent.add(far);
   return Object.freeze({ near: Object.freeze(near), far, fine: shape.geometry, coarse: shape.coarse });
 }
@@ -115,24 +126,36 @@ export function farBodyFor(model, character, colors) {
 function showFar(body, distance, shadowed) {
   const [from, to] = FADE;
   const nearShown = distance < to + PEOPLE_FAR.margin;
+  const farShown = distance > from - PEOPLE_FAR.margin;
   body.near.forEach((mesh) => {
     mesh.visible = nearShown;
-    mesh.castShadow = shadowed && distance < to;
+    mesh.castShadow = false;
   });
-  body.far.visible = distance > from - PEOPLE_FAR.margin;
-  body.far.castShadow = shadowed && distance >= to;
+  body.far.visible = farShown || shadowed;
+  body.far.userData.shadowOnly = !farShown;
+  body.far.castShadow = shadowed;
   if (body.coarse) body.far.geometry = distance > COARSE.beyond ? body.coarse : body.fine;
 }
 
-export function placeBody(body, model, sight, shadowWanted) {
-  const shadowed = shadowWanted && sight.shadowSeen(model.position);
-  if (body.far) {
-    showFar(body, sight.distanceTo(model.position), shadowed);
-    return;
-  }
+function castAs(model, shadowed) {
   if (casting.get(model) === shadowed) return;
   casting.set(model, shadowed);
   model.traverse((node) => {
     if (node.isMesh) node.castShadow = shadowed;
   });
+}
+
+// 規則見 docs/技術規範.md 第 9 節第 195 條「看不到的人」。
+export function placeBody(body, model, sight, shadowWanted) {
+  const shadowed = QUALITY.shadows && shadowWanted && sight.shadowSeen(model.position);
+  if (body.far) showFar(body, sight.distanceTo(model.position), shadowed);
+  else castAs(model, shadowed);
+  model.visible = shadowed || sight.bodySeen(model.position);
+  return model.visible;
+}
+
+export function catchUp(mixer, owed, seen) {
+  if (!seen) return owed;
+  mixer.update(owed);
+  return 0;
 }

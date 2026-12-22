@@ -12,6 +12,7 @@ import { LANDMARKS } from "./landmarkConfig.js";
 import { pickLandmarks } from "./landmarkPick.js";
 import { placeCars } from "./parkedCars.js";
 import { insideRing, ringCenter } from "./planMath.js";
+import { insideAny } from "./spatialIndex.js";
 import { withAdditions } from "./planAdditions.js";
 import { surveyWaterside } from "./waterside.js";
 import { withPondWater } from "./pondWater.js";
@@ -37,7 +38,8 @@ const named = (table, storeys) => (building) => (Object.hasOwn(table, building.n
 const withLevelsByName = (plan, table, storeys) => (table ? { ...plan, buildings: plan.buildings.map(named(table, storeys)) } : plan);
 
 function withCover(probe, rings) {
-  return Object.freeze({ ...probe, inBuilding: (x, z) => probe.inBuilding(x, z) || rings.some((ring) => insideRing(x, z, ring)) });
+  const covered = insideAny(rings, CITY.collisionCell, insideRing);
+  return Object.freeze({ ...probe, inBuilding: (x, z) => probe.inBuilding(x, z) || covered(x, z) });
 }
 
 const MADE_UP = Object.freeze(["infill", "skyline"]);

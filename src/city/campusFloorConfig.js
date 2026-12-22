@@ -3,6 +3,7 @@ import { GYM_LAWNS } from "./gymYardConfig.js";
 import { EECS_GROUNDS } from "./eecsGroundsConfig.js";
 import { ARCH_LANG_GROUNDS } from "./archLangGroundsConfig.js";
 import { ENG_GROUNDS } from "./engGroundsConfig.js";
+import { GUEST_HOUSE } from "./guestHouseConfig.js";
 import { ENG } from "./engHallConfig.js";
 import { ZQ_GROUNDS } from "../venue/zhongqinGroundsConfig.js";
 import { ADMIN_GROUNDS } from "./adminGroundsConfig.js";
@@ -80,6 +81,8 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "slabMix", rect: rect(-265, -100, -185, 15) }),
       Object.freeze({ kind: "slabMix", rect: rect(-200, -62, -100, -28) }),
       Object.freeze({ kind: "slabMix", rect: rect(-218, -105, -110, -80) }),
+      // 見 docs/技術規範.md 第 9 節第 196 條「廣場」。
+      Object.freeze({ kind: "courtGrey", rect: rect(-276, -50, -259.4, 12.5) }),
       Object.freeze({ kind: "planks", rect: rect(-262, -35.7, -245, -30.7) }),
       Object.freeze({ kind: "bands", rect: rect(-193, 105, -88, 150) }),
       Object.freeze({ kind: "greyHerring", rect: rect(-259, 205, -108, 258) }),
@@ -177,6 +180,8 @@ export const FENGCHIA_AREA_EDITS = Object.freeze([
   Object.freeze({ at: spot(87.1, 152.4), with: Object.freeze([]) }),
   Object.freeze({ at: spot(32.8, 157.2), with: Object.freeze([spot(10, 157.7)]) }),
   Object.freeze({ at: spot(33.3, 153.4), with: Object.freeze([spot(10, 153.8)]) }),
+  // 見 docs/技術規範.md 第 9 節第 196 條「南端」：地下停車場坡道口不是停車格，收成一條縫就不會停車。
+  ...[[-269.7, 18.1], [-265.8, 17.9], [-263.9, 17.8]].map(([x, z]) => Object.freeze({ at: spot(x, z), with: Object.freeze([spot(x, 13)]) })),
 ]);
 export const FENGCHIA_EXTRA_AREAS = Object.freeze([
   Object.freeze({ kind: "lawn", name: "資電北圓筒前草地", ring: Object.freeze([spot(44.6, 153.2), spot(44.6, 158.2), spot(83.2, 157.5), spot(83.2, 152.4)]), bare: true }),
@@ -189,6 +194,7 @@ export const FENGCHIA_EXTRA_AREAS = Object.freeze([
   ...SCI_ALLEY.lawns.map(({ name, ring }) => Object.freeze({ kind: "lawn", name, ring, bare: true })),
   ...ENG_GROUNDS.lawns.map((area) => Object.freeze({ ...area, bare: true })),
   ...GONG_GROUNDS.lawns.map(({ name, ring }) => Object.freeze({ kind: "lawn", name, ring, bare: true })),
+  ...GUEST_HOUSE.lawns.map((area) => Object.freeze({ ...area, bare: true })),
 ]);
 
 // 見 docs/技術規範.md 第 9 節第 85 條：逢甲球場比預設更舊（褪色、鞋印磨損加深），數值是照街景 B26、G16 目測（推測）；第 113 條：褪色深度照 B26 量測調淺（球場綠的飽和度原本只有照片三成）；第 121 條再調淺。

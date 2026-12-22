@@ -4,7 +4,6 @@ import { SCI_PORCH_RING, SCI_RING } from "./sciAeroModels.js";
 import { CAMPUS_LEVELS, lifted, liftSpec, recNorth } from "./campusMassConfig.js";
 import { LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
 import { CIVIL_HALL_MODELS } from "./civilHallModels.js";
-import { INNO_EXTRA } from "./campusHallModels.js";
 import { BUSINESS_HALL } from "./businessHallConfig.js";
 import { businessHallModels } from "./businessHall.js";
 import { businessAnnexModels } from "./businessHallNorth.js";
@@ -19,6 +18,10 @@ import { ARCH_EDGES, ARCH_LANG_OUTLINES, ARCH_SOUTH, LANG_EDGES } from "./archLa
 import { LANG_FINE, LANG_MODELS } from "./langHall.js";
 import { ENG, ENG_COLORS } from "./engHallConfig.js";
 import { ENG_MODELS, ENG_RINGS } from "./engHallModels.js";
+import { GUEST_COLORS, GUEST_HOUSE } from "./guestHouseConfig.js";
+import { GUEST_MODELS } from "./guestHouse.js";
+import { INNO, INNO_COLORS } from "./innoHallConfig.js";
+import { INNO_MODELS } from "./innoHall.js";
 
 const HALL_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const detail = (cooler) => Object.freeze({ ...HALL_DETAIL, cooler });
@@ -45,10 +48,10 @@ const C = Object.freeze({
   greyGreen: 0x88837a, gridWhite: 0xe6e5e0,
   civil: 0xdcdbd5,
   redBand: 0xcdb084,
-  // 見 docs/技術規範.md 第 9 節第 142 條「第一招待所」：B30 白牆灰色四坡瓦頂；自己一組牆色（campusSkinConfig.js「第一招待所」）。
+  // 見 docs/技術規範.md 第 9 節第 142 條「第一招待所」；外觀由第 196 條的 guestHouse.js 畫。
   guest: 0xf2f0ea,
   arch: 0xebeae4, archRed: 0xa4473c,
-  rose: 0xf0cdbd, roseTrim: 0xe7e4dd, redTile: 0x9a4a3a,
+  rose: 0xf0cdbd,
 });
 
 // 見 docs/技術規範.md 第 9 節第 90 條「資電北側圓筒」：OSM 外框北側的圓弧拆成獨立 3 層圓筒（B07），北側西段讓給 2 層的西北翼（第 93 條，campusPartConfig.js）；量體照第 186 條改。
@@ -68,8 +71,9 @@ export const ENG_COURT = Object.freeze({ name: "工學館", use: "university", l
 const REC_OSM = Object.freeze([[-261.6, 29.7], [-205.7, 27.5], [-204.9, 48.4], [-203.7, 79.9], [-202.7, 103.5], [-233.6, 104.7], [-258.6, 105.7]]);
 export const REC_OUTLINE = Object.freeze({ name: "育樂館", use: "university", levels: CAMPUS_LEVELS.育樂館, inPlace: true, takes: eeRing([-262.5, 29], [-260.5, 29], [-260.5, 30.5], [-262.5, 30.5]), ring: Object.freeze(REC_OSM.map(recNorth)) });
 
-// 見 docs/技術規範.md 第 9 節第 101 條「創新港西翼」：西翼南牆照政府圖資（z −103.3，OSM −100.2）。
-export const INNO_SHRINK = Object.freeze({ name: "逢甲智慧創新港", use: "university", levels: CAMPUS_LEVELS.逢甲智慧創新港, inPlace: true, ring: eeRing([45.6, -111.1], [45.6, -103.0], [73.3, -103.4], [73.4, -90.1], [87.8, -89.4], [87.5, -110.6]) });
+// 見 docs/技術規範.md 第 9 節第 196 條「外框」：兩棟外框縮在專屬模型裡面（西翼南牆照政府圖資 z −103.3，第 101 條）。
+export const INNO_SHRINK = Object.freeze({ name: "逢甲智慧創新港", use: "university", levels: CAMPUS_LEVELS.逢甲智慧創新港, inPlace: true, takes: eeRing([45, -112], [47, -112], [47, -110], [45, -110]), ring: INNO.ring });
+export const GUEST_OUTLINE = Object.freeze({ name: "第一招待所", use: "university", levels: CAMPUS_LEVELS.第一招待所, inPlace: true, takes: eeRing([-154, 124], [-152, 124], [-152, 126], [-154, 126]), ring: GUEST_HOUSE.ring });
 
 // 見 docs/技術規範.md 第 9 節第 107 條「科航、商學、土木外框照政府圖資」（土木東北翼的北牆見第 178 條「第二輪」）：科航西端縮到 x −35、北牆推到 z 285.5～287.7（政府 284.7～286.9，往南 0.8 公尺讓圖書館｜科航棟距進一成五，圖書館南牆本身比政府偏南約 1.5 公尺）、東端接到商學；商學西南那塊讓給科航；兩棟南牆截在地圖邊 z 300（政府 303～306，地圖範圍 600 公尺）；土木東牆縮到 x −206。科航外框改照第 193 條「平面」。
 const SCI_TAKES = eeRing([-48, 286], [23, 286], [23, 308], [-48, 308]);
@@ -112,11 +116,11 @@ export const HALL_LOOKS = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 191 條：兩棟與連接棟的外觀全部由 twinHallModels.js 畫。
     look({ name: "人文社會館", wall: "white_stucco_02", tone: TWIN_COLORS.white, clutter: false, ownFaces: true, drawnLevels: 2, edgeWindows: HUMANITIES_EDGES, models: HUMANITIES_HALL.mass, fine: HUMANITIES_HALL.fine }),
     look({ name: "電子通訊館", wall: "white_stucco_02", tone: TWIN_COLORS.white, clutter: false, ownFaces: true, drawnLevels: 2, edgeWindows: COMMS_EDGES, models: COMMS_HALL.mass, fine: COMMS_HALL.fine }),
-    look({ name: "第一招待所", wall: "white_stucco_02", tone: C.guest, roof: "greyHip", window: window(0.6, 0.55), detail: detail(0) }),
+    look({ name: "第一招待所", wall: "white_stucco_02", tone: C.guest, detail: detail(0), drawnLevels: 1, cladOver: true, clutter: false, ownFaces: true, models: GUEST_MODELS }),
     look({ name: "建築館", wall: "white_stucco_02", tone: C.arch, detail: detail(0), ownFaces: true, edgeWindows: ARCH_EDGES, models: ARCH_MODELS, fine: ARCH_FINE }),
     look({ name: ARCH_SOUTH, wall: "white_stucco_02", tone: C.arch, detail: detail(0), ownFaces: true, clutter: false, edgeWindows: ARCH_EDGES }),
     look({ name: "工學館", wall: "tw_small_tile", tone: ENG_COLORS.dado, window: window(0.7, 0.5), detail: detail(0), drawnLevels: 1, cladOver: true, clutter: false, ownFaces: true, models: ENG_MODELS }),
-    look({ name: "逢甲智慧創新港", wall: "rectangular_facade_tiles", tone: C.rose, window: window(0.62, 0.52), detail: detail(0.5), pilasters: Object.freeze({ every: 4.6, width: 0.55, out: 0.18, above: 0, color: C.roseTrim }), porch: liftedPorch([60, -110.8], { color: C.redTile, width: 4.5, depth: 1.4, low: 3.0, high: 3.5, post: 0.1, postColor: 0x3a3330 }), models: lifted(INNO_EXTRA) }),
+    look({ name: "逢甲智慧創新港", wall: "rectangular_facade_tiles", tone: C.rose, detail: detail(0), drawnLevels: 1, cladOver: true, clutter: false, ownFaces: true, models: INNO_MODELS }),
   ]),
 });
 
@@ -154,6 +158,11 @@ export const HALL_FINISHES = Object.freeze({
     Object.freeze({ kind: "plain", colors: TWIN_GLASS, level: 0.95 }),
     stone(STEP_COLORS.library, 0.155),
     stone(STEP_COLORS.others, 0.15),
+    // 見 docs/技術規範.md 第 9 節第 196 條「顏色」：創新港粉褐磚與白磁磚柱、招待所灰瓦。
+    finish([INNO_COLORS.brick, INNO_COLORS.side], { size: Object.freeze([0.23, 0.065]), flat: true, tone: 0.08 }),
+    finish([INNO_COLORS.column], { size: Object.freeze([0.2, 0.1]), joint: 0.006, grout: 0.84, tone: 0.03, streak: 0.12, offset: 0 }),
+    finish([GUEST_COLORS.tile], { size: Object.freeze([0.28, 0.34]), joint: 0.02, grout: 0.6, tone: 0.12, streak: 0.12 }),
+    Object.freeze({ kind: "plain", colors: Object.freeze([INNO_COLORS.glass, INNO_COLORS.pale, INNO_COLORS.dark, GUEST_COLORS.glass, GUEST_COLORS.porch]), level: 0.9 }),
     finish(STEP_COLORS.podium, { kind: "stone", size: Object.freeze([0.9, 0.45]), joint: 0.012, grout: 0.62, tone: 0.12, rise: 0.15, dirt: 0, nosing: Object.freeze({ height: 0, color: 0x55524d }) }),
   ]),
 });

@@ -23,6 +23,11 @@ export function createPeopleSight(camera) {
       const length = Math.hypot(x, z) * stretch;
       shade = { x: (-x * stretch) / 2, z: (-z * stretch) / 2, radius: length / 2 + PEOPLE_FAR.bodyRadius };
     },
+    bodySeen(position) {
+      sphere.center.set(position.x, position.y + PEOPLE_FAR.lift, position.z);
+      sphere.radius = PEOPLE_FAR.seenRadius;
+      return frustum.intersectsSphere(sphere);
+    },
     distanceTo: (position) => eye.distanceTo(position),
     eyePoint: () => ({ x: eye.x, y: eye.y, z: eye.z }),
     shadowSeen(position) {

@@ -32,9 +32,11 @@ export function ringCenter(ring) {
 export function insideRing(x, z, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, zi] = ring[i];
-    const [xj, zj] = ring[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    const zi = ring[i][1];
+    const zj = ring[j][1];
+    if (zi > z === zj > z) continue;
+    const xi = ring[i][0];
+    if (x < ((ring[j][0] - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
 }

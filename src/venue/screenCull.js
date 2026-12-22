@@ -29,8 +29,11 @@ export function screenCull(groups, screens) {
   if (!screens.any) return Object.freeze({ update: () => {} });
   groups.forEach((group) => group.updateMatrixWorld(true));
   const outlines = groups.flatMap((group) => group.children.filter((node) => node.isMesh && !node.isInstancedMesh && !castsOwnShadow(node)).map(outlineOf));
+  let last = null;
   return Object.freeze({
     update(eye) {
+      if (last && last.x === eye.x && last.y === eye.y && last.z === eye.z) return;
+      last = eye;
       outlines.forEach((outline) => {
         outline.mesh.visible = !hiddenFrom(eye, outline, screens);
       });

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { AVATAR, PEDESTRIANS } from "../config.js";
 import { loadCharacter, spawn } from "../people/character.js";
-import { farBodyFor, placeBody } from "../people/farBody.js";
+import { catchUp, farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
 import { distanceToSegment, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
@@ -57,7 +57,7 @@ function createWalker(character, group) {
   action.play();
   model.visible = false;
   group.add(model);
-  return { model, look, mixer, pace, route: null };
+  return { model, look, mixer, pace, route: null, owed: 0 };
 }
 
 // CITY.pedestrianShadow：這張圖路人投影只到多近（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEDESTRIANS。
@@ -87,9 +87,8 @@ function stepped(walker, ways, player, probe, dt, sight) {
   const [x, z] = [route.from[0] + route.dir[0] * route.at, route.from[1] + route.dir[1] * route.at];
   model.position.set(x, groundAt(x, z), z);
   model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
-  mixer.update(dt);
-  placeBody(walker.look, model, sight, castsShadow(model, player));
-  return { ...walker, route };
+  const seen = placeBody(walker.look, model, sight, castsShadow(model, player));
+  return { ...walker, route, owed: catchUp(mixer, walker.owed + dt, seen) };
 }
 
 async function castWalkers(troupe, group) {

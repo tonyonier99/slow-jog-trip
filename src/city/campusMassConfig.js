@@ -13,7 +13,9 @@ const eecsStoreys = (upper) => Object.freeze({ ...CAMPUS_STOREYS, upper });
 // 見 docs/技術規範.md 第 9 節第 190 條「樓高」：地勢高的東翼、北翼到 20 公尺，南翼、西翼 18.6，四層的兩角 15.3、16.7。
 const engStoreys = (upper) => Object.freeze({ ...CAMPUS_STOREYS, upper });
 const ENG_STOREYS = Object.freeze({ 工學館: engStoreys(3.9), 工學館主段: engStoreys(3.55), 工學館西北角: engStoreys(3.65), 工學館東北角: engStoreys(4.1) });
-export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂館北段: REC_STOREYS, 育樂館南段: REC_STOREYS, 理學大樓: SCIENCE_STOREYS, 資訊電機館: eecsStoreys(5.0), 資訊電機館北側圓筒: eecsStoreys(2.1), 資訊電機館西北翼: eecsStoreys(7.0), 丘逢甲紀念館: eecsStoreys(4.2), ...ENG_STOREYS });
+// 見 docs/技術規範.md 第 9 節第 196 條「第一招待所」：平房外框藏在專屬模型裡，簷高 2.5。
+const GUEST_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, ground: Object.freeze([Object.freeze([0.66, 1.65]), Object.freeze([1, 2.4])]) });
+export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂館北段: REC_STOREYS, 育樂館南段: REC_STOREYS, 理學大樓: SCIENCE_STOREYS, 資訊電機館: eecsStoreys(5.0), 資訊電機館北側圓筒: eecsStoreys(2.1), 資訊電機館西北翼: eecsStoreys(7.0), 第一招待所: GUEST_STOREYS, 丘逢甲紀念館: eecsStoreys(4.2), ...ENG_STOREYS });
 // 見 docs/技術規範.md 第 9 節第 133 條「育樂館北移」：整棟（外框、分段、一樓金屬板帶與店面）往北（−z）移 3 公尺。
 export const REC_NORTH = 3.0;
 export const recNorth = ([x, z]) => Object.freeze([x, z - REC_NORTH]);
@@ -42,7 +44,8 @@ export const CAMPUS_LEVELS = Object.freeze({
   學思樓南翼三: 5,
   人文社會館: 4,
   電子通訊館: 5,
-  逢甲智慧創新港: 4,
+  // 見 docs/技術規範.md 第 9 節第 196 條「樓高」。
+  逢甲智慧創新港: 3,
   第一招待所: 1,
   丘逢甲紀念館: 5,
   // 見 docs/技術規範.md 第 9 節第 159 條「科航層數」。

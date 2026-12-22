@@ -137,14 +137,11 @@ export const southSolids = () => [
   rect([S.cafe.x[1], S.bed.x[0]], S.cafe.z),
   rect([S.bed.x[0], S.end], [S.back, S.retaining.z[1]]),
   rect(S.plinth.x, S.plinth.z),
-  rect([S.courtHedge.x - S.courtHedge.scale / 2, S.drum.ring[0][0]], [S.courtHedge.z[1], S.courtHedge.z[0]]),
 ];
 
 export const southStops = () => S.pillars.map(({ at: point }) => ({ at: point, radius: S.pillar.radius }));
 
 export function southHedges() {
   const { crown } = S.shrub;
-  const { x: courtX, z: courtZ, scale: courtScale } = S.courtHedge;
-  const court = { from: [courtX, courtZ[0]], to: [courtX, courtZ[1]], scale: courtScale, lift: courtScale * S.hedgeLift, tint: S.hedgeTint };
-  return [...S.hedges.map(({ x, z, scale }) => ({ from: [x[0], z], to: [x[1], z], scale, lift: scale * S.hedgeLift, tint: S.hedgeTint })), court, { from: [crown.x[0], crown.z], to: [crown.x[1], crown.z], scale: crown.scale, lift: crown.lift }];
+  return [...S.hedges.map(({ x, z, scale }) => ({ from: [x[0], z], to: [x[1], z], scale, lift: scale * S.hedgeLift, tint: S.hedgeTint })), { from: [crown.x[0], crown.z], to: [crown.x[1], crown.z], scale: crown.scale, lift: crown.lift }];
 }

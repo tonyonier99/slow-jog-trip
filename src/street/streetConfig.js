@@ -32,6 +32,7 @@ export const SKY = Object.freeze({
   shadows: QUALITY.shadows,
   shadowMapSize: QUALITY.shadowMapSize,
   shadowRange: 70,
+  shadowStep: 4,
   shadowFar: 200,
   shadowBias: -0.0004,
 });
@@ -40,6 +41,7 @@ export const POST = Object.freeze({
   samples: QUALITY.samples,
   occlusion: QUALITY.occlusion,
   bloom: QUALITY.bloom,
+  compileWaitMs: 8000,
   occlusionResolution: 0.5,
   occlusionRadius: 1.8,
   occlusionScale: 1.0,

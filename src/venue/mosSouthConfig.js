@@ -57,7 +57,6 @@ export const MOS_SOUTH = Object.freeze({
   tubs: list(at(23.1, 5.5), at(33.0, 5.5), at(43.5, 5.5)),
   tub: Object.freeze({ radius: 0.92, height: 1.25, sides: 20 }),
   hedges: list({ x: pair(16.6, 21.6), z: 5.6, scale: 0.6 }, { x: pair(24.6, 31.6), z: 5.6, scale: 0.6 }, { x: pair(34.4, 50.8), z: 5.6, scale: 0.6 }, { x: pair(28.2, 36.3), z: 2.7, scale: 1.75 }),
-  courtHedge: Object.freeze({ x: 4.1, z: pair(-6.9, -13.4), scale: 1.6 }),
   hedgeLift: 0.786,
   hedgeTint: 0xc4d0a0,
   totem: Object.freeze({ at: at(35.4, 5.0), radius: 0.07, height: 5.4, blocks: list({ look: "mosInk", size: pair(1.0, 0.75), y: 4.7 }, { look: "mosShopRed", size: pair(0.85, 0.7), y: 3.9 }) }),

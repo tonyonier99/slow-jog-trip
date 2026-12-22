@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { AVATAR } from "../config.js";
 import { loadCharacter, spawn } from "../people/character.js";
-import { farBodyFor, placeBody } from "../people/farBody.js";
+import { catchUp, farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
 import { QUALITY } from "../quality.js";
 import { distanceToSegment } from "./planMath.js";
@@ -60,7 +60,7 @@ function createWalker(character, group, stands, crowd) {
   action.play();
   model.visible = false;
   group.add(model);
-  return { model, look, mixer, pace, stands, route: null };
+  return { model, look, mixer, pace, stands, route: null, owed: 0 };
 }
 
 function stepped(walker, setting, dt) {
@@ -74,9 +74,8 @@ function stepped(walker, setting, dt) {
   const route = { ...current, heading: turned ? -current.heading : current.heading, at: Math.max(0, Math.min(current.length, next)) };
   model.position.set(route.from[0] + route.dir[0] * route.at, 0, route.from[1] + route.dir[1] * route.at);
   model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
-  mixer.update(dt);
-  placeBody(walker.look, model, setting.sight, true);
-  return { ...walker, route };
+  const seen = placeBody(walker.look, model, setting.sight, true);
+  return { ...walker, route, owed: catchUp(mixer, walker.owed + dt, seen) };
 }
 
 const hideAll = (walkers) => walkers.map((walker) => {

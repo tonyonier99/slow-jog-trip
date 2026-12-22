@@ -139,13 +139,13 @@ const FULL = 255;
 const FORMATS = Object.freeze({ 1: THREE.RedFormat, 2: THREE.RGFormat, 4: THREE.RGBAFormat });
 const channelsOf = ({ soft, hard }) => (hard ? 4 : soft ? 2 : 1);
 
-function shoreTexel(x, z, rings, { reach, soft, hard }, softs) {
+function shoreTexel(x, z, { rings, edges }, { reach, soft, hard }, softs) {
   const inside = rings.findIndex((ring) => insideRing(x, z, ring));
   if (inside < 0) return null;
-  const gapTo = (ring) => Math.min(...segmentsOf([...ring, ring[0]]).map(([a, b]) => distanceToSegment(x, z, a, b)));
-  const near = Math.round(Math.min(1, Math.min(...rings.map(gapTo)) / reach) * FULL);
+  const gapTo = (segments) => segments.reduce((least, [a, b]) => Math.min(least, distanceToSegment(x, z, a, b)), Infinity);
+  const near = Math.round(Math.min(1, Math.min(...edges.map(gapTo)) / reach) * FULL);
   if (!soft && !hard) return [near];
-  const softNear = soft && softs.includes(inside) ? Math.round(Math.min(1, gapTo(rings[inside]) / soft.reach) * FULL) : FULL;
+  const softNear = soft && softs.includes(inside) ? Math.round(Math.min(1, gapTo(edges[inside]) / soft.reach) * FULL) : FULL;
   if (!hard) return [near, softNear];
   return [near, softNear, softs.includes(inside) ? 0 : FULL, FULL];
 }
@@ -158,9 +158,10 @@ function shoreTexture(rings, shore, softs) {
   const [minX, minZ] = [Math.min(...xs) - cell, Math.min(...zs) - cell];
   const [width, height] = [Math.ceil((Math.max(...xs) - minX) / cell) + 2, Math.ceil((Math.max(...zs) - minZ) / cell) + 2];
   const data = new Uint8Array(width * height * channels);
+  const banks = { rings, edges: rings.map((ring) => segmentsOf([...ring, ring[0]])) };
   for (let row = 0; row < height; row += 1) {
     for (let col = 0; col < width; col += 1) {
-      const texel = shoreTexel(minX + (col + 0.5) * cell, minZ + (row + 0.5) * cell, rings, shore, softs);
+      const texel = shoreTexel(minX + (col + 0.5) * cell, minZ + (row + 0.5) * cell, banks, shore, softs);
       if (texel) data.set(texel, (row * width + col) * channels);
     }
   }

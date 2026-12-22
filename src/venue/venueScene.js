@@ -86,6 +86,7 @@ export function createVenue(layout, textures, troupe, plan, plants, terrain = nu
     start: startOf(layout),
     freeStart: (taken) => freeStartOf(layout, taken),
     athletes,
+    movers: [athletes.group, things.group],
     update,
     bendOf: bendOf(layout.track),
     nameAt: nameAt(layout.track),

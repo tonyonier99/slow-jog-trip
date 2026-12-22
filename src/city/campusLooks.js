@@ -1,6 +1,6 @@
 // 規則見 docs/技術規範.md 第 9 節第 49、60、79 條（逢甲校舍逐棟照維基共享資源照片；專屬模型在 campusModelConfig.js）。
 import { LIBRARY_MODELS, QIU_STAIRS, SCI_TONE, WENHWA_NORTH_MODELS, WENHWA_SOUTH_MODELS } from "./campusModelConfig.js";
-import { EE_SPLIT, ENG_COURT, GOV_OUTLINES, INNO_SHRINK, REC_OUTLINE } from "./campusHallLooks.js";
+import { EE_SPLIT, ENG_COURT, GOV_OUTLINES, GUEST_OUTLINE, INNO_SHRINK, REC_OUTLINE } from "./campusHallLooks.js";
 import { CAMPUS_LEVELS, lifted, liftSpec } from "./campusMassConfig.js";
 import { LIBRARY_HALL } from "./libraryHallConfig.js";
 import { LIB_EAST } from "./libraryEastConfig.js";
@@ -86,7 +86,7 @@ export const CAMPUS_LOOKS = Object.freeze({
     look({ name: SCI.porchBox.name, wall: "brushed_concrete", tone: SCI_TONE, ...OWN_HALL, edgeWindows: SCI_PORCH_EDGES }),
     xuesiLook({ name: "學思樓", models: XUESI_HALL_MODELS }),
     ...XUESI_WING.map(({ name }) => xuesiLook({ name, detailAt: XUESI.wingDetailAt, cladOver: true })),
-    look({ name: "文華創意中心", marketFront: false, corridor: false, wall: "brushed_concrete", tone: WENHWA.south, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.5, tall: 0.42 }), models: lifted(WENHWA_SOUTH_MODELS) }),
+    look({ name: "文華創意中心", drawnLevels: 1, cladOver: true, clutter: false, marketFront: false, corridor: false, wall: "brushed_concrete", tone: WENHWA.south, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.5, tall: 0.42 }), models: lifted(WENHWA_SOUTH_MODELS) }),
     look({ name: WENHWA.northName, marketFront: false, corridor: false, wall: "brushed_concrete", tone: WENHWA.north, detail: BARE_DETAIL, window: Object.freeze({ wide: 0.78, tall: 0.5 }), models: lifted(WENHWA_NORTH_MODELS) }),
     look({ name: "共善樓", clutter: false, corridor: false, wall: "brushed_concrete", tone: VIRTUOS_TONE, ramp: VIRTUOS, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: BARE_DETAIL }),
   ),
@@ -97,14 +97,15 @@ export const CAMPUS_LOOKS = Object.freeze({
 const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
 export const CAMPUS_ADDITIONS = Object.freeze({
   fengchia: Object.freeze([
-    // 見 docs/技術規範.md 第 9 節第 164 條「第二輪比例」。
-    Object.freeze({ name: WENHWA.northName, use: "university", levels: CAMPUS_LEVELS[WENHWA.northName], ring: ring([-280.9, -44.25], [-266.07, -44.25], [-267.9, -97.5], [-283.6, -97.3]) }),
-    Object.freeze({ name: "文華創意中心", use: "university", levels: CAMPUS_LEVELS.文華創意中心, ring: ring([-271.9, 13.0], [-263.9, 12.8], [-265.73, -34.25], [-273.31, -34.25]) }),
+    // 見 docs/技術規範.md 第 9 節第 164 條「第二輪比例」、第 196 條「外框」。
+    Object.freeze({ name: WENHWA.northName, use: "university", levels: CAMPUS_LEVELS[WENHWA.northName], ring: ring([-280.9, -44.25], [-275.2, -44.25], [-275.39, -49.85], [-266.26, -49.85], [-267.9, -97.5], [-283.6, -97.3]) }),
+    Object.freeze({ name: "文華創意中心", use: "university", levels: CAMPUS_LEVELS.文華創意中心, ring: ring([-271.9, 13.0], [-269.7, 12.95], [-270.4, -8.8], [-272.55, -8.8]) }),
     Object.freeze({ name: "學思樓", use: "university", levels: CAMPUS_LEVELS.學思樓, inPlace: true, ring: XUESI_BAR }),
     ...XUESI_WING.map(({ name, ring: wing }) => Object.freeze({ name, use: "university", levels: CAMPUS_LEVELS[name], ring: wing })),
     ...EE_SPLIT,
     ENG_COURT,
     INNO_SHRINK,
+    GUEST_OUTLINE,
     REC_OUTLINE,
     // 見 docs/技術規範.md 第 9 節第 189 條「外框」。
     Object.freeze({ name: "行政大樓", use: "university", levels: CAMPUS_LEVELS.行政大樓, inPlace: true, ring: ADMIN_RING }),

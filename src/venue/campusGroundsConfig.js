@@ -12,6 +12,8 @@ import { adminGroundSite } from "./adminGrounds.js";
 import { QIU_SIGN, SCI_SIGN, sciAlleySite } from "./sciAlley.js";
 import { twinGroundSite } from "./twinGrounds.js";
 import { CIVIL_HALL } from "./civilHallConfig.js";
+import { GUEST_HOUSE } from "../city/guestHouseConfig.js";
+import { INNO } from "../city/innoHallConfig.js";
 import { civilBedSite, civilGroundSite } from "./civilHall.js";
 import { xuesiStairsSite } from "./xuesiStairs.js";
 import { gardenSites } from "./lakeGardenConfig.js";
@@ -376,6 +378,9 @@ export const GROUND_SITES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 188 條「樓前與步道」。
     archLangSite(),
     ...engGroundSites(),
+    // 見 docs/技術規範.md 第 9 節第 196 條：招待所與創新港牆腳的矮綠籬。
+    GUEST_HOUSE.site,
+    { view: 60, hedges: INNO.hedges },
     // 見 docs/技術規範.md 第 9 節第 185 條「字牆」：棟名跟著南段實牆（xuesiHallConfig.js 的 wingSouth）。
     { view: 160, plates: list({ key: "xuesiName", at: at(-235.52, -46.6), yaw: EAST }) },
     // 見 docs/技術規範.md 第 9 節第 181 條「學思大台階」。

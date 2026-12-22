@@ -3,7 +3,7 @@ import { plaqueMap } from "../city/landmarkText.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS, SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { IRON_BARS } from "./campusBoundsConfig.js";
-import { MOS_LIT } from "./mosSideLooks.js";
+import { MOS_CAMPUS_GLASS, MOS_LIT } from "./mosSideLooks.js";
 import { WALL_LOOK, WALL_MESH } from "./outerWallConfig.js";
 import { WEST_LOOK } from "./westGateConfig.js";
 import { EAST_LOOK } from "./eastGateConfig.js";
@@ -23,8 +23,7 @@ function glowing({ tint, glowTint = tint, roughness, metalness = 0, glow, aimedG
   return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, emissive: glowTint, emissiveIntensity: glow, userData: { aimedGlow } });
 }
 
-function roofGlass() {
-  const { color, opacity, roughness, metalness } = ROOF_GLASS;
+function roofGlass({ color, opacity, roughness, metalness }) {
   return new THREE.MeshStandardMaterial({ color, opacity, roughness, metalness, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 }
 
@@ -35,7 +34,8 @@ export function groundMaterials(makeLook) {
     ["lamp", glowing(GLOWING.lamp)],
     ["litGlass", glowing(GLOWING.litGlass)],
     ["mosLit", glowing(MOS_LIT)],
-    ["roofGlass", roofGlass()],
+    ["roofGlass", roofGlass(ROOF_GLASS)],
+    ["mosCampusGlass", roofGlass(MOS_CAMPUS_GLASS)],
     ["blockGrid", chainLinkMaterial(BLOCK_GRID.color, BLOCK_GRID, "campus-block-grid")],
     ["ironBars", chainLinkMaterial(IRON_BARS.color, IRON_BARS, "campus-iron-bars")],
     ["greyMesh", chainLinkMaterial(WALL_MESH.color, WALL_MESH, "campus-grey-mesh")],

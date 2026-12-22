@@ -1,7 +1,7 @@
 import { CITY, OBSTACLES, ROAD_DETAIL } from "./cityConfig.js";
 import { closestOnSegment, distanceToSegment, insideRing, openRing, segmentsOf } from "./planMath.js";
 import { profileOf, reachOf } from "./roadProfile.js";
-import { addRing, createBoxIndex } from "./spatialIndex.js";
+import { addRing, createBoxIndex, insideAny } from "./spatialIndex.js";
 import { surveyWater } from "./waterPlan.js";
 import { insideConvex } from "./convexClip.js";
 import { frameOf } from "./planFrame.js";
@@ -91,7 +91,7 @@ function trunkProbe(collision, obstacles) {
 
 export function withSolids(collision, rings) {
   if (rings.length === 0) return collision;
-  const inside = (x, z) => rings.some((ring) => insideRing(x, z, ring));
+  const inside = insideAny(rings, CITY.collisionCell, insideRing);
   const isWalkable = (point) => collision.isWalkable(point) && !inside(point.x, point.z);
   const resolveMove = (from, to) => [to, { x: to.x, z: from.z }, { x: from.x, z: to.z }].find(isWalkable) ?? from;
   const probe = Object.freeze({ ...collision.probe, inBuilding: (x, z) => collision.probe.inBuilding(x, z) || inside(x, z) });

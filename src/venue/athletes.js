@@ -30,7 +30,7 @@ function cast(character, group, moves) {
   });
   model.visible = false;
   group.add(model);
-  return { model, look, mixer, rig, actions, character, owed: 0, hittable: true, hits: [], reaction: null };
+  return { model, look, mixer, rig, actions, character, owed: 0, seen: false, hittable: true, hits: [], reaction: null };
 }
 
 const gaitMove = (character, name) => ({ clip: character.gait(name).moving, fullSpeed: character.gait(name).fullSpeed });
@@ -142,15 +142,16 @@ function stepped(athlete, world, dt, frame) {
   const { next, pose, posed } = athlete.reaction ? reacting(athlete, dt) : routine(athlete, world, dt);
   const { visible, slow, shadowed } = shown(next, pose, world);
   next.model.visible = visible;
-  if (!visible) return { ...next, owed: 0 };
+  if (!visible) return { ...next, owed: 0, seen: false };
   next.model.position.set(pose.x, pose.y, pose.z);
   next.model.rotation.y = pose.yaw;
-  placeBody(next.look, next.model, world.sight, shadowed);
+  const seen = placeBody(next.look, next.model, world.sight, shadowed);
   const owed = next.owed + dt;
-  if (slow && frame % ATHLETES.cull.slowEvery !== 0) return { ...next, owed };
+  if (!seen) return { ...next, owed, seen };
+  if (slow && next.seen && frame % ATHLETES.cull.slowEvery !== 0) return { ...next, owed };
   next.mixer.update(owed);
   if (posed) next.after?.(next.state);
-  return { ...next, owed: 0 };
+  return { ...next, owed: 0, seen };
 }
 
 function startSpots(layout, count, rules) {

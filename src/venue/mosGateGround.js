@@ -22,7 +22,7 @@ function skinnedSlab([width, depth], [x, z]) {
   return [box(L.step, [width, PLAZA_TOP - skin, depth], [x, 0, z]), box(L.tile, [width, skin, depth], [x, PLAZA_TOP - skin, z])];
 }
 
-const innerBack = () => M.inner.door + M.walls.thick;
+const innerBack = () => M.inner.back;
 
 function plazaSlabs() {
   const front = span(STREET_SPAN);

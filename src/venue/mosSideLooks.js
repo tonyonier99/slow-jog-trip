@@ -6,6 +6,8 @@ const SIDES = Object.freeze({
   mosPier: smooth(0xced6e2),
   mosBridge: smooth(0xaeaaaf),
   mosTile: smooth(0x908a8a),
+  // 見 docs/技術規範.md 第 9 節第 196 條「顏色」。
+  mosCampusWall: smooth(0x868fa4),
   mosOldWall: smooth(0x808282),
   mosSteelPale: smooth(0xdef2ff),
   mosStair: smooth(0x9ca1a9),
@@ -41,4 +43,7 @@ export const northLook = (key) => (Object.hasOwn(NORTH_SIDES, northKey(key)) ? n
 // 見 docs/技術規範.md 第 9 節第 164 條「第三輪」的「店面亮度」。
 export const MOS_LIT = Object.freeze({ tint: 0xffecd0, roughness: 0.8, glow: 0.42, aimedGlow: 0.22 });
 
-export const MOS_SIDE_SHADELESS = Object.freeze([...Object.keys(MOS_SIDE_LOOK), "mosLit"].filter((key) => !["mosPier", "mosBridge", "mosTile", "mosOldWall", "mosSteelPale", "mosStair"].includes(key)));
+// 見 docs/技術規範.md 第 9 節第 196 條「玻璃棚」。
+export const MOS_CAMPUS_GLASS = Object.freeze({ color: 0x9fcabd, opacity: 0.6, roughness: 0.35, metalness: 0 });
+
+export const MOS_SIDE_SHADELESS = Object.freeze([...Object.keys(MOS_SIDE_LOOK), "mosLit", "mosCampusGlass"].filter((key) => !["mosPier", "mosCampusWall", "mosBridge", "mosTile", "mosOldWall", "mosSteelPale", "mosStair"].includes(key)));

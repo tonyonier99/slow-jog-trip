@@ -19,6 +19,7 @@ import { QUALITY } from "./quality.js";
 import { createQualityPanel } from "./qualityPanel.js";
 import { createRecorder } from "./recorder.js";
 import { createSessionController } from "./session/controller.js";
+import { guideAfter, guideBend, guideFrom, guideNow } from "./session/runGuide.js";
 import { stepTour, tourFrom, tourLook } from "./session/tour.js";
 import { startCamera, watchFrames } from "./pose.js";
 import { ACTIVE_SCENE, DETECTION, SCENIC, SESSION } from "./config.js";
@@ -69,6 +70,7 @@ let handsOnScreen = null;
 let link = null;
 let chooseStart = () => startPlayer;
 let tour = null;
+let guide = null;
 let play = askedPlay;
 let poseAsked = false;
 let streetReady = false;
@@ -107,6 +109,7 @@ const session = createSessionController({
   onBegin: () => {
     audio.unlock();
     player = pickedStart ?? chooseStart();
+    guide = guideFrom(activeStreet?.tourRoute, player);
     tracking = relearnFacing(tracking);
   },
   onRecalibrate: () => {
@@ -203,7 +206,9 @@ function driveByBody(street, live, nowMs, dt, embodied) {
   const offset = usingKeys ? keyboard.offset() : turnOffset(tracking, nowMs);
   const mode = usingKeys ? keyboard.mode() : modeOf(tracking, nowMs);
   const targetTurnRate = live ? turnRateFor(offset) : 0;
-  player = stepPlayer(player, { cadence: live ? cadence : 0, mode, targetTurnRate }, dt, street.resolveMove, street.bendOf);
+  guide = guideNow(street.tourRoute, guide, player, targetTurnRate !== 0);
+  player = stepPlayer(player, { cadence: live ? cadence : 0, mode, targetTurnRate }, dt, street.resolveMove, guideBend(street.tourRoute, guide, street.bendOf));
+  guide = guideAfter(street.tourRoute, guide, player);
   return { cadence, mode, offset, counted: cadence, turning: targetTurnRate !== 0, lookPitch: 0, face: 0 };
 }
 

@@ -240,13 +240,14 @@ export const CITIES = Object.freeze({
   }),
   fengchia: Object.freeze({
     venue: "fengchia",
+    tourRoute: "assets/city/fengchia/tour.json",
     starts: Object.freeze([
       Object.freeze({ id: "track", label: "操場", at: null }),
-      Object.freeze({ id: "west", label: "西門", at: Object.freeze([-289, 233, -90]) }),
+      Object.freeze({ id: "west", label: "西門", at: Object.freeze([-286, 233, -90]) }),
       Object.freeze({ id: "mos", label: "摩斯門", at: Object.freeze([-290, -40, -90]) }),
-      Object.freeze({ id: "lake", label: "學思湖", at: Object.freeze([-150, -82, 90]) }),
-      Object.freeze({ id: "library", label: "圖書館", at: Object.freeze([-26, 200, 180]) }),
-      Object.freeze({ id: "east", label: "東門", at: Object.freeze([113, 265, 90]) }),
+      Object.freeze({ id: "lake", label: "學思湖", at: Object.freeze([-150, -81, 90]) }),
+      Object.freeze({ id: "library", label: "圖書館", at: Object.freeze([-30, 207.2, -120]) }),
+      Object.freeze({ id: "east", label: "東門", at: Object.freeze([113, 265, 112]) }),
     ]),
     dress: true,
     openSides: true,

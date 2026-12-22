@@ -1,6 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 68、79 條（成排停放的機車）。
 import { GONG_GROUNDS } from "../venue/gongGroundsConfig.js";
 
+import { INNO } from "./innoHallConfig.js";
 const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) });
 const zone = (name, where, shares) => Object.freeze({ name, area: where, fronts: 0, homes: 0, ...shares });
 const clear = (x, z, r) => Object.freeze({ x, z, r });
@@ -48,6 +49,8 @@ export const SCOOTER_ROWS = Object.freeze({
         Object.freeze({ line: Object.freeze([Object.freeze([-88, -109.6]), Object.freeze([-6, -111.0])]), turn: Math.PI / 2 }),
         // 見 docs/技術規範.md 第 9 節第 194 條「東側路口」。
         GONG_GROUNDS.scooters,
+        // 見 docs/技術規範.md 第 9 節第 196 條「逢甲智慧創新港」。
+        ...INNO.scooters.map((line) => Object.freeze({ line, turn: Math.PI / 2 })),
       ]),
     }),
     meilun: Object.freeze({

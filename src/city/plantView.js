@@ -54,7 +54,7 @@ function marksOf(placements, manifest) {
   const { size, bottom } = manifest.impostor;
   return placements.map(({ x, y = 0, z, scale = 1 }) => {
     const ground = y + groundAt(x, z);
-    return { x, z, ground, y: ground + (bottom + size / 2) * scale, radius: size * scale * PLANT_VIEW.radiusShare, height: manifest.height * scale };
+    return { x, z, y: ground + (bottom + size / 2) * scale, radius: size * scale * PLANT_VIEW.radiusShare };
   });
 }
 
@@ -78,36 +78,22 @@ export function placeViewedPlants(parts, placements, manifest, range, { tight = 
   };
   group.userData.viewed = (sight) => {
     const view = state.nearby.filter((index) => sight.seen(marks[index]) && (!tight || sight.within(marks[index], range)));
-    const shade = state.nearby.filter((index) => sight.shadowSeen(marks[index]));
     refill(meshes, "view", view, state.view, spots);
-    refill(meshes, "shade", shade, state.shade, spots);
+    refill(meshes, "shade", state.nearby, state.shade, spots);
     state.view = view;
-    state.shade = shade;
+    state.shade = state.nearby;
   };
   live.add(group);
   return group;
 }
 
-function plantSight(camera, sunOffset) {
+function plantSight(camera) {
   const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const sphere = new THREE.Sphere();
-  const seen = (x, y, z, radius) => frustum.intersectsSphere(sphere.set(sphere.center.set(x, y, z), radius));
-  const [sx, sy, sz] = sunOffset ?? [0, 1, 0];
   const eye = camera.position;
   return {
-    seen: (mark) => seen(mark.x, mark.y, mark.z, mark.radius + PLANT_VIEW.margin),
+    seen: ({ x, y, z, radius }) => frustum.intersectsSphere(sphere.set(sphere.center.set(x, y, z), radius + PLANT_VIEW.margin)),
     within: (mark, range) => Math.hypot(mark.x - eye.x, mark.z - eye.z) <= range + PLANT_VIEW.margin,
-    shadowSeen(mark) {
-      if (!sunOffset || sy <= 0) return true;
-      const stretch = mark.height / sy;
-      const pieces = Math.max(1, Math.ceil((Math.hypot(sx, sz) * stretch) / (2 * mark.radius)));
-      const radius = mark.radius + (Math.hypot(sx, sz) * stretch) / pieces / 2 + PLANT_VIEW.margin;
-      for (let slot = 0; slot < pieces; slot += 1) {
-        const share = (slot + 0.5) / pieces;
-        if (seen(mark.x - sx * stretch * share, mark.ground + (mark.y - mark.ground) * (1 - share), mark.z - sz * stretch * share, radius)) return true;
-      }
-      return false;
-    },
   };
 }
 
@@ -117,9 +103,9 @@ const inScene = (node) => {
   return at.isScene === true;
 };
 
-export function viewPlants(camera, sunOffset) {
+export function viewPlants(camera) {
   camera.updateMatrixWorld();
-  const sight = plantSight(camera, sunOffset);
+  const sight = plantSight(camera);
   live.forEach((group) => {
     if (inScene(group)) {
       group.userData.attached = true;

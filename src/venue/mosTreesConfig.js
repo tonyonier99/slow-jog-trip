@@ -4,6 +4,13 @@ const tree = (x, z, kit, scale, extra = {}) => Object.freeze({ at: Object.freeze
 const GATE = Object.freeze([tree(-285.6, -48.7, "canopy", 1.35)]);
 const NORTH = Object.freeze([[-287.85, -59.5, 1.0], [-288.45, -71.0, 1.1], [-289.2, -86.0, 1.0]].map(([x, z, scale]) => tree(x, z, "canopy", scale)));
 const SOUTH = Object.freeze([[-284.7, -15.9, 1.0], [-284.35, -6.0, 0.95], [-284.0, 4.5, 1.0]].map(([x, z, scale]) => tree(x, z, "canopy", scale)));
-const INSIDE = Object.freeze([[-270.9, -35.3, 1.15], [-267.6, -42.6, 1.1], [-252.5, -37.0, 1.3]].map(([x, z, scale]) => tree(x, z, "canopy", scale, { dim: 0.55 })));
+// 見 docs/技術規範.md 第 9 節第 196 條「樹」。
+const INSIDE = Object.freeze([
+  tree(-253.6, -37.9, "canopy", 1.2, { dim: 0.6 }),
+  tree(-264.6, 6.5, "canopy", 0.85, { dim: 0.85, free: true }),
+  tree(-274.4, 20.6, "canopy", 1.35, { dim: 0.95, squash: 0.62, free: true }),
+  tree(-255.4, 13.6, "canopy", 1.9, { dim: 0.5, squash: 1.2, free: true }),
+  tree(-245.6, 14.4, "canopy", 2.0, { dim: 0.5, squash: 1.2, free: true }),
+]);
 
 export const MOS_TREES = Object.freeze([...GATE, ...NORTH, ...SOUTH, ...INSIDE]);

@@ -5,6 +5,7 @@ import { civilTrees } from "../venue/civilHall.js";
 // 見 docs/技術規範.md 第 9 節第 180 條「東面」：圖書館東面花台的一排樹。
 import { EECS_GROUNDS } from "./eecsGroundsConfig.js";
 import { ARCH_LANG_GROUNDS } from "./archLangGroundsConfig.js";
+import { GUEST_HOUSE } from "./guestHouseConfig.js";
 import { ENG_GROUNDS } from "./engGroundsConfig.js";
 import { ZQ_GROUNDS } from "../venue/zhongqinGroundsConfig.js";
 import { GYM_TREES, SLOPE_TREES } from "./gymYardConfig.js";
@@ -121,5 +122,7 @@ export const CAMPUS_TREES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 194 條「廣場、草坡與樹」。
     ...GONG_GROUNDS.trees,
     ...TWIN_GROUNDS.moreTrees,
+    // 見 docs/技術規範.md 第 9 節第 196 條「第一招待所」。
+    ...GUEST_HOUSE.trees,
   ]),
 });
