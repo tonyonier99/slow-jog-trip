@@ -1,4 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 82 條（校內地面分區鋪面）；第 113 條：redGrid 照 B35「淺紅方格＋深紅分隔線」調亮；slabMix 深色格調淺、bands／libGrey／purpleHerring／greyRun 加污漬、鋪面區粗糙度統一（roughness）、lawnWalk 西緣外推（巡查 P01、P02、P10、P14、P18、P21、P30、P32、P38）。
+import { EECS_GROUNDS } from "./eecsGroundsConfig.js";
 const rect = (west, north, east, south) => Object.freeze([west, north, east, south]);
 const tones = (...items) => Object.freeze(items.map(([color, share]) => Object.freeze({ color, share })));
 const CRACKS = Object.freeze({ meters: 3.2, keep: 0.45, depth: 0.7, color: 0x3a3733 });
@@ -27,6 +28,8 @@ export const FLOOR_KINDS = Object.freeze({
   libLight: pattern({ layout: "herring", size: Object.freeze([0.2, 0.1]), tones: tones([0xb6b4ae, 0.5], [0xa4a29d, 0.35], [0xc6c4be, 0.15]) }),
   lawnWalk: pattern({ layout: "run", size: Object.freeze([0.2, 0.1]), axis: "z", tones: tones([0xa04f3f, 0.5], [0x8e4537, 0.3], [0xb2604c, 0.2]), band: Object.freeze({ every: 4.8, width: 0.3, color: 0xc98a74, axes: Object.freeze([0, 1]) }) }),
   eastTile: pattern({ layout: "grid", size: Object.freeze([0.3, 0.3]), tones: tones([0xc6c5bf, 0.6], [0xb8b7b1, 0.4]), joint: Object.freeze({ color: 0x8d8b85, width: 0.005 }) }),
+  // 見 docs/技術規範.md 第 9 節第 183 條「第二輪：步道」。
+  pathStone: pattern({ stain: 0.55, layout: "grid", size: Object.freeze([0.75, 0.5]), tones: tones([0x8b8d8a, 0.5], [0x7c7e7b, 0.35], [0x9d9f9b, 0.15]), joint: Object.freeze({ color: 0x5b5c58, width: 0.012 }) }),
   // 見 docs/技術規範.md 第 9 節第 157 條「北中庭地面」。
   courtAsphalt: pattern({ stain: 0.5, layout: "grid", size: Object.freeze([4, 4]), cracks: CRACKS, tones: tones([0x63625d, 0.5], [0x5a5954, 0.3], [0x6c6b65, 0.2]), joint: Object.freeze({ color: 0x5f5e59, width: 0.002 }) }),
 });
@@ -63,9 +66,14 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "redPaverFine", rect: rect(-266, 273, -180, 303), only: "lot" }),
       // 見 docs/技術規範.md 第 9 節第 159 條「地下停車場入口」：文華南端車道口是灰色水泥坡道，原本像柏油上貼一塊紅磚。
       Object.freeze({ kind: "lotPaver", rect: rect(-271, 12.5, -255, 21), only: "paving" }),
+      // 見 docs/技術規範.md 第 9 節第 177 條「第三輪」：育樂館西側步道照片是灰磚，原本是紅磚。
+      Object.freeze({ kind: "lotPaver", rect: rect(-274, 24, -257, 106), only: "paving" }),
       Object.freeze({ kind: "laneBrick", rect: rect(-22, 146, 93, 153.5), only: "road" }),
       // 見 docs/技術規範.md 第 9 節第 175 條「人言北面車道」：B22 網球場圍網到人言北面花台之間整條是柏油，原本車道兩側是灰磚。
       Object.freeze({ kind: "courtAsphalt", rect: rect(-90, 103.9, -24, 116.5) }),
+      // 見 docs/技術規範.md 第 9 節第 183 條「第二輪：步道」：B54 步道是灰石板、兩側紅磚收邊。
+      Object.freeze({ kind: "redPaver", rect: rect(-157.1, 22.5, -154.5, 38) }),
+      Object.freeze({ kind: "pathStone", rect: rect(-156.95, 22.5, -154.65, 38) }),
     ]),
     fade: Object.freeze({ tone: Object.freeze([25, 90]), joint: 0.6 }),
     stainMeters: Object.freeze([9, 2.3]),
@@ -115,11 +123,15 @@ export const LAWN_CUTS = Object.freeze({
 // 見 docs/技術規範.md 第 9 節第 156 條「資電北面圓筒前」：B07 圓筒前是草地與木桌椅，不是停車場；OSM 資電北側那條停車帶東半（x 44 以東）截掉、補一塊草地（範圍推測）。
 const spot = (x, z) => Object.freeze([x, z]);
 export const FENGCHIA_AREA_EDITS = Object.freeze([
-  Object.freeze({ at: spot(87.1, 156.1), with: Object.freeze([spot(44, 156.9)]) }),
-  Object.freeze({ at: spot(87.1, 152.4), with: Object.freeze([spot(44, 153.2)]) }),
+  // 見 docs/技術規範.md 第 9 節第 186 條「樓前」：停車帶再往西退到 x 10，讓出側翼前的格柵綠牆、花缽與斑馬線。
+  Object.freeze({ at: spot(87.1, 156.1), with: Object.freeze([]) }),
+  Object.freeze({ at: spot(87.1, 152.4), with: Object.freeze([]) }),
+  Object.freeze({ at: spot(32.8, 157.2), with: Object.freeze([spot(10, 157.7)]) }),
+  Object.freeze({ at: spot(33.3, 153.4), with: Object.freeze([spot(10, 153.8)]) }),
 ]);
 export const FENGCHIA_EXTRA_AREAS = Object.freeze([
-  Object.freeze({ kind: "lawn", name: "資電北圓筒前草地", ring: Object.freeze([spot(44.6, 153.2), spot(44.6, 158.2), spot(87.1, 157.4), spot(87.1, 152.4)]), bare: true }),
+  Object.freeze({ kind: "lawn", name: "資電北圓筒前草地", ring: Object.freeze([spot(44.6, 153.2), spot(44.6, 158.2), spot(83.2, 157.5), spot(83.2, 152.4)]), bare: true }),
+  ...EECS_GROUNDS.lawns.map(({ name, ring }) => Object.freeze({ kind: "lawn", name, ring, bare: true })),
 ]);
 
 // 見 docs/技術規範.md 第 9 節第 85 條：逢甲球場比預設更舊（褪色、鞋印磨損加深），數值是照街景 B26、G16 目測（推測）；第 113 條：褪色深度照 B26 量測調淺（球場綠的飽和度原本只有照片三成）；第 121 條再調淺。

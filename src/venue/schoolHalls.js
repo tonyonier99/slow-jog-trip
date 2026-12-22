@@ -52,22 +52,7 @@ function gymSlits(length, depth) {
   const { low, high, width, perBay, out, sill, material = "glass" } = GYM_HALL.slits;
   const posts = stations(0, length, GYM_HALL.pilaster.every);
   const xs = posts.slice(1).flatMap((x, index) => Array.from({ length: perBay }, (_, k) => posts[index] + ((x - posts[index]) * (k + 1)) / (perBay + 1)));
-  const sides = [[-1, -out / 2], [1, depth + out / 2]].filter(([side]) => side !== GYM_HALL.ribbons?.side).map(([, z]) => z);
-  return sides.flatMap((z) => xs.flatMap((x) => [box(material, [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
-}
-
-// 見 docs/技術規範.md 第 9 節第 163 條「體育館藍玻璃帶」（H05：臨海岸路那一面上段是兩條藍玻璃帶、入口一片藍綠雨遮；沒設照舊兩面直條窗）。
-function gymRibbons(length, depth) {
-  const spec = GYM_HALL.ribbons;
-  if (!spec) return [];
-  const { side, bands, out, inset, mullionEvery, mullion, material, canopy } = spec;
-  const face = side < 0 ? 0 : depth;
-  const z = face + (side * out) / 2;
-  const bars = stations(inset, length - inset, mullionEvery);
-  return [
-    ...bands.flatMap(([low, high]) => [box(material, [length - inset * 2, high - low, out], [length / 2, low, z]), ...bars.map((x) => box("metal", [mullion, high - low, out * 2], [x, low, face + side * out]))]),
-    box(canopy.material, [canopy.width, canopy.thick, canopy.depth], [length / 2 + canopy.shift, canopy.lift, face + (side * canopy.depth) / 2]),
-  ];
+  return [-out / 2, depth + out / 2].flatMap((z) => xs.flatMap((x) => [box(material, [width, high - low, out], [x, low, z]), box("concrete", [width + sill[0], sill[0], out + sill[1]], [x, low - sill[0], z])]));
 }
 
 function gymStruts(length, depth) {
@@ -129,7 +114,6 @@ function gymPieces(length, depth) {
     gable(GYM_HALL.body, [0, 0, depth], wall, top, [-1, 0, 0]),
     gable(GYM_HALL.body, [length, 0, depth], wall, top, [1, 0, 0]),
     ...gymSlits(length, depth),
-    ...gymRibbons(length, depth),
     ...gymStruts(length, depth),
     ...gymPilasters(length, depth),
     ...sideOpenings(length, depth, GYM_HALL.windows),
@@ -160,12 +144,32 @@ function windowRow(from, to, lift, face, out, curtain) {
   return [...xs.flatMap((x) => pane(x, width)), ...pane((glassFrom + to) / 2, to - glassFrom - mullion * 4)];
 }
 
+// 見 docs/技術規範.md 第 9 節第 171 條「游泳館臨海岸路面」。
+function poolCoastFace([x0, x1], z) {
+  const { bands, bay, pier, out, mullionEvery, mullion, material, canopy, doors, base } = POOL_HALL.coast;
+  const count = Math.max(1, Math.round((x1 - x0) / bay));
+  const step = (x1 - x0) / count;
+  const spans = Array.from({ length: count }, (_, index) => [x0 + step * index + pier / 2, x0 + step * (index + 1) - pier / 2]);
+  const glassBand = ([a, b], [low, high]) => [
+    box(material, [b - a, high - low, out], [mid([a, b]), low, z - out / 2]),
+    ...stations(a, b, mullionEvery).slice(1, -1).map((x) => box("metal", [mullion, high - low, out * 2], [x, low, z - out])),
+  ];
+  const doorFrom = x0 + canopy.at - ((doors.width + doors.gap) * doors.count - doors.gap) / 2;
+  return [
+    box(base.material, [x1 - x0, base.height, base.out], [mid([x0, x1]), 0, z - base.out / 2]),
+    ...spans.flatMap((span) => bands.flatMap((band) => glassBand(span, band))),
+    box(canopy.material, [canopy.width, canopy.thick, canopy.depth], [x0 + canopy.at, canopy.lift, z - canopy.depth / 2]),
+    ...Array.from({ length: doors.count }, (_, index) => box(doors.material, [doors.width, doors.height, doors.out], [doorFrom + doors.width / 2 + (doors.width + doors.gap) * index, 0, z - doors.out / 2])),
+  ];
+}
+
 function poolWalls([x0, x1], [z0, z1]) {
   const { wall, wallThick, panel, rows } = POOL_HALL;
+  const windows = (z, side) => (side < 0 && POOL_HALL.coast ? poolCoastFace([x0, x1], z) : rows.lifts.flatMap((lift) => windowRow(x0, x1, lift, z, side * rows.out, rows.curtain)));
   const along = (z, side) => [
     box("concrete", [size([x0, x1]), wall, wallThick], [mid([x0, x1]), 0, z]),
     box("tile", [size([x0, x1]), panel.high - panel.low, panel.out], [mid([x0, x1]), panel.low, z]),
-    ...rows.lifts.flatMap((lift) => windowRow(x0, x1, lift, z + side * panel.out, side * rows.out, rows.curtain)),
+    ...windows(z + side * panel.out, side),
   ];
   const across = (x) => [box("concrete", [wallThick, wall, size([z0, z1])], [x, 0, mid([z0, z1])]), box("tile", [panel.out, panel.high - panel.low, size([z0, z1])], [x, panel.low, mid([z0, z1])])];
   return [...along(z0, -1), ...along(z1, 1), ...across(x0), ...across(x1), ...poolEnds([x0, x1], [z0, z1])];

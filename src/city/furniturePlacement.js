@@ -114,16 +114,18 @@ function bushPlacements(plan, probe) {
     .filter(clearGround(probe));
 }
 
+// 見 docs/技術規範.md 第 9 節第 186 條「樓前的樹」：campusTrees 標 free 的樹是照照片指定位置，可以種在步道、車道圖層與 bare 草地上；沒標照舊濾掉。
+// 見 docs/技術規範.md 第 9 節第 164 條「第三輪」：campusTrees 設 boxed 的樹種在擋人的花台裡，不做「在建物內」的排除；沒設照舊。
 function treePlacements(plan, probe) {
   const [small, large] = FURNITURE.treeScale;
   const famous = CITY.featureTrees ?? [];
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
   const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, ...(point.squash ? { squash: point.squash } : {}), look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
-  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim }) => ({ at, scale, ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
+  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim, free, boxed }) => ({ at, scale, ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
-    .map(({ at: [x, z], scale, squash, dim, look }, index) => ({ x, z, scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
-    .filter(({ x, z }) => !probe.inBuilding(x, z) && !probe.inCarriageway(x, z) && !probe.inWater(x, z) && !inPond(x, z) && !inBare(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
+    .map(({ at: [x, z], scale, squash, dim, look, free, boxed }, index) => ({ x, z, ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
+    .filter(({ x, z, free, boxed }) => (boxed || !probe.inBuilding(x, z)) && (free || (!probe.inCarriageway(x, z) && !inBare(x, z))) && !probe.inWater(x, z) && !inPond(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
 
 const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });
@@ -202,11 +204,16 @@ function offFootways(placements, radius, probe) {
 const TRUNK_KINDS = Object.freeze(["trees", "grandTrees"]);
 const asObstacles = (placements, radius, kind) => placements.map(({ x, z, scale = 1, look }) => ({ x, z, radius: (CITY.trunkReach?.[look?.kit] ?? radius) * scale, ...(TRUNK_KINDS.includes(kind) ? { trunk: true } : {}) }));
 
+function plantedTrees(plan, probe) {
+  const trees = treePlacements(plan, probe);
+  return [...offFootways(trees.filter(({ boxed }) => !boxed), OBSTACLES.trees, probe), ...trees.filter(({ boxed }) => boxed)];
+}
+
 export function placeFurniture(plan, probe) {
   const placed = {
     lamps: offFootways(CITY.streetLamps ? [...lampPlacements(plan, probe), ...(CITY.extraLamps ?? [])] : [], OBSTACLES.lamps, probe),
     signals: signalPlacements(plan, probe),
-    trees: offFootways(treePlacements(plan, probe), OBSTACLES.trees, probe),
+    trees: plantedTrees(plan, probe),
     grandTrees: grandTreePlacements(),
     vendings: offFootways(vendingPlacements(plan, probe), OBSTACLES.vendings, probe),
     bushes: bushPlacements(plan, probe),

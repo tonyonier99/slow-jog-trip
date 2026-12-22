@@ -1,111 +1,71 @@
 import { beam, box } from "../city/landmarkParts.js";
-import { R, bars, faceBox, spans, steps } from "./recHallKit.js";
+import { R, SKIN, bars, facePoint, faceBox, rows, spans, steps } from "./recHallKit.js";
+import { upperWall } from "./recHallFaces.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（東面、東側樓梯、南段、高窗）。
-const [WIDE, DEEP] = R.size;
-const SKIN = 0.03;
-
-function eastBay([a, b]) {
-  const { recess, ground, windows } = R.east;
-  const wall = -recess;
-  const mid = (a + b) / 2;
-  const half = (b - a) / 2 - R.east.column / 2 - 0.2;
-  return [
-    faceBox("east", "recGlass", [mid - half, mid + half], [0.3, 3.0], [wall, wall + SKIN]),
-    ...bars("east", "recGreen", [mid - half, mid + half], [0.3, 3.0], [wall + SKIN, wall + SKIN + 0.05], ground.door, 0.09),
-    faceBox("east", "recGreen", [mid - half, mid + half], [3.0, 3.12], [wall, wall + 0.08]),
-    ...steps([a + 1.2, b - 1.2], 1.8).map((s) => faceBox("east", "recDark", [s - windows.wide / 2, s + windows.wide / 2], windows.y, [wall, wall + SKIN])),
-    faceBox("east", "recGreen", [a + R.east.column / 2, b - R.east.column / 2], R.east.rail.y, [-0.1, -0.04]),
-    ...bars("east", "recGreen", [a + R.east.column / 2, b - R.east.column / 2], R.east.rail.y, [-0.12, -0.02], 1.2, R.east.rail.post),
-  ];
-}
+// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（東面、三層南段、西側戶外梯）。
+const [WIDE] = R.size;
+const shifted = (t, back) => [back + t[0], back + t[1]];
 
 export function eastPieces() {
-  const { recess, slab, fascia, column } = R.east;
-  const cuts = steps(R.east.z, R.every);
+  const { back, span, glass, every, bar, transom, pier } = R.east;
+  const front = shifted([SKIN, SKIN + 0.05], back);
   return [
-    ...spans(cuts).flatMap(eastBay),
-    faceBox("east", R.east.white, R.east.z, slab.y, [-recess, 0]),
-    faceBox("east", "recPanel", R.east.z, fascia.y, [-recess, fascia.out]),
-    ...cuts.map((s) => faceBox("east", R.east.white, [s - column / 2, s + column / 2], [0, fascia.y[0]], [-column, 0])),
+    faceBox("east", "recTeal", span, glass, shifted([0, SKIN], back)),
+    ...bars("east", "recDoor", span, glass, front, every / 2, bar),
+    ...rows("east", "recDoor", span, [glass[0], transom, glass[1]], front, bar),
+    ...steps(span, every * 2).map((s) => faceBox("east", "recPier", [s - pier.wide / 2, s + pier.wide / 2], [0, pier.top], shifted([0, pier.out], back))),
+    ...upperWall("east"),
   ];
 }
 
-function flight({ x: [x0, x1], z: [z0, z1], top, steps: count, stringer, rail }) {
-  const run = (z1 - z0) / count;
-  const treads = Array.from({ length: count }, (_, index) => box("recConcrete", [x1 - x0, 0.07, run + 0.04], [(x0 + x1) / 2, ((index + 1) * top) / count - 0.07, z0 + (index + 0.5) * run]));
-  const side = (x, look, lift, size) => beam(look, [x, lift, z0], [x, top + lift, z1], size);
-  return [...treads, ...[x0, x1].map((x) => side(x, "recConcrete", -stringer / 2, [0.2, stringer])), ...[x0, x1].map((x) => side(x, "recWhite", rail, [0.06, 0.06]))];
+function southBay(face, [a, b], { window: y, pier }) {
+  const { back, pierShift, pierWide, door, window: { inset, every, bar } } = R.south;
+  const [w0, w1] = [a + inset[0], Math.max(a + inset[0] + every, b - inset[1])];
+  const front = shifted([SKIN, SKIN + 0.05], back);
+  return [
+    faceBox(face, "recGlass", [w0, w1], y, shifted([0, SKIN], back)),
+    ...bars(face, "recFrame", [w0, w1], y, front, every, bar),
+    faceBox(face, "recCream", [b - pierShift - pierWide / 2, b - pierShift + pierWide / 2], pier, shifted([0, 0.5], back)),
+    ...(b - a > door[1] ? [faceBox(face, "recDark", [a + door[0], a + door[1]], [pier[0], y[1] - 0.2], shifted([0, SKIN], back))] : []),
+  ];
+}
+
+function southFace(face) {
+  const { span, fascia, column, levels, back } = R.south;
+  const gallery = R.galleries.find((item) => item.face === face && item.span[0] === span[0]);
+  const cuts = [span[0], ...gallery.joints, span[1]];
+  const half = column.wide / 2;
+  return [
+    ...levels.flatMap((level) => spans(cuts).flatMap((bay) => southBay(face, bay, level))),
+    faceBox(face, gallery.look, span, fascia.y, [back, 0.05]),
+    faceBox(face, "recEave", span, [fascia.y[1], fascia.y[1] + fascia.lip / 2], [back, fascia.lip]),
+    ...gallery.joints.map((s) => faceBox(face, "recFin", [s - half, s + half], [column.y[0], fascia.y[1]], [0.12 - column.deep, 0.12])),
+  ];
+}
+
+function southEnds() {
+  const { span, back, endWall, roof } = R.south;
+  const caps = ["west", "east"].flatMap((face) => [[span[0], span[0] + endWall], [span[1] - endWall, span[1]]].map((s) => faceBox(face, "recFin", s, [s[0] === span[0] ? 7.45 : 0, roof.y[0]], [back, 0])));
+  return [...caps, box("recSteel", [WIDE + roof.over * 2, roof.y[1] - roof.y[0], span[1] - span[0] + roof.over], [WIDE / 2, roof.y[0], (span[0] + span[1]) / 2])];
+}
+
+export const southPieces = () => [...southFace("west"), ...southFace("east"), ...southEnds(), ...plainPieces()];
+
+function plainPieces() {
+  const { levels, window, every, wide } = R.plain;
+  const centres = steps([every / 2 + R.south.pierShift, WIDE - every / 2 - R.south.pierShift], every);
+  return [faceBox("south", "recWall", [0, WIDE], [0, R.south.roof.y[0]], [-0.3, 0]), ...levels.flatMap((level) => centres.map((s) => faceBox("south", "recGlass", [s - wide / 2, s + wide / 2], [level + window[0], level + window[1]], [0, SKIN])))];
 }
 
 export function stairPieces() {
-  const { x: [, x1], top, landing, rail } = R.stair;
-  return [
-    ...flight(R.stair),
-    ...flight(R.westStair),
-    box("recConcrete", [x1 - WIDE, 0.25, landing[1] - landing[0]], [(WIDE + x1) / 2, top - 0.25, (landing[0] + landing[1]) / 2]),
-    box("recWhite", [0.06, rail, landing[1] - landing[0]], [x1, top, (landing[0] + landing[1]) / 2]),
-    box("recConcrete", [0.4, top - 0.25, 0.4], [x1 - 0.3, 0, landing[1] - 0.3]),
-  ];
+  const { t, s: [s0, s1], top, steps: count, stringer, rail, rails, landing, screen, leg } = R.westStair;
+  const run = (s1 - s0) / count;
+  const treads = Array.from({ length: count }, (_, index) => faceBox("west", "recConcrete", [s0 + index * run, s0 + (index + 1) * run + 0.04], [((index + 1) * top) / count - 0.07, ((index + 1) * top) / count], t));
+  const line = (at, look, lift, size) => {
+    const [x, z0] = facePoint("west", s0, at);
+    return beam(look, [x, lift, z0], [x, top + lift, z0 + s1 - s0], size);
+  };
+  const sides = t.flatMap((at) => [line(at, "recSteel", -stringer / 2, [0.08, stringer]), ...steps([rail / rails, rail], rail / rails).map((lift) => line(at, "recBoard", lift, [0.05, 0.05]))]);
+  return [...treads, ...sides, faceBox("west", "recSoffit", landing, [top - 0.2, top], [0, t[1]]), faceBox("west", "recBand", landing, [top, top + screen], [t[1] - 0.06, t[1]]), faceBox("west", "recConcrete", [landing[1] - leg, landing[1]], [0, top - 0.2], [t[1] - leg, t[1]])];
 }
 
-function southWestLevel(level) {
-  const { z, parapet, out, slab, rail } = R.southWest;
-  const top = level + parapet;
-  const t = [out - rail.thick, out];
-  return [
-    faceBox("west", "recWhite", z, [level - slab, level], [0, out]),
-    faceBox("west", "recWhite", z, [top - rail.top, top], t),
-    ...bars("west", "recGrille", z, [level, top], t, rail.every, rail.post),
-  ];
-}
-
-function southWestBay([a, b], level) {
-  const { door: [d0, d1], doorTop, window: { inset, y, every, bar } } = R.southWest;
-  const [w0, w1] = [a + inset[0], b - inset[1]];
-  const sill = [level + y[0], level + y[1]];
-  return [
-    faceBox("west", "recDark", [a + d0, a + d1], [level, level + doorTop], [SKIN, SKIN * 2]),
-    faceBox("west", "recGlass", [w0, w1], sill, [SKIN, SKIN * 2]),
-    ...bars("west", "recFrame", [w0, w1], sill, [SKIN * 2, SKIN * 2 + 0.04], every, bar),
-  ];
-}
-
-export function southWestPieces() {
-  const { z, levels, out } = R.southWest;
-  const floors = [0, ...levels];
-  const cuts = steps(z, R.every);
-  const top = R.masses[1].top;
-  return [
-    faceBox("west", "recPanel", z, [0, top], [0, SKIN]),
-    ...levels.flatMap(southWestLevel),
-    ...floors.flatMap((level) => spans(cuts).flatMap((bay) => southWestBay(bay, level))),
-    ...cuts.map((s) => faceBox("west", "recWhite", [s - 0.2, s + 0.2], [0, top], [out - 0.45, out - 0.05])),
-  ];
-}
-
-function plainFace(face, range) {
-  const { levels, window, every, wide } = R.plain;
-  const centres = steps([range[0] + every / 2, range[1] - every / 2], every);
-  return levels.flatMap((level) => centres.map((s) => faceBox(face, "recDark", [s - wide / 2, s + wide / 2], [level + window[0], level + window[1]], [0, SKIN])));
-}
-
-export function plainPieces() {
-  return [...plainFace("south", [0, WIDE]), ...plainFace("east", [R.southWest.z[0] + 2.0, DEEP])];
-}
-
-function clerestory(face, wall, from) {
-  const { y, every, mullion } = R.clerestory;
-  const range = R.hallRoof.z;
-  return [
-    faceBox(face, "recSky", range, y, [wall, wall + SKIN]),
-    ...bars(face, "recWhite", range, y, [wall + SKIN, wall + SKIN + 0.05], every, mullion),
-    faceBox(face, "recWhite", range, [y[0] - 0.12, y[0]], [wall, wall + 0.1]),
-    faceBox(face, "recStucco", range, [from, y[0] - 0.12], [wall, wall + 0.02]),
-  ];
-}
-
-export function clerestoryPieces() {
-  const [x0, x1] = R.hallRoof.x;
-  return [...clerestory("west", -x0, R.west.eave.top), ...clerestory("east", x1 - WIDE, R.masses[4].top)];
-}

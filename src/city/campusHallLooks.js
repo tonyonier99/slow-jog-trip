@@ -1,10 +1,16 @@
 // 規則見 docs/技術規範.md 第 9 節第 80 條（原本沒有照片的 11 棟，照 2010～2026 年街景逐棟改層數、牆色、窗下牆與入口；看不到的面維持通用外觀）。
 import { CAMPUS_LEVELS, lifted, liftSpec, recNorth } from "./campusMassConfig.js";
-import { BUSINESS_MODELS, LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
+import { LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
 import { ARCH_NORTH_SKIP, ARCH_SECOND, CIVIL_SECOND, COMMS_SECOND, ENGINEERING_SECOND } from "./campusFacadeSecond.js";
 import { civilHallModels } from "../venue/civilHall.js";
-import { ARCH_EXTRA, BUSINESS_EXTRA, COMMS_EXTRA, COMMS_STAIR_EXTRA, EE_EXTRA, EE_SLABS, ENGINEERING_EXTRA, HUMANITIES_EXTRA, INNO_EXTRA, LANGUAGE_EXTRA, PIPE_EXTRA } from "./campusHallModels.js";
+import { ARCH_EXTRA, COMMS_EXTRA, COMMS_STAIR_EXTRA, ENGINEERING_EXTRA, HUMANITIES_EXTRA, INNO_EXTRA, LANGUAGE_EXTRA, PIPE_EXTRA } from "./campusHallModels.js";
+import { BUSINESS_HALL } from "./businessHallConfig.js";
+import { businessHallModels } from "./businessHall.js";
+import { businessAnnexModels } from "./businessHallNorth.js";
 import { BRICK_FACE, HUMANITIES_SOUTH } from "./campusBrickFaces.js";
+import { LIB_EAST_COLORS } from "./libraryEastConfig.js";
+import { EECS_COLORS } from "./eecsHallConfig.js";
+import { EECS_FINE, EECS_MODELS, EECS_RINGS } from "./eecsHallModels.js";
 
 const HALL_DETAIL = Object.freeze({ cooler: 0.35, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0 });
 const detail = (cooler) => Object.freeze({ ...HALL_DETAIL, cooler });
@@ -25,8 +31,8 @@ const liftedPorch = (near, spec) => liftSpec(porch(near, spec));
 const C = Object.freeze({
   commsWhite: 0xe4e2dc,
   tile: 0xd9d8d2, rustBand: 0x8a4e3c,
-  // 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：資電窗下板照 B08、B11 是偏灰的赭褐（原本 0xd08848 太鮮）；電通窗下帶照 comms 照片偏米黃；建築館紅磚照片露出較多。
-  frame: 0xb4b5b0, orange: 0xbf8a5e, pier: 0xe7e5df,
+  // 見 docs/技術規範.md 第 9 節第 133 條「立面逐棟」：電通窗下帶照 comms 照片偏米黃；建築館紅磚照片露出較多。
+  frame: 0xb4b5b0, pier: 0xe7e5df,
   metalBand: 0x9da1a2, hallWhite: 0xe3e2dc,
   // 見 docs/技術規範.md 第 9 節第 139 條「立面第三輪」：語文東面 B16 窗下牆是偏褐的灰混凝土，不是灰綠。
   greyGreen: 0x88837a, gridWhite: 0xe6e5e0,
@@ -43,13 +49,14 @@ const C = Object.freeze({
   rose: 0xf0cdbd, roseTrim: 0xe7e4dd, redTile: 0x9a4a3a,
 });
 
-// 見 docs/技術規範.md 第 9 節第 90 條「資電北側圓筒」：OSM 外框北側的圓弧拆成獨立 3 層圓筒（B07），主樓改沿弦線收邊；北側西段讓給 2 層的西北翼（第 93 條，campusPartConfig.js）。
+// 見 docs/技術規範.md 第 9 節第 90 條「資電北側圓筒」：OSM 外框北側的圓弧拆成獨立 3 層圓筒（B07），北側西段讓給 2 層的西北翼（第 93 條，campusPartConfig.js）；量體照第 186 條改。
 const eeRing = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
 const EE_DRUM = Object.freeze({ name: "資訊電機館北側圓筒" });
 
 export const EE_SPLIT = Object.freeze([
-  Object.freeze({ name: "資訊電機館", use: "university", levels: CAMPUS_LEVELS.資訊電機館, inPlace: true, ring: eeRing([-13.3, 161.4], [6.6, 161.09], [6.8, 177.5], [34.7, 176.7], [34.5, 160.65], [37.5, 160.6], [37.7, 172], [47.7, 171.8], [47.5, 163.7], [70.1, 162.3], [70, 158.5], [90.3, 158.2], [90.9, 197.4], [-8.5, 198.9], [-8.6, 188.6], [-12.7, 187.6], [-12.9, 176.7]) }),
-  Object.freeze({ name: EE_DRUM.name, use: "university", levels: CAMPUS_LEVELS[EE_DRUM.name], ring: eeRing([47.5, 163.7], [49.4, 160.4], [51.8, 157.8], [54.6, 156.1], [58.2, 154.9], [62.8, 155.5], [66.4, 157.1], [68.8, 159.2], [70.1, 162.3]) }),
+  // 見 docs/技術規範.md 第 9 節第 186 條：外框退到樓下牆面線，頂層外挑另外畫；圓筒連同南面圖資那塊一層小量體（改做成入口雨庇）一起取代。
+  Object.freeze({ name: "資訊電機館", use: "university", levels: CAMPUS_LEVELS.資訊電機館, inPlace: true, takes: eeRing([-14, 161], [-12.5, 161], [-12.5, 162], [-14, 162]), ring: EECS_RINGS.main }),
+  Object.freeze({ name: EE_DRUM.name, use: "university", levels: CAMPUS_LEVELS[EE_DRUM.name], takes: eeRing([29, 198], [30.5, 198], [30.5, 199.2], [29, 199.2]), ring: EECS_RINGS.drum }),
 ]);
 
 // 見 docs/技術規範.md 第 9 節第 100 條「工學館中庭」。
@@ -66,7 +73,9 @@ export const INNO_SHRINK = Object.freeze({ name: "逢甲智慧創新港", use: "
 const SCI_TAKES = eeRing([-48, 286], [23, 286], [23, 308], [-48, 308]);
 export const GOV_OUTLINES = Object.freeze([
   Object.freeze({ name: "科學與航太館", use: "university", levels: CAMPUS_LEVELS.科學與航太館, inPlace: true, takes: SCI_TAKES, ring: eeRing([-35.1, 287.7], [-34.57, 300], [28.49, 300], [28.4, 298.3], [24.7, 298.2], [24.0, 285.5]) }),
-  Object.freeze({ name: "商學大樓", use: "university", levels: CAMPUS_LEVELS.商學大樓, inPlace: true, ring: eeRing([29.0, 274.5], [32.8, 274.5], [70.8, 272.7], [87.4, 271.9], [88, 283.5], [92.2, 283.3], [93.02, 300], [29.0, 300]) }),
+  // 見 docs/技術規範.md 第 9 節第 184 條「外框」。
+  Object.freeze({ name: "商學大樓", use: "university", levels: CAMPUS_LEVELS.商學大樓, inPlace: true, ring: BUSINESS_HALL.ring }),
+  Object.freeze({ name: BUSINESS_HALL.annex.name, use: "university", levels: CAMPUS_LEVELS.商學大樓東翼, ring: BUSINESS_HALL.annex.ring }),
   // 見 docs/技術規範.md 第 9 節第 136 條「圖書館南牆」：政府圖資北牆到南牆深 55.8～55.9（OSM 57.2～57.4），北牆與頂點順序不動，只把南牆兩角沿東西牆往北收到同樣深度。
   Object.freeze({ name: "逢甲大學圖書館", use: "university", levels: CAMPUS_LEVELS.逢甲大學圖書館, inPlace: true, takes: eeRing([-53, 221], [-51.6, 221], [-51.6, 222.4], [-53, 222.4]), ring: eeRing([-52.3, 221.7], [0.3, 221.2], [0.78, 277.05], [-51.71, 277.55], [-51.8, 264], [-51.9, 254.3]) }),
   Object.freeze({ name: "土木水利館", use: "university", levels: CAMPUS_LEVELS.土木水利館, inPlace: true, takes: eeRing([-260, -27], [-258.8, -27], [-258.8, -25.5], [-260, -25.5]), ring: eeRing([-259.4, -26.2], [-258.7, -0.3], [-252.6, -0.3], [-252.9, 6.2], [-243.6, 5.8], [-244.3, -1.7], [-212.7, -1.7], [-205.9, -1.5], [-206.3, -31.2], [-216.3, -31.6], [-215.9, -25.8]) }),
@@ -87,9 +96,11 @@ const CIVIL_COOLER = 0;
 const REC_PANEL = Object.freeze({ storeys: Object.freeze([1, 2]), color: 0xcfd2d2, share: 1, out: 0.12 });
 export const HALL_LOOKS = Object.freeze({
   fengchia: Object.freeze([
-    look({ name: EE_DRUM.name, wall: "brushed_concrete", tone: C.frame, window: window(0.9, 0.42), detail: detail(0) }),
-    look({ name: "商學大樓", wall: "tw_small_tile", tone: C.tile, window: window(BUSINESS_WINDOW.wide, BUSINESS_WINDOW.tall), detail: detail(BUSINESS_COOLER), spandrels: Object.freeze({ storeys: storeys(3), color: C.rustBand, share: 0.3, out: 0.04 }), models: lifted([...BUSINESS_MODELS, ...BUSINESS_EXTRA, ...PIPE_EXTRA.business]) }),
-    look({ name: "資訊電機館", wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0.5), spandrels: Object.freeze({ storeys: storeys(6), color: C.orange, share: 0.3, out: 0.03 }), pilasters: Object.freeze({ every: 4.4, width: 0.45, out: 0.35, above: 0, color: C.pier }), brim: Object.freeze({ out: 1.0, thick: 0.3, drop: 0, color: C.pier, back: 0.2 }), porch: liftedPorch([-13.1, 168], { color: 0xa9aaa5, width: 7.5, depth: 2.8, low: 3.2, high: 3.6, post: 0.35 }), models: lifted([...EE_EXTRA, ...EE_SLABS, ...PIPE_EXTRA.ee]) }),
+    look({ name: EE_DRUM.name, wall: "brushed_concrete", tone: C.frame, window: window(0.9, 0.42), detail: detail(0), ownFaces: true }),
+    // 見 docs/技術規範.md 第 9 節第 184 條：商學大樓的窗下紅帶、壁柱、樓梯間、東面實牆與北面帶窗改由 businessHall.js 畫。
+    look({ name: "商學大樓", wall: "tw_small_tile", tone: C.tile, window: window(BUSINESS_WINDOW.wide, BUSINESS_WINDOW.tall), detail: detail(BUSINESS_COOLER), edgeWindows: BUSINESS_HALL.edgeWindows, models: businessHallModels() }),
+    look({ name: BUSINESS_HALL.annex.name, wall: "tw_small_tile", tone: C.tile, edgeWindows: BUSINESS_HALL.edgeWindows, models: businessAnnexModels() }),
+    look({ name: "資訊電機館", wall: "brushed_concrete", tone: C.frame, window: window(0.78, 0.48), detail: detail(0), clutter: false, ownFaces: true, models: EECS_MODELS, fine: EECS_FINE }),
     look({ name: "育樂館", wall: "white_stucco_02", tone: C.hallWhite, window: window(0.8, 0.55), spandrels: Object.freeze({ storeys: REC_PANEL.storeys, color: REC_PANEL.color, share: REC_PANEL.share, out: REC_PANEL.out }), models: REC_MODELS }),
     look({ name: "語文大樓", wall: "brushed_concrete", tone: C.gridWhite, window: window(0.8, 0.5), spandrels: Object.freeze({ storeys: storeys(5), color: C.greyGreen, share: 0.28, out: 0.02 }), pilasters: Object.freeze({ every: 3.8, width: 0.38, out: 0.32, above: 0, color: C.gridWhite }), models: lifted(LANGUAGE_EXTRA) }),
     look({ name: "土木水利館", wall: "brushed_concrete", tone: C.civil, window: window(CIVIL_WINDOW.wide, CIVIL_WINDOW.tall), pilasters: Object.freeze({ ...CIVIL_PIER, color: C.civil }), detail: detail(CIVIL_COOLER), models: lifted([...civilHallModels(), ...CIVIL_SECOND]) }),
@@ -109,12 +120,19 @@ const finish = (colors, spec) => Object.freeze({ colors: Object.freeze(colors), 
 const stone = (colors, rise) => finish(colors, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise, dirt: 0.25, nosing: Object.freeze({ height: 0.035, color: 0x55524d }) });
 export const HALL_FINISHES = Object.freeze({
   fengchia: Object.freeze([
-    finish([C.rustBand, C.orange, C.pink, C.redBand, C.archRed, C.greyGreen, C.commsBand, BRICK_FACE.brick], { size: Object.freeze([0.23, 0.065]), flat: true }),
+    finish([C.rustBand, EECS_COLORS.orange, C.pink, C.redBand, C.archRed, C.greyGreen, C.commsBand, BRICK_FACE.brick, LIB_EAST_COLORS.brick, LIB_EAST_COLORS.wallBrick, LIB_EAST_COLORS.stepBrick], { size: Object.freeze([0.23, 0.065]), flat: true }),
     finish([C.pier, C.gridWhite], { size: Object.freeze([0.6, 0.3]), joint: 0.006, grout: 0.86, tone: 0.03, streak: 0.22 }),
     // 見 docs/技術規範.md 第 9 節第 149 條「圖書館北面實牆」：R03 清水模板對縫分割約 1.8×1.2。
     finish([LIB_NORTH.flank, LIB_NORTH.attic], { size: Object.freeze([1.8, 1.2]), joint: 0.015, grout: 0.72, tone: 0.05, streak: 0.1, offset: 0 }),
     // 第 149 條「玻璃近看像粉刷」：各棟模型玻璃色，亮度 0.8 是牆面貼圖平均亮度（推測）。
     Object.freeze({ kind: "plain", colors: Object.freeze(GLASS_TINTS), level: 0.8 }),
+    // 見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：反射天空的亮面玻璃、金屬飾板。
+    Object.freeze({ kind: "plain", colors: Object.freeze([...LIB_EAST_COLORS.sky, LIB_EAST_COLORS.sideGlass, ...LIB_EAST_COLORS.room, LIB_EAST_COLORS.transomGlass]), level: 0.95 }),
+    finish([LIB_EAST_COLORS.beige], { size: Object.freeze([0.62, 1.7]), joint: 0.012, grout: 0.8, tone: 0.04, streak: 0.06, offset: 0, flat: true }),
+    // 見 docs/技術規範.md 第 9 節第 186 條「顏色」：資電館清水模、頂層灰白牆、玻璃。
+    finish([EECS_COLORS.concrete, EECS_COLORS.column, EECS_COLORS.base, ...EECS_COLORS.drum], { size: Object.freeze([1.8, 0.9]), joint: 0.008, grout: 0.86, tone: 0.04, streak: 0.09, offset: 0 }),
+    finish([EECS_COLORS.box, EECS_COLORS.fin], { size: Object.freeze([1.44, 1.2]), joint: 0.008, grout: 0.88, tone: 0.03, streak: 0.08, offset: 0 }),
+    Object.freeze({ kind: "plain", colors: Object.freeze([...new Set([...EECS_COLORS.low, ...EECS_COLORS.high, EECS_COLORS.slit, EECS_COLORS.doorway])]), level: 0.9 }),
     stone(STEP_COLORS.library, 0.155),
     stone(STEP_COLORS.others, 0.15),
     finish(STEP_COLORS.podium, { kind: "stone", size: Object.freeze([0.9, 0.45]), joint: 0.012, grout: 0.62, tone: 0.12, rise: 0.15, dirt: 0, nosing: Object.freeze({ height: 0, color: 0x55524d }) }),

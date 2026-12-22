@@ -3,7 +3,8 @@ import { plaqueMap } from "../city/landmarkText.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS, SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { IRON_BARS } from "./campusBoundsConfig.js";
-import { WALL_LOOK } from "./outerWallConfig.js";
+import { MOS_LIT } from "./mosSideLooks.js";
+import { WALL_LOOK, WALL_MESH } from "./outerWallConfig.js";
 import { WEST_LOOK } from "./westGateConfig.js";
 import { EAST_LOOK } from "./eastGateConfig.js";
 
@@ -33,9 +34,11 @@ export function groundMaterials(makeLook) {
     ...looks,
     ["lamp", glowing(GLOWING.lamp)],
     ["litGlass", glowing(GLOWING.litGlass)],
+    ["mosLit", glowing(MOS_LIT)],
     ["roofGlass", roofGlass()],
     ["blockGrid", chainLinkMaterial(BLOCK_GRID.color, BLOCK_GRID, "campus-block-grid")],
     ["ironBars", chainLinkMaterial(IRON_BARS.color, IRON_BARS, "campus-iron-bars")],
+    ["greyMesh", chainLinkMaterial(WALL_MESH.color, WALL_MESH, "campus-grey-mesh")],
     ...Object.entries(SIGN_LETTERS).map(([key, spec]) => [key, lettering(spec)]),
   ]);
 }

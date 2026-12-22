@@ -17,6 +17,7 @@ uniform sampler2D uMirrorSky;
 uniform sampler2D uMirrorShore;
 uniform vec4 uMirrorFrame;
 uniform vec2 uMirrorCentre;
+float mirrorHard = 0.0;
 float mirrorHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float mirrorNoise(vec2 p) {
   vec2 cell = floor(p);
@@ -28,11 +29,16 @@ float mirrorNoise(vec2 p) {
 const softShallow = (soft) => (soft ? `
   float softNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.g);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(soft.color)}), softNear * ${glsl(soft.share)});` : "");
+// 見 docs/技術規範.md 第 9 節第 181 條「湖水色」：shore 設了 hard 時，石岸水塘（不是草坡）整片水色往 hard.color 拉、天空與倒影乘 hard.sky；沒設照舊。
+const hardTint = (hard) => (hard ? `
+  mirrorHard = mirrorShoreAt.b;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(hard.color)}), mirrorHard * ${glsl(hard.share)});` : "");
 export const mirrorShallow = ({ shore }) => `{
   vec4 mirrorShoreAt = texture2D(uMirrorShore, (vMirrorWorld.xz - uMirrorFrame.xy) / uMirrorFrame.zw);
   float shoreNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.r);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(shore.color)}), shoreNear * ${glsl(shore.share)});${softShallow(shore.soft)}
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(shore.color)}), shoreNear * ${glsl(shore.share)});${softShallow(shore.soft)}${hardTint(shore.hard)}
 }`;
+const hardSky = (hard) => (hard ? `\n  reflectedLight.indirectSpecular *= mix(1.0, ${glsl(hard.sky)}, mirrorHard);` : "");
 
 const hitOf = (t, h, soft) => `step(0.01, ${h}) * (1.0 - smoothstep(-${glsl(soft)}, ${glsl(soft)}, mirrorSlope - (${h} - vMirrorWorld.y) / max(${t} - mirrorShift, 1.0)))`;
 
@@ -57,7 +63,7 @@ const tapFunction = ({ soft, tree, window, farShade }, storey) => `void mirrorTa
 
 export const mirrorTapHead = (mirror, storey) => tapFunction(mirror, storey);
 
-export const mirrorReflect = ({ light, share, calm, ripples, blur, skyPatch }) => `{
+export const mirrorReflect = ({ light, share, calm, ripples, blur, skyPatch, shore }) => `{
   vec3 mirrorView = normalize(vMirrorWorld - cameraPosition);
   vec2 mirrorRipple = vec2(0.0);
   ${ripples.map(rippleLine).join("\n  ")}
@@ -73,7 +79,7 @@ export const mirrorReflect = ({ light, share, calm, ripples, blur, skyPatch }) =
   float mirrorFresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(-mirrorView, mirrorNormal), 0.0, 1.0), 5.0);
   float mirrorPatch = mix(${glsl(1 - skyPatch.share)}, 1.0, mirrorNoise(vMirrorWorld.xz * ${glsl(skyPatch.scale)} + vec2(uWaterTime * ${glsl(skyPatch.drift)}, 0.0)));
   vec3 mirrorSkyPart = reflectedLight.indirectSpecular * mirrorPatch * ${glsl(skyPatch.dim)};
-  reflectedLight.indirectSpecular = mix(mirrorSkyPart, mirrorColor * mirrorPatch * iblIrradiance * ${glsl(light)} * mirrorFresnel, mirrorCover * ${glsl(share)});
+  reflectedLight.indirectSpecular = mix(mirrorSkyPart, mirrorColor * mirrorPatch * iblIrradiance * ${glsl(light)} * mirrorFresnel, mirrorCover * ${glsl(share)});${hardSky(shore.hard)}
 }`;
 
 function blankTexture(data, width, height, format) {
@@ -129,18 +135,24 @@ function skylineTexture(texture, centre, solids, trees, { bins, reach }) {
   texture.needsUpdate = true;
 }
 
-function shoreTexel(x, z, rings, { reach, soft }, softs) {
+const FULL = 255;
+const FORMATS = Object.freeze({ 1: THREE.RedFormat, 2: THREE.RGFormat, 4: THREE.RGBAFormat });
+const channelsOf = ({ soft, hard }) => (hard ? 4 : soft ? 2 : 1);
+
+function shoreTexel(x, z, rings, { reach, soft, hard }, softs) {
   const inside = rings.findIndex((ring) => insideRing(x, z, ring));
   if (inside < 0) return null;
   const gapTo = (ring) => Math.min(...segmentsOf([...ring, ring[0]]).map(([a, b]) => distanceToSegment(x, z, a, b)));
-  const near = Math.round(Math.min(1, Math.min(...rings.map(gapTo)) / reach) * 255);
-  if (!soft) return [near];
-  return [near, softs.includes(inside) ? Math.round(Math.min(1, gapTo(rings[inside]) / soft.reach) * 255) : 255];
+  const near = Math.round(Math.min(1, Math.min(...rings.map(gapTo)) / reach) * FULL);
+  if (!soft && !hard) return [near];
+  const softNear = soft && softs.includes(inside) ? Math.round(Math.min(1, gapTo(rings[inside]) / soft.reach) * FULL) : FULL;
+  if (!hard) return [near, softNear];
+  return [near, softNear, softs.includes(inside) ? 0 : FULL, FULL];
 }
 
 function shoreTexture(rings, shore, softs) {
   const { cell } = shore;
-  const channels = shore.soft ? 2 : 1;
+  const channels = channelsOf(shore);
   const xs = rings.flat().map(([x]) => x);
   const zs = rings.flat().map(([, z]) => z);
   const [minX, minZ] = [Math.min(...xs) - cell, Math.min(...zs) - cell];
@@ -152,7 +164,7 @@ function shoreTexture(rings, shore, softs) {
       if (texel) data.set(texel, (row * width + col) * channels);
     }
   }
-  return { texture: blankTexture(data, width, height, channels === 2 ? THREE.RGFormat : THREE.RedFormat), frame: [minX, minZ, width * cell, height * cell] };
+  return { texture: blankTexture(data, width, height, FORMATS[channels]), frame: [minX, minZ, width * cell, height * cell] };
 }
 
 const treeOf = (plants, fallback) => ({ x, z, scale = 1, look }) => {

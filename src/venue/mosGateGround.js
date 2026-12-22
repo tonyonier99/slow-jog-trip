@@ -1,5 +1,8 @@
 import { beam, box, plate, post } from "../city/landmarkParts.js";
+import { QUALITY } from "../quality.js";
 import { HALF, L, M, PLAZA_TOP, STREET_SPAN, rod, span } from "./mosGateKit.js";
+import { chips } from "./mosParts.js";
+import { MOS_SOUTH as S } from "./mosSouthConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：臨街台階、拼花廣場、花台與盆栽、路緣、斑馬線、路面字、電桿拉線。
 const QUARTER = Math.PI / 2;
@@ -23,7 +26,8 @@ const innerBack = () => M.inner.door + M.walls.thick;
 
 function plazaSlabs() {
   const front = span(STREET_SPAN);
-  return [...skinnedSlab([front.width, M.steps.from], [front.mid, M.steps.from / 2]), ...skinnedSlab([M.gap, -innerBack()], [0, innerBack() / 2])];
+  const under = (x, z) => skinnedSlab([span(x).width, span(z).width], [span(x).mid, span(z).mid]);
+  return [...skinnedSlab([front.width, M.steps.from], [front.mid, M.steps.from / 2]), ...skinnedSlab([M.gap, -innerBack()], [0, innerBack() / 2]), ...under(S.hall.x, HALL), ...under(S.deck.x, S.deck.z)];
 }
 
 function lines([from, to], count, place) {
@@ -31,24 +35,34 @@ function lines([from, to], count, place) {
 }
 
 function setGrid([x0, x1], [z0, z1]) {
-  const { cell, line, major, majorLine, thick } = M.plaza;
+  const { cell, major, majorLine, thick } = M.plaza;
   const y = PLAZA_TOP + thick / 2;
-  const width = (index) => (index % major === 0 ? majorLine : line);
-  const cols = Math.round((x1 - x0) / cell);
-  const rows = Math.round((z1 - z0) / cell);
-  const along = lines([x0, x1], cols, (x, index) => beam(L.inlay, [x, y, z0], [x, y, z1], [width(index), thick]));
-  const across = lines([z0, z1], rows, (z, index) => beam(L.inlay, [x0, y, z], [x1, y, z], [width(index), thick]));
+  const band = cell * major;
+  const along = lines([x0, x1], Math.max(1, Math.round((x1 - x0) / band)), (x) => beam(L.inlay, [x, y, z0], [x, y, z1], [majorLine, thick]));
+  const across = lines([z0, z1], Math.max(1, Math.round((z1 - z0) / band)), (z) => beam(L.inlay, [x0, y, z], [x1, y, z], [majorLine, thick]));
   return [...along, ...across];
 }
 
-const plazaGrid = () => [...setGrid(STREET_SPAN, [0, M.steps.from]), ...setGrid([-HALF, HALF], [innerBack(), 0])];
+const chipLooks = [L.chipWhite, L.chipGrey];
+const stones = (x, z, size) => chips({ x, z, y: PLAZA_TOP + M.plaza.thick * 0.5 }, { ...M.chips, size: QUALITY.id === "low" ? M.chips.lowSize : size }, chipLooks);
+const HALL = [S.back, 0];
+
+const plazaGrid = () => [
+  ...setGrid(STREET_SPAN, [0, M.steps.from]),
+  ...setGrid(S.hall.x, HALL),
+  ...setGrid(S.deck.x, S.deck.z),
+  ...stones(STREET_SPAN, [0, M.steps.from], M.chips.size),
+  ...stones([-HALF, HALF], [M.inner.front, 0], M.chips.size),
+  ...stones(S.hall.x, HALL, M.chips.hallSize),
+  ...stones(S.deck.x, S.deck.z, M.chips.hallSize),
+];
 
 function planterWalls() {
   const { x: [x0, x1], z: [z0, z1], wall, height } = M.planter;
   const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
   return corners.map((point, index) => {
     const next = corners[(index + 1) % corners.length];
-    return beam(L.concrete, [point[0], height / 2, point[1]], [next[0], height / 2, next[1]], [wall, height]);
+    return beam(L.old, [point[0], height / 2, point[1]], [next[0], height / 2, next[1]], [wall, height]);
   });
 }
 
@@ -79,12 +93,14 @@ function sleeve(from, to, { length, radius, stripes }, lift) {
 }
 
 function pole() {
-  const { at: [x, z], radius, height, guy, guyTop, wire, sleeve: cover, base } = M.road.pole;
+  const { at: [x, z], radius, height, guy, guyTop, wire, sleeve: cover, base, plate: board } = M.road.pole;
   const top = [x, guyTop, z];
   const anchor = [guy[0], 0, guy[1]];
+  const [wide, tall] = board.size;
   return [
     post(L.dark, radius, height, [x, 0, z], 10),
     box(L.concrete, [base * 3, base, base * 3], [x, 0, z]),
+    box(L.sign, [wide, tall, radius], [x, board.lift, z + radius * 1.6]),
     ...sleeve([x, 0, z], [x, height, z], { ...cover, radius: radius + cover.gap }, base),
     rod(L.dark, top, anchor, wire, 4),
     ...sleeve(anchor, top, cover, 0),

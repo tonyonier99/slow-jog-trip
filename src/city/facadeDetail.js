@@ -21,6 +21,8 @@ import { pushGroundKit } from "./groundKit.js";
 import { pushStreetSigns } from "./streetSigns.js";
 import { pushRooftop } from "./rooftopKit.js";
 import { liftMarked, markOf, storeyLift } from "./storeyLift.js";
+import { edgeOpening, isBlankEdge } from "./edgeWindows.js";
+import { pushCampusModels } from "./campusModels.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -184,9 +186,10 @@ function pushEdge(buffers, building, edge, edgeIndex, traits) {
   if (bays.count < 1) return;
   const frame = frameOf(edge);
   if (FULL && edge.rowUnits && !buffers.kit) pushBlades(buffers, building, edge, frame);
+  const opening = edgeOpening(building, edge);
   for (let storey = 1; storey < Math.min(building.levels, DETAIL.frameLevels); storey += 1) {
-    if (building.district?.windows === false) continue;
-    for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, rowOpening(building.opening, bay, bays, building.variant)), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
+    if (building.district?.windows === false || building.named?.windows === false || isBlankEdge(building, edge)) continue;
+    for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, rowOpening(opening, bay, bays, building.variant)), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
     if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits, building.index * 31 + storey);
   }
   const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
@@ -235,7 +238,7 @@ const roofTin = (building) => (hash(building.index, HOUSE_KIT.salts.rust) < HOUS
 
 function pushPipe(buffers, building) {
   if (buffers.kit) return kitPipe(buffers.kit, building);
-  const edge = building.edges.find((candidate) => candidate.faces);
+  const edge = building.edges.find((candidate) => candidate.faces && !isBlankEdge(building, candidate));
   if (!edge) return;
   const { inset, size } = DETAIL.pipe;
   pushBox(buffers, frameOf(edge), [inset, inset + size], [0, building.levels * CITY.levelHeight], [0, size], COLORS.pipe);
@@ -250,7 +253,12 @@ const dressed = (edge, building) => edge.faces || (FULL && CITY.openSides === tr
 const positionsOf = (buffers) => [buffers, buffers.glow, buffers.shopGlow, buffers.kit, ...buffers.tiled.values()].filter(Boolean).map((part) => part.position);
 
 // 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟照全城樓高畫完，再把這棟新加的頂點高度換算。
+// 見 docs/技術規範.md 第 9 節第 186 條「近看才有的細部」：look.ownFaces 的棟立面全是專屬零件，不套通用窗框、冷氣、水管與屋頂小物，只加 look.fine；沒設照舊。
 function pushBuilding(buffers, building) {
+  if (building.named?.ownFaces) {
+    pushCampusModels(buffers, building, building.named.fine ?? []);
+    return;
+  }
   if (!building.storeys) {
     pushPlainBuilding(buffers, building);
     return;
@@ -260,7 +268,9 @@ function pushBuilding(buffers, building) {
   liftMarked(positionsOf(buffers), marks, storeyLift(building));
 }
 
+// 見 docs/技術規範.md 第 9 節第 185 條：具名外觀設 cladOver（外牆整棟被專屬模型包住）時不加近看細節；沒設照舊。
 function pushPlainBuilding(buffers, building) {
+  if (building.named?.cladOver) return;
   if ((!FULL && building.named?.lowDetail === false) || rampOf(building)) return;
   const traits = traitsOf(building);
   building.edges.forEach((edge, edgeIndex) => {

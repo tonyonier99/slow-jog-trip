@@ -100,8 +100,12 @@ export const TRACK_STREET_ADDITIONS = Object.freeze([
   // 見 docs/技術規範.md 第 9 節第 163 條「信義樓五層樓梯塔」（H14：背面臨民權八街，四層翼中間凸出一座五層樓梯塔；位置與尺寸推測）。
   Object.freeze({ name: TRACK_STREET_NAMES.xinyiStair, use: "school", ring: closed([197.83, -314.73], [202.55, -311.02], [199.78, -307.48], [195.05, -311.18]) }),
   // 規則見 docs/技術規範.md 第 9 節第 155 條（海岸路與民權八街轉角那棟南面退到離路中線 5.9 公尺以上，讓出人行道；原位取代，外觀序號不變）。
-  Object.freeze({ use: "yes", inPlace: true, takes: closed([268.6, -333], [270.6, -333], [270.6, -331], [268.6, -331]), ring: closed([269.6, -332], [286.1, -318.6], [284, -316.5], [283, -311.9], [279.3, -308.8], [279.2, -304.9], [281.2, -303.1], [286.1, -295.7], [314.7, -272], [306.9, -263.2], [278.4, -286.4], [269.8, -290.3], [248.8, -306.8]) }),
+  // 臨巷那面見 docs/技術規範.md 第 9 節第 171 條「H02 巷子加寬」。
+  Object.freeze({ use: "yes", inPlace: true, takes: closed([268.6, -333], [270.6, -333], [270.6, -331], [268.6, -331]), ring: closed([271.15, -330.73], [286.1, -318.6], [284, -316.5], [283, -311.9], [279.3, -308.8], [279.2, -304.9], [281.2, -303.1], [286.1, -295.7], [314.7, -272], [306.9, -263.2], [278.4, -286.4], [269.8, -290.3], [250.35, -305.53]) }),
 ]);
+
+// 見 docs/技術規範.md 第 9 節第 171 條「H02 巷子加寬」。
+export const MEILUN_LANE_WIDTHS = Object.freeze([Object.freeze({ start: Object.freeze([244.3, -302.7]), next: Object.freeze([283.1, -350]), width: 12.6 })]);
 
 // 見 docs/技術規範.md 第 9 節第 157 條「D08 三角形」。
 export const MEILUN_KIT_SPLIT = Object.freeze({ minTriangles: 4000, chunk: 40, minPiece: 600, within: Object.freeze([Object.freeze([-200, 40, -40, 200])]) });

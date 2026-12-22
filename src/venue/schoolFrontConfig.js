@@ -41,10 +41,14 @@ export const SCHOOL_PAINT = Object.freeze({
     gateGrey: 0x9ea2a3,
     vine: 0x56743c,
     whitewash: 0xeeede8,
-    // 見 docs/技術規範.md 第 9 節第 163 條「體育館藍玻璃帶」。
+    // 見 docs/技術規範.md 第 9 節第 171 條「游泳館臨海岸路面」。
     ribbonBlue: 0x5f8fae,
     // 見 docs/技術規範.md 第 9 節第 166 條「科學館前停車場」。
     lotGrey: 0x8e8f8c,
+    // 見 docs/技術規範.md 第 9 節第 171 條「白色玻璃樓前草坡」。
+    bermGreen: 0x6b8146,
+    // 見 docs/技術規範.md 第 9 節第 171 條「游泳館臨海岸路面」。
+    stoneBeige: 0xc8b496,
   }),
   skins: Object.freeze({ tile: Object.freeze({ texture: "rectangular_facade_tiles", meters: 1.6, gain: 3.0 }), glass: Object.freeze({ texture: null, meters: 1, roughness: 0.3, gain: 1.7 }) }),
 });
@@ -74,8 +78,6 @@ export const GYM_HALL = Object.freeze({
   doors: Object.freeze({ width: 3.2, height: 3.1, out: 0.06 }),
   // 規則見 docs/技術規範.md 第 9 節第 138 條（體育館兩端山牆：門兩側一樓窗、上段一條高窗帶、門框與窗框）。
   ends: Object.freeze({ windows: Object.freeze({ low: 1.3, high: 2.8, width: 3, every: 6.2, doorClear: 3.5 }), band: Object.freeze({ low: 6.4, high: 8.6, inset: 3.1, mullionEvery: 2 }), frame: 0.1, out: 0.06 }),
-  // 見 docs/技術規範.md 第 9 節第 163 條「體育館藍玻璃帶」（H05，高度推測）。
-  ribbons: Object.freeze({ side: 1, bands: Object.freeze([Object.freeze([3.9, 5.7]), Object.freeze([6.7, 8.9])]), out: 0.1, inset: 1.2, mullionEvery: 1.55, mullion: 0.09, material: "ribbonBlue", canopy: Object.freeze({ width: 9, thick: 0.18, depth: 2.2, lift: 3.15, shift: 0, material: "bannerTeal" }) }),
 });
 
 export const POOL_HALL = Object.freeze({
@@ -97,6 +99,19 @@ export const POOL_HALL = Object.freeze({
   annex: Object.freeze({ height: 7.2, bands: Object.freeze([Object.freeze([1.3, 2.5]), Object.freeze([4.2, 5.6])]), out: 0.05, cap: 0.2 }),
   ends: Object.freeze({ curtain: Object.freeze([0.86, 1]) }),
   shed: Object.freeze({ height: 4.2, fall: 0.6, out: 0.5, thick: 0.15, windows: Object.freeze({ low: 1.2, high: 2.5, width: 2.4, out: 0.05, every: 4.5, frame: Object.freeze({ bar: 0.07, depth: 0.06, sill: Object.freeze([0.12, 0.07]) }) }) }),
+  // 見 docs/技術規範.md 第 9 節第 171 條「游泳館臨海岸路面」。
+  coast: Object.freeze({
+    bands: Object.freeze([Object.freeze([3.9, 7.9]), Object.freeze([8.6, 11.9])]),
+    bay: 10,
+    pier: 1.2,
+    out: 0.1,
+    mullionEvery: 1.55,
+    mullion: 0.09,
+    material: "ribbonBlue",
+    canopy: Object.freeze({ at: 9, width: 12, thick: 0.18, depth: 2.2, lift: 3.4, material: "bannerTeal" }),
+    doors: Object.freeze({ count: 3, width: 3.2, height: 3.0, gap: 0.6, out: 0.06, material: "porchBrown" }),
+    base: Object.freeze({ height: 3.4, out: 0.04, material: "stoneBeige" }),
+  }),
 });
 
 export const SCHOOL_FENCE = Object.freeze({
@@ -112,7 +127,9 @@ export const SCHOOL_FENCE = Object.freeze({
   hedge: Object.freeze({ inset: 0.75 }),
   bed: Object.freeze({ curb: Object.freeze([0.15, 0.22]), color: "concrete" }),
   // 見 docs/技術規範.md 第 9 節第 160 條：沒列在這裡的種類才沿圍牆內側種綠籬（原本是「不是 bars 就種」）。
-  bare: Object.freeze(["bars", "panel", "wave"]),
+  bare: Object.freeze(["bars", "panel", "wave", "solid"]),
+  // 見 docs/技術規範.md 第 9 節第 171 條「海岸路灰牆」。
+  solid: Object.freeze({ wall: Object.freeze([0.25, 2.2]), cap: Object.freeze([0.32, 0.08]), color: "wallGrey", capColor: "concrete" }),
   // 見 docs/技術規範.md 第 9 節第 160 條「民權路科學館段圍欄」（H10、H11：矮緣石上約 0.9 公尺欄杆）。
   // 顏色與高度見 docs/技術規範.md 第 9 節第 166 條「民權路深色矮欄杆」。
   lowBars: Object.freeze({ curb: Object.freeze([0.25, 0.35]), height: 0.8, post: 0.07, rail: 0.05, postEvery: 2.5, frame: "metal", bars: "barsDark" }),
@@ -211,10 +228,14 @@ export const SCHOOL_FRONT = Object.freeze({
       Object.freeze({ kind: "planter", line: line([138.2, -308], [160.8, -337]), banners: true }),
       // 第 160 條「海岸路圍牆、伸縮門、藤架」：H03 路口旁灰色伸縮門、H12～H13 廣場後與體育館前是波浪頂白牆。
       // 伸縮門兩側原本 1.8 公尺白直條欄杆，照 H03 改矮緣石低欄杆，見 docs/技術規範.md 第 9 節第 171 條「海岸路伸縮門兩側」。
-      Object.freeze({ kind: "lowBars", hedge: false, line: line([299.1, -243.2], [294.84, -238.61]) }),
-      Object.freeze({ kind: "panel", line: line([294.84, -238.61], [290.09, -233.47]) }),
-      Object.freeze({ kind: "lowBars", hedge: false, line: line([290.09, -233.47], [278.54, -220.99], [275.01, -224.25]) }),
-      Object.freeze({ kind: "wave", line: line([275.01, -224.25], [230.2, -175.81], [229.66, -168.15], [225.0, -163.1], [182.2, -117]) }),
+      // 伸縮門位置見第 171 條「伸縮門移到玻璃樓西南端」。
+      Object.freeze({ kind: "lowBars", hedge: false, line: line([299.1, -243.2], [283.31, -226.13]) }),
+      Object.freeze({ kind: "panel", line: line([283.31, -226.13], [278.54, -220.99]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: line([278.54, -220.99], [275.01, -224.25]) }),
+      // 見 docs/技術規範.md 第 9 節第 171 條「海岸路灰牆」。
+      Object.freeze({ kind: "wave", line: line([275.01, -224.25], [230.2, -175.81], [229.66, -168.15]) }),
+      Object.freeze({ kind: "solid", line: line([229.66, -168.15], [225.0, -163.1], [219.56, -157.23]) }),
+      Object.freeze({ kind: "wave", line: line([219.56, -157.23], [182.2, -117]) }),
       // 見 docs/技術規範.md 第 9 節第 171 條「民權八街圍牆」（H01、H14：矮緣石上深色低欄杆，後面一排綠籬）。
       // 綠籬只種西段 40 公尺（H01、H14 看得到的那段；整條種起點精緻版多約 2.4 萬三角形）。
       Object.freeze({ kind: "lowBars", line: line([192.2, -334.75], [223.84, -310.29]) }),
@@ -229,6 +250,12 @@ export const SCHOOL_FRONT = Object.freeze({
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
     flags: Object.freeze([Object.freeze({ at: at(158.1, -254.1), yaw: -2.255 })]),
     pergolas: Object.freeze([Object.freeze({ from: at(272.54, -222.46), to: at(233.15, -179.89) })]),
+    // 見 docs/技術規範.md 第 9 節第 171 條「白色玻璃樓前草坡」。
+    // 第二筆是游泳館臨路草帶，見第 171 條「游泳館臨海岸路面」。
+    berms: Object.freeze([
+      Object.freeze({ from: at(298.08, -242.1), to: at(283.31, -226.13), offset: span(0.35, 7.9), rise: span(0.35, 1.5), color: "bermGreen" }),
+      Object.freeze({ from: at(175.1, -123.7), to: at(133.1, -74.3), offset: span(-1.6, -0.15), rise: span(0.09, 0.09), color: "bermGreen" }),
+    ]),
     // 見 docs/技術規範.md 第 9 節第 166 條「科學館前停車場」（H11，位置與大小推測）；深度見第 169 條「科學館樓前的樹」。
     lots: Object.freeze([Object.freeze({ from: at(61.55, -210.21), to: at(74.05, -225.86), depth: 9 })]),
     lawnKerbs: true,

@@ -1,3 +1,4 @@
+import { isBlankEdge } from "./edgeWindows.js";
 import * as THREE from "three";
 import { CITY, DETAIL, EXTRAS } from "./cityConfig.js";
 import { STYLE, roofOf } from "./districts/index.js";
@@ -81,7 +82,7 @@ export function pushExtras(buffers, building, balcony) {
     if (!edge.faces) return;
     const spans = buffers.kit ? solidSpans(building, edge) : [[0, edge.length]];
     hinted(buffers, HOUSE_KIT.plinth.tile, () => spans.forEach((span) => pushBox(buffers, frame, span, [0, EXTRAS.plinth.height], [0, EXTRAS.plinth.out], PLINTH)));
-    if (banded && !balcony) pushBands(buffers, frame, edge, building);
+    if (banded && !balcony && !isBlankEdge(building, edge)) pushBands(buffers, frame, edge, building);
     if (!balcony || edge.length < DETAIL.balcony.minLength) return;
     for (let storey = 1; storey < building.levels; storey += 1) {
       if (hash(building.index, storey + 91) < CITY.detail.laundry) pushLaundry(buffers, frame, edge, building, storey);

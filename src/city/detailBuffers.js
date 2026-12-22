@@ -55,6 +55,8 @@ export const pushBox = (buffers, frame, along, up, across, color) => pushFaces(b
 export const pushSolidBox = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, SOLID_FACES);
 const SHELL_FACES = Object.freeze([FACES[0], FACES[1]]);
 const SLAB_FACES = Object.freeze([FACES[0], FACES[1], FACES[2]]);
+const FIN_FACES = Object.freeze([FACES[0], FACES[3], FACES[4]]);
+export const pushFin = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, FIN_FACES);
 export const pushShell = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, SHELL_FACES);
 export const pushSlab = (buffers, frame, along, up, across, color) => pushFaces(buffers, frame, along, up, across, color, SLAB_FACES);
 

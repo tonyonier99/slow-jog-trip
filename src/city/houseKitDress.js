@@ -5,6 +5,7 @@ import { HOUSE_KIT as K } from "./houseKitConfig.js";
 import { baysOf } from "./facadeLayout.js";
 import { frameOf as frameOfEdge } from "./detailBuffers.js";
 import { hash } from "./planMath.js";
+import { isBlankEdge } from "./edgeWindows.js";
 import { QUALITY } from "../quality.js";
 import { pushModel, pushTiledBox, pushTiledPanel, pushTwoSided, tileOf } from "./houseKitParts.js";
 import { WEAR } from "./houseFrontConfig.js";
@@ -149,7 +150,7 @@ export function kitAwning(kit, edge, frame, color) {
 }
 
 export function kitPipe(kit, building) {
-  const edge = building.edges.find((candidate) => candidate.faces);
+  const edge = building.edges.find((candidate) => candidate.faces && !isBlankEdge(building, candidate));
   if (!edge) return;
   const { size, inset, gap, tile, tints, elbow } = K.pipe;
   const frame = { origin: edge.a, along: [(edge.b[0] - edge.a[0]) / edge.length, (edge.b[1] - edge.a[1]) / edge.length], out: edge.normal };

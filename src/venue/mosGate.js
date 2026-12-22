@@ -3,11 +3,14 @@ import { pointsAlong } from "../city/planMath.js";
 import { framePieces } from "./mosGateFrame.js";
 import { groundPieces } from "./mosGateGround.js";
 import { innerPieces } from "./mosGateInner.js";
+import { northPads, northPieces, northSolids, northStops } from "./mosNorth.js";
+import { southHedges, southPieces, southSolids, southStops } from "./mosSouth.js";
+import { MOS_SOUTH as S } from "./mosSouthConfig.js";
 import { HALF, INNER_TOP, M, PLAZA_TOP, STEPS_END, STREET_SPAN, worldOf } from "./mosGateKit.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 80 條（摩斯門：從文華創意中心底下穿過的通道；台階與平台可走，高度由 mosGatePads 給）；外觀見第 164 條「摩斯門專屬建模」。
 export function mosGatePieces(spot) {
-  const local = [...groundPieces(), ...framePieces(), ...innerPieces()];
+  const local = [...groundPieces(), ...framePieces(), ...innerPieces(), ...southPieces(), ...northPieces()];
   return local.map((item) => posed(item, { yaw: spot.yaw, at: [spot.at[0], 0, spot.at[1]] }));
 }
 
@@ -19,7 +22,7 @@ export function mosGateSolids(spot) {
   const wall = (side) => rect([side * door / 2, side * HALF], [M.inner.door, M.inner.door + thick]);
   const { at: [px, pz], size: [sx, sz] } = M.pier;
   const pier = rect([px - sx / 2, px + sx / 2], [pz - sz / 2, pz + sz / 2]);
-  return [rect(M.planter.x, M.planter.z), wall(-1), wall(1), rect(M.stair.x, M.stair.z), pier].map((ring) => ring.map(world));
+  return [rect(M.planter.x, M.planter.z), wall(-1), wall(1), rect(M.stair.x, M.stair.z), pier, ...southSolids()].map((ring) => ring.map(world)).concat(northSolids(spot));
 }
 
 export function mosGateStops(spot) {
@@ -28,8 +31,9 @@ export function mosGateStops(spot) {
   const { pole } = M.road;
   return [
     ...M.columns.map(({ at }) => circle(world(at), M.column.radius + M.stop)),
-    ...M.struts.map(({ from }) => circle(world(from), M.strut.radius + M.stop)),
-    ...M.pots.map(({ at }) => circle(world(at), M.pot.radius + M.stop)),
+    ...southStops().map(({ at, radius }) => circle(world(at), radius + M.stop)),
+    ...northStops(spot),
+    ...[-1, 1].map((side) => circle(world([side * (HALF - M.shutter.column / 2), M.shutter.z]), M.shutter.column / 2)),
     circle(world(pole.at), pole.radius * 3 + M.stop),
     circle(world(pole.guy), M.stop * 2),
   ];
@@ -40,33 +44,34 @@ export function mosGateHedges(spot) {
   const { x: [x0, x1], z: [z0, z1], wall, hedge } = M.planter;
   const zMid = (z0 + z1) / 2;
   const shrub = M.pot.shrub;
-  const terrace = M.terrace;
-  const tz = (terrace.z[0] + terrace.z[1]) / 2;
   return [
-    { line: [world([x0 + wall + hedge.scale * 0.6, zMid]), world([x1 - wall - hedge.scale * 0.6, zMid])], scale: hedge.scale, lift: hedge.lift },
-    { line: [world([terrace.x[0] - terrace.hedge.scale, tz]), world([terrace.x[1] + terrace.hedge.scale, tz])], scale: terrace.hedge.scale, lift: terrace.hedge.lift },
+    ...southHedges().map(({ from, to, scale, lift, tint }) => ({ line: [world(from), world(to)], scale, lift, tint })),
+    { line: [world([x0 + wall + hedge.scale * 0.6, zMid]), world([x1 - wall - hedge.scale * 0.6, zMid])], scale: hedge.scale, lift: hedge.lift, tint: hedge.tint },
     ...M.pots.map(({ at: [x, z] }) => ({ line: [world([x - shrub.length / 2, z]), world([x + shrub.length / 2, z])], scale: shrub.scale, lift: shrub.lift + PLAZA_TOP })),
   ];
 }
 
 function padsLocal() {
-  const { count, run, door, landing, ramp } = M.inner;
+  const { count, run, front, door, landing, ramp } = M.inner;
   const { from } = M.steps;
   const half = M.walls.door / 2;
   const pad = (x, z, low, high, steps, lowSide) => ({ x, z, low, high, steps, lowSide });
   return [
-    pad([-half, half], [door, door + count * run], PLAZA_TOP, INNER_TOP, count, 1),
+    pad([-HALF, HALF], [front - count * run, front], PLAZA_TOP, INNER_TOP, count, 1),
+    pad([-HALF, HALF], [door, front - count * run], INNER_TOP, INNER_TOP, 0, 1),
     pad(STREET_SPAN, [from, STEPS_END], 0, PLAZA_TOP, M.steps.count, 1),
     pad(STREET_SPAN, [0, from], PLAZA_TOP, PLAZA_TOP, 0, 1),
-    pad([-HALF, HALF], [door + M.walls.thick, 0], PLAZA_TOP, PLAZA_TOP, 0, 1),
+    pad([-HALF, HALF], [front, 0], PLAZA_TOP, PLAZA_TOP, 0, 1),
     pad([-half, half], [door - landing, door], INNER_TOP, INNER_TOP, 0, 1),
+    pad(S.hall.x, [S.back, 0], PLAZA_TOP, PLAZA_TOP, 0, 1),
+    pad(S.deck.x, S.deck.z, PLAZA_TOP, PLAZA_TOP, 0, 1),
     pad(M.inner.rampX, [door - landing - ramp, door - landing], 0, INNER_TOP, 0, -1),
   ];
 }
 
 export function mosGatePads(spot) {
   if (!M.walkable) return [];
-  return padsLocal().map((pad) => Object.freeze({ ...pad, at: spot.at, yaw: spot.yaw }));
+  return [...northPads(spot), ...padsLocal().map((pad) => ({ ...pad, at: spot.at, yaw: spot.yaw }))].map(Object.freeze);
 }
 
 function edgeLines() {
@@ -75,8 +80,6 @@ function edgeLines() {
   const side = M.walls.door / 2 + r;
   const [back, end] = [door - landing, door - landing - ramp];
   return [
-    [[STREET_SPAN[0], 0], [STREET_SPAN[0], M.planter.z[0]]],
-    [[STREET_SPAN[1], 0], [STREET_SPAN[1], STEPS_END]],
     ...[-1, 1].map((sign) => [[sign * side, door], [sign * side, back]]),
     [[-side, back - r], [rampX[0] - r, back - r]],
     [[rampX[0] - r, back], [rampX[0] - r, end]],

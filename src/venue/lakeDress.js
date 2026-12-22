@@ -137,7 +137,10 @@ function tuftPieces(at, seed, spec) {
   });
 }
 
-const tuftsAlong = (spec) => (ring, ringIndex) => ring.flatMap((a, index) => {
+// 見 docs/技術規範.md 第 9 節第 181 條「岸邊水草」：skips（[x0, z0, x1, z1] 矩形）內不長水草；沒設照舊。
+const skipped = (skips, [x, z]) => skips.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+
+const tuftsAlong = (spec, skips = []) => (ring, ringIndex) => ring.flatMap((a, index) => {
   const b = ring[(index + 1) % ring.length];
   const normal = inwardOf(ring, a, b);
   const slots = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / spec.every);
@@ -148,7 +151,7 @@ const tuftsAlong = (spec) => (ring, ringIndex) => ring.flatMap((a, index) => {
       const share = (slot + hash(base + slot, 2)) / Math.max(1, slots);
       const reach = between(spec.out, hash(base + slot, 3));
       const at = [a[0] + (b[0] - a[0]) * share + normal[0] * reach, a[1] + (b[1] - a[1]) * share + normal[1] * reach];
-      return insideRing(at[0], at[1], ring) ? tuftPieces(at, base + slot, spec) : [];
+      return insideRing(at[0], at[1], ring) && !skipped(skips, at) ? tuftPieces(at, base + slot, spec) : [];
     });
 });
 
@@ -167,12 +170,13 @@ export function lakeDressPieces(spec) {
   const all = pondRingsOf(spec.venue).map((ring, index) => ({ ring, index }));
   const rings = spec.rings ? all.filter(({ index }) => spec.rings.includes(index)) : all;
   const soft = CITY.pondWater?.soft ?? [];
-  const along = (list, stones) => list.flatMap(({ ring, index }) => stonesAlong(stones, stones === LAKE_DRESS.stones ? 0 : stones.salt)(ring, index));
-  const scattered = along(rings, LAKE_DRESS.stones);
+  const along = (list, stones) => list.flatMap(({ ring, index }) => stonesAlong(stones, stones.salt ?? 0)(ring, index));
+  // 見 docs/技術規範.md 第 9 節第 181 條「湖中扁石」：spec.scatter 指定池中石的設定名，沒設照舊用 stones。
+  const scattered = along(rings, LAKE_DRESS[spec.scatter ?? "stones"]);
   const edge = along(rings.filter(({ index }) => !soft.includes(index)), LAKE_DRESS.edgeStones);
   // 見 docs/技術規範.md 第 9 節第 110 條：草坡水塘（春雨塘）水線上也零星放幾顆石頭，草坡不再像一塊浮起來的綠板。
   const softEdge = along(rings.filter(({ index }) => soft.includes(index)), LAKE_DRESS.softStones);
-  const tufts = rings.flatMap(({ ring, index }) => tuftsAlong(LAKE_DRESS.shoreTufts)(ring, index));
+  const tufts = rings.flatMap(({ ring, index }) => tuftsAlong(LAKE_DRESS.shoreTufts, spec.tuftSkips ?? [])(ring, index));
   const built = [...(spec.corridor ? [...corridorPieces(spec.corridor), ...deckPieces(spec.deck)] : []), ...(spec.pergola ? pergolaPieces(spec.pergola) : [])];
   return [...built, ...scattered, ...edge, ...softEdge, ...tufts, ...lotusPieces(rings)];
 }

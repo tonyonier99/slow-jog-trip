@@ -26,10 +26,14 @@ function barsSegment([a, b]) {
   ];
 }
 
-function lowSegment([a, b]) {
-  const { wall, cap, color } = SCHOOL_FENCE.low;
-  return [beam(color, [a[0], wall[1] / 2, a[1]], [b[0], wall[1] / 2, b[1]], wall), beam("concrete", [a[0], wall[1] + cap[1] / 2, a[1]], [b[0], wall[1] + cap[1] / 2, b[1]], cap)];
+function wallSegment([a, b], { wall, cap, color, capColor = "concrete" }) {
+  return [beam(color, [a[0], wall[1] / 2, a[1]], [b[0], wall[1] / 2, b[1]], wall), beam(capColor, [a[0], wall[1] + cap[1] / 2, a[1]], [b[0], wall[1] + cap[1] / 2, b[1]], cap)];
 }
+
+const lowSegment = (segment) => wallSegment(segment, SCHOOL_FENCE.low);
+
+// 見 docs/技術規範.md 第 9 節第 171 條「海岸路灰牆」。
+const solidSegment = (segment) => wallSegment(segment, SCHOOL_FENCE.solid);
 
 function planterSegment([a, b]) {
   const { wall, width, soil, color } = SCHOOL_FENCE.planter;
@@ -48,7 +52,7 @@ function bedSegment([a, b]) {
   return [beam(color, [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb)];
 }
 
-const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment, lowBars: lowBarsSegment, panel: panelSegment, wave: waveSegment });
+const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment, solid: solidSegment, lowBars: lowBarsSegment, panel: panelSegment, wave: waveSegment });
 
 function bannerFace({ wide, top, pattern }) {
   const { low, thick } = SCHOOL_BANNERS;

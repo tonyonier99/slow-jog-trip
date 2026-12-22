@@ -8,6 +8,7 @@ import { pushNamedDress } from "./buildingLooks.js";
 import { ROW } from "./rowLayout.js";
 import { hasArcade } from "./arcade.js";
 import { liftFrom, storeyLift } from "./storeyLift.js";
+import { isBlankEdge } from "./edgeWindows.js";
 
 const between = ([low, high], share) => low + (high - low) * share;
 const ledge = () => (CITY.leanDress ? pushSlab : pushBox);
@@ -57,7 +58,7 @@ function pushShades(out, building, tone, skip) {
 
 function pushBands(out, building, tone, skip) {
   const { height, out: reach, minEdge, shade } = DRESS.band;
-  building.edges.filter((edge) => edge !== skip && edge.length >= minEdge).forEach((edge) => {
+  building.edges.filter((edge) => edge !== skip && edge.length >= minEdge && !isBlankEdge(building, edge)).forEach((edge) => {
     const frame = frameOf(edge);
     for (let storey = 1; storey < building.levels; storey += 1) {
       const at = storey * CITY.levelHeight;
@@ -128,7 +129,7 @@ function pushUnitCanopies(out, building, edge) {
 function pushCanopies(out, building, tone, skip) {
   const { height, thick, depth, margin, minEdge, shade, share } = DRESS.canopy;
   building.edges
-    .filter((edge) => edge !== skip && edge.faces && !hasArcade(edge) && edge.length >= minEdge && hash(building.index + Math.round(edge.mid[0]), 76) < share)
+    .filter((edge) => edge !== skip && edge.faces && !isBlankEdge(building, edge) && !hasArcade(edge) && edge.length >= minEdge && hash(building.index + Math.round(edge.mid[0]), 76) < share)
     .forEach((edge) => {
       if (QUALITY.id === "high" && edge.rowUnits > 1) pushUnitCanopies(out, building, edge);
       else awning()(out, frameOf(edge), [margin, edge.length - margin], [height - thick, height], [0, depth], shaded(tone, shade));
@@ -157,7 +158,8 @@ export function dressOf(building, toneHex, { top, flat }) {
   if (!sloped) pushCanopies(out, building, tone, corridor);
   pushNamedDress(out, building, top, corridor, { out: real, top: storeyLift(building)(top) });
   if (!flat) return joined(out, real, building);
-  if (top > roof) pushCoping(out, building, tone, top);
+  // 見 docs/技術規範.md 第 9 節第 185 條：drawnLevels 的棟，外框頂在專屬模型裡面，不畫壓頂。
+  if (top > roof && !building.named?.drawnLevels) pushCoping(out, building, tone, top);
   pushRoofHouse(out, building, tone, roof);
   if (QUALITY.id === "high") pushCondensers(out, building, roof);
   return joined(out, real, building);

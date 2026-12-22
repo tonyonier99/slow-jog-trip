@@ -19,7 +19,7 @@ import { buildSchoolStreet, schoolStreetProps } from "./schoolStreet.js";
 import { STREET_COLORS } from "./schoolStreetConfig.js";
 import { plantHedges } from "../city/plantPlanting.js";
 import { QUALITY } from "../quality.js";
-import { pergolaPieces } from "./schoolCoastWall.js";
+import { bermPieces, pergolaPieces } from "./schoolCoastWall.js";
 import { lotPieces } from "./schoolLot.js";
 import { seatMosaicMaterial } from "./seatMosaic.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
@@ -68,7 +68,7 @@ export function buildSchoolFront(venueId, textures, plants) {
   const group = new THREE.Group();
   const school = schoolOf(venueId);
   if (!school) return group;
-  const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...(school.posts ?? []).flatMap(postPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces), ...(school.flags ?? []).flatMap(flagStandPieces), ...(school.pergolas ?? []).flatMap(pergolaPieces), ...(school.lots ?? []).flatMap(lotPieces),...(school.lawnKerbs ? lawnKerbPieces(venueId) : []), ...facadePieces(venueId), ...bowFacadePieces(venueId), ...sideGatePieces(venueId), ...courtPieces(venueId)];
+  const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...(school.posts ?? []).flatMap(postPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces), ...(school.flags ?? []).flatMap(flagStandPieces), ...(school.pergolas ?? []).flatMap(pergolaPieces), ...(school.berms ?? []).flatMap(bermPieces),...(school.lots ?? []).flatMap(lotPieces),...(school.lawnKerbs ? lawnKerbPieces(venueId) : []), ...facadePieces(venueId), ...bowFacadePieces(venueId), ...sideGatePieces(venueId), ...courtPieces(venueId)];
   const special = new Set([BARS, BARS_DARK, ROAD_WALL.mosaic.material]);
   group.add(...paintMeshes(pieces.filter((item) => !special.has(item.material)), textures, venueId), ...mosaicMeshes(pieces.filter((item) => item.material === ROAD_WALL.mosaic.material)), ...buildSchoolStreet(venueId, textures, { propsMerged: Boolean(SCHOOL_FINE[venueId]?.streetMerged) }), barsMesh(pieces.filter((item) => item.material === BARS)), ...darkBarsMeshes(pieces),...flagCloths(school.flags ?? []), ...sideGateFlags(venueId), ...facadeNames(venueId), ...bowNameMeshes(venueId), ...hexNames(school), ...corridorCloseUps(venueId, textures), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
   return group;

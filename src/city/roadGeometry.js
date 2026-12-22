@@ -115,7 +115,8 @@ function paintLines(entry, lines, strip, probe, hole) {
 function markings(roads, probe, yellow, hole) {
   const strip = createStrip();
   roads.forEach((entry) => {
-    if (!entry.profile.drivable || setts(entry.road)) return;
+    // 見 docs/技術規範.md 第 9 節第 164 條「對面騎樓」（road.noPaint：不畫線；沒設照舊）。
+    if (!entry.profile.drivable || setts(entry.road) || entry.road.noPaint) return;
     const rule = centreRuleOf(entry.road);
     paintLines(entry, lineOffsets(entry.profile).filter(({ offset }) => !rule || Math.abs(offset) > CENTRE_SNAP), strip, probe, hole);
     if (rule) paintLines(entry, centreOffsets(rule), yellow, probe, hole);

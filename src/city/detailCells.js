@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { asDrawn } from "./buildingLooks.js";
 import { CITY, DETAIL } from "./cityConfig.js";
 
 // 見 docs/技術規範.md 第 9 節第 113 條：CITY.detailReach（radius、keep）讓這個城市的立面細部（冷氣、窗框等）蓋得近一點；沒設照舊用 DETAIL。
@@ -9,7 +10,7 @@ const cellOf = (value) => Math.floor(value / DETAIL.cell);
 
 function groupByCell(buildings) {
   const cells = new Map();
-  buildings.forEach((building) => {
+  buildings.map(asDrawn).forEach((building) => {
     const [x, z] = building.named?.detailAt ?? building.center;
     const key = keyOf(cellOf(x), cellOf(z));
     cells.set(key, [...(cells.get(key) ?? []), building]);

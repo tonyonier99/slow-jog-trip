@@ -2,6 +2,9 @@
 // tones 要跟該棟 look 的 tone 完全一樣才會套到（比對頂點色）。
 // 見 docs/技術規範.md 第 9 節第 113 條（第 118 條：理學牆色改成不偏黃）：各棟 lift 照街景照片背光面明度逐棟校正（第 110 條 keepShade 後整體偏暗）；逢甲智慧創新港自己一組粉紅磚色。
 import { LIB_NORTH, SCI_TONE } from "./campusModelConfig.js";
+import { XUESI_COLORS } from "./xuesiHallConfig.js";
+import { SCIENCE_LIFT } from "./scienceHallConfig.js";
+import { BUSINESS_HALL } from "./businessHallConfig.js";
 
 const tile = (size, spec = {}) => Object.freeze({ size: Object.freeze(size), joint: 0.004, grout: 0.8, tone: 0.06, offset: 0.5, ...spec });
 const band = (color, height, shade = 0.75) => Object.freeze({ color, height, shade });
@@ -14,8 +17,10 @@ const HALL_PLINTH = Object.freeze({ height: 0.45, color: 0x8f8c86, lip: 0.03, li
 // 見 docs/技術規範.md 第 9 節第 151 條「育樂館上半牆」：整層窗下牆板沒有牆面座標（aFacade 0），走零件提亮；色要跟 campusHallLooks.js 的 REC_PANEL.color 相同。
 export const REC_PANEL_TONE = 0xcfd2d2;
 const REC_PANEL_LIFT = 2.6;
+// 見 docs/技術規範.md 第 9 節第 185 條「北面」：學思樓北面終年背光，牆、樓板、樓層線三色提亮（A29、A30 是淺灰白）。
+const XUESI_NORTH_LIFT = 1.9;
 export const MODEL_LIFTS = Object.freeze({
-  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 }), Object.freeze({ tones: Object.freeze([LIB_NORTH.flank]), lift: 1.45 }), Object.freeze({ tones: Object.freeze([REC_PANEL_TONE]), lift: REC_PANEL_LIFT })]),
+  fengchia: Object.freeze([Object.freeze({ tones: Object.freeze([LIB_NORTH.pier, LIB_NORTH.attic]), lift: 1.8 }), Object.freeze({ tones: Object.freeze([LIB_NORTH.flank]), lift: 1.45 }), Object.freeze({ tones: Object.freeze([REC_PANEL_TONE]), lift: REC_PANEL_LIFT }), Object.freeze({ tones: Object.freeze([XUESI_COLORS.northWall, XUESI_COLORS.northBand, XUESI_COLORS.northShade]), lift: XUESI_NORTH_LIFT }), SCIENCE_LIFT, ...BUSINESS_HALL.partSkins]),
 });
 const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep: 0.35, grain: 0, tile: null, band: null, parapet: null, pipes: null, plinth: HALL_PLINTH, lift: 1.72, ...spec });
 
@@ -36,7 +41,7 @@ export const HALL_SKINS = Object.freeze({
     skin([0xa7b09f], { name: "行政二館", base: 0x6f6a61, keep: 0.5, tile: SMALL_TILE, band: band(0x55524c, 0.25), frame: 0x3b3f42, parapet: parapet(0x7d796f, 0x4d4a45), pipes: pipes(4, 0x5a5c5a), lift: 2.2 }),
     skin([0xe4e2dc], { name: "電子通訊館", base: 0xe7e5de, tile: SMALL_TILE, band: band(0xd0cec7, 0.2), frame: 0xa3a7aa, parapet: parapet(0xefeee8), pipes: pipes(4), lift: 4.38 }),
     skin([0xe6e1d3], { name: "工學館", base: 0xe8dacd, tile: SMALL_TILE, band: band(0xcfc3b4, 0.28), frame: 0x9da2a4, parapet: parapet(0xf0e8de), pipes: pipes(4), lift: 4.18 }),
-    skin([0xd9d8d2], { name: "商學大樓", base: 0xdddcd5, tile: SMALL_TILE, band: band(0xb9b7af, 0.3), frame: 0x8f9497, parapet: parapet(0xe6e5df), pipes: pipes(3), lift: 3.98 }),
+    skin([0xd9d8d2], { name: "商學大樓", base: BUSINESS_HALL.wallSkin.base, tile: BUSINESS_HALL.wallSkin.tile, frame: 0x8f9497, parapet: parapet(BUSINESS_HALL.wallSkin.base), lift: BUSINESS_HALL.wallSkin.lift }),
     skin([0xb4b5b0], { name: "資訊電機館", base: EE_COOL_BASE, grain: 0.06, tile: WASH, band: band(0xa3a39d, 0.35), frame: 0x9a9fa2, parapet: parapet(0xd4d4ce), pipes: pipes(4), lift: 3.59 }),
     skin([0xebe9e3], { name: "人文社會館", base: 0xeceae3, tile: SMALL_TILE, band: band(0xd2cfc7, 0.22), frame: 0xa9adb0, parapet: parapet(0xf2f1eb), pipes: pipes(4), lift: 4.38 }),
     skin([0xebeae4], { name: "建築館", base: 0xebe9e2, grain: 0.05, band: band(0xc8c6be, 0.3), frame: 0x8b9093, parapet: parapet(0xf1f0ea), pipes: pipes(4), lift: 4.38 }),

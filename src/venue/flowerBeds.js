@@ -31,25 +31,26 @@ function pushCard(out, centre, size, yaw, tilt, cell) {
   });
 }
 
-function scatter(out, bed, bedIndex, { density, sizes, heights, tilts, cells, salt }) {
-  const xs = bed.map(([x]) => x);
-  const zs = bed.map(([, z]) => z);
+function scatter(out, { ring, lift }, bedIndex, { density, sizes, heights, tilts, cells, salt }) {
+  const xs = ring.map(([x]) => x);
+  const zs = ring.map(([, z]) => z);
   const [x0, z0, w, d] = [Math.min(...xs), Math.min(...zs), Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)];
   const count = Math.round(w * d * density);
   for (let index = 0; index < count; index += 1) {
     const seed = bedIndex * 100000 + index;
     const [x, z] = [x0 + hash(seed, salt) * w, z0 + hash(seed, salt + 1) * d];
-    if (!insideRing(x, z, bed)) continue;
+    if (!insideRing(x, z, ring)) continue;
     const cell = cells[Math.floor(hash(seed, salt + 2) * cells.length)];
-    pushCard(out, [x, between(heights, hash(seed, salt + 3)), z], between(sizes, hash(seed, salt + 4)), hash(seed, salt + 5) * Math.PI * 2, between(tilts, hash(seed, salt + 6)), cell);
+    pushCard(out, [x, lift + between(heights, hash(seed, salt + 3)), z], between(sizes, hash(seed, salt + 4)), hash(seed, salt + 5) * Math.PI * 2, between(tilts, hash(seed, salt + 6)), cell);
   }
 }
 
 function bedGeometry(beds) {
   const out = { position: [], normal: [], uv: [] };
   beds.forEach((bed, index) => {
-    scatter(out, bed, index, { density: LOOK.leafDensity, sizes: LOOK.leafSize, heights: LOOK.leafHeight, tilts: LOOK.leafTilt, cells: LOOK.leaves, salt: LOOK.salt });
-    scatter(out, bed, index, { density: LOOK.flowerDensity, sizes: LOOK.flowerSize, heights: LOOK.flowerHeight, tilts: LOOK.flowerTilt, cells: LOOK.flowers, salt: LOOK.salt + 10 });
+    const flowers = { ...LOOK.flowerKind, ...(bed.flowers ?? {}) };
+    scatter(out, bed, index, { density: LOOK.leafDensity, sizes: LOOK.leafSize, heights: LOOK.leafHeight, tilts: LOOK.leafTilt, cells: LOOK.leaves, salt: LOOK.salt, ...bed.leaf });
+    scatter(out, bed, index, { density: flowers.density, sizes: flowers.size, heights: flowers.heights ?? LOOK.flowerHeight, tilts: LOOK.flowerTilt, cells: LOOK.flowers, salt: LOOK.salt + 10 });
   });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(out.position, 3));
@@ -66,9 +67,29 @@ function bedMaterial() {
 
 export const hasFlowerBeds = (venueId) => QUALITY.id !== "low" && Boolean(FLOWER_BEDS[venueId]);
 
+// 見 docs/技術規範.md 第 9 節第 182 條「西門南花台」。
 export function buildFlowerBeds(venueId) {
-  const mesh = new THREE.Mesh(bedGeometry(FLOWER_BEDS[venueId]), bedMaterial());
-  mesh.name = "flowerBeds";
-  mesh.receiveShadow = true;
-  return mesh;
+  const beds = FLOWER_BEDS[venueId];
+  const material = bedMaterial();
+  const clusters = [...new Set(beds.map(({ cluster }) => cluster))];
+  const group = new THREE.Group();
+  group.name = "flowerBeds";
+  clusters.forEach((cluster) => {
+    const members = beds.filter((bed) => bed.cluster === cluster);
+    const mesh = new THREE.Mesh(bedGeometry(members), material);
+    mesh.receiveShadow = true;
+    group.add(members[0].view ? nearOnly(mesh, members[0].view) : mesh);
+  });
+  return group;
+}
+
+function nearOnly(mesh, view) {
+  mesh.geometry.computeBoundingSphere();
+  const { center } = mesh.geometry.boundingSphere;
+  mesh.position.copy(center).negate();
+  const lod = new THREE.LOD();
+  lod.position.copy(center);
+  lod.addLevel(mesh, 0);
+  lod.addLevel(new THREE.Object3D(), view);
+  return lod;
 }

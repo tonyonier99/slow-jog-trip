@@ -79,6 +79,19 @@ export function lowBarsSegment([a, b]) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 171 條「白色玻璃樓前草坡」。
+export function bermPieces({ from, to, offset: [near, far], rise: [low, high], color }) {
+  const frame = segmentFrame([from, to]);
+  const out = [-frame.inside[0], 0, -frame.inside[1]];
+  const end = (along, sign) => metricGrid(color, [[frame.at(along, near, 0), frame.at(along, far, 0)], [frame.at(along, near, low), frame.at(along, far, high)]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
+  return [
+    metricGrid(color, [[frame.at(0, near, low), frame.at(frame.length, near, low)], [frame.at(0, far, high), frame.at(frame.length, far, high)]], [out[0], 1, out[2]]),
+    metricGrid(color, [[frame.at(0, near, 0), frame.at(frame.length, near, 0)], [frame.at(0, near, low), frame.at(frame.length, near, low)]], out),
+    end(0, -1),
+    end(frame.length, 1),
+  ];
+}
+
 export const pergolaPosts = ({ from, to }) => {
   const frame = segmentFrame([from, to]);
   return steps(frame.length, PERGOLA.postEvery).flatMap((along) => [0, PERGOLA.depth].map((offset) => frame.at(along, offset, 0)));

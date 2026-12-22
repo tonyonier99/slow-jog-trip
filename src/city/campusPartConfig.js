@@ -1,12 +1,13 @@
 // 規則見 docs/技術規範.md 第 9 節第 93 條「分塊量體」：外框取自政府建物圖資（授權見 footprintConfig.js 的 credit），整棟平移對齊 OSM 外框；層數在 campusMassConfig.js。
 import { CAMPUS_LEVELS, recNorth } from "./campusMassConfig.js";
+import { EECS_RINGS } from "./eecsHallModels.js";
 
 const ring = (points) => Object.freeze(points.map((point) => Object.freeze(point)));
 const part = (name, of, points) => Object.freeze({ name, of, ring: ring(points) });
 const recPart = (name, points) => part(name, "育樂館", points.map(recNorth));
 
 export const CAMPUS_PARTS = Object.freeze([
-  part("資訊電機館西北翼", "資訊電機館", [[6.6, 161.09], [34.5, 160.65], [34.7, 176.7], [6.8, 177.5]]),
+  part("資訊電機館西北翼", "資訊電機館", EECS_RINGS.wing),
   part("忠勤樓北段", "忠勤樓", [[-199.3, 193.4], [-204.6, 193.5], [-204.8, 189.3], [-212.2, 189.5], [-212.3, 186.8], [-212.5, 182.5], [-223.3, 182.9], [-223.3, 183.4], [-226.3, 183.9], [-226.4, 183.9], [-227.8, 184.1], [-228.6, 184.1], [-229.6, 184.0], [-230.6, 184.0], [-231.1, 184.0], [-233.8, 183.7], [-233.8, 183.2], [-244.6, 183.6], [-244.5, 188.0], [-244.4, 190.6], [-251.9, 190.9], [-251.7, 195.1], [-257.0, 195.3], [-257.2, 191.0], [-254.5, 190.8], [-254.6, 188.7], [-257.2, 188.9], [-257.9, 168.8], [-246.4, 168.4], [-240.2, 168.2], [-239.9, 178.0], [-217.5, 177.3], [-217.8, 167.5], [-200.1, 166.9], [-199.5, 186.9], [-202.2, 187.0], [-202.1, 189.2], [-199.4, 189.1]]),
   part("忠勤樓北弧", "忠勤樓", [[-217.8, 167.5], [-217.5, 177.3], [-239.9, 178.0], [-240.2, 168.2], [-240.2, 167.8], [-239.2, 167.5], [-238.1, 167.1], [-236.8, 166.7], [-235.7, 166.4], [-235.2, 166.2], [-234.3, 166.1], [-233.4, 165.9], [-232.5, 165.7], [-231.7, 165.5], [-231.0, 165.5], [-229.8, 165.4], [-228.9, 165.3], [-228.2, 165.3], [-227.2, 165.3], [-226.1, 165.4], [-224.7, 165.6], [-223.9, 165.7], [-222.9, 165.9], [-221.9, 166.1], [-220.1, 166.5], [-217.8, 167.1]]),
   part("忠勤樓西塔", "忠勤樓", [[-244.1, 199.3], [-253.5, 199.7], [-256.9, 199.8], [-258.5, 199.9], [-258.7, 195.3], [-257.0, 195.3], [-251.7, 195.1], [-251.9, 190.9], [-244.4, 190.6]]),
@@ -20,7 +21,7 @@ export const CAMPUS_PARTS = Object.freeze([
 
 export const PART_ADDITIONS = Object.freeze(CAMPUS_PARTS.map(({ name, ring: outline }) => Object.freeze({ name, use: "university", levels: CAMPUS_LEVELS[name], over: true, ring: outline })));
 
-const SHARED = Object.freeze(["wall", "walls", "tone", "tones", "window", "detail", "grille", "shop", "corridor", "spandrels", "pilasters", "roof", "clutter"]);
+const SHARED = Object.freeze(["wall", "walls", "tone", "tones", "window", "detail", "grille", "shop", "corridor", "spandrels", "pilasters", "roof", "clutter", "ownFaces"]);
 const plainOf = (look, name) => Object.freeze({ ...Object.fromEntries(SHARED.filter((key) => key in look).map((key) => [key, look[key]])), name });
 
 export function partLooks(looks) {

@@ -1,135 +1,107 @@
-import { R, bars, faceBox, spans, steps } from "./recHallKit.js";
+import { R, SKIN, bars, faceBox, prism, rows, spans, steps } from "./recHallKit.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（北面與西面）。
-const SKIN = 0.03;
+// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（三面共用的外廊、屋簷與西面一樓）。
+const shifted = (t, back) => [back + t[0], back + t[1]];
 
-function band(face, { y, out, joint, jointOut = out + 0.1 }, range) {
-  const cuts = steps(range, R.every);
-  const panels = spans(cuts).map(([a, b]) => faceBox(face, "recPanel", [a + joint / 2, b - joint / 2], y, [0, out]));
-  const joints = cuts.map((s) => faceBox(face, "recWhite", [s - joint / 2, s + joint / 2], [y[0] - 0.05, y[1] + 0.05], [0, jointOut]));
-  return [...panels, ...joints];
-}
-
-function shop([x0, x1]) {
-  const { glass, sign, mullion, bar } = R.north.shop;
+function galleryPieces({ face, span, y: [y0, y1], lean, joints, look }) {
+  const { thick, fin, proud, cap, spill } = R.band;
+  const cuts = [span[0] + fin / 2, ...joints, span[1] - fin / 2];
+  const leaf = [[lean - thick, y0], [lean, y0], [0, y1], [-thick, y1]];
+  const post = [[lean - thick - proud, y0 - spill], [lean + proud, y0 - spill], [proud, y1 + spill], [-thick - proud, y1 + spill]];
   return [
-    faceBox("north", "recGlass", [x0, x1], glass, [0, SKIN]),
-    ...bars("north", "recFrame", [x0, x1], glass, [SKIN, SKIN + 0.04], mullion, bar),
-    faceBox("north", "recFrame", [x0, x1], [glass[1], glass[1] + bar], [0, SKIN + 0.04]),
-    faceBox("north", "recRed", [x0, x1], sign, [0, 0.12]),
+    ...spans(cuts).flatMap(([a, b]) => [...prism(face, look, [a + fin / 2, b - fin / 2], leaf), faceBox(face, "recEave", [a + fin / 2, b - fin / 2], [y1, y1 + cap / 2], [-thick - cap / 2, cap / 2])]),
+    ...cuts.flatMap((s) => prism(face, "recFin", [s - fin / 2, s + fin / 2], post)),
   ];
 }
 
-function grid([x0, x1]) {
-  const { y, cols, rows, shutter, bar } = R.north.grid;
-  const across = steps([x0, x1], (x1 - x0) / cols);
-  const down = steps(y, (y[1] - y[0]) / rows);
+function northBeams() {
+  const { y, t, thick } = R.beams.north;
+  return t.map((at) => faceBox("north", "recSoffit", R.galleries[0].span, y, [at - thick / 2, at + thick / 2]));
+}
+
+export function galleries() {
+  return [...R.galleries.flatMap(galleryPieces), ...R.decks.map(({ face, s, y, t }) => faceBox(face, "recSoffit", s, y, t)), ...northBeams()];
+}
+
+function eaveOn(face) {
+  const { s, profile, inner, beam, rafter } = R.eave;
+  const wall = face === "west" ? -R.hallRoof.x[0] : R.hallRoof.x[1] - R.size[0];
   return [
-    faceBox("north", "recBeige", [x0 - 0.3, x1 + 0.3], [0, R.north.band.y[0]], [0, 0.02]),
-    faceBox("north", "recGlass", [x0, x1], y, [0.02, 0.04]),
-    ...across.map((s) => faceBox("north", "recFrame", [s - bar / 2, s + bar / 2], y, [0.04, 0.08])),
-    ...down.map((h) => faceBox("north", "recFrame", [x0, x1], [h - bar / 2, h + bar / 2], [0.04, 0.08])),
-    faceBox("north", "recOrange", [x0, x1], shutter, [0.02, 0.1]),
+    ...prism(face, "recEave", s, profile),
+    ...prism(face, "recEave", s, [[inner.t, inner.y[0]], [inner.t, inner.y[1]], [wall, inner.y[1] + inner.rise], [wall, inner.y[0] + inner.rise]]),
+    faceBox(face, "recCream", s, beam.y, beam.t),
+    ...bars(face, "recFin", s, rafter.y, [inner.t, profile[0][0]], rafter.every, rafter.wide),
   ];
 }
 
-function door([x0, x1]) {
-  const { y, recess } = R.north.door;
-  return [faceBox("north", "recDark", [x0, x1], y, [0, SKIN]), faceBox("north", "recGrille", [x0 + recess, x1 - recess], [y[0], y[1] - 0.15], [SKIN, SKIN + 0.02])];
+function postsOn(face) {
+  const { radius, t, top, at } = R.posts;
+  return at.map((s) => faceBox(face, "recSteel", [s - radius, s + radius], [0, top], [t - radius, t + radius]));
 }
 
-function vent([x0, x1]) {
-  const { y, size, gap } = R.north.vent;
-  const mid = (x0 + x1) / 2;
-  return [-1, 1].map((side) => faceBox("north", "recGrille", [mid + (side * gap) / 2 - size / 2, mid + (side * gap) / 2 + size / 2], y, [0, 0.05]));
-}
+export const eaves = () => [...eaveOn("west"), ...eaveOn("east"), ...postsOn("west")];
 
-function stairBlock([x0, x1], rise) {
-  const { top, steps: count, out, slab, look } = R.north.stair;
-  const [run, lift] = [(x1 - x0) / count, top / count];
-  return Array.from({ length: count }, (_, index) => {
-    const x = rise > 0 ? x0 + index * run : x1 - (index + 1) * run;
-    const tread = (index + 1) * lift;
-    return faceBox("north", look, [x, x + run], [Math.max(0, tread - lift - slab), tread], [0, out]);
-  });
-}
-
-const GROUND_KINDS = Object.freeze({ shop: (item) => shop(item.x), grid: (item) => grid(item.x), door: (item) => door(item.x), vent: (item) => vent(item.x), stair: (item) => stairBlock(item.x, item.rise) });
-
-function northUpper() {
-  const { seams, seam, grilles, pipes, pipe } = R.north.upper;
-  const [x0, x1] = R.hallRoof.x;
-  const wall = -R.hallRoof.z[0];
-  const top = R.hallRoof.eave;
-  const low = R.north.band.y[1];
+function upperBay(face, start) {
+  const { back, bay, window: { inset, y, every, bar, head }, pier, unit } = R.upper;
+  const [a, b] = [start + inset[0], start + bay - inset[1]];
+  const front = shifted([SKIN, SKIN * 2 + 0.04], back);
   return [
-    ...bars("north", "recPanel", [x0, x1], [low, top], [wall, wall + 0.04], seams, seam),
-    ...grilles.flatMap(({ x, y }) => [faceBox("north", "recGrille", x, y, [wall, wall + 0.12]), ...steps(y, 0.18).map((h) => faceBox("north", "recDark", x, [h - 0.025, h + 0.025], [wall + 0.12, wall + 0.14]))]),
-    ...pipes.map((x) => faceBox("north", "recPanel", [x - pipe / 2, x + pipe / 2], [low, top], [wall + 0.04, wall + 0.04 + pipe])),
+    faceBox(face, "recGlass", [a, b], y, shifted([0, SKIN], back)),
+    ...bars(face, "recFrame", [a, b], y, front, every, bar),
+    ...rows(face, "recFrame", [a, b], [y[0], head, y[1]], front, bar),
+    faceBox(face, "recCream", [start - pier.wide / 2, start + pier.wide / 2], [R.decks[1].y[1], R.eave.beam.y[1]], shifted([0, pier.out], back)),
+    faceBox(face, "recFin", [start + unit.at - unit.size / 2, start + unit.at + unit.size / 2], unit.y, shifted([0, unit.out], back)),
   ];
 }
 
-export function northPieces() {
-  return [...band("north", R.north.band, R.north.band.x), ...R.north.ground.flatMap((item) => GROUND_KINDS[item.kind](item)), ...northUpper()];
+export function upperWall(face) {
+  const { span, bay } = R.upper;
+  const count = Math.floor((span[1] - span[0]) / bay);
+  return Array.from({ length: count }, (_, index) => span[0] + index * bay).flatMap((start) => upperBay(face, start));
 }
 
-function westBay([a, b], index) {
-  const { dado, glass, sign, doors } = R.west;
-  const [s0, s1] = [a + 0.3, b - 0.3];
-  const mid = (a + b) / 2;
-  const doorway = doors.includes(index) ? [faceBox("west", "recDark", [mid - 0.9, mid + 0.9], [0, 2.6], [SKIN, SKIN + 0.03])] : [];
-  return [
-    faceBox("west", "recBrick", [s0, s1], [0, dado], [0, 0.05]),
-    faceBox("west", "recGlass", [s0, s1], glass, [0, SKIN]),
-    ...bars("west", "recFrame", [s0, s1], glass, [SKIN, SKIN + 0.04], R.west.upper.mullion, R.west.upper.bar),
-    faceBox("west", "recWhite", [mid - sign.wide / 2, mid + sign.wide / 2], sign.y, [SKIN + 0.04, sign.out + 0.04]),
-    ...doorway,
-  ];
+const w = (look, s, y, t) => faceBox("west", look, s, y, shifted(t, R.west.back));
+const FRONT = [SKIN, SKIN + 0.05];
+const westBars = (look, s, y, every, bar) => bars("west", look, s, y, shifted(FRONT, R.west.back), every, bar);
+const westRows = (look, s, heights, bar) => rows("west", look, s, heights, shifted(FRONT, R.west.back), bar);
+
+function windowAt(s) {
+  const { dado, y, every, bar, head } = R.west.window;
+  return [w("recBrick", s, dado, [0, 0.08]), w("recGlass", s, y, [0, SKIN]), ...westBars("recFrame", s, y, every, bar), ...westRows("recFrame", s, [y[0], head, y[1]], bar)];
 }
 
-function westEave() {
-  const { y, out } = R.west.eave;
-  const range = R.west.z;
-  const cuts = steps(range, R.every);
-  const { radius } = R.west.columns;
-  return [
-    faceBox("west", "recPanel", range, [y[0], y[0] + 0.1], [0, out]),
-    faceBox("west", "recWhite", range, y, [out - 0.18, out]),
-    ...cuts.map((s) => faceBox("west", "recWhite", [s - radius, s + radius], [0, y[0]], [R.west.columns.out - radius, R.west.columns.out + radius])),
-  ];
+function doorAt(s) {
+  const { top, light } = R.west.door;
+  return [w("recWood", s, [0.05, top], [0, 0.05]), w("recGlass", s, light, [0, SKIN])];
 }
 
-function westUpperBay([a, b]) {
-  const { y, door: [d0, d1], window: { inset, y: wy, every, bar } } = R.west.upper;
-  const [w0, w1] = [a + inset[0], b - inset[1]];
-  return [
-    faceBox("west", "recDark", [a + d0, a + d1], [y[0], y[1] - 0.25], [SKIN, SKIN * 2]),
-    faceBox("west", "recGlass", [w0, w1], wy, [SKIN, SKIN * 2]),
-    ...bars("west", "recFrame", [w0, w1], wy, [SKIN * 2, SKIN * 2 + 0.04], every, bar),
-  ];
+function doorsAt([a, b]) {
+  const { top } = R.west.door;
+  const { y, bar } = R.west.window;
+  const third = (b - a) / 3;
+  return [...windowAt([a, a + third]), ...windowAt([b - third, b]), w("recGlass", [a + third, b - third], [0.1, y[1]], [0, SKIN]), ...westBars("recWood", [a + third, b - third], [0.1, y[1]], third / 2, bar * 1.6), ...westRows("recWood", [a + third, b - third], [0.75, top], bar * 1.6)];
 }
 
-function westRail() {
-  const { rail } = R.west.upper;
-  const range = R.west.z;
-  return [
-    faceBox("west", "recGrille", range, [rail.y[1] - rail.top, rail.y[1]], rail.t),
-    ...bars("west", "recGrille", range, rail.y, rail.t, rail.every, rail.post),
-  ];
+function entranceAt([a, b]) {
+  const { side, top, head, block } = R.west.entrance;
+  const inner = [a + side, b - side];
+  const cells = [[a, a + side], [b - side, b]].flatMap(([p, q]) => [w("recWhite", [p, q], [0.1, head], [0, 0.12]), ...steps([0.4, top], 0.5).map((y) => w("recGlass", [(p + q - block) / 2, (p + q + block) / 2], [y, y + block], [0.12, 0.14]))]);
+  return [...cells, w("recDark", inner, [0.05, top], [0, SKIN]), w("recGlass", inner, [top, head], [0, SKIN]), ...westRows("recFrame", inner, [top, head], 0.08), ...westBars("recFrame", inner, [0.05, head], (inner[1] - inner[0]) / 2, 0.07)];
+}
+
+function shutterAt(s) {
+  const { y, every, bar } = R.west.shutter;
+  return [w("recShutter", s, y, [0, 0.06]), ...rows("west", "recSteel", s, steps(y, every), shifted([0.06, 0.08], R.west.back), bar)];
+}
+
+const WEST_KINDS = Object.freeze({ window: windowAt, door: doorAt, doors: doorsAt, entrance: entranceAt, shutter: shutterAt, brick: (s) => [w("recBrick", s, [0.05, 2.9], [0, 0.06])] });
+
+function boardAt({ s: [a, b], look }) {
+  const { y: [y0, y1], t, rim } = R.west.board;
+  return [faceBox("west", "recFin", [a, b], [y0, y1], t), faceBox("west", look, [a + rim, b - rim], [y0 + rim, y1 - rim], [t[1], t[1] + 0.02])];
 }
 
 export function westPieces() {
-  const cuts = steps(R.west.z, R.every);
-  const { upper } = R.west;
-  return [
-    ...spans(cuts).flatMap(westBay),
-    ...cuts.map((s) => faceBox("west", "recWhite", [s - 0.25, s + 0.25], [0, R.west.band.y[0]], [0, 0.12])),
-    ...band("west", R.west.band, R.west.z),
-    faceBox("west", "recPanel", R.west.z, upper.y, [0, SKIN]),
-    ...spans(cuts).flatMap(westUpperBay),
-    ...bars("west", "recWhite", R.west.z, upper.y, [SKIN, SKIN * 2 + 0.05], R.every, upper.bar),
-    ...westRail(),
-    ...westEave(),
-  ];
+  const { ground, boards, skirting } = R.west;
+  return [...ground.flatMap(({ kind, s }) => WEST_KINDS[kind](s)), ...boards.flatMap(boardAt), w("recDark", [R.north.back, R.south.span[0]], [0, skirting], [0, 0.02]), ...upperWall("west")];
 }
-

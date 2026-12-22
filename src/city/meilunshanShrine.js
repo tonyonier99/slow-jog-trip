@@ -9,7 +9,7 @@ export const SHRINE = Object.freeze({
   // 第 165 條：正面改朝東南、面向下停車場（照 C17～C20；原本朝西南對牌樓）。
   front: point(0.59, 0.81),
   // 見 docs/技術規範.md 第 9 節第 174 條。
-  hallFit: Object.freeze({ width: 15.5 }),
+  hallFit: Object.freeze({ width: 12.5 }),
   plaza: closed([-99.6, 51.1], [-86.4, 71], [-103.8, 82.6], [-117, 62.7]),
   lowerLot: closed([-86.9, 84.3], [-76, 76.8], [-63.6, 94.7], [-75.2, 102.3]),
   // 見 docs/技術規範.md 第 9 節第 170、174 條。

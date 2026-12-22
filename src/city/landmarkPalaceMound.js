@@ -149,6 +149,13 @@ function flights(M, floor, front) {
   ];
 }
 
+// mound.side：台基側面一道窄石階（見 docs/技術規範.md 第 9 節第 174 條）；沒設定不畫。
+function sideFlight(M, [hx], floor) {
+  const S = M.side;
+  if (!S) return [];
+  return stairs(P.paint[S.paint] ?? P.paint.base, S, floor, 0).map((item) => posed(item, { yaw: (S.sign * Math.PI) / 2, at: [S.sign * hx, 0, S.at] }));
+}
+
 export function mound(platform, floor) {
   const M = P.mound;
   const { top, base } = moundToe(platform, floor);
@@ -156,6 +163,7 @@ export function mound(platform, floor) {
     box(P.paint.base, [platform[0] * 2, M.curb, platform[1] * 2], [0, top, 0]),
     ...slopes(P.paint.mound, platform, base, [-M.sink, top], moundOpening(M) / 2),
     ...flights(M, floor, platform[1]),
+    ...sideFlight(M, platform, floor),
     ...(M.landing ? [] : balustrade(M, floor, platform[1], moundReach(M))),
   ];
 }

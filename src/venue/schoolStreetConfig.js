@@ -99,7 +99,8 @@ export const SCHOOL_STREET = Object.freeze({
     poleBoards: list({ at: at(103.9, -284.6), yaw: -1.377 }, { at: at(84.4, -259.7), yaw: -0.67 }),
     bollards: list({ from: at(60.66, -209.91), to: at(58.7, -211.48) }),
     tactile: Object.freeze([line([44.75, -190.34], [85.45, -241.44])]),
-    tins: Object.freeze([line([246.28, -311.42], [262.77, -331.52]), line([-116.22, 70.36], [-92.67, 88.87], [-49.62, 123.15], [-49.63, 128.82], [-73.13, 147.47], [-78.55, 140.25])]),
+    // 第一條見 docs/技術規範.md 第 9 節第 171 條「H02 巷子加寬」。
+    tins: Object.freeze([line([244.5, -312.88], [260.99, -332.98]), line([-116.22, 70.36], [-92.67, 88.87], [-49.62, 123.15], [-49.63, 128.82], [-73.13, 147.47], [-78.55, 140.25])]),
     tinSheets: Object.freeze(["tinCream", "tinGreen"]),
     palmPits: Object.freeze({ rows: Object.freeze([0, 1]), yaw: -0.749 }),
   }),

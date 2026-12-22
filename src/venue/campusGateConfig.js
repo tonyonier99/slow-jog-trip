@@ -7,6 +7,7 @@ import { PLAZA_SITES } from "./campusPlazaConfig.js";
 import { MEILUN_CAMPUS_SITES } from "./meilunCampusDress.js";
 import { EDGING_SITES } from "./campusEdgingConfig.js";
 import { REC_HALL } from "./recHallConfig.js";
+import { BUSINESS_SITES } from "./businessYard.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -62,7 +63,8 @@ export const GUARD_BOOTH = Object.freeze({
 
 // 見 docs/技術規範.md 第 9 節第 80 條：西門南側是灰色平頂警衛亭（2025-10 街景），尺寸照照片目測。
 // 見 docs/技術規範.md 第 9 節第 172 條「警衛亭」。
-export const GUARD_BOOTH_WEST = Object.freeze({ ...GUARD_BOOTH, size: Object.freeze([8.0, 6.0]), base: 0.95, glass: 1.45, band: 0.7, pane: 1.3, roof: Object.freeze({ out: 0.65, thick: 0.2 }), canopy: null, wall: "ashlar" });
+// 見 docs/技術規範.md 第 9 節第 182 條「西門警衛亭」。
+export const GUARD_BOOTH_WEST = Object.freeze({ ...GUARD_BOOTH, size: Object.freeze([10.0, 6.0]), base: 0.85, glass: 1.35, band: 1.05, frame: 0.38, pane: 2.0, transom: null, roof: Object.freeze({ out: 0.12, thick: 0.14, look: "boothStone" }), canopy: null, wall: "boothStone", frameLook: "boothStone" });
 
 export const BOOTH_STYLES = Object.freeze({ north: GUARD_BOOTH, west: GUARD_BOOTH_WEST });
 
@@ -116,6 +118,7 @@ export const CAMPUS_GATES = Object.freeze({
       ...EDGING_SITES.map(site),
       // 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
       site({ recHalls: Object.freeze([REC_HALL.spot]) }),
+      ...BUSINESS_SITES.map(site),
     ]),
   }),
   meilun: Object.freeze({

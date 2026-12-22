@@ -1,4 +1,5 @@
 // 規則見 docs/技術規範.md 第 9 節第 60 條（逢甲夜市街景：攤位、招牌、燈、人潮）。
+import { MOS_STALL_KEEP_OUT } from "../venue/mosGateConfig.js";
 import { WEST_STALL_KEEP_OUT } from "../venue/westGateConfig.js";
 const list = (...items) => Object.freeze(items);
 const shop = (name, item, price) => Object.freeze({ name, item, price });
@@ -102,7 +103,7 @@ export const MARKET = Object.freeze({
   fengchia: Object.freeze({
     streets: list("文華路", "逢甲路", "文華路138巷", "文華路162巷"),
     stallStreets: list("文華路", "逢甲路"),
-    stallKeepOut: WEST_STALL_KEEP_OUT,
+    stallKeepOut: list(...WEST_STALL_KEEP_OUT, ...MOS_STALL_KEEP_OUT),
     facing: Object.freeze({ reach: 14, probe: 2, clear: 2.5, minEdge: 3, step: 0.5 }),
     food: FOOD,
     goods: GOODS,

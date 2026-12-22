@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
 import { CITY, FACADE } from "./cityConfig.js";
 import { WALL_STREAK } from "./facadeMaterial.js";
+import { TRIM_STREAK } from "./facadeWeather.js";
 import { HALL_WEAR } from "./campusSkinConfig.js";
 
 const f = (value) => Number(value).toFixed(5);
@@ -12,6 +13,9 @@ const FRAME_LINE = "vec3 frame = mix(vec3(0.16), vec3(0.78), mod(vWindow.z, 2.0)
 
 // 見 docs/技術規範.md 第 9 節第 95 條「一樓貼圖不拉伸」：牆的貼圖、磁磚分割與表面顆粒用換算後的實際高度（頂點 y），樓層線、窗仍用 vWall；沒換算的牆 y 與 uv 相同，結果不變。
 const VERTEX_HEAD = "varying float vSkinY;";
+// 見 docs/技術規範.md 第 9 節第 184 條「第二輪：零件磚縫」：零件沒有牆面座標，磚縫的橫向座標取面朝向的那一軸。
+const VERTEX_SIDE_HEAD = "varying float vSkinU;";
+const VERTEX_SIDE_BODY = "vSkinU = abs(normal.x) > abs(normal.z) ? transformed.z : transformed.x;";
 const VERTEX_BODY = `vSkinY = transformed.y;
 if (aFacade.x > 0.0) {
   float skinRise = (transformed.y - uv.y) * uTile;
@@ -52,10 +56,27 @@ float skinPipe(float x, float bayWidth, float every, float width) {
 }
 `;
 
+// 見 docs/技術規範.md 第 9 節第 184 條「第二輪：零件磚縫」：方磚（tile.bold）遠看磚縫至少留 wide 個取樣寬，格子縮到 fade 以內才淡掉。
+const BLOCKS = `
+vec3 skinBlocks(vec3 col, vec2 uv, vec2 size, float joint, float grout, float tone, vec3 bold) {
+  vec2 l = fract(uv / size) * size;
+  float aa = max(length(fwidth(uv)) * 0.5, 0.0004);
+  vec2 d = min(l, size - l);
+  float wide = max(joint, aa * bold.x);
+  float line = 1.0 - smoothstep(wide - aa, wide + aa * 0.5, min(d.x, d.y));
+  float seen = 1.0 - smoothstep(bold.y, bold.z, aa / size.y);
+  line = mix(4.0 * joint / size.y, line, seen);
+  col *= mix(1.0, mix(1.0 - tone, 1.0 + tone, skinHash(floor(uv / size))), seen);
+  return mix(col, col * grout, min(line, 1.0));
+}`;
+const tiled = (from, u, { size, joint, grout, tone, offset, bold }) => (bold
+  ? `skinBlocks(${from}, vec2(${u}, vSkinY), vec2(${f(size[0])}, ${f(size[1])}), ${f(joint)}, ${f(grout)}, ${f(tone)}, vec3(${bold.map(f).join(", ")}))`
+  : `skinTiles(${from}, vec2(${u}, vSkinY), vec2(${f(size[0])}, ${f(size[1])}), ${f(joint)}, ${f(grout)}, ${f(tone)}, ${f(offset)})`);
+
 const matchOf = (skin) => skin.tones.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");
 
 const tilePart = ({ tile }) =>
-  tile ? `c = skinTiles(c, vec2(vWall.x, vSkinY), vec2(${f(tile.size[0])}, ${f(tile.size[1])}), ${f(tile.joint)}, ${f(tile.grout)}, ${f(tile.tone)}, ${f(tile.offset)});` : "";
+  tile ? `c = ${tiled("c", "vWall.x", tile)};` : "";
 
 const bandPart = ({ band }) =>
   band ? `c = mix(c, ${v3(band.color)} * mix(${f(band.shade)}, 1.0, step(${f(band.height * 0.25)}, sy)), step(sy, ${f(band.height)}) * step(${LEVEL} * 0.5, vWall.y) * step(vWall.y, top));` : "";
@@ -116,7 +137,14 @@ function caseOf(skin) {
 }
 
 // 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：CITY.hallModelLifts 給沒有牆面座標的零件（柱、上框）認色提亮；沒設不產生。
-const modelCase = ({ tones, lift }) => `if (${matchOf({ tones })}) skinLift = ${f(lift)};`;
+const partTile = ({ base, tile }) => `
+    diffuseColor.rgb = ${tiled(v3(base), "vSkinU", tile)};
+    skinHit = 1.0;
+    ${sunPart()}`;
+const modelCase = (part) => `if (${matchOf(part)}) {
+    skinLift = ${f(part.lift)};${part.tile ? partTile(part) : ""}
+  }`;
+const PART_TILES = Boolean(CITY.hallModelLifts?.some(({ tile }) => tile));
 const modelPart = (lifts) => (lifts?.length ? `else {\n  ${lifts.map(modelCase).join(" else ")}\n}` : "");
 
 const body = (skins) => `
@@ -130,12 +158,13 @@ if (vFacade.x > 0.0) {
 const LIFT = "diffuseColor.rgb *= mix(skinLift, 1.0, facadeGlass);";
 
 // 見 docs/技術規範.md 第 9 節第 145 條「白牆直條紋」。
-const softStreak = (fragment) => injectInstead(fragment, WALL_STREAK, `mix(1.0, ${f(HALL_WEAR.streakShare)}, skinHit) * ${WALL_STREAK}`);
+const softened = (fragment, streak) => injectInstead(fragment, streak, `mix(1.0, ${f(HALL_WEAR.streakShare)}, skinHit) * ${streak}`);
+const softStreak = (fragment) => (PART_TILES ? softened(softened(fragment, WALL_STREAK), TRIM_STREAK) : softened(fragment, WALL_STREAK));
 
 function withSkins(material, skins) {
   return extendShader(material, "campus-skins", (shader) => {
-    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
-    let fragment = injectAfter(shader.fragmentShader, "#include <common>", HEAD);
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", PART_TILES ? `${VERTEX_HEAD}\n${VERTEX_SIDE_HEAD}` : VERTEX_HEAD), "#include <begin_vertex>", PART_TILES ? `${VERTEX_BODY}\n${VERTEX_SIDE_BODY}` : VERTEX_BODY);
+    let fragment = injectAfter(shader.fragmentShader, "#include <common>", PART_TILES ? `${VERTEX_SIDE_HEAD}${HEAD}${BLOCKS}` : HEAD);
     fragment = injectAfter(fragment, "#include <color_fragment>", body(skins));
     fragment = injectInstead(fragment, FRAME_LINE, `${FRAME_LINE}\nif (skinFrame.x >= 0.0) frame = skinFrame;`);
     fragment = softStreak(injectAfter(fragment, "#include <alphahash_fragment>", LIFT));

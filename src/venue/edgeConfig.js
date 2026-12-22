@@ -202,7 +202,8 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([0, -120.6]), to: Object.freeze([-25, -87.6]), every: 7, scale: 1.1, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([4.7, -116.9]), to: Object.freeze([-20.3, -83.9]), every: 8, scale: 1.2, fullOnly: true, kit: "banyan" }),
         Object.freeze({ from: Object.freeze([20.2, -118.4]), to: Object.freeze([60, -85]), every: 8 }),
-        Object.freeze({ from: Object.freeze([105.5, -252.5]), to: Object.freeze([105.6, -252.6]), every: 5, scale: 1.6 }),
+        // 見 docs/技術規範.md 第 9 節第 171 條「校門內那棵樹」。
+        Object.freeze({ from: Object.freeze([121.5, -253.5]), to: Object.freeze([121.6, -253.6]), every: 5, scale: 1.2 }),
         // 見 docs/技術規範.md 第 9 節第 166 條「分隔島」。
         Object.freeze({ from: Object.freeze([66.8, -237.1]), to: Object.freeze([81.4, -255.6]), every: 6, scale: 1.6, kit: "spread" }),
         // 見 docs/技術規範.md 第 9 節第 166 條「民權路對面舊宿舍」（路樹擋住宿舍群，位置推測）。
@@ -255,6 +256,8 @@ export const EDGE = Object.freeze({
         Object.freeze({ from: Object.freeze([109.5, -270.6]), to: Object.freeze([129.4, -295.6]), every: 1.1, scale: 1.4 }),
         Object.freeze({ from: Object.freeze([111.4, -270.2]), to: Object.freeze([133.6, -298.8]), every: 1.6, scale: 1.25, fullOnly: true }),
         Object.freeze({ from: Object.freeze([77.4, -228.5]), to: Object.freeze([96.6, -253.2]), every: 1.5, scale: 1.3 }),
+        // 見 docs/技術規範.md 第 9 節第 171 條「白色玻璃樓前草坡」。
+        Object.freeze({ from: Object.freeze([295.54, -243.77]), to: Object.freeze([281.95, -229.1]), every: 2.5, scale: 1.3, fullOnly: true }),
         Object.freeze({ from: Object.freeze([71, -236.5]), to: Object.freeze([80, -248]), every: 2.4, scale: 1.2, fullOnly: true }),
         Object.freeze({ from: Object.freeze([167.1, -284.7]), to: Object.freeze([156.4, -271.7]), every: 1.4, scale: 1.1 }),
         Object.freeze({ from: Object.freeze([-35.0, -78.4]), to: Object.freeze([-19.0, -98.8]), every: 0.8, scale: 0.95 }),

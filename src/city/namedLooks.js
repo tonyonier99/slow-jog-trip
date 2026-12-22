@@ -1,35 +1,18 @@
 // 出處：docs/技術規範.md 第 9 節第 25、29、30、32、60、79、80 條（操場周邊建築照實景照片；人文、電通、資電三棟搬到 campusHallLooks.js）。
-import { lifted } from "./campusMassConfig.js";
-import { SCIENCE_EXTRA } from "./campusHallModels.js";
+import { CAMPUS_LEVELS } from "./campusMassConfig.js";
+import { SCIENCE_NAME, SCIENCE_RING, SCIENCE_TAKES } from "./scienceHallConfig.js";
+import { SCIENCE_MODELS } from "./scienceHallModels.js";
 
 const look = (spec) => Object.freeze(spec);
 
 const FENGCHIA_BRICK = 0x9b4b3b;
-const FENGCHIA_TEAL = 0x2f9c8c;
-const SCIENCE_CORRIDOR_GLASS = 0x46595a;
-const FENGCHIA_MAROON = 0x7a3a30;
-const FENGCHIA_SILL = 0x5a2e27;
 const MEILUN_TEAL = 0x4fc4c4;
+const SCIENCE_TONE = 0xebe4d0;
 
 export const NAMED_LOOKS = Object.freeze({
   fengchia: Object.freeze([
-    look({
-      name: "理學大樓",
-      shop: false,
-      tone: 0xebe4d0,
-      wall: "white_stucco_02",
-      corridor: true,
-      corridorAt: Object.freeze([-119, -17.2]),
-      railSlots: Object.freeze({ color: FENGCHIA_TEAL, every: 0.95, width: 0.55, low: 0.5, high: 0.72, proud: 0.015 }),
-      // 見 docs/技術規範.md 第 9 節第 121 條「理學走廊」：B52／B53 走廊牆是白牆開窗，整片青綠板改成深色玻璃窗（青綠只留在窗框 railSlots）。
-      panels: Object.freeze({ color: SCIENCE_CORRIDOR_GLASS, low: 0.3, high: 0.74, out: 0.04, every: 3.2, share: 0.5 }),
-      spandrels: Object.freeze({ storeys: Object.freeze([1, 2, 3, 4, 5]), color: FENGCHIA_SILL, share: 0.15, out: 0.06, away: true, under: Object.freeze({ height: 0.3, gap: 0.08, wider: 0.12 }) }),
-      stairCore: Object.freeze({ at: Object.freeze([-101.5, -17.5]), color: 0x8f918d, width: 5.4, back: 4.2, out: 2.1, above: 1.4, beyond: 0.35, opening: Object.freeze({ color: 0x25292c, size: Object.freeze([0.8, 1.1]), at: 0.3, across: 0.7, sill: 1.6, proud: 0.03 }) }),
-      eave: Object.freeze({ out: 0.9, thick: 0.28, color: 0xe9e8e2 }),
-      posts: Object.freeze({ every: 7.2, size: 0.38, color: 0xeeede8 }),
-      drips: Object.freeze({ every: 2.6, width: 0.55, length: 1.2, stain: 0.64, spread: Object.freeze([0.5, 1.5]), lift: 0.006 }),
-      models: lifted(SCIENCE_EXTRA),
-    }),
+    // 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：立面全部由 scienceHallModels.js 畫，關掉畫上去的窗、窗框、陽台、冷氣。
+    look({ name: SCIENCE_NAME, shop: false, windows: false, clutter: false, corridor: false, tone: SCIENCE_TONE, wall: "white_stucco_02", detail: Object.freeze({ balcony: 0, cooler: 0 }), models: SCIENCE_MODELS }),
     look({ name: "天主教立德中心", tone: 0xf0efea, colonnade: Object.freeze({ infill: FENGCHIA_BRICK, column: 0xf2f1ec, height: 2.9, every: 4.2, width: 0.5, out: 0.25, sill: 0.9 }) }),
   ]),
   meilun: Object.freeze([
@@ -61,4 +44,9 @@ export const NAMED_LOOKS = Object.freeze({
       }),
     }),
   ]),
+});
+
+// 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：佔原本那棟的位置（takes 認 OSM 外框第一點）。
+export const NAMED_ADDITIONS = Object.freeze({
+  fengchia: Object.freeze([Object.freeze({ name: SCIENCE_NAME, use: "university", levels: CAMPUS_LEVELS[SCIENCE_NAME], inPlace: true, takes: SCIENCE_TAKES, ring: SCIENCE_RING })]),
 });

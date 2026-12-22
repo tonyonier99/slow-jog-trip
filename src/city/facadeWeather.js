@@ -26,13 +26,15 @@ export const SILL_DRIPS = `
 }
 `;
 
+export const TRIM_STREAK = `${f(W.streakDepth)} * upright`;
+
 export const TRIM_WEATHER = `
 else {
   float faceUp = dot(normalize(vNormal), viewMatrix[1].xyz);
   diffuseColor.rgb *= mix(1.0, ${f(W.soffitShade)}, step(faceUp, -0.5));
   diffuseColor.rgb *= 1.0 - ${f(W.ledgeDirt)} * step(0.5, faceUp) * smoothstep(0.35, 0.8, vnoise(vWall.xy * 0.5 + vSeed));
   float upright = 1.0 - step(0.5, abs(faceUp));
-  diffuseColor.rgb *= 1.0 - ${f(W.streakDepth)} * upright * smoothstep(0.5, 0.88, vnoise(vec2(vWall.x * ${f(W.streakColumns)} + vSeed, vWall.y * 0.25)));
+  diffuseColor.rgb *= 1.0 - ${TRIM_STREAK} * smoothstep(0.5, 0.88, vnoise(vec2(vWall.x * ${f(W.streakColumns)} + vSeed, vWall.y * 0.25)));
   diffuseColor.rgb *= 1.0 + ${f(W.patchDepth)} * (vnoise(vWall.xy / ${f(W.patchMeters)} + vSeed * 2.0) - 0.5) * 2.0;
 }
 `;

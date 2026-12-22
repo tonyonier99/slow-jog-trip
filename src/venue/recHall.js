@@ -1,95 +1,96 @@
 import * as THREE from "three";
-import { assemble, beam, box, lathe, piece, posed, post } from "../city/landmarkParts.js";
-import { R, steps, worldOf } from "./recHallKit.js";
-import { northPieces, westPieces } from "./recHallFaces.js";
-import { clerestoryPieces, eastPieces, plainPieces, southWestPieces, stairPieces } from "./recHallEast.js";
+import { assemble, beam, box, lathe, posed, post } from "../city/landmarkParts.js";
+import { R, bars, faceBox, steps } from "./recHallKit.js";
+import { worldOf } from "./recHallPlan.js";
+import { eaves, galleries, westPieces } from "./recHallFaces.js";
+import { rootPieces } from "./recHallRoots.js";
+import { extruded, northPieces } from "./recHallNorth.js";
+import { eastPieces, southPieces, stairPieces } from "./recHallEast.js";
 
 // 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
 const [WIDE, DEEP] = R.size;
 const span = ([a, b]) => [Math.abs(b - a), (a + b) / 2];
 
-function massPieces() {
-  return R.masses.map(({ x, z, top, look }) => {
-    const [[wx, cx], [wz, cz]] = [span(x), span(z)];
-    return box(look, [wx, top, wz], [cx, 0, cz]);
-  });
+function slab(look, x, [y0, y1], z) {
+  const [[wx, cx], [wz, cz]] = [span(x), span(z)];
+  return box(look, [wx, y1 - y0, wz], [cx, y0, cz]);
 }
 
-const indexed = (geometry) => geometry.setIndex([...Array(geometry.getAttribute("position").count).keys()]);
-const slab = (shape, depth, z) => piece("recStucco", indexed(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).translate(0, 0, z)));
-
-function gable(z, thick) {
-  const { x: [x0, x1], eave, rise } = R.hallRoof;
-  const shape = new THREE.Shape([new THREE.Vector2(x0, eave), new THREE.Vector2(x1, eave), new THREE.Vector2((x0 + x1) / 2, eave + rise)]);
-  return slab(shape, thick, z);
-}
+const massPieces = () => R.masses.map(({ x, z, y, look }) => slab(look, x, y, z));
 
 function hallRoofPieces() {
   const { x: [x0, x1], z: [z0, z1], eave, rise, over, thick, fascia } = R.hallRoof;
   const ridge = (x0 + x1) / 2;
   const [length, mid] = [z1 - z0 + over * 2, (z0 + z1) / 2];
   const slope = rise / (ridge - x0);
-  const edge = (x) => [x, eave - over * slope, mid];
+  const edge = (x) => [x, eave - over * slope + thick / 2, mid];
   const top = [ridge, eave + rise + thick / 2, mid];
+  const gable = [[x0, eave], [x1, eave], [ridge, eave + rise]];
   return [
     beam("recRoof", edge(x0 - over), top, [length, thick]),
     beam("recRoof", edge(x1 + over), top, [length, thick]),
-    ...[x0 - over, x1 + over].map((x) => box("recWhite", [0.12, fascia, length], [x, eave - over * slope - fascia / 2, mid])),
-    gable(z0, 0.3),
-    gable(z1 - 0.3, 0.3),
+    ...[x0 - over, x1 + over].flatMap((x) => [z0 - over, z1 + over].map((z) => beam("recBlue", [x, eave - over * slope, z], [ridge, eave + rise, z], [0.1, fascia]))),
+    extruded("recMetal", gable, [z0, z0 + 0.3]),
+    extruded("recMetal", gable, [z1 - 0.3, z1]),
   ];
 }
 
-function parapetPieces() {
-  const { x, z, top } = R.masses[1];
-  const { height, thick } = R.parapet;
-  const [[wx, cx], [wz, cz]] = [span(x), span(z)];
-  return [
-    ...[z[0], z[1]].map((edge) => box("recWhite", [wx, height, thick], [cx, top, edge])),
-    ...[x[0], x[1]].map((edge) => box("recWhite", [thick, height, wz], [edge, top, cz])),
-  ];
+function headPieces() {
+  const { z, low, outer, inner, look } = R.heads;
+  const [x0, x1] = R.hallRoof.x;
+  return [[0, x0], [WIDE, x1]].map(([side, hall]) => extruded(look, [[side, low], [hall, low], [hall, inner], [side, outer]], z));
 }
 
-function westRoofPieces() {
-  const { y, out, top, skylight } = R.west.eave;
-  const [z0, z1] = R.west.z;
-  const inner = R.hallRoof.x[0];
-  const [low, high] = [[-out, y[1], (z0 + z1) / 2], [inner, top, (z0 + z1) / 2]];
-  const share = 0.3;
-  const sx = low[0] + (high[0] - low[0]) * share;
-  const sy = low[1] + (high[1] - low[1]) * share;
-  const lights = Array.from({ length: Math.floor((z1 - z0) / skylight.every) }, (_, index) => z0 + (index + 0.5) * skylight.every);
-  const wall = R.masses[3].top;
-  const atWall = low[1] + ((high[1] - low[1]) * -low[0]) / (high[0] - low[0]);
-  const end = new THREE.Shape([new THREE.Vector2(0, wall), new THREE.Vector2(inner, wall), new THREE.Vector2(inner, top), new THREE.Vector2(0, atWall)]);
-  return [
-    slab(end, 0.3, z0),
-    beam("recRoof", low, high, [z1 - z0, 0.15]),
-    ...lights.map((z) => box("recSky", [skylight.size[0], skylight.rise, skylight.size[1]], [sx, sy, z])),
-  ];
+function hazePieces() {
+  const { y, out, mullion, every } = R.haze;
+  const { x: [x0, x1], z } = R.hallRoof;
+  return [["west", -x0], ["east", x1 - WIDE]].flatMap(([face, wall]) => [faceBox(face, "recHaze", z, y, [wall, wall + out]), ...bars(face, "recFin", z, y, [wall + out, wall + out + 0.03], every, mullion)]);
+}
+
+function hallRailPieces() {
+  const { z, y, every, bar } = R.hallRail;
+  const wall = -R.hallRoof.x[0];
+  const t = [wall - bar, wall];
+  return [...bars("west", "recFin", z, y, t, every, bar), faceBox("west", "recFin", z, [y[1] - bar, y[1]], t)];
 }
 
 function groundPieces() {
   const { x, z, lift } = R.pave;
-  const [[wx, cx], [wz, cz]] = [span(x), span(z)];
-  const { radius, height, rim } = R.pot;
+  const { rings, lift: high, tile } = R.deck;
+  const [north] = rings;
+  const { sides, rim } = R.pot;
   return [
-    box("recPave", [wx, lift, wz], [cx, 0, cz]),
-    ...R.pots.flatMap(({ at: [px, pz] }) => [post("recConcrete", radius, height, [px, 0, pz], 14, radius + rim), post("recSoil", radius - rim, 0.02, [px, height - 0.06, pz], 12)]),
+    slab("recPave", x, [0, lift], z),
+    ...rings.map((ring) => slab("recDeck", ring.x, [0, high], ring.z)),
+    ...R.galleries[0].joints.map((at) => slab("recTile", [at - tile / 2, at + tile / 2], [high, high + 0.006], north.z)),
+    slab("recTile", north.x, [high, high + 0.006], [north.z[0], north.z[0] + tile]),
+    ...R.pots.flatMap(({ at: [px, pz], radius, height }) => [post("recConcrete", radius, height, [px, 0, pz], sides, radius + rim), post("recSoil", radius - rim, 0.02, [px, height - 0.06, pz], sides)]),
+  ];
+}
+
+function bedPieces({ s: [s0, s1] }) {
+  const { t: [t0, t1], curb, height, fill } = R.beds;
+  const edge = (s, t) => faceBox("west", "recStone", s, [0, height], t);
+  return [
+    edge([s0, s1], [t0, t0 + curb]),
+    edge([s0, s1], [t1 - curb, t1]),
+    edge([s0, s0 + curb], [t0 + curb, t1 - curb]),
+    edge([s1 - curb, s1], [t0 + curb, t1 - curb]),
+    faceBox("west", "recBed", [s0 + curb, s1 - curb], [0, fill], [t0 + curb, t1 - curb]),
   ];
 }
 
 function treeRingPieces() {
   const { trees, radius, thick, height, sides } = R.rings;
-  const profile = [[radius - thick, 0], [radius - thick, height], [radius, height], [radius, 0]];
-  return trees.flatMap(({ at: [x, z] }) => [lathe("recConcrete", profile, [x, 0, z], sides), post("recSoil", radius - thick, height - 0.1, [x, 0, z], sides)]);
+  const profile = [[radius, 0], [radius, height], [radius - thick, height], [radius - thick, 0]];
+  return trees.flatMap(({ at: [x, z] }) => [lathe("recCurb", profile, [x, 0, z], sides), post("recSoil", radius - thick, height - 0.1, [x, 0, z], sides)]);
 }
 
-const localPieces = () => [...massPieces(), ...hallRoofPieces(), ...parapetPieces(), ...westRoofPieces(), ...northPieces(), ...westPieces(), ...eastPieces(), ...stairPieces(), ...southWestPieces(), ...plainPieces(), ...clerestoryPieces(), ...groundPieces()];
+const localPieces = () => [...massPieces(), ...hallRoofPieces(), ...headPieces(), ...hazePieces(), ...hallRailPieces(), ...galleries(), ...eaves(), ...northPieces(), ...westPieces(), ...eastPieces(), ...southPieces(), ...stairPieces(), ...groundPieces(), ...R.beds.runs.flatMap(bedPieces)];
 
 export function recHallPieces(spot) {
   const placed = localPieces().map((item) => posed(item, { yaw: spot.yaw, at: [spot.at[0], 0, spot.at[1]] }));
-  return [...placed, ...treeRingPieces()];
+  return [...placed, ...treeRingPieces(), ...rootPieces()];
 }
 
 function lookMaterial(textures, { texture, tint, meters, roughness, metalness }) {
@@ -108,19 +109,31 @@ const rect = ([x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 export function recHallSolids(spot) {
   const world = worldOf(spot);
-  const northStairs = R.north.ground.filter(({ kind }) => kind === "stair").map(({ x }) => rect(x, [-R.north.stair.out, 0]));
-  return [rect([0, WIDE], [0, DEEP]), rect(R.stair.x, [R.stair.z[0], R.stair.landing[1]]), rect(R.westStair.x, R.westStair.z), ...northStairs].map((ring) => ring.map(world));
+  const { t: [t0, t1], curb, runs } = R.beds;
+  const stair = R.westStair;
+  const [back, southBack] = [-R.west.back, -R.south.back];
+  const rings = [
+    rect([back, WIDE - back], [R.north.back, R.south.span[0]]),
+    rect([southBack, WIDE - southBack], [R.south.span[0], DEEP]),
+    ...R.north.blocks.map(({ from, far, z }) => rect([Math.min(from, far), Math.max(from, far)], z)),
+    rect([-stair.t[1], -stair.t[0]], [stair.s[0], stair.landing[1]]),
+    ...runs.flatMap(({ s: [s0, s1] }) => [rect([-t0 - curb, -t0], [s0, s1]), rect([-t1, -t1 + curb], [s0, s1]), rect([-t1, -t0], [s0, s0 + curb]), rect([-t1, -t0], [s1 - curb, s1])]),
+  ];
+  return rings.map((ring) => ring.map(world));
 }
 
 export function recHallStops(spot) {
   const world = worldOf(spot);
-  const circle = ([x, z], radius) => ({ x, z, radius });
-  const cuts = steps(R.west.z, R.every);
+  const circle = ([x, z], radius) => ({ x, z, radius: radius + R.pot.stop });
+  const { columns, post: thin } = R.north;
+  const { boards, board } = R.west;
   return [
-    ...cuts.map((z) => circle(world([-R.west.columns.out, z]), R.west.columns.radius + R.pot.stop)),
-    ...cuts.map((z) => circle(world([WIDE - R.east.column / 2, z]), R.east.column / 2 + R.pot.stop)),
-    ...R.pots.map(({ at }) => circle(world(at), R.pot.radius + R.pot.stop)),
-    ...R.rings.trees.map(({ at }) => circle(at, R.rings.radius + R.pot.stop)),
+    ...R.posts.at.map((s) => circle(world([-R.posts.t, s]), R.posts.radius)),
+    ...boards.flatMap(({ s }) => steps(s, 0.5).map((at) => circle(world([-board.t[1], at]), 0))),
+    ...columns.x.map((x) => circle(world([x, columns.z]), columns.size / 2)),
+    circle(world([thin.x, thin.z]), thin.size / 2),
+    ...R.pots.map(({ at, radius }) => circle(world(at), radius)),
+    ...R.rings.trees.map(({ at }) => circle(at, R.rings.radius)),
   ];
 }
 

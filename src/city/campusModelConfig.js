@@ -1,7 +1,8 @@
 // 規則見 docs/技術規範.md 第 9 節第 60、79 條（逢甲校舍專屬模型）。span 以 near 點為 0，正值是「面對這一面時的右手邊」。
+import { wenhwaUpper } from "./wenhwaFins.js";
 import { CAMPUS_LEVELS, RAMP_RAIL_BARS, REC_NORTH } from "./campusMassConfig.js";
 import { libSecond, recSecond } from "./campusFacadeSecond.js";
-import { LIB_EAST_BRICK } from "./campusBrickFaces.js";
+import { LIBRARY_HALL_MODELS } from "./libraryHallModels.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
 
@@ -16,8 +17,6 @@ const LIB_NEAR = pair(-26, 221.5);
 const LIB_WEST = pair(-52, 250);
 // 見 docs/技術規範.md 第 9 節第 136 條「圖書館南牆」：南牆往北收後，西面的玻璃格與墩柱南端跟著縮（西面正值朝南）；東面第 149 條改紅磚（campusBrickFaces.js）。
 const LIB_WEST_SPAN = pair(-28, 27.1);
-// 見 docs/技術規範.md 第 9 節第 154 條「台階級深」：級深 0.35→0.30，總進深 2.1 不變，多出的 0.3 併進門前平台（landing）。
-export const LIB_WEST_STEPS = Object.freeze({ span: pair(-8, 8), count: 6, rise: 0.15, run: 0.3, landing: 0.3 });
 
 // 見 docs/技術規範.md 第 9 節第 95 條「圖書館北面入口」（R03：大台階兩側沿台基的無障礙坡道＋不鏽鋼扶手、台基邊欄杆；東側照西側推測；高度改照第 97 條）。
 // 見 docs/技術規範.md 第 9 節第 97 條「圖書館北面台階」：R03 數得到上段約 15 級、下段 4～5 級，台基約 2.85 公尺（原本 1.4）。
@@ -93,19 +92,10 @@ export const LIBRARY_MODELS = list(
   libCheek(1, pair(0, 1.5), pair(7.6, 9.6)),
   libPlanter(-1),
   libPlanter(1),
-  ...LIB_EAST_BRICK,
   { kind: "grid", near: LIB_WEST, span: LIB_WEST_SPAN, y: pair(0.4, 12.4), out: pair(0.06, 0.16), glass: LIB.glass, barColor: LIB.bar, bar: 0.09, cols: 26, rows: 6 },
   { kind: "piers", near: LIB_WEST, span: LIB_WEST_SPAN, y: pair(0, 12.8), every: 4.4, width: 0.8, out: 0.95, color: LIB.westPier },
-  { kind: "panel", near: LIB_WEST, span: pair(-4, 4), y: pair(0, 12.8), out: pair(0, 0.62), color: LIB.westWall },
-  // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面台階」：B59（2026，原標科航北側，其實是圖書館西面入口）約 6 階、比門寬、不鏽鋼扶手。
-  { kind: "panel", near: LIB_WEST, span: LIB_WEST_STEPS.span, y: pair(0, LIB_WEST_STEPS.rise * LIB_WEST_STEPS.count), out: pair(0, LIB_WEST_STEPS.landing), color: LIB.step },
-  { kind: "steps", near: LIB_WEST, span: LIB_WEST_STEPS.span, count: LIB_WEST_STEPS.count, rise: LIB_WEST_STEPS.rise, run: LIB_WEST_STEPS.run, from: LIB_WEST_STEPS.landing, color: LIB.step },
-  { kind: "rails", near: LIB_WEST, span: LIB_WEST_STEPS.span, at: list(0.02, 0.5, 0.98), count: LIB_WEST_STEPS.count, rise: LIB_WEST_STEPS.rise, run: LIB_WEST_STEPS.run, from: LIB_WEST_STEPS.landing, height: LIB_RAIL.height, bar: LIB_RAIL.bar, post: LIB_RAIL.post, color: LIB.rail },
-  { kind: "panel", near: LIB_WEST, span: pair(-5.6, -5.0), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
-  { kind: "panel", near: LIB_WEST, span: pair(5.0, 5.6), y: pair(0, 8.0), out: pair(0, 1.2), color: LIB.frame },
-  { kind: "panel", near: LIB_WEST, span: pair(-5.6, 5.6), y: pair(7.3, 8.0), out: pair(0, 1.2), color: LIB.frame },
-  // 見 docs/技術規範.md 第 9 節第 118 條「圖書館門廳」：B64 西面入口右側的藍綠色直幅（純色，不寫字）。
-  { kind: "panel", near: LIB_WEST, span: pair(6.2, 8.2), y: pair(1.6, 11.2), out: pair(0.96, 1.02), color: LIB.banner },
+  // 見 docs/技術規範.md 第 9 節第 180 條。
+  ...LIBRARY_HALL_MODELS,
   { kind: "panel", near: LIB_NEAR, span: LIB_ATTIC.span, y: LIB_ATTIC.y, out: LIB_ATTIC.out, color: LIB_NORTH.attic },
   ...LIB_RAMPS,
   ...libSecond(LIB_NEAR),
@@ -231,21 +221,13 @@ export const SCI_MODELS = list(
   ...SCI_BRACE.bays.flatMap(sciBraceBay),
 );
 
-const WENHWA = Object.freeze({ glass: 0x3f494e, frame: 0x8e9192, band: 0x3b3e41, fin: 0xc7c9c9, wall: 0xb4b5b1, shop: 0x30363a, column: 0xb7b8b3, slab: 0xaaaba6, parapet: 0xb0b1ac });
-const WENHWA_NORTH = pair(-272.73, -72.15);
-const WENHWA_NORTH_SPAN = pair(-25.1, 24.7);
-const WENHWA_SOUTH = pair(-270.56, -9.35);
+// 見 docs/技術規範.md 第 9 節第 164 條「第二輪比例」。
+const WENHWA_NORTH = pair(-284.62, -72.15);
+const WENHWA_SOUTH = pair(-278.96, -9.35);
 
 // 見 docs/技術規範.md 第 9 節第 80 條：北段臨街是店面＋長花台＋鋁鰭片（A21、A23），南段是架空圓柱＋退縮玻璃店面＋上層陽台（A13、A18、A20）。
-export const WENHWA_NORTH_MODELS = list(
-  { kind: "panel", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(0, 1.05), out: pair(0.6, 2.5), color: WENHWA.wall },
-  // 第 156 條「文華北面玻璃」：玻璃往外移到窗台外，窗台不再穿出玻璃閃爍。
-  { kind: "grid", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(1.05, 4.0), out: pair(0.2, 0.28), glass: WENHWA.glass, barColor: WENHWA.frame, bar: 0.08, cols: 28, rows: 2 },
-  { kind: "panel", near: WENHWA_NORTH, span: pair(-1.9, 11.1), y: pair(4.0, 4.75), out: pair(0, 0.35), color: WENHWA.band },
-  { kind: "panel", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(4.75, 5.05), out: pair(0, 1.4), color: WENHWA.wall },
-  // 見 docs/技術規範.md 第 9 節第 164 條「北段鋁鰭片」：A15 鰭片整面密排、看不到後面的窗，原本每 1.25 公尺一片 7 公分寬只像幾條細線。
-  { kind: "piers", near: WENHWA_NORTH, span: WENHWA_NORTH_SPAN, y: pair(5.05, 12.4), every: 0.55, width: 0.16, out: 0.6, color: WENHWA.fin, fullOnly: true },
-);
+// 第 164 條「第三輪」：外框退 2.3 公尺，一樓店面與花台改由 venue/mosNorth.js 建，這裡只留二樓以上。
+export const WENHWA_NORTH_MODELS = list(...wenhwaUpper(WENHWA_NORTH));
 
 // 見 docs/技術規範.md 第 9 節第 159 條「戶外梯」：沿牆面平行的一跑直梯（一級一塊）＋兩側斜扶手與立柱；from 是地面那端、to 是上端（span 座標）。
 // 見 docs/技術規範.md 第 9 節第 162 條「扶手高度」。
@@ -272,16 +254,8 @@ const outdoorStair = (spec) => {
   ];
 };
 
-export const WENHWA_SOUTH_MODELS = list(
-  ...outdoorStair({ near: WENHWA_SOUTH, from: 29.6, to: 22.1, top: 4.6, out: pair(0.4, 1.8) }),
-  { kind: "grid", near: WENHWA_SOUTH, span: pair(-20.6, 19.6), y: pair(0.2, 3.4), out: pair(0.02, 0.1), glass: WENHWA.shop, barColor: WENHWA.frame, bar: 0.08, cols: 16, rows: 1 },
-  { kind: "columns", near: WENHWA_SOUTH, span: pair(-22.1, 22.1), at: list(2.4, 9.6, 16.8, 24, 31.2, 38.4), t: 1.75, radius: 0.32, y: pair(0, 3.6), sides: 12, color: WENHWA.column },
-  { kind: "panel", near: WENHWA_SOUTH, span: pair(-22.1, 22.1), y: pair(3.6, 4.1), out: pair(0, 2.2), color: WENHWA.slab },
-  { kind: "panel", near: WENHWA_SOUTH, span: pair(-17.5, -9.5), y: pair(6.4, 6.62), out: pair(0, 1.3), color: WENHWA.slab },
-  { kind: "panel", near: WENHWA_SOUTH, span: pair(-17.5, -9.5), y: pair(6.62, 7.05), out: pair(1.18, 1.3), color: WENHWA.parapet },
-  { kind: "panel", near: WENHWA_SOUTH, span: pair(5.5, 13.5), y: pair(6.4, 6.62), out: pair(0, 1.3), color: WENHWA.slab },
-  { kind: "panel", near: WENHWA_SOUTH, span: pair(5.5, 13.5), y: pair(6.62, 7.05), out: pair(1.18, 1.3), color: WENHWA.parapet },
-);
+// 第 164 條「第三輪」：外框退 6.5 公尺，架空層與上層量體改由 venue/mosSouth.js 建，這裡只留南端戶外梯。
+export const WENHWA_SOUTH_MODELS = list(...outdoorStair({ near: WENHWA_SOUTH, from: 29.6, to: 22.1, top: 4.6, out: pair(6.9, 8.3) }));
 
 const ZHONGQIN = Object.freeze({ column: 0xeeeeea, canopy: 0xe6e6e1, step: 0xb5b3ad, lobby: 0x4f5c66, mullion: 0xc4c7c5, bar: 0.1, cols: 8, rows: 3 });
 const ZHONGQIN_FRONT = pair(-225, 208.4);

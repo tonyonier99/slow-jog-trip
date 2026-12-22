@@ -1,6 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 89 條。
 import * as THREE from "three";
 import { pushBox, pushPanel, pushSolidBox } from "./detailBuffers.js";
+import { FACADE_KINDS } from "./campusFacadeKinds.js";
 
 const tone = (hex) => new THREE.Color(hex);
 const worldOf = (frame) => (s, y, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, y, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
@@ -96,6 +97,21 @@ function pushVault(out, frame, span, { y, out: reach, sides, color }) {
   }
 }
 
+// 見 docs/技術規範.md 第 9 節第 180 條「東面坡道」：頂面沿 span 傾斜的實心矮牆（top 是 span 兩端的牆頂高）。
+function pushSlopeWall(out, frame, span, { top: [y0, y1], out: [t0, t1], color }) {
+  const world = worldOf(frame);
+  const paint = tone(color);
+  const [s0, s1] = span;
+  const outward = [frame.out[0], 0, frame.out[1]];
+  const along = [frame.along[0], 0, frame.along[1]];
+  const face = (t, sign) => pushPanel(out, [world(s0, 0, t), world(s1, 0, t), world(s1, y1, t), world(s0, y0, t)], scale(outward, sign), paint);
+  face(t1, 1);
+  face(t0, -1);
+  pushPanel(out, [world(s0, y0, t0), world(s1, y1, t0), world(s1, y1, t1), world(s0, y0, t1)], unit([-frame.along[0] * (y1 - y0), s1 - s0, -frame.along[1] * (y1 - y0)]), paint);
+  pushPanel(out, [world(s0, 0, t0), world(s0, 0, t1), world(s0, y0, t1), world(s0, y0, t0)], scale(along, -1), paint);
+  pushPanel(out, [world(s1, 0, t0), world(s1, 0, t1), world(s1, y1, t1), world(s1, y1, t0)], along, paint);
+}
+
 // 見 docs/技術規範.md 第 9 節第 149 條「圖書館東面」：山牆門廊頂上的三角形山牆＋兩片斜屋面（前後兩面都有三角形）。
 function pushGable(out, frame, span, { base, apex, out: [t0, t1], roof, color, roofColor = color }) {
   const world = worldOf(frame);
@@ -114,7 +130,33 @@ function pushGable(out, frame, span, { base, apex, out: [t0, t1], roof, color, r
   slope(s1, 1);
 }
 
+// 見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：任意四邊形（頂點是 [s, y, t]），給弧線與斜面用；預設正反兩面都畫，flat 只畫朝外那面；第 186 條：四邊形自己帶 facing（[沿牆, 往外, 往上] 的法線）時照它的方向，沒設照舊朝外。
+function pushQuads(out, frame, span, { quads, flat = false }) {
+  const world = worldOf(frame);
+  quads.forEach(({ points, color, facing }) => {
+    const corners = points.map(([s, y, t]) => world(span[0] + s, y, t));
+    const normal = unit(cross(sub(corners[1], corners[0]), sub(corners[2], corners[0])));
+    const paint = tone(color);
+    if (flat) {
+      const [side, front, up = 0] = facing ?? [0, 1];
+      pushPanel(out, corners, [frame.along[0] * side + frame.out[0] * front, up, frame.along[1] * side + frame.out[1] * front], paint);
+      return;
+    }
+    [1, -1].forEach((sign) => pushPanel(out, corners, scale(normal, sign), paint));
+  });
+}
+
+// 見 docs/技術規範.md 第 9 節第 185 條：直接用遊戲座標（x 往東、z 往南）的方塊與四邊形，不跟著外框某一條邊。
+const WORLD_FRAME = Object.freeze({ origin: Object.freeze([0, 0]), along: Object.freeze([1, 0]), out: Object.freeze([0, 1]) });
+
+function pushWorld(out, { boxes, quads }) {
+  boxes.forEach(({ x, y, z, color }) => pushSolidBox(out, WORLD_FRAME, x, y, z, tone(color)));
+  quads.forEach(({ points, normal, color }) => pushPanel(out, points, normal, tone(color)));
+}
+
 export const EXTRA_KINDS = Object.freeze({
+  world: (out, frame, span, spec) => pushWorld(out, spec),
+  ...FACADE_KINDS,
   gable: (out, frame, span, spec) => pushGable(out, frame, span, spec),
   ledges: (out, frame, span, spec) => pushLedges(out, frame, span, spec),
   guard: (out, frame, span, spec) => pushGuard(out, frame, span, spec),
@@ -122,4 +164,6 @@ export const EXTRA_KINDS = Object.freeze({
   tank: (out, frame, span, spec) => pushTank(out, frame, span, spec),
   struts: (out, frame, span, spec) => pushStruts(out, frame, span, spec),
   vault: (out, frame, span, spec) => pushVault(out, frame, span, spec),
+  quads: (out, frame, span, spec) => pushQuads(out, frame, span, spec),
+  slopeWall: (out, frame, span, spec) => pushSlopeWall(out, frame, span, spec),
 });

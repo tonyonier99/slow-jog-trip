@@ -59,7 +59,8 @@ function streetFacing(edge, lines, names, market) {
 export function marketEdges(buildings, roads, probe, market = MARKET_LOOK) {
   if (!market) return [];
   const lines = market.streets.map((name) => linesOf(roads, [name]));
-  return buildings.flatMap((building) =>
+  // 見 docs/技術規範.md 第 9 節第 164 條「夜市招牌」。
+  return buildings.filter((building) => building.named?.marketFront !== false).flatMap((building) =>
     building.edges.flatMap((edge, edgeIndex) => {
       if (edge.length < market.facing.minEdge) return [];
       const street = edge.street && market.streets.includes(edge.street) && edge.faces ? edge.street : streetFacing(edge, lines, market.streets, market);

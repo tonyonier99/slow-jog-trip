@@ -86,7 +86,12 @@ const stop = (x, z) => Object.freeze({ at: point(x, z), radius: 1.2 });
 // 見 docs/技術規範.md 第 9 節第 174 條。
 const STAIR_STOPS = Object.freeze([stop(-89.4, 65.36), stop(-87.47, 63.94), stop(-85.53, 62.53), stop(-83.59, 61.11), stop(-88.22, 66.97), stop(-86.29, 65.56), stop(-84.35, 64.14), stop(-82.41, 62.73), stop(-87.04, 68.59), stop(-85.11, 67.17), stop(-83.17, 65.76), stop(-81.23, 64.34), stop(-85.87, 70.2), stop(-83.93, 68.79), stop(-81.99, 67.37), stop(-80.05, 65.96)]);
 
-const BENCH_SLAB = Object.freeze({ top: 0.09, leg: 0.16, inset: 0.25 });
+// 見 docs/技術規範.md 第 9 節第 174 條。
+const WOOD_LAMP = Object.freeze({ height: 4.0, radius: 0.12, sides: 4, sink: 0.3, head: Object.freeze({ radius: 0.17, height: 0.42, cap: 0.24, capHeight: 0.07 }), colors: Object.freeze({ pole: 0x5b4734, head: 0x262728 }) });
+const GLOBE_LAMP = Object.freeze({ height: 5.6, radius: 0.05, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.2, height: 0.36, cap: 0.12, capHeight: 0.05 }), colors: Object.freeze({ pole: 0x2b2c2e, head: 0x1f2022 }) });
+const SHRINE_LAMPS = Object.freeze([Object.freeze({ ...WOOD_LAMP, at: point(-70.6, 109.3) }), Object.freeze({ ...GLOBE_LAMP, at: point(-78.78, 48.31) })]);
+
+const BENCH_SLAB =Object.freeze({ top: 0.09, leg: 0.16, inset: 0.25 });
 // 見 docs/技術規範.md 第 9 節第 174 條。
 const RED_RAIL_CURB = Object.freeze({ height: 0.28, thick: 0.3, sink: 0.25, piece: 1, color: 0xa9aaa5 });
 
@@ -139,7 +144,7 @@ export const HILL_PROPS = Object.freeze({
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), blocks: Object.freeze({ size: Object.freeze([0.4, 0.2]), joint: 0.012, recess: 0.015, mortar: 0x6e6f6a, tones: Object.freeze([0.9, 1.07]) }), baluster: Object.freeze({ size: 0.07, height: 0.16, every: 0.2, depth: 0.22 }), cap: Object.freeze({ height: 0.07, thick: 0.22 }) }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   // C03 花台後約 3 公尺的藍灰色庭園燈（見 docs/技術規範.md 第 9 節第 137 條）。
-  gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }),
+  gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }, ...SHRINE_LAMPS),
   // 第 140 條：位置是從 C17～C20（2018 年上傳者環景，朝向不準）與 C13、E8 的角度推的，誤差約 2～4 公尺；見 docs/技術規範.md 第 9 節第 140 條。
   // 第 153 條（推測，沒有近照）：屋頂坡度 0.6→0.95、屋面改漆面浪板（PROP_SKINS.roof）、石桌改桌面＋桌腳、四張石凳、柱腳水泥墩、兩端與中間橫樑。
   // 位置、朝向、rise 見 docs/技術規範.md 第 9 節第 158 條。

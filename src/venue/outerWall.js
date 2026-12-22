@@ -1,6 +1,6 @@
 import { box, frustum, posed, post } from "../city/landmarkParts.js";
-import { HIP_KIOSK, WALL_STOPS, WALL_STYLES, WALL_VINES } from "./outerWallConfig.js";
-import { barParts, baseParts, batterParts, outwardOf, postParts, postSpots } from "./outerWallParts.js";
+import { HIP_KIOSK, WALL_STOPS, WALL_STYLES } from "./outerWallConfig.js";
+import { barParts, baseParts, batterParts, muralParts, outwardOf, postParts, postSpots } from "./outerWallParts.js";
 
 // 逢甲外圈圍牆與東門警衛亭的專屬建模。規則見 docs/技術規範.md 第 9 節第 168 條「逢甲外圈圍牆與校門」。
 const segmentsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
@@ -14,7 +14,8 @@ export function outerWallPieces(wall) {
   const style = styleOf(wall);
   return segmentsOf(wall.line).flatMap((segment) => {
     const normal = outwardOf(segment, wall.out);
-    return [...baseParts(segment, style), ...batterParts(segment, style, normal), ...barParts(segment, style), ...postParts(segment, style, normal)];
+    const mural = wall.mural ? muralParts(segment, style, normal, wall.mural) : [];
+    return [...baseParts(segment, style), ...batterParts(segment, style, normal), ...barParts(segment, style), ...postParts(segment, style, normal), ...mural];
   });
 }
 
@@ -43,10 +44,8 @@ function offsetLine(wall, by) {
 
 export function outerWallGreens(wall) {
   const style = styleOf(wall);
-  const runs = [];
-  if (style.green) runs.push({ line: offsetLine(wall, -style.green.inset), scale: style.green.scale, lift: style.green.lift });
-  if (wall.vines) runs.push({ line: offsetLine(wall, -WALL_VINES.inset), scale: WALL_VINES.scale, lift: WALL_VINES.lift, tint: WALL_VINES.tint });
-  return runs;
+  const layers = [...(style.green ? [style.green] : []), ...(wall.vines ?? [])];
+  return layers.map((layer) => ({ ...layer, out: wall.out, line: offsetLine(wall, -layer.inset) }));
 }
 
 function kioskFrames(width, depth) {

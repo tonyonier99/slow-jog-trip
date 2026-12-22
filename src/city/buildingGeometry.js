@@ -8,7 +8,7 @@ import { cleanRing, hash, ringArea, ringCenter } from "./planMath.js";
 import { roofTilesOf } from "./roofTiles.js";
 import { dressOf } from "./buildingDress.js";
 import { DRESS } from "./dressConfig.js";
-import { namedLookOf } from "./buildingLooks.js";
+import { asDrawn, namedLookOf } from "./buildingLooks.js";
 import { ROW, roofKindOf, rowVariant, rowWindowCode, withRowUnits } from "./rowLayout.js";
 import { rampEaves, rampHeight, rampOf, rampRoofTriangles } from "./rampRoof.js";
 import { groundOpenings } from "./groundLayout.js";
@@ -18,6 +18,7 @@ import { QUALITY } from "../quality.js";
 import { pushGroundStrip } from "./groundWalls.js";
 import { groundKnots, liftFrom, storeyLift } from "./storeyLift.js";
 import { brightBuffers, brightSeed, brightSizes, liftOf } from "./facadeBright.js";
+import { edgeWindowSeed, isBlankEdge, wallEdgeOf } from "./edgeWindows.js";
 
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -169,7 +170,8 @@ const frontOf = (edge) => (edge.shop ? 1 : edge.rowUnits && edge.faces ? ROW.fro
 function pushWalls(buffers, building, color, seed) {
   const top = wallTop(building);
   building.edges.forEach((edge) => {
-    const paint = { color, seed: brightSeed(edgeSeed(seed, edge, building), building), facade: [edge.length, frontOf(edge), building.district?.windows === false ? 0 : building.levels] };
+    const windowless = building.district?.windows === false || building.named?.windows === false || isBlankEdge(building, edge);
+    const paint = { color, seed: brightSeed(edgeSeed(edgeWindowSeed(seed, edge, building), edge, building), building), facade: [edge.length, frontOf(edge), windowless ? 0 : building.levels] };
     const ramp = rampOf(building);
     if (ramp) {
       wallQuad(buffers, edge, [0, rampHeight(ramp, edge.a), rampHeight(ramp, edge.b)], paint);
@@ -178,7 +180,8 @@ function pushWalls(buffers, building, color, seed) {
     const openings = groundOpenings(building, edge);
     if (!hasArcade(edge)) {
       if (openings) pushGroundStrip(buffers, edge, [0, CITY.levelHeight], openings, paint, wallQuad);
-      wallBands(building, openings ? CITY.levelHeight : 0, top).forEach((band) => wallQuad(buffers, edge, band, paint));
+      const face = wallEdgeOf(building, edge);
+      wallBands(building, openings ? CITY.levelHeight : 0, top).forEach((band) => wallQuad(buffers, face, band, paint));
       return;
     }
     wallQuad(buffers, edge, [CITY.arcade.clear, top], paint);
@@ -347,7 +350,7 @@ export function buildBuildings(buildings, materials, roofs) {
   const byWall = new Map();
   const tiled = createDetailBuffers();
   const color = new THREE.Color();
-  buildings.forEach((building) => {
+  buildings.map(asDrawn).forEach((building) => {
     const walls = buffersFor(byWall, building.wall);
     const opening = building.opening;
     const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, (opening.lightFrame ? 1 : 0) + (building.named?.grille === false ? NO_GRILLE : 0)] };

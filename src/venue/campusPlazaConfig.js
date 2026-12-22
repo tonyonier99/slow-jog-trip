@@ -2,6 +2,7 @@
 import { daisEdges, daisPads } from "./daisPlan.js";
 import { RENYAN_FRONT } from "./renyanFrontConfig.js";
 import { civilStepPad, civilTowerSolid } from "./civilHall.js";
+import { scienceEntryEdges, scienceEntryPads } from "./scienceEntry.js";
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -95,35 +96,16 @@ const ADMIN_PADS = list(
   pad(-215.15, 246.1, 0, [-0.15, 0.15], [-2.3, 2.3], 0.15, 0.15, 0, 1),
 );
 const LAKE_DECK_PADS = list(pad(-193.4, -66.3, 0, [-4.2, 4.2], [-3.8, 3.8], 0.14, 0.14, 0, 1));
-// 見 docs/技術規範.md 第 9 節第 156 條「圖書館東面入口」：跟 campusBrickFaces.js 的 LIB_EAST_STAIR 同一組（牆在 x 0.55）。
-const LIB_EAST_PADS = list(
-  pad(2.26, 250, ACROSS_X, [-4.1, 4.1], [-1.29, 1.29], 0.9, 0.9, 0, 1),
-  pad(4.45, 250, ACROSS_X, [-2.6, 2.6], [-0.9, 0.9], 0, 0.9, 6, 1),
-  pad(4.45, 246.65, ACROSS_X, [-0.75, 0.75], [-0.9, 0.9], 0.9, 0.9, 0, 1),
-  pad(4.45, 253.35, ACROSS_X, [-0.75, 0.75], [-0.9, 0.9], 0.9, 0.9, 0, 1),
-);
 
 const ENTRY_PADS = list(
-  // 見 docs/技術規範.md 第 9 節第 154 條「台階級深」：學思樓東面門前平台 1.0＋10 級×0.30（與 campusHallModels.js 的 XUESI_STAIR 同一組）。
-  pad(-238.2, -65.9, ACROSS_X, [-8, 8], [-0.5, 0.5], 1.5, 1.5, 0, 1),
-  pad(-236.25, -65.9, ACROSS_X, [-8, 8], [-1.5, 1.5], 0, 1.5, 10, 1),
-  pad(-192.1, -14.9, 0, [-1.3, 1.3], [-3, 3], 0.45, 0.45, 0, 1),
-  pad(-193.91, -14.9, ACROSS_X, [-2.5, 2.5], [-0.51, 0.51], 0, 0.45, 3, -1),
-  pad(-191.55, -7.4, 0, [-0.75, 0.75], [-4.5, 4.5], 0, 0.45, 0, 1),
+  // 見 docs/技術規範.md 第 9 節第 183 條「理學西北入口」：入口從西面搬到西北斜面（venue/scienceEntry.js）。
+  ...scienceEntryPads(),
   pad(10, 111.04, 0, [-9, 9], [-1.3, 1.3], 0.75, 0.75, 0, 1),
   pad(10, 108.94, 0, [-3.2, 3.2], [-0.8, 0.8], 0, 0.75, 5, -1),
-  pad(-14.2, 168, 0, [-1.1, 1.1], [-3.8, 3.8], 0.75, 0.75, 0, 1),
-  pad(-16.1, 168, ACROSS_X, [-3.2, 3.2], [-0.8, 0.8], 0, 0.75, 5, -1),
-  pad(-13.8, 176.4, 0, [-0.75, 0.75], [-4.6, 4.6], 0, 0.75, 0, 1),
   // 見 docs/技術規範.md 第 9 節第 130 條「台階對齊」：工學館東面 3 階往東移一階深，跟看得到的台階對齊。
   pad(-89.75, 176.3, ACROSS_X, [-3.5, 3.5], [-0.53, 0.53], 0, 0.45, 3, 1),
-  pad(91.1, 177.8, ACROSS_X, [-3, 3], [-0.51, 0.51], 0, 0.45, 3, 1),
-  // 見 docs/技術規範.md 第 9 節第 123 條「圖書館西面台階」：跟 campusModelConfig.js 的 LIB_WEST_STEPS 一起改（6 階、寬 16）。
-  pad(-52.15, 250, ACROSS_X, [-8, 8], [-0.15, 0.15], 0.9, 0.9, 0, 1),
-  pad(-53.2, 250, ACROSS_X, [-8, 8], [-0.9, 0.9], 0, 0.9, 6, -1),
   ...ADMIN_PADS,
   ...LAKE_DECK_PADS,
-  ...LIB_EAST_PADS,
   ...LIBRARY_NORTH_PADS,
   ...STAIR_PADS,
   ...SCIENCE_NORTH_PADS,
@@ -131,14 +113,9 @@ const ENTRY_PADS = list(
 
 // 見 docs/技術規範.md 第 9 節第 89 條「擋邊」。
 const ENTRY_EDGES = list(
-  line([-192.4, -11.9], [-192.4, -3.2]),
-  line([-190.9, -17.9], [-193.4, -17.9], [-193.4, -17.5]),
+  ...scienceEntryEdges(),
   line([1, 112.2], [1, 109.6], [6.7, 109.6]),
   line([13.3, 109.6], [19, 109.6], [19, 112.2]),
-  line([-13.2, 164.2], [-15.3, 164.2], [-15.3, 164.7]),
-  line([-14.65, 172], [-14.65, 180.6]),
-  line([-239, -74.2], [-234.6, -74.2]),
-  line([-238.6, -57.6], [-234.6, -57.6]),
   // 見 docs/技術規範.md 第 9 節第 133 條「坡道」：折返坡道的擋邊（台基前緣留頂端平台的口、兩道之間、外道外緣）。
   line([-52.5, 221.3], [-52.5, 217.25], [-47.2, 217.25]),
   line([-45.6, 217.25], [-33.4, 217.25], [-33.4, 211.9]),
@@ -162,16 +139,17 @@ const ENTRY_EDGES = list(
 );
 
 const ZHONGQIN_COLUMNS = [-7.3, -6.2, -2.1, -1.0, 1.0, 2.1, 6.2, 7.3].map((s) => at(-225 + s, 212.56));
-const ENTRY_STOPS = list(at(-87.7, 172.05), at(-87.7, 180.55), at(93.55, 174.05), at(93.55, 181.55), ...ZHONGQIN_COLUMNS);
+const ENTRY_STOPS = list(at(-87.7, 172.05), at(-87.7, 180.55), ...ZHONGQIN_COLUMNS);
 // 見 docs/技術規範.md 第 9 節第 130 條「文華北段長花台」：campusModelConfig.js 的 WENHWA_NORTH_MODELS 第一塊（高 1.05、寬 1.9），原本走得穿。
-const WENHWA_PLANTER = line([-276.09, -97.25], [-274.19, -97.25], [-272.42, -47.45], [-274.32, -47.45]);
+// 見 docs/技術規範.md 第 9 節第 164 條「第二輪比例」。
+const WENHWA_PLANTER = line([-290.15, -97.25], [-289.25, -97.25], [-286.97, -52.55], [-287.87, -52.55]);
 const rect = (x0, z0, x1, z1) => line([x0, z0], [x1, z0], [x1, z1], [x0, z1]);
 // 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：台階收窄後兩側台階牆（6.2～7.4）與下段兩側花台（11.5～20，台階前 1.3 公尺）不能走進去；與 campusModelConfig.js 的 LIB_STEPS 同一組。
 const LIBRARY_STEP_SOLIDS = list(rect(-33.4, 211.9, -32.2, 217.0), rect(-19.8, 211.9, -18.6, 217.0), rect(-46.0, 208.6, -37.5, 209.9), rect(-14.5, 208.6, -6.0, 209.9));
 // 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：田徑場兩座足球門、北側小球場兩座足球門（含門口，整座不能進）、理學東攀岩塔 1.1 公尺高的台座。
 const GOAL_SOLIDS = list(rect(47.3, -4.75, 49.4, 2.75), rect(-49.4, -2.75, -47.3, 4.75), rect(-78.5, 58.4, -71.0, 60.9), rect(-64.4, 58.3, -56.9, 60.9));
 const CLIMB_PLINTH = rect(-89.8, -39.3, -81.7, -31.3);
-const ENTRY_SOLIDS = Object.freeze([line([90.6, 189.8], [92.2, 189.8], [92.2, 194.8], [90.6, 194.8]), civilTowerSolid(), WENHWA_PLANTER, ...GOAL_SOLIDS, CLIMB_PLINTH, ...LIBRARY_STEP_SOLIDS]);
+const ENTRY_SOLIDS = Object.freeze([civilTowerSolid(), WENHWA_PLANTER, ...GOAL_SOLIDS, CLIMB_PLINTH, ...LIBRARY_STEP_SOLIDS]);
 
 const bench = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
 
@@ -207,7 +185,6 @@ export const PLAZA_SITES = Object.freeze({
       benches: list(bench(100.5, 166, EAST), bench(100.5, 190, EAST)),
       bins: list(at(100.5, 171)),
       lamps: list(at(106, 160), at(106, 178), at(106, 196)),
-      planters: list(planter(92.4, 158.6, 94.4, 172.2), planter(92.4, 184, 94.4, 189.4), planter(92.4, 195.2, 94.4, 197)),
     },
     {
       view: 110,
@@ -237,13 +214,7 @@ export const PLAZA_SITES = Object.freeze({
       pots: list(at(-255, -38.3), at(-248.5, -38.3), at(-244.5, -38.3), at(-238, -38.3)),
     },
     { view: 90, stops: list(at(-155.3, -39.7), at(-153.7, -39.3), at(-154.6, -38.1)) },
-    { view: 60, posts: list(at(-158.2, 24), at(-155.9, 24), at(-153.6, 24)) },
-    {
-      view: 90,
-      benches: list(bench(47, 136.6, SOUTH), bench(59, 136.6, SOUTH)),
-      pots: list(at(43.5, 136.6), at(50.5, 136.6), at(55.5, 136.6), at(62.5, 136.6)),
-      bins: list(at(53, 136.6)),
-    },
+    { view: 60, posts: list(at(-157.5, 24.4), at(-153.9, 24.4)) },
     {
       view: 120,
       treeRings: list(at(-46, 211), at(-38, 211), at(-14, 211), at(-6, 211)),

@@ -161,6 +161,8 @@ export const SHRINE_PLASTER = Object.freeze({
   gatePost: Object.freeze({ texture: "white_stucco_02", tint: 0xffffff, meters: 1.2 }),
   // 第 147 條：中間御路石改白色花崗石＋近看石紋凹凸，不再是一片平的米色板。第 153 條：凹凸太深像一堆碎石，調淺。
   rampStone: Object.freeze({ texture: "white_stucco_02", tint: 0xe2ded3, meters: 2.4, grime: skin("shrine-ramp", { texture: "concrete_wall_007", tile: 3.2, mean: 0.5, depth: 0.15, relief: 0.1 }, { weather: calmer(0.3), topMoss: 0.25, bump: Object.freeze({ depth: 0.08, fade: pair(3, 10) }) }) }),
+  // 見 docs/技術規範.md 第 9 節第 174 條。
+  sideStone: Object.freeze({ texture: "white_stucco_02", tint: 0xb0ada3, meters: 2.4, grime: skin("shrine-side-steps", { texture: "concrete_wall_007", tile: 2.6, mean: 0.5, depth: 0.35, relief: 0.12 }, { weather: calmer(0.6), topMoss: 0.55, bump: Object.freeze({ depth: 0.08, fade: pair(3, 10) }) }) }),
   lacquer: Object.freeze({ texture: "painted_metal_004", tint: 0xb07a72, meters: 2.2 }),
   // 見 docs/技術規範.md 第 9 節第 170 條。
   glazeTile: Object.freeze({ texture: "grey_roof_tiles", tint: 0xf0b048, meters: 2.4 }),

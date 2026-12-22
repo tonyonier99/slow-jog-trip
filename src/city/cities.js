@@ -1,5 +1,6 @@
-import { NAMED_LOOKS } from "./namedLooks.js";
+import { NAMED_ADDITIONS, NAMED_LOOKS } from "./namedLooks.js";
 import { CAMPUS_ADDITIONS, CAMPUS_LOOKS } from "./campusLooks.js";
+import { EECS_GROUNDS } from "./eecsGroundsConfig.js";
 import { CAMPUS_LEVELS, CAMPUS_STOREYS, CAMPUS_STOREYS_FOR } from "./campusMassConfig.js";
 import { CAMPUS_FLOORS, COURT_WEAR, FENGCHIA_AREA_EDITS, FENGCHIA_EXTRA_AREAS, LAWN_CUTS } from "./campusFloorConfig.js";
 import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
@@ -11,10 +12,11 @@ import { RENYAN_DAIS } from "../venue/campusPlazaConfig.js";
 import { LANE_WALK } from "../venue/outerWallConfig.js";
 import { EAST_PAINT_SKIP, EAST_SIDEWALK_SKIP } from "../venue/eastGateConfig.js";
 import { WEST_EXTRA_ROADS, WEST_OWN_CROSSINGS, WEST_ROAD_WIDTHS, WEST_SIGNALS, WEST_WALK } from "../venue/westGateConfig.js";
+import { WENHWA_ARCADE_PROBE } from "../venue/mosGateConfig.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
 import { COAST_ROAD_MOVES, COAST_ROAD_WIDTHS, movedNode } from "./meilunCoastRoad.js";
 import { MEDIAN_ROAD_MOVES } from "./meilunMedian.js";
-import { MEDIAN_VERGE, MEILUN_D01_LAMPS, MEILUN_DORM_GARDEN, MEILUN_D09_LAMPS, MEILUN_GATE_SIGNALS, MEILUN_KIT_SPLIT, MEILUN_NORTH_VERGE, MEILUN_PARK_LAMPS, MEILUN_PARK_WALK_GAP, MEILUN_TRACK_ROAD_RECT, MEILUN_VEHICLE_LEVELS, MEILUN_WALL_TILE, PARK_LAWN, SCHOOL_LAWN, SCIENCE_FRONT_TREES, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
+import { MEDIAN_VERGE, MEILUN_D01_LAMPS, MEILUN_DORM_GARDEN, MEILUN_D09_LAMPS, MEILUN_GATE_SIGNALS, MEILUN_KIT_SPLIT, MEILUN_LANE_WIDTHS, MEILUN_NORTH_VERGE, MEILUN_PARK_LAMPS, MEILUN_PARK_WALK_GAP, MEILUN_TRACK_ROAD_RECT, MEILUN_VEHICLE_LEVELS, MEILUN_WALL_TILE, PARK_LAWN, SCHOOL_LAWN, SCIENCE_FRONT_TREES, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
@@ -241,7 +243,7 @@ export const CITIES = Object.freeze({
     dress: true,
     openSides: true,
     looks: Object.freeze([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia, ...partLooks([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia]), ...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
-    additions: Object.freeze([...CAMPUS_ADDITIONS.fengchia, ...PART_ADDITIONS]),
+    additions: Object.freeze([...CAMPUS_ADDITIONS.fengchia, ...PART_ADDITIONS, ...NAMED_ADDITIONS.fengchia]),
     levelsByName: CAMPUS_LEVELS,
     storeysByName: CAMPUS_STOREYS,
     storeysFor: CAMPUS_STOREYS_FOR,
@@ -302,13 +304,14 @@ export const CITIES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 168 條「可站範圍」：文華路96巷與逢大路南段在地圖南緣外，也列進來。
     walkBeyond: Object.freeze([Object.freeze([-299, -78, -291, 2]), ...LANE_WALK, ...WEST_WALK]),
     // 見 docs/技術規範.md 第 9 節第 179 條「東門廣場」：逢大路北端整段鋪成廣場，框內不畫車道線、不鋪通用人行道。
-    paintSkip: EAST_PAINT_SKIP,
+    paintSkip: Object.freeze([...EAST_PAINT_SKIP, ...EECS_GROUNDS.paintSkip]),
     sidewalkSkip: EAST_SIDEWALK_SKIP,
     treePitRoughness: 1,
     treeGroundRange: 40,
     treePitLooks: Object.freeze({ plaza: Object.freeze({ color: 0x4a3d2f, lift: 0.07, size: 3, rim: 0.18, rimHeight: 0.15, rimColor: 0xa3a29c }) }),
     hedgeLite: Object.freeze({ segment: 0.7, rows: 1, across: 1 }),
-    kitSplit: Object.freeze({ minTriangles: 30000, chunk: 40, names: Object.freeze(["商學大樓", "資訊電機館", "逢甲大學圖書館"]) }),
+    // 見 docs/技術規範.md 第 9 節第 186 條「繪製次數」：切出來不到 minPiece 個三角形的碎塊併回同一格。
+    kitSplit: Object.freeze({ minTriangles: 30000, chunk: 40, minPiece: 1500, names: Object.freeze(["商學大樓", "資訊電機館", "逢甲大學圖書館"]) }),
     venueShadowTiles: true,
     facadeLook: Object.freeze({
       // 見 docs/技術規範.md 第 9 節第 149 條「近看灰白格」：凹窗視差在 3～9 公尺內淡掉（貼牆時視差錯位成大塊灰白格）。
@@ -328,7 +331,8 @@ export const CITIES = Object.freeze({
     }),
     // 見 docs/技術規範.md 第 9 節第 104 條「整群搬動」：丘逢甲紀念館、行政大樓、行政二館照政府圖資整群搬（使用者 2026-12-19 裁決）。
     // 見 docs/技術規範.md 第 9 節第 121 條「鋪面缺口」：巡查 P26，榕榕大道西南角整群搬動後跟西側步道之間露出底層地面，補一段步道。
-    extraRoads: Object.freeze([Object.freeze({ class: "walk", line: Object.freeze([Object.freeze([-255.6, 232.5]), Object.freeze([-251.2, 238.6])]) }), ...WEST_EXTRA_ROADS]),
+    // 見 docs/技術規範.md 第 9 節第 164 條「對面騎樓」。
+    extraRoads: Object.freeze([Object.freeze({ class: "walk", line: Object.freeze([Object.freeze([-255.6, 232.5]), Object.freeze([-251.2, 238.6])]) }), ...WEST_EXTRA_ROADS, WENHWA_ARCADE_PROBE]),
     // 見 docs/技術規範.md 第 9 節第 172 條「西門與文華路」。
     roadWidths: WEST_ROAD_WIDTHS,
     signalPosts: WEST_SIGNALS,
@@ -362,7 +366,7 @@ export const CITIES = Object.freeze({
     hallSun: Object.freeze([0.78, 1.0, 1.75]),
     landmarkGlass: Object.freeze({ keys: Object.freeze(["pane"]), mirror: 0.3, far: Object.freeze([40, 90]), farMirror: 0.05, split: 0.55, dark: Object.freeze([0.35, 1.3]) }),
     // 見 docs/技術規範.md 第 9 節第 162 條「泳池南緣樹」。
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 }), Object.freeze({ at: Object.freeze([59.4, -56.7]), radius: 1 })]),
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([26.4, 256.7]), radius: 2.5 }), Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 }), Object.freeze({ at: Object.freeze([59.4, -56.7]), radius: 1 }), ...EECS_GROUNDS.treeSkip]),
     // 見 docs/技術規範.md 第 9 節第 162 條「平行停車格」。
     lotParallel: Object.freeze([Object.freeze({ at: Object.freeze([-276, 60]), toward: Object.freeze([1, 0]), inset: 0.2 })]),
     // 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：抬高平台的頂面（cityGeometry.js 的 daisTops）。
@@ -412,7 +416,7 @@ export const CITIES = Object.freeze({
     backdrops: fringeBackdrops("meilun"),
     additions: TRACK_STREET_ADDITIONS,
     // 見 docs/技術規範.md 第 9 節第 163 條「193 縣道車道寬」。
-    roadWidths: COAST_ROAD_WIDTHS,
+    roadWidths: Object.freeze([...COAST_ROAD_WIDTHS, ...MEILUN_LANE_WIDTHS]),
     // 見 docs/技術規範.md 第 9 節第 163 條「民權路分隔島改窄」。
     planMoves: Object.freeze([...COAST_ROAD_MOVES, ...MEDIAN_ROAD_MOVES]),
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) }), Object.freeze({ name: "海岸路", rect: MEILUN_TRACK_ROAD_RECT })]),

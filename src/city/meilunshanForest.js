@@ -33,6 +33,17 @@ const MOUND_ROWS = Object.freeze([
 // 主殿台階兩旁草坡植栽、C28 院後土坡植栽：見 docs/技術規範.md 第 9 節第 161 條。
 const STAIR_TINTS = Object.freeze([0xffffff, 0xd9e6bc, 0xc4d39c, 0xeee3b0]);
 const stairRow = (from, to, lift, scale, mix) => Object.freeze({ line: ring(from, to), side: 1, offset: 0, lift, spacing: 0.7, scale, tints: STAIR_TINTS, ...(mix ? { mix, herbScale: range(0.6, 0.9) } : {}) });
+// 見 docs/技術規範.md 第 9 節第 174 條。
+const SIDE_LUSH = Object.freeze({ broad: 3, fern: 1, shrub: 1 });
+const SIDE_GRASS = Object.freeze({ fern: 2, shrub: 1 });
+const SIDE_STAIR_ROWS = Object.freeze([
+  stairRow([-81.48, 46.31], [-79.05, 44.54], 2.4, range(1.4, 2.0), SIDE_LUSH),
+  stairRow([-79.05, 44.54], [-76.62, 42.77], 0.5, range(1.6, 2.2), SIDE_LUSH),
+  stairRow([-76.62, 42.77], [-74.59, 41.29], 0, range(1.6, 2.4), SIDE_LUSH),
+  stairRow([-79.82, 48.57], [-77.39, 46.8], 2.4, range(1.0, 1.4), SIDE_GRASS),
+  stairRow([-77.39, 46.8], [-74.96, 45.03], 0.5, range(1.1, 1.5), SIDE_GRASS),
+  stairRow([-74.96, 45.03], [-72.94, 43.56], 0, range(1.2, 1.6), SIDE_GRASS),
+]);
 // 第 165 條：主殿正面改朝東南，跟著搬到新台階兩旁（本地座標不變、z 隨台基縮 0.28）；另見第 174 條。
 const STAIR_SLOPE_ROWS = Object.freeze([
   stairRow([-80.29, 65.38], [-79.56, 64.86], 2.8, range(0.55, 0.75), Object.freeze({ fern: 2, shrub: 1 })),
@@ -41,6 +52,7 @@ const STAIR_SLOPE_ROWS = Object.freeze([
   stairRow([-87.52, 68.2], [-88.68, 69.05], 3.74, range(0.7, 0.95)),
   stairRow([-82.63, 62.17], [-81.03, 61.0], 4.6, range(0.6, 0.85), Object.freeze({ fern: 1, shrub: 2 })),
   stairRow([-88.68, 66.59], [-90.28, 67.76], 4.6, range(0.6, 0.85), Object.freeze({ fern: 1, shrub: 2 })),
+  ...SIDE_STAIR_ROWS,
 ]);
 
 const YARD_BANK = ring([87.6, 95.0], [83.4, 89.5], [75.8, 78.0]);

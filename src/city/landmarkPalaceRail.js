@@ -23,9 +23,15 @@ export function plazaRail() {
   return [piece(at(ax), at(-R.gap)), piece(at(R.gap), at(bx))].flat();
 }
 
-export function platformRail([hx, hz], y, opening) {
+// side：側面石階開口（見 docs/技術規範.md 第 9 節第 174 條）；沒設定照舊三面整圈。
+function sideRuns([hx, hz], side) {
+  const plain = (x) => [[[x, -hz], [x, hz]]];
+  const split = (x) => [[[x, -hz], [x, side.at - side.width / 2]], [[x, side.at + side.width / 2], [x, hz]]];
+  return [[[hx, -hz], [-hx, -hz]], ...[-hx, hx].flatMap((x) => (side && Math.sign(x) === side.sign ? split(x) : plain(x)))];
+}
+
+export function platformRail([hx, hz], y, opening, side) {
   const spec = { ...R, ...P.stoneRail };
   const front = opening > 0 ? [[[-hx, hz], [-opening / 2, hz]], [[opening / 2, hz], [hx, hz]]] : [[[-hx, hz], [hx, hz]]];
-  const sides = [[[hx, -hz], [-hx, -hz]], [[-hx, -hz], [-hx, hz]], [[hx, hz], [hx, -hz]]];
-  return [...front, ...sides].flatMap(([a, b]) => piece(a, b, spec, y));
+  return [...front, ...sideRuns([hx, hz], side)].flatMap(([a, b]) => piece(a, b, spec, y));
 }

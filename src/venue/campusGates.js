@@ -113,14 +113,16 @@ export function drumPieces() {
 
 function boothFrames(width, depth, style) {
   const { base, glass, frame, pane, transom } = style;
+  // 見 docs/技術規範.md 第 9 節第 182 條「西門警衛亭」。
+  const look = style.frameLook ?? "metal";
   const run = (length) => {
     const count = Math.max(1, Math.round(length / pane));
     return Array.from({ length: count + 1 }, (_, index) => -length / 2 + frame / 2 + ((length - frame) * index) / count);
   };
-  const upright = (x, z) => box("metal", [frame, glass, frame], [x, base, z]);
+  const upright = (x, z) => box(look, [frame, glass, frame], [x, base, z]);
   const posts = [-1, 1].flatMap((side) => [...run(width).map((x) => upright(x, side * (depth / 2 - frame / 2))), ...run(depth).map((z) => upright(side * (width / 2 - frame / 2), z))]);
-  const sill = (y) => [-1, 1].flatMap((side) => [box("metal", [width, frame, frame], [0, y, side * (depth / 2 - frame / 2)]), box("metal", [frame, frame, depth], [side * (width / 2 - frame / 2), y, 0])]);
-  return [...posts, ...sill(base + transom)];
+  const sill = (y) => [-1, 1].flatMap((side) => [box(look, [width, frame, frame], [0, y, side * (depth / 2 - frame / 2)]), box(look, [frame, frame, depth], [side * (width / 2 - frame / 2), y, 0])]);
+  return [...posts, ...(transom === null ? [] : sill(base + transom))];
 }
 
 function boothCanopy(width, depth, style) {
@@ -146,7 +148,7 @@ export function boothPieces(style = GUARD_BOOTH) {
     box("litGlass", [width - frame, glass, depth - frame], [0, base, 0]),
     ...boothFrames(width, depth, style),
     box(wall, [width, band, depth], [0, base + glass, 0]),
-    box("concrete", [width + roof.out * 2, roof.thick, depth + roof.out * 2], [0, base + glass + band, 0]),
+    box(roof.look ?? "concrete", [width + roof.out * 2, roof.thick, depth + roof.out * 2], [0, base + glass + band, 0]),
     ...boothCanopy(width, depth, style),
   ];
 }
