@@ -7,8 +7,11 @@ import { MOS_CAMPUS_GLASS, MOS_LIT } from "./mosSideLooks.js";
 import { WALL_LOOK, WALL_MESH } from "./outerWallConfig.js";
 import { WEST_LOOK } from "./westGateConfig.js";
 import { cornerMaterials } from "./cornerMaterials.js";
-import { EAST_LOOK } from "./eastGateConfig.js";
+import { EAST_LOOK, EAST_NET } from "./eastGateConfig.js";
+import { eastBannerMaterial } from "./eastBanner.js";
 import { NORTH_LOOK } from "./northSideConfig.js";
+import { XIAN_LOOK, XIAN_MESHES } from "./xianRowConfig.js";
+import { NORTH_SIGN, northSignMaterial } from "./northSigns.js";
 import { southLaneMaterials } from "./southLane.js";
 import { mosShopMaterials } from "./mosShopLooks.js";
 
@@ -30,13 +33,18 @@ function roofGlass({ color, opacity, roughness, metalness }) {
   return new THREE.MeshStandardMaterial({ color, opacity, roughness, metalness, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 }
 
+const northMaterials = () => [[NORTH_SIGN, northSignMaterial()], ...Object.entries(XIAN_MESHES).map(([key, mesh]) => [key, chainLinkMaterial(mesh.color, mesh, `campus-${key}`)])];
+
 export function groundMaterials(makeLook, corner = null) {
-  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK, ...NORTH_LOOK }).map(([key, look]) => [key, makeLook(look)]);
+  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK, ...NORTH_LOOK, ...(corner ? XIAN_LOOK : {}) }).map(([key, look]) => [key, makeLook(look)]);
   return Object.fromEntries([
     ...looks,
     ...southLaneMaterials(makeLook),
     ...(corner ? cornerMaterials(makeLook, corner) : []),
+    ...(corner ? northMaterials() : []),
     ...mosShopMaterials(makeLook),
+    ["eastBanner", eastBannerMaterial()],
+    ["eastNet", chainLinkMaterial(EAST_NET.color, EAST_NET, "campus-east-net")],
     ["lamp", glowing(GLOWING.lamp)],
     ["litGlass", glowing(GLOWING.litGlass)],
     ["mosLit", glowing(MOS_LIT)],

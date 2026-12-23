@@ -86,7 +86,7 @@ function benchYaw(at, plan) {
 }
 
 const benchKept = ({ at: [x, z] }) => !(CITY.benchSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
-const benches = (plan) => plan.points.filter((point) => point.kind === "bench" && benchKept(point)).map(({ at }) => ({ at, yaw: benchYaw(at, plan) }));
+export const plainBenches = (plan) => plan.points.filter((point) => point.kind === "bench" && benchKept(point)).map(({ at }) => ({ at, yaw: benchYaw(at, plan) }));
 
 export function buildLotDetail(plan) {
   const group = new THREE.Group();
@@ -96,12 +96,12 @@ export function buildLotDetail(plan) {
     lines.forEach((line) => flat.path(line, LINE.width, AREAS.lot.lift + LINE.lift));
     group.add(lineMesh(flat, LINE.color, { roughness: LINE.roughness }));
   }
-  const seats = benches(plan).flatMap(({ at, yaw }) => kitPieces({ kind: "bench" }).map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] })));
+  const seats = plainBenches(plan).flatMap(({ at, yaw }) => kitPieces({ kind: "bench" }).map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] })));
   if (seats.length > 0) group.add(nearOnly(assemble(seats, surroundMaterials())));
   return group;
 }
 
 export function benchBlockers(plan) {
   const half = KIT.bench.length / 3;
-  return benches(plan).flatMap(({ at, yaw }) => [-half, half].map((x) => ({ x: at[0] + x * Math.cos(yaw), z: at[1] - x * Math.sin(yaw), radius: KIT.bench.radius })));
+  return plainBenches(plan).flatMap(({ at, yaw }) => [-half, half].map((x) => ({ x: at[0] + x * Math.cos(yaw), z: at[1] - x * Math.sin(yaw), radius: KIT.bench.radius })));
 }

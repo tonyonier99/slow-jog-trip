@@ -176,3 +176,15 @@ export function eaveWingAttic(depth) {
   const [left, right] = [piers[attic.from] - pier / 2, piers[attic.to] + pier / 2];
   return box(wall, [right - left, attic.rise, depth], [(left + right) / 2, height, depth / 2]);
 }
+
+export function jarExtras(face, length, depth) {
+  const { height, extras, depth: wall } = JAR_ARCHES;
+  const { parapet, conduit, link } = extras;
+  return [
+    faceBox("arcBeige", face, [length - parapet.span, length + parapet.out], [height, height + parapet.rise], [-parapet.back, wall + parapet.out]),
+    faceBox("arcCoping", face, [length - parapet.span - parapet.out, length + parapet.out * 2], [height + parapet.rise, height + parapet.rise + parapet.cap], [-parapet.back - parapet.out, wall + parapet.out * 2]),
+    ...conduit.rows.map((y) => faceBox(conduit.material, face, [length - conduit.span, length - 0.3], [y, y + conduit.size], [wall + conduit.out, wall + conduit.out + conduit.size])),
+    box("arcBeige", [link.width, link.height, depth - link.back], [-link.width / 2, 0, (depth + link.back) / 2]),
+    ...link.windows.map((y) => box("louver", [link.width * 0.5, 1.3, 0.1], [-link.width / 2, y, link.back - 0.03])),
+  ];
+}

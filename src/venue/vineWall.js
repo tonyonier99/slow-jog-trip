@@ -4,19 +4,8 @@ import { hash } from "../city/planMath.js";
 import { LEAF_CARD_ATLAS } from "./leafCardConfig.js";
 import { VINE_SKIN } from "./westStreetConfig.js";
 import { spanOf } from "./westParts.js";
-
-function washed(image, wash) {
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = [image.width, image.height];
-  const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0);
-  context.globalCompositeOperation = "multiply";
-  context.fillStyle = wash;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.globalCompositeOperation = "destination-in";
-  context.drawImage(image, 0, 0);
-  return canvas;
-}
+import { laneGreenMeshes } from "./laneGreens.js";
+import { washed } from "./vinePaint.js";
 
 function stamp(context, sheet, seed, { from }) {
   const { salt, size, tile, pixels: [wide, tall] } = VINE_SKIN;
@@ -98,12 +87,14 @@ function runGeometry({ line: [[x0, z0], [x1, z1]], box }) {
   return geometry;
 }
 
-export function vineWallMeshes(runs, kit) {
-  if (runs.length === 0) return [];
+export function vineWallMeshes(found, kit) {
+  const runs = found.filter(({ drape, tufts }) => !drape && !tufts);
+  const greens = laneGreenMeshes(found, kit);
+  if (runs.length === 0) return greens;
   const map = vineTexture(kit.textures.leaves.image);
   const material = new THREE.MeshStandardMaterial({ map, color: new THREE.Color().fromArray(VINE_SKIN.tint), vertexColors: true, roughness: VINE_SKIN.roughness, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(mergeGeometries(runs.map(runGeometry)), material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  return [mesh];
+  return [mesh, ...greens];
 }

@@ -21,6 +21,16 @@ const YARD_LEAF = {
 
 const EAST_EVEN = { patch: { along: 1.1, up: 0.5, shades: pair(0.78, 1.1), jitter: 0.12 } };
 
+const DRAPE_LEAF = {
+  core: 0,
+  cells: LEAF_CARD_ATLAS.vineCells,
+  face: { step: 0.34, row: 0.32, size: pair(0.26, 0.46), out: pair(-0.06, 0.1), tilt: pair(0.0, 0.6), turn: 0.6, bare: pair(0.3, 0.6) },
+  top: { step: 0.16, across: 2, size: pair(0.26, 0.46), rise: pair(-0.14, 0.12), turn: 1.2, tilt: pair(-0.2, 0.9) },
+  hang: { share: 0.55, edge: "bottom", size: pair(0.16, 0.26), stretch: 2.6, out: pair(-0.16, 0.02), drop: pair(-0.1, 0.5) },
+  patch: { along: 0.9, up: 0.45, shades: pair(0.55, 1.2), jitter: 0.25 },
+  normalLift: 0.8,
+};
+
 const WOODS_LEAF = {
   core: 0,
   top: { step: 0.5, across: 3, size: pair(1.0, 1.7), rise: pair(-0.5, 0.5), turn: 0.8 },
@@ -82,10 +92,12 @@ export const LEAF_CARD_STYLES = Object.freeze({
     salt: 41,
   }),
   yard: style({ ...YARD_LEAF, tint: 0x66753a, top: { ...YARD_LEAF.top, tint: 0x9aa84a } }),
-  eastBush: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.3, sink: 0.14, tint: 0x808d48, face: { ...YARD_LEAF.face, step: 0.13, row: 0.13, size: pair(0.24, 0.4) }, top: { ...YARD_LEAF.top, step: 0.12, across: 15, size: pair(0.24, 0.4), rise: pair(-0.08, 0.1), tilt: pair(0.1, 0.95), turn: 3.1, tint: 0xa2ac58, mound: Object.freeze({ along: 0.8, up: 0.6, amount: 0.24 }) }, salt: 73 }),
+  eastBush: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.3, sink: 0.14, tint: [0.28, 0.29, 0.26], face: { ...YARD_LEAF.face, step: 0.13, row: 0.13, size: pair(0.24, 0.4) }, top: { ...YARD_LEAF.top, step: 0.12, across: 15, size: pair(0.24, 0.4), rise: pair(-0.08, 0.1), tilt: pair(0.1, 0.95), turn: 3.1, tint: [0.42, 0.44, 0.4], mound: Object.freeze({ along: 0.8, up: 0.6, amount: 0.24 }) }, salt: 73 }),
+  eastSlope: style({ ...YARD_LEAF, core: 0.3, sink: 0.12, tint: [0.13, 0.14, 0.2], top: { ...YARD_LEAF.top, step: 0.11, across: 15, size: pair(0.2, 0.36), rise: pair(-0.1, 0.1), tilt: pair(0, 0.8), turn: 3.1, tint: [0.2, 0.21, 0.28], mound: Object.freeze({ along: 0.8, up: 0.6, amount: 0.3 }) }, patch: { along: 0.8, up: 0.5, shades: pair(0.5, 1.1), jitter: 0.3 }, salt: 97 }),
   eastWalk: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.45, tint: 0x808d48, face: { ...YARD_LEAF.face, step: 0.19, row: 0.19, size: pair(0.3, 0.46) }, top: { ...YARD_LEAF.top, step: 0.15, across: 5, size: pair(0.32, 0.48), rise: pair(-0.08, 0.14), tilt: pair(0.2, 1.2), tint: 0xa2ac58 }, salt: 73 }),
-  eastRust: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.35, tint: 0x7a5238, face: { ...YARD_LEAF.face, step: 0.15, row: 0.15, size: pair(0.2, 0.34) }, top: { ...YARD_LEAF.top, step: 0.1, across: 7, size: pair(0.2, 0.34), tilt: pair(0.2, 1.2), tint: 0x9a5038 }, salt: 79 }),
-  eastBloom: style({ ...YARD_LEAF, tint: 0x55702f, top: { ...YARD_LEAF.top, step: 0.14, across: 4, size: pair(0.22, 0.36), rise: pair(-0.05, 0.2), tint: [2.4, 0.05, 0.12] }, salt: 83 }),
+  eastRust: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.35, tint: [0.18, 0.13, 0.17], face: { ...YARD_LEAF.face, step: 0.11, row: 0.11, size: pair(0.13, 0.22), out: pair(0.0, 0.05) }, top: { ...YARD_LEAF.top, step: 0.075, across: 10, size: pair(0.13, 0.22), rise: pair(-0.05, 0.04), tilt: pair(0.2, 1.2), tint: [0.29, 0.1, 0.13] }, salt: 79 }),
+  eastShade: style({ ...YARD_LEAF, core: 0.3, sink: 0.06, tint: [0.4, 0.46, 0.55], top: { ...YARD_LEAF.top, step: 0.08, across: 20, size: pair(0.11, 0.22), rise: pair(-0.08, 0.1), tilt: pair(0, 0.8), turn: 3.1, tint: [0.45, 0.52, 0.6], mound: Object.freeze({ along: 0.7, up: 0.6, amount: 0.3 }) }, patch: { along: 0.8, up: 0.5, shades: pair(0.5, 1.05), jitter: 0.3 }, salt: 89 }),
+  eastBloom: style({ ...YARD_LEAF, tint: 0x55702f, top: { ...YARD_LEAF.top, step: 0.2, across: 4, size: pair(0.16, 0.32), rise: pair(-0.02, 0.26), tint: [1.8, 0.07, 0.9] }, patch: { along: 0.35, up: 0.4, shades: pair(0.55, 1.2), jitter: 0.35 }, salt: 83 }),
   westGold: style({ ...YARD_LEAF, core: 0, face: { ...YARD_LEAF.face, size: pair(0.12, 0.2), step: 0.12, row: 0.12, out: pair(0, 0.06) }, tint: [1.15, 0.62, 0.07], top: { ...YARD_LEAF.top, size: pair(0.14, 0.22), tint: [1.3, 0.72, 0.08] }, patch: { along: 0.3, up: 0.2, shades: pair(0.35, 1.2), jitter: 0.4 }, salt: 103 }),
   yardGold: style({ ...YARD_LEAF, tint: [4.2, 2.1, 0.5] }),
   vine: style({
@@ -110,28 +122,8 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 0.7,
     salt: 59,
   }),
-  vineFine: style({
-    core: 0,
-    cells: LEAF_CARD_ATLAS.vineCells,
-    tint: 0x8fb056,
-    face: { step: 0.13, row: 0.13, size: pair(0.15, 0.25), out: pair(0.0, 0.2), tilt: pair(-0.2, 0.5), turn: 0.7, bare: pair(0.0, 0.12) },
-    top: { step: 0.09, across: 3, size: pair(0.16, 0.3), rise: pair(-0.1, 0.16), turn: 0.9 },
-    hang: { share: 0.5, edge: "bottom", size: pair(0.12, 0.2), stretch: 2.6, out: pair(0.06, 0.2), drop: pair(-0.1, 0.35) },
-    patch: { along: 0.7, up: 0.4, shades: pair(0.4, 1.2), jitter: 0.35 },
-    normalLift: 0.5,
-    salt: 57,
-  }),
-  southVine: style({
-    core: 0,
-    cells: LEAF_CARD_ATLAS.vineCells,
-    tint: [0.17, 0.25, 0.07],
-    face: { step: 0.17, row: 0.15, size: pair(0.17, 0.3), out: pair(0.0, 0.26), tilt: pair(-0.2, 0.45), turn: 0.6, bare: pair(0.0, 0.25) },
-    top: { step: 0.12, across: 2, size: pair(0.18, 0.32), rise: pair(-0.16, 0.18), turn: 0.9 },
-    hang: { share: 0.7, edge: "bottom", size: pair(0.12, 0.22), stretch: 4, out: pair(0.06, 0.24), drop: pair(-0.1, 0.75) },
-    patch: { along: 0.9, up: 0.4, shades: pair(0.4, 1.3), jitter: 0.35 },
-    normalLift: 0.5,
-    salt: 79,
-  }),
+  vineFine: style({ ...DRAPE_LEAF, tint: [0.17, 0.24, 0.075], salt: 57 }),
+  southVine: style({ ...DRAPE_LEAF, tint: [0.13, 0.185, 0.058], salt: 79 }),
   hallVine: style({
     core: 0,
     cells: LEAF_CARD_ATLAS.vineCells,
@@ -143,6 +135,8 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 0.4,
     salt: 107,
   }),
-  laneWeed: style({ ...YARD_LEAF, core: 0, tint: [0.24, 0.3, 0.1], face: { ...YARD_LEAF.face, step: 0.1, row: 0.1, size: pair(0.09, 0.18) }, top: { ...YARD_LEAF.top, step: 0.1, across: 2, size: pair(0.1, 0.22) }, salt: 83 }),
-  laneShrub: style({ ...YARD_LEAF, core: 0, tint: [0.11, 0.17, 0.05], face: { ...YARD_LEAF.face, step: 0.16, row: 0.16, size: pair(0.24, 0.42) }, top: { ...YARD_LEAF.top, step: 0.16, across: 4, size: pair(0.26, 0.44) }, salt: 89 }),
+  coastWeed: style({ ...YARD_LEAF, core: 0, tint: [0.3, 0.42, 0.1], face: { ...YARD_LEAF.face, step: 0.145, row: 0.13, size: pair(0.1, 0.22) }, top: { ...YARD_LEAF.top, step: 0.135, across: 4, size: pair(0.12, 0.27), rise: pair(-0.1, 0.32) }, patch: { along: 0.7, up: 0.4, shades: pair(0.5, 1.3), jitter: 0.35 }, salt: 113 }),
+  coastShrub: style({ ...YARD_LEAF, core: 0, tint: [0.11, 0.17, 0.05], face: { ...YARD_LEAF.face, step: 0.16, row: 0.16, size: pair(0.24, 0.42) }, top: { ...YARD_LEAF.top, step: 0.16, across: 4, size: pair(0.26, 0.44) }, salt: 89 }),
+  laneBack: style({ ...YARD_LEAF, core: 0.5, sink: 0.12, tint: [0.05, 0.075, 0.025], face: { ...YARD_LEAF.face, step: 0.6, row: 0.5, size: pair(0.8, 1.2) }, top: { ...YARD_LEAF.top, step: 0.5, across: 1, size: pair(0.8, 1.2) }, salt: 113 }),
+  laneShrub: style({ ...YARD_LEAF, core: 0.4, sink: 0.1, tint: [0.12, 0.18, 0.05], face: { ...YARD_LEAF.face, step: 0.24, row: 0.22, size: pair(0.42, 0.66) }, top: { ...YARD_LEAF.top, step: 0.2, across: 4, size: pair(0.42, 0.66) }, salt: 89 }),
 });

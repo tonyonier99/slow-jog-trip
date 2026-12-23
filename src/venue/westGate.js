@@ -3,9 +3,12 @@ import { metricShape } from "./courtSurface.js";
 import { WEST_GATE } from "./westGateConfig.js";
 import { offsetPath } from "./westParts.js";
 import { westShopPieces } from "./westShop.js";
+import { clawShopPieces } from "./clawShop.js";
 import { cornerShopPieces } from "./cornerShops.js";
 import { foodRowPieces } from "./cornerFood.js";
 import { cornerStreetPieces } from "./cornerStreet.js";
+import { rowFrontPieces } from "./rowFronts.js";
+import { campusCornerPieces, rowStreetPieces } from "./rowStreet.js";
 import { westBoothPieces, westFencePieces, westPylonPieces } from "./westStone.js";
 import { southBedPieces, westCabinetPieces, westBannerPieces, gatePolePieces, westLampPieces, westLoopPieces, westSignalPieces, whiteFramePieces } from "./westStreet.js";
 
@@ -65,6 +68,8 @@ const PARTS = Object.freeze({
   food: foodRowPieces,
   southBed: () => [...southBedPieces(), ...westBannerPieces()],
   frame: whiteFramePieces,
+  row: () => [...rowFrontPieces(), ...rowStreetPieces()],
+  claw: () => [...clawShopPieces(), ...campusCornerPieces()],
 });
 
 export const westGatePieces = ({ part }) => PARTS[part]();

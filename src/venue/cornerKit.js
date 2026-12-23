@@ -64,36 +64,45 @@ export function wallWith(look, s, y, holes) {
 
 const reveal = (look, s, y, reach) => [lid(look, s, y[0], reach, 1), lid(look, s, y[1], reach, -1), cheek(look, s[0], y, reach, 1), cheek(look, s[1], y, reach, -1)];
 
-function sashOf([a, b], [low, high], { sashes, transom, bar, look }, t) {
+function sashOf([a, b], [low, high], { sashes, transom, bar, look, flat: plain = false }, t) {
+  const strip = plain ? (key, s, y, reach) => pane(key, s, y, reach[1]) : solid;
   const step = (b - a) / sashes;
   const uprights = Array.from({ length: sashes + 1 }, (_, index) => Math.min(b - bar, Math.max(a, a + step * index - bar / 2)));
   const levels = [low, high - bar, ...(transom ? [low + (high - low) * transom] : [])];
   return [
-    ...uprights.map((from, index) => solid(look, [from, from + bar], [low, high], [t, t + (index % 2 ? 0.05 : 0.07)])),
-    ...levels.map((level) => solid(look, [a, b], [level, level + bar], [t, t + 0.06])),
+    ...uprights.map((from, index) => strip(look, [from, from + bar], [low, high], [t, t + (index % 2 ? 0.05 : 0.07)])),
+    ...levels.map((level) => strip(look, [a, b], [level, level + bar], [t, t + 0.06])),
   ];
 }
 
-export function windowIn({ s, y, sashes = 4, transom = 0, glass = ["cornerGlass"], frame = "cornerAlu", deep = 0.16, bar = 0.05 }, wall) {
+export function windowIn({ s, y, sashes = 4, transom = 0, glass = ["cornerGlass"], frame = "cornerAlu", deep = 0.16, bar = 0.05, flat = false }, wall) {
   const step = wide(s) / sashes;
   const panes = Array.from({ length: sashes }, (_, index) => pane(glass[index % glass.length], [s[0] + step * index, s[0] + step * (index + 1)], y, FINE ? -deep : 0.02));
   if (!FINE) return panes;
-  return [...panes, ...reveal(wall, s, y, [-deep, 0]), ...sashOf(s, y, { sashes, transom, bar, look: frame }, -deep), solid(frame, [s[0] - 0.04, s[1] + 0.04], [y[0] - 0.05, y[0]], [0, 0.07])];
+  return [...panes, ...reveal(wall, s, y, [-deep, 0]), ...sashOf(s, y, { sashes, transom, bar, look: frame, flat }, -deep), solid(frame, [s[0] - 0.04, s[1] + 0.04], [y[0] - 0.05, y[0]], [0, 0.07])];
 }
 
-export function grille({ s, y, every = 0.13, out = 0.32, look = "cornerIron" }) {
+export function grille({ s, y, every = 0.13, out = 0.32, look = "cornerIron", flat = false }) {
   if (!FINE) return [];
+  const strip = flat ? (key, at, level, reach) => pane(key, at, level, reach[1]) : solid;
   const count = Math.round(wide(s) / every);
   const rod = 0.014;
-  const posts = Array.from({ length: count + 1 }, (_, index) => s[0] + (wide(s) * index) / count).map((at) => solid(look, [at - rod / 2, at + rod / 2], y, [out - rod, out]));
-  const rails = [y[0], mid(y), y[1]].flatMap((level) => [solid(look, [s[0], s[1]], [level - 0.012, level + 0.012], [out - 0.02, out + 0.004]), ...s.map((at) => solid(look, [at - 0.012, at + 0.012], [level - 0.012, level + 0.012], [0, out]))]);
+  const posts = Array.from({ length: count + 1 }, (_, index) => s[0] + (wide(s) * index) / count).map((at) => strip(look, [at - rod / 2, at + rod / 2], y, [out - rod, out]));
+  const rails = [y[0], mid(y), y[1]].flatMap((level) => [strip(look, [s[0], s[1]], [level - 0.012, level + 0.012], [out - 0.02, out + 0.004]), ...s.map((at) => solid(look, [at - 0.012, at + 0.012], [level - 0.012, level + 0.012], [0, out]))]);
   return [...posts, ...rails];
 }
 
-export function cooler([s, y, t], { size = [0.84, 0.58, 0.34], grey = "cornerPale" } = {}) {
+function plainFan([s, y, t], [w, h, d]) {
+  const centre = [s + w * 0.38, y + h / 2, t + d + 0.006];
+  const rings = [["cornerDark", 1], ["cornerGrey", 0.86]].map(([look, share], index) => disc(look, h * 0.4 * share, 0.01, [centre[0], centre[1], centre[2] + index * 0.006], 8));
+  return [...rings, pane("cornerGrey", [s + w * 0.8, s + w * 0.95], [y + h * 0.24, y + h * 0.76], t + d + 0.004), solid("cornerIron", [s + 0.05, s + w - 0.05], [y - 0.05, y], [0, t + d])];
+}
+
+export function cooler([s, y, t], { size = [0.84, 0.58, 0.34], grey = "cornerPale", plain = false } = {}) {
   const [w, h, d] = size;
   const body = solid(grey, [s, s + w], [y, y + h], [t, t + d]);
   if (!FINE) return [body];
+  if (plain) return [body, ...plainFan([s, y, t], size)];
   const centre = [s + w * 0.38, y + h / 2, t + d + 0.006];
   const radius = h * 0.4;
   const rings = [["cornerDark", 1], ["cornerGrey", 0.93], ["cornerSteel", 0.66], ["cornerGrey", 0.6]].map(([look, share], index) => disc(look, radius * share, 0.02, [centre[0], centre[1], centre[2] + index * 0.003], 16));

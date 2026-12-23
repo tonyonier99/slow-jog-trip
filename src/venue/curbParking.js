@@ -33,7 +33,7 @@ export function curbParkingOf(venueId) {
   const marks = (STREET_PAINT[venueId] ?? []).filter((mark) => PARKED_KINDS.includes(mark.kind) && bayKind(mark));
   const taken = (mark, index, kind, salt) => (mark.filled ? mark.filled.includes(index) : hash(salt, CURB_PARKING.salt) < kind.share);
   const filled = marks.flatMap((mark, row) => slotsOf(mark).map((slot, index) => ({ ...slot, kind: bayKind(mark), salt: row * 131 + index, index, mark })).filter(({ mark: from, index, kind, salt }) => taken(from, index, kind, salt)));
-  const scooters = filled.filter(({ kind }) => kind.vehicle === "scooter").map(({ x, z, yaw, salt, kind }) => ({ x, z, yaw: yaw + Math.PI / 2 + (hash(salt, CURB_PARKING.salt + 1) - 0.5) * CURB_PARKING.wobble, tint: scooterTint(kind, salt) }));
+  const scooters = filled.filter(({ kind }) => kind.vehicle === "scooter").map(({ x, z, yaw, salt, kind }) => ({ x, z, yaw: yaw + Math.PI / 2 + (hash(salt, CURB_PARKING.salt + 1) - 0.5) * CURB_PARKING.wobble, tint: scooterTint(kind, salt), ...(kind.keepTint ? { keepTint: true } : {}) }));
   const cars = filled.filter(({ kind }) => kind.vehicle === "car").map(({ x, z, yaw, salt, kind }) => carOf(x, z, yaw, salt + (kind.saltShift ?? 0), kind));
   return { cars, scooters };
 }

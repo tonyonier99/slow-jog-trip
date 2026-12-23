@@ -1,66 +1,18 @@
 import * as THREE from "three";
-import { AVATAR, PEDESTRIANS } from "../config.js";
-import { loadCharacter, spawn } from "../people/character.js";
-import { catchUp, farBodyFor, placeBody } from "../people/farBody.js";
-import { enroll } from "../people/crowdStrain.js";
-import { randomWear } from "../people/tint.js";
-import { distanceToSegment, segmentsOf } from "./planMath.js";
-import { profileOf } from "./roadProfile.js";
+import { PEDESTRIANS } from "../config.js";
+import { loadCharacter } from "../people/character.js";
+import { catchUp, placeBody } from "../people/farBody.js";
+import { paceOf } from "../people/manner.js";
+import { PHONE } from "../people/mannerConfig.js";
+import { benchSeats } from "./benchSeats.js";
 import { footingAt } from "./groundHeight.js";
 import { CITY } from "./cityConfig.js";
+import { findRoute, partyKinds, placeOf, spotOf, walked, walkways, waysAround } from "./parties.js";
+import { createBody, mannerOf, turnOf } from "./pedestrianBody.js";
+import { PARTIES, SEAT } from "./partyConfig.js";
 import { QUALITY } from "../quality.js";
 
-const SIDES = Object.freeze([-1, 1]);
-const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
-
-function walkways(plan) {
-  return plan.roads.flatMap((road) => {
-    const profile = profileOf(road);
-    if (!profile) return [];
-    const offset = profile.sidewalk > 0 ? profile.carriage / 2 + profile.sidewalk / 2 : Math.max(0, profile.carriage / 2 - PEDESTRIANS.edgeInset);
-    return segmentsOf(road.line)
-      .filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) >= PEDESTRIANS.minSegment)
-      .map(([a, b]) => ({ a, b, offset }));
-  });
-}
-
 const CROWD = Object.freeze({ ...PEDESTRIANS, ...(CITY.pedestrianCrowd ?? {}) });
-const waysAround = (ways, player) => ways.filter(({ a, b }) => distanceToSegment(player.x, player.z, a, b) <= CROWD.spawnFar);
-
-function routeNear(ways, player, probe) {
-  const { spawnNear, spawnFar, tries } = CROWD;
-  for (let attempt = 0; attempt < tries && ways.length > 0; attempt += 1) {
-    const way = pickFrom(ways);
-    const length = Math.hypot(way.b[0] - way.a[0], way.b[1] - way.a[1]);
-    const dir = [(way.b[0] - way.a[0]) / length, (way.b[1] - way.a[1]) / length];
-    const side = pickFrom(SIDES);
-    const shift = [-dir[1] * way.offset * side, dir[0] * way.offset * side];
-    const from = [way.a[0] + shift[0], way.a[1] + shift[1]];
-    const at = Math.random() * length;
-    const [x, z] = [from[0] + dir[0] * at, from[1] + dir[1] * at];
-    const far = Math.hypot(x - player.x, z - player.z);
-    if (far < spawnNear || far > spawnFar || probe.inBuilding(x, z) || probe.inWater(x, z)) continue;
-    return { from, dir, length, at, heading: pickFrom(SIDES) };
-  }
-  return null;
-}
-
-function createWalker(character, group) {
-  const wear = randomWear(character.entry, Math.random);
-  const model = spawn(character, wear);
-  const look = farBodyFor(model, character, wear);
-  enroll(model);
-  const mixer = new THREE.AnimationMixer(model);
-  const pace = PEDESTRIANS.pace[0] + Math.random() * (PEDESTRIANS.pace[1] - PEDESTRIANS.pace[0]);
-  const action = mixer.clipAction(character.clip(AVATAR.clips.walk.clip));
-  action.timeScale = pace / character.gait("walk").fullSpeed;
-  action.time = Math.random();
-  action.play();
-  model.visible = false;
-  group.add(model);
-  return { model, look, mixer, pace, route: null, owed: 0 };
-}
-
 const WALKER_COUNT = Math.ceil((CITY.pedestrianCount?.[QUALITY.id] ?? CROWD.count) * QUALITY.walkers);
 const SHADOW = Object.freeze({ within: CITY.pedestrianShadow?.within ?? PEDESTRIANS.shadowWithin, behind: CITY.pedestrianShadow?.behind ?? PEDESTRIANS.shadowBehind });
 
@@ -70,44 +22,71 @@ function castsShadow(model, player) {
   return Math.hypot(dx, dz) <= SHADOW.within && ahead > -SHADOW.behind;
 }
 
-function advanced(route, pace, dt) {
-  const next = route.at + route.heading * pace * dt;
-  const turned = next < 0 || next > route.length;
-  return { ...route, heading: turned ? -route.heading : route.heading, at: Math.max(0, Math.min(route.length, next)) };
+function hidden(party) {
+  party.bodies.forEach(({ model }) => { model.visible = false; });
+  return { ...party, route: null };
 }
 
-function stepped(walker, ways, player, probe, dt, sight) {
-  const { model, mixer, pace } = walker;
-  const gone = !walker.route || Math.hypot(model.position.x - player.x, model.position.z - player.z) > PEDESTRIANS.despawn;
-  const current = gone ? routeNear(ways, player, probe) : walker.route;
-  model.visible = Boolean(current);
-  if (!current) return { ...walker, route: null };
-  const route = advanced(current, pace, dt);
-  const [x, z] = [route.from[0] + route.dir[0] * route.at, route.from[1] + route.dir[1] * route.at];
-  model.position.set(x, footingAt(x, z), z);
-  model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
-  const seen = placeBody(walker.look, model, sight, castsShadow(model, player));
-  return { ...walker, route, owed: catchUp(mixer, walker.owed + dt, seen) };
+function shown(body, spot, seated, { player, sight, dt }) {
+  const { model, look, mixer, act, prop } = body;
+  const reach = seated ? SEAT.forward : 0;
+  model.position.set(spot.x + Math.sin(spot.yaw) * reach, footingAt(spot.x, spot.z) + body.lift, spot.z + Math.cos(spot.yaw) * reach);
+  model.rotation.y = spot.yaw;
+  const seen = placeBody(look, model, sight, castsShadow(model, player));
+  const seconds = body.seconds + dt;
+  if (seen && act) act(seconds);
+  if (prop) prop.visible = seen && sight.distanceTo(model.position) < PHONE.within;
+  return { ...body, seconds, owed: catchUp(mixer, body.owed + dt, seen) };
 }
 
-async function castWalkers(troupe, group) {
+const gone = ({ route }, player) => {
+  if (!route) return true;
+  const { x, z } = spotOf(route);
+  return Math.hypot(x - player.x, z - player.z) > PEDESTRIANS.despawn;
+};
+
+function stepped(party, setting) {
+  const { player, dt } = setting;
+  const current = gone(party, player) ? findRoute(party, setting) : party.route;
+  if (!current) return hidden(party);
+  const route = walked(current, party.pace, player, dt);
+  return { ...party, route, bodies: party.bodies.map((body, index) => shown(body, placeOf(party.kind, route, index), Boolean(route.seat), setting)) };
+}
+
+const seatsFor = (seats, kinds, index) => {
+  if (kinds[index] !== "sit") return [];
+  const sitters = kinds.flatMap((kind, at) => (kind === "sit" ? [at] : []));
+  return seats.filter((_, at) => at % sitters.length === sitters.indexOf(index));
+};
+
+function createParty(kind, seats, characters, group) {
+  const manners = characters.map(mannerOf);
+  const pace = paceOf(manners[0], Math.random());
+  const turn = turnOf();
+  return { kind, seats, pace, route: null, bodies: characters.map((character, index) => createBody(character, group, { kind, pace, manner: manners[index], turn: { ...turn, first: index === 0 } })) };
+}
+
+async function castParties(troupe, group, seats) {
   const results = await Promise.allSettled((await troupe).map(loadCharacter));
   const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
-  const walkers = characters.length === 0 ? [] : Array.from({ length: WALKER_COUNT }, (_, index) => createWalker(characters[index % characters.length], group));
+  const kinds = characters.length === 0 ? [] : partyKinds(WALKER_COUNT, seats.length > 0);
+  const starts = kinds.map((_, index) => kinds.slice(0, index).reduce((sum, kind) => sum + PARTIES.sizes[kind], 0));
+  const parties = kinds.map((kind, index) => createParty(kind, seatsFor(seats, kinds, index), Array.from({ length: PARTIES.sizes[kind] }, (_, member) => characters[(starts[index] + member) % characters.length]), group));
   const failed = results.filter((result) => result.status === "rejected");
-  return { walkers, trouble: failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null };
+  return { parties, trouble: failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null };
 }
 
 export function createPedestrians(plan, probe, troupe, { always = false } = {}) {
   const group = new THREE.Group();
   const own = walkways(plan);
+  const seats = benchSeats(plan);
   const extras = new Map();
   let ways = own;
-  let walkers = [];
+  let parties = [];
   let around = [];
   let sinceLook = Infinity;
-  const ready = (ways.length === 0 && !always ? Promise.resolve({ walkers: [], trouble: null }) : castWalkers(troupe, group)).then((cast) => {
-    walkers = cast.walkers;
+  const ready = (ways.length === 0 && !always ? Promise.resolve({ parties: [], trouble: null }) : castParties(troupe, group, seats)).then((cast) => {
+    parties = cast.parties;
     if (cast.trouble) throw cast.trouble;
   });
   return {
@@ -120,13 +99,15 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
       sinceLook = Infinity;
     },
     update(player, dt, sight) {
-      if (walkers.length === 0) return;
+      if (parties.length === 0) return;
       sinceLook += dt;
       if (sinceLook >= PEDESTRIANS.lookSeconds) {
-        around = waysAround(ways, player);
+        around = waysAround(ways, player, CROWD.spawnFar);
         sinceLook = 0;
       }
-      walkers = walkers.map((walker) => stepped(walker, around, player, probe, dt, sight));
+      const fresh = parties.every((party) => gone(party, player));
+      const setting = { ways: around, player, probe, crowd: CROWD, sight, fresh, dt };
+      parties = parties.map((party) => stepped(party, setting));
     },
   };
 }

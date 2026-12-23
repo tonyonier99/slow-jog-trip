@@ -81,15 +81,23 @@ function cellOf(spec) {
   return `cfGrid(wp, vec2(${f(w)}, ${f(h)}))`;
 }
 
+function midCode({ mid, width }, [inX, inZ], near) {
+  if (!mid) return "";
+  const at = (axis) => `step(${near(axis, 0.5)}, ${f(width / 2)})`;
+  return `\n  col = mix(col, ${v3(mid)}, max(${inX} * ${at("y")}, ${inZ} * ${at("x")}));`;
+}
+
 function bandCode({ band }) {
   if (!band) return "";
   const [ax, az] = band.axes;
-  const near = (axis) => {
-    const every = f(axis === "y" ? (band.everyZ ?? band.every) : band.every);
-    return `abs(fract(wp.${axis} / ${every} + 0.5) - 0.5) * ${every}`;
+  const [shiftX, shiftZ] = band.from ?? [0, 0];
+  const near = (axis, half = 0) => {
+    const every = axis === "y" ? (band.everyZ ?? band.every) : band.every;
+    const shift = (axis === "y" ? shiftZ : shiftX) + half * every;
+    return `abs(fract(${shift ? `(wp.${axis} - ${f(shift)})` : `wp.${axis}`} / ${f(every)} + 0.5) - 0.5) * ${f(every)}`;
   };
   const parts = [ax ? `step(${near("x")}, ${f(band.width / 2)})` : "0.0", az ? `step(${near("y")}, ${f(band.width / 2)})` : "0.0"];
-  return `col = mix(col, ${v3(band.color)} * mix(0.92, 1.06, cfHash(cell.xy + 4.1)), max(${parts[0]}, ${parts[1]}));${band.cross ? `\n  col = mix(col, ${v3(band.cross)}, ${parts[0]} * ${parts[1]});` : ""}`;
+  return `col = mix(col, ${v3(band.color)} * mix(0.92, 1.06, cfHash(cell.xy + 4.1)), max(${parts[0]}, ${parts[1]}));${band.cross ? `\n  col = mix(col, ${v3(band.cross)}, ${parts[0]} * ${parts[1]});` : ""}${midCode(band, parts, near)}`;
 }
 
 function checkerCode({ checker }) {

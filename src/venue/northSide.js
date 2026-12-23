@@ -2,6 +2,10 @@ import { beam, box, frustum, piece, post } from "../city/landmarkParts.js";
 import { metricShape } from "./courtSurface.js";
 import { cornerPieces } from "./northCorner.js";
 import { NORTH_KIT as K } from "./northSideConfig.js";
+import { gateDress, hallDress, innoDress, yardDress } from "./xianCampus.js";
+import { rowBody, rowDetails } from "./xianRow.js";
+import { storeBody, storeDetails } from "./xianStore.js";
+import { tinBody, tinDetails } from "./xianTin.js";
 
 const pairsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 const none = Object.freeze([]);
@@ -41,8 +45,10 @@ function lampPieces({ at: [x, z] }) {
 }
 
 function rackPieces([x, z]) {
-  const { width, height, tube, look } = K.rack;
-  return [-1, 1].map((side) => box(look, [tube, height, tube], [x + (side * width) / 2, 0, z])).concat(box(look, [width + tube, tube, tube], [x, height - tube, z]));
+  const { width, height, bend, tube, look } = K.rack;
+  const half = width / 2;
+  const path = [[-half, 0], [-half, height - bend], [-half + bend * 0.3, height - bend * 0.3], [-half + bend, height], [half - bend, height], [half - bend * 0.3, height - bend * 0.3], [half, height - bend], [half, 0]];
+  return pairsOf(path).map(([a, b]) => beam(look, [x + a[0], a[1], z], [x + b[0], b[1], z], [tube, tube]));
 }
 
 function vaultPieces([x, z]) {
@@ -97,6 +103,14 @@ export const signPolePieces = ({ at: [x, z], height, radius = 0.07 }) => [...(he
 
 const polePieces = ({ at: [x, z], height, panel }) => [post("northSteel", 0.06, height, [x, 0, z], K.lamp.sides), box("northBlack", panel, [x, height, z])];
 
+function mastPieces({ at: [x, z], height, reach: [out, rise], radius }) {
+  const bend = Array.from({ length: 7 }, (_, index) => index / 6).map((share) => [x + out * (1 - Math.cos((share * Math.PI) / 2)), height + rise * Math.sin((share * Math.PI) / 2) * 0.5, z + share * 0.6]);
+  return [
+    post("northSteel", radius, height, [x, 0, z], K.lamp.sides, radius * 0.8), box("northSteel", [0.42, 0.06, 0.42], [x, 0.05, z]), ...warningBand([x, z], radius),
+    ...bend.slice(1).map((to, index) => beam("northSteel", bend[index], to, [radius * 1.1, radius * 1.1])),
+  ];
+}
+
 const boardPiece = ({ x: [x0, x1], y: [y0, y1], z: [z0, z1], look }) => box(look, [x1 - x0, y1 - y0, z1 - z0], [(x0 + x1) / 2, y0, (z0 + z1) / 2]);
 
 const tagPiece = ({ at: [x, z], y, size, look }) => box(look, size, [x, y, z]);
@@ -112,6 +126,7 @@ function streetPieces(spec) {
     ...each("cones", conePieces),
     ...each("lamps", lampPieces),
     ...each("poles", polePieces),
+    ...each("masts", mastPieces),
     ...each("racks", rackPieces),
     ...each("vaults", vaultPieces),
     ...each("floods", floodPole),
@@ -124,7 +139,17 @@ function streetPieces(spec) {
   ];
 }
 
-export const northSidePieces = (spec) => (spec.part === "corner" ? cornerPieces(spec) : streetPieces(spec));
+const PARTS = Object.freeze({
+  corner: cornerPieces,
+  xianBody: (spec) => [...rowBody(), ...storeBody(), ...tinBody(), ...streetPieces(spec)],
+  gateDress,
+  hallDress,
+  innoDress,
+  yardDress,
+  xianDetails: () => [...rowDetails(), ...storeDetails(), ...tinDetails()],
+});
 
-export const northSidePoints = (spec) => (spec.part === "corner" ? spec.plaza.ring : spec.walks.flatMap(({ ring }) => ring));
+export const northSidePieces = (spec) => (PARTS[spec.part] ?? streetPieces)(spec);
+
+export const northSidePoints = (spec) => (spec.part === "corner" ? spec.plaza.ring : spec.spots ?? spec.walks.flatMap(({ ring }) => ring));
 

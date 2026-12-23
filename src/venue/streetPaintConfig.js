@@ -1,7 +1,8 @@
 import { WENHWA } from "../city/wenhwaStreetConfig.js";
 import { NORTH_PAINT } from "./northSideConfig.js";
 import { STREETSIDE_MARKS } from "./meilunStreetside.js";
-import { CAMPUS_ROW } from "./xinyiBackConfig.js";
+import { CAMPUS_BLACK, CAMPUS_RED, CAMPUS_ROW, XINYI_CORNER_MARKS } from "./xinyiBackConfig.js";
+import { COAST_BOX, COAST_LINES, COAST_PARKED } from "./coastRoadConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
 const mark = (kind, from, to, width, pitch = 0, tone = null, filled = null, park = null) => Object.freeze({ kind, from: at(...from), to: at(...to), width, pitch, tone, filled: filled ? Object.freeze(filled) : null, park });
@@ -21,6 +22,8 @@ export const CURB_PARKING = Object.freeze({
     paleSedan: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "sedan", tints: Object.freeze([0xeeece6, 0xb9bcc0, 0xe4e4e0, 0x8f9499]) }),
     darkSedan: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "sedan", tint: 0x2b2d31 }),
     campusRow: CAMPUS_ROW,
+    campusRed: CAMPUS_RED,
+    campusBlack: CAMPUS_BLACK,
     roadSedan: Object.freeze({ pitch: 6.3, vehicle: "car", share: 1, model: "sedan", tints: Object.freeze([0xb9bcc0, 0x8f9499]) }),
   }),
 });
@@ -32,6 +35,7 @@ export const STREET_PAINT_LOOK = Object.freeze({
   yellow: 0xf2c43c,
   white: 0xeeede6,
   wornYellow: 0x8d7a42,
+  coastAmber: 0xe39a2e,
   red: 0xb8403a,
   green: 0x3f9a78,
   line: 0.2,
@@ -73,13 +77,15 @@ export const STREET_PAINT = Object.freeze({
     mark("line", [-91.0, -20.8], [-35.5, -91.6], 0.15),
     mark("bays", [-83.73, -26.46], [-49.6, -70.0], 1.9, 0.92),
     mark("box", [93.6, -259.9], [103.1, -271.9], 5.5, 0, "wornYellow"),
-    mark("box", [290.53, -225.09], [284.08, -218.12], 3.7),
+    COAST_BOX,
     mark("line", [104.2, -269.2], [121.5, -255.6], 0.15, 0, "red"),
     mark("line", [100.1, -264.0], [117.5, -250.4], 0.15, 0, "red"),
-    mark("zebra", [91.4, -251.7], [87.4, -254.7], 4),
-    mark("zebra", [80.2, -260.5], [76.2, -263.5], 4),
-    mark("zebra", [113.33, -279.74], [109.39, -282.82], 4),
-    mark("zebra", [102.1, -288.52], [98.16, -291.6], 4),
+    mark("zebra", [93.0, -254.2], [88.9, -257.65], 3.4),
+    mark("zebra", [81.8, -263.2], [76.8, -267.5], 3.4),
+    mark("zebra", [108.2, -272.8], [103.2, -277.0], 3.4),
+    mark("zebra", [96.3, -283.3], [92.7, -286.4], 3.4),
+    mark("line", [99.6, -286.6], [95.2, -290.3], 0.4),
+    mark("line", [97.9, -288.7], [106.1, -299.1], 0.12),
     mark("line", [92.8, -254.9], [100.1, -264.0], 0.15, 0, "red"),
     mark("bays", [127.5, -301.7], [152.9, -334.0], 2.2, 6, null, [0, 1, 2, 4, 5], "standMix"),
     mark("line", [105.82, -265.67], [115.29, -258.3], 0.12, 1.2, "yellow"),
@@ -92,7 +98,7 @@ export const STREET_PAINT = Object.freeze({
     mark("loose", [237.8, -305.36], [243.2, -301.25], 2, 6.7, null, [0]),
     mark("loose", [-82.4, -28.6], [-83.1, -27.66], 1.9, 1, null, [0]),
     mark("loose", [-67.8, 105.2], [-62.4, 109.4], 2, 6.4, null, [0]),
-    mark("loose", [268.6, -201.8], [251.62, -183.45], 2, 6.2, null, [0, 1, 3]),
+    COAST_PARKED.plaza,
     mark("zebra", [-134.73, 39.91], [-140.9, 47.78], 4),
     mark("line", [-135.14, 45.62], [-132.36, 42.08], 0.4),
     mark("zebra", [-146.19, 48.31], [-153.81, 41.84], 4),
@@ -115,5 +121,9 @@ export const STREET_PAINT = Object.freeze({
     mark("zebra", [312.7, -237.75], [304.26, -245.56], 4),
     mark("line", [307.04, -238.62], [309.97, -235.91], 0.4),
     ...STREETSIDE_MARKS.map(({ kind, from, to, width, pitch, tone, filled, park }) => mark(kind, from, to, width, pitch, tone, filled, park)),
+    COAST_PARKED.scooter,
+    COAST_PARKED.park,
+    ...XINYI_CORNER_MARKS.map(({ kind, from, to, width, pitch, tone, filled, park }) => mark(kind, from, to, width, pitch, tone, filled, park)),
+    ...COAST_LINES,
   ]),
 });

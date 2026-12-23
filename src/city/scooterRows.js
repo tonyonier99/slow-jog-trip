@@ -97,7 +97,7 @@ function placeable(probe, onSidewalkCentre, taken, keepClear) {
 }
 
 function lineCandidates(lines) {
-  return lines.flatMap(({ line, turn, model, tight, pitch, fineEvery, coarse = 1 }, lineIndex) =>
+  return lines.flatMap(({ line, turn, model, tight, pitch, fineEvery, tints, coarse = 1 }, lineIndex) =>
     line.slice(1).flatMap((to, index) => {
       const from = line[index];
       const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -109,6 +109,7 @@ function lineCandidates(lines) {
         yaw: yawOf(along) + turn + (hash(salt, R.salt + 7) - 0.5) * 2 * R.wobble,
         ...(model ? { model } : {}),
         ...(tight ? { tight } : {}),
+        ...(tints ? { tints } : {}),
         ...(fineEvery === undefined || (fineEvery > 0 && step % fineEvery === 0) ? {} : { coarse }),
       }));
     }),

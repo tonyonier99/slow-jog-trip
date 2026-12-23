@@ -107,9 +107,15 @@ export function troupeFor(weighted, size, random) {
   return chosen;
 }
 
+export function squadFor(weighted, random) {
+  const dressed = weighted.filter(({ entry }) => PEOPLE.runnerLooks.includes(entry.look));
+  return { street: troupeFor(weighted, PEOPLE.troupe, random), runners: troupeFor(dressed, PEOPLE.runners, random) };
+}
+
 export function wardrobeFor(list, cityId, rules) {
   const rank = (entry) => PEOPLE.lookOrder.indexOf(entry.look);
-  const adults = list.filter((entry) => entry.age !== "child" && allowedIn(entry, cityId, rules) && PEOPLE.playerLooks.includes(entry.look));
+  const wearable = (entry) => PEOPLE.playerLooks.includes(entry.look) && !PEOPLE.wardrobeSkips.includes(entry.id);
+  const adults = list.filter((entry) => entry.age !== "child" && allowedIn(entry, cityId, rules) && wearable(entry));
   const byGender = GENDERS.map((gender) => adults.filter((entry) => entry.gender === gender).sort((a, b) => rank(a) - rank(b)));
   const longest = Math.max(...byGender.map((group) => group.length));
   return Array.from({ length: longest }, (_, index) => byGender.map((group) => group[index]).filter(Boolean)).flat().slice(0, PEOPLE.wardrobeSize);

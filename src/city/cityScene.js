@@ -48,7 +48,7 @@ import { mergeSceneLines } from "../venue/lineMerge.js";
 import { buildClutter } from "./streetClutter.js";
 import { buildZonedBackdrop } from "./backdropZones.js";
 import { createAvatar } from "../avatar.js";
-import { castFor, loadCast, troupeFor, wardrobeFor } from "../people/cast.js";
+import { castFor, loadCast, squadFor, wardrobeFor } from "../people/cast.js";
 import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
@@ -212,7 +212,7 @@ function keptMaterials(parts, kit) {
   return keep;
 }
 
-function buildWorld(prepared, kit, troupe) {
+function buildWorld(prepared, kit, squad) {
   const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
   const { textures, mats, facade, water, look, detailMaterial, roofs, locale, labels, loaded, house } = kit;
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...schoolLampGlows(CITY.venue), ...hillLampGlows(prepared), ...extraGlows(plan), ...stallGlows(prepared.market.stalls), ...shopGlows(prepared.market.fronts)], prepared.venue?.glows ?? []);
@@ -223,7 +223,7 @@ function buildWorld(prepared, kit, troupe) {
   const rice = createRiceField(plan);
   const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
   water.aim({ buildings, trees: placed.trees, plants: loaded.plants });
-  const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants, loaded.terrain) : null;
+  const venue = prepared.venue ? createVenue(prepared.venue, textures, squad, plan, loaded.plants, loaded.terrain) : null;
   const ground = buildGround(plan, water.material, waterside, pits, kit.groundSurface, look, CITY.groundCover ? hillFloorCover(CITY.groundCover, textures) : null);
   const banks = [buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }), buildTerraces(plan, look), buildReedBeds(plan)];
   const roads = cutMeshes(buildRoads(plan, collision.probe, mats, placed.manholes), pits, "road");
@@ -259,7 +259,7 @@ function buildWorld(prepared, kit, troupe) {
   return { parts, bigTiled: [ground, roads, poles], facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
-const castTroupe = () => afterScene().then(loadCast).then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
+const castSquad = () => afterScene().then(loadCast).then((list) => squadFor(castFor(list, ACTIVE_CITY, CITY.people), Math.random));
 
 function createPeople(scene, prepared, troupe, report, { probe, river }) {
   const avatar = createAvatar(scene);
@@ -416,9 +416,10 @@ export async function createCity(container, report, startHint = null) {
   const prepared = groundKit.prepareGround(groundKit.grid, prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured));
   useStepPads(gatePads(CITY.venue));
   const { plan } = prepared;
-  const troupe = castTroupe();
+  const squad = castSquad();
+  const troupe = squad.then(({ street }) => street);
   const shade = CITY.bakedShade ? createBakedShade(CITY.bakedShade, report) : null;
-  const world = buildWorld(prepared, { ...createKit(textures, loaded), shade }, troupe);
+  const world = buildWorld(prepared, { ...createKit(textures, loaded), shade }, squad);
   scene.add(...world.parts);
   textures.start(texturesInUse(scene, renderer));
   if (!groundActive()) useFooting(footingOf(world.parts));

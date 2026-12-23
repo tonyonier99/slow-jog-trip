@@ -5,12 +5,12 @@ import { bar, lerp, range, slab } from "./gymSkin.js";
 const at = (from, to, share) => from.map((value, axis) => lerp(value, to[axis], share));
 
 function railPieces(from, to, facing) {
-  const { height, cap, post: size, every } = S.rail;
+  const { height, cap, post: size, every, bars } = S.rail;
   const up = ([x, y, z], by) => [x, y + by, z];
   const count = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[2] - from[2]) / every));
   return [
     metricGrid(GYM_LOOKS.net, [[up(from, 0.12), up(to, 0.12)], [up(from, height), up(to, height)]], facing),
-    ...[height, height * 0.55].map((y) => bar("steel", up(from, y), up(to, y), [cap, cap])),
+    ...(FINE ? bars : [1, 0.55]).map((share) => bar("steel", up(from, height * share), up(to, height * share), share === 1 ? [cap, cap] : [cap * 0.6, cap * 0.6])),
     ...range(count + 1).map((index) => at(from, to, index / count)).map(([x, y, z]) => box(GYM_LOOKS.steel, [size, height, size], [x, y, z])),
   ];
 }

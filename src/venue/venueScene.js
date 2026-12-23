@@ -55,9 +55,9 @@ function structures(layout, textures, plan, grounded) {
   return withShadowProxy(quietNets(assemble(kept, createVenueMaterials(textures, kept))), { tiled: Boolean(CITY.venueShadowTiles) });
 }
 
-export function createVenue(layout, textures, troupe, plan, plants, terrain = null) {
+export function createVenue(layout, textures, squad, plan, plants, terrain = null) {
   const screens = sightScreens(plan, layout.venue.screens, layout.venue.screenHalls);
-  const athletes = createAthletes(layout, troupe, screens);
+  const athletes = createAthletes(layout, squad, screens);
   const floods = createFloods(layout.glows, layout.track.world(0, 0));
   const fists = createFists();
   const things = createGrabbables(layout.things);

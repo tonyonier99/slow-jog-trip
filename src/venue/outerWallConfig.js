@@ -31,16 +31,19 @@ const base = (height, thick, baseLook) => Object.freeze({ height, thick, look: b
 
 export const WALL_STYLES = Object.freeze({
   xianHedge: Object.freeze({ base: base(0.8, 0.32, "wallGrey"), post: post(0.72, 1.95, 3.6, "wallGrey"), bars: bars(0.8, 2.15) }),
-  xianIron: Object.freeze({ base: base(0.5, 0.3, "wallGrey"), post: post(0.72, 2.05, 3.9, "wallDark"), bars: bars(0.5, 2.18) }),
-  xianLow: Object.freeze({ base: base(0.28, 0.28, "wallGrey"), post: post(0.62, 1.54, 4.7, "wallGrey"), bars: bars(0.28, 1.7) }),
+  xianIron: Object.freeze({ base: base(0.5, 0.3, "wallGrey"), post: post(0.72, 2.05, 3.9, "wallDark"), bars: Object.freeze({ ...bars(0.5, 2.18), panel: "xianRail" }) }),
+  xianLow: Object.freeze({ base: base(0.28, 0.28, "wallGrey"), post: post(0.62, 1.54, 4.7, "wallGrey"), bars: Object.freeze({ ...bars(0.28, 1.7), panel: "xianRail" }) }),
   northCurve: Object.freeze({ base: base(1.22, 0.25, "northWall") }),
   gatePlanter: Object.freeze({ base: base(0.69, 0.3, "westCurb"), coping: Object.freeze({ over: 0.02, height: 0.06 }) }),
-  nightWall: Object.freeze({ base: base(2.28, 0.32, "westWallStone"), coping: Object.freeze({ over: 0.04, height: 0.07 }) }),
+  nightWall: Object.freeze({ base: base(2.28, 0.3, "nightBrick"), coping: Object.freeze({ over: 0.03, height: 0.06 }) }),
   xianMesh: Object.freeze({ base: base(0.25, 0.25, "meshGrey"), post: post(0.1, 2.6, 2.5, "meshGrey", { cap: 0 }), bars: Object.freeze({ from: 0.25, to: 2.5, rail: 0.06, look: "meshGrey", panel: "greyMesh" }) }),
 });
 
-const curtain = (lift, height, tint, cards) => list({ scale: 1, lift: 0, inset: -0.3, tint, cards, box: Object.freeze({ width: 0.3, height, lift }) });
-const XIAN_VINES = curtain(0.85, 1.5, 0x55783a, "vineFine");
+const XIAN_HEM = list(at(-275, 0.75), at(-271, 0.6), at(-267, 0.7));
+const XIAN_VINES = list(
+  { skin: "vine", drape: "xian", inset: 0, scale: 1, lift: 0, hem: XIAN_HEM },
+  { cards: "vineFine", cardsOnly: true, inset: 0, scale: 1, lift: 0, box: Object.freeze({ width: 1.14, height: 1.0, lift: 1.28 }) },
+);
 
 export const WALL_STOPS = Object.freeze({ every: 0.9, pad: 0.12 });
 

@@ -146,7 +146,7 @@ export const GATE_POST = Object.freeze({ size: Object.freeze([0.55, 1.85, 0.55])
 
 export const GUARD_HUT = Object.freeze({ size: Object.freeze([1.7, 1.6]), base: 0.8, glass: 1.35, band: 0.3, roof: Object.freeze({ out: 0.15, thick: 0.12 }), color: "white" });
 
-export const SCHOOL_SIGN = Object.freeze({ panel: Object.freeze([0.95, 1.7, 0.08]), lift: 0.45, leg: Object.freeze([0.07, 0.45]), color: "signRed", radius: 0.45 });
+export const SCHOOL_SIGN = Object.freeze({ panel: Object.freeze([1.15, 2.1, 0.08]), lift: 0.45, leg: Object.freeze([0.07, 0.45]), color: "signRed", radius: 0.45 });
 
 export const FLAG_STAND = Object.freeze({
   podium: Object.freeze([7.2, 0.75, 3.6]),
@@ -174,7 +174,7 @@ export const SCHOOL_FRONT = Object.freeze({
       Object.freeze({ kind: "gym", at: at(127.8, -154.7), toward: at(165.8, -203.5), depth: 31.15 }),
       Object.freeze({ kind: "library", at: at(115.6, -270), toward: at(145.9, -308.5), depth: 26.3, front: 1.15 }),
       Object.freeze({ kind: "arcade", part: "wing", at: at(54.81, -172.18), toward: at(75.89, -197.57), depth: 6.45 }),
-      Object.freeze({ kind: "arcade", part: "main", named: true, at: at(71.27, -201.41), toward: at(107.89, -245.52), depth: 12.45 }),
+      Object.freeze({ kind: "arcade", part: "main", named: true, at: at(74.34, -201.59), toward: at(108.77, -243.06), depth: 10.2, front: 2.1 }),
       Object.freeze({ kind: "glass", at: coastPoint(90, 33), toward: coastPoint(60, 33), solids: GLASS_SOLIDS }),
       Object.freeze({ kind: "hotel", at: coastPoint(9.8, 18.2), toward: coastPoint(-44.1, 18.2), depth: 16, front: 0 }),
       Object.freeze({ kind: "grey", at: at(-51.2, -117.7), toward: at(-89.5, -68.9), depth: 14, front: 0 }),
@@ -186,7 +186,7 @@ export const SCHOOL_FRONT = Object.freeze({
     fences: Object.freeze([
       Object.freeze({ kind: "bed", line: line([1.6, -133.6], [18.1, -155.8], [45.3, -189.9]) }),
       Object.freeze({ kind: "lowBars", hedge: false, piers: true, line: line([45.3, -189.9], [51.6, -187.0], [88.6, -231.3], [86, -241]) }),
-      Object.freeze({ kind: "bed", line: line([86, -241], [101.4, -260.8], [110.4, -253.9]) }),
+      Object.freeze({ kind: "bed", line: line([86, -241], [99.3, -258.1]) }),
       Object.freeze({ kind: "bed", line: line([115.05, -260.8], [106.9, -267.8], [111.8, -274.1]) }),
       Object.freeze({ kind: "bed", line: line([111.8, -274.33], [137.71, -307.62]) }),
       Object.freeze({ kind: "planter", line: line([138.2, -308], [160.8, -337]), banners: true }),
@@ -201,8 +201,9 @@ export const SCHOOL_FRONT = Object.freeze({
     ]),
     huts: Object.freeze([Object.freeze({ at: at(113.5, -250.5), yaw: 2.478 })]),
     parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(119.42, -256.33) })]),
-    pillars: Object.freeze([Object.freeze({ at: at(115.5, -260.4), yaw: 2.478 })]),
-    posts: Object.freeze([Object.freeze({ at: at(110.9, -254.4), yaw: 2.478 })]),
+    pillars: Object.freeze([Object.freeze({ at: at(116.2, -262.1), yaw: 2.478 })]),
+    posts: Object.freeze([]),
+    crossing: true,
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
     flags: Object.freeze([Object.freeze({ at: at(158.1, -254.1), yaw: -2.255 })]),
     pergolas: Object.freeze([Object.freeze({ from: coastPoint(75.5, 15.9), to: coastPoint(18.8, 15.9) })]),

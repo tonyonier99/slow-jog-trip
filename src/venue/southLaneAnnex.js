@@ -20,8 +20,27 @@ function coolerParts(u) {
   return [box("annexCooler", [wide, high, deep], [u, ledge.y + ledge.thick, ledge.out - 0.2 - deep / 2]), ...fans];
 }
 
+function cageParts(u) {
+  const { cooler: [wide, high, deep], ledge, cage: { grow, bar, every } } = ANNEX;
+  const [low, front] = [ledge.y + ledge.thick, ledge.out - 0.2 + grow];
+  const side = wide / 2 + grow;
+  const rails = [0.03, high * 0.5, high + grow].map((y) => box("annexCage", [side * 2, bar, bar], [u, low + y, front]));
+  const uprights = range(Math.floor((side * 2) / every) + 1).map((index) => box("annexCage", [bar * 0.7, high + grow, bar * 0.7], [u - side + index * every, low, front]));
+  const ends = [-side, side].flatMap((shift) => [0.03, high + grow].map((y) => box("annexCage", [bar, bar, deep + grow], [u + shift, low + y, front - (deep + grow) / 2])));
+  return [...rails, ...uprights, ...ends];
+}
+
+function wireParts() {
+  const { cables, cable, cableSteps, drops, belt } = ANNEX;
+  const hung = ({ from, to, y, sag, out }) => {
+    const at = (share) => [from + (to - from) * share, y - sag * 4 * share * (1 - share), out];
+    return range(cableSteps).map((index) => beam("annexCable", at(index / cableSteps), at((index + 1) / cableSteps), [cable, cable]));
+  };
+  return [...cables.flatMap(hung), ...drops.map(([u, long]) => box("annexCable", [cable, long, cable], [u, belt[0] - long, 0.04]))];
+}
+
 function frontParts() {
-  const { low, belt, columns, column, columnOut, canopy, pipes, pipe, ledge, coolers } = ANNEX;
+  const { low, belt, columns, column, columnOut, canopy, pipes, pipe, ledge, coolers, high, trim } = ANNEX;
   const mid = (ledge.from + ledge.to) / 2;
   return [
     ...ANNEX.windows.flatMap((spec, index) => windowParts(spec, [ANNEX.sill, ANNEX.head], index % 3 === 1 ? "annexPaneDark" : "annexPane")),
@@ -30,7 +49,9 @@ function frontParts() {
     ...columns.map((u) => box("annexSteel", [column, canopy.y, column], [u, 0, columnOut])),
     ...pipes.map((u) => box("lanePole", [pipe, canopy.y, pipe], [u, 0, 0.12])),
     box("annexSteel", [ledge.to - ledge.from, ledge.thick, ledge.out], [mid, ledge.y, ledge.out / 2]),
-    ...coolers.flatMap(coolerParts),
+    ...coolers.flatMap(coolerParts), ...coolers.flatMap(cageParts), ...wireParts(),
+    box("annexSash", [high.to - high.from, trim.high, trim.out], [(high.from + high.to) / 2, trim.y, trim.out / 2]),
+    ...pipes.flatMap((u) => range(5).map((index) => box("annexSteel", [pipe * 1.7, 0.05, pipe * 1.5], [u, 0.8 + index * 2.1, 0.12]))),
   ];
 }
 
@@ -71,7 +92,8 @@ function steelStairParts() {
   const corners = [[0, 0], [wide, 0], [0, -deep], [wide, -deep]];
   const frames = [...floors, top].flatMap((y) => [box("annexSteel", [wide, 0.2, deep], [wide / 2, y - 0.2, -deep / 2]), ...[0.55, 1.05].map((lift) => box("shedGreen", [wide, 0.06, 0.06], [wide / 2, y + lift, 0]))]);
   const flights = floors.map((y, index) => beam("annexSteel", [index % 2 ? wide - 0.4 : 0.4, y, -7.5], [index % 2 ? 0.4 : wide - 0.4, [...floors, top][index + 1], -7.5], [1.0, 0.16]));
-  return [...corners.map(([u, v]) => box("shedSteel", [post, top, post], [u, 0, v])), ...frames, ...flights, box("annexPanel", [wide * 0.45, panel[1] - panel[0], 0.05], [wide * 0.24, panel[0], 0.05])].map((item) => posed(item, { at: [x, 0, z] }));
+  const back = box("annexGrey", [wide, top, 0.1], [wide / 2, 0, -deep + 0.3]);
+  return [back, ...corners.map(([u, v]) => box("shedSteel", [post, top, post], [u, 0, v])), ...frames, ...flights, box("annexPanel", [wide * 0.45, panel[1] - panel[0], 0.05], [wide * 0.24, panel[0], 0.05])].map((item) => posed(item, { at: [x, 0, z] }));
 }
 
 export function annexPieces() {

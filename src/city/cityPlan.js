@@ -82,7 +82,7 @@ const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...pl
 
 export function prepareCity(source) {
   const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withCourtEdits(withAreaEdits(withExtraPoints(withRoadReach(withExtraRoads(withPlanMoves(withCityRoadWidths(source), CITY.planMoves))))))))), CITY.venue);
-  const surveyed = withLevelsByName(withAdditions(measured, [...(CITY.additions ?? []), ...(CITY.backdrops ?? [])]), CITY.levelsByName, CITY.storeysByName);
+  const surveyed = withLevelsByName(withAdditions(measured, [...(CITY.additions ?? []), ...(CITY.outlines ?? []), ...(CITY.backdrops ?? [])]), CITY.levelsByName, CITY.storeysByName);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);
   const standing = { ...surveyed, buildings: [...kept, ...landmarks.solid] };

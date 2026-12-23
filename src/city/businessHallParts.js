@@ -7,7 +7,6 @@ const NORTHERN = Object.freeze(["north", "northEast"]);
 const shaded = (face, lit, north) => (NORTHERN.includes(face) ? north : lit);
 export const wallOf = (face) => shaded(face, C.wall, C.wallNorth);
 export const ledgeOf = (face) => shaded(face, C.ledge, C.ledgeNorth);
-export const railOf = (face) => shaded(face, C.rail, C.railNorth);
 export const balconyOf = (face) => shaded(face, C.balcony, C.balconyNorth);
 export const pair = (a, b) => Object.freeze([a, b]);
 export const fixed = (spec) => Object.freeze({ ...spec, fixed: true });

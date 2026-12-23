@@ -41,9 +41,9 @@ export const MOS_GATE = Object.freeze({
     kerb: Object.freeze({ z: 7.2, width: 0.16, x: pair(-26, 30) }),
     paint: Object.freeze({ y: 0.045, thick: 0.012 }),
     asphalt: Object.freeze({ z: pair(11.8, 16.8), x: pair(-38, 31) }),
-    crossings: list(pair(12.9, 15.5), pair(23.7, 26.3)),
+    crossings: list(pair(3.3, 5.9), pair(9.1, 11.7)),
     crossing: Object.freeze({ z: pair(7.4, 16.6), bar: 0.5, gap: 0.9, lift: 0.022 }),
-    stopLine: Object.freeze({ x: pair(8.2, 8.5), z: pair(12.1, 16.5) }),
+    stopLine: Object.freeze({ x: pair(1.9, 2.2), z: pair(12.1, 16.5) }),
   }),
   looks: Object.freeze({
     tile: "mosPaveBase", inlay: "mosBandFlat", step: "mosStair", concrete: "mosPier", bridge: "mosBridge", brick: "mosTile", soffit: "mosSoffit", joint: "mosJoint", old: "mosOldWall", hole: "mosHole", white: "mosSteelPale", glass: "mosGlass", roof: "roofGlass", dark: "mosInk",

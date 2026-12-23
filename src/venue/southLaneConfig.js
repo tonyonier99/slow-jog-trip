@@ -6,23 +6,23 @@ const list = (...items) => Object.freeze(items.map((item) => (typeof item === "o
 const look = (tint, roughness, extra = {}) => f({ tint, roughness, metalness: 0, weather: null, ...extra });
 
 export const SOUTH_LOOK = f({
-  laneStone: look(0xe9e5dc, 0.95, { texture: "brushed_concrete", meters: 1.2, gain: 1.75, weather: "masonry" }),
-  laneFoot: look(0xe9e5dc, 0.95, { texture: "brushed_concrete", meters: 1.2, gain: 1.75, weather: "masonry" }),
+  laneStone: look(0xd6dad6, 0.95, { texture: "concrete_floor_01", meters: 0.85, gain: 1.6, weather: "masonry" }),
+  laneFoot: look(0xd6dad6, 0.95, { texture: "concrete_floor_01", meters: 0.85, gain: 1.6, weather: "masonry" }),
   laneIron: look(0x17181a, 0.6),
   laneDisc: look(0x77736b, 0.6),
   laneRed: look(0xb8605c, 0.8),
-  laneGrate: look(0x2f3032, 0.9),
+  laneGrate: look(0x2f3032, 0.8),
   laneGrateBar: look(0x6d6f70, 0.8),
-  laneCover: look(0x8d7a66, 0.8),
+  laneCover: look(0x5a5048, 0.8),
+  laneCoverRib: look(0x857668, 0.75),
   laneKerb: look(0xa9a69e, 0.9),
   lanePole: look(0x9aa0a2, 0.6),
   laneLamp: look(0xe9e8e0, 0.6),
-  laneLawn: look(0x544c1e, 0.95, { texture: "grass_006", meters: 2.4, gain: 2.0, flat: true }),
+  laneLawn: look(0x7db13a, 0.95, { texture: "leafy_grass", meters: 2.6, gain: 0.85, flat: true }),
   laneGrass: look(0xa294cc, 0.95, { texture: "grass_006", meters: 2.4, gain: 3.0, flat: true }),
   shedSteel: look(0x868d91, 0.6),
-  shedDeck: look(0x6f6d66, 0.9),
+  shedTin: look(0xcfc9bb, 0.85, { texture: "corrugated_iron", meters: 1.1, gain: 0.95 }),
   shedJoist: look(0x5b5a54, 0.9),
-  shedRoof: look(0x6d675c, 0.9),
   shedRib: look(0x3d3933, 0.9),
   shedGreen: look(0x1a6637, 0.6),
   shedFloor: look(0x6f706d, 0.95),
@@ -31,7 +31,7 @@ export const SOUTH_LOOK = f({
   bikeWhite: look(0xc9cac8, 0.6),
   bikeRed: look(0x7a2a2a, 0.6),
   bikeBlue: look(0x2c4460, 0.6),
-  annexGrey: look(0xd2ddff, 0.9, { texture: "concrete_wall_008", meters: 3, gain: 1.9, weather: "masonry" }),
+  annexGrey: look(0xdcdcea, 0.9, { texture: "concrete_wall_007", meters: 3.4, gain: 1.75, weather: "masonry" }),
   annexPale: look(0xdce4ff, 0.9, { texture: "concrete_wall_008", meters: 3, gain: 3.4, weather: "masonry" }),
   annexSteel: look(0x565b60, 0.7),
   annexSash: look(0xdfe2e0, 0.6),
@@ -41,6 +41,8 @@ export const SOUTH_LOOK = f({
   annexFan: look(0x4a4b4a, 0.8),
   annexSoffit: look(0x3f4446, 0.9),
   annexPanel: look(0xa9c2b0, 0.8),
+  annexCable: look(0x17181a, 0.8),
+  annexCage: look(0x8d9190, 0.6),
   towerWall: look(0x94958f, 0.9),
   towerBase: look(0x83847f, 0.9),
   towerTrim: look(0xa3a4a1, 0.9),
@@ -48,7 +50,8 @@ export const SOUTH_LOOK = f({
   towerPaneLit: look(0x55626a, 0.35),
   towerSlot: look(0x55585a, 0.9),
   towerCooler: look(0xd3d4d0, 0.8),
-  tubGrey: look(0x4e4b46, 0.95),
+  tubGrey: look(0x5b5750, 0.95),
+  banyanBark: look(0xb9bcbc, 0.95, { texture: "bark_014", meters: 1.9, gain: 1.05 }),
   potGrey: look(0x837f74, 0.95),
   potWhite: look(0xd9d9d2, 0.8),
   cartBlack: look(0x2b2c2d, 0.8),
@@ -56,13 +59,15 @@ export const SOUTH_LOOK = f({
   barrierWhite: look(0xe9e9e5, 0.7),
 });
 
-export const SOUTH_SHADELESS = list("laneIron", "laneDisc", "laneRed", "laneGrate", "laneGrateBar", "laneCover", "laneGrass", "laneLawn", "lanePaver", "laneAsphalt", "shedGreen", "shedFloor", "annexSash", "annexPane", "annexPaneDark", "towerPane", "towerPaneLit", "towerCooler", "towerTrim", "towerSlot");
+export const SOUTH_SHADELESS = list("laneIron", "laneDisc", "laneRed", "laneGrate", "laneGrateBar", "laneCover", "laneCoverRib", "nightBrick", "banyanBark", "annexCable", "annexCage", "laneGrass", "laneLawn", "lanePaver", "laneAsphalt", "shedGreen", "shedFloor", "annexSash", "annexPane", "annexPaneDark", "towerPane", "towerPaneLit", "towerCooler", "towerTrim", "towerSlot");
 
 export const LANE_PAVER = f({
-  base: look(0xeceae8, 0.95, { texture: "concrete_wall_008", meters: 3.2, gain: 2.6, flat: true }),
-  size: pair(0.42, 0.86), joint: 0.014, shade: 0.64, tone: 0.09, far: pair(0.25, 0.7),
+  base: look(0xe9ebf0, 0.95, { texture: "concrete_wall_008", meters: 3.2, gain: 2.5, flat: true }),
+  size: pair(0.4, 0.92), joint: 0.007, shade: 0.5, tone: 0.12, far: pair(0.25, 0.7),
+  wear: 0.9, stain: f({ meters: 1.7, depth: 0.3, tint: Object.freeze([0.8, 0.74, 0.64]) }), spot: f({ meters: 0.16, from: 0.76, to: 0.9, depth: 0.16 }), dirt: f({ reach: 0.07, depth: 0.2 }), chip: 0.12,
 });
-export const LANE_ASPHALT = look(0xa09e99, 0.95, { texture: "asphalt_02", meters: 3, gain: 1.5, flat: true });
+export const LANE_RED = f({ meters: 0.09, wide: 0.8, from: 0.56, to: 0.62 });
+export const LANE_ASPHALT = look(0xa09e99, 0.95, { texture: "asphalt_02", meters: 3, gain: 1.95, flat: true });
 export const LANE_LIFT = 0.052;
 
 const POST = 0.66;
@@ -74,31 +79,43 @@ export const LANE_WALLS = f({
   east: f({ batter: f({ height: 1.0, foot: 0.76, top: 0.62, gap: 0.035, look: "laneFoot" }), post: post(2.24, 2.68), bars: bars(1.0, 2.4), ledge: f({ height: 0.72, out: 0.03 }) }),
 });
 export const LANE_BARS = f({ color: 0x141517, pitch: 0.145, wire: 0.42, far: pair(0.3, 0.8), opacity: 1, roughness: 0.7, metalness: 0, diagonal: false, bars: true });
-export const LANE_TIPS = f({ reach: 0.3, tilt: 0.95 });
+export const LANE_TIPS = f({ reach: 0.34, tilt: 1.12, beam: 0.055 });
+const SHED_BACK = f({ line: line([-200.6, 299.2], [-134.6, 296.8]), box: f({ width: 1.1, height: 2.7, lift: 0 }), scale: 1, lift: 0, tint: 0x2f4420, cards: "laneBack", out: at(0, 1) });
 export const LANE_DISC = f({ every: 3, radius: 0.15, thick: 0.03, drop: 0.42, sides: 14 });
 export const LANE_STOP = f({ every: 0.8, radius: 0.48 });
 
-const vine = (points, lift, height, width) => f({ line: line(...points), box: f({ width, height, lift }), scale: 1, lift: 0, tint: 0x4f6b2c, cards: "southVine", out: at(0, 1) });
-const VINE_OUT = 0.3;
-const VINES = list(
-  vine([[-53, 306.0 + VINE_OUT], [-20, 303.35 + VINE_OUT], [32.6, 303.9 + VINE_OUT]], 1.7, 1.2, 0.5),
-  vine([[-20, 303.4 + VINE_OUT], [-14.5, 303.45 + VINE_OUT]], 1.0, 0.75, 0.4),
-  vine([[-12.5, 303.45 + VINE_OUT], [-4.0, 303.55 + VINE_OUT]], 1.05, 0.7, 0.4),
-  vine([[2.0, 303.6 + VINE_OUT], [6.0, 303.65 + VINE_OUT]], 1.1, 0.65, 0.4),
-  vine([[8.2, 303.65 + VINE_OUT], [15.0, 303.7 + VINE_OUT]], 0.8, 0.95, 0.4),
-);
+const VINE_ENDS = pair(-53.4, 32.8);
+const VINE_HEM = list(pair(-53, 1.6), pair(-40, 1.5), pair(-29, 1.35), pair(-22, 1.1), pair(-17, 0.5), pair(-8, 0.35), pair(3, 0.4), pair(12, 0.6), pair(20, 1.0), pair(28, 1.15), pair(32, 1.4));
+const VINE_CARDS = f({ above: 0.62, top: 2.78, width: 1.12 });
+const vineLeaves = ([x0, z0, hem0], [x1, z1, hem1]) => {
+  const lift = (hem0 + hem1) / 2 + VINE_CARDS.above;
+  return f({ line: line([x0, z0], [x1, z1]), box: f({ width: VINE_CARDS.width, height: VINE_CARDS.top - lift, lift }), scale: 1, lift: 0, cards: "southVine", cardsOnly: true, out: at(0, 1) });
+};
+const vineRuns = (points, stops) => [
+  f({ skin: "vine", drape: "south", line: line(...points), out: at(0, 1), hem: VINE_HEM, ends: VINE_ENDS, scale: 1, lift: 0 }),
+  ...stops.slice(1).map((stop, index) => vineLeaves(stops[index], stop)),
+];
+const VINES_WEST = vineRuns([[-53.4, 306.0], [-20, 303.3]], [[-52.6, 305.95, 1.65], [-40, 304.9, 1.5], [-29, 304.05, 1.35], [-20, 303.3, 1.0]]);
+const VINES_EAST = vineRuns([[-20, 303.3], [32.8, 303.92]], [[-20, 303.3, 0.7], [-8, 303.44, 0.4], [3, 303.57, 0.42], [14, 303.7, 0.7], [24, 303.81, 1.05], [32, 303.9, 1.4]]);
 
-const weed = (x, z, size) => f({ line: line([x - size, z], [x + size, z]), box: f({ width: 0.22, height: 0.12 + size * 0.45, lift: 0 }), scale: 1, lift: 0, tint: 0x6f8a3c, cards: "laneWeed", out: at(0, 1) });
-const WEEDS_WEST = list(weed(-150.2, 313.8, 0.6), weed(-147.6, 313.6, 0.45), weed(-142.0, 313.2, 0.3), weed(-181, 314.0, 0.35), weed(-234.4, 314.9, 0.5), weed(-222.3, 314.6, 0.55));
-const WEEDS_EAST = list(weed(86.8, 306.0, 0.5), weed(-41.5, 305.9, 0.3), weed(-38.4, 305.7, 0.35), weed(28.8, 304.6, 0.5), weed(79.0, 305.8, 0.25));
+const clump = (x, z, wide, count, tall) => f({ at: at(x, z), reach: pair(wide, 0.13), count, tall });
+const sprouts = (from, to, every) => Array.from({ length: Math.floor((to[0] - from[0]) / every) }, (_, index) => (index + 0.35 + ((index * 7) % 5) * 0.13) * every).map((far, index) => {
+  const share = far / (to[0] - from[0]);
+  return clump(from[0] + far, from[1] + (to[1] - from[1]) * share, 0.1 + ((index * 3) % 4) * 0.08, 2 + ((index * 5) % 3), pair(0.07, 0.19));
+});
+const weeds = (...tufts) => f({ skin: "vine", tufts: Object.freeze(tufts), line: line(tufts[0].at, tufts.at(-1).at), scale: 1, lift: 0 });
+const WEEDS_ANNEX = weeds(clump(-233.2, 314.42, 0.42, 9, pair(0.1, 0.26)), clump(-226.6, 314.3, 0.5, 9, pair(0.1, 0.24)), ...sprouts([-255, 314.83], [-201, 313.78], 3.1));
+const WEEDS_SHED = weeds(clump(-152.4, 313.25, 0.75, 26, pair(0.3, 0.72)), clump(-150.4, 313.24, 0.45, 10, pair(0.18, 0.42)), clump(-147.9, 313.2, 0.42, 20, pair(0.3, 0.7)), ...sprouts([-199, 313.75], [-153.5, 313.25], 3.3), ...sprouts([-146.5, 313.15], [-127.5, 312.2], 2.6));
+const WEEDS_MID = weeds(clump(-44.2, 305.82, 0.3, 9, pair(0.16, 0.42)), clump(-43.2, 305.72, 0.22, 6, pair(0.16, 0.36)), clump(-46.1, 305.95, 0.2, 5, pair(0.1, 0.24)), ...sprouts([-122, 311.75], [-57, 306.7], 3.7), ...sprouts([-55, 306.7], [-21, 303.95], 2.3));
+const WEEDS_EAST = weeds(clump(87.6, 305.78, 0.45, 13, pair(0.24, 0.55)), clump(78.7, 305.6, 0.22, 6, pair(0.14, 0.3)), clump(30.2, 304.45, 0.5, 11, pair(0.12, 0.28)), ...sprouts([-19, 303.9], [91, 305.85], 2.9));
 
 const lamp = (x, z) => f({ at: at(x, z), yaw: 0 });
 export const LANE_LAMP = f({ base: list(0.34, 0.5, 0.34), radius: 0.065, height: 4.4, arm: list(pair(0, 4.4), pair(0.2, 4.95), pair(0.7, 5.45), pair(1.25, 5.7)), head: list(0.24, 0.1, 0.62), sides: 10, stop: 0.28 });
 
 const grate = (x, z) => at(x, z);
-export const LANE_GRATE = f({ size: pair(0.5, 0.95), thick: 0.02, bars: 9, bar: 0.02 });
+export const LANE_GRATE = f({ size: pair(0.98, 0.52), thick: 0.02, bars: 17, bar: 0.022, rim: 0.035 });
 export const LANE_PAINT = f({ width: 0.12, thick: 0.03, lift: 0.025 });
-export const LANE_COVER = f({ round: 0.5, square: pair(0.95, 0.7), thick: 0.025, sides: 24 });
+export const LANE_COVER = f({ round: 0.46, square: pair(0.95, 0.7), thick: 0.02, sides: 28, rib: f({ every: 0.105, wide: 0.035, high: 0.007 }), ring: 0.05 });
 
 export const laneFrame = ({ origin: [x, z], yaw }) => (u, v) => at(x + u * Math.cos(yaw) - v * Math.sin(yaw), z - u * Math.sin(yaw) - v * Math.cos(yaw));
 
@@ -119,13 +136,17 @@ export const ANNEX = f({
   belt: pair(4.85, 5.35),
   canopy: f({ from: 0.5, to: 33, y: 9.75, thick: 0.22, out: 2.2, ribs: 2.4 }),
   columns: list(13.0, 25.5), column: 0.32, columnOut: 0.75,
-  windows: list(pair(3.0, 1.75), pair(8.1, 1.8), pair(12.0, 1.7), pair(15.2, 1.35), pair(17.0, 0.5), pair(17.9, 0.5), pair(22.4, 1.7)),
+  windows: list(pair(3.0, 1.75), pair(8.9, 1.55), pair(12.0, 1.6), pair(14.7, 1.4), pair(17.0, 0.5), pair(17.9, 0.5), pair(22.4, 1.7)),
   sill: 6.1, head: 7.4,
   lowWindows: list(pair(1.6, 1.0), pair(5.5, 1.0), pair(9.4, 1.3), pair(12.3, 0.9), pair(15.4, 1.2)), lowSill: 3.2, lowHead: 3.9,
   pipes: list(7.0, 7.22), pipe: 0.13,
   ledge: f({ from: 16.2, to: 21.0, y: 4.5, out: 0.95, thick: 0.18 }),
   coolers: list(17.4, 18.8), cooler: list(1.15, 1.15, 0.5),
   frame: 0.07,
+  trim: f({ y: 5.52, high: 0.06, out: 0.05 }),
+  cables: list(f({ from: 0.6, to: 12.8, y: 5.3, sag: 0.16, out: 0.62 }), f({ from: 5.2, to: 13.2, y: 5.05, sag: 0.34, out: 0.66 }), f({ from: 12.8, to: 25.4, y: 5.42, sag: 0.24, out: 0.7 }), f({ from: 13.0, to: 19.4, y: 4.75, sag: 0.3, out: 0.8 })), cable: 0.028, cableSteps: 12,
+  drops: list(pair(3.9, 1.9), pair(10.6, 2.3), pair(16.1, 1.2), pair(20.6, 2.4)),
+  cage: f({ grow: 0.09, bar: 0.03, every: 0.2 }),
 });
 export const ANNEX_STAIR = f({ x: -240.5, z: pair(299.2, 311.6), top: 6.0, width: 1.1, steps: 30, rail: 1.0, landing: 1.5 });
 export const ANNEX_FENCE = f({ line: line([-241.6, 298.8], [-241.6, 312.6]), height: 1.75, slat: 0.1, gap: 0.07 });
@@ -147,48 +168,48 @@ export const STRIP = f({ kerb: 0.22, high: 0.22, hedge: f({ width: 0.95, height:
 const EAST_WALL = line([-56, 306.2], [-20, 303.3], [32, 303.9], [92.4, 305.3]);
 const WEST_WALL = line([-256.6, 314.3], [-200, 313.2], [-145, 312.6], [-126.8, 311.7]);
 const wall = (style, points) => f({ style, out: at(0, 1), line: points });
-const south = (parts) => f({ walls: list(), lamps: list(), grates: list(), covers: list(), paints: list(), pavers: list(), asphalts: list(), lawns: list(), sheds: false, annex: false, corner: false, towers: list(), strips: list(), planters: list(), barriers: false, vines: list(), ...parts });
+const south = (parts) => f({ walls: list(), night: false, lamps: list(), grates: list(), covers: list(), paints: list(), pavers: list(), asphalts: list(), lawns: list(), sheds: false, annex: false, corner: false, towers: list(), strips: list(), planters: list(), barriers: false, vines: list(), ...parts });
 const site = (view, parts, extra = {}) => f({ view, southLanes: Object.freeze([south(parts)]), ...extra });
 
 export const SOUTH_SITES = Object.freeze([
   site(150, {
     walls: list(wall("west", WEST_WALL.slice(0, 2))),
-    annex: true, corner: true,
-    lamps: list(lamp(-226.8, 314.3)),
-    grates: list(grate(-229.3, 315.3), grate(-222.2, 315.2), grate(-237.6, 315.5)),
+    annex: true, corner: true, night: true,
+    lamps: list(lamp(-227.8, 314.35)),
+    grates: list(grate(-230.2, 314.75), grate(-225.2, 314.65), grate(-237.6, 314.95)),
     paints: list(line([-256, 315.05], [-200, 313.95])),
     pavers: list(line([-268, 319], [-257.4, 315.0], [-200, 313.4], [-200, 322.3], [-268, 324.5])),
     lawnLook: "laneLawn",
     lawns: list(line([-257.0, 299.6], [-257.0, 313.9], [-241.8, 313.6], [-241.8, 299.0])),
-    vines: WEEDS_WEST.slice(4),
+    vines: list(WEEDS_ANNEX),
   }),
   site(150, {
     walls: list(wall("west", WEST_WALL.slice(1))),
     sheds: true,
-    lamps: list(lamp(-185.4, 313.7), lamp(-153.9, 313.2)),
-    grates: list(grate(-191.7, 314.6), grate(-187.0, 314.5), grate(-182.4, 314.4), grate(-147.0, 313.95), grate(-142.2, 313.7), grate(-137.4, 313.4), grate(-131.9, 320.6)),
+    lamps: list(lamp(-187.5, 313.75), lamp(-153.9, 313.2)),
+    grates: list(grate(-193.7, 314.25), grate(-188.7, 314.2), grate(-183.6, 314.1), grate(-147.2, 313.75), grate(-142.6, 313.6), grate(-137.4, 313.4), grate(-131.9, 320.6)),
     paints: list(line([-200, 313.95], [-145, 313.35], [-129, 312.55]), line([-134.6, 318.4], [-128.7, 324.6])),
     pavers: list(line([-200, 313.4], [-145, 312.8], [-126.9, 311.8], [-123.8, 311.6], [-121.3, 312.4], [-120.8, 332], [-134.4, 332], [-134.4, 320.4], [-148, 321.2], [-200, 322.3])),
     planters: list(f({ ring: line([-148, 321.2], [-134.5, 320.5], [-134.5, 332], [-148, 332]), high: 0.48 })),
-    vines: WEEDS_WEST.slice(0, 4),
+    vines: list(WEEDS_SHED, SHED_BACK),
   }),
   site(150, {
     walls: list(wall("plain", line([-123.9, 311.5], [-56, 306.2])), wall("east", EAST_WALL.slice(0, 2))),
-    lamps: list(lamp(-110.1, 311.15), lamp(-64.5, 307.5)),
-    asphalts: list(line([-121.2, 311.5], [-56, 306.4], [-24.5, 303.9], [-21.0, 304.2], [-24.5, 313.0], [-45, 315.6], [-101, 319.2], [-120.9, 320.6])),
+    lamps: list(lamp(-110.9, 311.0), lamp(-64.5, 307.5)),
+    asphalts: list(line([-121.2, 311.5], [-56, 306.4], [-35.4, 304.7], [-38.2, 306.4], [-41.5, 313.6], [-45, 315.6], [-101, 319.2], [-120.9, 320.6])),
     lawns: list(line([-120.7, 320.8], [-101, 319.4], [-45, 315.8], [-31, 314.0], [-31, 345], [-120.7, 345])),
     paints: list(),
-    vines: list(f({ ...VINES[0], line: VINES[0].line.slice(0, 2) }), ...WEEDS_EAST.slice(1, 3)),
+    vines: list(...VINES_WEST, WEEDS_MID),
   }),
   site(150, {
     walls: list(wall("east", EAST_WALL.slice(1))),
-    lamps: list(lamp(-16.0, 304.15), lamp(56, 304.9), lamp(93.6, 306.1)),
-    grates: list(grate(28.6, 305.0), grate(34.6, 305.2), grate(24, 304.95), grate(-17.2, 304.3), grate(78.9, 306.3), grate(84.0, 306.4), grate(62, 305.9), grate(46, 305.5)),
-    covers: list(f({ kind: "round", at: at(-18.5, 306.9) }), f({ kind: "square", at: at(-20.8, 305.7) })),
-    pavers: list(line([-24.5, 313.0], [-21.0, 304.2], [-20, 303.5], [32, 304.1], [92.6, 305.5], [97.2, 305.9], [97.2, 312.0], [32, 312.4])),
+    lamps: list(lamp(-23.8, 304.45), lamp(56, 304.9), lamp(93.6, 306.1)),
+    grates: list(grate(29.7, 304.85), grate(34.6, 304.95), grate(22, 304.75), grate(-10.6, 304.4), grate(79.2, 306.1), grate(83.6, 306.15), grate(62, 305.7), grate(46, 305.3)),
+    covers: list(f({ kind: "round", at: at(-26.4, 307.1) }), f({ kind: "square", at: at(-29.0, 305.9) })),
+    pavers: list(line([-28, 314.0], [-41.6, 313.7], [-38.2, 306.3], [-35.4, 304.6], [-20, 303.5], [32, 304.1], [92.6, 305.5], [97.2, 305.9], [97.2, 312.0], [32, 312.4])),
     strips: list(strip([[-28, 313.4], [31.5, 312.9], [92, 312.5]], 1.5)),
     barriers: true,
-    vines: list(f({ ...VINES[0], line: VINES[0].line.slice(1) }), ...VINES.slice(1), WEEDS_EAST[0], WEEDS_EAST[3], WEEDS_EAST[4], f({ line: line([92.8, 316], [92.8, 341]), box: f({ width: 1.2, height: 0.9, lift: 0 }), scale: 1, lift: 0, tint: STRIP.hedge.tint, cards: "laneShrub" })),
+    vines: list(...VINES_EAST, WEEDS_EAST, f({ line: line([92.8, 316], [92.8, 341]), box: f({ width: 1.2, height: 0.9, lift: 0 }), scale: 1, lift: 0, tint: STRIP.hedge.tint, cards: "laneShrub" })),
   }),
   site(330, { towers: list(tower(63.6, 314.3, 9), tower(29.6, 315.6, 11), tower(-5.4, 316.4, 13), tower(63.6, 352, 12), tower(29.6, 352, 12)) }, { lowView: 330 }),
   site(330, { towers: list(tower(-180.6, 322.6, 14), tower(-217, 324.4, 14)) }, { lowView: 330 }),
@@ -196,12 +217,12 @@ export const SOUTH_SITES = Object.freeze([
 
 const plant = (x, z, half, lift, height, width) => f({ line: line([x - half, z], [x + half, z]), box: f({ width, height, lift }), scale: 1, lift: 0, tint: 0x44622b, cards: "laneShrub" });
 export const CORNER = f({
-  tubs: f({ line: line([-265.4, 309.6], [-265.4, 295.4]), every: 1.06, radius: 0.5, high: 0.68, sides: 14, hedge: f({ width: 1.0, height: 0.62, lift: 0.62 }) }),
+  tubs: f({ line: line([-265.4, 312.6], [-265.4, 291.6]), every: 1.12, radius: 0.54, high: 0.72, sides: 18, rings: list(0.2, 0.42), hedge: f({ width: 0.95, height: 0.5, lift: 0.66 }) }),
   pots: list(
     f({ at: at(-263.0, 304.6), radius: 0.4, high: 0.66, look: "potGrey" }), f({ at: at(-261.1, 304.5), radius: 0.33, high: 0.6, look: "potGrey" }), f({ at: at(-259.4, 304.3), radius: 0.32, high: 0.58, look: "potGrey" }),
     f({ at: at(-258.9, 305.8), radius: 0.24, high: 0.34, look: "potGrey" }), f({ at: at(-258.9, 307.6), radius: 0.28, high: 0.45, look: "potWhite" }), f({ at: at(-258.7, 309.2), radius: 0.3, high: 0.45, look: "potWhite" }),
   ),
-  plants: list(plant(-263.0, 304.6, 0.34, 0.6, 0.5, 0.75), plant(-261.1, 304.5, 0.24, 0.55, 0.36, 0.55), plant(-259.4, 304.3, 0.2, 0.54, 0.34, 0.45), plant(-258.9, 305.8, 0.24, 0.3, 0.36, 0.5), plant(-258.9, 307.6, 0.32, 0.4, 1.35, 0.6), plant(-258.7, 309.2, 0.35, 0.4, 0.8, 0.7), f({ ...plant(-258.6, 312.0, 1.2, 0.35, 0.6, 1.1), line: line([-259.0, 311.0], [-257.2, 313.0]) })),
+  plants: list(plant(-263.0, 304.6, 0.34, 0.6, 0.5, 0.75), plant(-261.1, 304.5, 0.24, 0.55, 0.36, 0.55), plant(-259.4, 304.3, 0.2, 0.54, 0.34, 0.45), plant(-258.9, 305.8, 0.24, 0.3, 0.36, 0.5), plant(-258.9, 307.6, 0.32, 0.4, 1.35, 0.6), plant(-258.7, 309.2, 0.35, 0.4, 0.8, 0.7), f({ ...plant(-258.6, 312.0, 1.2, 0.2, 0.42, 1.0), line: line([-258.5, 310.6], [-258.2, 311.6], [-256.9, 312.9]) })),
   cart: f({ at: at(-258.6, 311.6), yaw: -0.84, size: list(2.0, 0.42, 0.7) }),
 });
 
@@ -209,11 +230,12 @@ export const BARRIER = f({ posts: list(at(99.6, 299.4), at(99.6, 292.6)), box: l
 
 const tree = (x, z, kit, scale, dim, extra = {}) => f({ at: at(x, z), kit, scale, dim, free: true, ...extra });
 export const SOUTH_TREES = list(
-  tree(-22.4, 301.9, "spread", 1.15, 0.95), tree(-9.3, 300.6, "spread", 0.9, 0.95), tree(4.6, 300.7, "spread", 0.92, 0.95), tree(16.4, 300.8, "spread", 0.86, 0.9), tree(-139.0, 325.0, "canopy", 1.35, 0.6),
+  tree(-30.0, 304.0, "round", 1.36, 1.9, { squash: 0.92, boxed: true }), tree(-14.6, 303.25, "canopy", 0.9, 1.8, { squash: 0.86, boxed: true }), tree(-6.9, 303.35, "canopy", 0.96, 1.8, { squash: 0.86, boxed: true }), tree(3.2, 303.45, "canopy", 0.84, 1.8, { squash: 1.08, boxed: true }), tree(-139.0, 325.0, "canopy", 1.35, 0.6),
   tree(-266.2, 289.5, "round", 1.15, 0.7),
-  tree(-252.7, 304.2, "banyan", 1.9, 0.5), tree(-248.6, 304.4, "banyan", 1.75, 0.5),
-  tree(-114.6, 326.4, "banyan", 1.5, 0.45), tree(-101.0, 323.4, "banyan", 1.2, 0.55), tree(-86.0, 322.6, "round", 1.6, 0.6), tree(-71.0, 321.8, "banyan", 1.1, 0.6), tree(-57.0, 320.4, "round", 1.55, 0.6), tree(-43.0, 319.6, "banyan", 1.0, 0.6),
+  tree(-252.6, 304.4, "banyan", 1.22, 0.6, { squash: 1.5 }), tree(-248.9, 304.5, "banyan", 1.12, 0.6, { squash: 1.6 }),
+  tree(-115.6, 321.8, "banyan", 1.5, 0.45), tree(-101.0, 323.4, "banyan", 1.2, 0.55), tree(-86.0, 322.6, "round", 1.6, 0.6), tree(-71.0, 321.8, "banyan", 1.1, 0.6), tree(-57.0, 320.4, "round", 1.55, 0.6), tree(-43.0, 319.6, "banyan", 1.0, 0.6),
   tree(98.6, 314.0, "canopy", 0.85, 0.6),
+  tree(-265.2, 276.8, "round", 0.9, 1.1), tree(-261.6, 279.6, "round", 1.75, 0.8), tree(-265.2, 281.6, "round", 1.0, 1.1), tree(-251.4, 304.2, "banyan", 0.86, 0.6, { squash: 1.95 }),
 );
 export const SOUTH_TREE_SWAP = 6;
 
@@ -224,4 +246,4 @@ export const LANE_WALK = Object.freeze([
 export const SOUTH_ABSENT = Object.freeze([at(-170, 308), at(-220, 309), at(-250, 311), at(-266, 315.7)]);
 
 const parked = (x, z) => f({ line: line([x - 0.8, z], [x + 0.8, z]), turn: 0, model: "scooter" });
-export const LANE_SCOOTERS = list(parked(-187.8, 314.75), parked(-183.5, 314.6), parked(-30.8, 305.5));
+export const LANE_SCOOTERS = list(parked(-189.7, 314.6), parked(-185.3, 314.5), parked(-38.0, 305.75));

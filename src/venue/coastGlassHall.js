@@ -4,6 +4,7 @@ import { beam, box, metricGrid, piece, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { metricPlane } from "./chainLink.js";
 import { COAST_GLASS_HALL as HALL } from "./coastGlassHallConfig.js";
+import { shadedBy, weatherAt } from "./coastWeather.js";
 
 const LOW = QUALITY.id === "low";
 const { curve } = HALL;
@@ -27,6 +28,7 @@ const point = (t, out, y) => {
   return [x, y, z];
 };
 const TS = range(0, curve.length, LOW ? curve.step * 2 : curve.step);
+const TS_FINE = range(0, curve.length, curve.step / 2);
 
 function strip(material, ts, out, [low, high]) {
   return metricGrid(material, [ts.map((t) => point(t, out, low)), ts.map((t) => point(t, out, high))], outward(curve.length / 2));
@@ -37,6 +39,9 @@ function shelf(material, ts, [near, far], y, facing) {
 }
 
 const curvedSlab = (material, ts, [near, far], [low, high]) => [strip(material, ts, far, [low, high]), shelf(material, ts, [near, far], high, 1), shelf(material, ts, [near, far], low, -1)];
+
+const stained = (ts, out, [low, high]) => shadedBy(metricGrid(HALL.band.material, [low, (low + high) / 2, high].map((y) => ts.map((t) => point(t, out, y))), outward(curve.length / 2)), (x, y, z) => weatherAt(Math.hypot(x, z) * 1.7, y, { top: high }));
+const bandPieces = (range) => (LOW ? curvedSlab(HALL.band.material, TS, [-0.3, HALL.band.out], range) : [stained(TS_FINE, HALL.band.out, range), ...curvedSlab(HALL.band.material, TS, [-0.3, HALL.band.out], range).slice(1)]);
 
 const outline = (out = 0) => [...TS.map((t) => spot(t, out)), ...HALL.back];
 
@@ -69,7 +74,8 @@ const paneOf = (row, index) => HALL.panes[Math.floor(hash(row * 31 + index, 17) 
 function glassRow({ y, from }, row) {
   const { mullion, rails } = HALL;
   const ts = range(from, curve.length, curve.step);
-  const cells = pairs(ts).map(([a, b], index) => metricGrid(paneOf(row, index), [[point(a, 0, y[0]), point(b, 0, y[0])], [point(a, 0, y[1]), point(b, 0, y[1])]], outward((a + b) / 2)));
+  const levels = LOW ? y : [y[0], ...rails.shares.map((share) => y[0] + (y[1] - y[0]) * share), y[1]];
+  const cells = pairs(ts).flatMap(([a, b], index) => pairs(levels).map(([low, high], part) => metricGrid(paneOf(row + part * 3, index), [[point(a, 0, low), point(b, 0, low)], [point(a, 0, high), point(b, 0, high)]], outward((a + b) / 2))));
   const bars = ts.filter((_, index) => !LOW || index % 2 === 0).map((t) => beam(mullion.material, point(t, -0.02, (y[0] + y[1]) / 2), point(t, mullion.out, (y[0] + y[1]) / 2), [mullion.width, y[1] - y[0]]));
   const lines = LOW ? [] : rails.shares.map((share) => y[0] + (y[1] - y[0]) * share).map((level) => strip(mullion.material, TS.filter((t) => t >= from - 0.01), rails.out, [level - rails.thick / 2, level + rails.thick / 2]));
   return [...cells, ...bars, ...lines];
@@ -201,10 +207,10 @@ function lampPieces() {
 }
 
 export function coastGlassHallPieces() {
-  const { band, bands, glass } = HALL;
+  const { bands, glass } = HALL;
   return [
     ...glass.flatMap(glassRow),
-    ...bands.flatMap((y) => curvedSlab(band.material, TS, [-0.3, band.out], y)),
+    ...bands.flatMap(bandPieces),
     ...backWalls(),
     ...sideGlass(),
     ...deckPieces(),

@@ -1,4 +1,7 @@
 import { FOOD_SOLIDS } from "./cornerFoodConfig.js";
+import { ROW_SOLIDS } from "./rowFrontConfig.js";
+import { ROW_BUSHES } from "./rowStreetConfig.js";
+import { CLAW_SOLIDS } from "./clawShopConfig.js";
 import { CORNER_SOLIDS } from "./cornerShopConfig.js";
 import { CORNER_STREET_SOLIDS } from "./cornerStreetConfig.js";
 import { WEST_SHOP_SOLIDS } from "./westShopConfig.js";
@@ -14,6 +17,8 @@ export const WEST_MAIN_SITE = Object.freeze({
   solids: Object.freeze([...WEST_STONE_SOLIDS, ...WEST_SHOP_SOLIDS, ...CORNER_SOLIDS, ...CORNER_STREET_SOLIDS, ...WEST_STREET_SOLIDS]),
 });
 
-const FOOD_SITE = Object.freeze({ view: 130, westGates: list({ at: at(-289, -139.7), part: "food" }), solids: FOOD_SOLIDS });
+const FOOD_SITE = Object.freeze({ view: 130, westGates: list({ at: at(-289, -139.7), part: "food" }, { at: at(-283, -121), part: "claw" }), solids: Object.freeze([...FOOD_SOLIDS, ...CLAW_SOLIDS]) });
 
-export const WEST_SIDE_SITES = Object.freeze([...VINE_WALLS, FOOD_SITE]);
+const ROW_SITE = Object.freeze({ view: 110, westGates: list({ at: at(-297, -40), part: "row" }), hedges: ROW_BUSHES, solids: ROW_SOLIDS });
+
+export const WEST_SIDE_SITES = Object.freeze([...VINE_WALLS, FOOD_SITE, ROW_SITE]);

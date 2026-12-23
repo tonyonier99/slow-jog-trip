@@ -109,7 +109,7 @@ function pillarJoints([width, height, depth], low) {
 export function pillarPieces({ at, yaw }) {
   const [width, height, depth] = GATE_PILLAR.size;
   const { base } = GATE_PILLAR;
-  const local = [box(base.material, [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("brick", [width, height - base.height, depth], [0, base.height, 0]), ...pillarJoints(GATE_PILLAR.size, base.height)];
+  const local = [box(base.material, [width + base.grow * 2, base.height, depth + base.grow * 2], [0, 0, 0]), box("pillarBrick", [width, height - base.height, depth], [0, base.height, 0]), ...pillarJoints(GATE_PILLAR.size, base.height)];
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 

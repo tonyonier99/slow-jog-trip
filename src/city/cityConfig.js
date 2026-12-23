@@ -104,6 +104,17 @@ export const POLES = Object.freeze({
   maxSpan: 60,
 });
 
+export const RICH_POLE = Object.freeze({
+  arms: Object.freeze([
+    Object.freeze({ y: 10.05, long: 2.3, pins: Object.freeze([-1.05, -0.4, 0.4, 1.05]) }),
+    Object.freeze({ y: 8.75, long: 2.0, pins: Object.freeze([-0.9, -0.3, 0.3, 0.9]) }),
+  ]),
+  insulator: Object.freeze({ radius: 0.07, top: 0.045, height: 0.2 }),
+  box: Object.freeze({ size: Object.freeze([0.3, 0.62, 0.42]), at: Object.freeze([0.26, 5.2, 0]) }),
+  bands: Object.freeze({ from: 0.7, count: 6, height: 0.22 }),
+  looks: Object.freeze({ steel: 0x6f7472, pin: 0xc9c4ba, yellow: 0xd9a21c, black: 0x1d1e20 }),
+});
+
 export const PARKS = Object.freeze({
   kinds: Object.freeze(["park", "green", "sacred", "forest"]),
   fill: Object.freeze({ park: 0.7, green: 0.6, sacred: 0.25, forest: 0.95 }),

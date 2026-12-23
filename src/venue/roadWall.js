@@ -128,7 +128,8 @@ function bermPieces(frame, stations) {
   return [metricGrid(berm.material, [toe, crest], [-frame.out[0], 1, -frame.out[1]])];
 }
 
-function jointPieces(frame) {
+export function jointPieces(palisade) {
+  const frame = wallFrame(palisade);
   const { depth, cap, joints, rubble } = ROAD_WALL;
   if (!joints) return [];
   const count = Math.floor(frame.length / joints.every);
@@ -136,13 +137,13 @@ function jointPieces(frame) {
   return Array.from({ length: count }, (_, index) => (index + 1) * joints.every).filter((along) => along < frame.length).map((along) => {
     const [low, high] = [profileAt(rubble.profile, along), wallTopAt(along) - cap[1]];
     const [left, right] = [along - joints.width / 2, along + joints.width / 2];
-    return metricGrid(joints.material, [[frame.at(left, offset, low), frame.at(right, offset, low)], [frame.at(left, offset, high), frame.at(right, offset, high)]], [frame.out[0], 0, frame.out[1]]);
+    return metricGrid("joint", [[frame.at(left, offset, low), frame.at(right, offset, low)], [frame.at(left, offset, high), frame.at(right, offset, high)]], [frame.out[0], 0, frame.out[1]]);
   });
 }
 
 function bodyPieces(frame) {
   const stations = wallStations(frame.length);
-  return [...shellPieces(frame, stations), ...rubblePieces(frame, stations), ...bermPieces(frame, stations), ...jointPieces(frame)];
+  return [...shellPieces(frame, stations), ...rubblePieces(frame, stations), ...bermPieces(frame, stations)];
 }
 
 export function roadWallPieces(palisade) {

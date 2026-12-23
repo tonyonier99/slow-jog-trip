@@ -48,7 +48,7 @@ function instanced({ geometry, material }, spots) {
   const mesh = new THREE.InstancedMesh(geometry, material, spots.length);
   const matrix = new THREE.Matrix4();
   const turn = new THREE.Quaternion();
-  spots.forEach(({ at, yaw }, index) => mesh.setMatrixAt(index, matrix.compose(new THREE.Vector3(at[0], 0, at[1]), turn.setFromAxisAngle(UP, yaw), new THREE.Vector3(1, 1, 1))));
+  spots.forEach(({ at, yaw, size = [1, 1, 1] }, index) => mesh.setMatrixAt(index, matrix.compose(new THREE.Vector3(at[0], 0, at[1]), turn.setFromAxisAngle(UP, yaw), new THREE.Vector3(...size))));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.computeBoundingSphere();

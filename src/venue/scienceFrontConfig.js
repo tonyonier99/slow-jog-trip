@@ -2,22 +2,28 @@ const span = (from, to) => Object.freeze([from, to]);
 
 export const JAR_ARCHES = Object.freeze({
   depth: 0.75,
+  height: 13.2,
   bays: 9,
-  pier: 1.5,
-  half: 3.3,
+  pier: 1.4,
+  half: 3.45,
   low: 0.75,
-  top: 11.2,
-  topRadius: 2.05,
+  top: 11.75,
+  topRadius: 1.98,
   lowRadius: 1.35,
   steps: 7,
   lowSteps: 4,
-  floors: Object.freeze([1.25, 5.3, 9.05]),
+  floors: Object.freeze([1.35, 5.4, 9.2]),
   window: Object.freeze({ width: 1.05, height: 1.35, frame: 0.08, proud: 0.06, slats: 6, slat: 0.035 }),
   windowShift: 0.24,
   pipe: Object.freeze({ radius: 0.05, out: 0.1, material: "arcPipe" }),
   bundle: Object.freeze({ offsets: Object.freeze([0.25, 0.62, 1.0]), radius: 0.1, out: 0.3, low: 0.4 }),
   band: Object.freeze({ height: 0.34, out: 0.1 }),
   panel: Object.freeze({ perBay: 5, width: span(0.1, 0.42), drop: span(1.2, 7.5), proud: 0.014, material: "arcBayStain>arcBay" }),
+  extras: Object.freeze({
+    parapet: Object.freeze({ span: 7.2, rise: 0.75, back: 5.5, out: 0.06, cap: 0.14 }),
+    conduit: Object.freeze({ rows: Object.freeze([2.75, 2.95]), span: 17, size: 0.09, out: 0.12, material: "pipe" }),
+    link: Object.freeze({ width: 2.15, height: 12.3, back: 5.2, windows: Object.freeze([1.6, 5.7, 9.4]) }),
+  }),
   streaks: Object.freeze({ every: 0.85, width: span(0.12, 0.6), drop: span(0.35, 1.9), proud: 0.012, materials: Object.freeze(["arcStain>arcBeige", "arcStainPale>arcBeige"]) }),
 });
 

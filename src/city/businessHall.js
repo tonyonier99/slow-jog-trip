@@ -142,6 +142,7 @@ function eastModels() {
   const rows = [{ y: ground.y, holes: ground.holes }, ...levels.map((y) => ({ y: pair(y + sill, y + head), holes: [column.span, slot.span] }))];
   return [
     cutWall("east", span, pair(0, F.parapetTop), H.depth.east, rows),
+    panel("flank", H.flank, pair(0, F.parapetTop), pair(-0.1, 0.03), C.wallNorth),
     panel("east", pair(span[0], ground.holes[0][0]), pair(0, foot), pair(-0.1, 0.03), C.foot),
     ...levels.flatMap(eastWindow),
     ...slotModels(),

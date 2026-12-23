@@ -37,9 +37,9 @@ export const SCHOOL_LAWN = Object.freeze({ color: 0x5e7e40, lift: 0.008, texture
 
 const MEDIAN_FLOOR = Object.freeze({
   own: true,
-  leaves: layer("scattered_leaves_009", 4.1, 6.1, 0xc4c8b0),
+  leaves: layer("scattered_leaves_009", 4.1, 6.1, 0x8e9068),
   dirt: layer("ground_102", 3.2, 3.1, 0x7c88a4, { scale: 0.13, from: 0.7, to: 0.95 }),
-  grass: layer("grass_004", 2.3, 2.7, 0xa0c090, { scale: 0.16, from: 0.5, to: 0.8, share: 0.55 }),
+  grass: layer("grass_004", 2.3, 2.7, 0x9cbc84, { scale: 0.16, from: 0.3, to: 0.66, share: 0.76 }),
   tuft: Object.freeze({ scale: 1.6, from: 0.5, depth: 0.4 }),
   shade: pair(0.78, 1.04),
   shadeScale: 0.06,
@@ -53,7 +53,8 @@ const MEDIAN_FLOOR = Object.freeze({
   }),
 });
 
-export const MEDIAN_VERGE = Object.freeze({ color: 0x58633a, lift: 0.02, texture: "scattered_leaves_009", tile: 2.6, tint: 0x8f927f, matte: true, floor: MEDIAN_FLOOR });
+const VERGE_LIFT = QUALITY.id === "low" ? 0.02 : 0.075;
+export const MEDIAN_VERGE = Object.freeze({ color: 0x58633a, lift: VERGE_LIFT, texture: "scattered_leaves_009", tile: 2.6, tint: 0x8f927f, matte: true, floor: MEDIAN_FLOOR });
 
 const tiers = (...list) => Object.freeze(list.map(([level, upTo = Infinity]) => Object.freeze({ level, upTo })));
 export const MEILUN_VEHICLE_LEVELS = Object.freeze({
@@ -66,12 +67,11 @@ export const MEILUN_WALL_TILE = 450;
 export const MEILUN_D09_LAMPS = Object.freeze([[113.06, -40.93], [92.42, -18.75], [71.52, 3.72], [50.61, 26.19], [29.77, 48.59], [8.86, 71.06], [-12.04, 93.53]].map((point) => Object.freeze(point)));
 export const MEILUN_PARK_LAMPS = Object.freeze([[115.21, -24.64], [91.21, 1.16], [67.21, 26.96], [43.21, 52.76], [19.21, 78.56], [-4.79, 104.36]].map((point) => Object.freeze(point)));
 export const MEILUN_TRACK_ROAD_RECT = Object.freeze([-40, -41, 120, 135]);
-export const MEILUN_PARK_WALK_GAP = Object.freeze([[138.66, -52.39], [141.96, -49.33], [-26.74, 132.07], [-30.04, 129.01]].map((point) => Object.freeze(point)));
-export const MEILUN_D01_LAMPS = Object.freeze([[-31.31, -111.23], [-12.83, -135.49], [11.99, -167.66], [31.36, -192.16], [50.69, -216.66], [77.02, -249.9], [117.55, -301.11], [137.85, -326.74]].map((point) => Object.freeze(point)));
+export const MEILUN_PARK_WALK_GAP = Object.freeze([[307.00, -234.37], [310.30, -231.32], [-26.74, 132.07], [-30.04, 129.01]].map((point) => Object.freeze(point)));
+export const MEILUN_D01_LAMPS = Object.freeze([[-31.31, -111.23], [-12.83, -135.49], [11.99, -167.66], [31.36, -192.16], [50.69, -216.66], [77.02, -249.9], [117.55, -301.11], [137.85, -326.74], [98.6, -282.4]].map((point) => Object.freeze(point)));
 export const MEILUN_NORTH_LAMPS = Object.freeze([[182.6, -354.4], [208, -334.9], [233.4, -315.4], [255.5, -298.2], [280.7, -278.4]].map((point) => Object.freeze(point)));
 
-const gatePost = (x, z, yaw) => Object.freeze({ at: Object.freeze([x, z]), yaw });
-export const MEILUN_GATE_SIGNALS = Object.freeze({ added: true, posts: Object.freeze([gatePost(84.4, -259.7, -0.67), gatePost(103.9, -284.6, 2.472)]) });
+export const MEILUN_GATE_SIGNALS = Object.freeze({ added: true, posts: Object.freeze([]) });
 
 export const MEILUN_NORTH_VERGE = Object.freeze([[190, -354], [335, -354], [335, -380], [190, -380], [190, -354]].map((point) => Object.freeze(point)));
 
@@ -79,15 +79,15 @@ const SCIENCE_FENCE = Object.freeze({ from: Object.freeze([51.6, -187]), along: 
 const byFence = (along, off) => Object.freeze([0, 1].map((axis) => SCIENCE_FENCE.from[axis] + SCIENCE_FENCE.along[axis] * along + SCIENCE_FENCE.inward[axis] * off));
 const scienceTree = ([along, off, kit, scale, squash = 1, dim = 0.46]) => Object.freeze({ at: byFence(along, off), kit, scale, squash, dim, free: true });
 const SCIENCE_TREES = [
-  [57, 3.4, "round", 0.62, 0.85], [51.5, 3.9, "round", 0.72, 0.8], [46, 3.5, "round", 0.85, 0.75], [40.5, 3.7, "round", 1.3, 0.55], [36, 3.9, "round", 1.0, 0.7], [32, 3.6, "round", 1.15, 0.55],
-  [27.9, 3.3, "round", 1.6, 0.42], [22.3, 3.1, "round", 0.92, 0.8], [19.6, 3.9, "round", 1.0, 0.8], [17, 3.1, "round", 0.8, 0.8], [13.6, 3.5, "round", 0.95, 0.42], [5.8, 3.3, "round", 0.52, 0.6],
+  [57, 3.4, "round", 0.95, 0.85], [51.5, 3.9, "round", 1.05, 0.8], [46, 3.5, "round", 1.15, 0.8], [40.5, 3.7, "round", 1.35, 0.7], [36.4, 3.9, "round", 1.2, 0.75], [33.2, 3.4, "round", 1.15, 0.8],
+  [30.2, 3.3, "round", 1.65, 0.5], [27.2, 3.6, "round", 1.05, 0.8], [23.8, 3.3, "round", 1.12, 0.85], [18.6, 3.6, "round", 0.8, 0.75], [13.6, 3.5, "round", 0.5, 0.6], [5.8, 3.3, "round", 0.6, 0.6],
   [2.2, 4.0, "shrub", 2.5], [-0.6, 4.4, "shrub", 3.0], [-3.4, 4.2, "shrub", 2.4],
 ];
 const SCIENCE_HEDGE = Array.from({ length: 15 }, (_, index) => [-1 + index * 1.1, 1.1, "shrub", 1.12 + (index % 3) * 0.08, 1, 0.52]);
 const SCIENCE_SCRUB = [[17.4, 1.5, "shrub", 0.75], [20.1, 2.1, "shrub", 1.0], [23.4, 1.5, "shrub", 0.7], [28.2, 1.9, "shrub", 0.95], [33.2, 1.4, "shrub", 0.7], [38, 2.0, "shrub", 1.05], [43.2, 1.5, "shrub", 0.8], [48.8, 1.9, "shrub", 1.0], [54.2, 1.5, "shrub", 0.75]];
 export const SCIENCE_FRONT_TREES = Object.freeze([
   ...[...SCIENCE_TREES, ...SCIENCE_HEDGE, ...SCIENCE_SCRUB].map(scienceTree),
-  Object.freeze({ at: Object.freeze([112.6, -242.6]), kit: "round", scale: 2.3, dim: 0.62, free: true }),
+  Object.freeze({ at: Object.freeze([110.6, -250.6]), kit: "round", scale: 2.1, dim: 0.62, free: true }),
 ]);
 
 export const MEILUN_TREE_DIMS = Object.freeze([Object.freeze({ rect: Object.freeze([20, -310, 150, -175]), dim: 0.72 }), Object.freeze({ rect: Object.freeze([150, -365, 300, -285]), dim: 0.68 }),
@@ -95,10 +95,10 @@ export const MEILUN_TREE_DIMS = Object.freeze([Object.freeze({ rect: Object.free
 
 const coastTree = (s, o, kit, scale, dim, squash = null) => Object.freeze({ at: coastPoint(s, o), kit, scale, dim, free: true, ...(squash ? { squash } : {}) });
 export const COAST_TREES = Object.freeze([
-  coastTree(-67, 14.6, "round", 1.35, 0.55, 0.6),
-  coastTree(-72, 13.4, "round", 1.6, 0.5, 0.55),
-  coastTree(-77, 14.2, "round", 0.95, 0.6),
-  coastTree(-81.5, 13.8, "round", 1.05, 0.7),
+  coastTree(-68.6, 13.0, "round", 1.8, 0.5, 0.52),
+  coastTree(-60.4, 13.0, "round", 1.7, 0.42, 0.55),
+  coastTree(-76.3, 13.2, "round", 0.95, 0.55),
+  coastTree(-80.5, 13.4, "round", 1.15, 0.6, 0.8),
   coastTree(-87, 14.4, "banyan", 0.9, 0.55),
   coastTree(-94, 14, "round", 1.9, 0.55, 0.55),
   coastTree(-102, 14.2, "banyan", 1.0, 0.6),
@@ -107,10 +107,12 @@ export const COAST_TREES = Object.freeze([
   coastTree(21.5, 25.5, "banyan", 1.15, 0.6),
   coastTree(79.5, 21, "round", 1.1, 0.65),
   ...[106, 97, 88, 79, 70, 61].map((s, index) => coastTree(s, -12.6 - (index % 2) * 1.6, "banyan", 1.35 + (index % 3) * 0.12, 0.5)),
+  ...[-55, -43, -31, -19].map((s, index) => coastTree(s, -14.6 - (index % 2) * 2.2, index % 3 === 1 ? "round" : "banyan", 1.4 + (index % 3) * 0.12, 0.4)),
 ]);
 export const COAST_PLAZA_GAP = Object.freeze([[307.34, -242.23], [300.73, -248.34], [-38.8, 113.4], [-31.8, 119.9]].map((point) => Object.freeze(point)));
 const LANE_CORNER_TREES = Object.freeze([[243.44, -315.38, "round", 1.55], [241.5, -319.6, "round", 1.8], [237.6, -317.6, "banyan", 1.1]].map(([x, z, kit, scale]) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, dim: 0.55, free: true })));
-export const MEILUN_LISTED_TREES = Object.freeze([...SCIENCE_FRONT_TREES, ...COAST_TREES, ...LANE_CORNER_TREES, ...XINYI_TREES]);
+const GATE_TREES = Object.freeze([[87.65, -244.05, "spread", 2.0], [81.73, -236.62, "spread", 2.05], [75.19, -229.05, "spread", 1.35], [69.88, -240.59, "canopy", 1.85], [81.42, -256.21, "canopy", 1.35], [106.34, -286.22, "canopy", 1.45], [107.56, -292.32, "canopy", 1.35], [114.72, -298.74, "canopy", 1.4], [118.14, -277.27, "spread", 1.25], [127.6, -288.27, "spread", 1.45]].map(([x, z, kit, scale]) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, dim: 0.6, free: true })));
+export const MEILUN_LISTED_TREES = Object.freeze([...SCIENCE_FRONT_TREES, ...COAST_TREES, ...LANE_CORNER_TREES, ...XINYI_TREES, ...GATE_TREES]);
 export const MEILUN_POLE_LINES = Object.freeze([Object.freeze({
   road: "民權九街2巷",
   points: Object.freeze([[253.07, -303.8], [274.46, -329.71], [294.83, -354.39]].map((point) => Object.freeze(point))),

@@ -1,3 +1,6 @@
+import { COAST_GREENS } from "./coastGreensConfig.js";
+import { coastPoint } from "./coastLine.js";
+
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const seat = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
@@ -24,7 +27,8 @@ const XINYI_BEDS = Object.freeze([[5, 15], [19, 29], [33, 41]]);
 const FACING_COURTYARD = -0.684;
 const XINYI_SEATS = Object.freeze({ out: 8.5, along: Object.freeze([10, 24, 37]), bin: 17 });
 const FACING_COAST = 0.824;
-const COAST_PLAZA_SEATS = Object.freeze([[272.32, -214.69], [268.86, -210.95], [265.4, -207.2], [261.94, -203.46], [258.47, -199.72], [255.01, -195.97], [251.55, -192.23], [248.08, -188.49]]);
+const COAST_PLAZA_SEATS = Object.freeze([69.9, 64.9, 59.9, 55.1, 50.4, 45.6, 40.8, 36].map((s) => coastPoint(s, 9.3)));
+const COAST_SEAT_SIZE = Object.freeze([0.62, 0.92, 0.92]);
 
 export const MEILUN_CAMPUS_SITES = list(
   { view: 55, benches: list(seat(194.0, -172.73, FACING_GYM), seat(187.21, -165.39, FACING_GYM), seat(180.42, -158.05, FACING_GYM)), bins: list(at(200.11, -179.33)) },
@@ -42,5 +46,6 @@ export const MEILUN_CAMPUS_SITES = list(
     benches: list(...XINYI_SEATS.along.map((t) => seat(...xinyiPoint(t, XINYI_SEATS.out), FACING_COURTYARD))),
     bins: list(xinyiPoint(XINYI_SEATS.bin, XINYI_SEATS.out)),
   },
-  { view: 55, benches: list(...COAST_PLAZA_SEATS.map(([x, z]) => seat(x, z, FACING_COAST))) },
+  { view: 55, benches: list(...COAST_PLAZA_SEATS.map(([x, z]) => ({ ...seat(x, z, FACING_COAST), size: COAST_SEAT_SIZE }))) },
+  ...COAST_GREENS,
 );

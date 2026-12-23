@@ -5,6 +5,7 @@ import { smallerPath } from "../quality.js";
 import { measureGait } from "./gaitTable.js";
 import { clipFor, gaitClipsFor, hipHeightOf, loadRig } from "./rig.js";
 import { dresserFor, loadMasks } from "./tint.js";
+import { uprighted } from "./uprightWalk.js";
 
 const loader = new GLTFLoader();
 const loaded = new Map();
@@ -57,7 +58,7 @@ async function read(entry) {
   };
   const gaits = new Map();
   const gait = (name) => {
-    if (!gaits.has(name)) gaits.set(name, gaitOf(scene, gaitClipsFor(rig, AVATAR.clips[name], hipHeight), AVATAR.clips[name].stepsPerCycle));
+    if (!gaits.has(name)) gaits.set(name, gaitOf(scene, gaitClipsFor(rig, AVATAR.clips[name], hipHeight, (made) => uprighted(scene, made)), AVATAR.clips[name].stepsPerCycle));
     return gaits.get(name);
   };
   return { entry, scene, clip, gait, masks };

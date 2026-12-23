@@ -44,6 +44,7 @@ export const ATHLETES = Object.freeze({
   stroll: Object.freeze({ pace: Object.freeze([0.9, 1.3]), pause: Object.freeze([2, 7]), reach: Object.freeze([8, 32]), tries: 10, inside: 2.5, step: 1, clear: 0.7 }),
   shuttle: Object.freeze({ pace: Object.freeze([2.4, 3]), rest: 1.4 }),
   pass: Object.freeze({ ahead: 6, behind: 1.5, side: 0.9, shift: 1.22, perSecond: 1.4 }),
+  warmUps: Object.freeze(["stretch", "pushWall"]),
   fade: 0.35,
   turnPerSecond: 6,
   swingSeconds: Object.freeze([1.1, 1.5]),

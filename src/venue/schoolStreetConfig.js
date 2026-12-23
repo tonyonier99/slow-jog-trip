@@ -1,3 +1,6 @@
+import { COAST_LAMPS } from "./coastRoadConfig.js";
+import { COAST_KIT_COLORS } from "./schoolCoastKitConfig.js";
+
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -26,6 +29,7 @@ export const STREET_COLORS = Object.freeze({
   signInk: 0x1b1b1b,
   bollardOrange: 0xec6a1e,
   tactile: 0xc9b98a,
+  ...COAST_KIT_COLORS,
 });
 
 export const NO_U_TURN = Object.freeze({
@@ -87,13 +91,14 @@ export const SCHOOL_STREET = Object.freeze({
     chevrons: list({ at: at(101.03, -261.3), yaw: -2.232 }),
     keepRight: list({ at: at(85.38, -260.96), yaw: 2.479 }, { at: at(102.91, -283.34), yaw: -0.667 }),
     lamps: list({ at: at(99.69, -259.42), yaw: 2.48, plain: true }, { at: at(165.98, -97.87), yaw: -0.749 }, { at: at(133.97, -63.47), yaw: -0.749 }, ...[at(-118.0, -0.4), at(-96.4, -27.9), at(-74.8, -55.4), at(-53.2, -82.9)].map((spot) => ({ at: spot, yaw: 2.47, plain: true, median: true }))),
-    lampRows: list({ from: at(200.03, -134.47), to: at(297.41, -239.15), every: 32, yaw: -0.749 }, { from: at(143.44, -54.7), to: at(306.68, -230.58), every: 32, yaw: 2.393 }),    boxes: list({ at: at(91.6, -249.1), yaw: 2.48 }),
+    coastLamps: COAST_LAMPS,
+    boxes: list({ at: at(91.6, -249.1), yaw: 2.48 }),
     noUturn: list({ at: at(103.9, -284.6), yaw: -1.377 }),
     poleBoards: list({ at: at(103.9, -284.6), yaw: -1.377 }, { at: at(84.4, -259.7), yaw: -0.67 }),
     bollards: list({ from: at(61.32, -207.63), to: at(61.79, -205.97) }),
     tactile: Object.freeze([line([44.75, -190.34], [50.20, -197.17]), line([54.95, -194.02], [70.80, -213.89]), line([63.61, -207.85], [65.06, -206.69]), line([66.68, -217.82], [85.45, -241.44])]),
     tins: Object.freeze([line([248.36, -318.2], [250.21, -316.67], [264.53, -334.02]), line([-116.22, 70.36], [-92.67, 88.87], [-49.62, 123.15], [-49.63, 128.82], [-73.13, 147.47], [-78.55, 140.25])]),
     tinSheets: Object.freeze(["tinCream", "tinGreen"]),
-    palmPits: Object.freeze({ rows: Object.freeze([0, 1, 4]), yaw: 0.824 }),
+    palmPits: Object.freeze({ rows: Object.freeze([0, 1, 3, 4]), yaw: 0.824 }),
   }),
 });

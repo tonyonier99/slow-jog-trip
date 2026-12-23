@@ -1,4 +1,4 @@
-import { box, disc, piece, posed } from "../city/landmarkParts.js";
+import { beam, box, disc, piece, posed } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
 import { LANE_DISC, LANE_STOP, LANE_TIPS, LANE_WALLS } from "./southLaneConfig.js";
 import { barParts, baseParts, batterParts, outwardOf, postParts, postSpots } from "./outerWallParts.js";
@@ -27,11 +27,13 @@ function discParts(spots, yaw, normal, { post }) {
 
 function tipParts(segment, normal, { bars }) {
   const [a, b] = segment;
-  const { reach, tilt } = LANE_TIPS;
+  const { reach, tilt, beam: rail } = LANE_TIPS;
   const yaw = yawOf(segment);
   const facing = normal[0] * Math.sin(yaw) + normal[1] * Math.cos(yaw) >= 0 ? 1 : -1;
   const panel = metricPlane(lengthOf(segment), reach).translate(0, reach / 2, 0).rotateX(facing * tilt).rotateY(yaw).translate((a[0] + b[0]) / 2, bars.to, (a[1] + b[1]) / 2);
-  return [piece("laneBars", panel)];
+  const [out, up] = [Math.sin(tilt) * reach, bars.to + Math.cos(tilt) * reach];
+  const edge = beam("laneIron", [a[0] + normal[0] * out, up, a[1] + normal[1] * out], [b[0] + normal[0] * out, up, b[1] + normal[1] * out], [rail, rail]);
+  return [piece("laneBars", panel), edge];
 }
 
 export function laneWallPieces(wall) {

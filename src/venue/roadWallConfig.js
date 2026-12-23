@@ -25,7 +25,7 @@ export const ROAD_WALL = Object.freeze({
   grass: Object.freeze({ width: 0.42, thick: 0.02, material: "wallGrass" }),
   rubble: Object.freeze({ profile: RUBBLE_PROFILE, batter: 0.45, material: "riverRubble" }),
   berm: Object.freeze({ width: 1.2, below: 0.04, material: "wallGrass", stop: 0.35 }),
-  joints: Object.freeze({ every: 3.6, width: 0.035, proud: 0.004, material: "archDark" }),
+  joints: Object.freeze({ every: 3.6, width: 0.012, proud: 0.004, color: 0x55524c, alpha: 0.75, fade: Object.freeze([9, 26]) }),
   seat: Object.freeze({
     material: "seatPlaster",
     back: 1.0,

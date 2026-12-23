@@ -8,6 +8,7 @@ import { CROWN } from "./zhongqinGroundsConfig.js";
 const FULL_TURN = Math.PI * 2;
 const between = ([low, high], t) => low + (high - low) * t;
 const lookOf = (crown) => (crown.look ? { ...CROWN, ...crown.look } : CROWN);
+const paintOf = (tint) => (Array.isArray(tint) ? new THREE.Color(...tint) : new THREE.Color(tint));
 const lumpAt = (angle, seed) => 1 + CROWN.lump * (Math.sin(angle * 3 + seed) + 0.6 * Math.sin(angle * 5 + seed * 2.3));
 
 function onDome(crown, angle, up, shrink = 1) {
@@ -33,13 +34,14 @@ function cardOf(crown, index, seed) {
   const up = under ? 0 : hash(seed, 2) ** look.lowBias;
   const { spot, normal } = onDome(crown, angle, up, under ? Math.sqrt(hash(seed, 3)) : between(look.depth, hash(seed, 3)));
   const centre = under ? [spot[0], crown.y[0] + hash(seed, 9) * look.sag, spot[2]] : spot;
+  const stretch = look.stretch ?? 1;
   const size = between(look.size, hash(seed, 4)) / 2;
-  const facing = new THREE.Vector3(normal.x + (hash(seed, 5) - 0.5) * look.turn, normal.y * 0.6 + (hash(seed, 6) - 0.5) * look.turn, normal.z + (hash(seed, 7) - 0.5) * look.turn).normalize();
+  const facing = new THREE.Vector3(normal.x + (hash(seed, 5) - 0.5) * look.turn, (normal.y * 0.6) / stretch + (hash(seed, 6) - 0.5) * look.turn, normal.z + (hash(seed, 7) - 0.5) * look.turn).normalize();
   const along = new THREE.Vector3(-facing.z, 0, facing.x).normalize().multiplyScalar(size);
-  const rise = new THREE.Vector3().crossVectors(facing, along).normalize().multiplyScalar(size);
+  const rise = new THREE.Vector3().crossVectors(facing, along).normalize().multiplyScalar(size * stretch);
   const shade = under ? look.underShade : between(look.shades, up) * (1 + (hash(seed, 8) - 0.5) * look.jitter);
   const at = (a, b) => [centre[0] + along.x * a + rise.x * b, centre[1] + along.y * a + rise.y * b, centre[2] + along.z * a + rise.z * b];
-  return { points: [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], normal: normal.toArray(), uv: cellUv(LEAF_CARD_ATLAS.cells[Math.floor(hash(seed, 10) * LEAF_CARD_ATLAS.cells.length)]), color: new THREE.Color(crown.tint ?? look.tint).multiplyScalar(shade).toArray() };
+  return { points: [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], normal: normal.toArray(), uv: cellUv(LEAF_CARD_ATLAS.cells[Math.floor(hash(seed, 10) * LEAF_CARD_ATLAS.cells.length)]), color: paintOf(crown.tint ?? look.tint).multiplyScalar(shade).toArray() };
 }
 
 function geometryOf({ position, normal, uv = null, color = null }) {

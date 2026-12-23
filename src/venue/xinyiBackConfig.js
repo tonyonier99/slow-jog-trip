@@ -155,13 +155,13 @@ export const XINYI_TREES = list(
   tree(33.5, -12.9, "canopy", 1.5, 0.45),
   tree(40.5, -12.6, "spread", 1.35, 0.48),
   tree(48.5, -12.8, "canopy", 1.45, 0.5),
-  tree(3.2, -9.7, "round", 1.0, 0.7, 1.45),
-  tree(-7.7, -14.2, "canopy", 1.6, 0.55),
-  tree(-7.6, -8.8, "round", 1.45, 0.45),
-  tree(-12.6, -7.2, "round", 1.55, 0.45),
-  tree(-15.1, -7.0, "banyan", 1.3, 0.45),
-  tree(-17.4, -5.6, "round", 1.0, 0.5),
-  tree(-21.4, -6.4, "round", 1.6, 0.6),
+  tree(3.2, -9.7, "round", 1.0, 0.85, 1.45),
+  tree(-7.7, -13.4, "canopy", 1.6, 0.85),
+  tree(-7.6, -8.8, "round", 1.45, 0.75),
+  tree(-12.6, -7.2, "round", 1.55, 0.78),
+  tree(-15.1, -7.0, "banyan", 1.3, 0.8),
+  tree(-17.4, -5.6, "round", 1.0, 0.85),
+  tree(-21.4, -6.4, "round", 1.6, 0.9),
   tree(-26, -2.2, "banyan", 1.2, 0.5),
 );
 
@@ -178,15 +178,19 @@ export const XINYI_SHRUBS = list(
 const box = (x, kind, z = -9.0) => f({ line: line([x - 0.6, z], [x + 0.6, z]), kind, fullOnly: true });
 export const XINYI_BOXES = list(box(-13.9, "greyBox"), box(-12.3, "greyBox"), box(-10.6, "greyBoxTall"), box(-9.1, "greyBox"), box(-6.2, "greyBox"), box(-4.6, "greyBox"), box(-3.1, "greyBox"));
 
-const STONES = f({ texture: "japanese_stone_wall", tint: 0xd8cfc4, tile: 1.35 });
+const STONES = f({ texture: "japanese_stone_wall", tint: 0xe9dcc4, tile: 1.1 });
+const SQUARES = f({ texture: "granite_tile_04", tint: 0xe2e0d8, tile: 0.9 });
+const GROUT = FULL ? f({ texture: "brushed_concrete", tint: 0xa59d90, tile: 1.8 }) : STONES;
 const LITTER = f({ texture: "scattered_leaves_009", tint: 0x8a8272, tile: 1.6 });
 const TAR = f({ texture: "asphalt_02", tint: 0xb4b2a8, tile: 2.6 });
 const EVERY = list(100, 320, -400, -240);
 const walk = (path, from, to, extra) => f({ path, from, to, clip: EVERY, kerb: false, ...extra });
-const LIFT = f({ tar: 0.085, stone: 0.085, litter: 0.095 });
+const LIFT = f({ road: 0.05, grout: 0.066, tar: 0.085, stone: 0.085, litter: 0.095 });
 export const XINYI_WALKS = list(
-  walk(line([-15.2, -17.3], [7.4, -17.3]), 0, 8.1, { paving: STONES, kerb: true, grates: 11, lift: LIFT.stone }),
-  walk(line([-27, -17.3], [-15.2, -17.3]), 0, 8.1, { paving: STONES }),
+  walk(line([-9.7, -15.7], [7.4, -15.7]), 0, 6.5, { paving: STONES, kerb: true, grates: 11, lift: LIFT.stone }),
+  walk(line([-20.2, -15.7], [-9.7, -15.7]), 0, 6.5, { paving: GROUT, kerb: true, lift: LIFT.grout }),
+  walk(line([-27, -15.7], [-20.2, -15.7]), 0, 6.5, { paving: SQUARES, kerb: true, lift: LIFT.stone }),
+  walk(line([-27, -17.3], [7.4, -17.3]), 0, 1.6, { paving: TAR, lift: LIFT.road }),
   walk(line([7.3, -17.4], [38.2, -17.4]), 0, 5.8, { paving: TAR, lift: LIFT.tar }),
   walk(line([7.2, -12.3], [12, -12.1], [16, -12.7], [20, -12.6], [24, -13.2], [28, -13.0], [32, -13.6], [38.2, -14.3]), 0, 8.4, { paving: LITTER, lift: LIFT.litter }),
   walk(line([-27, -9.4], [-20, -8.8], [-14, -9.3], [-8, -9.2], [-2, -9.5], [3, -9.9], [7.2, -11.2]), 0, 8.2, { paving: LITTER, lift: LIFT.litter }),
@@ -195,12 +199,19 @@ export const XINYI_WALKS = list(
 const mark = (from, to, pitch, filled, park) => f({ kind: "loose", from: backPoint(...from), to: backPoint(...to), width: 1.9, pitch, tone: null, filled, park });
 const count = (from, to, skip = []) => f(Array.from({ length: to - from + 1 }, (_, index) => from + index).filter((slot) => !skip.includes(slot)));
 export const XINYI_MARKS = list(
-  mark([-14.8, -15.95], [7.2, -15.95], 0.78, count(0, 27), "campusRow"),
-  mark([-17.4, -12.3], [-9.2, -12.3], 0.86, count(0, 8), "campusRow"),
+  mark([6.4, -17.3], [-17.8, -17.3], 0.7, count(0, 33), "campusRow"),
+  mark([-19.6, -14.45], [-11.8, -14.45], 0.86, count(1, 8, [5]), "campusRow"),
   mark([-4.4, -11.9], [6.4, -11.9], 0.84, count(5, 12), "campusRow"),
   mark([7.9, -15.75], [13.3, -15.75], 5.1, list(0), "eastWhite"),
   mark([13.1, -15.9], [14.0, -15.9], 0.8, list(0), "campusRow"),
   mark([13.9, -15.95], [38.3, -15.95], 5.8, count(0, 3), "paleSedan"),
   mark([-9, -23.9], [4, -23.9], 0.86, count(0, 14, [6]), "campusRow"),
 );
-export const CAMPUS_ROW = f({ pitch: 0.78, vehicle: "scooter", share: 1, tints: FULL ? list(0xc4c8cc, 0x3767c0, 0xe9ecee, 0xb9d23c, 0xc92c30, 0x8fb0bc, 0xf0f0ec, 0x31343a, 0xd8352e, 0x24262a) : list(0x2a2c30) });
+export const XINYI_CORNER_MARKS = list(
+  mark([-19.7, -14.45], [-18.65, -14.45], 1, list(0), "campusRed"),
+  mark([-21.15, -15.0], [-20.1, -15.0], 1, list(0), "campusRed"),
+  mark([-22.45, -14.5], [-21.4, -14.5], 1, list(0), "campusBlack"),
+);
+export const CAMPUS_RED = f({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: list(0xff2626) });
+export const CAMPUS_BLACK = f({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: list(0x2c3136) });
+export const CAMPUS_ROW = f({ pitch: 0.78, vehicle: "scooter", share: 1, keepTint: true, tints: FULL ? list(0xe8ebee, 0xff3030, 0xffffff, 0x3f7dff, 0xaab4ba, 0xff4538, 0x565b62, 0xfffdf4, 0x5cb0f5, 0x3a3e44, 0xd3d9dd, 0xff2b2b, 0x3570e8, 0x9aa4ab) : list(0x2a2c30) });

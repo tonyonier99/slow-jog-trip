@@ -54,7 +54,7 @@ export function clipFor(source, name, hipHeight) {
   return new THREE.AnimationClip(name, clip.duration, [...clip.turns, hips]);
 }
 
-function meanTurn({ values }) {
+export function meanTurn({ values }) {
   const first = new THREE.Quaternion().fromArray(values, 0);
   const turn = new THREE.Quaternion();
   const sum = [0, 0, 0, 0];
@@ -101,8 +101,9 @@ function stillOf(clip) {
   return new THREE.AnimationClip(`${clip.name}.still`, clip.duration, tracks);
 }
 
-export function gaitClipsFor(source, { clip, posture }, hipHeight) {
+export function gaitClipsFor(source, { clip, posture, upright }, hipHeight, straightened) {
   const plain = clipFor(source, clip, hipHeight);
-  const moving = posture ? postured(plain, source, posture) : plain;
+  const stood = posture ? postured(plain, source, posture) : plain;
+  const moving = upright ? straightened(stood) : stood;
   return { moving, still: stillOf(moving) };
 }

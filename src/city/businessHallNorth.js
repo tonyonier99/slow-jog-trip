@@ -1,5 +1,5 @@
 import { BUSINESS_HALL } from "./businessHallConfig.js";
-import { balconyOf, cooler, cutWall, ledgeOf, ledges, pair, panel, panes, railOf, wallOf } from "./businessHallParts.js";
+import { balconyOf, cooler, cutWall, ledgeOf, ledges, pair, panel, panes, wallOf } from "./businessHallParts.js";
 
 const H = BUSINESS_HALL;
 const C = H.colors;
@@ -33,9 +33,12 @@ function coolerModels(face) {
 function balconyModels({ face, span, levels, recess }) {
   const B = H.balcony;
   const out = recess ? B.out / 2 : B.out;
+  const { divider } = B;
+  const white = pair(span[0] + divider.from, span[0] + divider.from + divider.width);
   return levels.flatMap((y) => [
     panel(face, span, pair(y - B.fascia, y + B.lip), pair(-0.1, out), balconyOf(face)),
-    panel(face, span, pair(y + B.lip, y + B.lip + B.rail), pair(out - B.railThick, out), railOf(face)),
+    panes(face, span, pair(y + B.lip, y + B.lip + B.rail), out - B.railThick, colsOf(span, B.pane), [{ upTo: 1, tints: T.rail }], C.steel, B.bar),
+    ...(recess ? [] : [panel(face, white, pair(y + B.lip, y + B.lip + divider.height), pair(out - B.railThick * 3, out - B.railThick), wallOf(face), { fullOnly: true })]),
     panel(face, span, pair(y + B.lip, y + B.lip + B.plant), pair(out - B.railThick - B.plantDepth, out - B.railThick), C.plant, { fullOnly: true }),
   ]);
 }

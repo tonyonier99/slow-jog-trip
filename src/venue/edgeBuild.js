@@ -6,6 +6,7 @@ import { offsetLine } from "./edgePlace.js";
 import { palisadeFoot } from "./edgeParts.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { fenceRows } from "./roadWall.js";
+import { wallJoints } from "./wallJoints.js";
 import { metricGrid } from "../city/landmarkParts.js";
 import { buildMeshFences } from "./meshFence.js";
 import { buildMedianTufts } from "./medianDress.js";
@@ -77,7 +78,7 @@ function roadsideMesh({ walk, bikePaths: paths, drives }, textures) {
   const tile = asphalt.userData.tile;
   const shoulder = walk ? [painted(stripQuads(createFlat(tile), walk.shoulder, WALK.shoulderLift).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
   const bike = paths.length > 0 ? [painted(paths.reduce((flat, line) => flat.path(line, EDGE_BIKE().width, EDGE_BIKE().lift), createFlat(tile)).mesh(asphalt).geometry, EDGE_BIKE().tint)] : [];
-  const aprons = drives.length > 0 ? [painted(drives.reduce((flat, { ring }) => flat.quad(ring, WALK.driveLift), createFlat(tile)).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
+  const aprons = drives.length > 0 ? [painted(drives.reduce((flat, { ring, lift = WALK.driveLift }) => flat.quad(ring, lift), createFlat(tile)).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
   const mesh = new THREE.Mesh(mergeGeometries([...shoulder, ...bike, ...aprons]), asphalt);
   mesh.receiveShadow = true;
   return mesh;
@@ -132,6 +133,7 @@ export function buildEdgeGround(edge, textures, plants) {
   const paint = buildStreetPaint(CITY.venue, bikePathLines(edge.bikePaths));
   if (paint) group.add(paint);
   if (edge.palisade) group.add(barsMesh(edge.palisade));
+  if (edge.palisade?.roadWall) group.add(...wallJoints(edge.palisade));
   group.add(...buildGrassPatches(edge.palmPits, GRASS_PATCH.road, textures), ...buildMeshFences(CITY.venue));
   if (edge.shrubs.length > 0) group.add(...plantShrubs(plants, edge.shrubs, 1));
   if (edge.walk) group.add(buildLilyBeds([...edge.walk.verges.map(({ ring }) => ring), ...LILY.extra]));

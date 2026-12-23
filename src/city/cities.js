@@ -18,11 +18,13 @@ import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
 import { HALL_SKINS, MODEL_LIFTS } from "./campusSkinConfig.js";
 import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
 import { GENERAL_LOOKS } from "./generalLooks.js";
+import { CLAW_ADDITIONS, CLAW_LOOKS } from "../venue/clawShopConfig.js";
+import { ROW_OUTLINES, ROW_BACK_LOOKS } from "../venue/rowFrontConfig.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
 import { RENYAN_DAIS } from "../venue/campusPlazaConfig.js";
 import { LANE_WALK, SOUTH_ABSENT } from "../venue/southLaneConfig.js";
 import { FENGCHIA_OUTER_LAMP_SKIP, FENGCHIA_OUTER_POINTS, FENGCHIA_OUTER_ROADS, FENGCHIA_OUTER_STALLS, MEILUN_ROAD_REACH } from "../venue/outerStreetConfig.js";
-import { EAST_ABSENT, EAST_PAINT_SKIP, EAST_SIDEWALK_SKIP, EAST_TREE_DIMS, EAST_TREE_SKIP } from "../venue/eastRingConfig.js";
+import { EAST_ABSENT, EAST_OUTLINES, EAST_PAINT_SKIP, EAST_SIDEWALK_SKIP, EAST_TREE_DIMS, EAST_TREE_SKIP } from "../venue/eastRingConfig.js";
 import { WEST_EXTRA_ROADS, WEST_LAMP_SKIP, WEST_OWN_CROSSINGS, WEST_ROAD_WIDTHS, WEST_SIGNALS, WEST_WALK, WEST_YARD } from "../venue/westGateConfig.js";
 import { WEST_SHOP_ABSENT } from "../venue/westShopConfig.js";
 import { CORNER_ABSENT } from "../venue/cornerShopConfig.js";
@@ -30,6 +32,7 @@ import { WENHWA_ARCADE_PROBE } from "../venue/mosGateConfig.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
 import { COAST_ROAD_MOVES, COAST_ROAD_WIDTHS, movedNode } from "./meilunCoastRoad.js";
 import { MEDIAN_ROAD_MOVES } from "./meilunMedian.js";
+import { COAST_PAINT_SKIP } from "../venue/coastRoadConfig.js";
 import { COAST_PLAZA_GAP, MEDIAN_VERGE, MEILUN_D01_LAMPS, MEILUN_DORM_GARDEN, MEILUN_D09_LAMPS, MEILUN_GATE_SIGNALS, MEILUN_KIT_SPLIT, MEILUN_LANE_WIDTHS, MEILUN_NORTH_LAMPS, MEILUN_NORTH_VERGE, MEILUN_PARK_LAMPS, MEILUN_POLE_LINES, MEILUN_PARK_WALK_GAP, MEILUN_TRACK_ROAD_RECT, MEILUN_TREE_DIMS, MEILUN_VEHICLE_LEVELS, MEILUN_WALL_TILE, MEILUN_LISTED_TREES, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { FIELD_GROUNDS } from "./fieldGroundsConfig.js";
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
@@ -37,7 +40,6 @@ import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOO
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
 import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_INSTANCE_SECTORS, HILL_LOT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { C13_TREE_SKIP, FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
-import { ROADSIDE } from "./meilunshanRoadside.js";
 import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
 import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js";
 import { STREET_JUNCTIONS } from "./roadScanConfig.js";
@@ -45,8 +47,7 @@ import { ROW_GONE } from "./meilunshanRow.js";
 import { SHRINE, SHRINE_LOOKS } from "./meilunshanShrine.js";
 import { SHRINE_LEAF_WALLS, SHRINE_STEP_PATH } from "./meilunshanShrineWoods.js";
 import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
-import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES } from "./meilunshanRoadside.js";
-
+import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES, ROADSIDE } from "./meilunshanRoadside.js";
 
 const FENGCHIA_GRASS_TINT = 0xbdb98a;
 const FENGCHIA_WORN = Object.freeze({ meters: 5.5, fine: 1.3, from: 0.42, to: 0.78, tone: Object.freeze([1.3, 1.02, 0.78]), share: 0.75 });
@@ -258,13 +259,14 @@ export const CITIES = Object.freeze({
     ]),
     dress: true,
     openSides: true,
-    looks: Object.freeze([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia, ...partLooks([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia]), ...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
-    additions: Object.freeze([...CAMPUS_ADDITIONS.fengchia, ...PART_ADDITIONS, ...NAMED_ADDITIONS.fengchia]),
+    looks: Object.freeze([...ROW_BACK_LOOKS, ...CLAW_LOOKS, ...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia, ...partLooks([...CAMPUS_LOOKS.fengchia, ...HALL_LOOKS.fengchia]), ...NAMED_LOOKS.fengchia, ...GENERAL_LOOKS.fengchia]),
+    additions: Object.freeze([...CAMPUS_ADDITIONS.fengchia, ...PART_ADDITIONS, ...NAMED_ADDITIONS.fengchia, ...EAST_OUTLINES, ...CLAW_ADDITIONS]),
+    outlines: ROW_OUTLINES,
     levelsByName: CAMPUS_LEVELS,
     storeysByName: CAMPUS_STOREYS,
     storeysFor: CAMPUS_STOREYS_FOR,
-    absent: Object.freeze([...EAST_ABSENT, ...WEST_SHOP_ABSENT, ...CORNER_ABSENT, ...SOUTH_ABSENT, Object.freeze([-219.9, 241.8]), Object.freeze([-60.7, 117.6]), Object.freeze([-85.5, 121.4]), Object.freeze([-85, 137.1]), Object.freeze([-196, -54])]),
-    people: Object.freeze({ locals: 0.92, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 6, casual: 6, local: 2, swim: 0.3 }) }),
+    absent: Object.freeze([...EAST_ABSENT, ...WEST_SHOP_ABSENT, ...CORNER_ABSENT, ...SOUTH_ABSENT, ...NORTH_STREET.absent, Object.freeze([-219.9, 241.8]), Object.freeze([-60.7, 117.6]), Object.freeze([-85.5, 121.4]), Object.freeze([-85, 137.1]), Object.freeze([-196, -54])]),
+    people: Object.freeze({ locals: 0.92, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 2.5, casual: 6, local: 2 }) }),
     country: "taiwan",
     facadeStyle: 1,
     clutter: Object.freeze({ bin: 0.03, moto: 0.6, planter: 0.06, bicycle: 0.08 }),
@@ -281,6 +283,7 @@ export const CITIES = Object.freeze({
     poles: true,
     polesLow: false,
     poleFree: Object.freeze([...WENHWA.poleFree, ...NORTH_STREET.poleFree, Object.freeze([-275, -108, 266, 300]), Object.freeze([-282, 20, -275, 112]), Object.freeze([-282, 244, -275, 257])]),
+    poleLines: NORTH_STREET.poleLines,
     calmLanes: Object.freeze({ rect: Object.freeze([-270, -108, 92, 300]) }),
     asphaltWear: FENGCHIA_ASPHALT,
     roadScan: true,
@@ -426,6 +429,7 @@ export const CITIES = Object.freeze({
       ...MEILUN_NORTH_LAMPS.map(([x, z]) => Object.freeze({ x, z, yaw: -2.226 })),
       ...MEILUN_D01_LAMPS.flatMap(([x, z]) => [-0.665, 2.477].map((yaw) => Object.freeze({ x, z, yaw }))),
     ]),
+    paintSkip: COAST_PAINT_SKIP,
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
     treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 })]),
     plantThin: Object.freeze([
@@ -478,7 +482,7 @@ export const CITIES = Object.freeze({
     campusTrees: MEILUN_LISTED_TREES,
     treeDims: MEILUN_TREE_DIMS,
     looks: Object.freeze([...NAMED_LOOKS.meilun, ...GENERAL_LOOKS.meilun]),
-    people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.06, looks: Object.freeze({ sport: 6, casual: 6, local: 3, work: 0.5 }) }),
+    people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.06, looks: Object.freeze({ sport: 2.5, casual: 6, local: 3, work: 0.5 }) }),
     country: "taiwan",
     facadeStyle: 1,
     clutter: Object.freeze({ bin: 0.02, scooter: 0.08, planter: 0.06, bicycle: 0.1 }),
@@ -534,7 +538,7 @@ export const CITIES = Object.freeze({
   }),
   qijiaochuan: Object.freeze({
     absent: Object.freeze([Object.freeze([-76.3, 121.2]), Object.freeze([-306.3, 212.2]), Object.freeze([-342.2, 150.8]), Object.freeze([-352.9, 165.7])]),
-    people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 5, casual: 6, local: 3, work: 1.5 }) }),
+    people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 2.5, casual: 6, local: 3, work: 1.5 }) }),
     country: "taiwan",
     facadeStyle: 1,
     clutter: Object.freeze({ bin: 0.03, scooter: 0.14, planter: 0.08, bicycle: 0.05 }),
@@ -611,7 +615,7 @@ export const CITIES = Object.freeze({
     terrain: "assets/city/qijiaochuan/terrain",
   }),
   meilunshan: Object.freeze({
-    people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 5, casual: 6, local: 3, work: 0.8 }) }),
+    people: Object.freeze({ locals: 0.95, climate: "hot", children: 0.05, looks: Object.freeze({ sport: 2.5, casual: 6, local: 3, work: 0.8 }) }),
     country: "taiwan",
     facadeStyle: 1,
     clutter: Object.freeze({ bin: 0.03, scooter: 0.16, planter: 0.08, bicycle: 0.04 }),

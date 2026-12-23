@@ -3,7 +3,8 @@ import { QUALITY } from "../quality.js";
 import { ARCADE_BLOCK } from "./schoolBlocksConfig.js";
 import { archFill, faceBox, facePipe, facesOf, framedWindow, louverWindow, stations } from "./schoolFaces.js";
 import { hexFacePieces } from "./schoolHex.js";
-import { eaveWingAttic, eaveWingFace, eaveWingTins, jarFace } from "./scienceFront.js";
+import { JAR_ARCHES } from "./scienceFrontConfig.js";
+import { eaveWingAttic, eaveWingFace, eaveWingTins, jarExtras, jarFace } from "./scienceFront.js";
 
 const louvers = (face, u, floors = ARCADE_BLOCK.floors, base = 0) => floors.map((floor) => louverWindow(face, [u, floor + ARCADE_BLOCK.window.sill], ARCADE_BLOCK.window, base)).flat();
 
@@ -47,7 +48,7 @@ function atticBack(face, [left, right], [low, top]) {
   return [...gridColumns(face, [left, right], [low, top]), faceBox("arcCoping", face, [left - coping, right + coping], [top, top + coping], [0, ARCADE_BLOCK.out + coping])];
 }
 
-const SEGMENT_FACES = Object.freeze({ eaves: eaveWingFace, jars: (face, [from, to]) => jarFace(face, to - from, ARCADE_BLOCK.height) });
+const SEGMENT_FACES = Object.freeze({ eaves: eaveWingFace, jars: (face, [from, to]) => jarFace(face, to - from, JAR_ARCHES.height) });
 
 function roadFace(face, length, parts) {
   return parts.flatMap((part, index) => SEGMENT_FACES[part.kind](face, [index === 0 ? 0 : parts[index - 1].to, part.to ?? length], part));
@@ -65,24 +66,26 @@ function longFace(face, length) {
   ];
 }
 
-function endFace(face, depth) {
-  const { height, endWindows } = ARCADE_BLOCK;
+function endFace(face, depth, height) {
+  const { endWindows } = ARCADE_BLOCK;
   const columns = Array.from({ length: endWindows }, (_, index) => (depth * (index + 1)) / (endWindows + 1));
   return [faceBox("arcBeige", face, [0, depth], [0, height], [0, ARCADE_BLOCK.window.proud / 2]), ...columns.flatMap((u) => louvers(face, u))];
 }
 
 export function arcadePieces(length, depth, part) {
-  const { height, out } = ARCADE_BLOCK;
+  const { out } = ARCADE_BLOCK;
   const face = facesOf(length, depth);
   const parts = ARCADE_BLOCK.road[part];
   const gridded = parts.some(({ kind }) => kind === "eaves");
+  const height = gridded ? ARCADE_BLOCK.height : JAR_ARCHES.height;
   return [
     ...(gridded ? [...eaveWingTins(), ...atticPieces(depth)] : []),
     box("arcBay", [length, height, depth], [length / 2, 0, depth / 2]),
     box("arcCoping", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
     ...roadFace(face.road, length, parts),
     ...(ARCADE_BLOCK.hex ? hexFacePieces(face.campus, length, depth, { ...ARCADE_BLOCK.hex, ...(ARCADE_BLOCK.hex.parts?.[part] ?? {}) }) : longFace(face.campus, length)),
-    ...endFace(face.south, depth),
-    ...endFace(face.north, depth),
+    ...endFace(face.south, depth, height),
+    ...endFace(face.north, depth, height),
+    ...(gridded ? [] : jarExtras(face.road, length, depth)),
   ];
 }

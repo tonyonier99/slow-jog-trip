@@ -19,7 +19,7 @@ export const CORNER_LOOK = spec({
 
 export const CORNER_GLASS = spec({ tint: 0x8fa0a6, roughness: 0.2, metalness: 0 });
 export const CORNER_GLASS_LOW = spec({ color: 0x46545b, roughness: 0.85, metalness: 0 });
-export const CORNER_SHADELESS = list("cornerSign", "cornerGlass", "cornerFloor", "cornerDim", "cornerNight");
+export const CORNER_SHADELESS = list("cornerSign", "rowSign", "cornerGlass", "cornerFloor", "cornerDim", "cornerNight");
 
 const WEST_X = -299.2;
 const JOIN = 6.5;

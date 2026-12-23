@@ -1,14 +1,16 @@
 import { liftOf } from "./storeyLift.js";
+import { BUSINESS_UPPER } from "./businessHallConfig.js";
 
 const DOOR_TOP = Object.freeze([0.66, 2.2]);
 export const CAMPUS_STOREYS = Object.freeze({ drawn: 3.2, upper: 3.6, ground: Object.freeze([DOOR_TOP, Object.freeze([1, 4.2])]) });
 const REC_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, ground: Object.freeze([DOOR_TOP, Object.freeze([1, 5.0])]) });
 export const SCIENCE_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, upper: 3.5, ground: Object.freeze([DOOR_TOP, Object.freeze([1, 3.6])]) });
 const eecsStoreys = (upper) => Object.freeze({ ...CAMPUS_STOREYS, upper });
+const BUSINESS_STOREYS = eecsStoreys(BUSINESS_UPPER);
 const engStoreys = (upper) => Object.freeze({ ...CAMPUS_STOREYS, upper });
 const ENG_STOREYS = Object.freeze({ 工學館: engStoreys(3.9), 工學館主段: engStoreys(3.55), 工學館西北角: engStoreys(3.65), 工學館東北角: engStoreys(4.1) });
 const GUEST_STOREYS = Object.freeze({ ...CAMPUS_STOREYS, ground: Object.freeze([Object.freeze([0.66, 1.65]), Object.freeze([1, 2.4])]) });
-export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂館北段: REC_STOREYS, 育樂館南段: REC_STOREYS, 理學大樓: SCIENCE_STOREYS, 資訊電機館: eecsStoreys(5.0), 資訊電機館北側圓筒: eecsStoreys(2.1), 資訊電機館西北翼: eecsStoreys(7.0), 第一招待所: GUEST_STOREYS, 丘逢甲紀念館: eecsStoreys(4.2), ...ENG_STOREYS });
+export const CAMPUS_STOREYS_FOR = Object.freeze({ 育樂館: REC_STOREYS, 育樂館北段: REC_STOREYS, 育樂館南段: REC_STOREYS, 理學大樓: SCIENCE_STOREYS, 資訊電機館: eecsStoreys(5.0), 商學大樓: BUSINESS_STOREYS, 商學大樓東翼: BUSINESS_STOREYS, 資訊電機館北側圓筒: eecsStoreys(2.1), 資訊電機館西北翼: eecsStoreys(7.0), 第一招待所: GUEST_STOREYS, 丘逢甲紀念館: eecsStoreys(4.2), ...ENG_STOREYS });
 export const REC_NORTH = 3.0;
 export const recNorth = ([x, z]) => Object.freeze([x, z - REC_NORTH]);
 export const RAMP_RAIL_BARS = Object.freeze([0.85, 0.65]);

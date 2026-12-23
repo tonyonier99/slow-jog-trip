@@ -190,7 +190,10 @@ export const PEOPLE = Object.freeze({
   lookOrder: Object.freeze(["local", "sport", "swim", "casual", "party", "business", "work"]),
   playerLooks: Object.freeze(["local", "sport", "swim", "casual", "party"]),
   wardrobeSize: 12,
+  wardrobeSkips: Object.freeze(["local_m_09", "local_m_10", "local_f_10", "local_f_11"]),
   troupe: 10,
+  runners: 4,
+  runnerLooks: Object.freeze(["sport"]),
   coolBoost: 2,
   coolShorts: 0.3,
   tint: Object.freeze({
@@ -225,7 +228,7 @@ export const AVATAR = Object.freeze({
   blendSeconds: 0.25,
   clips: Object.freeze({
     idle: Object.freeze({ clip: "Idle_Loop" }),
-    walk: Object.freeze({ clip: "Walk_Loop", stepsPerCycle: 2 }),
+    walk: Object.freeze({ clip: "Walk_Loop", stepsPerCycle: 2, upright: true }),
     jog: Object.freeze({
       clip: "Jog_Fwd_Loop",
       stepsPerCycle: 2,
@@ -242,6 +245,8 @@ export const AVATAR = Object.freeze({
   }),
   camera: Object.freeze({ back: 3.4, height: 2.1, tilt: -0.14, steps: 8, pullInPerSecond: 12, easeOutPerSecond: 2.5 }),
 });
+
+export const UPRIGHT = Object.freeze({ less: 0.3, least: 0.07, frames: 32, ankle: 0.09 });
 
 export const GAIT = Object.freeze({
   strides: Object.freeze({

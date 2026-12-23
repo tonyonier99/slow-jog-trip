@@ -9,6 +9,10 @@ import { buildGrassPatches } from "./grassPatches.js";
 import { GRASS_PATCH } from "./grassPatchConfig.js";
 import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
 import { paintMesh } from "./schoolPaint.js";
+import { coastKitGroups, coastLampPieces } from "./schoolCoastKit.js";
+import { COAST_KIT, COAST_KIT_COLORS } from "./schoolCoastKitConfig.js";
+import { hiddenBeyond } from "./schoolFine.js";
+import { stonePatchMeshes } from "./schoolStreetStones.js";
 import { QUALITY } from "../quality.js";
 
 
@@ -81,7 +85,8 @@ function armPieces(armColor, height) {
   return [...bends, posed(box("lampHead", head, [head[0] * LAMP_POST.headShift, -head[1], 0]), { tilt: headTilt, at: [tipX, tipY, 0] })];
 }
 
-function lampPieces({ at, yaw, plain = false, median = false }) {
+function lampPieces({ at, yaw, plain = false, median = false, coast = false, band = false }) {
+  if (coast) return coastLampPieces({ at, yaw, band }, armPieces);
   const { yellow, radius, sides } = LAMP_POST;
   const height = median ? MEDIAN_LAMP.height : LAMP_POST.height;
   const share = yellow / height;
@@ -146,7 +151,9 @@ export function buildSchoolStreet(venueId, textures, { propsMerged = false } = {
   const street = streetOf(venueId);
   if (!street) return [];
   const { tins, pits, props } = streetParts(venueId, street);
+  const kit = street.coastLamps ? coastKitGroups().map((items) => hiddenBeyond(paintMesh(items, textures, { palette: COAST_KIT_COLORS, ...STREET_SKINS.props }), COAST_KIT.view)) : [];
   const meshes = propsMerged ? [] : [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
   if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
-  return [...meshes, ...buildGrassPatches(pits, GRASS_PATCH.plaza, textures)];
+  const stones = street.coastLamps ? stonePatchMeshes(textures) : [];
+  return [...meshes, ...kit, ...stones, ...buildGrassPatches(pits, GRASS_PATCH.plaza, textures)];
 }

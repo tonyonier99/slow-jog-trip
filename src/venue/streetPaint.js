@@ -21,8 +21,9 @@ float paintMask(vec2 uv, vec4 spec) {
   if (kind < 0.5) {
     float u = uv.x - uv.y;
     float w = uv.x + uv.y;
-    float diag = step(abs(fract(u / uBoxEvery + 0.5) - 0.5) * uBoxEvery, uLine * 0.7) + step(abs(fract(w / uBoxEvery + 0.5) - 0.5) * uBoxEvery, uLine * 0.7);
-    return max(paintBorder(uv, size, uLine), min(diag, 1.0));
+    float line = spec.w > 0.0 ? spec.w : uLine;
+    float diag = step(abs(fract(u / uBoxEvery + 0.5) - 0.5) * uBoxEvery, line * 0.7) + step(abs(fract(w / uBoxEvery + 0.5) - 0.5) * uBoxEvery, line * 0.7);
+    return max(paintBorder(uv, size, line), min(diag, 1.0));
   }
   if (kind < 1.5) return step(fract(uv.x / (uZebra.x + uZebra.y)), uZebra.x / (uZebra.x + uZebra.y));
   if (kind < 2.5) {

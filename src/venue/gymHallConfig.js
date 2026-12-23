@@ -119,7 +119,7 @@ export const GYM_WEST = f({
   grille: f({ x: -90.4, y: f([3.3, 6.3]), every: 0.24, height: 0.085, wall: f([0, 0.9]), glass: f([f([0.9, 3.1]), f([6.3, 8.4])]), beam: f([3.0, 3.35]), pane: 1.9, bar: 0.07 }),
   railing: f({ every: 1.45, post: 0.055, bars: f([0.08, 0.32, 0.56, 0.8]), bar: 0.035 }),
   columns: f({ zs: f([-100, -92.5, -85, -77.5, -70]), x: -92.6, radius: 0.5, top: 8.4 }),
-  corner: f({ z: f([-101.4, -98.2]), east: -78.6, x: -93, low: f([9.6, 12.6]), high: f([13.9, 17.2]), every: 1.9, bar: 0.1 }),
+  corner: f({ z: f([-101.4, -98.2]), east: -78.6, x: -93, low: f([9.6, 12.6]), high: f([13.9, 17.2]), every: 1.27, bar: 0.1 }),
 });
 
 export const GYM_BULGE = f({
@@ -136,7 +136,7 @@ export const GYM_STAIRS = f({
   width: 2,
   riser: 0.17,
   waist: 0.28,
-  rail: f({ height: 1.05, cap: 0.06, post: 0.05, every: 1.5 }),
+  rail: f({ height: 1.1, cap: 0.07, post: 0.07, every: 1.3, bars: f([1, 0.76, 0.52, 0.28]) }),
   flights: f([
     f({ from: f([-96, 4.4, -100.2]), to: f([-96, 9, -107.5]), across: f([1, 0]) }),
     f({ from: f([-96, 0, -89.8]), to: f([-96, 4.4, -97.4]), across: f([1, 0]) }),

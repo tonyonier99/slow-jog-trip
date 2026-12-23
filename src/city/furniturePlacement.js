@@ -162,10 +162,10 @@ const poleFree = (x, z) => (CITY.poleFree ?? []).some(([x0, z0, x1, z1]) => x > 
 
 const poleRoad = (road) => POLES.classes.includes(road.class) && (!CITY.poleRoads || CITY.poleRoads.includes(road.name));
 
-function linePoles({ points, slots }) {
+function linePoles({ points, slots, sag, rich, ghost, transformers = [] }) {
   return points.map(([x, z], index) => {
     const [from, to] = index > 0 ? [points[index - 1], points[index]] : [points[0], points[1]];
-    return { x, z, yaw: yawOf([to[0] - from[0], to[1] - from[1]]), transformer: false, slots };
+    return { x, z, yaw: yawOf([to[0] - from[0], to[1] - from[1]]), transformer: transformers.includes(index), slots, ...(sag === undefined ? {} : { sag }), ...(rich ? { rich } : {}), ...(ghost ? { ghost } : {}) };
   });
 }
 
@@ -175,7 +175,7 @@ function polePlacements(plan, probe) {
   const auto = plan.roads.map((road, index) => (poleRoad(road) && !listed.some(({ road: name }) => name === road.name) ? polesAlong(road, index, probe) : []));
   const runs = [...auto, ...listed.map(linePoles)];
   const wires = runs.flatMap((run) => run.slice(1).map((pole, at) => [run[at], pole])).filter(([from, to]) => Math.hypot(to.x - from.x, to.z - from.z) <= POLES.maxSpan);
-  return { poles: runs.flat(), wires };
+  return { poles: runs.flat().filter((pole) => !pole.ghost), wires };
 }
 
 const keepManhole = (key) => CITY.manholeShare === undefined || hash(key, 13) < CITY.manholeShare;

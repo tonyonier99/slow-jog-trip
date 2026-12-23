@@ -13,7 +13,15 @@ function shadeOver(face, [u, low], base) {
   return [faceBox(shade.material, face, [u - half, u + half], [y, y + shade.thick], [base, base + shade.out])];
 }
 
-const libraryWindow = (face, spot, base) => [...framedWindow(face, spot, LIBRARY_BLOCK.window, base), ...shadeOver(face, spot, base)];
+function windowBars(face, [u, low], base) {
+  const { width, height, mullion, proud, paint, bars, rail } = LIBRARY_BLOCK.window;
+  if (QUALITY.id === "low") return [];
+  const line = (across, up) => faceBox(paint.frame, face, across, up, [base, base + proud[2]]);
+  const y = low + height * rail;
+  return [...bars.map((share) => u - width / 2 + width * share).map((x) => line([x - mullion / 2, x + mullion / 2], [low, low + height])), line([u - width / 2, u + width / 2], [y - mullion / 2, y + mullion / 2])];
+}
+
+const libraryWindow = (face, spot, base) => [...framedWindow(face, spot, LIBRARY_BLOCK.window, base), ...windowBars(face, spot, base), ...shadeOver(face, spot, base)];
 
 function windowGrid(face, columns, from = 0, base = 0) {
   return columns.flatMap((u) => storeyLows(from).flatMap((low) => libraryWindow(face, [u, low], base)));

@@ -1,5 +1,7 @@
 import { box, posed, post } from "../city/landmarkParts.js";
+import { BANYAN } from "./southLaneTreesConfig.js";
 import { BARRIER, CORNER } from "./southLaneConfig.js";
+import { banyanPieces } from "./southLaneTrees.js";
 
 function tubSpots() {
   const { line: [a, b], every } = CORNER.tubs;
@@ -10,7 +12,8 @@ function tubSpots() {
 export function cornerPieces() {
   const { tubs, pots, cart } = CORNER;
   return [
-    ...tubSpots().map(([x, z]) => post("tubGrey", tubs.radius * 0.92, tubs.high, [x, 0, z], tubs.sides, tubs.radius)),
+    ...BANYAN.trees.flatMap(banyanPieces),
+    ...tubSpots().flatMap(([x, z]) => [post("tubGrey", tubs.radius * 0.9, tubs.high, [x, 0, z], tubs.sides, tubs.radius), ...tubs.rings.map((y) => post("tubGrey", tubs.radius * 0.97, 0.06, [x, y, z], tubs.sides, tubs.radius * 1.0)), post("tubGrey", tubs.radius * 1.05, 0.07, [x, tubs.high - 0.05, z], tubs.sides)]),
     ...pots.flatMap(({ at: [x, z], radius, high, look }) => [post(look, radius * 0.86, high, [x, 0, z], tubs.sides, radius), post(look, radius * 1.06, 0.07, [x, high - 0.07, z], tubs.sides)]),
     posed(box("cartBlack", cart.size, [0, 0, 0]), { yaw: cart.yaw, at: [cart.at[0], 0, cart.at[1]] }),
   ];

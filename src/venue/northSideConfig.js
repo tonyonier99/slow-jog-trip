@@ -1,3 +1,7 @@
+import { ROW_CLUTTER, ROW_RING } from "./xianRowConfig.js";
+import { GATE_DRESS, HALL_DRESS, INNO_DRESS, YARD_DRESS } from "./xianCampusConfig.js";
+import { TIN_LINE } from "./xianTinConfig.js";
+
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
@@ -6,10 +10,10 @@ const look = (tint, roughness, extra = {}) => f({ tint, roughness, metalness: 0,
 const NORTH = Object.freeze([0, -1]);
 
 export const NORTH_LOOK = f({
-  northPaver: look(0xb9b7b2, 0.92, { texture: "concrete_pavers", meters: 1.5, gain: 1.15, flat: true }),
+  northPaver: look(0xbab9b6, 0.92, { texture: "concrete_pavers", meters: 1.5, gain: 2.3, flat: true }),
   northBrick: look(0xb9aaa2, 0.92, { texture: "concrete_pavers", meters: 1.3, gain: 1.35, flat: true }),
   northSlab: look(0xb9bab9, 0.92, { texture: "concrete_wall_008", meters: 3.4, gain: 1.15, flat: true }),
-  northWall: look(0xe4e4e4, 0.9, { texture: "white_stucco_02", meters: 2.5, gain: 1.6, weather: "masonry" }),
+  northWall: look(0xeeeeec, 0.9, { texture: "white_stucco_02", meters: 2.5, gain: 2.2, weather: "masonry" }),
   northKerb: look(0x8f8f8c, 0.9),
   northGrate: look(0x3c3e3f, 0.9),
   northCurb: look(0x55565a, 0.9),
@@ -43,7 +47,7 @@ export const NORTH_KIT = f({
   cone: f({ base: Object.freeze([0.36, 0.04, 0.36]), radius: 0.15, tip: 0.03, height: 0.68, sides: 8, look: "northOrange", band: f({ from: 0.32, height: 0.14, look: "northWhite" }) }),
   lamp: f({ height: 8.2, base: 0.13, top: 0.07, sides: 8, arm: 1.5, head: Object.freeze([0.7, 0.09, 0.24]), look: "northSteel" }),
   warning: f({ from: 0.75, count: 4, height: 0.24, grow: 0.015, looks: Object.freeze(["northYellow", "northBlack"]) }),
-  rack: f({ width: 1.5, height: 0.72, tube: 0.05, look: "northSteel" }),
+  rack: f({ width: 1.5, height: 0.62, bend: 0.16, tube: 0.05, look: "northSteel" }),
   flood: f({ height: 15, base: 0.16, top: 0.08, sides: 8, bar: 1.7, levels: Object.freeze([0, -0.95]), heads: 2, size: Object.freeze([0.55, 0.34, 0.2]), look: "northSteel", lampLook: "northWhite" }),
   vault: f({ size: Object.freeze([2.3, 0.3, 0.8]), look: "northKerb", stripes: 10 }),
   chevron: f({ size: Object.freeze([0.95, 0.95, 0.04]), lift: 2.2, stroke: 0.2, reach: 0.27 }),
@@ -128,6 +132,29 @@ const corner = f({
   signPole: f({ at: at(-285.9, -109.6), height: 6.2, plate: f({ key: null, y: 3.7 }), ring: f({ y: 2.95, radius: 0.3 }) }),
 });
 
+const NORTH_APRON = line([-158.2, -117.9], [-130, -118.6], [-108.5, -119.15], [-105.2, -119.5], [-103.8, -120.4], [-103.3, -121.8], [-103.3, -141]);
+const TIN_APRON = line([-97, -134], [-97, -122.4], [-95.9, -121.05], [-94, -120.35], [-54.9, -119.75]);
+const xianBody = f({
+  part: "xianBody",
+  walks: list(
+    { ring: strip(NORTH_APRON, line([-158.2, -119.3], [-106.25, -121.55], [-106.6, -141])), look: "northSlab" },
+    { ring: strip(TIN_APRON, line([-93.5, -134], [-93.5, -122.85], [-54.9, -122.85])), look: "northSlab" },
+  ),
+  grates: list(at(-104.3, -120.7), at(-118, -118.9), at(-141, -118.4), at(-95.2, -121.8), at(-80, -120.6)),
+  masts: list({ at: at(-107.6, -119.6), height: 4.4, reach: Object.freeze([2.4, 1.0]), radius: 0.1 }),
+});
+const [ROW_X, ROW_Z] = [ROW_RING.corner[0] - ROW_RING.west[0], ROW_RING.corner[1] - ROW_RING.west[1]];
+const ROW_LONG = Math.hypot(ROW_X, ROW_Z);
+const [DIR_X, DIR_Z] = [ROW_X / ROW_LONG, ROW_Z / ROW_LONG];
+const offRow = (s, t) => at(ROW_RING.west[0] + DIR_X * s - DIR_Z * t, ROW_RING.west[1] + DIR_Z * s + DIR_X * t);
+const ROW_HEDGES = Object.freeze(ROW_CLUTTER.planters.map(({ s, t }) => f({ line: Object.freeze([offRow(s[0] + 0.1, (t[0] + t[1]) / 2), offRow(s[1] - 0.1, (t[0] + t[1]) / 2)]), tint: 0x73874f, box: f({ width: t[1] - t[0], height: 0.42, lift: 0.36 }) })));
+const xianDetails = f({ part: "xianDetails", spots: list(at(-120, -119.5)) });
+const XIAN_SOLIDS = Object.freeze([
+  Object.freeze([ROW_RING.west, ROW_RING.corner, ROW_RING.north, ROW_RING.back]),
+  Object.freeze([TIN_LINE.from, TIN_LINE.to, at(TIN_LINE.to[0], TIN_LINE.to[1] - TIN_LINE.deep), at(TIN_LINE.from[0], TIN_LINE.from[1] - TIN_LINE.deep)]),
+  line([-134.6, -119.9], [-129.8, -120.05], [-129.8, -118.25], [-134.6, -118.15]),
+]);
+
 export const NORTH_SIDE_STOPS = f({
   gate: list(at(-92, -110.4)),
   corner: list(at(-285.9, -103.4), at(-283.6, -107.0), at(-287.3, -108.6), at(-285.9, -109.6)),
@@ -138,9 +165,10 @@ export const NORTH_SIDE_STOPS = f({
 const rect = ({ x: [x0, x1], z: [z0, z1] }) => line([x0, z0], [x1, z0], [x1, z1], [x0, z1]);
 
 export const NORTH_SITES = list(
-  { view: 110, northSides: list(gate), walls: NORTH_CURVE_WALLS, solids: list(rect(booth)), stops: NORTH_SIDE_STOPS.gate },
-  { view: 125, northSides: list(westWalk), stops: NORTH_SIDE_STOPS.west },
-  { view: 120, northSides: list(eastWalk), solids: list(rect(cabin)), stops: NORTH_SIDE_STOPS.east, plates: list({ key: "northRoad", at: at(88.3, -114.4), yaw: Math.PI }, { key: "northInno", at: at(44.59, -111.62), yaw: -Math.PI / 2 }) },
+  { northSides: list(xianBody, xianDetails, gate, f({ part: "gateDress", spots: GATE_DRESS.spots })), walls: NORTH_CURVE_WALLS, solids: list(...XIAN_SOLIDS, rect(booth)), stops: list(at(-107.6, -119.6), ...NORTH_SIDE_STOPS.gate) },
+  { view: 55, hedges: ROW_HEDGES },
+  { view: 125, northSides: list(westWalk, f({ part: "hallDress", spots: HALL_DRESS.spots })), stops: NORTH_SIDE_STOPS.west },
+  { view: 120, northSides: list(eastWalk, f({ part: "yardDress", spots: YARD_DRESS.spots }), f({ part: "innoDress", spots: INNO_DRESS.spots })), solids: list(rect(cabin)), stops: NORTH_SIDE_STOPS.east, plates: list({ key: "northRoad", at: at(88.3, -114.4), yaw: Math.PI }, { key: "northInno", at: at(44.59, -111.62), yaw: -Math.PI / 2 }) },
   { view: 130, northSides: list(corner), solids: list(rect({ x: [-277.3, -273.8], z: [-104.9, -97.4] })), stops: NORTH_SIDE_STOPS.corner, plates: list({ key: "northName", at: at(-277.3, -100.2), yaw: -Math.PI / 2 }) },
 );
 
@@ -158,12 +186,14 @@ export const NORTH_PAINT = f({
     line([-107.2, -111.5], [-109.8, -112.15], [-119.6, -112.1]),
     line([-94.2, -111.55], [-55, -111.3], [-10, -111.6], [9, -112.7], [40, -114.6], [60, -115.3], [80, -115.8], [88, -116.1]),
     line([-290.9, -108], [-289.6, -109.2], [-286.4, -110.0], [-277, -110.3]),
+    line([-158, -117.75], [-130, -118.5], [-108.5, -119.0], [-105, -119.35], [-103.5, -120.3], [-103.1, -121.8], [-103.1, -140]),
+    line([-97.2, -140], [-97.2, -122.4], [-96, -120.9], [-94, -120.2], [-60, -119.75]),
     line([-291, -118], [-289.5, -115.6], [-286, -115.0], [-279, -115.4]),
   ),
   crossings: list(
     { from: at(-107.25, -112.5), to: at(-107.25, -119), width: 3.6, tone: GREEN },
     { from: at(-93.2, -112.5), to: at(-93.2, -119.7), width: 3.6, tone: GREEN },
-    { from: at(-104.8, -121.3), to: at(-94.8, -121.3), width: 2.4, tone: GREEN },
+    { from: at(-103.3, -121.9), to: at(-97.1, -121.9), width: 2.6, tone: null },
     { from: at(-285.4, -110.5), to: at(-285.4, -114.9), width: 4.2, tone: null },
   ),
   cars: list(
@@ -174,8 +204,19 @@ export const NORTH_PAINT = f({
   slow: list({ at: at(-121, -114.0), yaw: -Math.PI / 2 }, { at: at(-121.2, -116.2), yaw: Math.PI / 2 }),
 });
 
+const POLE_SPOTS = Object.freeze([[-272, -116.3], [-243, -116.6], [-214, -117.1], [-185, -117.5], [-156, -117.9], [-109.3, -119.15], [-89.3, -122.2], [-64, -119.9], [-35, -119.9], [-7, -120.8], [21, -121.8], [49, -122.8], [77, -123.7]].map(([x, z]) => at(x, z)));
+const slot = (...numbers) => Object.freeze(numbers);
+const POLE_SLOTS = list(slot(-1.05, 10.3), slot(-0.4, 10.3), slot(0.4, 10.3), slot(1.05, 10.3), slot(-0.9, 9.0, 0.045, 1.1), slot(-0.3, 9.0, 0.045, 1.2), slot(0.9, 9.0, 0.045, 1.1), slot(0.1, 7.8, 0.06, 1.2), slot(-0.12, 7.3, 0.085, 1.2), slot(0.15, 7.0, 0.05, 1.4));
+const LANE_SLOTS = list(slot(-0.6, 10.3), slot(0, 10.3), slot(0.6, 10.3), slot(0.1, 7.1, 0.07, 1.6));
+
 export const NORTH_STREET = f({
   paintSkip: list(Object.freeze([-300, -122, 92, -108]), Object.freeze([-108, -134, -92, -122])),
+  absent: list(at(-140, -130), at(-105.8, -135), at(-90, -127), at(-75, -128), at(-85.2, -125), at(-64.6, -128), at(-59.5, -127.5)),
+  poleLines: list(
+    { road: "西安街", points: list(...POLE_SPOTS), slots: POLE_SLOTS, sag: 0.75, rich: true, transformers: Object.freeze([1, 3, 5, 8, 10]) },
+    { road: "西安街277巷口", points: list(at(-109.3, -119.15), at(-102.7, -146.7)), slots: LANE_SLOTS, sag: 0.6, ghost: true },
+    { road: "西安街277巷口跨街", points: list(at(-102.7, -146.7), at(-96.1, -109.2)), slots: list(Object.freeze([0, 10.4])), sag: 0.5, ghost: true },
+  ),
   road: f({ start: at(-293.2, -112.1), next: at(-226.3, -111.4), laneWidth: 7.4, line: line([-293.2, -112.1], [-284, -112.7], [-226.3, -113.2], [-160, -114.1], [-106.8, -115.5], [-99.9, -115.7], [-94.5, -115.7], [-49.9, -115.5], [87.3, -120.2], [89.8, -120.2], [92.6, -120.5]) }),
   ownCrossings: list(at(-106.8, -115.5), at(-94.5, -115.7), at(-100.2, -121.9), at(-99.1, -108.2)),
   poleFree: list(Object.freeze([-114, -125, -86, -104]), Object.freeze([-90, -113, 92, -104])),
@@ -183,7 +224,8 @@ export const NORTH_STREET = f({
   signals: list({ point: at(87.3, -120.2), posts: list({ at: at(88.3, -114.4), yaw: Math.PI / 2 }) }, { added: true, posts: list({ at: at(-92, -110.4), yaw: Math.PI / 2 }) }),
 });
 
-const row = (points, extra = {}) => f({ line: line(...points), turn: Math.PI / 2, tight: true, pitch: 0.7, ...extra });
+const SCOOTER_TINTS = Object.freeze([0x17181a, 0x17181a, 0x17181a, 0x1f2023, 0x1f2023, 0x2b2d30, 0x2b2d30, 0x45484c, 0x6a6e73, 0xa9adb0, 0xe9e9e6, 0xe9e9e6, 0xe9e9e6, 0xe9e9e6, 0x8f2620, 0x2b5da3]);
+const row = (points, extra = {}) => f({ line: line(...points), turn: Math.PI / 2, tight: true, pitch: 0.7, tints: SCOOTER_TINTS, ...extra });
 export const NORTH_SCOOTERS = list(
   row([[-274, -111.05], [-262, -110.05], [-240, -109.75], [-198, -109.45]]),
   row([[-126.4, -109.9], [-120, -112.0]]),
@@ -195,14 +237,15 @@ export const NORTH_SCOOTERS = list(
   row([[76.6, -113.1], [47, -112.5]], { pitch: 0.85 }),
   row([[82.2, -113.2], [79.0, -113.2]], { pitch: 0.95 }),
 );
+export const STORE_SCOOTERS = list(row([[-115.2, -120.1], [-110.6, -120.25]], { pitch: 0.75 }));
 
 export const NORTH_KEEP_CLEAR = list({ x: -282.5, z: -103, r: 7.5 }, { x: -100.5, z: -107, r: 7 }, { x: -113, z: -109.5, r: 5 });
 
 const tree = (x, z, kit, scale, dim, extra = {}) => f({ at: at(x, z), kit, scale, dim, free: true, boxed: true, ...extra });
-export const NORTH_RAIN_TREE = tree(-118.7, -106.4, "spread", 1.65, 0.3);
+export const NORTH_RAIN_TREE = tree(-118.7, -106.4, "spread", 1.14, 0.3);
 const BACK_ROW = Object.freeze([[-108.6, 1.25], [-117.6, 1.35], [-126.6, 1.3], [-135.4, 1.4], [-144.4, 1.25], [-153.4, 1.35]]);
 export const NORTH_TREES = list(
-  tree(-119.0, -106.2, "banyan", 1.25, 0.34, { squash: 1.2 }),
+  tree(-119.0, -106.2, "banyan", 0.95, 0.34, { squash: 1.2 }),
   ...BACK_ROW.map(([x, scale], index) => tree(x, -91.6 - (index % 3) * 1.1, "round", scale, 0.5)),
   tree(-106.6, -97.2, "round", 0.95, 0.5),
   tree(-132.5, -105.6, "round", 1.25, 0.5),

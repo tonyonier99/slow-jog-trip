@@ -170,14 +170,34 @@ function startSpots(layout, count, rules) {
 function rolesOf(layout, rules) {
   const { people } = layout.venue;
   const lanes = (kind, count) => Array.from({ length: Math.ceil(count * QUALITY.crowd) }, () => (character, group) => runnerOf(character, group, layout.track, kind));
-  return [
-    ...lanes("jog", people.joggers),
-    ...lanes("walk", people.walkers),
-    ...lanes("sprint", people.sprinters),
-    ...layout.shuttles.map((line) => (character, group) => shuttleOf(character, group, line)),
-    ...startSpots(layout, Math.ceil(people.strollers * QUALITY.crowd), rules).map((spot) => (character, group) => strollerOf(character, group, spot, rules)),
-    ...thinned(layout.spots, QUALITY.crowd).map((spot) => (character, group) => fixedOf(character, group, spot)),
-  ];
+  const fixed = (warming) => thinned(layout.spots, QUALITY.crowd)
+    .filter((spot) => ATHLETES.warmUps.includes(spot.kind) === warming)
+    .map((spot) => (character, group) => fixedOf(character, group, spot));
+  return {
+    runners: [
+      ...lanes("jog", people.joggers),
+      ...lanes("sprint", people.sprinters),
+      ...layout.shuttles.map((line) => (character, group) => shuttleOf(character, group, line)),
+      ...fixed(true),
+    ],
+    street: [
+      ...lanes("walk", people.walkers),
+      ...startSpots(layout, Math.ceil(people.strollers * QUALITY.crowd), rules).map((spot) => (character, group) => strollerOf(character, group, spot, rules)),
+      ...fixed(false),
+    ],
+  };
+}
+
+async function loadSquad({ street, runners }) {
+  const results = await Promise.allSettled([...street, ...runners].map(loadCharacter));
+  const loaded = (part) => part.filter((result) => result.status === "fulfilled").map((result) => result.value);
+  const everyone = loaded(results);
+  if (everyone.length === 0) throw new Error("場上的人一個都沒載入");
+  const orAnyone = (part) => (part.length > 0 ? part : everyone);
+  return {
+    characters: { street: orAnyone(loaded(results.slice(0, street.length))), runners: orAnyone(loaded(results.slice(street.length))) },
+    failed: results.filter((result) => result.status === "rejected"),
+  };
 }
 
 function strollRules(layout) {
@@ -189,18 +209,18 @@ function strollRules(layout) {
   };
 }
 
-export function createAthletes(layout, troupe, screens) {
+export function createAthletes(layout, squad, screens) {
   const group = new THREE.Group();
   let athletes = [];
   let frame = 0;
   let seconds = 0;
-  const ready = troupe
-    .then((entries) => Promise.allSettled(entries.map(loadCharacter)))
-    .then((results) => {
-      const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
-      if (characters.length === 0) throw new Error("場上的人一個都沒載入");
-      athletes = rolesOf(layout, strollRules(layout)).map((make, index) => ({ ...make(characters[index % characters.length], group), sparse: index % THIN_KEEP !== 0 }));
-      const failed = results.filter((result) => result.status === "rejected");
+  const ready = squad
+    .then(loadSquad)
+    .then(({ characters, failed }) => {
+      const roles = rolesOf(layout, strollRules(layout));
+      athletes = ["runners", "street"]
+        .flatMap((part) => roles[part].map((make, index) => make(characters[part][index % characters[part].length], group)))
+        .map((athlete, index) => ({ ...athlete, sparse: index % THIN_KEEP !== 0 }));
       if (failed.length > 0) throw new Error(`場上有 ${failed.length} 位人物沒載入（${failed[0].reason.message}）`);
     });
   return {

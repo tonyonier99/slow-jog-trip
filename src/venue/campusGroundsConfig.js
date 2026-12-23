@@ -315,7 +315,7 @@ export const GROUND_SITES = Object.freeze({
     zhongqinCrownSite(),
     { view: 120, plates: list({ key: "sciName", at: SCI_SIGN.at, yaw: NORTH }) },
     sciAlleySite(),
-    { view: 120, plates: list({ key: "bizName", at: at(93.05, 292.5), yaw: EAST }) },
+    { view: 120, plates: list({ key: "bizName", at: at(88.5, 290.8), yaw: EAST }) },
     eecsGroundSite(),
     twinGroundSite(),
     civilGroundSite(),

@@ -15,6 +15,7 @@ import { eastGatePieces, eastGatePoints } from "./eastGate.js";
 import { EAST_SHADELESS } from "./eastGateConfig.js";
 import { northSidePieces, northSidePoints } from "./northSide.js";
 import { NORTH_SHADELESS } from "./northSideConfig.js";
+import { XIAN_SHADELESS } from "./xianRowConfig.js";
 import { framePieces, kioskPieces, mirrorPieces } from "./gateBits.js";
 import { bollardSpots, canopyColumns, sitesOf } from "./campusGatePlan.js";
 import { metricPlane } from "./chainLink.js";
@@ -41,7 +42,7 @@ import { SOUTH_SHADELESS } from "./southLaneConfig.js";
 import { drainPieces, edgingPieces, edgingPoints, jointPieces, pitPieces } from "./campusEdgings.js";
 
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
-const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS, ...WALL_SHADELESS, ...WEST_SHADELESS, ...CORNER_SHADELESS, ...EAST_SHADELESS, ...NORTH_SHADELESS, ...SOUTH_SHADELESS]);
+const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS, ...WALL_SHADELESS, ...WEST_SHADELESS, ...CORNER_SHADELESS, ...EAST_SHADELESS, ...NORTH_SHADELESS, ...XIAN_SHADELESS, ...SOUTH_SHADELESS]);
 
 const pylonShift = () => (((PYLON.base[0] - PYLON.top[0]) / 2) * (PYLON.lean ?? 0));
 

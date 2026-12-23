@@ -192,7 +192,7 @@ export const REC_HALL = Object.freeze({
     { s: 9.1, t: 7.4, kit: "canopy", scale: 1.3, dim: 0.5 },
     { s: 19.5, t: 7.6, kit: "canopy", scale: 0.95, squash: 1.25, dim: 0.85 },
     { s: 28.7, t: 7.8, kit: "canopy", scale: 0.68, squash: 1.2, dim: 0.85 },
-    { s: 44.5, t: 8.8, kit: "round", scale: 1.75, squash: 1.12, dim: 0.46 },
+    { s: 44.5, t: 8.8, kit: "round", scale: 1.85, squash: 0.8, dim: 0.36 },
     { s: 44.8, t: 9, kit: "round", scale: 1.6, squash: 1.25, dim: 0.42 },
     { s: 68.8, t: 8.6, kit: "round", scale: 1.45, squash: 1.6, dim: 0.46 },
     { s: 69.4, t: 8.9, kit: "round", scale: 1.3, squash: 1.7, dim: 0.42 },

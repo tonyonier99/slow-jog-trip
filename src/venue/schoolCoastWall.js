@@ -3,8 +3,12 @@ import { metricPlane } from "./chainLink.js";
 import { SEAT_MOSAIC_ROWS } from "./seatMosaic.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { SCHOOL_FENCE } from "./schoolFrontConfig.js";
+import { QUALITY } from "../quality.js";
+import { COAST_PANEL, COAST_WAVE } from "./schoolCoastWallConfig.js";
+import { shadedBy, weatherAt } from "./coastWeather.js";
 
 const TURN = Math.PI * 2;
+const LOW = QUALITY.id === "low";
 
 function segmentFrame([a, b]) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -20,15 +24,22 @@ function steps(length, step) {
 }
 
 function wavePieces(frame) {
-  const { thick, mid, swing, period, step, color } = SCHOOL_FENCE.wave;
+  const { thick, mid, swing, period } = SCHOOL_FENCE.wave;
+  const { color, rows, dirt, step } = COAST_WAVE;
   const top = (along) => mid + swing * Math.sin((TURN * along) / period);
   const marks = steps(frame.length, step);
   const row = (offset, high) => marks.map((along) => frame.at(along, offset, high ? top(along) : 0));
   const [road, yard] = [-thick / 2, thick / 2];
   const roadSide = [-frame.inside[0], 0, -frame.inside[1]];
   const end = (along, sign) => metricGrid(color, [[frame.at(along, road, 0), frame.at(along, yard, 0)], [frame.at(along, road, top(along)), frame.at(along, yard, top(along))]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
+  const face = metricGrid(color, (LOW ? [0, 1] : rows).map((share) => marks.map((along) => frame.at(along, road, top(along) * share))), roadSide);
+  const alongOf = (x, z) => (x - frame.at(0, 0, 0)[0]) * frame.dir[0] + (z - frame.at(0, 0, 0)[2]) * frame.dir[1];
+  const worn = shadedBy(face, (x, y, z) => {
+    const along = alongOf(x, z);
+    return 1 - (1 - weatherAt(along, y, { top: top(along) })) * dirt;
+  });
   return [
-    metricGrid(color, [row(road, false), row(road, true)], roadSide),
+    LOW ? face : worn,
     metricGrid(color, [row(yard, false), row(yard, true)], [frame.inside[0], 0, frame.inside[1]]),
     metricGrid(color, [row(road, true), row(yard, true)], [0, 1, 0]),
     end(0, -1),
@@ -57,12 +68,15 @@ export const waveSegment = (segment, index) => {
 };
 
 export function panelSegment([a, b]) {
-  const { lift, height, thick, frame: rim, color, frameColor } = SCHOOL_FENCE.panel;
+  const { lift, height, thick, frame: rim } = SCHOOL_FENCE.panel;
+  const { color, frameColor, rib } = COAST_PANEL;
   const { length, yaw } = segmentFrame([a, b]);
   const middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const rail = (y) => beam(frameColor, [a[0], y, a[1]], [b[0], y, b[1]], [thick + rim / 2, rim]);
   const stile = (share) => posed(box(frameColor, [rim, height, thick + rim / 2], [0, 0, 0]), { yaw, at: [a[0] + (b[0] - a[0]) * share, lift, a[1] + (b[1] - a[1]) * share] });
-  return [posed(box(color, [length, height, thick], [0, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }), ...[rim / 2, height * 0.42, height - rim / 2].map((y) => rail(lift + y)), ...[0.01, 0.5, 0.99].map(stile)];
+  const count = LOW ? 0 : Math.floor(length / rib.every);
+  const seams = Array.from({ length: count }, (_, index) => posed(box("pipeGrey", [rib.width, height, thick + 0.012], [-length / 2 + (index + 0.5) * rib.every, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }));
+  return [...seams, posed(box(color, [length, height, thick], [0, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }), ...[rim / 2, height * 0.42, height - rim / 2].map((y) => rail(lift + y)), ...[0.01, 0.5, 0.99].map(stile)];
 }
 
 function barPiers(frame) {

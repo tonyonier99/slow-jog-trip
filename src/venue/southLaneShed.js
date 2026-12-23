@@ -17,7 +17,7 @@ function deckParts(y) {
   const joists = spread(joist.every).map((u) => box("shedJoist", [joist.size[0], joist.size[1], depth], [u, y - deck - joist.size[1], -depth / 2]));
   const rims = [0, depth].map((v) => box("shedSteel", [length, edge[1], edge[0]], [length / 2, y - edge[1] + 0.04, -v]));
   const ends = [0, length].map((u) => box("shedSteel", [edge[0], edge[1], depth], [u, y - edge[1] + 0.04, -depth / 2]));
-  return [box("shedDeck", [length, deck, depth], [length / 2, y - deck, -depth / 2]), ...joists, ...rims, ...ends];
+  return [box("shedTin", [length, deck, depth], [length / 2, y - deck, -depth / 2]), ...joists, ...rims, ...ends];
 }
 
 function railParts(y) {
@@ -35,7 +35,7 @@ function roofParts() {
   const { length, depth, roof: { out, slices, purlins, purlin, thick } } = SHED;
   const rowAt = (share, lift) => [-out, length + out].map((u) => [u, roofAt(share) + lift, out - share * (depth + out * 2)]);
   const rows = range(slices + 1).map((index) => index / slices);
-  const skin = (lift, facing) => metricGrid("shedRoof", rows.map((share) => rowAt(share, lift)), [0, facing, 0]);
+  const skin = (lift, facing) => metricGrid("shedTin", rows.map((share) => rowAt(share, lift)), [0, facing, 0]);
   const ribs = range(purlins + 1).map((index) => index / purlins).map((share) => box("shedRib", [length, purlin, purlin], [length / 2, roofAt(share) - purlin, -share * depth]));
   const ties = spread(SHED.bay).flatMap((u) => [
     beam("shedRib", [u, SHED.roof.eave - 0.35, 0], [u, SHED.roof.eave - 0.35, -depth], [SHED.brace, SHED.brace]),

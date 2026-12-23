@@ -1,5 +1,7 @@
 import { BOLLARD, CHEVRON, CONE, KEEP_RIGHT, LAMP_LIGHT, LAMP_POST, MEDIAN_LAMP, SCHOOL_STREET, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
 
+import { coastKitStops } from "./schoolCoastKit.js";
+
 const circle = ([x, z], radius) => ({ x, z, radius });
 
 export const streetOf = (venueId) => (Object.hasOwn(SCHOOL_STREET, venueId) ? SCHOOL_STREET[venueId] : null);
@@ -14,7 +16,7 @@ export function postsAlong([a, b], every) {
 
 export const bollardSpots = (street) => (street.bollards ?? []).flatMap(({ from, to }) => postsAlong([from, to], BOLLARD.every));
 
-export const lampsOf =(street) => [...street.lamps, ...(street.lampRows ?? []).flatMap(({ from, to, every, yaw }) => postsAlong([from, to], every).map((at) => ({ at, yaw })))];
+export const lampsOf = (street) => [...street.lamps, ...(street.coastLamps ?? []), ...(street.lampRows ?? []).flatMap(({ from, to, every, yaw }) => postsAlong([from, to], every).map((at) => ({ at, yaw })))];
 
 export function schoolLampGlows(venueId) {
   const street = streetOf(venueId);
@@ -32,5 +34,6 @@ export function schoolStreetObstacles(venueId) {
   if (!street) return [];
   const tinStops = street.tins.flatMap(segmentsOf).flatMap((segment) => postsAlong(segment, TIN_FENCE.stopEvery)).map((point) => circle(point, TIN_FENCE.radius));
   const keepRight = (street.keepRight ?? []).map(({ at }) => circle(at, KEEP_RIGHT.radius));
-  return [...bollardSpots(street).map((point) => circle(point, BOLLARD.stop)), ...street.cones.map((point) => circle(point, CONE.radius)), ...street.chevrons.map(({ at }) => circle(at, CHEVRON.radius)), ...keepRight, ...(street.boxes ?? []).map(({ at }) => circle(at, UTILITY_BOX.radius)), ...lampsOf(street).map(({ at }) => circle(at, LAMP_POST.radiusStop)), ...tinStops];
+  const kitStops = street.coastLamps ? coastKitStops() : [];
+  return [...kitStops, ...bollardSpots(street).map((point) => circle(point, BOLLARD.stop)), ...street.cones.map((point) => circle(point, CONE.radius)), ...street.chevrons.map(({ at }) => circle(at, CHEVRON.radius)), ...keepRight, ...(street.boxes ?? []).map(({ at }) => circle(at, UTILITY_BOX.radius)), ...lampsOf(street).map(({ at }) => circle(at, LAMP_POST.radiusStop)), ...tinStops];
 }
