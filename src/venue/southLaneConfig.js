@@ -1,3 +1,5 @@
+import { QUALITY } from "../quality.js";
+
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -26,11 +28,6 @@ export const SOUTH_LOOK = f({
   shedRib: look(0x3d3933, 0.9),
   shedGreen: look(0x1a6637, 0.6),
   shedFloor: look(0x6f706d, 0.95),
-  bikeDark: look(0x1b1c1f, 0.6),
-  bikeGrey: look(0x55585c, 0.6),
-  bikeWhite: look(0xc9cac8, 0.6),
-  bikeRed: look(0x7a2a2a, 0.6),
-  bikeBlue: look(0x2c4460, 0.6),
   annexGrey: look(0xdcdcea, 0.9, { texture: "concrete_wall_007", meters: 3.4, gain: 1.75, weather: "masonry" }),
   annexPale: look(0xdce4ff, 0.9, { texture: "concrete_wall_008", meters: 3, gain: 3.4, weather: "masonry" }),
   annexSteel: look(0x565b60, 0.7),
@@ -127,7 +124,7 @@ export const SHED = f({
   rail: f({ lifts: list(0.12, 0.58, 1.04, 1.5), bar: 0.07, post: 0.09, every: 2.1 }),
   roof: f({ eave: 11.7, rise: 0.95, out: 0.35, thick: 0.05, slices: 10, purlins: 8, purlin: 0.1 }),
   brace: 0.09,
-  bikes: f({ every: 0.92, rows: list(1.7, 7.9), wheel: 0.27, looks: list("bikeDark", "bikeGrey", "bikeDark", "bikeWhite", "bikeDark", "bikeRed", "bikeDark", "bikeBlue"), salt: 77 }),
+  bikes: f({ rows: list(1.7, 7.9) }),
 });
 
 export const ANNEX = f({
@@ -247,3 +244,10 @@ export const SOUTH_ABSENT = Object.freeze([at(-170, 308), at(-220, 309), at(-250
 
 const parked = (x, z) => f({ line: line([x - 0.8, z], [x + 0.8, z]), turn: 0, model: "scooter" });
 export const LANE_SCOOTERS = list(parked(-189.7, 314.6), parked(-185.3, 314.5), parked(-38.0, 305.75));
+
+const SHED_RUN = f({ inset: 0.45, pitch: 0.92, fineEvery: 0, coarse: QUALITY.id === "low" ? 0 : 1 });
+const shedAt = laneFrame(SHED);
+const shedBays = Array.from({ length: Math.round(SHED.length / SHED.bay) }, (_, index) => index * SHED.bay);
+export const SHED_SCOOTERS = list(...SHED.bikes.rows.flatMap((v) => shedBays.map((u) => f({
+  line: line(shedAt(u + SHED_RUN.inset, v), shedAt(u + SHED.bay - SHED_RUN.inset, v)), turn: Math.PI / 2, pitch: SHED_RUN.pitch, inside: true, model: "scooter", fineEvery: SHED_RUN.fineEvery, coarse: SHED_RUN.coarse,
+}))));

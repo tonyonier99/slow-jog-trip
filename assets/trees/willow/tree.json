@@ -23,16 +23,20 @@
   "span": 18.378176113595533
  },
  "bytes": {
-  "impostor.webp": 74208,
-  "impostor_mid.webp": 204950,
-  "impostor_nor.webp": 89562,
-  "shadow.webp": 1844,
-  "mesh.glb": 215292
+  "impostor.webp": 66268,
+  "impostor_mid.webp": 196170,
+  "impostor_nor.webp": 83724,
+  "shadow.webp": 1840,
+  "mesh.glb": 243812
  },
  "leaves": "willow",
  "leafNormal": true,
  "solidBark": true,
  "sharp": "impostor_mid.webp",
+ "leafFine": {
+  "bias": -1.0,
+  "cover": 0.16
+ },
  "solidTexel": [
   0.25,
   0.503

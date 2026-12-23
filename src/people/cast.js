@@ -1,4 +1,5 @@
 import { PEOPLE } from "../config.js";
+import { dressed } from "./dollCast.js";
 
 const GENDERS = Object.freeze(["m", "f"]);
 const AGES = Object.freeze(["adult", "senior", "child"]);
@@ -107,9 +108,10 @@ export function troupeFor(weighted, size, random) {
   return chosen;
 }
 
-export function squadFor(weighted, random) {
-  const dressed = weighted.filter(({ entry }) => PEOPLE.runnerLooks.includes(entry.look));
-  return { street: troupeFor(weighted, PEOPLE.troupe, random), runners: troupeFor(dressed, PEOPLE.runners, random) };
+export function squadFor(weighted, random, pieces = null) {
+  const sporty = weighted.filter(({ entry }) => PEOPLE.runnerLooks.includes(entry.look));
+  const troupe = (from, size) => (pieces ? dressed(troupeFor(from, size, random), pieces, random) : troupeFor(from, size, random));
+  return { street: troupe(weighted, PEOPLE.troupe), runners: troupe(sporty, PEOPLE.runners) };
 }
 
 export function wardrobeFor(list, cityId, rules) {

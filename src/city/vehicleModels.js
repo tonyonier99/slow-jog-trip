@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { loadPacked } from "../packedFile.js";
+import { QUALITY } from "../quality.js";
 import { VEHICLES } from "./vehicleConfig.js";
 
-const { units, scan } = VEHICLES;
+const { units, bake } = VEHICLES;
 const RGB = 3;
 
 const unpacked = (attribute, width, scale) => {
@@ -31,12 +32,13 @@ export async function loadVehicleMeshes(file) {
   return found;
 }
 
-async function scanTexture(url, colorSpace) {
+async function sheet(url, colorSpace) {
   const texture = await new THREE.TextureLoader().loadAsync(url);
-  return Object.assign(texture, { colorSpace, anisotropy: scan.anisotropy });
+  return Object.assign(texture, { colorSpace, anisotropy: bake.anisotropy });
 }
 
-export async function loadScanTextures() {
-  const [scanMap, scanMask] = await Promise.all([scanTexture(scan.map, THREE.SRGBColorSpace), scanTexture(scan.mask, THREE.NoColorSpace)]);
-  return { scanMap, scanMask };
+export async function loadBakedTextures() {
+  const size = QUALITY.id === "low" ? "low" : "high";
+  const [bakeMap, bakeMask] = await Promise.all([sheet(bake.map[size], THREE.SRGBColorSpace), sheet(bake.mask[size], THREE.NoColorSpace)]);
+  return { bakeMap, bakeMask };
 }

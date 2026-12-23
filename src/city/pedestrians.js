@@ -2,13 +2,14 @@ import * as THREE from "three";
 import { PEDESTRIANS } from "../config.js";
 import { loadCharacter } from "../people/character.js";
 import { catchUp, placeBody } from "../people/farBody.js";
+import { loadCarry, showCarry } from "../people/carry.js";
 import { paceOf } from "../people/manner.js";
 import { PHONE } from "../people/mannerConfig.js";
 import { benchSeats } from "./benchSeats.js";
 import { footingAt } from "./groundHeight.js";
 import { CITY } from "./cityConfig.js";
 import { findRoute, partyKinds, placeOf, spotOf, walked, walkways, waysAround } from "./parties.js";
-import { createBody, mannerOf, turnOf } from "./pedestrianBody.js";
+import { createBody, outfitOf, turnOf } from "./pedestrianBody.js";
 import { PARTIES, SEAT } from "./partyConfig.js";
 import { QUALITY } from "../quality.js";
 
@@ -28,11 +29,13 @@ function hidden(party) {
 }
 
 function shown(body, spot, seated, { player, sight, dt }) {
-  const { model, look, mixer, act, prop } = body;
+  const { model, look, mixer, act, prop, carried } = body;
   const reach = seated ? SEAT.forward : 0;
   model.position.set(spot.x + Math.sin(spot.yaw) * reach, footingAt(spot.x, spot.z) + body.lift, spot.z + Math.cos(spot.yaw) * reach);
   model.rotation.y = spot.yaw;
-  const seen = placeBody(look, model, sight, castsShadow(model, player));
+  const casts = castsShadow(model, player);
+  const seen = placeBody(look, model, sight, casts);
+  showCarry(carried, seen, sight.distanceTo(model.position), casts);
   const seconds = body.seconds + dt;
   if (seen && act) act(seconds);
   if (prop) prop.visible = seen && sight.distanceTo(model.position) < PHONE.within;
@@ -46,7 +49,8 @@ const gone = ({ route }, player) => {
 };
 
 function stepped(party, setting) {
-  const { player, dt } = setting;
+  const { player, dt, night } = setting;
+  if (night && party.sunny) return hidden(party);
   const current = gone(party, player) ? findRoute(party, setting) : party.route;
   if (!current) return hidden(party);
   const route = walked(current, party.pace, player, dt);
@@ -59,21 +63,23 @@ const seatsFor = (seats, kinds, index) => {
   return seats.filter((_, at) => at % sitters.length === sitters.indexOf(index));
 };
 
-function createParty(kind, seats, characters, group) {
-  const manners = characters.map(mannerOf);
-  const pace = paceOf(manners[0], Math.random());
+function createParty(kind, seats, characters, group, carry) {
+  const outfits = characters.map((character) => outfitOf(character, kind, carry));
+  const pace = paceOf(outfits[0].manner, Math.random());
   const turn = turnOf();
-  return { kind, seats, pace, route: null, bodies: characters.map((character, index) => createBody(character, group, { kind, pace, manner: manners[index], turn: { ...turn, first: index === 0 } })) };
+  return { kind, seats, pace, route: null, bodies: characters.map((character, index) => createBody(character, group, { kind, pace, outfit: outfits[index], turn: { ...turn, first: index === 0 }, carry })), sunny: outfits.some(({ loadout }) => loadout.held?.item === "umbrella") };
 }
 
 async function castParties(troupe, group, seats) {
-  const results = await Promise.allSettled((await troupe).map(loadCharacter));
+  const [carried, ...results] = await Promise.allSettled([loadCarry(), ...(await troupe).map(loadCharacter)]);
+  const carry = carried.status === "fulfilled" ? carried.value : null;
   const characters = results.filter((result) => result.status === "fulfilled").map((result) => result.value);
   const kinds = characters.length === 0 ? [] : partyKinds(WALKER_COUNT, seats.length > 0);
   const starts = kinds.map((_, index) => kinds.slice(0, index).reduce((sum, kind) => sum + PARTIES.sizes[kind], 0));
-  const parties = kinds.map((kind, index) => createParty(kind, seatsFor(seats, kinds, index), Array.from({ length: PARTIES.sizes[kind] }, (_, member) => characters[(starts[index] + member) % characters.length]), group));
+  const parties = kinds.map((kind, index) => createParty(kind, seatsFor(seats, kinds, index), Array.from({ length: PARTIES.sizes[kind] }, (_, member) => characters[(starts[index] + member) % characters.length]), group, carry));
   const failed = results.filter((result) => result.status === "rejected");
-  return { parties, trouble: failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null };
+  const missing = failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null;
+  return { parties, trouble: missing ?? (carried.status === "rejected" ? carried.reason : null) };
 }
 
 export function createPedestrians(plan, probe, troupe, { always = false } = {}) {
@@ -85,6 +91,7 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
   let parties = [];
   let around = [];
   let sinceLook = Infinity;
+  let night = false;
   const ready = (ways.length === 0 && !always ? Promise.resolve({ parties: [], trouble: null }) : castParties(troupe, group, seats)).then((cast) => {
     parties = cast.parties;
     if (cast.trouble) throw cast.trouble;
@@ -98,6 +105,9 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
       ways = [...own, ...[...extras.values()].flat()];
       sinceLook = Infinity;
     },
+    setNight(level) {
+      night = level > 0;
+    },
     update(player, dt, sight) {
       if (parties.length === 0) return;
       sinceLook += dt;
@@ -106,7 +116,7 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
         sinceLook = 0;
       }
       const fresh = parties.every((party) => gone(party, player));
-      const setting = { ways: around, player, probe, crowd: CROWD, sight, fresh, dt };
+      const setting = { ways: around, player, probe, crowd: CROWD, sight, fresh, dt, night };
       parties = parties.map((party) => stepped(party, setting));
     },
   };

@@ -97,7 +97,7 @@ function placeable(probe, onSidewalkCentre, taken, keepClear) {
 }
 
 function lineCandidates(lines) {
-  return lines.flatMap(({ line, turn, model, tight, pitch, fineEvery, tints, coarse = 1 }, lineIndex) =>
+  return lines.flatMap(({ line, turn, model, tight, pitch, fineEvery, tints, inside, coarse = 1 }, lineIndex) =>
     line.slice(1).flatMap((to, index) => {
       const from = line[index];
       const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -110,6 +110,7 @@ function lineCandidates(lines) {
         ...(model ? { model } : {}),
         ...(tight ? { tight } : {}),
         ...(tints ? { tints } : {}),
+        ...(inside ? { inside } : {}),
         ...(fineEvery === undefined || (fineEvery > 0 && step % fineEvery === 0) ? {} : { coarse }),
       }));
     }),
@@ -129,7 +130,7 @@ export function planScooterRows(buildings, roads, probe, obstacles) {
     return zone ? rowOnEdge(building, edge, edgeIndex, zone) : [];
   }));
   const scooters = [];
-  const lineFits = (scooter) => scooterEnds(scooter).every(({ x, z, radius }) => !probe.inBuilding(x, z) && (scooter.tight ? grid : taken)(x, z).every((other) => Math.hypot(other.x - x, other.z - z) >= other.radius + radius + R.spacing));
+  const lineFits = (scooter) => scooter.inside || scooterEnds(scooter).every(({ x, z, radius }) => !probe.inBuilding(x, z) && (scooter.tight ? grid : taken)(x, z).every((other) => Math.hypot(other.x - x, other.z - z) >= other.radius + radius + R.spacing));
   lineCandidates(site.lines ?? []).forEach((scooter) => {
     if (!lineFits(scooter)) return;
     scooters.push(scooter);

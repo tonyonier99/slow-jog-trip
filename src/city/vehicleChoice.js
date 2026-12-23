@@ -22,9 +22,24 @@ const ACCESSORY_ODDS = Object.values(VEHICLES.accessories);
 
 const accessoriesOf = (salt) => ACCESSORY_ODDS.reduce((mask, odds, bit) => (hash(salt, VEHICLES.salt + 4 + bit) < odds ? mask + 2 ** bit : mask), 0);
 
+const { steer, leaning } = VEHICLES.pose;
+const around = (salt, shift) => hash(salt, VEHICLES.salt + shift) * 2 - 1;
+
+function steerOf(salt) {
+  if (hash(salt, VEHICLES.salt + 21) < steer.locked) return steer.middle + steer.reach;
+  return steer.middle + Math.round(around(salt, 22) * steer.loose);
+}
+
+function posed({ x, z, yaw = 0 }, salt) {
+  const along = around(salt, 23) * VEHICLES.pose.along;
+  const turned = yaw + around(salt, 24) * VEHICLES.pose.yaw;
+  const roll = hash(salt, VEHICLES.salt + 25) < leaning.share ? { roll: leaning.roll } : {};
+  return { x: x + Math.cos(yaw) * along, z: z - Math.sin(yaw) * along, yaw: turned, ...roll };
+}
+
 export function withScooterModel({ tints = VEHICLES.scooterTints, ...scooter }) {
   const salt = Math.round(scooter.x * 7.1) * 131 + Math.round(scooter.z * 5.3);
   const model = scooter.model ?? weighted(SCOOTER_ENTRIES, hash(salt, VEHICLES.salt + 2));
   const tint = scooter.keepTint ? scooter.tint : pick(tints, hash(salt, VEHICLES.salt + 3));
-  return { ...scooter, model, tint, layer: accessoriesOf(salt) };
+  return { ...scooter, ...posed(scooter, salt), model, tint, layer: accessoriesOf(salt) + steer.unit * steerOf(salt) };
 }

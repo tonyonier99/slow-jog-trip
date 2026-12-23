@@ -1,6 +1,6 @@
 import { SESSION } from "../config.js";
 
-const PANELS = Object.freeze(["mode", "home", "guide", "countdown", "pause", "summary", "records"]);
+const PANELS = Object.freeze(["mode", "home", "closet", "guide", "countdown", "pause", "summary", "records"]);
 const CHART = Object.freeze({ width: 480, height: 110, floor: 90, ceiling: 240 });
 const SVG_NS = "http://www.w3.org/2000/svg";
 const END_REASONS = Object.freeze({ goal: "達成目標", idle: "停下太久，自動結束", manual: "" });

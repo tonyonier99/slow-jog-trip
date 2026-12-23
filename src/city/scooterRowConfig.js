@@ -4,7 +4,7 @@ import { GONG_GROUNDS } from "../venue/gongGroundsConfig.js";
 
 import { WENHWA } from "./wenhwaStreetConfig.js";
 import { NORTH_KEEP_CLEAR, NORTH_SCOOTERS, STORE_SCOOTERS } from "../venue/northSideConfig.js";
-import { LANE_SCOOTERS } from "../venue/southLaneConfig.js";
+import { LANE_SCOOTERS, SHED_SCOOTERS } from "../venue/southLaneConfig.js";
 const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) });
 const zone = (name, where, shares) => Object.freeze({ name, area: where, fronts: 0, homes: 0, ...shares });
 const clear = (x, z, r) => Object.freeze({ x, z, r });
@@ -53,6 +53,7 @@ export const SCOOTER_ROWS = Object.freeze({
         CORNER_SCOOTERS,
         FOOD_SCOOTERS,
         ...STORE_SCOOTERS,
+        ...SHED_SCOOTERS,
       ]),
     }),
     meilun: Object.freeze({

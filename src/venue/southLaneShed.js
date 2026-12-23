@@ -44,28 +44,13 @@ function roofParts() {
   return [skin(thick, 1), skin(0, -1), ...ribs, ...ties];
 }
 
-function bikeParts(u, v, index) {
-  const { wheel, looks } = SHED.bikes;
-  const paint = looks[index % looks.length];
-  const roll = (shift) => posed(post("bikeDark", wheel, 0.12, [0, -0.06, 0], 6), { tilt: Math.PI / 2, at: [u, wheel, -v + shift] });
-  return [
-    roll(-0.62), roll(0.62),
-    box(paint, [0.32, 0.3, 0.75], [u, 0.38, -v - 0.32]),
-    box("bikeDark", [0.28, 0.12, 0.7], [u, 0.7, -v - 0.25]),
-    box(paint, [0.34, 0.55, 0.14], [u, 0.35, -v + 0.42]),
-    box("bikeDark", [0.62, 0.08, 0.1], [u, 1.0, -v + 0.4]),
-  ];
-}
-
-const bikes = () => SHED.bikes.rows.flatMap((v, row) => spread(SHED.bikes.every).filter((u, index) => u % SHED.bay > 0.5 && u % SHED.bay < SHED.bay - 0.5 && (index * 7 + row * 3) % 11 !== 0).flatMap((u, index) => bikeParts(u, v, index * 3 + row)));
-
 export function shedPieces() {
   const { origin, yaw, length, depth, bay, rows, decks } = SHED;
   const local = [
     box("shedFloor", [length, 0.06, depth], [length / 2, 0, -depth / 2]),
     ...spread(bay).flatMap((u) => rows.flatMap((v) => columnParts(u, v))),
     ...decks.flatMap((y) => [...deckParts(y), ...railParts(y)]),
-    ...roofParts(), ...bikes(),
+    ...roofParts(),
   ];
   return local.map((item) => posed(item, { yaw, at: [origin[0], 0, origin[1]] }));
 }

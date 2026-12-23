@@ -1,7 +1,7 @@
 import { followArms, initialArms } from "../armPose.js";
 import { gaitFor } from "../gait.js";
-import { loadCharacter } from "../people/character.js";
-import { embody, headPlace, leave } from "../people/embodied.js";
+import { embody, headPlace, leave, loadPersona } from "../people/embodied.js";
+import { outfitFrom, personaOf } from "../people/persona.js";
 import { footingAt } from "../city/groundHeight.js";
 
 function createRunner(scene, report) {
@@ -10,15 +10,15 @@ function createRunner(scene, report) {
   let arms = initialArms;
   let gone = false;
 
-  function wear(entry, colors) {
-    const key = JSON.stringify([entry.id, colors]);
+  function wear(persona, colors) {
+    const key = JSON.stringify([persona.code, colors]);
     if (key === wearing) return;
     wearing = key;
-    loadCharacter(entry).then(
-      (character) => {
+    loadPersona(persona, report).then(
+      (ready) => {
         if (gone || key !== wearing) return;
         if (body) leave(body, scene);
-        body = embody(character, colors, scene);
+        body = embody(ready, colors, scene);
       },
       (error) => report(`同場跑者的人物載入失敗：${error.message}`),
     );
@@ -46,28 +46,34 @@ function createRunner(scene, report) {
 
 export function createRemoteRunners(scene, report) {
   const runners = new Map();
-  let looks = null;
+  let parts = null;
   let spare = null;
+  const known = new Map();
 
   function runnerFor(id) {
     if (!runners.has(id)) runners.set(id, createRunner(scene, report));
     return runners.get(id);
   }
 
+  function lookOf(code) {
+    if (!known.has(code)) known.set(code, personaOf(outfitFrom(code), parts));
+    return known.get(code);
+  }
+
   return {
-    offer(cast, fallback) {
-      looks = new Map(cast.map((entry) => [entry.id, entry]));
-      spare = fallback;
+    offer(offered, spareId) {
+      parts = offered;
+      spare = lookOf(spareId);
     },
     update(remotes, dt) {
-      if (!looks) return [];
+      if (!parts) return [];
       [...runners.keys()].filter((id) => !remotes.some((remote) => remote.id === id)).forEach((id) => {
         runners.get(id).dispose();
         runners.delete(id);
       });
       return remotes.flatMap((remote) => {
         const runner = runnerFor(remote.id);
-        runner.wear(looks.get(remote.lookId) ?? spare, remote.colors);
+        runner.wear(lookOf(remote.lookId) ?? spare, remote.colors);
         const crown = runner.update(remote, dt);
         return crown ? [{ id: remote.id, name: remote.name, at: crown, self: false }] : [];
       });

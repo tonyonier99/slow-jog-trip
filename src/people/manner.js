@@ -5,6 +5,7 @@ import { createArmRig } from "./armRig.js";
 import { armsFromSpec } from "./armSpec.js";
 import { MANNERS, MANNER_BY_AGE, POSTURE, STRIDE } from "./mannerConfig.js";
 import { meanTurn } from "./rig.js";
+import { standing } from "./stance.js";
 
 const DEG = Math.PI / 180;
 const SECONDS_PER_MINUTE = 60;
@@ -96,15 +97,15 @@ function shapedClip(scene, clip, name, still) {
   return new THREE.AnimationClip(`${clip.name}.${name}`, clip.duration, [...bent(clip).filter((track) => !names.has(track.name)), ...fixed]);
 }
 
-function cached(character, key, build) {
-  if (!shaped.has(character)) shaped.set(character, new Map());
-  const store = shaped.get(character);
+function cached({ frame }, key, build) {
+  if (!shaped.has(frame)) shaped.set(frame, new Map());
+  const store = shaped.get(frame);
   if (!store.has(key)) store.set(key, build());
   return store.get(key);
 }
 
 export const poseClip = (character, clipName, manner) => cached(character, `${clipName}#${manner}`, () => {
-  const clip = character.clip(clipName);
+  const clip = standing(character.scene, character.clip(clipName));
   return shapedClip(character.scene, clip, manner, clip);
 });
 

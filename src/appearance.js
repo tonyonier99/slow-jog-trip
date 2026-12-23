@@ -1,9 +1,10 @@
 import { CREDITS, FIRST_PERSON, PEOPLE, VIEWS } from "./config.js";
-import { drawWardrobe } from "./wardrobeView.js";
+import { CLOSET } from "./closet/closetConfig.js";
+import { codeOf, outfitFrom, personaOf, randomOutfit } from "./people/persona.js";
+import { randomWear } from "./people/tint.js";
 
 const VIEW_KEY = "view";
 const BODY_KEY = "firstPersonBody";
-const LOOK_KEY = "look";
 const WEAR_KEY = "wear";
 
 const STORAGE_TROUBLE = "這個瀏覽器不允許儲存設定，重新整理後視角與服裝會回到預設";
@@ -68,6 +69,7 @@ function recallWear(report) {
 }
 
 const without = (colors, part) => Object.fromEntries(Object.entries(colors).filter(([key]) => key !== part));
+const NOTHING = Object.freeze({ pieces: null, wholes: Object.freeze([]) });
 
 export function createAppearance(onChange, onTrouble) {
   const reported = new Set();
@@ -76,10 +78,12 @@ export function createAppearance(onChange, onTrouble) {
     reported.add(message);
     onTrouble(message);
   };
-  let wardrobe = [];
+  let parts = NOTHING;
+  let onDraw = () => {};
   let state = {
     view: recall(VIEW_KEY, report) === "third" ? "third" : "first",
     body: recall(BODY_KEY, report) === "shown" ? "shown" : "hidden",
+    outfit: null,
     look: null,
     colors: recallWear(report),
   };
@@ -91,21 +95,12 @@ export function createAppearance(onChange, onTrouble) {
     bodyButton.hidden = view !== "first";
   };
 
-  const wearing = (look) => ({ ...state, look, colors: look === state.look ? state.colors : {} });
-
   function draw() {
     buttons(document.getElementById("view-choices"), VIEWS, state.view, (view) => set({ ...state, view }));
     document.getElementById("body-row").hidden = state.view !== "first";
     drawPauseButtons(state);
     buttons(document.getElementById("body-choices"), FIRST_PERSON.bodies, state.body, (body) => set({ ...state, body }));
-    drawWardrobe({
-      wardrobe,
-      look: state.look,
-      colors: state.colors,
-      onLook: (id) => set(wearing(wardrobe.find((entry) => entry.id === id))),
-      onColor: (part, color) => set({ ...state, colors: color ? { ...state.colors, [part]: color } : without(state.colors, part) }),
-      onTrouble: report,
-    });
+    onDraw(state);
   }
 
   function set(next) {
@@ -113,27 +108,41 @@ export function createAppearance(onChange, onTrouble) {
     remember(VIEW_KEY, state.view, report);
     remember(BODY_KEY, state.body, report);
     remember(WEAR_KEY, JSON.stringify(state.colors), report);
-    if (state.look) remember(LOOK_KEY, state.look.id, report);
+    if (state.outfit) remember(CLOSET.key, codeOf(state.outfit), report);
     draw();
     onChange(state);
   }
 
-  function step() {
-    if (wardrobe.length === 0) return;
-    set(wearing(wardrobe[(wardrobe.indexOf(state.look) + 1) % wardrobe.length]));
+  function dress(outfit, colors) {
+    const look = personaOf(outfit, parts);
+    if (look) set({ ...state, outfit, look, colors: colors ?? (outfit.clothes === state.outfit?.clothes ? state.colors : {}) });
+  }
+
+  function surprise(gender) {
+    const outfit = randomOutfit(parts, Math.random, gender);
+    dress(outfit, randomWear(personaOf(outfit, parts), Math.random));
   }
 
   document.getElementById("credit-list").replaceChildren(...CREDITS.map(creditLine));
   draw();
   return {
     current: () => state,
-    offer(entries) {
-      wardrobe = entries;
-      const saved = entries.find((entry) => entry.id === recall(LOOK_KEY, report));
-      set({ ...state, look: saved ?? entries[0] ?? null, colors: saved ? state.colors : {} });
+    offer(offered) {
+      parts = offered;
+      const saved = outfitFrom(recall(CLOSET.key, report));
+      if (personaOf(saved, parts)) dress(saved, state.colors);
+      else surprise();
     },
+    parts: () => parts,
+    watch(listener) {
+      onDraw = listener;
+      draw();
+    },
+    dress,
+    surprise,
+    paint: (part, color) => set({ ...state, colors: color ? { ...state.colors, [part]: color } : without(state.colors, part) }),
     toggleView: () => set({ ...state, view: state.view === "third" ? "first" : "third" }),
     toggleBody: () => set({ ...state, body: state.body === "shown" ? "hidden" : "shown" }),
-    nextOutfit: step,
+    nextOutfit: () => state.look && surprise(state.look.gender),
   };
 }

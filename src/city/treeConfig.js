@@ -25,7 +25,7 @@ export const LEAF_LIGHT = Object.freeze({
   backlit: 0.9,
   backlitPower: 3,
   throughTint: Object.freeze([0.95, 1.05, 0.55]),
-  scatter: 0.06,
+  scatter: 0.15,
   scatterUnder: 0.3,
   scatterNight: Object.freeze([1.6, 1.5, 1.2]),
   scatterFrom: 0.05,

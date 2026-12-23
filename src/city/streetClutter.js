@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { placeBikes } from "./bikeKit.js";
 import { CITY, CLUTTER, INSTANCES } from "./cityConfig.js";
 import { createFoliageMaterial, leafBlob } from "./foliage.js";
 import { part, placeInstances } from "./instances.js";
@@ -11,19 +12,6 @@ const rubber = mat(LOOK.rubber, 0.9);
 const steel = mat(LOOK.steel, 0.4, 0.7);
 const paint = () => mat(0xffffff, 0.5, 0.2);
 const wheel = (radius, x) => part(new THREE.TorusGeometry(radius, radius * 0.09, 6, 16), rubber, [x, radius, 0]);
-const bar = (length, thick, angle, material, at) => part(new THREE.BoxGeometry(length, thick, thick).rotateZ(angle), material, at, material !== steel && material !== rubber);
-
-function bicycle() {
-  const frame = paint();
-  return [
-    wheel(0.33, -0.52), wheel(0.33, 0.52),
-    bar(0.62, 0.035, 0.1, frame, [-0.05, 0.78, 0]), bar(0.66, 0.035, -0.85, frame, [0.12, 0.55, 0]), bar(0.6, 0.035, 1.05, frame, [-0.33, 0.56, 0]),
-    bar(0.5, 0.03, 1.25, steel, [0.44, 0.62, 0]),
-    part(new THREE.BoxGeometry(0.24, 0.05, 0.12), rubber, [-0.3, 0.9, 0]),
-    part(new THREE.BoxGeometry(0.04, 0.04, 0.5), steel, [0.36, 0.98, 0]),
-    part(new THREE.BoxGeometry(0.3, 0.2, 0.28), steel, [0.52, 0.78, 0]),
-  ];
-}
 
 function scooter() {
   const body = paint();
@@ -100,7 +88,7 @@ function cafe() {
   ];
 }
 
-const MODELS = Object.freeze({ bicycle, scooter, moto, planter, standSign, cone, cafe });
+const MODELS = Object.freeze({ scooter, moto, planter, standSign, cone, cafe });
 
 export const clutterParts = (kind) => MODELS[kind]();
 
@@ -110,6 +98,7 @@ export function buildClutter(byKind, loaded, textures = null) {
   const group = new THREE.Group();
   const kit = CITY.vehicles && textures !== null;
   if (kit) group.add(placeVehicles(TWO_WHEELERS.flatMap((kind) => byKind[kind] ?? []).map(withScooterModel), textures, "scooter", { range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));
+  if (byKind.bicycle?.length > 0) group.add(placeBikes(byKind.bicycle, { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));
   const usable = Object.keys(byKind).filter((kind) => (loaded[kind] || Object.hasOwn(MODELS, kind)) && !(kit && TWO_WHEELERS.includes(kind)));
   usable.forEach((kind) => {
     const placed = placeInstances(loaded[kind] ?? MODELS[kind](), byKind[kind], { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach });

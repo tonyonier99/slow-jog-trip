@@ -6,6 +6,7 @@ import { enroll } from "../people/crowdStrain.js";
 import { randomWear } from "../people/tint.js";
 import { mannerFor, poseClip, walkOn } from "../people/manner.js";
 import { MANNERS, PHONE } from "../people/mannerConfig.js";
+import { holdCarry, loadoutFor, wearCarry } from "../people/carry.js";
 import { ATHLETES } from "../venue/venueConfig.js";
 import { CHAT, SEAT } from "./partyConfig.js";
 
@@ -58,7 +59,19 @@ function sitting(mixer, character, model) {
 
 export const turnOf = () => ({ seconds: between(CHAT.turnSeconds), shift: Math.random() * CHAT.turnSeconds[1] });
 
-export function createBody(character, group, { kind, pace, manner, turn }) {
+export function outfitOf(character, kind, carry) {
+  const loadout = loadoutFor(carry, character.entry, kind);
+  return { loadout, manner: loadout.manner ?? mannerFor(character.entry, Math.random()) };
+}
+
+function heldThings(carry, model, mixer, { held }) {
+  if (!held) return [];
+  mixer.update(0);
+  return [holdCarry(carry, model, held)];
+}
+
+export function createBody(character, group, { kind, pace, outfit, turn, carry }) {
+  const { manner, loadout } = outfit;
   const wear = randomWear(character.entry, Math.random);
   const model = spawn(character, wear);
   const size = between(BODY_SIZE);
@@ -66,7 +79,8 @@ export function createBody(character, group, { kind, pace, manner, turn }) {
   const mixer = new THREE.AnimationMixer(model);
   const look = farBodyFor(model, character, wear);
   enroll(model);
-  const body = { model, look, mixer, lift: 0, prop: null, act: null, owed: 0, seconds: 0 };
+  const worn = wearCarry(carry, model, character.entry, loadout.worn);
+  const body = { model, look, mixer, lift: 0, prop: null, carried: worn ? [worn] : [], act: null, owed: 0, seconds: 0 };
   model.visible = false;
   group.add(model);
   if (kind === "sit") return { ...body, lift: sitting(mixer, character, model) };
@@ -76,7 +90,5 @@ export function createBody(character, group, { kind, pace, manner, turn }) {
     return { ...body, prop: propFor(model, "phone") };
   }
   const { lift } = walkOn(mixer, character, { manner, pace, phase: Math.random(), size });
-  return { ...body, lift, prop: propFor(model, manner) };
+  return { ...body, lift, prop: propFor(model, manner), carried: [...body.carried, ...heldThings(carry, model, mixer, loadout)] };
 }
-
-export const mannerOf = (character) => mannerFor(character.entry, Math.random());

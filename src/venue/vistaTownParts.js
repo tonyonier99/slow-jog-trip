@@ -115,7 +115,8 @@ function crown(buffers, lot, top, tone, seed) {
   } else if (lot.detail > 1 && roll(42) < TOWN.shares.tank) tank(buffers, lot.x + spot(43, 2, lot.w), top, lot.z + spot(44, 2, lot.d), seed, toned(TOWN.tankTone, 1.25));
 }
 
-function wings(buffers, lot, tone, seed) {
+function wings(buffers, lot, base, seed) {
+  const tone = hash(lot.key, 53) < TOWN.accent ? towerTone(lot, 54) : base;
   const bays = Math.max(2, Math.round(lot.bays * 0.4));
   const wide = (lot.bays ? bays / lot.bays : 0.4) * (lot.alongX ? lot.w : lot.d);
   const shift = (hash(lot.key, 51) - 0.5) * (lot.alongX ? lot.w - wide : lot.d - wide) * 0.8;
@@ -125,9 +126,27 @@ function wings(buffers, lot, tone, seed) {
   walls(buffers, box, [0, levels * TOWN.floor], facadePaint({ ...lot, bays, key: lot.key + 5 }, levels, 0), tone, seed + 0.31);
 }
 
+function towerTone(lot, salt) {
+  const [hex, gain] = pick(lot.style === TOWN.ownTone.style ? TOWN.ownTone.tones : TOWN.towerTones, hash(lot.key, salt));
+  return toned(hex, gain * (0.92 + 0.16 * hash(lot.key, salt + 1)));
+}
+
+const rowTone = (lot) => toned(pick(TOWN.tones, hash(lot.key, 62)), TOWN.rowGain[0] + (TOWN.rowGain[1] - TOWN.rowGain[0]) * hash(lot.key, 63));
+
+function setback(buffers, lot, top, tone, seed) {
+  const { share, levels, shrink, from } = TOWN.setback;
+  if (lot.levels < from || hash(lot.key, 71) >= share) return { lot, top };
+  const scale = shrink[0] + (shrink[1] - shrink[0]) * hash(lot.key, 72);
+  const count = Math.round(levels[0] + (levels[1] - levels[0]) * hash(lot.key, 73));
+  const upper = { ...lot, w: lot.w * scale, d: lot.d * scale, bays: Math.max(2, Math.round(lot.bays * scale)), key: lot.key + 7 };
+  const high = top + count * TOWN.floor;
+  walls(buffers, upper, [top, high], facadePaint(upper, count, 0), tone, seed + 0.17);
+  return { lot: { ...upper, key: lot.key }, top: high };
+}
+
 export function pushLot(buffers, lot, lite) {
   const seed = Math.floor(hash(lot.key, 61) * 97);
-  const tone = toned(pick(TOWN.tones, hash(lot.key, 62)), 0.92 + 0.3 * hash(lot.key, 63));
+  const tone = lot.tower ? towerTone(lot, 64) : rowTone(lot);
   const top = lot.levels * TOWN.floor;
   if (lite) {
     walls(buffers, lot, [0, top], facadePaint(lot, lot.levels, 0), tone, seed);
@@ -138,7 +157,8 @@ export function pushLot(buffers, lot, lite) {
   if (shops) walls(buffers, lot, [0, TOWN.shopLift], shopPaint(lot), tone, seed);
   if (lot.detail > 1) walls(buffers, { ...lot, w: lot.w + 0.16, d: lot.d + 0.16 }, [top - 0.15, top + TOWN.parapet], flat(L.plain), tone.map((value) => value * 0.86), seed);
   if (lot.tower && lot.detail > 0) wings(buffers, lot, tone, seed);
-  if (lot.tower || lot.detail > 0) crown(buffers, lot, top, tone, seed);
+  const roofed = lot.tower ? setback(buffers, lot, top, tone, seed) : { lot, top };
+  if (lot.tower || lot.detail > 0) crown(buffers, roofed.lot, roofed.top, tone, seed);
 }
 
 const TREE_CELLS = 2;

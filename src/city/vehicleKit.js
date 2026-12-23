@@ -7,7 +7,7 @@ import { pavedAt } from "./groundHeight.js";
 import { placeInstances } from "./instances.js";
 import { VEHICLES } from "./vehicleConfig.js";
 import { vehicleMaterial, vehicleShadowMaterial } from "./vehicleMaterial.js";
-import { loadScanTextures, loadVehicleMeshes } from "./vehicleModels.js";
+import { loadBakedTextures, loadVehicleMeshes } from "./vehicleModels.js";
 import { nearVehicles } from "./vehicleNear.js";
 
 const kits = new WeakMap();
@@ -22,9 +22,9 @@ function loadKit(textures) {
     const atlas = textures.set(VEHICLES.atlas);
     const dustMap = NEAR ? textures.set(VEHICLES.dust.texture).map : null;
     textures.start([...Object.values(atlas), dustMap].filter(Boolean));
-    const loading = Promise.all([loadVehicleMeshes(VEHICLES.files.base), loadScanTextures()])
-      .then(([meshes, scan]) => {
-        const maps = { ...atlas, ...scan, dustMap };
+    const loading = Promise.all([loadVehicleMeshes(VEHICLES.files.base), loadBakedTextures()])
+      .then(([meshes, baked]) => {
+        const maps = { ...atlas, ...baked, dustMap };
         return withFine(withCaster({ meshes, body: vehicleMaterial(maps), shadow: vehicleShadowMaterial(maps) }), maps);
       });
     kits.set(textures, loading);
@@ -78,7 +78,7 @@ function bandPieces(kit, list, kind, band, options) {
 
 function shadowPiece(kit, list, kind) {
   const length = VEHICLES.shadow[kind];
-  const spots = list.map(({ x, y, z, yaw, model }) => ({ x, y, z, yaw, scale: (VEHICLES.cars[model] ?? VEHICLES.scooters[model]).length / length }));
+  const spots = list.filter(({ inside }) => !inside).map(({ x, y, z, yaw, model }) => ({ x, y, z, yaw, scale: (VEHICLES.cars[model] ?? VEHICLES.scooters[model]).length / length }));
   return placeInstances([{ geometry: kit.meshes[`${kind}_shadow`], material: kit.shadow, tinted: false, loaded: true }], spots, { range: VEHICLES.shadow.reach[QUALITY.id] });
 }
 

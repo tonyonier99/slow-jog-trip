@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { AVATAR, GAIT } from "../config.js";
 import { along } from "../gait.js";
+import { poseClip } from "./manner.js";
 
 const SECONDS_PER_MINUTE = 60;
 const NAMES = Object.freeze(Object.keys(AVATAR.clips));
@@ -16,7 +17,7 @@ function partsOf(mixer, character) {
   return Object.fromEntries(
     NAMES.map((name) => {
       const spec = AVATAR.clips[name];
-      if (!spec.stepsPerCycle) return [name, { plain: started(mixer, character.clip(spec.clip), 1) }];
+      if (!spec.stepsPerCycle) return [name, { plain: started(mixer, name === RESTING ? poseClip(character, spec.clip, "plain") : character.clip(spec.clip), 1) }];
       const gait = character.gait(name);
       return [name, { gait, moving: started(mixer, gait.moving, 0), still: started(mixer, gait.still, 0) }];
     }),

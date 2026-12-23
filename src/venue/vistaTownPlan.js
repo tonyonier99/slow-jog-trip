@@ -50,7 +50,7 @@ function rowLots(zone, seed, lite) {
       const tall = hash(key, 3) < zone.tall;
       const levels = whole(tall ? zone.tallLevels : zone.levels, hash(key, 4));
       const [centreRun, centreDeep] = [run + width / 2, deep + zone.depth / 2 + (hash(key, 5) - 0.5) * 1.6];
-      if (hash(key, 6) < share) lots.push({ x: alongX ? centreRun : centreDeep, z: alongX ? centreDeep : centreRun, w: alongX ? width : zone.depth, d: alongX ? zone.depth : width, bays, alongX, levels, style: tall ? pick(["tower", "white", "brown"], hash(key, 7)) : pick(zone.styles, hash(key, 7)), key, tower: false });
+      if (hash(key, 6) < share) lots.push({ x: alongX ? centreRun : centreDeep, z: alongX ? centreDeep : centreRun, w: alongX ? width : zone.depth, d: alongX ? zone.depth : width, bays, alongX, levels, style: tall ? pick(["tower", "white", "brown"], hash(key, 7)) : pick(zone.styles, hash(key, 7)), key, tower: tall });
       run += width + 0.02;
       if (run > nextCross) {
         run += zone.crossGap;

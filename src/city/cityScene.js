@@ -48,7 +48,9 @@ import { mergeSceneLines } from "../venue/lineMerge.js";
 import { buildClutter } from "./streetClutter.js";
 import { buildZonedBackdrop } from "./backdropZones.js";
 import { createAvatar } from "../avatar.js";
+import { facingFor, portraitCamera } from "../closet/portrait.js";
 import { castFor, loadCast, squadFor, wardrobeFor } from "../people/cast.js";
+import { loadPieces } from "../people/dollCast.js";
 import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
@@ -259,13 +261,21 @@ function buildWorld(prepared, kit, squad) {
   return { parts, bigTiled: [ground, roads, poles], facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
-const castSquad = () => afterScene().then(loadCast).then((list) => squadFor(castFor(list, ACTIVE_CITY, CITY.people), Math.random));
+async function castSquad(report) {
+  await afterScene();
+  const wardrobe = loadPieces().catch((error) => {
+    report(`路人先穿原本的衣服（${error.message}）`);
+    return null;
+  });
+  const [list, pieces] = await Promise.all([loadCast(), wardrobe]);
+  return squadFor(castFor(list, ACTIVE_CITY, CITY.people), Math.random, pieces);
+}
 
 function createPeople(scene, prepared, troupe, report, { probe, river }) {
-  const avatar = createAvatar(scene);
+  const avatar = createAvatar(scene, report);
   const pedestrians = createPedestrians(prepared.plan, probe, troupe, { always: river });
   const remotes = createRemoteRunners(scene, report);
-  const remotesReady = loadCast().then((list) => remotes.offer(list, wardrobeFor(list, ACTIVE_CITY, CITY.people)[0]));
+  const remotesReady = Promise.all([loadCast(), loadPieces().catch(() => null)]).then(([list, pieces]) => remotes.offer({ pieces, wholes: list }, wardrobeFor(list, ACTIVE_CITY, CITY.people)[0].id));
   scene.add(pedestrians.group);
   return { avatar, pedestrians, remotes, remotesReady };
 }
@@ -292,10 +302,18 @@ function slopeAhead(player, yaw) {
   return Math.max(-limit, Math.min(limit, Math.atan(rise) * pitchShare));
 }
 
+function standFor(camera, { x, z }, { facing, shot, area }) {
+  const at = portraitCamera({ x, z, facing, floor: footingAt(x, z), shot, area, fovDegrees: SCENE.fovDegrees, aspect: camera.aspect });
+  camera.position.set(at.x, Math.max(at.y, groundAt(at.x, at.z) + GROUND.view.cameraClear), at.z);
+  camera.rotation.set(at.pitch, at.yaw, 0);
+  widen(camera, 0);
+}
+
 function createChaseCamera(camera, probe) {
   let cameraBack = 0;
   let pitch = 0;
   return (player, body, headRise) => {
+    if (body.portrait) return standFor(camera, player, body.portrait);
     const third = body.view === "third";
     const yaw = player.yaw + body.swivel;
     const wanted = third ? clearBack(probe, { x: player.x, z: player.z, yaw }) : 0;
@@ -416,7 +434,7 @@ export async function createCity(container, report, startHint = null) {
   const prepared = groundKit.prepareGround(groundKit.grid, prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured));
   useStepPads(gatePads(CITY.venue));
   const { plan } = prepared;
-  const squad = castSquad();
+  const squad = castSquad(report);
   const troupe = squad.then(({ street }) => street);
   const shade = CITY.bakedShade ? createBakedShade(CITY.bakedShade, report) : null;
   const world = buildWorld(prepared, { ...createKit(textures, loaded), shade }, squad);
@@ -441,6 +459,7 @@ export async function createCity(container, report, startHint = null) {
   const crowd = world.market ? createMarketCrowd(world.market.look, world.market.stalls, world.market.ways, collision, troupe, (list) => people.pedestrians.setExtra("market", list)) : null;
   if (crowd) scene.add(crowd.group);
   const marketTime = (timeId) => {
+    people.pedestrians.setNight(TIMES[timeId].windows);
     world.market?.setTime(TIMES[timeId].windows);
     crowd?.setOpen(world.market?.isOpen() ?? false);
   };
@@ -508,7 +527,8 @@ export async function createCity(container, report, startHint = null) {
     bendOf: world.venue?.bendOf,
     tourRoute,
     sceneryReady: Promise.all([world.rice.ready, treeTexturesReady()]),
-    setLook: (entry, colors) => people.avatar.setLook(entry, colors).finally(openAfterScene),
+    facingAt: (at) => facingFor(collision.probe, at, sunOffset),
+    setLook: (persona, colors) => people.avatar.setLook(persona, colors).finally(openAfterScene),
     async setTime(timeId) {
       const offset = await applyTime(lighting, timeId);
       if (!offset) return;

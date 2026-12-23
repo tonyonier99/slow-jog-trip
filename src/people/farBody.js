@@ -39,13 +39,14 @@ function nearCopy(material) {
   return nearCopies.get(material);
 }
 
+const isSlot = (slot) => `(1.0 - step(0.5, abs(vFarPart - ${slot}.0)))`;
 const pick = (count, sample) => Array.from({ length: count }, (_, slot) => `${sample(slot)} * (1.0 - step(0.5, abs(vFarPart - ${slot}.0)))`).join(" + ");
 
 function farFragment(parts, masked) {
   const maps = parts.map((_, slot) => `uniform sampler2D farMap${slot};\nuniform vec3 farColor${slot};`).join("\n");
   const masks = masked.map((slot) => `uniform sampler2D farMask${slot};`).join("\n");
   const color = `vec4 farPicked = ${pick(parts.length, (slot) => `texture2D( farMap${slot}, vMapUv ) * vec4( farColor${slot}, 1.0 )`)};\ndiffuseColor *= farPicked;`;
-  const worn = masked.length > 0 ? tintMath(`(${masked.map((slot) => `texture2D( farMask${slot}, vMapUv ).rgb * (1.0 - step(0.5, abs(vFarPart - ${slot}.0)))`).join(" + ")})`) : "";
+  const worn = masked.length > 0 ? tintMath(`(${masked.map((slot) => `texture2D( farMask${slot}, vMapUv ).rgb * ${isSlot(slot)}`).join(" + ")})`, `(${masked.map(isSlot).join(" + ")})`) : "";
   return { head: `varying float vFarPart;\n${maps}\n${masks}\n${masked.length > 0 ? TINT_DECLARE : ""}`, body: `${color}\n${worn}` };
 }
 

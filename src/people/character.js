@@ -2,6 +2,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { AVATAR, PEOPLE } from "../config.js";
 import { smallerPath } from "../quality.js";
+import { assembled } from "./doll.js";
+import { DOLL } from "./dollConfig.js";
 import { measureGait } from "./gaitTable.js";
 import { clipFor, gaitClipsFor, hipHeightOf, loadRig } from "./rig.js";
 import { dresserFor, loadMasks } from "./tint.js";
@@ -9,6 +11,8 @@ import { uprighted } from "./uprightWalk.js";
 
 const loader = new GLTFLoader();
 const loaded = new Map();
+const files = new Map();
+const frames = new Map();
 
 function poseSafeSphere(geometry) {
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
@@ -38,18 +42,36 @@ function texturedNames(scene) {
 
 const gaitOf = (scene, { moving, still }, stepsPerCycle) => Object.freeze({ moving, still, stepsPerCycle, ...measureGait(scene, moving, still) });
 
-async function loadBody(entry) {
-  const gltf = await loader.loadAsync(smallerPath(`${PEOPLE.folder}${entry.id}.glb`, "people")).catch(() => {
-    throw new Error(`人物模型載入失敗：${entry.id}`);
+async function loadFile(id) {
+  const gltf = await loader.loadAsync(smallerPath(`${PEOPLE.folder}${id}.glb`, "people")).catch(() => {
+    throw new Error(`人物模型載入失敗：${id}`);
   });
-  return prepare(gltf.scene);
+  return gltf.scene;
 }
 
-async function read(entry) {
-  const [scene, rig, masks] = await Promise.all([loadBody(entry), loadRig(), loadMasks(entry)]);
-  const textured = texturedNames(scene);
-  const stray = Object.keys(masks).find((name) => !textured.includes(name));
-  if (stray) throw new Error(`人物 ${entry.id} 的遮罩對不到有貼圖的材質「${stray}」`);
+function sharedFile(id) {
+  if (!files.has(id)) {
+    files.set(id, loadFile(id).catch((error) => {
+      files.delete(id);
+      throw error;
+    }));
+  }
+  return files.get(id);
+}
+
+async function loadBody(entry) {
+  if (!entry.doll) return prepare(await loadFile(entry.id));
+  const parts = await Promise.all([sharedFile(DOLL.body + entry.doll.body), sharedFile(DOLL.face + entry.doll.face)]);
+  return prepare(assembled(...parts, entry.doll));
+}
+
+function frameOf(entry, scene, rig) {
+  const key = entry.doll?.body ?? entry.id;
+  if (!frames.has(key)) frames.set(key, motionOf(scene, rig));
+  return frames.get(key);
+}
+
+function motionOf(scene, rig) {
   const hipHeight = hipHeightOf(scene);
   const clips = new Map();
   const clip = (name) => {
@@ -61,7 +83,16 @@ async function read(entry) {
     if (!gaits.has(name)) gaits.set(name, gaitOf(scene, gaitClipsFor(rig, AVATAR.clips[name], hipHeight, (made) => uprighted(scene, made)), AVATAR.clips[name].stepsPerCycle));
     return gaits.get(name);
   };
-  return { entry, scene, clip, gait, masks };
+  return Object.freeze({ clip, gait });
+}
+
+async function read(entry) {
+  const [scene, rig, masks] = await Promise.all([loadBody(entry), loadRig(), loadMasks(entry)]);
+  const textured = texturedNames(scene);
+  const stray = Object.keys(masks).find((name) => !textured.includes(name));
+  if (stray) throw new Error(`人物 ${entry.id} 的遮罩對不到有貼圖的材質「${stray}」`);
+  const frame = frameOf(entry, scene, rig);
+  return { entry, scene, masks, frame, clip: frame.clip, gait: frame.gait };
 }
 
 export function loadCharacter(entry) {

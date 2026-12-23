@@ -111,12 +111,14 @@ export const leafSheen = (share) => `
 material.specularColor *= mix(1.0, ${f(PLANT_LOOK.leafSpecular)}, ${share});
 material.specularF90 *= mix(1.0, ${f(PLANT_LOOK.leafSpecular)}, ${share});`;
 
-const LEAF_COVER = `
+const leafCover = (cover) => `
 {
   vec2 leafTexel = vMapUv * vec2(textureSize(map, 0));
   float leafLevel = 0.5 * log2(max(max(dot(dFdx(leafTexel), dFdx(leafTexel)), dot(dFdy(leafTexel), dFdy(leafTexel))), 1.0));
-  diffuseColor.a = min(diffuseColor.a * (1.0 + leafLevel * ${f(PLANT_LOOK.leafCover)}), 1.0);
+  diffuseColor.a = min(diffuseColor.a * (1.0 + leafLevel * ${f(cover)}), 1.0);
 }`;
+
+const fineMap = (bias) => `diffuseColor *= texture2D(map, vMapUv, ${f(bias)});`;
 
 const LEAF_NORMAL = "normal = normalize(vNormal);";
 const LEAF_RELIEF = `
@@ -125,9 +127,10 @@ const LEAF_RELIEF = `
   normal = normalize(normalize(vNormal) + (tbn[0] * leafSlope.x + tbn[1] * leafSlope.y) * faceDirection * ${f(PLANT_LOOK.leafRelief)});
 }`;
 
-const leafFragment = (relief, edgeOn) => (source) => {
+const leafFragment = (relief, edgeOn, fine) => (source) => {
   const dull = injectAfter(source, "#include <lights_physical_fragment>", leafSheen("1.0"));
-  const thinned = injectAfter(dull, "#include <map_fragment>", `${relief ? LEAF_COVER : ""}\n${edgeOn ? EDGE_ON : ""}`);
+  const sampled = fine ? fineMap(fine.bias) : "#include <map_fragment>";
+  const thinned = injectInstead(dull, "#include <map_fragment>", `${sampled}\n${relief ? leafCover(fine?.cover ?? PLANT_LOOK.leafCover) : ""}\n${edgeOn ? EDGE_ON : ""}`);
   const shaded = injectAfter(thinned, "#include <color_fragment>", LEAF_SHADE);
   const lit = injectAfter(shaded, "#include <lights_fragment_end>", `${leafGlow(f(PLANT_LOOK.leafGlow))}\n${crownScatter}`);
   return relief ? injectAfter(lit, "#include <normal_fragment_maps>", LEAF_RELIEF) : injectAfter(lit, "#include <normal_fragment_begin>", LEAF_NORMAL);
@@ -135,6 +138,7 @@ const leafFragment = (relief, edgeOn) => (source) => {
 
 export function leafMaterial(kit, band, { edgeOn = true } = {}) {
   const relief = kit.textures.leavesNormal ?? null;
+  const fine = kit.manifest?.leafFine ?? null;
   const material = new THREE.MeshStandardMaterial({
     map: kit.textures.leaves,
     ...(relief ? { normalMap: relief } : {}),
@@ -144,11 +148,11 @@ export function leafMaterial(kit, band, { edgeOn = true } = {}) {
     vertexColors: true,
     roughness: PLANT_LOOK.leafRoughness,
   });
-  return withFade(material, band, `${relief ? "plant-leaves-relief" : "plant-leaves"}${edgeOn ? "" : "-solid"}`, {
+  return withFade(material, band, `${relief ? "plant-leaves-relief" : "plant-leaves"}${edgeOn ? "" : "-solid"}${fine ? `-fine${fine.bias}_${fine.cover}` : ""}`, {
     vertexHead: "varying vec3 vLeafWorld;\nvarying float vPlantUp;",
     vertexBody: `${LITTER_SMALL}\n${LEAF_WORLD}\nvPlantUp = normal.y;`,
     fragmentHead: `${LEAF_LIGHT_HEAD}\nvarying float vPlantUp;\n${PLANT_LEAF_COLOR}`,
-    fragment: leafFragment(Boolean(relief), edgeOn),
+    fragment: leafFragment(Boolean(relief), edgeOn, fine),
   });
 }
 

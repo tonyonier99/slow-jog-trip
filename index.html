@@ -87,6 +87,13 @@
     <p class="lead">在家也能出門跑步！</p>
     <h2>怎麼玩</h2>
     <div id="play-choices" class="choices"></div>
+    <h2>你的角色</h2>
+    <div class="tickets">
+      <button id="closet-button" type="button" class="ticket opens" disabled>
+        <span class="name">換造型</span>
+        <span id="closet-summary" class="caption"></span>
+      </button>
+    </div>
     <h2>你的暱稱</h2>
     <input id="nickname-field" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="你的暱稱">
     <h2>聲音</h2>
@@ -117,9 +124,6 @@
     </div>
     <h2>畫質</h2>
     <div id="quality-choices" class="choices"></div>
-    <h2>服裝</h2>
-    <div id="outfit-choices" class="looks"></div>
-    <div id="wear-choices" class="wear"></div>
     <details class="credits">
       <summary>素材來源與授權</summary>
       <ul id="credit-list"></ul>
@@ -128,6 +132,19 @@
       <button id="start-button" type="button" class="primary large">開始跑步</button>
       <button id="guide-button" type="button" class="ghost">新手教學</button>
       <button id="records-button" type="button" class="ghost">跑步紀錄</button>
+    </div>
+  </section>
+
+  <section id="closet" class="panel side" hidden>
+    <div class="title-row">
+      <h1>你的角色</h1>
+      <button id="closet-random-button" type="button" class="plain">隨機換一個</button>
+    </div>
+    <div id="closet-genders" class="choices"></div>
+    <div id="closet-tabs" class="choices"></div>
+    <div id="closet-page"></div>
+    <div class="actions">
+      <button id="closet-done-button" type="button" class="primary large">完成</button>
     </div>
   </section>
 

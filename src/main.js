@@ -2,6 +2,8 @@ import { createAppearance } from "./appearance.js";
 import { createAudio } from "./audio/audioEngine.js";
 import { createAudioPanel } from "./audio/audioPanel.js";
 import { createArmTracking, troubleWith } from "./armTracking.js";
+import { createCloset } from "./closet/closet.js";
+import { CLOSET } from "./closet/closetConfig.js";
 import { createDetector } from "./detector.js";
 import { DefaultLoadingManager } from "three";
 import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus, showTierNote } from "./hud.js";
@@ -25,6 +27,7 @@ import { startCamera, watchFrames } from "./pose.js";
 import { ACTIVE_SCENE, DETECTION, SCENIC, SESSION } from "./config.js";
 import { ACTIVE_CITY, CITY } from "./city/cityConfig.js";
 import { loadCast, wardrobeFor } from "./people/cast.js";
+import { loadPieces } from "./people/dollCast.js";
 import { loadStyle } from "./city/districts/index.js";
 import { turnRateFor } from "./steering.js";
 import { initialTracking, modeOf, relearnFacing, stepsPerMinute, trackBody, turnOffset } from "./tracking.js";
@@ -78,6 +81,7 @@ let play = askedPlay;
 let poseAsked = false;
 let streetReady = false;
 let pickedStart = null;
+let posed = null;
 
 function placeStart(startId) {
   const at = STARTS.find((item) => item.id === startId)?.at;
@@ -89,7 +93,7 @@ function placeStart(startId) {
 
 function wear({ look, colors }) {
   if (!look || !activeStreetForLook?.setLook) return;
-  const key = JSON.stringify([look.id, colors]);
+  const key = JSON.stringify([look.code, colors]);
   if (key === wornKey) return;
   wornKey = key;
   activeStreetForLook.setLook(look, colors).catch((error) => {
@@ -99,6 +103,7 @@ function wear({ look, colors }) {
 }
 
 const appearance = createAppearance(wear, showNotice);
+const closet = createCloset(appearance, showNotice);
 const armTracking = createArmTracking(showNotice, { fingers: QUALITY.fingers });
 const identity = createIdentity(showNotice);
 const audio = createAudio(showNotice, ACTIVE_CITY);
@@ -184,7 +189,7 @@ function meetOthers(nowMs, { arms, mode, cadence }) {
   if (!link) return NO_ONE;
   const { look, colors } = appearance.current();
   if (look && ON_THE_FIELD.includes(session.phase())) {
-    link.share(nowMs, { name: identity.name(), lookId: look.id, colors, x: player.x, z: player.z, yaw: player.yaw, speed: player.speed, cadence, mode, arms });
+    link.share(nowMs, { name: identity.name(), lookId: look.code, colors, x: player.x, z: player.z, yaw: player.yaw, speed: player.speed, cadence, mode, arms });
   } else {
     link.leave();
   }
@@ -223,6 +228,15 @@ function driveByHand(street, live, dt, view) {
   return { cadence: moving ? input.pace.cadence : 0, mode: input.pace.mode, offset: 0, counted: 0, turning: true, lookPitch: input.pitch, face };
 }
 
+function standing(street, dt) {
+  const at = pickedStart ?? startPlayer;
+  posed ??= Object.freeze({ facing: street.facingAt?.(at) ?? at.yaw });
+  const pose = closet.pose(dt);
+  return { player: { ...at, yaw: posed.facing + pose.turn }, mode: "idle", cadence: 0, swivel: 0, portrait: { ...pose, facing: posed.facing } };
+}
+
+const strolling = (street, view) => ({ ...tourLook(tour, view, street), portrait: null });
+
 function frame(street, previousMs, nowMs) {
   if (nowMs - previousMs < QUALITY.minFrameMs) {
     requestAnimationFrame((next) => frame(street, previousMs, next));
@@ -245,11 +259,13 @@ function frame(street, previousMs, nowMs) {
   const { cadence, mode, offset, counted, turning, lookPitch, face } = play === "scenic" ? driveByHand(street, live, dt, view) : driveByBody(street, live, nowMs, dt, embodied);
   session.tick({ cadence: counted, distanceDelta: player.distance - distanceBefore, dt, turning });
 
-  tour = session.phase() === "home" ? stepTour(tour ?? tourFrom(pickedStart ?? startPlayer, street, pickedStart !== null), dt, street) : null;
-  const shown = tour ? tourLook(tour, view, street) : { player: face === 0 ? player : { ...player, yaw: player.yaw + face }, mode, cadence: live ? cadence : 0, swivel: -face };
+  const posing = closet.isOpen() && Boolean(street.facingAt);
+  if (!posing) posed = null;
+  if (!posing) tour = session.phase() === "home" ? stepTour(tour ?? tourFrom(pickedStart ?? startPlayer, street, pickedStart !== null), dt, street) : null;
+  const shown = posing ? standing(street, dt) : tour ? strolling(street, view) : { player: face === 0 ? player : { ...player, yaw: player.yaw + face }, mode, cadence: live ? cadence : 0, swivel: -face, portrait: null };
   const arms = embodied ? armTracking.follow(dt) : armTracking.rest();
   const others = meetOthers(nowMs, { arms, mode, cadence: live ? cadence : 0 });
-  const drawn = street.render(shown.player, { dt, view, body, arms, mode: shown.mode, cadence: shown.cadence, swivel: shown.swivel, lookPitch: tour ? 0 : lookPitch, live, others, name: identity.name() });
+  const drawn = street.render(shown.player, { dt, view: posing ? "third" : view, body, portrait: shown.portrait, arms, mode: shown.mode, cadence: shown.cadence, swivel: shown.swivel, lookPitch: tour ? 0 : lookPitch, live, others, name: posing ? "" : identity.name() });
   handsOnScreen = drawn?.handsOnScreen ?? null;
   const stats = session.stats();
   if (drawn) audio.frame({ scenic: play === "scenic", phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps });
@@ -308,6 +324,16 @@ function readyToPlay() {
   startPose();
 }
 
+async function offerCloset() {
+  const pieces = loadPieces().catch((error) => {
+    showNotice(`造型先用原本整套的（${error.message}）`);
+    return null;
+  });
+  const [list, parts] = await Promise.all([loadCast(), pieces]);
+  const own = wardrobeFor(list, ACTIVE_CITY, CITY.people);
+  appearance.offer({ pieces: parts, wholes: parts ? own.filter((entry) => CLOSET.wholes.includes(entry.look)) : own });
+}
+
 async function start() {
   document.body.classList.toggle("dev", query.has("dev"));
   DefaultLoadingManager.onError = (url) => showNotice(`有素材載入失敗：${String(url).split("/").pop()}`);
@@ -329,7 +355,7 @@ async function start() {
   street.peopleReady?.catch((error) => showNotice(`路人載入有狀況：${error.message}`));
   street.sceneryReady?.catch((error) => showNotice(error.message));
   try {
-    appearance.offer(wardrobeFor(await loadCast(), ACTIVE_CITY, CITY.people));
+    await offerCloset();
   } catch (error) {
     showNotice(`人物載入失敗：${error.message}`);
   }

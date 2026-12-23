@@ -279,6 +279,26 @@ body[data-panel] #boot-spinner,
 .wear-row button.original::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 .wear-row button.selected { box-shadow: 0 0 0 2px rgba(28, 28, 30, 0.9), 0 0 0 4px var(--tint); }
 
+.ticket.opens::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--label-3);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+#closet .choices + .choices { margin-top: 8px; }
+#closet:not([hidden]) { display: flex; flex-direction: column; }
+#closet > * { flex: none; }
+#closet #closet-page { flex: 1 0 auto; margin-top: 14px; }
+#closet-page h2:first-child { margin-top: 4px; }
+.looks.faces img { aspect-ratio: 1; }
+button.plain { flex: none; padding: 7px 4px; font: inherit; font-size: 15px; color: var(--tint); background: none; border: 0; cursor: pointer; }
+body[data-panel="closet"] #stage { cursor: grab; touch-action: none; }
+
 .actions { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; }
 .actions button {
   width: 100%;
@@ -332,6 +352,7 @@ body[data-panel] #boot-spinner,
 
 body:not([data-panel="none"]) #offset-bar { visibility: hidden; }
 body[data-panel="home"] #stats,
+body[data-panel="closet"] #stats,
 body[data-panel="guide"] #stats,
 body[data-panel="records"] #stats,
 body[data-panel="summary"] #stats,
@@ -367,6 +388,7 @@ body[data-panel="countdown"] #stats { visibility: hidden; }
 #minimap-street { margin: 8px 2px 0; min-height: 18px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
 #minimap-credit { margin: 2px 2px 0; font-size: 10px; color: var(--label-2); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
 body[data-panel="home"] #minimap,
+body[data-panel="closet"] #minimap,
 body[data-panel="guide"] #minimap,
 body[data-panel="records"] #minimap,
 body[data-panel="summary"] #minimap { visibility: hidden; }
@@ -398,10 +420,10 @@ body[data-panel="pause"][data-auto-pause="true"] #pause #pause-view-button, body
 .name-tag[hidden] { display: none; }
 .name-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #30d158; }
 .name-tag.self::before { background: var(--tint); }
-body[data-panel="summary"] #name-tags, body[data-panel="records"] #name-tags, body[data-panel="guide"] #name-tags { visibility: hidden; }
+body[data-panel="closet"] #name-tags, body[data-panel="summary"] #name-tags, body[data-panel="records"] #name-tags, body[data-panel="guide"] #name-tags { visibility: hidden; }
 
 #together { position: fixed; top: calc(var(--gap) + 46px); left: var(--gap); max-width: 46vw; margin: 0; padding: 6px 13px; overflow: hidden; border-radius: 999px; background: var(--material); color: var(--label); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; z-index: 3; }
-#together[hidden], body[data-panel="home"] #together, body[data-panel="guide"] #together, body[data-panel="summary"] #together, body[data-panel="records"] #together { display: none; }
+#together[hidden], body[data-panel="home"] #together, body[data-panel="closet"] #together, body[data-panel="guide"] #together, body[data-panel="summary"] #together, body[data-panel="records"] #together { display: none; }
 
 #minimap-arrow { z-index: 2; }
 .map-dot { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -5px 0 0 -5px; border: 1.5px solid #fff; border-radius: 50%; background: #30d158; }
@@ -427,8 +449,10 @@ body[data-panel="summary"] #name-tags, body[data-panel="records"] #name-tags, bo
   :root { --gap: 8px; }
   .panel { padding: 22px 18px; }
   .panel h1 { font-size: 30px; }
+  body[data-panel="closet"] #camera-box { display: none; }
   .panel.side { top: 88px; right: 8px; bottom: 8px; left: 8px; width: auto; padding: 20px 18px 0; }
   .panel.side .actions { margin: 20px -18px 0; padding: 12px 18px 10px; }
+  #closet.panel.side { top: 48%; padding-top: 14px; }
   #status { max-width: calc(100vw - 128px); }
   #stats { right: 8px; bottom: 8px; left: 8px; transform: none; padding: 8px 2px; border-radius: 22px; }
   #stats div { flex: 1; min-width: 0; padding: 0 4px; }
@@ -444,6 +468,12 @@ body[data-panel="summary"] #name-tags, body[data-panel="records"] #name-tags, bo
   #countdown-number { font-size: 140px; }
   #records-table { font-size: 13px; }
   #records-table th, #records-table td { padding: 8px 4px; }
+}
+
+/* 換造型在手機上：款式排成一條橫向滑動，顏色才看得到（見第 249 條）。 */
+@media (max-width: 600px), (max-height: 500px) {
+  #closet .looks { display: flex; margin: 0 -18px; padding: 2px 18px 6px; overflow-x: auto; scrollbar-width: none; }
+  #closet .looks button { flex: 0 0 78px; }
 }
 
 @media (max-height: 500px) {

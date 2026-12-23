@@ -1,3 +1,4 @@
+import { LOOK_CODE } from "../closet/closetConfig.js";
 import { ACTIVITY, ARM_POSE, PEOPLE } from "../config.js";
 import { unit } from "../vec3.js";
 import { NET } from "./netConfig.js";
@@ -15,7 +16,6 @@ const THUMB_AT = PALM_AXES + FINGERS.length * BENDS.length;
 const HAND_NUMBERS = THUMB_AT + 5;
 const LARGEST_PART = 4;
 const ID = /^[a-z0-9]{8,32}$/;
-const LOOK = /^[a-z0-9_]{1,40}$/;
 const NO_ARM = Object.freeze({ limb: null, palm: null });
 
 const rounded = (value, places) => Number(value.toFixed(places));
@@ -87,7 +87,7 @@ function stateFrom(data) {
   if (!Array.isArray(place) || place.length !== 5 || !place.every(Number.isFinite)) return null;
   const [x, z, yaw, speed, cadence] = place;
   if (Math.abs(x) > NET.reachMeters || Math.abs(z) > NET.reachMeters) return null;
-  if (typeof data.l !== "string" || !LOOK.test(data.l) || !Number.isInteger(data.m) || !MODES[data.m] || !Number.isFinite(data.t)) return null;
+  if (typeof data.l !== "string" || !LOOK_CODE.test(data.l) || !Number.isInteger(data.m) || !MODES[data.m] || !Number.isFinite(data.t)) return null;
   return {
     kind: "state",
     id: data.id,

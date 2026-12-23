@@ -1,8 +1,7 @@
 import { ARM_POSE, FIRST_PERSON } from "./config.js";
 import { eased, lowHands } from "./firstPersonLift.js";
 import { eyeHeightFor, gaitFor } from "./gait.js";
-import { loadCharacter } from "./people/character.js";
-import { embody, headAt, headPlace, leave } from "./people/embodied.js";
+import { embody, headAt, headPlace, leave, loadPersona } from "./people/embodied.js";
 import { footingAt } from "./city/groundHeight.js";
 
 const SIDES = Object.freeze(Object.keys(ARM_POSE.sides));
@@ -17,18 +16,18 @@ function seatAtEyes(body, player, head, headRise, low) {
 
 const handDrop = (body, head) => Math.min(...SIDES.map((side) => head.y - body.model.worldToLocal(body.arms.handAt(side)).y));
 
-export function createAvatar(scene) {
+export function createAvatar(scene, report) {
   let body = null;
   let requests = 0;
   let low = 1;
 
-  async function setLook(entry, colors) {
+  async function setLook(persona, colors) {
     requests += 1;
     const request = requests;
-    const character = await loadCharacter(entry);
+    const ready = await loadPersona(persona, report);
     if (request !== requests) return;
     if (body) leave(body, scene);
-    body = embody(character, colors, scene);
+    body = embody(ready, colors, scene);
   }
 
   function update({ player, mode, cadence, view, bodyShown, arms, dt }) {
@@ -40,6 +39,7 @@ export function createAvatar(scene) {
     body.model.rotation.y = player.yaw + Math.PI;
     body.model.position.set(player.x, lift + footingAt(player.x, player.z), player.z);
     body.skin.hide(inside);
+    if (body.worn) body.worn.mesh.visible = !inside;
     const head = headAt(body);
     const headRise = head.y + lift - body.standingHead;
     if (inside && !bodyShown) return { headRise, hands: null, crown: null };
