@@ -55,8 +55,20 @@ function frontParts() {
   ];
 }
 
+function deckParts() {
+  const { high, canopy, eave, deckRail: { lifts, bar, every } } = ANNEX;
+  const [length, front] = [canopy.to - canopy.from, canopy.out - 0.12];
+  const mid = (canopy.from + canopy.to) / 2;
+  const top = canopy.y + canopy.thick;
+  return [
+    box("annexSoffit", [high.to - high.from + eave.out * 2, eave.thick, high.depth + eave.out * 2], [(high.from + high.to) / 2, eave.y, -high.depth / 2]),
+    ...lifts.map((lift) => box("lanePole", [length, bar, bar], [mid, top + lift, front])),
+    ...range(Math.floor(length / every) + 1).map((index) => box("lanePole", [bar, lifts.at(-1) + bar, bar], [canopy.from + index * every, top, front])),
+  ];
+}
+
 function bodyParts() {
-  const { low: [length, height, depth], high, canopy } = ANNEX;
+  const { low: [length, height, depth], high, canopy, west } = ANNEX;
   const wide = high.to - high.from;
   const skin = 0.06;
   return [
@@ -64,6 +76,8 @@ function bodyParts() {
     box("annexPale", [skin, height + 0.35, depth + 0.02], [-skin / 2, 0, -depth / 2]),
     box("annexGrey", [wide, high.y[1] - high.y[0], high.depth], [high.from + wide / 2, high.y[0], -high.depth / 2]),
     box("annexSoffit", [canopy.to - canopy.from, canopy.thick, depth + canopy.out * 2], [(canopy.from + canopy.to) / 2, canopy.y, -depth / 2]),
+    ...deckParts(),
+    box("annexSteel", [west.size, west.size, depth], [-west.size / 2 - skin, west.beam, -depth / 2]), ...west.columns.map((v) => box("annexSteel", [west.size, height, west.size], [-west.size / 2 - skin, 0, -v])),
     ...range(Math.floor((canopy.to - canopy.from) / canopy.ribs) + 1).map((index) => box("annexSteel", [0.12, 0.2, canopy.out], [canopy.from + index * canopy.ribs, canopy.y - 0.2, canopy.out / 2])),
   ];
 }
@@ -76,7 +90,7 @@ function stairParts() {
   const treads = range(steps).map((index) => at((index + 0.5) / steps)).map(([z, y]) => box("annexSteel", [width, 0.04, (z1 - z0) / steps + 0.03], [x, y, z]));
   const balusters = range(12).flatMap((index) => { const [z, y] = at(index / 11); return [box("lanePole", [0.05, rail, 0.05], [sides[0], y, z])]; });
   const flat = box("annexSteel", [width, 0.12, landing], [x, top - 0.12, z1 + landing / 2]);
-  const braces = [0.55, 0.85].map((share) => { const [z, y] = at(share); return beam("shedGreen", [x, 0, z + 0.6], [x, y, z], [0.12, 0.12]); });
+  const braces = [0.6, 0.78].map((share) => { const [z, y] = at(share); return beam("shedGreen", [x, 0, z + 0.6], [x, y, z], [0.12, 0.12]); });
   return [...sides.flatMap((side) => [slope(side, 0, [0.06, 0.26])]), ...[0.5, 1].map((share) => slope(sides[0], rail * share, [0.05, 0.05])), ...treads, ...balusters, flat, ...braces, beam("lanePole", [sides[0], top + rail, z1], [sides[0], top + rail, z1 + landing], [0.05, 0.05])];
 }
 

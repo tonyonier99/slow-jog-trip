@@ -34,6 +34,7 @@ export const QIU_HALL = f({
   name: "丘逢甲紀念館",
   place: f({ origin: pair(-125.4, 278.2), tilt: 0.0235 }),
   size: pair(LONG, DEEP),
+  wing: f({ wide: 3.2, small: pair(-1.75, -0.45), low: 0.1, high: 1.75 }),
   bay: BAY, bays: 15, first: FIRST, floor: FLOOR,
   sills: list(1.2, 5.2, 9.2, 13.2),
   row: f({ window: 1.5, shade: pair(1.5, 1.64), transom: 2.3, head: pair(2.3, 2.42), sill: 0.14 }),
@@ -56,7 +57,7 @@ export const QIU_HALL = f({
   }),
   cooler: f({
     size: list(0.88, 0.66, 0.36), gap: 0.05, fan: 0.24,
-    south: list(list(0, 0.3, 3), list(0, 0.75, 2), list(1, 0.25, 2), list(1, 0.75, 2), list(2, 0.25, 2), list(4, 0.7, 2), list(5, 0.8, 3), list(4, 0.75, 3), list(0, 0.25, 1), list(0, 0.75, 1), list(1, 0.3, 1), list(2, 0.25, 1), list(2, 0.75, 1), list(3, 0.7, 1), list(4, 0.75, 1), list(5, 0.75, 1), list(5, 0.2, 0), list(9, 0.25, 2), list(10, 0.3, 2), list(11, 0.25, 2), list(9, 0.25, 1), list(10, 0.25, 1), list(11, 0.25, 1), list(13, 0.75, 1), list(10, 0.25, 0), list(11, 0.3, 0), list(12, 0.7, 0), list(13, 0.75, 0), list(10, 0.3, 3), list(11, 0.75, 3), list(12, 0.25, 3), list(13, 0.75, 3)),
+    south: list(...[[3, [0.3, 0.7, 1.3, 2.55, 3.7, 4.5, 5.5]], [2, [0.15, 0.55, 1.3, 2.15, 2.65, 3.6, 4.45, 5.5]], [1, [0.25, 0.75, 1.3, 2.25, 2.75, 3.7, 4.75, 5.75]], [0, [5.2]], [3, [9.4, 10.2, 12.2, 12.8, 13.6]], [2, [9.25, 10.2, 11.25, 13.4]], [1, [9.3, 10.25, 11.5, 12.6, 13.75]], [0, [10.25, 11.3, 12.7]]].flatMap(([row, spots]) => spots.map((spot) => list(Math.floor(spot), spot % 1, row)))),
     north: list(list(2, 0.7, 3), list(4, 0.6, 3), list(5, 0.55, 2), list(4, 0.75, 1), list(3, 0.3, 2), list(10, 0.6, 2), list(11, 0.4, 3), list(12, 0.6, 1), list(2, 0.4, 1), list(9, 0.7, 3)),
   }),
   pipes: list(0.62, 25.4, 37.7, 62.2),

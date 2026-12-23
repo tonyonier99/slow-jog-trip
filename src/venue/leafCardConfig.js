@@ -138,5 +138,5 @@ export const LEAF_CARD_STYLES = Object.freeze({
   coastWeed: style({ ...YARD_LEAF, core: 0, tint: [0.3, 0.42, 0.1], face: { ...YARD_LEAF.face, step: 0.145, row: 0.13, size: pair(0.1, 0.22) }, top: { ...YARD_LEAF.top, step: 0.135, across: 4, size: pair(0.12, 0.27), rise: pair(-0.1, 0.32) }, patch: { along: 0.7, up: 0.4, shades: pair(0.5, 1.3), jitter: 0.35 }, salt: 113 }),
   coastShrub: style({ ...YARD_LEAF, core: 0, tint: [0.11, 0.17, 0.05], face: { ...YARD_LEAF.face, step: 0.16, row: 0.16, size: pair(0.24, 0.42) }, top: { ...YARD_LEAF.top, step: 0.16, across: 4, size: pair(0.26, 0.44) }, salt: 89 }),
   laneBack: style({ ...YARD_LEAF, core: 0.5, sink: 0.12, tint: [0.05, 0.075, 0.025], face: { ...YARD_LEAF.face, step: 0.6, row: 0.5, size: pair(0.8, 1.2) }, top: { ...YARD_LEAF.top, step: 0.5, across: 1, size: pair(0.8, 1.2) }, salt: 113 }),
-  laneShrub: style({ ...YARD_LEAF, core: 0.4, sink: 0.1, tint: [0.12, 0.18, 0.05], face: { ...YARD_LEAF.face, step: 0.24, row: 0.22, size: pair(0.42, 0.66) }, top: { ...YARD_LEAF.top, step: 0.2, across: 4, size: pair(0.42, 0.66) }, salt: 89 }),
+  laneShrub: style({ ...YARD_LEAF, core: 0.4, sink: 0.1, tint: [0.085, 0.118, 0.04], face: { ...YARD_LEAF.face, step: 0.24, row: 0.22, size: pair(0.42, 0.66) }, top: { ...YARD_LEAF.top, step: 0.2, across: 4, size: pair(0.42, 0.66) }, salt: 89 }),
 });

@@ -2,7 +2,7 @@ import { beam, box, piece, posed, post } from "../city/landmarkParts.js";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { metricShape } from "./courtSurface.js";
 import { glsl, glslVec3 } from "./groundFrame.js";
-import { LANE_COVER, LANE_GRATE, LANE_LAMP, LANE_LIFT, LANE_PAINT, LANE_PAVER, LANE_RED, STRIP } from "./southLaneConfig.js";
+import { LANE_COVER, LANE_GRATE, LANE_LAMP, LANE_LAWN_WEAR, LANE_LIFT, LANE_PAINT, LANE_PAVER, LANE_RED, STRIP } from "./southLaneConfig.js";
 import { lengthOf, segmentsOf, yawOf } from "./southLaneWall.js";
 
 const NOISE = `
@@ -40,6 +40,21 @@ export function lanePaverMaterial(base) {
   diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(stain.tint)}, slabStain * ${glsl(stain.depth)} * 2.0);
   diffuseColor.rgb *= 1.0 - (slabSpot * ${glsl(spot.depth)} + slabDirt * ${glsl(dirt.depth)}) * slabClose;
   diffuseColor.rgb *= mix(1.0, ${glsl(shade)}, max(max(slabLine.x * slabNear.x, slabLine.y * slabNear.y), slabCorner * slabClose));
+}`);
+  });
+}
+
+export function laneLawnMaterial(base) {
+  const { meters, tint, from, to, depth } = LANE_LAWN_WEAR;
+  return extendShader(base, "lane-lawn", (shader) => {
+    const headed = injectAfter(shader.fragmentShader, "#include <common>", NOISE);
+    const dull = injectAfter(headed, "#include <lights_fragment_end>", "reflectedLight.directSpecular *= 0.05;\nreflectedLight.indirectSpecular *= 0.1;");
+    shader.fragmentShader = injectAfter(dull, "#include <map_fragment>", `
+{
+  vec2 lawnAt = vMapUv * ${glsl(LANE_LAWN_WEAR.tile)};
+  float lawnBare = laneNoise(lawnAt / ${glsl(meters)}) * 0.5 + laneNoise(lawnAt / ${glsl(meters * 0.3)}) * 0.3 + laneNoise(lawnAt * 6.0) * 0.2;
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(tint)}, smoothstep(${glsl(from)}, ${glsl(to)}, lawnBare) * ${glsl(depth)});
+  diffuseColor.rgb *= 0.72 + 0.56 * laneNoise(lawnAt * 9.0);
 }`);
   });
 }
@@ -83,8 +98,8 @@ function coverParts({ kind, at: [x, z] }) {
 const paintParts = (points) => segmentsOf(points).map(([a, b]) => beam("laneRed", [a[0], LANE_LIFT + LANE_PAINT.lift, a[1]], [b[0], LANE_LIFT + LANE_PAINT.lift, b[1]], [LANE_PAINT.width, LANE_PAINT.thick]));
 
 function lampParts({ at: [x, z], yaw }) {
-  const { base, radius, height, arm, head, sides } = LANE_LAMP;
-  const tube = arm.slice(1).map(([out, y], index) => beam("lanePole", [0, arm[index][1], arm[index][0]], [0, y, out], [radius * 1.7, radius * 1.7]));
+  const { base, radius, height, arm, head, sides, armThick } = LANE_LAMP;
+  const tube = arm.slice(1).map(([out, y], index) => beam("lanePole", [0, arm[index][1], arm[index][0]], [0, y, out], [armThick, armThick]));
   const [reach, top] = arm.at(-1);
   const parts = [box("laneKerb", base, [0, 0, 0]), post("lanePole", radius, height, [0, 0, 0], sides), ...tube, box("laneLamp", head, [0, top - head[1], reach])];
   return parts.map((item) => posed(item, { yaw, at: [x, 0, z] }));

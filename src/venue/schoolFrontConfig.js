@@ -178,6 +178,7 @@ export const SCHOOL_FRONT = Object.freeze({
       Object.freeze({ kind: "glass", at: coastPoint(90, 33), toward: coastPoint(60, 33), solids: GLASS_SOLIDS }),
       Object.freeze({ kind: "hotel", at: coastPoint(9.8, 18.2), toward: coastPoint(-44.1, 18.2), depth: 16, front: 0 }),
       Object.freeze({ kind: "grey", at: at(-51.2, -117.7), toward: at(-89.5, -68.9), depth: 14, front: 0 }),
+      Object.freeze({ kind: "teal", at: at(-99.2, 89.2), toward: at(-71.8, 111), depth: 8.2, front: 0 }),
       Object.freeze({ kind: "laneEast", at: at(253.9, -302.6), toward: at(274.7, -327.8), solids: LANE_EAST_SOLIDS }),
       Object.freeze({ kind: "laneWest", at: at(259.83, -332.72), toward: at(248.53, -319.03), solids: LANE_WEST_SOLIDS }),
       XINYI_HALL,
@@ -220,4 +221,4 @@ export const SCHOOL_FRONT = Object.freeze({
 
 export const SCHOOL_FINE = Object.freeze({ meilun: Object.freeze({ radius: 2.4, cell: 160, view: 160, streetMerged: true, fineShadow: false }) });
 
-export const SCHOOL_REPLACES =Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館", "海岸路白色玻璃樓", "海岸路旅館主樓", "民權路對面深灰樓", "民權九街2巷粉紅樓", "民權九街2巷東側粉紅樓"]) });
+export const SCHOOL_REPLACES =Object.freeze({ meilun: Object.freeze(["體育館", "亞緻會館游泳池", "圖資大樓", "科學館", "海岸路白色玻璃樓", "海岸路旅館主樓", "民權路對面深灰樓", "民權五街藍綠玻璃樓", "民權九街2巷粉紅樓", "民權九街2巷東側粉紅樓"]) });

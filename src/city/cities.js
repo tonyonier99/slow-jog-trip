@@ -17,7 +17,7 @@ import { CAMPUS_FLOORS, COURT_WEAR, FENGCHIA_AREA_EDITS, FENGCHIA_EXTRA_AREAS, L
 import { HALL_FINISHES, HALL_LOOKS } from "./campusHallLooks.js";
 import { HALL_SKINS, MODEL_LIFTS } from "./campusSkinConfig.js";
 import { PART_ADDITIONS, partLooks } from "./campusPartConfig.js";
-import { GENERAL_LOOKS } from "./generalLooks.js";
+import { GENERAL_LOOKS, LOT_VIEW, LOT_YELLOW } from "./generalLooks.js";
 import { CLAW_ADDITIONS, CLAW_LOOKS } from "../venue/clawShopConfig.js";
 import { ROW_OUTLINES, ROW_BACK_LOOKS } from "../venue/rowFrontConfig.js";
 import { fringeBackdrops } from "../venue/vistaBlocks.js";
@@ -414,7 +414,7 @@ export const CITIES = Object.freeze({
     storeysByName: MEILUN_SCHOOL_STOREYS,
     areaLooks: Object.freeze({ lawn: SCHOOL_LAWN, park: PARK_LAWN, green: PARK_LAWN, medianVerge: MEDIAN_VERGE }),
     terrainHaze: Object.freeze({ meters: 14000, tint: 0x4c6a98, dim: 0.42, tintShare: 0.8, foot: 0.08, footRise: 240 }),
-    backdrops: fringeBackdrops("meilun"),
+    backdrops: Object.freeze([...fringeBackdrops("meilun"), LOT_YELLOW]),
     additions: TRACK_STREET_ADDITIONS,
     roadWidths: Object.freeze([...COAST_ROAD_WIDTHS, ...MEILUN_LANE_WIDTHS, ...MINWU_WIDTHS]),
     planMoves: Object.freeze([...COAST_ROAD_MOVES, ...MEDIAN_ROAD_MOVES]),
@@ -431,7 +431,7 @@ export const CITIES = Object.freeze({
     ]),
     paintSkip: COAST_PAINT_SKIP,
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 })]),
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), ...LOT_VIEW]),
     plantThin: Object.freeze([
       Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
       Object.freeze({ keep: 0.3, ring: Object.freeze([[234.4, -153.9], [252, -137.6], [-12, 146.4], [-29.6, 130.1]].map((point) => Object.freeze(point))) }),

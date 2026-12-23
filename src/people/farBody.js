@@ -9,6 +9,7 @@ import { setSpan } from "../drawSpan.js";
 import { strainNow } from "../street/strain.js";
 import { STRAIN } from "../street/streetConfig.js";
 import { attend, waits } from "./crowdStrain.js";
+import { outfitOf } from "./outfit.js";
 import { isRecolored, tintMath, tintUniforms, TINT_DECLARE } from "./tint.js";
 
 const MAP_ANCHOR = "#include <map_fragment>";
@@ -80,10 +81,13 @@ function skinnedParts(scene) {
   return meshes;
 }
 
+const partsOf = (masks) => ({ geometry, material }) => (outfitOf(geometry) ?? [{ name: material.name, geometry, map: material.map }])
+  .map((piece) => ({ geometry: piece.geometry, map: piece.map, color: material.color.clone(), mask: masks[piece.name] ?? null }));
+
 function shapeOf(character) {
   if (built.has(character)) return built.get(character);
   const meshes = skinnedParts(character.scene);
-  const parts = meshes.map(({ geometry, material }) => ({ geometry, map: material.map, color: material.color.clone(), mask: character.masks[material.name] ?? null }));
+  const parts = meshes.flatMap(partsOf(character.masks));
   const base = {
     geometry: farGeometry(parts, PEOPLE_FAR),
     coarse: COARSE ? farGeometry(parts, { ...PEOPLE_FAR, cell: COARSE.cell, uvCell: COARSE.uvCell }) : null,

@@ -5,6 +5,7 @@ import { smallerPath } from "../quality.js";
 import { assembled } from "./doll.js";
 import { DOLL } from "./dollConfig.js";
 import { measureGait } from "./gaitTable.js";
+import { outfitOf, outfitScene } from "./outfit.js";
 import { clipFor, gaitClipsFor, hipHeightOf, loadRig } from "./rig.js";
 import { dresserFor, loadMasks } from "./tint.js";
 import { uprighted } from "./uprightWalk.js";
@@ -35,7 +36,7 @@ function prepare(scene) {
 function texturedNames(scene) {
   const names = [];
   scene.traverse((node) => {
-    if (node.isMesh && node.material.map) names.push(node.material.name);
+    if (node.isMesh && node.material.map) names.push(...(outfitOf(node.geometry)?.map(({ name }) => name) ?? [node.material.name]));
   });
   return names;
 }
@@ -61,12 +62,15 @@ function sharedFile(id) {
 
 async function loadBody(entry) {
   if (!entry.doll) return prepare(await loadFile(entry.id));
-  const parts = await Promise.all([sharedFile(DOLL.body + entry.doll.body), sharedFile(DOLL.face + entry.doll.face)]);
-  return prepare(assembled(...parts, entry.doll));
+  const { doll } = entry;
+  const face = sharedFile(DOLL.face + doll.face);
+  if (!doll.top) return prepare(assembled(...await Promise.all([sharedFile(DOLL.body + doll.body), face]), doll));
+  const [top, low, head] = await Promise.all([sharedFile(DOLL.tops + doll.top), sharedFile(DOLL.lows + doll.low), face]);
+  return prepare(assembled(outfitScene(top, low, entry.fit, doll), head, doll));
 }
 
 function frameOf(entry, scene, rig) {
-  const key = entry.doll?.body ?? entry.id;
+  const key = entry.doll?.frame ?? entry.doll?.body ?? entry.id;
   if (!frames.has(key)) frames.set(key, motionOf(scene, rig));
   return frames.get(key);
 }
@@ -86,7 +90,7 @@ function motionOf(scene, rig) {
   return Object.freeze({ clip, gait });
 }
 
-async function read(entry) {
+async function readAs(entry) {
   const [scene, rig, masks] = await Promise.all([loadBody(entry), loadRig(), loadMasks(entry)]);
   const textured = texturedNames(scene);
   const stray = Object.keys(masks).find((name) => !textured.includes(name));
@@ -94,6 +98,13 @@ async function read(entry) {
   const frame = frameOf(entry, scene, rig);
   return { entry, scene, masks, frame, clip: frame.clip, gait: frame.gait };
 }
+
+async function read(entry) {
+  if (!entry.spare) return readAs(entry);
+  return readAs(entry).catch(async (error) => ({ ...await readAs(entry.spare), trouble: new Error(`改穿整套：${error.message}`) }));
+}
+
+export const troublesOf = (results) => results.map((result) => (result.status === "rejected" ? result.reason : result.value.trouble)).filter(Boolean);
 
 export function loadCharacter(entry) {
   if (!loaded.has(entry.id)) {
@@ -129,7 +140,7 @@ export function spawn(character, colors) {
   const dress = dresserFor(character, colors);
   if (dress) {
     model.traverse((node) => {
-      if (node.isMesh) node.material = dress(node.material);
+      if (node.isMesh) node.material = dress(node);
     });
   }
   return model;

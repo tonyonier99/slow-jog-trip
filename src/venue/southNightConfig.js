@@ -10,7 +10,7 @@ export const NIGHT_LOOK = f({
   nightSteel: look(0x5a4038, FLAT_ROUGH),
   nightWire: look(0x141416, FLAT_ROUGH),
   nightBlack: look(0x1c1c1f, FLAT_ROUGH),
-  nightYellow: look(0xe3b71c, FLAT_ROUGH),
+  nightYellow: look(0xe0a808, FLAT_ROUGH),
   nightPink: look(0xd9a3a0, FLAT_ROUGH),
   nightLamp: look(0xd98f86, FLAT_ROUGH),
   nightGrey: look(0x9d9da0, FLAT_ROUGH),
@@ -23,11 +23,14 @@ export const NIGHT_LOOK = f({
 export const NIGHT_BRICK = f({
   look: look(0xf6eee0, 0.9, { texture: "whitewashed_brick", meters: 1.7, gain: 1.75 }),
   fields: list(
-    list(273.0, 1.4, 3.0, 1.5, list(0.95, 0.4, 0.45)), list(275.9, 0.8, 1.3, 0.75, list(0.7, 0.2, 0.18)), list(277.4, 1.75, 0.9, 0.4, list(0.9, 0.86, 0.82)), list(278.0, 1.1, 0.7, 0.35, list(0.8, 0.5, 0.66)),
-    list(281.2, 1.55, 1.3, 0.55, list(0.88, 0.64, 0.16)), list(283.2, 1.2, 0.9, 0.6, list(0.62, 0.55, 0.55)), list(284.9, 1.6, 1.3, 0.6, list(0.9, 0.66, 0.62)),
+    list(271.4, 1.4, 3.6, 3.0, list(1.0, 0.42, 0.52)), list(275.9, 0.85, 1.5, 0.95, list(0.78, 0.14, 0.12)), list(277.4, 1.75, 0.9, 0.4, list(0.9, 0.86, 0.82)), list(278.0, 1.1, 0.7, 0.35, list(0.8, 0.5, 0.66)),
+    list(281.2, 1.6, 1.5, 0.62, list(0.95, 0.62, 0.08)), list(283.2, 1.2, 0.9, 0.6, list(0.62, 0.55, 0.55)), list(284.9, 1.6, 1.3, 0.6, list(0.9, 0.66, 0.62)),
   ),
   bite: f({ meters: 0.34, depth: 0.75 }), flake: f({ meters: 0.07, from: 0.66, to: 0.72 }), grime: f({ high: 0.5, depth: 0.45 }),
 });
+
+export const NIGHT_GLOW = f({ at: pair(-271.5, 279), reach: 6.5, fade: 14, color: Object.freeze([1.0, 0.86, 0.68]), wall: 0.46, goods: 0.36, road: 0.42 });
+export const NIGHT_LIGHTS = list(f({ at: pair(-267.2, 278.8), y: 9.4 }));
 
 export const NIGHT_LEDGE = f({ z: pair(272, 286), high: 1.12, out: 0.14, cap: 0.05, planter: f({ z: pair(280.4, 282.6), high: 0.62, out: 0.42 }) });
 export const NIGHT_WALL_X = f({ line: Object.freeze([pair(-270, 272), pair(-269.3, 286)]), half: 0.15 });
@@ -37,9 +40,10 @@ export const NIGHT_POLES = f({
   slim: f({ at: pair(-268.9, 284.1), radius: 0.055, high: 5.2, arm: f({ y: 3.35, reach: 0.85 }), shade: f({ radius: 0.27, high: 0.13, bulb: 0.13, tall: 0.24 }) }),
   concrete: f({ at: pair(-270.75, 284.9), radius: pair(0.2, 0.15), high: 9.6, sides: 14, bands: f({ from: 0.55, to: 1.75, every: 0.2 }) }),
   wires: list(f({ y: 8.6, side: -0.7 }), f({ y: 8.6, side: 0 }), f({ y: 8.6, side: 0.7 }), f({ y: 7.2, side: 0.1 }), f({ y: 6.9, side: 0.1 })), wire: 0.022, sag: 0.35, steps: 8,
+  far: list(f({ y: 8.6, side: -0.7, to: list(-270.6, 7.6, 258) }), f({ y: 8.6, side: 0, to: list(-270.4, 7.5, 258) }), f({ y: 7.2, side: 0.1, to: list(-270.2, 6.3, 258) }), f({ y: 6.9, side: 0.1, to: list(-270.2, 6.0, 258) })),
 });
 
-export const NIGHT_CART = f({ at: pair(-270.95, 275.3), yaw: 0.16, size: list(0.78, 0.78, 1.3), lift: 0.24, lid: list(0.86, 0.2, 1.42), wheel: 0.19, sign: f({ post: 1.95, plate: list(0.02, 0.4, 0.3) }), rows: 4 });
+export const NIGHT_CART = f({ at: pair(-270.75, 275.35), yaw: 0.1, size: list(0.55, 0.66, 0.98), lift: 0.2, lid: list(0.66, 0.2, 1.24), wheel: 0.15, sign: f({ post: 1.98, plate: list(0.02, 0.29, 0.25) }), rows: 4 });
 export const NIGHT_RACK = f({
   at: pair(-270.95, 279.1), wide: 1.95, rails: list(f({ y: 1.95, x: 0.18 }), f({ y: 1.02, x: -0.2 })), tube: 0.03, shelf: f({ y: 1.0, size: list(0.42, 0.06, 1.5) }),
   coat: f({ wide: 0.5, tall: 0.78, thick: 0.13, sleeve: 0.13 }),

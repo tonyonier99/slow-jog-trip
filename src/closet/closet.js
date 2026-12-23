@@ -1,4 +1,5 @@
 import { drawCloset } from "../wardrobeView.js";
+import { clothesOf, halvesOf, lowUnder } from "../people/persona.js";
 import { showPanel } from "../session/screens.js";
 import { CLOSET, GEAR, PORTRAIT } from "./closetConfig.js";
 import { openArea, shotAfter } from "./portrait.js";
@@ -30,19 +31,35 @@ export function createCloset(appearance, onTrouble) {
     else appearance.surprise(gender);
   }
 
-  function pickClothes(clothes) {
+  const keptOn = (rack) => Object.fromEntries(Object.entries(appearance.current().colors).filter(([part]) => CLOSET.racks[rack].paints.includes(part)));
+
+  function pickClothes(clothes, colors) {
     const { pieces } = appearance.parts();
-    const body = pieces?.bodies.find((part) => part.id === clothes);
+    const body = halvesOf(clothes, pieces)?.top ?? pieces?.bodies.find((part) => part.id === clothes);
     const { face, gear } = wearing();
     const head = body ? face ?? pieces.faces.find((part) => part.gender === body.gender).id : null;
-    appearance.dress(Object.freeze({ clothes, face: head, gear }));
+    appearance.dress(Object.freeze({ clothes, face: head, gear }), colors);
+  }
+
+  function pickTop(id) {
+    const { pieces } = appearance.parts();
+    const [top, before] = [pieces.tops.find((part) => part.id === id), halvesOf(wearing().clothes, pieces)?.low];
+    if (top.id === halvesOf(wearing().clothes, pieces)?.top.id) return;
+    const low = lowUnder(top, before?.id, pieces);
+    pickClothes(clothesOf(top, low), low === before ? keptOn("low") : {});
+  }
+
+  function pickLow(id) {
+    const { pieces } = appearance.parts();
+    const { top, low } = halvesOf(wearing().clothes, pieces);
+    if (low.id !== id) pickClothes(clothesOf(top, pieces.lows.find((part) => part.id === id)), keptOn("top"));
   }
 
   function pickFace(face) {
     const { pieces } = appearance.parts();
     const now = wearing();
     const { gender } = pieces.faces.find((part) => part.id === face);
-    const clothes = now.face ? now.clothes : pieces.bodies.find((part) => part.gender === gender).id;
+    const clothes = now.face ? now.clothes : pieces.tops.find((part) => part.gender === gender).id;
     appearance.dress(Object.freeze({ ...now, clothes, face }));
   }
 
@@ -53,7 +70,9 @@ export function createCloset(appearance, onTrouble) {
       draw(appearance.current());
     },
     face: pickFace,
-    clothes: pickClothes,
+    clothes: (clothes) => pickClothes(clothes),
+    top: pickTop,
+    low: pickLow,
     paint: appearance.paint,
     gear: (slot, worn) => appearance.dress(Object.freeze({ ...wearing(), gear: Object.freeze({ ...BARE, ...wearing().gear, [slot]: worn }) })),
   });
@@ -62,6 +81,7 @@ export function createCloset(appearance, onTrouble) {
     byId("closet-button").disabled = !state.look;
     if (!state.look) return;
     byId("closet-summary").textContent = summaryOf(state);
+    if (tab === CLOSET.racks.low.tab && !halvesOf(state.outfit.clothes, appearance.parts().pieces)) tab = CLOSET.racks.whole.tab;
     if (isOpen()) drawCloset({ state, parts: appearance.parts(), tab, act, onTrouble });
   }
 

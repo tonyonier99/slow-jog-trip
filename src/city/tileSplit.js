@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const CORNERS = 3;
 
@@ -35,7 +36,7 @@ function picked(attribute, starts) {
 function pieceOf(mesh, source, starts) {
   const geometry = new THREE.BufferGeometry();
   Object.entries(source.attributes).forEach(([name, attribute]) => geometry.setAttribute(name, picked(attribute, starts)));
-  const piece = new THREE.Mesh(geometry, mesh.material);
+  const piece = new THREE.Mesh(uploadOnce(geometry), mesh.material);
   piece.castShadow = mesh.castShadow;
   piece.receiveShadow = mesh.receiveShadow;
   return piece;

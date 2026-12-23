@@ -29,6 +29,7 @@ import { PLANT_KITS } from "../city/treeConfig.js";
 import { seatMosaicMaterial } from "./seatMosaic.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { LANE_COLORS, LANE_SKINS } from "./laneHomesConfig.js";
+import { TEAL_COLORS } from "./tealHallConfig.js";
 import { XINYI_COLORS, XINYI_SKINS } from "./xinyiBackConfig.js";
 import { gateCrossingLights, gateCrossingPieces, keptStreetPiece } from "./gateCrossing.js";
 import { GATE_COLORS } from "./gateCrossingConfig.js";
@@ -42,7 +43,7 @@ function paintMeshes(pieces, textures, venueId) {
   const plain = pieces.filter((item) => !skinKeys.has(item.material));
   const look = SCHOOL_FINE[venueId];
   const street = look?.streetMerged ? schoolStreetProps(venueId).filter(keptStreetPiece) : [];
-  const base = { palette: { ...SCHOOL_PAINT.colors, ...BLOCK_COLORS, ...LANE_COLORS, ...XINYI_COLORS, ...GATE_COLORS, ...STREET_COLORS }, texture: SCHOOL_PAINT.texture, meters: SCHOOL_PAINT.meters, roughness: SCHOOL_PAINT.roughness };
+  const base = { palette: { ...SCHOOL_PAINT.colors, ...BLOCK_COLORS, ...LANE_COLORS, ...TEAL_COLORS, ...XINYI_COLORS, ...GATE_COLORS, ...STREET_COLORS }, texture: SCHOOL_PAINT.texture, meters: SCHOOL_PAINT.meters, roughness: SCHOOL_PAINT.roughness };
   const skinned = Object.entries(skins).map(([key, skin]) => [pieces.filter((item) => skinKeys.get(item.material) === key), skin]).filter(([items]) => items.length > 0);
   const { coarse, cells } = splitFine(plain, look);
   const fineBase = look?.fineShadow === false ? { ...base, shadow: false } : base;

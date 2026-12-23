@@ -25,7 +25,7 @@ function loadKit(textures) {
     const loading = Promise.all([loadVehicleMeshes(VEHICLES.files.base), loadBakedTextures()])
       .then(([meshes, baked]) => {
         const maps = { ...atlas, ...baked, dustMap };
-        return withFine(withCaster({ meshes, body: vehicleMaterial(maps), shadow: vehicleShadowMaterial(maps) }), maps);
+        return withFine(withCaster({ meshes, maps, body: vehicleMaterial(maps), shadow: vehicleShadowMaterial(maps) }), maps);
       });
     kits.set(textures, loading);
   }
@@ -33,6 +33,7 @@ function loadKit(textures) {
 }
 
 export const warmVehicles = (textures) => { loadKit(textures); };
+export const vehicleKit = loadKit;
 
 const levelsOf = (kind) => CITY.vehicleLevels?.[kind]?.[QUALITY.id] ?? VEHICLES.levels[kind][QUALITY.id];
 const LEVEL_SHADOW = CITY.vehicleLevels?.shadow ?? null;

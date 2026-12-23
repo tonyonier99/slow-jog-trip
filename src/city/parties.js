@@ -47,7 +47,7 @@ function seatRoute(seats, { player, crowd, sight, fresh }) {
   return free.length === 0 ? null : { seat: pickFrom(free) };
 }
 
-function wayRoute(kind, { ways, player, probe, crowd, sight, fresh }) {
+function wayRoute(kind, { ways, player, probe, crowd, sight, fresh, busy }) {
   for (let attempt = 0; attempt < crowd.tries && ways.length > 0; attempt += 1) {
     const way = pickFrom(ways);
     const length = Math.hypot(way.b[0] - way.a[0], way.b[1] - way.a[1]);
@@ -61,6 +61,7 @@ function wayRoute(kind, { ways, player, probe, crowd, sight, fresh }) {
     const room = Math.max(0, (way.half ?? LANE.half) - LANE.margin);
     const heading = pickFrom(SIDES);
     const still = PARTIES.still.includes(kind);
+    if (still && busy?.(x, z)) continue;
     const keep = still ? side * room : clamp(between(LANE.keep), room);
     return { from, dir, length, at, heading, room, keep, still, lat: still ? keep : heading * keep, yaw: Math.atan2(dir[0] * heading, dir[1] * heading), twist: between([-CHAT.twist, CHAT.twist]) };
   }
@@ -80,20 +81,28 @@ function sidestep(route, player) {
   return across > 0 ? -YIELD.shift : YIELD.shift;
 }
 
-export function walked(route, pace, player, dt) {
+export function walked(route, pace, player, dt, blocks = null) {
   if (route.seat || route.still) return route;
   const facing = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
   const off = angleTo(route.yaw, facing);
-  const next = route.at + route.heading * pace * Math.max(0, Math.cos(off)) * dt;
-  const turned = next < 0 || next > route.length;
+  const { x, z } = spotOf(route);
+  const step = route.heading * YIELD.car;
+  const beside = blocks !== null && blocks(x, z);
+  const held = blocks !== null && !beside && blocks(x + route.dir[0] * step, z + route.dir[1] * step);
+  const next = held ? route.at : route.at + route.heading * pace * Math.max(0, Math.cos(off)) * dt;
+  const heldFor = held ? (route.heldFor ?? 0) + dt : 0;
+  const turned = next < 0 || next > route.length || heldFor > YIELD.patience;
   const wanted = clamp(route.heading * route.keep + sidestep(route, player), route.room + YIELD.shift / 2);
-  return {
+  const after = {
     ...route,
+    heldFor: turned ? 0 : heldFor,
     heading: turned ? -route.heading : route.heading,
     at: Math.max(0, Math.min(route.length, next)),
     lat: eased(route.lat, wanted, LANE.shiftPerSecond * dt),
     yaw: route.yaw + clamp(off, LANE.turnPerSecond * dt),
   };
+  const spot = spotOf(after);
+  return blocks !== null && !beside && blocks(spot.x, spot.z) ? { ...after, at: route.at, lat: route.lat } : after;
 }
 
 function abreast(route, index) {

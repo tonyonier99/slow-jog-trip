@@ -1,4 +1,7 @@
 import { TRACK_STREET_NAMES } from "./meilunCampusLook.js";
+import { OLD_TOWN } from "./oldTownConfig.js";
+
+export { LOT_VIEW, LOT_YELLOW } from "./oldTownConfig.js";
 
 const look = (spec) => Object.freeze(spec);
 const list = (...items) => Object.freeze(items);
@@ -56,7 +59,7 @@ const MEILUN_LANE = Object.freeze({
   sheds: Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS }),
   detail: TAIWAN_LANE,
 });
-const NORTH_DETAIL = Object.freeze({ ...TAIWAN_LANE, cage: 0.5, cageBays: 0.5, cooler: 0.85, hood: 0.6, balcony: 0.35 });
+const NORTH_DETAIL = Object.freeze({ ...TAIWAN_LANE, cage: 0.6, cageBays: 0.35, cooler: 0.3, hood: 0.4, balcony: 0.35 });
 const [NORTH_TILE, NORTH_PLASTER, NORTH_STRIP] = ["tw_small_tile", "white_stucco_02", "rectangular_facade_tiles"];
 const NORTH_BLOCKS = list(
   list(list(-4.7, -368), NORTH_PLASTER, 0xa7aaa8, 0.6),
@@ -107,7 +110,8 @@ export const GENERAL_LOOKS = Object.freeze({
     look({ uses: list("house", "terrace", "apartments"), clad: true, walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
   ),
   meilun: list(
-    look({ at: list(200, -368), within: 6, levels: 7, wall: "rectangular_facade_tiles", tone: 0xe4c2b2, shop: false, grille: false, roofBands: list(), detail: TOWER }),
+    ...OLD_TOWN,
+    look({ at: list(200, -368), within: 6, levels: 7, wall: "rectangular_facade_tiles", tone: 0xe4c2b2, shop: false, grille: false, roofBands: list(), detail: Object.freeze({ ...TOWER, cooler: 0.25 }) }),
     ...NORTH_BLOCKS.map(([at, wall, tone, wide]) => look({ at: list(...at), within: 3, shop: false, wall, tone, window: Object.freeze({ wide, tall: 0.45 }), roofBands: list(), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: NORTH_DETAIL })),
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
     ...OLD_DORMS.map(([at, tone, wide, tall]) => oldDorm({ at: list(...at), within: 4, tone, window: Object.freeze({ wide, tall }) })),

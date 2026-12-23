@@ -142,6 +142,7 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "路人的陽傘：umbrella（2026-12-23 取用，只留外層傘面與傘柄、改成可換色、減面）", author: "kowbassen", license: "CC BY 4.0", url: "https://sketchfab.com/3d-models/umbrella-99ab368be9eb474d9db3fa84ae68960e" }),
   Object.freeze({ item: "音樂 Surf Shimmy（已轉檔，播放速度隨步頻調整）", author: "Kevin MacLeod（incompetech.com）", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
   Object.freeze({ item: "環境音（已裁剪、調整音量與轉檔）：Forest、Forest and Stream #1、Countryside、Birds in the City #2、Small waves and beach #2、Campaign Morning、Street and Roads、Pedestrian Place、Scooter Passage", author: "Joseph SARDIN（BigSoundBank.com）", license: "CC0", url: "https://bigsoundbank.com/licenses.html" }),
+  Object.freeze({ item: "車聲（已裁剪、整平音量、接成循環與轉檔）：Scooter Passage、Car passing 50km/h #3", author: "Joseph SARDIN（BigSoundBank.com）", license: "CC0 1.0", url: "https://bigsoundbank.com/licenses.html" }),
   Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
   Object.freeze({ item: "人體與手部偵測模型 MediaPipe", author: "Google", license: "Apache-2.0", url: "https://ai.google.dev/edge/mediapipe/solutions/guide" }),
   Object.freeze({ item: "中華民國國旗圖檔", author: "Wikimedia Commons", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_China.svg" }),

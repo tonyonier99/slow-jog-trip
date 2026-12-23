@@ -3,7 +3,7 @@ import { smallerPath } from "../quality.js";
 const FOLDER = "assets/palms/";
 const sized = (name) => smallerPath(`${FOLDER}${name}`, "models");
 
-export const PALM_TEXTURES = Object.freeze({ leaves: sized("leaves.webp"), leavesNormal: `${FOLDER}leaves_nor.webp`, bark: sized("bark.webp"), barkNormal: `${FOLDER}bark_nor.webp`, anisotropy: 8 });
+export const PALM_TEXTURES = Object.freeze({ leaves: sized("leaves.webp"), leavesNormal: smallerPath(`${FOLDER}leaves_nor.webp`, "atlas"), bark: sized("bark.webp"), barkNormal: smallerPath(`${FOLDER}bark_nor.webp`, "atlas"), anisotropy: 8 });
 
 export const PALM_ATLAS = Object.freeze({
   fan: Object.freeze({ green: Object.freeze([0.25, 0.7291667]), dry: Object.freeze([0.25, 0.2291667]), scale: 0.5 / 2.16, spreadDeg: 306 }),

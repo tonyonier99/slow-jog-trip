@@ -9,5 +9,5 @@ const ALL = [...qiuNorth(), ...qiuSouth()];
 export const QIU_PARTS = Object.freeze({ mass: Object.freeze([world(ALL.filter((item) => !item.fine))]), fine: Object.freeze([world(ALL.filter((item) => item.fine))]) });
 
 const [LONG, DEEP] = QIU_HALL.size;
-export const QIU_RING = QIU_PLACE.ring([[0, 0], [0, DEEP], [LONG, DEEP], [LONG, 0]]);
+export const QIU_RING = QIU_PLACE.ring([[-QIU_HALL.wing.wide, 0], [-QIU_HALL.wing.wide, DEEP], [LONG, DEEP], [LONG, 0]]);
 export const QIU_EDGES = Object.freeze(steps([...QIU_RING, QIU_RING[0]]).map(([a, b]) => Object.freeze({ at: Object.freeze([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), within: 0.5, wide: 0, inset: 1.6 })));

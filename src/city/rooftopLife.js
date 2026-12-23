@@ -47,7 +47,7 @@ function pushLaundry(kit, building, frame, length, roof) {
   pushClothes(kit, frame, [s0, s0 + span], t, roof + height - rail, seed);
 }
 
-function pushPlant(kit, frame, [mid, midT, base], tall) {
+export function pushPlant(kit, frame, [mid, midT, base], tall) {
   const at = pointOf(frame);
   const bush = tileOf(kit, "leaves");
   const uvs = [[0, 0], [tall, 0], [tall, tall], [0, tall]];

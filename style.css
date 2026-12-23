@@ -125,6 +125,8 @@ body[data-panel] #boot-spinner,
   width: min(440px, 80vw);
   z-index: 5;
 }
+/* 窄畫面：載入進度在最上面時，通知往下讓一行 */
+@media (max-width: 700px) { #status:not([hidden]) ~ #notices { top: calc(var(--gap) + 52px); } }
 .notice {
   display: flex;
   align-items: baseline;
@@ -262,6 +264,7 @@ body[data-panel] #boot-spinner,
   cursor: pointer;
   transition: background 0.15s;
 }
+.choices button:disabled { opacity: 0.35; cursor: default; }
 .choices button.selected { background: var(--segment-on); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); font-weight: 600; }
 
 .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -293,9 +296,10 @@ body[data-panel] #boot-spinner,
 #closet .choices + .choices { margin-top: 8px; }
 #closet:not([hidden]) { display: flex; flex-direction: column; }
 #closet > * { flex: none; }
+#closet-tabs { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 #closet #closet-page { flex: 1 0 auto; margin-top: 14px; }
 #closet-page h2:first-child { margin-top: 4px; }
-.looks.faces img { aspect-ratio: 1; }
+.looks.faces img, .looks.halves img { aspect-ratio: 1; }
 button.plain { flex: none; padding: 7px 4px; font: inherit; font-size: 15px; color: var(--tint); background: none; border: 0; cursor: pointer; }
 body[data-panel="closet"] #stage { cursor: grab; touch-action: none; }
 
@@ -474,6 +478,8 @@ body[data-panel="closet"] #name-tags, body[data-panel="summary"] #name-tags, bod
 @media (max-width: 600px), (max-height: 500px) {
   #closet .looks { display: flex; margin: 0 -18px; padding: 2px 18px 6px; overflow-x: auto; scrollbar-width: none; }
   #closet .looks button { flex: 0 0 78px; }
+  #closet .wear-row div { flex-wrap: nowrap; margin: -4px -18px -4px -4px; padding: 4px 18px 4px 4px; overflow-x: auto; scrollbar-width: none; }
+  #closet .wear-row button { flex: none; }
 }
 
 @media (max-height: 500px) {

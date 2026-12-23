@@ -10,6 +10,7 @@ import { geometryOf } from "./palmShapes.js";
 import { PALM_LOD } from "./palmConfig.js";
 import { setSpan } from "../drawSpan.js";
 import { CITY } from "../city/cityConfig.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const LEVELS = Object.freeze(["near", "far"]);
 const SHADOW_REACH = CITY.palmShadowReach ?? PALM_LOD.shadowReach;
@@ -38,7 +39,7 @@ function lodMesh(pieces, material) {
   const spans = pieces.reduce((list, { geometry }) => [...list, { start: (list.at(-1)?.end ?? 0), end: (list.at(-1)?.end ?? 0) + geometry.index.count }], []);
   const full = Uint32Array.from(geometry.index.array);
   geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(full.length), 1));
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(uploadOnce(geometry), material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return { mesh, spans, full };

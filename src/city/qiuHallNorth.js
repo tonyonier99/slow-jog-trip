@@ -26,7 +26,7 @@ function brackets() {
 
 function crown() {
   const { out, band, glass, parapet, coping, east, splits, mullion } = K;
-  const span = pair(-east, LONG + east);
+  const span = pair(-east - Q.wing.wide, LONG + east);
   const count = Q.bays * splits;
   const step = (span[1] - span[0]) / count;
   const cuts = range(count + 1).map((index) => span[0] + index * step);
@@ -68,7 +68,7 @@ function stairRails() {
 export const qiuNorth = () => [
   ...rows(),
   FACE.pane([0, LONG], [0, Q.sills[0] - Q.row.sill], 0, TONE.wall),
-  FACE.pane([0, finAt(0)], [0, K.band[0]], 0, TONE.wall), FACE.pane([finAt(Q.bays), LONG], [0, K.band[0]], 0, TONE.wall),
+  FACE.pane([-Q.wing.wide, finAt(0)], [0, K.band[0]], 0, TONE.wall), FACE.pane([finAt(Q.bays), LONG], [0, K.band[0]], 0, TONE.wall),
   ...finQuads(FACE, Q.north.fin, [0, K.curve[0][0]], TONE.fin, [7, 8]),
   ...[7, 8].map(finAt).flatMap((s) => FACE.fin([s - 0.22, s + 0.22], [Q.porch.y[1], K.curve[0][0]], [0, Q.north.fin.out], TONE.fin)),
   ...brackets(), ...crown(), ...porch(), ...stairRails(),

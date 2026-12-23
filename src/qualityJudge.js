@@ -1,9 +1,7 @@
 import { LEARNING } from "./config.js";
+import { TIER_ORDER, tierBelow } from "./quality.js";
 
-const ORDER = Object.freeze(["eco", "low", "high", "max"]);
 const MS_PER_SECOND = 1000;
-
-const below = (tier, steps) => ORDER[Math.max(0, ORDER.indexOf(tier) - steps)];
 
 function slowSteps({ fps, costMs }) {
   const locked = costMs < (LEARNING.idleShare * MS_PER_SECOND) / fps;
@@ -18,11 +16,11 @@ function roomFor(tier, { fps, workMs, costMs }) {
 
 export function judgeTier({ tier, touch, seen, learned, nowMs }) {
   const drop = tier === "eco" ? 0 : slowSteps(seen);
-  if (drop > 0) return Object.freeze({ tier: below(tier, drop), avoid: tier, until: nowMs + LEARNING.avoidMs });
-  const higher = ORDER[ORDER.indexOf(tier) + 1];
-  const avoided = learned.avoid !== null && nowMs < learned.until && ORDER.indexOf(higher) >= ORDER.indexOf(learned.avoid);
+  if (drop > 0) return Object.freeze({ tier: tierBelow(tier, drop), avoid: tier, until: nowMs + LEARNING.avoidMs });
+  const higher = TIER_ORDER[TIER_ORDER.indexOf(tier) + 1];
+  const avoided = learned.avoid !== null && nowMs < learned.until && TIER_ORDER.indexOf(higher) >= TIER_ORDER.indexOf(learned.avoid);
   const allowed = higher && !avoided && !(higher === "max" && touch);
   return Object.freeze({ ...learned, tier: allowed && roomFor(tier, seen) ? higher : tier });
 }
 
-export const strained = (tier, nowMs) => Object.freeze({ tier: below(tier, 1), avoid: tier, until: nowMs + LEARNING.avoidMs });
+export const strained = (tier, nowMs) => Object.freeze({ tier: tierBelow(tier, 1), avoid: tier, until: nowMs + LEARNING.avoidMs });

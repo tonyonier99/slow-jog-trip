@@ -43,6 +43,20 @@ export const AMBIENT = Object.freeze({
   curveSteps: 32,
 });
 
+export const TRAFFIC_SOUND = Object.freeze({
+  kinds: Object.freeze({
+    car: Object.freeze({ file: "assets/audio/traffic/car.mp3", loop: 2.9, voices: 2, level: 0.9, pitch: Object.freeze([0.7, 1.05]) }),
+    scooter: Object.freeze({ file: "assets/audio/traffic/scooter.mp3", loop: 1.1, voices: 3, level: 0.8, pitch: Object.freeze([0.62, 1.05]) }),
+  }),
+  pad: 0.1,
+  near: 3,
+  far: 45,
+  idle: 0.16,
+  full: 11,
+  spread: 0.8,
+  ease: 0.12,
+});
+
 export const VOICES = Object.freeze({
   beat: Object.freeze([tone("triangle", 1100, 1100, 0.22, 0.035), tone("sine", 130, 55, 0.42, 0.09)]),
   hit: Object.freeze([noise("lowpass", 1300, 0.55, 0.08), tone("sine", 190, 60, 0.65, 0.13)]),

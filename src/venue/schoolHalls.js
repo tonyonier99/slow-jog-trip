@@ -7,6 +7,7 @@ import { arcadePieces } from "./schoolArcade.js";
 import { coastGlassHallPieces } from "./coastGlassHall.js";
 import { coastHotelPieces } from "./coastHotel.js";
 import { greyHallPieces } from "./greyHall.js";
+import { tealHallPieces } from "./tealHall.js";
 import { poolCoastPieces } from "./poolCoast.js";
 import { POOL_COAST } from "./poolCoastConfig.js";
 import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
@@ -211,6 +212,7 @@ const BUILDERS = Object.freeze({
   glass: () => coastGlassHallPieces(),
   hotel: () => coastHotelPieces(),
   grey: () => greyHallPieces(),
+  teal: () => tealHallPieces(),
   laneEast: () => laneEastPieces(),
   laneWest: () => laneWestPieces(),
   xinyiBack: () => xinyiBackPieces(),

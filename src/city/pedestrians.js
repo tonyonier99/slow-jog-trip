@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { PEDESTRIANS } from "../config.js";
-import { loadCharacter } from "../people/character.js";
+import { loadCharacter, troublesOf } from "../people/character.js";
 import { catchUp, placeBody } from "../people/farBody.js";
 import { loadCarry, showCarry } from "../people/carry.js";
 import { paceOf } from "../people/manner.js";
@@ -49,11 +49,11 @@ const gone = ({ route }, player) => {
 };
 
 function stepped(party, setting) {
-  const { player, dt, night } = setting;
+  const { player, dt, night, blocks } = setting;
   if (night && party.sunny) return hidden(party);
   const current = gone(party, player) ? findRoute(party, setting) : party.route;
   if (!current) return hidden(party);
-  const route = walked(current, party.pace, player, dt);
+  const route = walked(current, party.pace, player, dt, blocks);
   return { ...party, route, bodies: party.bodies.map((body, index) => shown(body, placeOf(party.kind, route, index), Boolean(route.seat), setting)) };
 }
 
@@ -77,8 +77,8 @@ async function castParties(troupe, group, seats) {
   const kinds = characters.length === 0 ? [] : partyKinds(WALKER_COUNT, seats.length > 0);
   const starts = kinds.map((_, index) => kinds.slice(0, index).reduce((sum, kind) => sum + PARTIES.sizes[kind], 0));
   const parties = kinds.map((kind, index) => createParty(kind, seatsFor(seats, kinds, index), Array.from({ length: PARTIES.sizes[kind] }, (_, member) => characters[(starts[index] + member) % characters.length]), group, carry));
-  const failed = results.filter((result) => result.status === "rejected");
-  const missing = failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒載入（${failed[0].reason.message}）`) : null;
+  const failed = troublesOf(results);
+  const missing = failed.length > 0 ? new Error(`有 ${failed.length} 位路人沒照原樣載入（${failed[0].message}）`) : null;
   return { parties, trouble: missing ?? (carried.status === "rejected" ? carried.reason : null) };
 }
 
@@ -108,7 +108,8 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
     setNight(level) {
       night = level > 0;
     },
-    update(player, dt, sight) {
+    spots: () => parties.flatMap(({ route, bodies }) => (route ? bodies.map(({ model }) => ({ x: model.position.x, z: model.position.z, walker: true })) : [])),
+    update(player, dt, sight, { blocks = null, busy = null } = {}) {
       if (parties.length === 0) return;
       sinceLook += dt;
       if (sinceLook >= PEDESTRIANS.lookSeconds) {
@@ -116,7 +117,7 @@ export function createPedestrians(plan, probe, troupe, { always = false } = {}) 
         sinceLook = 0;
       }
       const fresh = parties.every((party) => gone(party, player));
-      const setting = { ways: around, player, probe, crowd: CROWD, sight, fresh, dt, night };
+      const setting = { ways: around, player, probe, crowd: CROWD, sight, fresh, dt, night, blocks, busy };
       parties = parties.map((party) => stepped(party, setting));
     },
   };

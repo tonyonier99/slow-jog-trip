@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { PEOPLE } from "../config.js";
 import { injectInstead } from "../shaderInject.js";
 import { masksOf } from "./cast.js";
+import { DOLL } from "./dollConfig.js";
+import { outfitOf } from "./outfit.js";
+import { pairedMap, pairSample, pairUniforms, readBoth } from "./tintPair.js";
 
 const { parts, maxShade, darkest } = PEOPLE.tint;
 const LUMA = Object.freeze([0.2126, 0.7152, 0.0722]);
@@ -87,9 +90,27 @@ function tinted(source, mask, entry, colors) {
   return material;
 }
 
+function tintedPair(source, masks, low, entry, colors) {
+  const material = source.clone();
+  const uniforms = { ...tintUniforms(entry, colors), tintMask: { value: masks[source.name] }, ...pairUniforms(low, masks[DOLL.low]) };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    readBoth(shader);
+    shader.fragmentShader = `uniform sampler2D tintMask;\n${TINT_DECLARE}` + injectInstead(shader.fragmentShader, MAP_ANCHOR, `${pairedMap()}\n${tintMath(`${pairSample("tintMask", "lowMask", "vMapUv")}.rgb`)}`);
+  };
+  material.customProgramCacheKey = () => "people-tint-pair";
+  material.userData = { ...material.userData, tinted: true };
+  return material;
+}
+
 export function dresserFor(character, colors) {
   if (!isRecolored(character.entry, colors)) return null;
-  return (material) => (character.masks[material.name] ? tinted(material, character.masks[material.name], character.entry, colors) : material);
+  const { entry, masks } = character;
+  return ({ geometry, material }) => {
+    const low = outfitOf(geometry)?.find(({ name }) => name === DOLL.low);
+    if (low) return tintedPair(material, masks, low, entry, colors);
+    return masks[material.name] ? tinted(material, masks[material.name], entry, colors) : material;
+  };
 }
 
 export function randomWear(entry, random) {

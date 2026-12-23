@@ -5,6 +5,7 @@ import { glsl, glslVec3 } from "./groundFrame.js";
 import { GRASS_GLSL } from "./grassLook.js";
 import { BLADES, GRASS_LOOK } from "./groundLookConfig.js";
 import { GROUND_NOISE } from "../city/cityConfig.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const CORNERS = Object.freeze([[-1, 0], [1, 0], [0, 1]]);
 
@@ -123,7 +124,7 @@ export function grassBlades(look, map, uniforms, track) {
   const total = geometry.getAttribute("position").count;
   geometry.setIndex(Array.from({ length: total * 2 }, (_, corner) => corner % total));
   const perCell = BLADES.perTuft * CORNERS.length;
-  const mesh = new THREE.Mesh(geometry, bladeMaterial({ map, tile: look.tile, tint: look.tint }, uniforms));
+  const mesh = new THREE.Mesh(uploadOnce(geometry), bladeMaterial({ map, tile: look.tile, tint: look.tint }, uniforms));
   const infieldHalf = uniforms.uGrassShare.value.w;
   const forward = new THREE.Vector3();
   mesh.onBeforeRender = (renderer, scene, camera) => {

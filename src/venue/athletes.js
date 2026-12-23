@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createArmRig } from "../people/armRig.js";
 import { armsFromSpec } from "../people/armSpec.js";
 import { SWING, swingingArms } from "../people/armSwing.js";
-import { loadCharacter, spawn } from "../people/character.js";
+import { loadCharacter, spawn, troublesOf } from "../people/character.js";
 import { enroll, present, waits } from "../people/crowdStrain.js";
 import { farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
@@ -196,7 +196,7 @@ async function loadSquad({ street, runners }) {
   const orAnyone = (part) => (part.length > 0 ? part : everyone);
   return {
     characters: { street: orAnyone(loaded(results.slice(0, street.length))), runners: orAnyone(loaded(results.slice(street.length))) },
-    failed: results.filter((result) => result.status === "rejected"),
+    failed: troublesOf(results),
   };
 }
 
@@ -221,7 +221,7 @@ export function createAthletes(layout, squad, screens) {
       athletes = ["runners", "street"]
         .flatMap((part) => roles[part].map((make, index) => make(characters[part][index % characters[part].length], group)))
         .map((athlete, index) => ({ ...athlete, sparse: index % THIN_KEEP !== 0 }));
-      if (failed.length > 0) throw new Error(`場上有 ${failed.length} 位人物沒載入（${failed[0].reason.message}）`);
+      if (failed.length > 0) throw new Error(`場上有 ${failed.length} 位人物沒照原樣載入（${failed[0].message}）`);
     });
   return {
     group,

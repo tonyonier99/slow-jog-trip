@@ -143,12 +143,14 @@ function eastFace() {
   ];
 }
 
+const blank = (face, span) => [face.pane(span, [0, N.top], 0, C.plain)];
+
 function rest() {
   const { side, south } = N.tailBays;
   return [
     ...run(FACES.west, N.westBays, LIT, { salt: 50 }),
-    ...run(FACES.south, N.south.west, LIT, { ends: [true, false], salt: 60 }), ...run(FACES.south, N.south.east, LIT, { ends: [false, true], salt: 65 }),
-    ...run(FACES.tailEast, side, LIT, { ends: [false, true], salt: 70 }), ...run(FACES.tailWest, side, LIT, { ends: [false, true], salt: 75 }), ...run(FACES.tailSouth, south, LIT, { salt: 80 }),
+    ...run(FACES.south, N.south.west, LIT, { ends: [true, false], salt: 60 }), ...blank(FACES.south, [N.south.east[0], N.south.east.at(-1)]),
+    ...blank(FACES.tailEast, [side[0], side.at(-1)]), ...run(FACES.tailWest, side, LIT, { ends: [false, true], salt: 75 }), ...run(FACES.tailSouth, south, LIT, { salt: 80 }),
   ];
 }
 

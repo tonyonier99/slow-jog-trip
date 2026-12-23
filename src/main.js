@@ -4,6 +4,7 @@ import { createAudioPanel } from "./audio/audioPanel.js";
 import { createArmTracking, troubleWith } from "./armTracking.js";
 import { createCloset } from "./closet/closet.js";
 import { CLOSET } from "./closet/closetConfig.js";
+import { guardAgainstCrash } from "./crashGuard.js";
 import { createDetector } from "./detector.js";
 import { DefaultLoadingManager } from "three";
 import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus, showTierNote } from "./hud.js";
@@ -268,7 +269,7 @@ function frame(street, previousMs, nowMs) {
   const drawn = street.render(shown.player, { dt, view: posing ? "third" : view, body, portrait: shown.portrait, arms, mode: shown.mode, cadence: shown.cadence, swivel: shown.swivel, lookPitch: tour ? 0 : lookPitch, live, others, name: posing ? "" : identity.name() });
   handsOnScreen = drawn?.handsOnScreen ?? null;
   const stats = session.stats();
-  if (drawn) audio.frame({ scenic: play === "scenic", phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps });
+  if (drawn) audio.frame({ scenic: play === "scenic", phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps, cars: drawn.cars });
   showStats({
     cadence,
     mode,
@@ -335,6 +336,7 @@ async function offerCloset() {
 }
 
 async function start() {
+  guardAgainstCrash(document.getElementById("stage"), showNotice);
   document.body.classList.toggle("dev", query.has("dev"));
   DefaultLoadingManager.onError = (url) => showNotice(`有素材載入失敗：${String(url).split("/").pop()}`);
   setupOffsetBar();

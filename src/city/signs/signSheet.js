@@ -104,7 +104,7 @@ export function paintSheet(size) {
 
 export function signSheet() {
   if (shared) return shared;
-  const texture = new THREE.CanvasTexture(paintSheet(S.size[QUALITY.id] ?? S.size.high));
+  const texture = new THREE.CanvasTexture(paintSheet(QUALITY.lean ? S.size.low : (S.size[QUALITY.id] ?? S.size.high)));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = S.anisotropy;
   shared = Object.freeze({ texture, cells: signCells() });

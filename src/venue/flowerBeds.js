@@ -3,6 +3,7 @@ import { QUALITY } from "../quality.js";
 import { hash, insideRing } from "../city/planMath.js";
 import { loadTexture } from "../city/textureLoad.js";
 import { FLOWER_BEDS, FLOWER_LOOK as LOOK } from "./flowerBedConfig.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const between = ([low, high], t) => low + (high - low) * t;
 const UP = Object.freeze([0, 1, 0]);
@@ -77,7 +78,7 @@ export function buildFlowerBeds(venueId) {
   group.name = "flowerBeds";
   clusters.forEach((cluster) => {
     const members = beds.filter((bed) => bed.cluster === cluster);
-    const mesh = new THREE.Mesh(bedGeometry(members), materials.get(members[0].atlas ?? LOOK.atlas));
+    const mesh = new THREE.Mesh(uploadOnce(bedGeometry(members)), materials.get(members[0].atlas ?? LOOK.atlas));
     mesh.receiveShadow = true;
     group.add(members[0].view ? nearOnly(mesh, members[0].view) : mesh);
   });

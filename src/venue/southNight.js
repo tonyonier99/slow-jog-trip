@@ -1,17 +1,28 @@
 import * as THREE from "three";
 import { beam, box, piece, posed, post } from "../city/landmarkParts.js";
+import { FACADE_NIGHT } from "../city/facadeNight.js";
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { metricShape } from "./courtSurface.js";
 import { glsl, glslVec3 } from "./groundFrame.js";
-import { NIGHT_BRICK, NIGHT_CART, NIGHT_GROUND, NIGHT_LEDGE, NIGHT_POLES, NIGHT_RACK, NIGHT_TABLE, NIGHT_WALL_X } from "./southNightConfig.js";
+import { NIGHT_BRICK, NIGHT_CART, NIGHT_GLOW, NIGHT_GROUND, NIGHT_LEDGE, NIGHT_POLES, NIGHT_RACK, NIGHT_TABLE, NIGHT_WALL_X } from "./southNightConfig.js";
 
 const range = (count) => Array.from({ length: count }, (_, index) => index);
 
 function wallX(z) {
   const [[x0, z0], [x1, z1]] = NIGHT_WALL_X.line;
   return x0 + ((x1 - x0) * (z - z0)) / (z1 - z0) - NIGHT_WALL_X.half;
+}
+
+export function nightLit(base, strength) {
+  const { at, reach, fade, color } = NIGHT_GLOW;
+  return extendShader(base, `night-lit-${strength}`, (shader) => {
+    shader.uniforms.uNight = FACADE_NIGHT;
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "varying vec2 vNightAt;"), "#include <begin_vertex>", "vNightAt = position.xz;");
+    const headed = injectAfter(shader.fragmentShader, "#include <common>", "uniform float uNight;\nvarying vec2 vNightAt;");
+    shader.fragmentShader = injectAfter(headed, "#include <emissivemap_fragment>", `totalEmissiveRadiance += diffuseColor.rgb * ${glslVec3(color)} * uNight * ${glsl(strength)} * (1.0 - smoothstep(${glsl(reach)}, ${glsl(fade)}, distance(vNightAt, vec2(${glsl(at[0])}, ${glsl(at[1])}))));`);
+  });
 }
 
 const fieldLine = ([z, y, wide, high, color]) => `{
@@ -83,6 +94,7 @@ function poleParts() {
     post("nightPole", concrete.radius[0], concrete.high, [cx, 0, cz], concrete.sides, concrete.radius[1]),
     ...bands,
     ...wires.flatMap(({ y, side }) => hung([wx, y, wz + side], [cx, y + 0.3, cz + side * 0.6])),
+    ...NIGHT_POLES.far.flatMap(({ y, side, to }) => hung([wx, y, wz + side], to)),
   ];
 }
 

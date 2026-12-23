@@ -38,7 +38,7 @@ async function sheet(url, colorSpace) {
 }
 
 export async function loadBakedTextures() {
-  const size = QUALITY.id === "low" ? "low" : "high";
+  const size = QUALITY.id === "low" || QUALITY.lean ? "low" : "high";
   const [bakeMap, bakeMask] = await Promise.all([sheet(bake.map[size], THREE.SRGBColorSpace), sheet(bake.mask[size], THREE.NoColorSpace)]);
   return { bakeMap, bakeMask };
 }

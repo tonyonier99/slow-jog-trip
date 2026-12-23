@@ -3,6 +3,7 @@ import { ambientFileFor, createAmbient } from "./ambientPlayer.js";
 import { beatsUntil, initialBeat } from "./beatClock.js";
 import { createMusic } from "./musicPlayer.js";
 import { settingsFrom } from "./soundSettings.js";
+import { createTrafficSound } from "./trafficSound.js";
 import { noiseBuffer, playVoice } from "./voices.js";
 
 const STORAGE_TROUBLE = "這個瀏覽器不允許儲存設定，重新整理後聲音設定會回到預設";
@@ -36,7 +37,7 @@ function build(report, cityId) {
   const out = context.createGain();
   out.gain.value = AUDIO.master;
   out.connect(context.destination);
-  return { context, out, noise: noiseBuffer(context), music: createMusic(context, out, report), ambient: createAmbient(context, out, ambientFileFor(cityId), report) };
+  return { context, out, noise: noiseBuffer(context), music: createMusic(context, out, report), ambient: createAmbient(context, out, ambientFileFor(cityId), report), traffic: createTrafficSound(context, out, report) };
 }
 
 function countdownCues(cue, heard, phase, countdownLeft) {
@@ -83,6 +84,7 @@ export function createAudio(report, cityId) {
     if (beats.flashed && clicking) onBeat();
     const backdrop = input.scenic && settings.backdrop === "music" ? "ambient" : settings.backdrop;
     sound.ambient.frame({ on: backdrop === "ambient", now });
+    sound.traffic.frame({ on: settings.effects && input.phase !== "home", cars: input.cars, now });
     sound.music.frame({ on: backdrop === "music", stepsPerMinute: settings.bpm, nextStepAt: beats.beat.nextAt, now });
     heard = { beat: beats.beat, flashes: beats.flashes, counted, phaseBefore: input.phase };
   }

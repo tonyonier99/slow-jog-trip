@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
+import { dropPixels } from "../leanMemory.js";
 
 const TEXTURE_DIR = `assets/textures/${QUALITY.textures.folder}`;
 const TRANSCODER_PATH = "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/";
+const TRANSCODERS = 2;
+const IDLE_MS = 3000;
 const SLOTS = Object.freeze({
   map: Object.freeze(["diff", THREE.SRGBColorSpace]),
   normalMap: Object.freeze(["nor", THREE.NoColorSpace]),
@@ -28,7 +31,7 @@ const loaderModule = () => import("three/addons/loaders/KTX2Loader.js");
 export const warmTextureLoader = () => (QUALITY.textures.compressed ? loaderModule() : null);
 
 function compressedLoader(renderer) {
-  return loaderModule().then(({ KTX2Loader }) => new KTX2Loader().setTranscoderPath(TRANSCODER_PATH).detectSupport(renderer));
+  return loaderModule().then(({ KTX2Loader }) => new KTX2Loader().setTranscoderPath(TRANSCODER_PATH).setWorkerLimit(TRANSCODERS).detectSupport(renderer));
 }
 
 function fill(holder, loaded, anisotropy, colorSpace) {
@@ -42,12 +45,26 @@ const GREY = 128;
 const CHANNELS = 4;
 const failure = (url, error) => new Error(`材質下載失敗：${url}（${error?.message ?? error}）`);
 
+function idleClosing(loader) {
+  let busy = 0;
+  let timer = 0;
+  const ended = () => {
+    busy -= 1;
+    if (busy === 0) timer = setTimeout(() => loader.workerPool.dispose(), IDLE_MS);
+  };
+  return (url) => {
+    busy += 1;
+    clearTimeout(timer);
+    return loader.loadAsync(url).finally(ended);
+  };
+}
+
 function compressedSource(renderer, anisotropy) {
-  const loading = compressedLoader(renderer);
+  const loading = compressedLoader(renderer).then(idleClosing);
   return (url, colorSpace) => {
     const texture = dressed(new THREE.CompressedTexture([], 1, 1), anisotropy, colorSpace);
     const fetchNow = () => loading
-      .then((loader) => loader.loadAsync(url))
+      .then((fetchPacked) => fetchPacked(url))
       .then((loaded) => fill(texture, loaded, anisotropy, colorSpace), (error) => { throw failure(url, error); });
     return { texture, fetchNow };
   };
@@ -87,6 +104,7 @@ function stackSource({ color, mask, size, layers, colorSpace = THREE.SRGBColorSp
       data.set(rgb.subarray(from, from + size * CHANNELS), target);
       if (alpha) for (let column = 0; column < size; column += 1) data[target + column * CHANNELS + CHANNELS - 1] = alpha[from + column * CHANNELS];
     }
+    if (QUALITY.lean) texture.onUpdate = dropPixels;
     texture.needsUpdate = true;
   });
   return { texture, fetchNow };
@@ -121,17 +139,18 @@ function createQueue(waits) {
 export function createTextureBank(anisotropy, renderer = null, { waits = false } = {}) {
   const compressed = QUALITY.textures.compressed && renderer !== null;
   const plain = plainSource(anisotropy);
-  const source = compressed ? compressedSource(renderer, anisotropy) : plain;
+  const packed = compressed ? compressedSource(renderer, anisotropy) : plain;
+  const sourceOf = (url) => (url.endsWith(".ktx2") ? packed : plain);
   const kept = new Map();
   const queue = createQueue(waits);
   const keep = (key, make) => {
     if (!kept.has(key)) kept.set(key, make());
     return kept.get(key);
   };
-  const load = (id, [kind, colorSpace]) => queue.add(source(`${TEXTURE_DIR}/${id}_${fileOf(compressed, id, kind)}`, colorSpace));
+  const load = (id, [kind, colorSpace]) => queue.add(packed(`${TEXTURE_DIR}/${id}_${fileOf(compressed, id, kind)}`, colorSpace));
   return Object.freeze({
     set: (id) => keep(id, () => Object.freeze(Object.fromEntries(Object.entries(SLOTS).map(([slot, kind]) => [slot, load(id, kind)])))),
-    files: (urls) => Object.fromEntries(Object.entries(urls).map(([slot, url]) => [slot, keep(`${slot === "map" ? "map" : "data"}:${url}`, () => queue.add(source(url, SLOTS[slot][1])))])),
+    files: (urls) => Object.fromEntries(Object.entries(urls).map(([slot, url]) => [slot, keep(`${slot === "map" ? "map" : "data"}:${url}`, () => queue.add(sourceOf(url)(url, SLOTS[slot][1])))])),
     single: (url) => keep(url, () => Object.assign(queue.add(plain(url, THREE.SRGBColorSpace)), { wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping })),
     tiled: (url) => keep(url, () => queue.add(plain(url, THREE.NoColorSpace))),
     stack: (spec) => keep(spec.color, () => queue.add(stackSource(spec, anisotropy))),

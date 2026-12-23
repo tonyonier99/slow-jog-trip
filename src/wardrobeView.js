@@ -1,6 +1,7 @@
 import { CLOSET, GEAR } from "./closet/closetConfig.js";
 import { PEOPLE } from "./config.js";
 import { tonesOf } from "./people/carryConfig.js";
+import { halvesOf } from "./people/persona.js";
 import { wearable } from "./people/tint.js";
 
 const { labels, colors: palette, names, original } = PEOPLE.tint;
@@ -68,12 +69,13 @@ function wearRow(part, look, chosen, onPaint) {
 }
 
 function choiceRow(items, selected, onPick) {
-  return grid(items.map(({ id, label }) => {
+  return grid(items.map(({ id, label, disabled }) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
     button.classList.toggle("selected", id === selected);
     button.setAttribute("aria-pressed", String(id === selected));
+    button.disabled = Boolean(disabled);
     button.addEventListener("click", () => onPick(id));
     return button;
   }), "choices");
@@ -85,18 +87,34 @@ function heading(text) {
   return title;
 }
 
+function racksOf({ look, outfit }, { pieces, wholes }) {
+  const mine = (items) => (items ?? []).filter((item) => item.gender === look.gender);
+  const halves = halvesOf(outfit.clothes, pieces);
+  const split = new Set(mine(pieces?.tops).map(({ id }) => id));
+  return {
+    top: { items: mine(pieces?.tops), folder: CLOSET.topThumb, chosen: halves?.top.id, shape: "looks halves", pick: "top" },
+    low: { items: halves ? mine(pieces.lows).filter(({ id }) => halves.top.lows.includes(id)) : [], folder: CLOSET.lowThumb, chosen: halves?.low.id, shape: "looks halves", pick: "low" },
+    whole: { items: [...mine(pieces?.bodies).filter(({ id }) => !split.has(id)), ...mine(wholes)], folder: CLOSET.bodyThumb, chosen: halves ? null : outfit.clothes, shape: "looks", pick: "clothes" },
+  };
+}
+
+function racksOn(tab, { state, parts, act, onTrouble }) {
+  const racks = racksOf(state, parts);
+  return Object.entries(CLOSET.racks).filter(([name, rack]) => rack.tab === tab && racks[name].items.length > 0).flatMap(([name, { label, paints }]) => {
+    const { items, folder, chosen, shape, pick } = racks[name];
+    const cards = items.map((entry) => thumbCard({ file: entry.thumb ?? `${folder}${entry.id}.jpg`, label: entry.label, shown: true }, entry.id === chosen, () => act[pick](entry.id), onTrouble));
+    const rows = chosen ? wearable(state.look).filter((part) => paints.includes(part)).map((part) => wearRow(part, state.look, state.colors[part], act.paint)) : [];
+    return [...(label ? [heading(label)] : []), grid(cards, shape), grid(rows, "wear")];
+  });
+}
+
 const views = Object.freeze({
   face({ state, parts, act, onTrouble }) {
     const faces = (parts.pieces?.faces ?? []).filter((face) => face.gender === state.look.gender);
     return [grid(faces.map((face, index) => thumbCard({ file: `${CLOSET.faceThumb}${face.id}.jpg`, label: `第 ${index + 1} 款` }, face.id === state.outfit.face, () => act.face(face.id), onTrouble)), "looks faces")];
   },
-  clothes({ state, parts, act, onTrouble }) {
-    const { gender } = state.look;
-    const mine = [...(parts.pieces?.bodies ?? []), ...parts.wholes].filter((entry) => entry.gender === gender);
-    const cards = mine.map((entry) => thumbCard({ file: entry.thumb ?? `${CLOSET.bodyThumb}${entry.id}.jpg`, label: entry.label, shown: true }, entry.id === state.outfit.clothes, () => act.clothes(entry.id), onTrouble));
-    const rows = wearable(state.look).map((part) => wearRow(part, state.look, state.colors[part], act.paint));
-    return [grid(cards, "looks"), grid(rows, "wear")];
-  },
+  top: (shown) => racksOn("top", shown),
+  low: (shown) => racksOn("low", shown),
   gear({ state, act }) {
     return Object.entries(GEAR).flatMap(([slot, { label, sayNone, items }]) => {
       const worn = state.outfit.gear[slot];
@@ -110,7 +128,8 @@ const views = Object.freeze({
 
 export function drawCloset({ state, parts, tab, act, onTrouble }) {
   document.getElementById("closet-genders").replaceChildren(...choiceRow(CLOSET.genders, state.look.gender, act.gender).childNodes);
-  document.getElementById("closet-tabs").replaceChildren(...choiceRow(CLOSET.tabs, tab, act.tab).childNodes);
+  const whole = !halvesOf(state.outfit.clothes, parts.pieces);
+  document.getElementById("closet-tabs").replaceChildren(...choiceRow(CLOSET.tabs.map((item) => ({ ...item, disabled: whole && item.id === CLOSET.racks.low.tab })), tab, act.tab).childNodes);
   const page = document.getElementById("closet-page");
   const strips = () => [...page.querySelectorAll(".looks")];
   const scrolled = page.dataset.tab === tab ? strips().map((strip) => strip.scrollLeft) : [];

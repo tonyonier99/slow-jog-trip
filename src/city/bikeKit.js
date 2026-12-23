@@ -26,7 +26,7 @@ vLook = uv;`);
   return material;
 }
 
-const loadKit = () => {
+export const loadKit = () => {
   shared.kit ??= loadVehicleMeshes(BIKES.file).then((meshes) => ({ meshes, material: bikeMaterial() }));
   return shared.kit;
 };

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
-import { QUALITY } from "../quality.js";
+import { QUALITY, smallerPath } from "../quality.js";
 import { CITY_BARK, loadBarkTextures, smoothBark } from "./barkLook.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
@@ -42,7 +42,7 @@ async function loadMeshes(folder) {
 }
 
 const SHARP = CITY.sharpImpostor?.qualities.includes(QUALITY.id) ? CITY.sharpImpostor : null;
-const sharpFile = (id, manifest) => (SHARP?.kits.includes(id) ? SHARP.file : QUALITY.id !== "low" && manifest.sharp);
+const sharpFile = (id, manifest) => (SHARP?.kits.includes(id) ? SHARP.file : QUALITY.id !== "low" && !QUALITY.lean && manifest.sharp);
 const farFiles = (id, manifest) => (sharpFile(id, manifest) ? { ...FAR_FILES, impostor: sharpFile(id, manifest) } : FAR_FILES);
 
 const ownBark = ({ triangles, solidBark }) => triangles.bark > 0 && !solidBark && !CITY_BARK;
@@ -52,7 +52,7 @@ function filesFor(id, manifest, withMesh) {
   const bark = ownBark(manifest) ? { bark: MESH_FILES.bark, barkNormal: MESH_FILES.barkNormal } : {};
   const shelf = `../${manifest.leaves ?? id}`;
   const relief = manifest.leafNormal ? { leavesNormal: `${shelf}/${LEAF_NORMAL}` } : {};
-  return { ...farFiles(id, manifest), leaves: `${shelf}/${MESH_FILES.leaves}`, ...relief, ...bark };
+  return { ...farFiles(id, manifest), leaves: smallerPath(`${shelf}/${MESH_FILES.leaves}`, "atlas"), ...relief, ...bark };
 }
 
 async function loadKit(id, withMesh) {

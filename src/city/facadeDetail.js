@@ -23,6 +23,7 @@ import { pushRooftop } from "./rooftopKit.js";
 import { liftMarked, markOf, storeyLift } from "./storeyLift.js";
 import { edgeOpening, isBlankEdge } from "./edgeWindows.js";
 import { pushCampusModels } from "./campusModels.js";
+import { pushOldTown } from "./oldTownKit.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -275,6 +276,7 @@ function pushPlainBuilding(buffers, building) {
   if (building.district?.roofKit !== false) pushPipe(buffers, building);
   pushExtras(buffers, building, traits.balcony);
   pushRoofKit(buffers, building, traits.share);
+  if (FULL && buffers.kit && building.named?.oldTown) pushOldTown(buffers.kit, building);
 }
 
 const inside = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;

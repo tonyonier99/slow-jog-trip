@@ -54,6 +54,7 @@ import { loadPieces } from "../people/dollCast.js";
 import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
+import { createTrafficScene } from "../traffic/trafficScene.js";
 import { buildBeach } from "./beach.js";
 import { buildSiteExtras, extraGlows } from "./qijiaochuanExtras.js";
 import { buildCanals } from "./canals.js";
@@ -458,7 +459,10 @@ export async function createCity(container, report, startHint = null) {
   const people = createPeople(scene, prepared, troupe, report, { probe: collision.probe, river: Boolean(river) });
   const crowd = world.market ? createMarketCrowd(world.market.look, world.market.stalls, world.market.ways, collision, troupe, (list) => people.pedestrians.setExtra("market", list)) : null;
   if (crowd) scene.add(crowd.group);
+  const sight = createPeopleSight(camera);
+  const traffic = createTrafficScene({ scene, plan, collision, textures, sight, warm, report });
   const marketTime = (timeId) => {
+    traffic.setNight(TIMES[timeId].windows);
     people.pedestrians.setNight(TIMES[timeId].windows);
     world.market?.setTime(TIMES[timeId].windows);
     crowd?.setOpen(world.market?.isOpen() ?? false);
@@ -470,7 +474,6 @@ export async function createCity(container, report, startHint = null) {
   const refreshInstances = ringRefresher(scene);
   const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] }, tourRoute);
   const aim = createChaseCamera(camera, collision.probe);
-  const sight = createPeopleSight(camera);
   const pace = createPace(renderer, composer);
   const movers = new Set(world.venue?.movers ?? []);
   const still = [...world.parts, ...(groundDress ? [groundDress] : [])].filter((part) => !movers.has(part));
@@ -496,7 +499,8 @@ export async function createCity(container, report, startHint = null) {
     drawTags(showTags, camera, people.remotes, body, crown);
     const castingSun = sun.castShadow ? sunOffset : null;
     sight.follow(castingSun);
-    people.pedestrians.update(player, body.dt, sight);
+    people.pedestrians.update(player, body.dt, sight, traffic);
+    traffic.update(player, body.dt, [player, ...body.others, ...people.pedestrians.spots()]);
     crowd?.update(player, body.dt, sight);
     world.market?.follow(player);
     const { blows, bumps } = world.venue?.update(player, body.dt, hands, body.arms, sight) ?? QUIET_FIELD;
@@ -513,12 +517,12 @@ export async function createCity(container, report, startHint = null) {
     pace.steer(body);
     composer.render();
     pace.end();
-    return { handsOnScreen, blows, bumps };
+    return { handsOnScreen, blows, bumps, cars: traffic.heard(player) };
   }
 
   return {
     start: world.venue?.start ?? preferredStart(collision) ?? findStart(plan, collision),
-    resolveMove: collision.resolveMove,
+    resolveMove: traffic.resolveMove,
     isWalkable: collision.isWalkable,
     render,
     qualityNote: pace.note,

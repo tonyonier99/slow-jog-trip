@@ -125,7 +125,7 @@ const closed = (...points) => Object.freeze([...points, points[0]].map(([x, z]) 
 export const TRACK_STREET_NAMES = Object.freeze({ darkGrey: "民權路對面深灰樓", tealGlass: "民權五街藍綠玻璃樓", coastWhite: "海岸路白色玻璃樓", coastHotel: "海岸路旅館主樓", renaiNorth: "仁愛樓北段", lanePink: "民權九街2巷粉紅樓", laneEast: "民權九街2巷東側粉紅樓" });
 export const TRACK_STREET_ADDITIONS = Object.freeze([
   Object.freeze({ name: TRACK_STREET_NAMES.darkGrey, use: "yes", levels: QUALITY.id === "low" ? 2 : 3, ring: closed([-51.2, -117.7], [-89.5, -68.9], [-100.5, -77.5], [-62.2, -126.3]) }),
-  Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 3, ring: closed([-98.9, 85.5], [-71.5, 107.3], [-78.2, 115.7], [-105.6, 93.9]) }),
+  Object.freeze({ name: TRACK_STREET_NAMES.tealGlass, use: "yes", levels: 2, ring: closed([-99.2, 89.2], [-71.8, 111], [-76.9, 117.4], [-104.3, 95.6]) }),
   Object.freeze({ name: TRACK_STREET_NAMES.coastWhite, use: "yes", levels: 4, ring: closed([268.29, -245.67], [276.75, -240.83], [282.78, -238.66], [286.81, -244.34], [273.28, -255.48], [265.88, -247.48]) }),
   Object.freeze({ name: TRACK_STREET_NAMES.coastHotel, use: "yes", levels: 4, ring: closed([224.4, -177.02], [212.95, -187.61], [176.35, -148.05], [187.8, -137.46]) }),
   Object.freeze({ name: "和平樓", use: "school", inPlace: true, takes: closed([228.6, -288.9], [230.6, -288.9], [230.6, -286.9], [228.6, -286.9]), ring: closed([229.6, -287.9], [273.4, -255.2], [266, -247.1], [223.3, -280.4]) }),

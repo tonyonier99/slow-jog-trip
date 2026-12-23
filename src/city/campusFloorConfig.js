@@ -93,7 +93,7 @@ export const CAMPUS_FLOORS = Object.freeze({
       Object.freeze({ kind: "libLight", rect: rect(1, 214, 19.5, 284) }),
       Object.freeze({ kind: "lawnWalk", rect: rect(-196, 20, -92, 108), only: "paving" }),
       Object.freeze({ kind: "lotPaver", rect: rect(-10, 137, 89, 160), only: "lot" }),
-      Object.freeze({ kind: "redPaverFine", rect: rect(-266, 273, -180, 303), only: "lot" }),
+      Object.freeze({ kind: "redPaverFine", rect: rect(-212, 273, -180, 303), only: "lot" }),
       Object.freeze({ kind: "lotPaver", rect: rect(-271, 12.5, -255, 21), only: "paving" }),
       Object.freeze({ kind: "lotPaver", rect: rect(-274, 24, -257, 106), only: "paving" }),
       Object.freeze({ kind: "laneBrick", rect: rect(-22, 146, 93, 153.5), only: "road" }),

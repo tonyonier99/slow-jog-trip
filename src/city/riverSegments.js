@@ -75,7 +75,10 @@ function createBuilder(scene, kit, warm, report, hooks) {
   return { add: (item) => queue.push(item), advance, settled: () => Promise.all([...warming]) };
 }
 
-function createRequests(states, builder, report) {
+function createRequests(states, builder, report, retryMs) {
+  const askAgainLater = (state) => setTimeout(() => {
+    if (states.get(state.entry.id) === state) states.delete(state.entry.id);
+  }, retryMs);
   return function request(entry) {
     const state = { entry, world: null, dropped: false };
     states.set(entry.id, state);
@@ -84,7 +87,7 @@ function createRequests(states, builder, report) {
         if (!state.dropped) builder.add({ state, plan });
       },
       (error) => {
-        states.delete(entry.id);
+        askAgainLater(state);
         report(error.message);
       },
     );
@@ -109,7 +112,7 @@ export function createRiverSegments({ index, kit, scene, base, report, reach, wa
   const ready = () => [...states.values()].filter((state) => state.world);
   const collision = compositeCollision({ own: index.base.own, collision: base }, () => ready().map(({ entry, world }) => ({ own: entry.own, collision: world.collision })));
   const builder = createBuilder(scene, kit, warm, report, hooks);
-  const request = createRequests(states, builder, report);
+  const request = createRequests(states, builder, report, reach.retryMs);
   const drop = dropper(states, scene, hooks);
 
   function update(player) {

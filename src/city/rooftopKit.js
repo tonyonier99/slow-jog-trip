@@ -47,8 +47,8 @@ function pushMonoRoof(kit, frame, [s0, s1], [t0, t1], [eave, rise], look) {
   [[s0, -1], [s1, 1]].forEach(([s, sign]) => pushTiledPanel(kit, [at(s, eave, t1), at(s, eave, t0), at(s, eave + rise, t0), at(s, eave + rise, t0)], sideOf(frame, sign), look.wall, tileOf(kit, look.wallTile), [[t1, eave], [t0, eave], [t0, eave + rise], [t0, eave + rise]]));
 }
 
-function pushAddition(kit, frame, s, t, roof, seed) {
-  const { wall, rise, tints, window, frame: rim, frameDeep, windowLift: lift, windowRoom, proud, tankInset } = R.addition;
+function pushAddition(kit, frame, s, t, roof, seed, tints = R.addition.tints) {
+  const { wall, rise, window, frame: rim, frameDeep, windowLift: lift, windowRoom, proud, tankInset } = R.addition;
   const look = { wall: pickTone(tints, seed, R.salts.tint), roof: pickTone(tints, seed + 1, R.salts.tint), wallTile: tinTile(seed, R.salts.rust), roofTile: tinTile(seed + 2, R.salts.rust) };
   pushTiledSolid(kit, frame, s, [roof, roof + wall], t, look.wall, tileOf(kit, look.wallTile));
   pushMonoRoof(kit, frame, s, t, [roof + wall, rise], look);
@@ -89,7 +89,7 @@ function pushHut(kit, building, frame, roof, tank) {
   }
 }
 
-function pushUnitVariation(kit, building, edge, frame, roof, seed) {
+function pushUnitVariation(kit, building, edge, frame, roof, seed, own) {
   const units = edge.rowUnits;
   const width = edge.length / units;
   const { tin, raise, storey, raiseHeight, storeyHeight, storeySetback, gap, parapet } = R.unit;
@@ -99,7 +99,7 @@ function pushUnitVariation(kit, building, edge, frame, roof, seed) {
     const s = [unit * width + gap, (unit + 1) * width - gap];
     const back = lerp(storeySetback, hash(key, R.salts.setback));
     const deep = lerp(R.addition.deep, hash(key, R.salts.deep));
-    if (roll < tin && fits(building, frame, s, [-back - deep, -back])) pushAddition(kit, frame, s, [-back - deep, -back], roof, key);
+    if (roll < (own?.share ?? tin) && fits(building, frame, s, [-back - deep, -back])) pushAddition(kit, frame, s, [-back - deep, -back], roof, key, own?.tints);
     else if (roll < tin + raise) pushTiledBox(kit, frame, s, [roof, roof + lerp(raiseHeight, hash(key, R.salts.raise))], parapet, tone(building.tone), tileOf(kit, "paint"));
     else if (roll < tin + raise + storey && fits(building, frame, s, [-back - deep, -back])) pushTiledSolid(kit, frame, s, [roof, roof + storeyHeight], [-back - deep, -back], tone(building.tone), tileOf(kit, "paint"));
   }
@@ -112,11 +112,12 @@ export function pushRooftop(kit, building, share) {
   const edge = frontOf(building);
   const frame = frameOf(edge);
   const seed = building.index;
-  if (edge.rowUnits > 1) pushUnitVariation(kit, building, edge, frame, roof, seed);
+  const own = building.named?.rooftop;
+  if (edge.rowUnits > 1) pushUnitVariation(kit, building, edge, frame, roof, seed, own);
   else {
-    const box = hash(seed, R.salts.pick) < R.addition.share ? additionBox(building, frame, edge.length, seed) : null;
+    const box = hash(seed, R.salts.pick) < (own?.share ?? R.addition.share) ? additionBox(building, frame, edge.length, seed) : null;
     if (box) {
-      const [top, spot] = pushAddition(kit, frame, box.s, box.t, roof, seed);
+      const [top, spot] = pushAddition(kit, frame, box.s, box.t, roof, seed, own?.tints);
       if (share.tank) kitTank(kit, [spot[0], spot[2]], top);
     } else pushHut(kit, building, frame, roof, share.tank);
   }

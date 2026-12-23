@@ -5,7 +5,7 @@ const run = (wall, from, to, out = 1) => list(at(wall + out, from), at(wall + ou
 export const WENHWA = Object.freeze({
   paintSkip: list(list(-299, -110, -274, 200), list(-303, -300, -288, -114), list(-300, 200, -255, 256)),
   stallAreas: list(list(-300, 238, -262, 312)),
-  poleFree: list(list(-296, -112, -280, 145)),
+  poleFree: list(list(-296, -112, -280, 145), list(-265, 298, -257, 304)),
   scooters: list(
     run(-298.4, -106, -92.2),
     run(-298, -90, -85.4),

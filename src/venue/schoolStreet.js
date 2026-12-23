@@ -126,9 +126,10 @@ function ribbedSegment([a, b]) {
   return { sheet: [], frame: [smoothed(skin, smooth), back, ...kerb] };
 }
 
-function tinSegment([a, b], sheetKey = "tin") {
+function tinSegment([a, b], sheetKey = "tin", tall = null) {
   if (sheetKey === RIB_FENCE.sheet) return ribbedSegment([a, b]);
-  const { height, thick, curb, post: size } = TIN_FENCE;
+  const { thick, curb, post: size } = TIN_FENCE;
+  const height = tall ?? TIN_FENCE.height;
   const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
   return { sheet: [beam(sheetKey,[a[0], curb[1] + height / 2, a[1]], [b[0], curb[1] + height / 2, b[1]], [thick, height])], frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
 }
@@ -136,7 +137,7 @@ function tinSegment([a, b], sheetKey = "tin") {
 const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => palmRowOf(venueId, "fan", index)).map(([x, z]) => ({ x, z, yaw: street.palmPits.yaw }));
 
 function streetParts(venueId, street) {
-  const tins = street.tins.flatMap((fence, index) => segmentsOf(fence).map((segment) => tinSegment(segment, street.tinSheets?.[index])));
+  const tins = street.tins.flatMap((fence, index) => segmentsOf(fence).map((segment) => tinSegment(segment, street.tinSheets?.[index], street.tinHeights?.[index])));
   const pits = pitSpots(venueId, street);
   const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...(street.keepRight ?? []).flatMap(keepRightPieces), ...(street.poleBoards ?? []).flatMap(poleBoardPieces), ...streetExtras(street),...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame)];
   return { tins, pits, props };

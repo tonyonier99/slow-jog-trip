@@ -46,7 +46,7 @@ function core() {
 
 function eave() {
   const { y, out, coping } = S.eave;
-  const span = pair(-out * 0.5, LONG + out * 0.5);
+  const span = pair(-out * 0.5 - Q.wing.wide, LONG + out * 0.5);
   return [FACE.pane(span, y, out, C.eave), FACE.lid(span, y[0], [0, out], TONE.fascia, -1), FACE.pane(span, [y[1], y[1] + coping], out + 0.04, C.endDark), FACE.lid(span, y[1] + coping, [-2, out + 0.04], C.roof, 1),
     FACE.cheek(span[0], y, [0, out], C.eave, -1), FACE.cheek(span[1], y, [0, out], C.eave, 1)];
 }
@@ -91,7 +91,17 @@ function crownSide(face) {
     ...fine(cuts.map((s) => face.pane([s - 0.06, s + 0.06], glass, east - 0.1, C.north.frame)))];
 }
 
+function wing() {
+  const { wide, small, low, high } = Q.wing;
+  const levels = [...Q.sills, Q.sills[3] + Q.floor];
+  return [
+    FACE.pane([-wide, 0], [0, TOP], 0, C.end), ...endJoints(FACE, [-wide, 0], 0, TOP),
+    ...levels.flatMap((sill, row) => [...pane(FACE, small, [sill + low, sill + high], 0.03, C.glass[0], row, 1), ...FACE.ledge([small[0] - 0.1, small[1] + 0.1], [sill + high, sill + high + 0.1], [0, 0.22], C.endDark)]),
+  ];
+}
+
 export const qiuSouth = () => [
+  ...wing(),
   ...bays(), ...core(), ...eave(),
   FACE.pane([0, LONG], [0, S.base], 0.06, C.redBase), FACE.lid([0, LONG], S.base, [0, 0.06], C.redBase, 1),
   FACE.pane([0, finAt(0)], [0, TOP], 0, TONE.wall), FACE.pane([finAt(Q.bays), LONG], [0, TOP], 0, TONE.wall),

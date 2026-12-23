@@ -1,11 +1,13 @@
-import { QUALITY } from "../quality.js";
+import { QUALITY, smallerPath } from "../quality.js";
+
+const SHRINK = QUALITY.lean ? 2 : 1;
 
 export const FACADE_LOOK = Object.freeze({
   rooms: QUALITY.id === "high",
   photo: Object.freeze({
-    url: "assets/rooms/rooms.webp",
-    homes: Object.freeze({ count: 12, columns: 4, lines: 3, band: Object.freeze([1, 2560 / 3520]), pixels: 512 }),
-    shops: Object.freeze({ count: 8, picks: Object.freeze([1, 2, 3, 5, 7]), columns: 2, lines: 4, band: Object.freeze([2560 / 3520, 0]), pixels: 1024 }),
+    url: smallerPath("assets/rooms/rooms.webp", "atlas"),
+    homes: Object.freeze({ count: 12, columns: 4, lines: 3, band: Object.freeze([1, 2560 / 3520]), pixels: 512 / SHRINK }),
+    shops: Object.freeze({ count: 8, picks: Object.freeze([1, 2, 3, 5, 7]), columns: 2, lines: 4, band: Object.freeze([2560 / 3520, 0]), pixels: 1024 / SHRINK }),
     pitch: Object.freeze([-80, 70]),
     eye: 1.45,
     centre: 0.06,

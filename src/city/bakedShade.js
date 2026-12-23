@@ -65,7 +65,7 @@ function switchOn(uniforms, layout, atlas) {
 async function loadShade(config, uniforms) {
   const layout = await loadLayout(config.files.cells);
   if (!layout) return;
-  const atlas = await loadAtlas(QUALITY.id === "low" ? config.files.low : config.files.high);
+  const atlas = await loadAtlas(QUALITY.id === "low" || QUALITY.lean ? config.files.low : config.files.high);
   switchOn(uniforms, layout, atlas);
 }
 

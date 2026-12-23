@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { batchedEntries } from "./colorBatch.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const QUARTER_TURN = Math.PI / 2;
@@ -126,7 +127,7 @@ function mergedGeometry(items, material) {
 }
 
 function meshOf({ geometry, material, castShadow }) {
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(uploadOnce(geometry), material);
   mesh.castShadow = castShadow;
   mesh.receiveShadow = true;
   return mesh;

@@ -4,6 +4,7 @@ import { MESH_ONLY, leafMaterial } from "../city/plantMaterials.js";
 import { hedgeWallMaterial } from "./hedgeWall.js";
 import { LEAF_CARD_ATLAS } from "./leafCardConfig.js";
 import { CROWN } from "./zhongqinGroundsConfig.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const FULL_TURN = Math.PI * 2;
 const between = ([low, high], t) => low + (high - low) * t;
@@ -57,7 +58,7 @@ function leavesOf(crowns, kit) {
   const cards = crowns.flatMap((crown, order) => Array.from({ length: Math.round(crown.radius * crown.radius * lookOf(crown).density) }, (_, index) => cardOf(crown, index, (order + 1) * 1e4 + index)));
   const corners = [0, 1, 2, 0, 2, 3];
   const flat = (pickOf) => cards.flatMap((card) => corners.flatMap((corner) => pickOf(card, corner)));
-  const mesh = new THREE.Mesh(geometryOf({ position: flat(({ points }, corner) => points[corner]), normal: flat(({ normal }) => normal), uv: flat(({ uv }, corner) => uv[corner]), color: flat(({ color }) => color) }), leafMaterial(kit, MESH_ONLY));
+  const mesh = new THREE.Mesh(uploadOnce(geometryOf({ position: flat(({ points }, corner) => points[corner]), normal: flat(({ normal }) => normal), uv: flat(({ uv }, corner) => uv[corner]), color: flat(({ color }) => color) })), leafMaterial(kit, MESH_ONLY));
   mesh.name = "crownCards";
   return mesh;
 }

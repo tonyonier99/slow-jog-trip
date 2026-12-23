@@ -329,6 +329,6 @@ export const FIELD_LINES = Object.freeze({
 export const BRIDGE_SHADE = Object.freeze({ names: Object.freeze(["吉安溪橋"]), half: 6, feather: 3.5, extend: 4, lift: 0.03, opacity: 0.42, order: 1 });
 
 const RIVER_REACH = Object.freeze({ high: Object.freeze({ load: 420, drop: 620 }), low: Object.freeze({ load: 300, drop: 480 }) });
-export const RIVER_SEGMENTS = Object.freeze({ index: "assets/city/qijiaochuan/segments.json", ...RIVER_REACH[QUALITY.id] });
+export const RIVER_SEGMENTS = Object.freeze({ index: "assets/city/qijiaochuan/segments.json", retryMs: 4000, ...RIVER_REACH[QUALITY.id] });
 
 export const BRIDGE_PLATES = Object.freeze({ width: 0.9, height: 0.3, lift: 0.55, gap: 0.03, inset: 0.6, ground: 0xd9d6cc, ink: 0x2b2b2b, aspect: 3, roughness: 0.8, font: '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif' });

@@ -7,7 +7,7 @@ export const QIU_FACES = Object.freeze({
   north: faceOf(QIU_PLACE, "north", [0, 0]),
   south: faceOf(QIU_PLACE, "south", [0, DEEP]),
   east: faceOf(QIU_PLACE, "east", [LONG, 0]),
-  west: faceOf(QIU_PLACE, "west", [0, 0]),
+  west: faceOf(QIU_PLACE, "west", [-Q.wing.wide, 0]),
 });
 export const finAt = (index) => Q.first + index * Q.bay;
 const bayOf = (index) => pair(finAt(index), finAt(index + 1));

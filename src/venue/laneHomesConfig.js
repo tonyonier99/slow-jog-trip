@@ -79,6 +79,7 @@ const WEST_LONG = 17.75;
 const WEST_DEEP = 11.4;
 const WEST_ROWS = spans([9.1, 11], [12.5, 14.4], [15.9, 17.4]);
 const BAY_ROWS = spans([7.5, 9.5], [11, 13.1], [14.5, 16.6]);
+const BACK_ROWS = spans([7.9, 9.3], [11.4, 12.8], [14.9, 16.3]);
 const SLOT_ROWS = spans([3.2, 4.3], [5.2, 6.2], [7.9, 9.3], [11.4, 12.8], [14.9, 16.3]);
 
 export const LANE_WEST = Object.freeze({
@@ -104,7 +105,7 @@ export const LANE_WEST = Object.freeze({
     wall("laneMauve", [WEST_LONG, 0], [WEST_LONG, WEST_DEEP], [5.4, WEST_TOP], list(...BAY_ROWS.map((y) => row(y, [[0.3, 1.7], [3.6, 5.4], [7.4, 9.2]], 0.12)))),
     wall("laneMauve", [15.9, 1.2], [17.5, 1.2], [0, 5.4]),
     wall("laneMauve", [17.5, 1.2], [17.5, WEST_DEEP], [0, 5.4], list(row([1.2, 2.8], [[2, 3.8], [6, 7.8]], 0.12))),
-    wall("laneMauve", [WEST_LONG, WEST_DEEP], [0, WEST_DEEP], [0, WEST_TOP], list(...BAY_ROWS.map((y) => row(y, [[1.5, 3.3], [5, 6.8], [8.5, 10.3], [12, 13.8]], 0.2)))),
+    wall("laneMauve", [WEST_LONG, WEST_DEEP], [0, WEST_DEEP], [0, WEST_TOP], list(...BACK_ROWS.map((y) => row(y, [[2.1, 9.9]], 0.3)))),
     wall("laneMauve", [0, WEST_DEEP], [0, 0], [0, WEST_TOP], list(...BAY_ROWS.map((y) => row(y, [[1.5, 3.3], [5, 6.8]], 0.2)))),
   ),
   lids: list(

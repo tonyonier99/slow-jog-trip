@@ -24,24 +24,24 @@ function frontFor(index) {
   return C.fronts.findIndex(({ share }) => (passed += share) > roll);
 }
 
-const WHOLE = Object.freeze(["tin", "dorm"]);
-
-function namedClad(id, index) {
+function namedClad({ clad: id, cladTone, cladSide, cladToward = null }, index) {
   const front = C.fronts.findIndex((item) => item.id === id);
-  const tone = id === "tin" ? C.tinTones[Math.floor(hash(index, C.salts.tin) * C.tinTones.length)] : deep(C.fronts[front].body);
-  return Object.freeze({ wall: C.wall, tone, code: front + 1, side: null });
+  const tone = cladTone !== undefined ? deep(cladTone) : id === "tin" ? C.tinTones[Math.floor(hash(index, C.salts.tin) * C.tinTones.length)] : deep(C.fronts[front].body);
+  return Object.freeze({ wall: C.wall, tone, code: front + 1, side: typeof cladSide === "number" ? deep(cladSide) : null, toward: cladToward });
 }
 
 export function cladOf(named, index) {
   if (!ON || (named && !named.clad)) return null;
-  if (WHOLE.includes(named?.clad)) return namedClad(named.clad, index);
+  if (typeof named?.clad === "string") return namedClad(named, index);
   const front = frontFor(index);
   const tones = C.sides.tones;
   const side = hash(index, C.salts.side) < C.sides.same ? null : deep(tones[Math.floor(hash(index, C.salts.sideTone) * tones.length)]);
   return Object.freeze({ wall: C.wall, tone: deep(C.fronts[front].body), code: front + 1, side });
 }
 
-export const cladCodeOf = (clad, edge) => (!clad ? 0 : (edge.faces || edge.shop || clad.side === null ? clad.code : SIDE) * CLAD_CODE);
+const TOWARD_LEAST = 0.2;
+const looksOut = ({ toward }, { normal }) => Boolean(toward) && normal[0] * toward[0] + normal[1] * toward[1] > TOWARD_LEAST;
+export const cladCodeOf = (clad, edge) => (!clad ? 0 : (edge.faces || edge.shop || clad.side === null || looksOut(clad, edge) ? clad.code : SIDE) * CLAD_CODE);
 export const cladToneOf = (building, edge) => (building.clad && cladCodeOf(building.clad, edge) === SIDE * CLAD_CODE ? building.clad.side : building.tone);
 
 export const CLAD_KEY = ON ? `-clad${NEAR.on ? "-near" : ""}` : "";

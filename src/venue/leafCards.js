@@ -5,6 +5,7 @@ import { BOX_HEDGE } from "./campusGroundsConfig.js";
 import { overMean } from "./hedgeWall.js";
 import { HEDGE_WALL, LEAF_CARD_ATLAS, LEAF_CARD_STYLES } from "./leafCardConfig.js";
 import { PLANT_LOOK } from "../city/treeConfig.js";
+import { uploadOnce } from "../leanMemory.js";
 
 const between = ([low, high], t) => low + (high - low) * t;
 
@@ -157,7 +158,7 @@ function cardGeometry(runs) {
 }
 
 export function leafCardMesh(runs, kit, receiveShadow = false) {
-  const mesh = new THREE.Mesh(cardGeometry(runs), leafMaterial(kit, MESH_ONLY));
+  const mesh = new THREE.Mesh(uploadOnce(cardGeometry(runs)), leafMaterial(kit, MESH_ONLY));
   mesh.name = "leafCards";
   mesh.receiveShadow = receiveShadow;
   return mesh;

@@ -49,9 +49,18 @@ export function loadGear() {
 
 const OF_HEAD = Object.freeze(["cap", "bucket", "glasses"]);
 
+function bodyFit(carry, { body, top, frame }) {
+  const fit = carry.fits[DOLL.body + (top ?? body)];
+  const under = carry.fits[DOLL.body + frame];
+  if (!top || !fit || !under) return top ? undefined : fit;
+  const rise = under.skull[1] - fit.skull[1];
+  const raised = (item) => ({ ...item, y: item.y + rise });
+  return { ...fit, skull: under.skull, pack: raised(fit.pack), tote: raised(fit.tote), straps: fit.straps.map((strap) => ({ ...strap, at: strap.at.map(([x, y, z]) => [x, y + rise, z]) })) };
+}
+
 function fitsOf(carry, { id, doll }) {
   if (!doll) return carry.fits[id];
-  const [body, face] = [carry.fits[DOLL.body + doll.body], carry.fits[DOLL.face + doll.face]];
+  const [body, face] = [bodyFit(carry, doll), carry.fits[DOLL.face + doll.face]];
   if (!body || !face) return undefined;
   const [, y, z] = body.skull.map((value, axis) => value - face.skull[axis]);
   const moved = OF_HEAD.filter((item) => face[item]).map((item) => [item, { ...face[item], y: face[item].y + y, z: face[item].z + z }]);
