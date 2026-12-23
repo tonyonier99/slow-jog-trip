@@ -1,34 +1,19 @@
-import { DRESS } from "./standDressConfig.js";
-import { STAND_DETAIL } from "./standDetailConfig.js";
-import { STANDS } from "./venueKitConfig.js";
+import { FCU_STAND } from "./fcuStandConfig.js";
 import { porchFlights, sideStairSpans } from "./standPorchPlan.js";
-
-const SIDES = Object.freeze([-1, 1]);
-export function frontStairSpan(spec) {
-  const { rise, tread, inset } = DRESS.campus.frontStairs;
-  const count = Math.round(STANDS.campus.base / rise);
-  const top = spec.centre / 2 - inset;
-  return { count, top, bottom: top + count * tread };
-}
 
 const rect = (left, right, near, far) => [[left, near], [right, near], [right, far], [left, far]];
 
-function campus(spec) {
-  const { width, gap } = DRESS.campus.frontStairs;
-  const { top, bottom } = frontStairSpan(spec);
-  const ends = STAND_DETAIL.campus.stairs;
-  const end = spec.centre / 2 + spec.wing;
-  const run = ends.tread * Math.round(STANDS.campus.base / ends.rise);
-  return SIDES.flatMap((side) => [
-    rect(Math.min(side * top, side * bottom), Math.max(side * top, side * bottom), -gap - width, -gap),
-    rect(Math.min(side * end, side * (end + run)), Math.max(side * end, side * (end + run)), ends.gap, ends.gap + ends.width),
-  ]);
+// 見 docs/技術規範.md 第 9 節第 198 條「看台碰撞」：平台、外樓梯、大廳台階與屋後那一塊。
+function campus() {
+  const { balcony, frontStairs, endStairs, house, roof, depth } = FCU_STAND;
+  const flights = frontStairs.x.map(([top, foot]) => rect(Math.min(top, foot), Math.max(top, foot), ...frontStairs.z));
+  return [rect(...balcony.x, -balcony.out, 0), ...flights, rect(...endStairs.x, endStairs.z[1], 0), rect(-house.half, house.half, depth, roof.back)];
 }
 
 function county(spec) {
-  const { blue, grey } = porchFlights(spec);
+  const { flights } = porchFlights(spec);
   const sides = sideStairSpans(spec).map(({ inner, outer, near, far }) => rect(Math.min(inner, outer), Math.max(inner, outer), near, far));
-  return [...[blue, grey].map(({ top, bottom, near, far }) => rect(Math.min(top, bottom), Math.max(top, bottom), near, far)), ...sides];
+  return [...flights.map(({ top, bottom, near, far }) => rect(Math.min(top, bottom), Math.max(top, bottom), near, far)), ...sides];
 }
 
 const STYLES = Object.freeze({ campus, county });

@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { placeInstances } from "./instances.js";
 import { placeViewedPlants } from "./plantView.js";
+import { placeTieredPlants } from "./plantTiers.js";
 import { SKY } from "../street/streetConfig.js";
 import { hash } from "./planMath.js";
 import { decalGeometry, impostorGeometry, impostorMaterial } from "./plantImpostor.js";
-import { MESH_ONLY, barkMaterial, decalMaterial, fadeBand, leafMaterial } from "./plantMaterials.js";
-import { PLANT_KITS, PLANT_LOD, PLANT_LOOK, PLANT_SIZES } from "./treeConfig.js";
+import { MESH_ONLY, barkMaterial, decalMaterial, leafMaterial, swapBand } from "./plantMaterials.js";
+import { IMPOSTOR_KITS, PLANT_KITS, PLANT_LOD, PLANT_LOOK, PLANT_SIZES, PLANT_SWAP, PLANT_TIER } from "./treeConfig.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
+import { QUALITY } from "../quality.js";
 
 const WHITE = new THREE.Color(0xffffff);
 
@@ -21,6 +23,10 @@ function softTint(hex, dim = 1, leaf = 0xffffff) {
 
 const resized = (placements, factor) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * factor, tint: softTint(item.tint, item.dim, item.leaf) }));
 
+// 第 218 條「每棵不一樣」：照位置算出固定的微斜，同一種樹站一排也不會一模一樣；有支架的小樹不斜。
+const leanAt = (value, salt) => (hash(Math.round(value), salt) * 2 - 1) * PLANT_TIER.lean;
+const leaned = (item) => (item.look?.stake || item.lean ? item : { ...item, lean: PLANT_TIER.leanSalts.map((salt, axis) => leanAt(item.x * 7 + item.z * 13 + axis * 101, salt)) });
+
 function meshParts(kit, band) {
   const { bark, leaves } = kit.meshes;
   return [
@@ -29,23 +35,27 @@ function meshParts(kit, band) {
   ];
 }
 
+// 規則見 docs/技術規範.md 第 9 節第 229 條「貼片分組」：一種樹佔兩張貼圖，一次繪製最多 16 張，種類多就分批。
+const batches = (groups) => Array.from({ length: Math.ceil(groups.length / IMPOSTOR_KITS) }, (_, index) => groups.slice(index * IMPOSTOR_KITS, (index + 1) * IMPOSTOR_KITS));
+
 function impostors(kits, groups, { meshRange, far }, band) {
   const spots = groups.flatMap(({ placements }, layer) => placements.map((item) => ({ ...item, layer })));
   const piece = { geometry: impostorGeometry(kits), material: impostorMaterial(kits, band), tinted: true, loaded: true, layered: true };
-  return placeInstances([piece], spots, { range: far, from: meshRange > 0 ? band[0] : 0 });
+  return placeInstances([piece], spots, { range: far, from: Math.max(0, meshRange - PLANT_SWAP.from) });
 }
 
 function meshTier(kit, placements, band, range, { tight = false } = {}) {
+  if (SKY.shadows && kit.meshes.mid) return placeTieredPlants(kit, placements, band, range, { tight });
   if (SKY.shadows) return placeViewedPlants(meshParts(kit, band), placements, kit.manifest, range, { tight });
   return placeInstances(meshParts(kit, band), placements, { castShadow: true, range });
 }
 
 function plantSet(kits, groups, ranges) {
-  const live = groups.filter(({ placements }) => placements.length > 0);
+  const live = groups.filter(({ placements }) => placements.length > 0).map(({ id, placements }) => ({ id, placements: kits[id].manifest.sharp ? placements.map(leaned) : placements }));
   if (live.length === 0) return [];
-  const band = fadeBand(ranges.meshRange, ranges.fade);
+  const band = swapBand(ranges.meshRange);
   const meshes = ranges.meshRange > 0 ? live.map(({ id, placements }) => meshTier(kits[id], placements, band, ranges.meshRange, ranges.look)) : [];
-  return [...meshes, impostors(live.map(({ id }) => kits[id]), live, ranges, band)];
+  return [...meshes, ...batches(live).map((group) => impostors(group.map(({ id }) => kits[id]), group, ranges, band))];
 }
 
 function decals(kits, groups) {
@@ -59,7 +69,7 @@ function decals(kits, groups) {
 }
 
 // CITY.treeMeshRange 只會把近處實體樹的範圍縮小，沒設就照 PLANT_LOD.treeMesh（規則見 docs/技術規範.md 第 9 節第 103 條）。
-const treeMeshRange = () => (CITY.treeMeshRange && PLANT_LOD.treeMesh > 0 ? Math.min(PLANT_LOD.treeMesh, CITY.treeMeshRange) : PLANT_LOD.treeMesh);
+const treeMeshRange = () => (CITY.treeMeshRange && PLANT_LOD.treeMesh > 0 ? Math.min(PLANT_LOD.treeMesh, CITY.treeMeshRange * QUALITY.far.plants) : PLANT_LOD.treeMesh);
 const TREE_RANGES = () => ({ meshRange: treeMeshRange(), far: PLANT_LOD.treeFar });
 const SHRUB_RANGES = () => ({ meshRange: PLANT_LOD.shrubMesh, far: PLANT_LOD.shrubFar });
 
@@ -90,8 +100,8 @@ export function plantGrandTrees(kits, placements) {
   return [...plantSet(kits, groups, TREE_RANGES()), ...decals(kits, groups)];
 }
 
-export function plantShrubs(kits, placements, factor, meshRange = PLANT_LOD.shrubMesh, fade = undefined) {
-  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], { ...SHRUB_RANGES(), meshRange: Math.min(meshRange, PLANT_LOD.shrubMesh), fade });
+export function plantShrubs(kits, placements, factor, meshRange = PLANT_LOD.shrubMesh) {
+  return plantSet(kits, [{ id: PLANT_KITS.shrub, placements: resized(placements, factor) }], { ...SHRUB_RANGES(), meshRange: Math.min(meshRange, PLANT_LOD.shrubMesh) });
 }
 
 function modulesAlong(run) {
@@ -116,8 +126,8 @@ export function plantHedges(kits, runs) {
   return [placeInstances([leaves], modules, { castShadow: PLANT_LOD.hedgeShadow, range: PLANT_LOD.hedgeFar, shadowReach: CITY.hedgeShadowReach ?? SKY.shadowRange })];
 }
 
-export function plantWoods(kits, placements, meshRange, fade = undefined, look = undefined) {
+export function plantWoods(kits, placements, meshRange, look = undefined) {
   const ids = [...new Set(placements.map((item) => item.look.kit))].filter((id) => kits[id]);
   const groups = ids.map((id) => ({ id, placements: resized(placements.filter((item) => item.look.kit === id), PLANT_SIZES.streetScale) }));
-  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar, fade, look });
+  return plantSet(kits, groups, { meshRange, far: PLANT_LOD.treeFar, look });
 }

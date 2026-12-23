@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { CAMPUS_LINES } from "../city/campusScanConfig.js";
+import { CAMPUS_MAP } from "./campusMapConfig.js";
 import { beam, box, metricGrid, piece, plate, posed, post } from "../city/landmarkParts.js";
 import { pointsAlong, segmentsOf } from "../city/planMath.js";
 import { metricPlane } from "./chainLink.js";
@@ -126,6 +128,8 @@ export function nameWallPieces() {
 // 見 docs/技術規範.md 第 9 節第 148 條「布告欄背面」：有公告的那面，背面也是絨布板。
 function boardFace(notice) {
   const { width, height, bottom, depth } = BOARD;
+  // 見 docs/技術規範.md 第 9 節第 216 條「校區配置圖」。
+  if (!notice && CAMPUS_LINES) return [plate(CAMPUS_MAP.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012])];
   if (!notice) return [box("boardFace", [width, height, 0.01], [0, bottom, depth / 2 + 0.005])];
   return [plate(NOTICE_BOARD.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012]), box("noticeBack", [width, height, 0.01], [0, bottom, -depth / 2 - 0.005])];
 }

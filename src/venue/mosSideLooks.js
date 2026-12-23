@@ -1,3 +1,5 @@
+import { MOS_TILES } from "./mosShopLooksConfig.js";
+
 // 規則見 docs/技術規範.md 第 9 節第 164 條「第三輪」：兩側臨街面的顏色（照 A13～A24、G1 目測）。粗糙度一致，沒有貼圖的會併成一次繪製。
 const flat = (tint) => Object.freeze({ tint, roughness: 0.8, metalness: 0, weather: null });
 const smooth = (tint) => Object.freeze({ tint, roughness: 0.85, metalness: 0, weather: null, texture: "brushed_concrete", meters: 3.2, gain: 5 });
@@ -27,8 +29,18 @@ const SIDES = Object.freeze({
   mosSteel: flat(0x9aa0a3),
   mosPaveBase: flat(0x89847a),
   mosPaveLight: flat(0xaba497),
-  mosPaveDark: flat(0x6b665d),
-  mosBandFlat: flat(0x4c4a47),
+  mosBandFlat: flat(0x6a665f),
+  // 見 docs/技術規範.md 第 9 節第 224 條「顏色」。
+  mosWashed: Object.freeze({ tint: 0x968e84, roughness: 0.85, metalness: 0, weather: null, texture: "brushed_concrete", meters: 3.2, gain: 5 }),
+  mosGalv: flat(0x8b9194),
+  mosSiding: Object.freeze({ tint: 0x9f9997, roughness: 0.85, metalness: 0, weather: null, texture: "brushed_concrete", meters: 3.2, gain: 5 }),
+  mosGroove: flat(0x625b56),
+  mosNavy: flat(0x1c3a49),
+  mosSlate: flat(0x33363a),
+  mosTaupe: flat(0xa79b8d),
+  mosDarkWood: flat(0x4a3527),
+  mosToyRed: flat(0xbd1f26),
+  mosBronze: flat(0x6d5a45),
 });
 
 // 見 docs/技術規範.md 第 9 節第 164 條「第三輪」的「南北分塊」。
@@ -46,4 +58,4 @@ export const MOS_LIT = Object.freeze({ tint: 0xffecd0, roughness: 0.8, glow: 0.4
 // 見 docs/技術規範.md 第 9 節第 196 條「玻璃棚」。
 export const MOS_CAMPUS_GLASS = Object.freeze({ color: 0x9fcabd, opacity: 0.6, roughness: 0.35, metalness: 0 });
 
-export const MOS_SIDE_SHADELESS = Object.freeze([...Object.keys(MOS_SIDE_LOOK), "mosLit", "mosCampusGlass"].filter((key) => !["mosPier", "mosCampusWall", "mosBridge", "mosTile", "mosOldWall", "mosSteelPale", "mosStair"].includes(key)));
+export const MOS_SIDE_SHADELESS = Object.freeze([...Object.keys(MOS_SIDE_LOOK), "mosLit", "mosCampusGlass", "mosShopArt", "mosShopGlass", ...Object.keys(MOS_TILES)].filter((key) => !["mosPier", "mosWashed", "mosSiding", "mosCampusWall", "mosBridge", "mosTile", "mosOldWall", "mosSteelPale", "mosStair"].includes(key)));

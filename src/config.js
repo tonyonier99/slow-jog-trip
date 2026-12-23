@@ -118,9 +118,19 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "逢甲春雨塘花圃花朵：Gazania 漫射貼圖 flower_gazania_diff_1k.jpg（2026-12-19 取用，只切花朵做圖集）", author: "James Ray Cock、Jenelle van Heerden（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/flower_gazania" }),
   Object.freeze({ item: "逢甲校內長椅 Modular Street Seating（2026-12-18 取用，只留單腳、扶手、椅背支架、座板與椅背板並減面）", author: "Stuart Attenborrow（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/modular_street_seating" }),
   Object.freeze({ item: "操場與七腳川溪的材質（橡膠跑道、草地、泥土、鍍鋅鋼、漆面金屬、塑膠、擋風布、落葉、樹皮）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
-  Object.freeze({ item: "備用車輛模型 Car Kit（目前畫面上的汽車與機車都是本專案用 Blender 自製）", author: "Kenney", license: "CC0", url: "https://kenney.nl/assets/car-kit" }),
+  Object.freeze({ item: "樹葉、針葉、灌木、綠籬與爬藤的葉片 LeafSet002、004、019、022、023、024（2026-12-23 取用 2K 掃描圖，用 Blender 排成帶小枝的葉叢再拍成貼圖）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/list?q=leafset" }),
+  Object.freeze({ item: "蒲葵與椰子的葉面 LeafSet013、LeafSet030（2026-12-23 取用 2K 掃描圖，貼在自製的裂片幾何上再拍成貼圖）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/list?q=leafset" }),
+  Object.freeze({ item: "蒲葵與椰子的樹幹 palm_bark、palm_tree_bark（2026-12-23 取用 2K 漫射與法線，裁成一圈寬並排）", author: "Charlotte Baglioni、Dimitrios Savva、Rico Cilliers（Poly Haven）", license: "CC0", url: "https://polyhaven.com/textures/bark" }),
+  Object.freeze({ item: "柏油、浪板、屋瓦 Asphalt021、Asphalt031、CorrugatedSteel005、CorrugatedSteel007A、RoofingTiles012A（2026-12-23 取用 1K，重新排版合成）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
+  Object.freeze({ item: "柏油明暗、鏽與舊鐵皮 asphalt_04、rusted_shutter、rusty_corrugated_iron（2026-12-23 取用 1K，重新排版合成）", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
+  Object.freeze({ item: "逢甲校內牆面與地磚 gravel_embedded_concrete、painted_plaster_wall、concrete_wall_009、gravel_concrete、granite_tile_03、plastered_wall_03（2026-12-23 取用 1K，重新排版合成）", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
+  Object.freeze({ item: "逢甲校內牆面水漬 Leaking012A、Leaking017A（2026-12-23 取用 1K，重新排版合成）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/license" }),
+  Object.freeze({ item: "備用車輛模型 Car Kit（目前畫面上沒有用；轎車、掀背車、休旅車是本專案用 Blender 自製）", author: "Kenney", license: "CC0", url: "https://kenney.nl/assets/car-kit" }),
+  Object.freeze({ item: "一般與深色 125 速克達：TVS Jupiter Grande Scooter 掃描模型（2026-12-23 取用，抹掉廠牌字與車牌、車漆改成可上色、重新貼圖並減面）", author: "Shyam Barange（shyam11）", license: "CC BY 4.0", url: "https://sketchfab.com/3d-models/tvs-jupiter-grande-scooter-ec06d06938f24660bb244712ac82f1ad" }),
+  Object.freeze({ item: "復古圓燈速克達：vroom..vroom..（2026-12-23 取用，換材質、減面並加上車牌）", author: "AK（skaf13）", license: "CC BY 4.0", url: "https://sketchfab.com/3d-models/vroomvroom-4210c0c20788480e9fe0d95643c386b4" }),
+  Object.freeze({ item: "小貨車的駕駛室與底盤：suzuki carry 2019（2026-12-23 取用，去掉標誌、換材質、減面並拉長後段，貨斗自製）", author: "Designuel", license: "CC BY 4.0", url: "https://sketchfab.com/3d-models/suzuki-carry-2019-b0b1956002d04f06ad972151ef82a13c" }),
   Object.freeze({ item: "音樂 Surf Shimmy（已轉檔，播放速度隨步頻調整）", author: "Kevin MacLeod（incompetech.com）", license: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }),
-  Object.freeze({ item: "環境音（已裁剪、調整音量與轉檔）：Forest、Forest and Stream #1、Countryside、Birds in the City #1／#2、Small waves and beach #2、Campaign Morning、Outside Talks #1", author: "Joseph SARDIN（BigSoundBank.com）", license: "CC0", url: "https://bigsoundbank.com/licenses.html" }),
+  Object.freeze({ item: "環境音（已裁剪、調整音量與轉檔）：Forest、Forest and Stream #1、Countryside、Birds in the City #2、Small waves and beach #2、Campaign Morning、Street and Roads、Pedestrian Place、Scooter Passage", author: "Joseph SARDIN（BigSoundBank.com）", license: "CC0", url: "https://bigsoundbank.com/licenses.html" }),
   Object.freeze({ item: "人物模型 Microsoft Rocketbox Avatar Library", author: "Microsoft", license: "MIT", url: "https://github.com/microsoft/Microsoft-Rocketbox" }),
   Object.freeze({ item: "人體與手部偵測模型 MediaPipe", author: "Google", license: "Apache-2.0", url: "https://ai.google.dev/edge/mediapipe/solutions/guide" }),
   Object.freeze({ item: "中華民國國旗圖檔", author: "Wikimedia Commons", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Flag_of_the_Republic_of_China.svg" }),
@@ -130,11 +140,32 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "花蓮迪士尼牌坊前灌木上的花 FlowerSet001（2026-12-19 取用，1K 色彩與透明度合成一張再染成橘紅；第十三輪起改用下一項，檔案還在專案裡）", author: "ambientCG", license: "CC0", url: "https://ambientcg.com/view?id=FlowerSet001" }),
   Object.freeze({ item: "花蓮迪士尼主殿左側灌木上的花：Periwinkle Plant 漫射貼圖 periwinkle_plant_diff_2k.jpg（2026-12-19 取用，只切兩朵五瓣花、黑底去背、染成橘色做圖集）", author: "Amal Kumar（Poly Haven）", license: "CC0", url: "https://polyhaven.com/a/periwinkle_plant" }),
   Object.freeze({ item: "花蓮迪士尼坡腳灌木上的仙丹花：Wikimedia Commons「File:Ixora coccinea 3.jpg」（2026-12-19 取用，只依顏色去背、切成一簇花球做圖集）", author: "Stickpen", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Ixora_coccinea_3.jpg" }),
+  Object.freeze({ item: "花蓮迪士尼沿路灌木、蕨類、枯枝與落葉 searsia_lucida、pine_sapling_small、anthurium_botany_01、pachira_aquatica_01、nettle_plant、weed_plant_02、shrub_01、shrub_04、fern_02、grass_medium_02、dry_branches_medium_01、rock_moss_set_01（2026-12-23 取用 2K 模型，重新烘成圖集）", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/license" }),
   Object.freeze({ item: "花蓮迪士尼流暢版近處樹的高解析貼片圖：Island Tree 01／02、Jacaranda Tree、Tree Small 02 等原本的樹模型重新烘成每格 512 再縮成 384（2026-12-19 取用 1K 模型）", author: "Poly Haven", license: "CC0", url: "https://polyhaven.com/models/trees" }),
   Object.freeze({ item: "香蕉葉貼圖 Tropical Environment Pack v2.0", author: "3 Tier Digital Studios（Ron Kapaun）", license: "CC0", url: "https://opengameart.org/content/3td-tropical-environment-pack-v20" }),
+  Object.freeze({ item: "招牌字型 Noto Sans TC（粗細 900、700）（assets/signs/black.woff2、plain.woff2，2026-12-22 取用，只收用得到的字）", author: "Google（Adobe 思源黑體）", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Noto+Sans+TC" }),
+  Object.freeze({ item: "招牌字型 Noto Serif TC（粗細 900）（assets/signs/song.woff2，2026-12-22 取用，只收用得到的字）", author: "Google（Adobe 思源宋體）", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Noto+Serif+TC" }),
+  Object.freeze({ item: "招牌字型 LXGW WenKai TC 霞鶩文楷（assets/signs/kai.woff2，2026-12-22 取用，只收用得到的字）", author: "LXGW", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/LXGW+WenKai+TC" }),
+  Object.freeze({ item: "招牌字型 Chiron GoRound TC 昭源環方（assets/signs/round.woff2，2026-12-22 取用，只收用得到的字）", author: "Tamcy", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Chiron+GoRound+TC" }),
+  Object.freeze({ item: "招牌字型 Huninn 粉圓體（assets/signs/soft.woff2，2026-12-22 取用，只收用得到的字）", author: "justfont", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Huninn" }),
+  Object.freeze({ item: "招牌字型 Iansui 芫荽（assets/signs/hand.woff2，2026-12-22 取用，只收用得到的字）", author: "But Ko", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Iansui" }),
+  Object.freeze({ item: "招牌字型 WDXL Lubrifont TC（assets/signs/retro.woff2，2026-12-22 取用，只收用得到的字）", author: "NightFurySL2001", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/WDXL+Lubrifont+TC" }),
+  Object.freeze({ item: "招牌字型 LXGW Marker Gothic（assets/signs/marker.woff2，2026-12-22 取用，只收用得到的字）", author: "LXGW", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/LXGW+Marker+Gothic" }),
+  Object.freeze({ item: "招牌字型 Dela Gothic One（assets/signs/heavy.woff2，2026-12-22 取用，只收用得到的字）", author: "artakana", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Dela+Gothic+One" }),
+  Object.freeze({ item: "招牌字型 Yuji Boku（assets/signs/brush.woff2，2026-12-22 取用，只收用得到的字）", author: "Kinuta Font Factory", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Yuji+Boku" }),
+  Object.freeze({ item: "招牌字型 Potta One（assets/signs/pop.woff2，2026-12-22 取用，只收用得到的字）", author: "Font Zone 108", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Potta+One" }),
+  Object.freeze({ item: "招牌字型 Reggae One（assets/signs/rough.woff2，2026-12-22 取用，只收用得到的字）", author: "Fontworks Inc.", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Reggae+One" }),
+  Object.freeze({ item: "招牌字型 Bebas Neue（assets/signs/latin.woff2，2026-12-22 取用，只收用得到的字）", author: "Ryoichi Tsunekawa", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Bebas+Neue" }),
+  Object.freeze({ item: "招牌字型 Pacifico（assets/signs/script.woff2，2026-12-22 取用，只收用得到的字）", author: "Vernon Adams、Jacques Le Bailly、Botjo Nikoltchev、Ani Petrova", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Pacifico" }),
+  Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:Korean fried chicken 240206.jpg」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Startandstar", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_240206.jpg" }),
+  Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:Beef Noodle Soup (braised beef shank, mustard greens, baby bok choy) July 2023.JPG」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Benoît Prieur", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Beef_Noodle_Soup_(braised_beef_shank,_mustard_greens,_baby_bok_choy)_July_2023.JPG" }),
+  Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:Thai style peanut fried rice.jpg」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Mvolz", license: "公有領域", url: "https://commons.wikimedia.org/wiki/File:Thai_style_peanut_fried_rice.jpg" }),
+  Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:半筋半肉麵.jpg」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Onthewings", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:%E5%8D%8A%E7%AD%8B%E5%8D%8A%E8%82%89%E9%BA%B5.jpg" }),
+  Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:Iced latte - Trading Post Coffee Roasters 2024-06-21.jpg」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Onthewings", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Iced_latte_-_Trading_Post_Coffee_Roasters_2024-06-21.jpg" }),
+  Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:Neary Khmer, 2018-01-02 (012).jpg」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Khanomsotsai", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Neary_Khmer,_2018-01-02_(012).jpg" }),
 ]);
 
-export const LOADING = Object.freeze({ refreshMs: 500, expectedMB: Object.freeze({ low: 11, high: 42 }), maxPercent: 99, estimateFromShare: 0.1, estimateAfterSeconds: 3, roundAbove: 10, roundTo: 5 });
+export const LOADING = Object.freeze({ refreshMs: 500, askMs: 30, expectedMB: Object.freeze({ low: 15, high: 44 }), maxPercent: 99, estimateFromShare: 0.1, estimateAfterSeconds: 3, roundAbove: 10, roundTo: 5 });
 
 export const PEOPLE = Object.freeze({
   folder: "assets/people/",
@@ -185,7 +216,7 @@ export const PEOPLE = Object.freeze({
 });
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
-export const PEOPLE_FAR = Object.freeze({ tiers: Object.freeze(["high"]), fade: Object.freeze([26, 31]), margin: 1, cell: 0.035, uvCell: 0.08, alphaTest: 0.35, height: 1.9, bodyRadius: 1.2, seenRadius: 2.4, lift: 0.9 });
+export const PEOPLE_FAR = Object.freeze({ tiers: Object.freeze(["high"]), fade: Object.freeze([26, 31]), always: Object.freeze([-3, -2]), margin: 1, cell: 0.035, uvCell: 0.08, alphaTest: 0.35, height: 1.9, bodyRadius: 1.2, seenRadius: 2.4, lift: 0.9 });
 
 export const PEDESTRIANS = Object.freeze({ count: 14, pace: Object.freeze([0.95, 1.45]), spawnNear: 18, spawnFar: 75, despawn: 95, tries: 12, minSegment: 12, edgeInset: 0.7, lookSeconds: 1, shadowWithin: 45, shadowBehind: 8 });
 
@@ -356,6 +387,24 @@ export const SESSION = Object.freeze({
     Object.freeze({ id: "distance-1", kind: "distance", meters: 1000, label: "1 公里" }),
     Object.freeze({ id: "distance-3", kind: "distance", meters: 3000, label: "3 公里" }),
   ]),
+});
+
+export const LEARNING = Object.freeze({
+  warmMs: 4000,
+  windowMs: 4000,
+  stallMs: 250,
+  costEvery: 8,
+  minCosts: 6,
+  idleShare: 0.5,
+  slowFps: 50,
+  verySlowFps: 25,
+  raise: Object.freeze({
+    eco: Object.freeze({ fps: 28, workMs: 6, costMs: 12 }),
+    low: Object.freeze({ fps: 57, workMs: 4, costMs: 10 }),
+    high: Object.freeze({ fps: 57, workMs: 7, costMs: 12 }),
+  }),
+  avoidMs: 604800000,
+  wornSeconds: 30,
 });
 
 export const HUD = Object.freeze({

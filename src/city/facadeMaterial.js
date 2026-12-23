@@ -1,8 +1,14 @@
 import * as THREE from "three";
-import { injectAfter as after } from "../shaderInject.js";
+import { injectAfter as after, injectBefore as before } from "../shaderInject.js";
 import { CITY, FACADE } from "./cityConfig.js";
 import { districtTextures } from "./districts/index.js";
 import { GLASS_METAL, GLASS_MIRROR, GLASS_MIRROR_KEY, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD, ROOM_LOOK, ROOM_VERTEX_BODY, ROOM_VERTEX_HEAD, roomGlow } from "./facadeRooms.js";
+import { FACADE_LOOK } from "./facadeLookConfig.js";
+import { CLAD_FLAT, CLAD_HEAD, CLAD_KEEP, CLAD_KEY, CLAD_TRIM, CLAD_WALL } from "./houseClad.js";
+import { nearFinished, nearHeaded, nearUniform } from "./nearSurface.js";
+import { METAL_HEAD, METAL_NEAR, metalPatch, metalUniforms } from "./metalScan.js";
+import { METAL_SCANNED } from "./metalScanConfig.js";
+import { NEAR } from "./nearSurfaceConfig.js";
 import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
 import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
 import { GRILLE } from "./facadeGrille.js";
@@ -18,6 +24,7 @@ const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => 
 const SHOP_TONES = FACADE.shopTones.map(glslColor);
 const [KNEE, CAP] = VARY_ALBEDO ?? [FACADE.albedoKnee, FACADE.albedoCap];
 
+const NEAR_WALLS = Boolean(CITY.houseClad) && NEAR.on;
 const VERTEX_HEAD = `
 uniform float uTile;
 attribute vec3 aFacade;
@@ -68,8 +75,10 @@ float vnoise(vec2 p) {
   vec2 blend = smoothstep(0.0, 1.0, fract(p));
   return mix(mix(fhash(cell), fhash(cell + vec2(1.0, 0.0)), blend.x), mix(fhash(cell + vec2(0.0, 1.0)), fhash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
 }
+${NEAR_WALLS ? METAL_HEAD : ""}
 float inside(float v, float lo, float hi) { return step(lo, v) * step(v, hi); }
 ${ROOM_FRAGMENT_HEAD}
+${CLAD_HEAD}
 ${ROW_HEAD}
 ${GROUND_FRAGMENT_HEAD}
 `;
@@ -77,9 +86,11 @@ ${GROUND_FRAGMENT_HEAD}
 // 見 docs/技術規範.md 第 9 節第 145 條「白牆直條紋」。
 export const WALL_STREAK = "0.2 * smoothstep(0.58, 0.9, streak)";
 const FRAGMENT_COLOR = `${VARY_BASE}
+${CLAD_TRIM}
 if (vFacade.x > 0.0) {
   float bays = floor(vFacade.x / ${FACADE.bay.toFixed(2)});
   ${ROW_UNIT}
+  ${CLAD_WALL}
   float storey = vWall.y / ${CITY.levelHeight.toFixed(2)};
   float storeyId = floor(storey);
   float ly = fract(storey);
@@ -110,6 +121,7 @@ if (vFacade.x > 0.0) {
     left = mix(left, 0.32, door); right = mix(right, 0.68, door); low = mix(low, 0.0, door); high = mix(high, 0.66, door);
     ${ROW_GROUND}
     float opening = inside(lx, left, right) * inside(ly, low, high);
+    facadeOpening = opening;
     ${RECESS_SHIFT}
     #if FACADE_STYLE == 2
     vec3 shopTone = SHOP_TONES[int(fhash(vec2(vSeed, 8.0)) * ${SHOP_TONES.length}.0)];
@@ -123,6 +135,8 @@ if (vFacade.x > 0.0) {
     ${GLASS_PICK}
     vec3 shutterColor = ${glslColor(FACADE.shutterTone)} * (0.8 + 0.2 * step(0.5, fract(ly * 24.0)));
     ${ROW_SHUTTER_TONE}
+    ${NEAR_WALLS && METAL_SCANNED ? `if (shutter * pane > 0.5) {${metalPatch("shutterColor", "(shutterColor / (0.8 + 0.2 * step(0.5, fract(ly * 24.0))))", "shutter", "door", "vWall")}
+    }` : ""}
     vec3 doorColor = mix(vec3(0.2, 0.16, 0.13), vec3(0.3, 0.33, 0.36), step(0.5, fhash(vec2(vSeed, 4.0))));
     vec2 paneAt = vec2((gx - left) / (right - left), (gy - low) / (high - low));
     float shelfRow = floor(paneAt.y * 5.0);
@@ -190,6 +204,7 @@ ${TRIM_WEATHER}
 {
   float wallLuma = dot(${VARY_LUMA_OF}, vec3(0.2126, 0.7152, 0.0722));
   float kept = ${KNEE.toFixed(3)} + ${(CAP - KNEE).toFixed(3)} * (1.0 - exp(-max(wallLuma - ${KNEE.toFixed(3)}, 0.0) / ${(CAP - KNEE).toFixed(3)}));
+  ${CLAD_KEEP}
   ${BRIGHT_KEEP}
   diffuseColor.rgb *= min(1.0, kept / max(wallLuma, 0.0001));
 }
@@ -209,7 +224,11 @@ function plinthOf(name) {
 const TURN = "vMapUv = vMapUv.yx;\nvNormalMapUv = vNormalMapUv.yx;\nvRoughnessMapUv = vRoughnessMapUv.yx;\n";
 const turnOf = (name) => (CITY.facadeTurn?.includes(name) ? { glsl: TURN, key: "-turn" } : { glsl: "", key: "" });
 
-function wallMaterial(textures, name, night) {
+// 見 docs/技術規範.md 第 9 節第 211 條：磁磚縫的凹凸與釉面反光。
+const NEAR_PLACED = "nearUv = vWall;\nnearShare = 1.0 - max(facadeGlass, facadeOpening);" + METAL_NEAR;
+const nearWall = (fragment) => (NEAR_WALLS ? nearFinished(nearHeaded(before(fragment, "#include <roughnessmap_fragment>", NEAR_PLACED))) : fragment);
+
+function wallMaterial(textures, name, night, rooms) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
   const tile = { value: 1 / (CITY.facadeTile?.[name] ?? FACADE.tileMeters[name] ?? FACADE.textureTile) };
   const plinth = plinthOf(name);
@@ -219,6 +238,7 @@ function wallMaterial(textures, name, night) {
   const age = houseAgeOf(name);
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = night;
+    shader.uniforms.uRooms = { value: rooms };
     shader.uniforms.uSpill = FACADE_SPILL;
     shader.uniforms.uTile = tile;
     const vertex = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <uv_vertex>", VERTEX_TILE + turn.glsl);
@@ -228,18 +248,23 @@ function wallMaterial(textures, name, night) {
     fragment = after(fragment, "#include <color_fragment>", plinth.glsl + FRAGMENT_COLOR + wear.glsl + age.glsl);
     fragment = after(fragment, "#include <roughnessmap_fragment>", GLASS_ROUGH);
     fragment = after(fragment, "#include <metalnessmap_fragment>", GLASS_METAL);
-    fragment = after(fragment, "#include <normal_fragment_maps>", GLASS_NORMAL);
-    shader.fragmentShader = after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW);
+    fragment = after(fragment, "#include <normal_fragment_maps>", CLAD_FLAT + GLASS_NORMAL);
+    shader.fragmentShader = nearWall(after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW));
+    if (NEAR_WALLS) {
+      shader.uniforms.uNearGrain = nearUniform(textures);
+      metalUniforms(shader, textures);
+    }
   };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${BRIGHT_KEY}${plinth.key}${turn.key}${GLASS_MIRROR_KEY}`;
+  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${CLAD_KEY}${BRIGHT_KEY}${plinth.key}${turn.key}${GLASS_MIRROR_KEY}`;
   return material;
 }
 
 export function createFacadeMaterials(textures) {
   const night = FACADE_NIGHT;
+  const rooms = FACADE_LOOK.rooms ? textures.single(FACADE_LOOK.photo.url) : null;
   const lookWalls = (CITY.looks ?? []).flatMap((look) => [look.wall, ...(look.walls ?? [])]).filter(Boolean);
   const names = [...new Set([...CITY.wallTextures, ...districtTextures(), ...lookWalls])];
-  const materials = Object.fromEntries(names.map((name) => [name, wallMaterial(textures, name, night)]));
+  const materials = Object.fromEntries(names.map((name) => [name, wallMaterial(textures, name, night, rooms)]));
   return {
     materials,
     setNight: (level, spill) => {

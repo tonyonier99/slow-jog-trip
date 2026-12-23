@@ -1,3 +1,5 @@
+import { WEST_MAIN_SITE, WEST_SIDE_SITES } from "./westSideSites.js";
+import { SOUTH_SITES } from "./southLaneConfig.js";
 import { GYM_PALMS } from "./palmConfig.js";
 import { GATE_EXTRAS, GROUND_SITES } from "./campusGroundsConfig.js";
 import { SCHOOL_REPLACES } from "./schoolFrontConfig.js";
@@ -12,6 +14,7 @@ import { BUSINESS_SITES } from "./businessYard.js";
 import { GONG } from "./gongHallConfig.js";
 import { GONG_GROUNDS } from "./gongGroundsConfig.js";
 import { GONG_SITES } from "./gongHallPlan.js";
+import { NORTH_SITES } from "./northSideConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const at = (x, z) => Object.freeze([x, z]);
@@ -91,7 +94,7 @@ export const BOLLARD = Object.freeze({
 });
 
 const NONE = Object.freeze([]);
-export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads", "daises", "edgings", "drains", "joints", "pits", "walls", "hipKiosks", "westGates", "recHalls", "cubes", "eastGates", "renyanYards", "renyanLanes", "gardens", "gongHalls"]);
+export const SITE_KINDS = Object.freeze(["pylons", "drums", "booths", "slides", "bollards", "aprons", "entrances", "porches", "nameWalls", "boards", "screens", "stones", "planters", "routes", "pavings", "floods", "lights", "hedges", "plates", "ponds", "pavilions", "boxJunctions", "slabGrids", "lakeDress", "parkings", "lawnDress", "bounds", "mosGates", "kiosks", "frames", "mirrors", "benches", "bins", "pots", "lamps", "treeRings", "studs", "posts", "stops", "edgeStops", "solids", "stepPads", "daises", "edgings", "drains", "joints", "pits", "walls", "westGates", "recHalls", "cubes", "eastGates", "renyanYards", "renyanLanes", "gardens", "gongHalls", "lawnParks", "northSides", "southLanes"]);
 // 見 docs/技術規範.md 第 9 節第 136 條：rise 是整組零件往上抬的高度（站在抬高平台上的那一組），沒寫是 0。
 const site = (parts) => Object.freeze({ ...Object.fromEntries(SITE_KINDS.map((kind) => [kind, NONE])), view: null, rise: 0, ...parts });
 
@@ -103,22 +106,19 @@ export const CAMPUS_GATES = Object.freeze({
     palms: GYM_PALMS,
     sites: Object.freeze([
       site({
-        pylons: Object.freeze([Object.freeze({ at: at(-269.6, 223.3), yaw: WEST })]),
-        booths: Object.freeze([Object.freeze({ at: at(-266.1, 243.1), yaw: WEST, style: "west" })]),
-        // 見 docs/技術規範.md 第 9 節第 172 條「路面」。
-        westGates: Object.freeze([Object.freeze({ at: at(-277, 233) })]),
+        // 見 docs/技術規範.md 第 9 節第 172 條、第 205 條「西側零件」。
         ...GATE_EXTRAS.fengchia.west,
+        ...WEST_MAIN_SITE,
       }),
       site({
-        booths: Object.freeze([Object.freeze({ at: at(-93.5, -106.3), yaw: NORTH })]),
         slides: Object.freeze([Object.freeze({ from: at(-109.8, -106.9), to: at(-103.9, -106.9) })]),
-        bollards: Object.freeze([Object.freeze({ from: at(-97.6, -110.7), to: at(-88.4, -110.7), count: 6 })]),
         ...GATE_EXTRAS.fengchia.north,
       }),
       ...GROUND_SITES.fengchia.map(site),
       ...BOUND_SITES.fengchia.map(site),
       ...OUTER_WALL_SITES.fengchia.map(site),
       ...EAST_SITES.map(site),
+      ...WEST_SIDE_SITES.map(site),
       ...PLAZA_SITES.fengchia.map(site),
       ...EDGING_SITES.map(site),
       // 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
@@ -126,6 +126,10 @@ export const CAMPUS_GATES = Object.freeze({
       ...BUSINESS_SITES.map(site),
       // 見 docs/技術規範.md 第 9 節第 194 條「共善樓專屬建模」。
       ...GONG_SITES.map(site),
+      // 見 docs/技術規範.md 第 9 節第 206 條「逢甲北門與西安街」。
+      ...NORTH_SITES.map(site),
+      // 見 docs/技術規範.md 第 9 節第 203 條。
+      ...SOUTH_SITES.map(site),
     ]),
   }),
   meilun: Object.freeze({

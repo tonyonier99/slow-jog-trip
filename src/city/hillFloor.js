@@ -46,9 +46,12 @@ function body(F) {
 }`;
 }
 
+// spec.own：見 docs/技術規範.md 第 9 節第 214 條「第二輪：地面著色共用」（數字寫死在著色程式裡，同一張地圖有兩種 floor 時快取鍵要帶設定；沒設照舊共用）。
+const floorKey = (spec) => (spec.own ? `hill-floor:${JSON.stringify(spec)}` : "hill-floor");
+
 export function withHillFloor(material, spec, textures) {
   const maps = Object.fromEntries(LAYERS.map((layer) => [sampler(layer), textures.set(spec[layer].texture).map]));
-  return extendShader(material, "hill-floor", (shader) => {
+  return extendShader(material, floorKey(spec), (shader) => {
     Object.entries(maps).forEach(([name, map]) => { shader.uniforms[name] = { value: map }; });
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "varying vec2 vFloorXZ;"), "#include <begin_vertex>", "vFloorXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");
     const uniforms = Object.keys(maps).map((name) => `uniform sampler2D ${name};`).join("\n");

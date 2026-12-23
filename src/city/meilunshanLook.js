@@ -231,6 +231,8 @@ export const XINXING_SOUTH = Object.freeze({
   shedLevels: Object.freeze([1, 1]),
   shedWalls: Object.freeze(["corrugated_iron"]),
   shedRise: 1.0,
+  // F1、F2、E6 的鐵皮屋是素面浪板，沒有外露直條：見 docs/技術規範.md 第 9 節第 217 條。
+  wallRibs: false,
   tins: Object.freeze([tin(0x3f6f9e, 0x5f86ac, [0xcdd2d4, 0xc4cacd, 0xbcc4c9]), tin(0x8e4a35, 0xa0583f, [0xd8d0bf, 0xc9bfae, 0xd2c4b0]), tin(0x6f8780, 0x8aa098, [0xd2dbd6, 0xc3ccc6, 0xdfe4e0]), tin(0x4e5a58, 0x66726f, [0xb9bfc2, 0xaeb4b6, 0xc4c8c6]), tin(0xa7abad, 0xb7bbbd, [0xc9cbc8, 0xbfc2c2, 0xcfccc3])]),
   homeLevels: Object.freeze([1, 2]),
   homeWalls: Object.freeze(["white_stucco_02", "beige_wall_001", "tw_small_tile", "rectangular_facade_tiles"]),

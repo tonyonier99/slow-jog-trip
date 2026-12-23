@@ -43,6 +43,16 @@ export function runsOf(items, test) {
   return runs.filter((run) => run.length > 0);
 }
 
+// 見 docs/技術規範.md 第 9 節第 215 條「第二輪」：同一直線上首尾相接的小段接成一段，樣子不變、三角形少。
+const JOIN_GAP = 0.001;
+const touching = (last, next) => last.dir[0] === next.dir[0] && last.dir[1] === next.dir[1] && Math.hypot(last.b[0] - next.a[0], last.b[1] - next.a[1]) < JOIN_GAP;
+export const joinedRuns = (pieces) =>
+  pieces.reduce((runs, piece) => {
+    const last = runs.at(-1);
+    if (!last || !touching(last, piece)) return [...runs, piece];
+    return [...runs.slice(0, -1), { ...last, b: piece.b, mid: [(last.a[0] + piece.b[0]) / 2, (last.a[1] + piece.b[1]) / 2] }];
+  }, []);
+
 export function offsetPieces(line, offset, step) {
   const pieces = [];
   for (let index = 1; index < line.length; index += 1) {

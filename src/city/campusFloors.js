@@ -3,14 +3,21 @@ import * as THREE from "three";
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { CITY } from "./cityConfig.js";
 import { FLOOR_KINDS } from "./campusFloorConfig.js";
+import { LINE_GLSL, facing, nearFinished, nearHeaded, nearUniform } from "./nearSurface.js";
+import { CAMPUS_LINES, CAMPUS_SCAN, CAMPUS_SCANNED } from "./campusScanConfig.js";
+import { NEAR } from "./nearSurfaceConfig.js";
 
 const f = (value) => Number(value).toFixed(4);
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 
-const HEAD = `
+const FOOT = CAMPUS_LINES ? "vec2" : "float";
+const HEAD = `${LINE_GLSL}
 varying vec3 vCfPos;
 varying float vCfUp;
 uniform sampler2D cfGrain;
+vec2 cfOff = vec2(0.0);
+vec2 cfHalf = vec2(1.0);
+${FOOT} cfPixel = ${FOOT}(0.0);
 float cfHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cfNoise(vec2 p) {
   vec2 c = floor(p);
@@ -20,12 +27,16 @@ float cfNoise(vec2 p) {
 vec3 cfGrid(vec2 p, vec2 size) {
   vec2 q = p / size;
   vec2 l = fract(q) * size;
+  cfHalf = size * 0.5;
+  cfOff = l - cfHalf;
   return vec3(floor(q), min(min(l.x, size.x - l.x), min(l.y, size.y - l.y)));
 }
 vec3 cfRun(vec2 p, vec2 size) {
   float row = floor(p.y / size.y);
   float x = p.x / size.x + 0.5 * mod(row, 2.0);
   vec2 l = vec2(fract(x) * size.x, fract(p.y / size.y) * size.y);
+  cfHalf = size * 0.5;
+  cfOff = l - cfHalf;
   return vec3(floor(x), row, min(min(l.x, size.x - l.x), min(l.y, size.y - l.y)));
 }
 vec3 cfHerring(vec2 p, float unit) {
@@ -36,6 +47,8 @@ vec3 cfHerring(vec2 p, float unit) {
   vec2 start = m < 0.5 ? c : m < 1.5 ? c - vec2(1.0, 0.0) : m < 2.5 ? c - vec2(0.0, 1.0) : c;
   vec2 l = m < 1.5 ? vec2(fr.x + m, fr.y) : vec2(fr.x, fr.y + (m < 2.5 ? 1.0 : 0.0));
   vec2 span = m < 1.5 ? vec2(2.0, 1.0) : vec2(1.0, 2.0);
+  cfHalf = span * unit * 0.5;
+  cfOff = l * unit - cfHalf;
   return vec3(start, min(min(l.x, span.x - l.x), min(l.y, span.y - l.y)) * unit);
 }
 float cfLine(float dist, float width, float aa) {
@@ -104,25 +117,75 @@ function crackCode({ cracks }) {
   }`;
 }
 
+// 見 docs/技術規範.md 第 9 節第 216 條「地磚」：cluster 是整塊換過的方塊補丁（邊長、占比、顏色）；沒設照舊。
+const clusterCode = ({ cluster }) => (cluster ? `col = mix(col, ${v3(cluster.color)} * mix(0.86, 1.1, cfHash(cell.xy + 3.3)), step(cfHash(floor(wp / ${f(cluster.meters)}) + 9.1), ${f(cluster.share)}));` : "");
+
 const fieldCode = ({ field }) => (field ? `col *= mod(floor(wp.x / ${f(field.cell)}) + floor(wp.y / ${f(field.cell)}), 2.0) < 0.5 ? ${f(field.dark)} : 1.0;` : "");
 
+// 見 docs/技術規範.md 第 9 節第 210 條：磚縫凹下去、每塊微微歪、邊緣積灰、每塊的顆粒不同。
+function nearPaver(spec) {
+  if (!NEAR.on) return "";
+  const { bevel, groove, tilt, soot, reach, rough, tone, depth } = NEAR.paver;
+  return `${spec.axis === "z" ? "cfOff = cfOff.yx;\n  cfHalf = cfHalf.yx;\n  " : ""}nearGroove(cfOff, cfHalf, ${f(spec.joint.width)}, ${f(bevel)}, ${f(groove)}, ${f(tilt)}, cell.xy, cfPixel);
+  nearGrit = vec2(${f(tone)}, ${f(depth)});
+  nearSheen = mix(${f(rough[0])}, ${f(rough[1])}, cfHash(cell.xy + 11.7));
+  nearSheenShare = nearSeen(cfPixel, ${f(Math.min(...spec.size))});
+  col *= mix(1.0, mix(${f(1 - soot)}, 1.0, smoothstep(${f(spec.joint.width)}, ${f(spec.joint.width + reach)}, cell.z + ${f(reach * 0.5)} * (cfNoise(wp * 60.0) - 0.5))), nearSeen(cfPixel, ${f(reach)}));`;
+}
+
+// 見 docs/技術規範.md 第 9 節第 216 條「縫」「地磚」。
+const P = CAMPUS_SCAN.paver;
+const SPREAD = CAMPUS_SCANNED ? P.spread : [0.93, 1.06];
+
+function jointCode({ size, joint, axis }) {
+  const width = f(joint.width);
+  if (CAMPUS_LINES) {
+    const ragged = CAMPUS_SCANNED ? `(${width} + mix(${P.wobble.map(f).join(", ")}, cfNoise(wp * 34.0)))` : width;
+    return `vec2 seamPx = ${axis === "z" ? "cfPixel.yx" : "cfPixel"};
+  float joint = nearLines(cfHalf - abs(cfOff), 2.0 * cfHalf, ${ragged}, seamPx);`;
+  }
+  return `float jaa = aa * ${f(joint.sharp ?? 1)};
+  float joint = cfLine(cell.z, ${width}, jaa);
+  float mean = ${f((2 * joint.width) / Math.min(...size))};
+  joint = mix(joint, mean, smoothstep(0.35, 1.0, jaa / ${width}));`;
+}
+
+function seamTone({ joint: { color } }) {
+  if (CAMPUS_SCANNED) return `mix(${v3(color)} * ${f(P.seam)}, ${v3(P.moss)}, smoothstep(${P.mossFrom.map(f).join(", ")}, soilHere) * ${f(P.mossShare)})`;
+  return `${v3(color)}${NEAR.on ? ` * mix(1.0, ${f(NEAR.paver.seam)}, nearSeen(cfPixel, 0.02))` : ""}`;
+}
+
+function scannedPaver({ size, joint, axis, face }) {
+  const small = Math.min(...size);
+  const { rough } = NEAR.paver;
+  return `${axis === "z" ? "cfOff = cfOff.yx;\n  cfHalf = cfHalf.yx;\n  " : ""}nearGroove(cfOff, cfHalf, ${f(joint.width)}, ${f(P.bevel)}, ${f(P.groove)}, ${f(P.tilt * Math.min(1, P.stone / small))}, cell.xy, cfPixel);
+  ${facing(face ?? (small < P.stone ? "paver" : "granite"))}
+  nearSheen = mix(${f(rough[0])}, ${f(rough[1])}, cfHash(cell.xy + 11.7));
+  nearSheenShare = nearSeen(cfPixel, ${f(small)});
+  float soilHere = nearSheet(wp / 3.7, ${f(CAMPUS_SCAN.soil)}) * 0.6 + nearSheet(wp.yx / 9.1 + 0.4, ${f(CAMPUS_SCAN.soil)}) * 0.4;
+  col *= 1.0 + ${f(P.soil)} * (soilHere - 0.5);
+  col *= mix(1.0, mix(${f(1 - P.soot)}, 1.0, smoothstep(${f(joint.width)}, ${f(joint.width + P.reach)}, cell.z + ${f(P.reach * 0.6)} * (cfNoise(wp * 60.0) - 0.5))), nearSeen(cfPixel, ${f(P.reach)}));`;
+}
+
+// 見 docs/技術規範.md 第 9 節第 199 條「鋪面」：joint.sharp 小於 1 時磚縫看得到更遠；沒設照舊。
+// 見 docs/技術規範.md 第 9 節第 204 條「廣場」：gain 把整種鋪面再調亮，沒設照舊。
 function kindFunction(name, index, spec) {
   const [w, h] = spec.size;
   return `
 vec3 cfKind${index}(vec2 wp, float nearFade, float aa) {
   vec3 cell = ${cellOf(spec)};
   float pick = cfHash(cell.xy + ${f(index * 13.7)});
-  float toneFade = nearFade * (1.0 - smoothstep(0.2, 0.6, aa / ${f(Math.min(w, h))}));
-  vec3 col = mix(${meanTone(spec.tones)}, ${toneChain(spec.tones)}, toneFade) * mix(1.0, mix(0.93, 1.06, cfHash(cell.xy + 2.9)), toneFade);
+  float toneFade = nearFade * ${CAMPUS_LINES ? "nearWhole(cfPixel, 2.0 * cfHalf)" : `(1.0 - smoothstep(0.2, 0.6, aa / ${f(Math.min(w, h))}))`};
+  vec3 col = mix(${meanTone(spec.tones)}, ${toneChain(spec.tones)}, toneFade) * mix(1.0, mix(${SPREAD.map(f).join(", ")}, cfHash(cell.xy + 2.9)), toneFade);
   ${fieldCode(spec)}
+  ${clusterCode(spec)}
   ${checkerCode(spec)}
   ${bandCode(spec)}
-  float joint = cfLine(cell.z, ${f(spec.joint.width)}, aa);
-  float mean = ${f((2 * spec.joint.width) / Math.min(w, h))};
-  joint = mix(joint, mean, smoothstep(0.35, 1.0, aa / ${f(spec.joint.width)}));
-  col = mix(col, ${v3(spec.joint.color)}, joint);
+  ${jointCode(spec)}
+  ${CAMPUS_SCANNED ? scannedPaver(spec) : nearPaver(spec)}
+  col = mix(col, ${seamTone(spec)}, joint);
   ${crackCode(spec)}
-  return cfAlbedo * col * (1.0 + ${f(spec.grain)} * (dot(texture2D(cfGrain, wp / cfGrainMeters).rgb, vec3(0.3333)) / cfGrainMean - 1.0))
+  return cfAlbedo * col${spec.gain ? ` * ${f(spec.gain)}` : ""} * (1.0 + ${f(spec.grain)} * (dot(texture2D(cfGrain, wp / cfGrainMeters).rgb, vec3(0.3333)) / cfGrainMean - 1.0))
     * (1.0 - ${f(spec.stain)} * smoothstep(0.5, 0.85, cfNoise(wp / cfStainBig) * 0.65 + cfNoise(wp / cfStainSmall) * 0.35));
 }`;
 }
@@ -191,7 +254,8 @@ float cfFlat = 0.0;
   ${zoneSelect(floors.zones, names)}
   if (cfKind >= 0 && vCfUp > 0.5) {
     float toneFade = 1.0 - smoothstep(${f(toneNear)}, ${f(toneFar)}, length(vViewPosition));
-    float aa = max(length(fwidth(wp)) * ${f(floors.fade.joint)}, 0.0005);
+    cfPixel = ${CAMPUS_LINES ? "nearFoot(wp)" : "length(fwidth(wp))"};
+    float aa = max(${CAMPUS_LINES ? "length(cfPixel)" : "cfPixel"} * ${f(floors.fade.joint)}, 0.0005);
     diffuseColor.rgb = ${calls} : diffuseColor.rgb;
     ${mottleCode(floors.mottle)}
     cfFlat = 1.0;
@@ -213,7 +277,10 @@ function floorsShader(floors) {
 const SAME = (material) => material;
 const OWN_ONLY = Object.freeze(["lot", "road"]);
 
-function wrapWith(floors, grain, layer) {
+// 沒分區的地面只有「ground」這層疊細顆粒；車道有自己的柏油貼圖。
+const nearPlaced = (layer) => (NEAR.on ? `nearUv = vCfPos.xz;\nnearShare = max(cfFlat, ${layer === "ground" ? "step(0.5, vCfUp)" : "0.0"});` : "");
+
+function wrapWith(floors, grain, near, layer) {
   const zones = floors.zones.filter((zone) => (zone.only ? zone.only === layer : !OWN_ONLY.includes(layer)));
   if (zones.length === 0) return SAME;
   const patches = layer === "lot" ? floors.lotPatches : null;
@@ -222,20 +289,21 @@ function wrapWith(floors, grain, layer) {
   return (material) => extendShader(material, `campus-floors-${layer}`, (shader) => {
     shader.uniforms.cfGrain = { value: grain };
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", VERTEX_BODY);
+    if (near) shader.uniforms.uNearGrain = near;
     const headed = injectAfter(shader.fragmentShader, "#include <common>", head);
-    const coloured = injectBefore(headed, "#include <roughnessmap_fragment>", body);
+    const placed = injectBefore(near ? nearHeaded(headed) : headed, "#include <roughnessmap_fragment>", body + nearPlaced(layer));
+    const coloured = near ? nearFinished(placed) : placed;
     const flattened = injectAfter(coloured, "#include <normal_fragment_maps>", "normal = normalize(mix(normal, nonPerturbedNormal, cfFlat));");
     shader.fragmentShader = floors.roughness === undefined ? flattened : injectAfter(flattened, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(floors.roughness)}, cfFlat);`);
   });
 }
-
 
 // 見 docs/技術規範.md 第 9 節第 130 條：floors.pavingOffset 有設時步道材質多一級深度偏移；沒設照舊。
 // 見 docs/技術規範.md 第 9 節第 113 條：floors.roughness 有設時，鋪面區的粗糙度統一成這個值（原本人字磚貼圖的粗糙度圖在新鋪面上留下一格格深色方塊）；沒設照舊。
 export function campusFloors(textures, layer) {
   const floors = CITY.campusFloors;
   if (!floors) return SAME;
-  const wrap = wrapWith(floors, textures.set(floors.grainTexture).map, layer);
+  const wrap = wrapWith(floors, textures.set(floors.grainTexture).map, NEAR.on ? nearUniform(textures) : null, layer);
   if (layer !== "paving" || !floors.pavingOffset) return wrap;
   return (material) => Object.assign(wrap(material), { polygonOffset: true, polygonOffsetFactor: floors.pavingOffset, polygonOffsetUnits: floors.pavingOffset });
 }

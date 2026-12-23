@@ -1,5 +1,8 @@
 import { EAST_PERIMETER_SKIP } from "./eastGateConfig.js";
 
+// 見 docs/技術規範.md 第 9 節第 198 條「外圍樹」：看台後面與西南角不多長樹（全校樹的大小跟著清單順序走，棵數不能變）。
+const STAND_REAR_SKIP = Object.freeze([Object.freeze([-60, 58, -55, 62]), Object.freeze([-68.5, 62.5, -66, 64.5]), Object.freeze([-34, 66, 41, 70])]);
+
 const run = (from, to, offset) => Object.freeze({ from, to, offset });
 const gate = (along, offset, width, title) => Object.freeze({ along, offset, width, title });
 
@@ -84,11 +87,14 @@ export const SALTS = Object.freeze({ blobYaw: 3, blobScale: 4, blobTint: 5, bike
 export const PERIMETER = Object.freeze({
   fengchia: Object.freeze({
     hedges: Object.freeze([run(0, 398.2, 16.45)]),
+    // 見 docs/技術規範.md 第 9 節第 198 條「外圈綠籬」：[x0, z0, x1, z1] 之外的綠籬、門柱照片裡沒有，不畫也不擋人（算樹位時照舊算進去）。
+    // 見 docs/技術規範.md 第 9 節第 204 條「操場東緣」：A44、A45 鐵網內沒有綠籬，整圈都不畫。
+    shown: Object.freeze([0, 0, 0, 0]),
     gates: Object.freeze([gate(178, 16.45, 5, "逢甲大學 操場"), gate(229, 16.45, 5, "逢甲大學 操場"), gate(352, 16.45, 5, "逢甲大學 操場")]),
     // 見 docs/技術規範.md 第 9 節第 162 條「攀岩塔旁白盒」。
     shed: null,
     racks: Object.freeze([Object.freeze({ along: 366, offset: 21.8, slots: 9 }), Object.freeze({ along: 372.5, offset: 21.8, slots: 9 })]),
-    trees: Object.freeze({ rows: Object.freeze([22.5, 27, 31.5]), every: 7.5, skip: EAST_PERIMETER_SKIP }),
+    trees: Object.freeze({ rows: Object.freeze([22.5, 27, 31.5]), every: 7.5, skip: Object.freeze([...EAST_PERIMETER_SKIP, ...STAND_REAR_SKIP]) }),
     pines: Object.freeze([Object.freeze([-104, -39]), Object.freeze([-124, -56]), Object.freeze([-112, -57])]),
   }),
   meilun: Object.freeze({

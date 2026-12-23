@@ -3,12 +3,12 @@
  "source": "araucaria_src",
  "height": 15.0,
  "triangles": {
-  "bark": 540,
+  "bark": 900,
   "leaves": 1400
  },
  "impostor": {
-  "size": 15.600000000000001,
-  "bottom": -0.31200000000000006,
+  "size": 15.593478775024414,
+  "bottom": -0.31186957550048827,
   "views": 8,
   "columns": 4
  },
@@ -17,17 +17,18 @@
   7.053856921535361,
   0.010599789707994921
  ],
- "reach": 3.686219120114012,
+ "reach": 3.8529020678153665,
  "shadow": {
-  "span": 9.21554780028503
+  "span": 9.632255169538416
  },
  "bytes": {
-  "bark.jpg": 311829,
-  "bark_nor.jpg": 199931,
-  "impostor.webp": 42368,
-  "impostor_nor.webp": 42662,
-  "leaves.webp": 41550,
-  "shadow.webp": 2892,
-  "mesh.glb": 149900
- }
+  "impostor.webp": 121818,
+  "impostor_mid.webp": 121818,
+  "impostor_nor.webp": 58492,
+  "shadow.webp": 2708,
+  "mesh.glb": 148260
+ },
+ "leaves": "araucaria",
+ "leafNormal": true,
+ "solidBark": true
 }

@@ -114,7 +114,7 @@ const PICKED = Object.freeze((SOUTH.picks ?? []).map((pick, index) => picked(pic
 
 const DISTRICTS = Object.freeze([...PICKED, ...ANNEXES, lowHomeLook, ...SOUTH.tins.map((tin, index) => define(shedLook(tin, index), shed)), define(homeLook, home)]);
 
-const LOOKS = new Map(DISTRICTS.map((district) => [district, Object.freeze({ rise: district.pitchedRoof?.rise ?? 0, color: new THREE.Color(district.roofColor) })]));
+const LOOKS = new Map(DISTRICTS.map((district) => [district, Object.freeze({ rise: district.pitchedRoof?.rise ?? 0, color: new THREE.Color(district.roofColor), wallRibs: SOUTH.wallRibs })]));
 
 function pushExtras(buffers, building) {
   const handler = HANDLER.get(building.district);

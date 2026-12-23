@@ -99,17 +99,23 @@ function withGaps(edge) {
 }
 
 // 見 docs/技術規範.md 第 9 節第 175 條「人言北面圍網」：TENNIS_SCREEN 的 bare 範圍內的邊只留鐵網、不掛擋風布（沒設照舊每邊都掛）。
-const bareEdge = (spec, edge) => (spec.bare ?? []).some(([x0, z0, x1, z1]) => {
+const inArea = (edge, [x0, z0, x1, z1]) => {
   const [x, z] = along(edge, 0.5);
   return x >= x0 && x <= x1 && z >= z0 && z <= z1;
-});
+};
+const bareEdge = (spec, edge) => (spec.bare ?? []).some((area) => inArea(edge, area));
+
+// 見 docs/技術規範.md 第 9 節第 198 條「圍網」（COURT_FENCES 的 open、heights、looks：敞開的邊、各球場高度、圍網外觀；沒設照舊）。
+const openEdge = (edge) => (COURT_FENCES[CITY.venue]?.open ?? []).some((area) => inArea(edge, area));
+const fencedEdges = (ring) => edgesOf(ring).filter((edge) => !openEdge(edge));
 
 function tennisSides({ ring, sport }) {
   // 規則見 docs/技術規範.md 第 9 節第 109 條（TENNIS_SCREEN 的 sports：哪些球場掛擋風網，沒設只掛網球場）。
   const spec = TENNIS_SCREEN[CITY.venue] ?? null;
   const screen = spec && (spec.sports ?? ["tennis"]).includes(sport) ? spec : null;
-  const height = COURT_FENCES[CITY.venue]?.height ?? TENNIS.fence.height;
-  return edgesOf(ring).flatMap(withGaps).flatMap((edge) => (spec && bareEdge(spec, edge) ? fenceAlong(edge, height, spec.bareLooks) : [...fenceAlong(edge, height), ...(screen ? screenAlong(edge, screen) : [])]));
+  const { heights = {}, height: usual = TENNIS.fence.height, looks } = COURT_FENCES[CITY.venue] ?? {};
+  const height = heights[sport] ?? usual;
+  return fencedEdges(ring).flatMap(withGaps).flatMap((edge) => (spec && bareEdge(spec, edge) ? fenceAlong(edge, height, spec.bareLooks) : [...fenceAlong(edge, height, looks), ...(screen ? screenAlong(edge, screen) : [])]));
 }
 
 export function buildCourtDetail(plan) {
@@ -134,12 +140,14 @@ function courtCircles(court) {
   return hoopSpots(court).map(({ end, at }) => [at + end * BASKETBALL.hoop.reach, 0, BASKETBALL.hoop.blocker]);
 }
 
+const fenceLines = (ring) => (COURT_FENCES[CITY.venue]?.open ? fencedEdges(ring).map(({ from, to }) => [from, to]) : [closeRing(edgesOf(ring).map(({ from }) => from))]);
+
 export function courtBlockers(plan) {
   const { blocker, step } = TENNIS.fence;
   const gear = laidOutCourts(plan).flatMap((court) => courtCircles(court).map(([s, t, radius]) => {
     const [x, z] = courtPoint(court, [s, t]);
     return { x, z, radius };
   }));
-  const fences = fenced(plan).flatMap(({ ring }) => pointsAlong(closeRing(edgesOf(ring).map(({ from }) => from)), step).filter((point) => !nearGate(point)).map(([x, z]) => ({ x, z, radius: blocker })));
+  const fences = fenced(plan).flatMap(({ ring }) => fenceLines(ring).flatMap((line) => pointsAlong(line, step)).filter((point) => !nearGate(point)).map(([x, z]) => ({ x, z, radius: blocker })));
   return [...gear, ...fences];
 }

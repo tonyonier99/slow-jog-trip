@@ -33,6 +33,7 @@ export function createAreaLook(textures) {
   };
   const toned = (kind, tint) => ({ vertexColors: false, color: new THREE.Color(tint ?? areaTint(kind)) });
   return Object.freeze({
+    textures,
     flats: (kind) => Object.assign(cloneWithHooks(base(kind)), LAYERED),
     strip: (kind, tint) => Object.assign(cloneWithHooks(base(kind)), LAYERED, toned(kind, tint)),
     slope: (kind, tint) => Object.assign(cloneWithHooks(base(kind)), { side: THREE.DoubleSide }, toned(kind, tint)),

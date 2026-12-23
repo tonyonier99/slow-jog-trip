@@ -1,17 +1,17 @@
 // 地點 meilunshan 的山林（路邊立體樹、樹牆貼片、林下灌木與葉片卡、路面上方的樹冠）。規則見 docs/技術規範.md 第 9 節第 73、81、87、92、96、98 條。
 import { QUALITY } from "../quality.js";
-import { BANYAN_ISLAND, C28_YARD, NORTH_CURVE_EDGE, START_SLOPE, STATUE, WEDGE_EDGE, XINXING_SOUTH } from "./meilunshanLook.js";
+import { BANYAN_ISLAND, C28_YARD, MEILUNSHAN_GROUND, NORTH_CURVE_EDGE, START_SLOPE, STATUE, WEDGE_EDGE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
 import { SHRINE_GROVES, SHRINE_ROWS, SHRINE_SHADE, SHRINE_TREES, SHRINE_ZONE } from "./meilunshanShrineWoods.js";
 import { ROADSIDE, XINXING_DITCH } from "./meilunshanRoadside.js";
 import { ROW_POT_ROWS } from "./meilunshanRow.js";
+import { HILL_LITTER, HILL_THICKET, HILL_WILD_SHRUBS } from "./hillThicketConfig.js";
 
 const range = (low, high) => Object.freeze([low, high]);
 const ring = (...points) => Object.freeze(points.map(([x, z]) => Object.freeze([x, z])));
 const HIGH = QUALITY.id === "high";
 const BROAD = Object.freeze({ banyan: 3, spread: 3, canopy: 2 });
 // 近處立體樹與遠處貼片的交替帶（公尺）：見 docs/技術規範.md 第 9 節第 92 條。路邊樹 15 公尺內是立體（只畫鏡頭前 15 公尺內的，見 look.tight），見第 98 條。
-const NEAR_FADE = 1.5;
 
 // 花台裡種灌木（街景 C04：每個花台都長滿矮灌木），見 docs/技術規範.md 第 9 節第 96、98 條。
 const PLANTER = ROADSIDE.kinds.planter;
@@ -83,7 +83,7 @@ const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69
 const ZONES = Object.freeze([
   SHRINE_ZONE,
   START_WOODS,
-  Object.freeze({ name: "pines", ring: ring([-125, -112], [-52, -112], [-38, -76], [-44, -10], [-125, -10]), edge: Object.freeze({ pine: 1 }), deep: Object.freeze({ pine: 1 }), open: 0.75, crownKits: Object.freeze(["pine"]), hedge: true }),
+  Object.freeze({ name: "pines", ring: ring([-125, -112], [-52, -112], [-38, -76], [-44, -10], [-125, -10]), edge: Object.freeze({ hill_pine: 4, tall: 1 }), deep: Object.freeze({ hill_pine: 5, tall: 1 }), open: 0.75, crownKits: Object.freeze(["hill_pine"]), dims: Object.freeze({ hill_pine: HIGH ? 0.72 : 1 }) }),
   Object.freeze({ name: "hill", ring: ring([-36, 86], [4, 86], [14, 30], [24, -60], [34, -172], [0, -186], [-26, -150], [-34, -60], [-38, 30]), edge: Object.freeze({ tall: 5, canopy: 2, spread: 1 }), deep: Object.freeze({ tall: 4, canopy: 2, banyan: 1 }), open: 0.45 }),
 ]);
 
@@ -124,7 +124,19 @@ const HEDGE_ROWS = Object.freeze([
   ...BRICK_BEDS.map((bed) => Object.freeze({ line: bed.line, side: bed.side, offset: bed.offset, lift: ROADSIDE.kinds.brickBed.height - PLANTER_SOIL, spacing: 0.7, scale: range(0.5, 0.65) })),
 ]);
 
+// 路邊野生植物、落葉、野生灌木：見 docs/技術規範.md 第 9 節第 217 條。
+const WILD = Object.freeze({
+  thicket: HILL_THICKET,
+  ...(HIGH ? { litter: HILL_LITTER, wild: HILL_WILD_SHRUBS } : {}),
+  fixtures: Object.freeze({ runs: ROADSIDE.runs, walls: Object.freeze(MEILUNSHAN_GROUND.ledges.map(({ base }) => base)), runMargin: 0.35, wallMargin: 0.9, litterMargin: 0.3 }),
+});
+
+// E5、C22、C24：新興路東端過路口後是一排行道樹，不是空草地；位置是推測。見 docs/技術規範.md 第 9 節第 217 條。
+const eastTree = (x, z, kit, scale) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw: x * 1.7 });
+const EAST_TREES = Object.freeze([eastTree(158, 54, "canopy", 1.25), eastTree(151, 65, "round", 1.2), eastTree(166, 46, "spread", 1.15), eastTree(177, 41, "canopy", 1.35), eastTree(187, 36, "round", 1.3), eastTree(198, 31, "canopy", 1.2), eastTree(172, 58, "spread", 1.2), eastTree(206, 46, "canopy", 1.4), eastTree(161, 72, "canopy", 1.1), eastTree(222, 36, "round", 1.4), eastTree(226, 16, "canopy", 1.3), eastTree(240, 24, "spread", 1.3)]);
+
 export const FOREST = Object.freeze({
+  ...WILD,
   sightlines: Object.freeze([STATUE_SIGHT, ...NAME_SIGHTS, CURVE_SIGN_SIGHT, NORTH_WALL_HUG, ...OPEN_LINES]),
   woods: Object.freeze(["park", "forest", "green", "sacred"]),
   skipAreas: Object.freeze(["lot", "water", "plaza", "shrineLot", "shrineOldLot", "shrineAsphalt", "hillLot", "shrineLawn", "shoulder", "parkBricks", "ditch", "islandFloor"]),
@@ -146,21 +158,21 @@ export const FOREST = Object.freeze({
   groves: Object.freeze([ROW_BACK, STATUE_BACK, ...SHRINE_GROVES]),
   shade: SHRINE_SHADE,
   rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...SHRINE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
-  specimens: Object.freeze([...ISLAND_TREES, ...SHRINE_TREES]),
+  specimens: Object.freeze([...ISLAND_TREES, ...EAST_TREES, ...SHRINE_TREES]),
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.5, 0.85), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,
   buildingClear: 2.5,
   streetExtra: 1.6,
   zones: ZONES,
-  edge: Object.freeze({ gap: range(0.9, 2.4), spacing: 7, jitter: 0.4, scale: range(0.95, 1.35), kits: BROAD, obstacle: 0.45, meshes: 15, fade: NEAR_FADE, look: Object.freeze({ tight: true }) }),
-  deep: Object.freeze({ bands: Object.freeze([range(4.5, 9), range(9, 15), range(15, 24), range(24, 34), range(34, 46)]), spacing: 5, jitter: 0.45, scale: range(1.05, 1.7), kits: BROAD }),
-  shrub: Object.freeze({ gap: range(0.25, 3.2), spacing: HIGH ? 1.6 : 2.4, jitter: 0.45, scale: range(1.2, 2.6), meshes: 6, fade: NEAR_FADE }),
+  edge: Object.freeze({ gap: range(0.9, 2.4), spacing: 7, jitter: 0.4, scale: range(0.95, 1.35), kits: BROAD, obstacle: 0.45, meshes: 20, look: Object.freeze({ tight: true }) }),
+  deep: Object.freeze({ solidBands: HIGH ? 1 : 0, bands: Object.freeze([range(4.5, 9), range(9, 15), range(15, 24), range(24, 34), range(34, 46)]), spacing: 5, jitter: 0.45, scale: range(1.05, 1.7), kits: BROAD }),
+  shrub: Object.freeze({ gap: range(0.25, 3.2), spacing: HIGH ? 1.6 : 2.4, jitter: 0.45, scale: range(1.2, 2.6), meshes: 12 }),
   herb: Object.freeze({ gap: range(0.05, 2.6), spacing: HIGH ? 0.9 : 1.9, jitter: 0.45, broadShare: 0, fern: range(0.9, 1.6), broad: range(1.1, 1.9), range: HIGH ? 70 : 26 }),
   crown: Object.freeze({ spacing: 5.5, open: 0.25, jitter: 0.3, lift: 2.4, scale: range(1.05, 1.35), kits: Object.freeze(["canopy", "round"]), range: 40, classes: Object.freeze(["lane", "path"]) }),
   // 林子深處的灌木只種在 pines、hill 兩區（見第 98 條）。
-  deepShrub: Object.freeze({ bands: Object.freeze([range(3.2, 12), range(12, 24), range(24, 40)]), spacing: HIGH ? 3.2 : 4.5, jitter: 0.5, scale: range(1.2, 2.4), zones: Object.freeze(["pines", "hill"]) }),
-  hedge: Object.freeze({ gap: range(0.15, 0.9), spacing: HIGH ? 1.1 : 1.8, jitter: 0.3, scale: range(0.9, 1.3) }),
+  // 精緻版的深處灌木改由 HILL_WILD_SHRUBS.deep 種（第 217 條），這組只給流暢版。
+  deepShrub: HIGH ? null : Object.freeze({ clear: 5, bands: Object.freeze([range(7, 12), range(12, 24), range(24, 40)]), spacing: 4.5, jitter: 0.5, scale: range(1.2, 2.4), zones: Object.freeze(["pines", "hill"]) }),
   salt: Object.freeze({ edge: 11, deep: 23, shrub: 37, herb: 51, crown: 67, hedge: 79 }),
   // 路邊林下不放大葉卡（清晨天光下是深藍色彎片），花台的大葉只用葉子沒被圖格裁掉的 4、5 兩格；見 docs/技術規範.md 第 9 節第 102 條。
   understory: Object.freeze({
@@ -180,7 +192,7 @@ export const FOREST = Object.freeze({
 const HILL_IMPOSTOR_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, strength: 0.85 });
 
 // 精緻版的樹：立體範圍、立體與貼片的交替帶（公尺）、近處貼片柔化；流暢版只有近處貼片柔化，第 106 條起再疊近處葉片細碎明暗 detail（見 docs/技術規範.md 第 9 節第 92、96、106 條）。
-export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 16, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6, bark: HILL_IMPOSTOR_BARK }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
+export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 20, shrubMesh: 14, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6, bark: HILL_IMPOSTOR_BARK }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
 
 // 牌坊前路邊灌木坡上的仙丹花（照 C16 是一簇簇小花；花卡素材見 docs/技術規範.md 第 9 節第 106、111、116 條）。shrub 是 shrub 這種灌木的 reach／height（assets/trees/shrub/tree.json），花簇撒在縮 surface 倍的橢球面上、仰角 rise（弧度），每叢灌木 perShrub 簇（依畫質）、每簇 cluster.count 朵、散在 cluster.spread 公尺內；cells 是貼圖上每朵花的 [u0, v0, u1, v1]。
 const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);

@@ -2,6 +2,9 @@
 import * as THREE from "three";
 import { FACADE } from "./cityConfig.js";
 import { ROOF_PATTERN as P } from "./roofKindConfig.js";
+import { metalPatch } from "./metalScan.js";
+import { METAL_SCANNED } from "./metalScanConfig.js";
+import { CLAD_CODE } from "./houseClad.js";
 import { ROW, ROW_CODE, UNIT_SALT, VARIANT_SALT } from "./rowLayout.js";
 
 const f = (value) => value.toFixed(3);
@@ -32,7 +35,7 @@ const R = ROW ?? { pilaster: {}, garage: {}, sign: { colors: [] }, tints: [], sh
 
 export const ROW_UNIT = `
 #if ROW_RHYTHM == 1
-float rowCode = floor(vWindow.z + 0.5);
+float rowCode = mod(floor(vWindow.z + 0.5), ${f(CLAD_CODE)});
 float rowUnits = floor(rowCode / ${f(ROW_CODE.units)});
 float rowVariant = floor(mod(rowCode, ${f(ROW_CODE.units)}) / ${f(ROW_CODE.flags)});
 float rowOn = step(0.5, rowUnits);
@@ -48,9 +51,9 @@ if (rowUnits > 1.5) bays = rowUnits * max(1.0, floor(unitWidth / ${f(FACADE.bay)
 export const ROW_WALL = `
 #if ROW_RHYTHM == 1
 if (rowUnits > 1.5) {
-  diffuseColor.rgb *= ROW_TINTS[int(mod(unitId * 3.0 + rowVariant * 5.0 + floor(vSeed), ${f(R.tints.length)}))];
+  if (cladOn < 0.5) diffuseColor.rgb *= ROW_TINTS[int(mod(unitId * 3.0 + rowVariant * 5.0 + floor(vSeed), ${f(R.tints.length)}))];
   float pilaster = ${f(R.pilaster.width ?? 0)} / unitWidth;
-  diffuseColor.rgb *= mix(1.0, ${f(R.pilaster.shade ?? 1)}, max(step(unitX, pilaster), step(1.0 - pilaster, unitX)));
+  if (cladOn < 0.5) diffuseColor.rgb *= mix(1.0, ${f(R.pilaster.shade ?? 1)}, max(step(unitX, pilaster), step(1.0 - pilaster, unitX)));
 }
 #endif
 `;
@@ -117,7 +120,17 @@ totalEmissiveRadiance += uNight * facadeSign * ${f(R.sign.glow ?? 0)};
 #endif
 `;
 
-export const ROOF_LOOK = `
+const SCANNED_ROOF = `
+#if ROW_RHYTHM == 1
+if (vFacade.x <= 0.0 && vFacade.y < -0.5) {
+  if (-vFacade.y < ${f(P.tile.code + 0.5)}) {${metalPatch("diffuseColor.rgb", "vColor.rgb", "tile", "tile", "vWall")}
+  } else {${metalPatch("diffuseColor.rgb", "vColor.rgb", "box", "tin", "vWall")}
+  }
+}
+#endif
+`;
+
+export const ROOF_LOOK = METAL_SCANNED ? SCANNED_ROOF : `
 #if ROW_RHYTHM == 1
 if (vFacade.x <= 0.0 && vFacade.y < -0.5) {
   vec3 roofBase = vColor.rgb;

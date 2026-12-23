@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { withGroundNoise } from "../city/groundNoise.js";
+import { turfEdged } from "../city/campusLawnEdge.js";
 import { createFlat } from "./flatMesh.js";
 import { pitchLines } from "./pitchLines.js";
 import { lanesOf, sprintStart, staggerAlong } from "./trackMarks.js";
@@ -12,7 +13,7 @@ import { venueIdOf } from "./groundFrame.js";
 import { grassUniforms, withGrassLook } from "./grassLook.js";
 import { soilUniforms } from "./grassWear.js";
 import { withRubberLook } from "./rubberLook.js";
-import { rubberDetailOf, rubberDustOf, rubberShadeOf } from "./rubberTone.js";
+import { rubberAgingOf, rubberDetailOf, rubberDustOf, rubberShadeOf } from "./rubberTone.js";
 import { grassBlades } from "./grassBlades.js";
 import { QUALITY } from "../quality.js";
 
@@ -80,13 +81,24 @@ const RELIEF = new THREE.Vector2(TRACK.relief, TRACK.relief);
 const shadeOf = (venue, surfaceName) => rubberShadeOf(venueIdOf(venue), surfaceName);
 
 const rubber = (textures, venue, surfaceName, track, lanes = false) =>
-  withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint: venue.colors[surfaceName] }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes, shade: shadeOf(venue, surfaceName), dustDepth: rubberDustOf(venueIdOf(venue), surfaceName), detail: rubberDetailOf(venueIdOf(venue), surfaceName) });
+  withRubberLook(surface(textures, { texture: RUBBER_LOOK.texture, tile: TRACK.tile, tint: venue.colors[surfaceName] }, { roughness: TRACK.roughness, roughnessMap: null, normalScale: RELIEF }), track, { lanes, shade: shadeOf(venue, surfaceName), dustDepth: rubberDustOf(venueIdOf(venue), surfaceName), detail: rubberDetailOf(venueIdOf(venue), surfaceName), aging: rubberAgingOf(venueIdOf(venue), surfaceName) });
 const turfOf = (venue) => ({ ...INFIELD[venue.infield.surface], ...GROUND_LOOK[venueIdOf(venue)].turf });
 const grass = (textures, look, venue, track) => withGrassLook(surface(textures, look, { roughness: GRASS_LOOK.roughness, roughnessMap: null }), { ...grassUniforms(venueIdOf(venue), venue, track), ...soilUniforms(textures, venueIdOf(venue)) });
 
+// 見 docs/技術規範.md 第 9 節第 216 條「草地邊緣」：只套跑道外圈那幾段草地，場內草皮不動。
+const OUTSIDE = "venueRim(venueLocal(vGround)) > 1.0";
+function lawnRings(venue, track) {
+  const strips = (venue.apron.segments ?? []).flatMap(({ along, strips: list }) => list.filter(([name]) => name === "lawn").map(([, from, to]) => ({ along, from, to })));
+  return strips.map(({ along, from, to }) => {
+    const side = (offset) => segmentStations(along).map((at) => track.rib(at, track.width + offset));
+    return [...side(from), ...side(to).reverse()];
+  });
+}
+
 function infieldMeshes(venue, track, textures) {
   const look = turfOf(venue);
-  const meshes = [createFlat(look.tile).fan(track.world(0, 0), infieldRing(track), INFIELD.lift).mesh(grass(textures, look, venue, track))];
+  const field = segmentFlat(track, venue.apron.segments ?? [], "lawn", look.tile, INFIELD.apronLift).fan(track.world(0, 0), infieldRing(track), INFIELD.lift);
+  const meshes = [field.mesh(turfEdged(grass(textures, look, venue, track), textures, { rings: lawnRings(venue, track), gate: OUTSIDE }))];
   if (venue.colors.dZone === null) return meshes;
   const zones = createFlat(TRACK.tile);
   [1, -1].forEach((sign) => {
@@ -96,7 +108,23 @@ function infieldMeshes(venue, track, textures) {
   return [...meshes, zones.mesh(rubber(textures, venue, "dZone", track))];
 }
 
+// 見 docs/技術規範.md 第 9 節第 198 條「跑道外圈」（apron.segments：沿跑道分段換地面，沒列到的段不鋪；沒設照舊整圈）。
+const SEGMENT_SURFACES = Object.freeze(["apron", "band"]);
+function segmentStations([from, to]) {
+  const count = Math.max(1, Math.ceil((to - from) / TRACK.stepMeters));
+  return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
+}
+function segmentFlat(track, segments, surfaceName, tile, lift) {
+  const strips = segments.flatMap(({ along, strips: list }) => list.filter(([name]) => name === surfaceName).map(([, from, to]) => ({ along, from, to })));
+  return strips.reduce((flat, { along, from, to }) => {
+    const stations = segmentStations(along);
+    return flat.band(stations.map((at) => track.rib(at, track.width + from)), stations.map((at) => track.rib(at, track.width + to)), lift);
+  }, createFlat(tile));
+}
+const segmentMeshes = (venue, track, textures) => SEGMENT_SURFACES.map((name) => segmentFlat(track, venue.apron.segments, name, TRACK.tile, INFIELD.apronLift).mesh(rubber(textures, venue, name, track)));
+
 function apronMeshes(venue, track, textures) {
+  if (venue.apron.segments) return segmentMeshes(venue, track, textures);
   const stations = track.stations(TRACK.stepMeters);
   const edge = (offset) => stations.map((along) => track.rib(along, offset));
   const { width, band, verge } = venue.apron;

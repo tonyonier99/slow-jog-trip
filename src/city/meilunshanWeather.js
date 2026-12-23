@@ -77,7 +77,7 @@ export const PAINT_WEAR = Object.freeze({ scale: 0.9, wornFrom: 0.25, wornTo: 0.
 const layer = (texture, tile, far, tint, extra = {}) => Object.freeze({ texture, tile, far, tint, ...extra });
 const floor = ({ grass, grassTint, grassFrom, dirtFrom, leafTint }) => Object.freeze({
   leaves: layer("scattered_leaves_009", 2.6, 2.9, leafTint),
-  dirt: layer("ground_102", 3.2, 3.1, 0x7b7165, { scale: 0.09, from: dirtFrom, to: dirtFrom + 0.18 }),
+  dirt: layer("ground_102", 3.2, 3.1, 0x695f51, { scale: 0.09, from: dirtFrom, to: dirtFrom + 0.18 }),
   grass: layer(grass, 2.3, 2.7, grassTint, { scale: 0.11, from: grassFrom, to: grassFrom + 0.3, share: 0.9 }),
   tuft: Object.freeze({ scale: 1.6, from: 0.55, depth: 0.5 }),
   shade: pair(0.72, 1.06),
@@ -86,14 +86,15 @@ const floor = ({ grass, grassTint, grassFrom, dirtFrom, leafTint }) => Object.fr
   bump: Object.freeze({ depth: 0.35, fade: pair(3, 10) }),
 });
 
-export const FOREST_FLOOR = floor({ grass: "leafy_grass", grassTint: 0x8f9a72, grassFrom: 0.5, dirtFrom: 0.56, leafTint: 0x7d796a });
+// own：見 docs/技術規範.md 第 9 節第 217 條。
+export const FOREST_FLOOR = Object.freeze({ ...floor({ grass: "leafy_grass", grassTint: 0x8f9a72, grassFrom: 0.5, dirtFrom: 0.56, leafTint: 0x6c6858 }), own: true });
 const PATCHY = Object.freeze({
-  bare: Object.freeze({ scale: 0.16, from: 0.6, share: 0.85, tint: 0x8c7b66 }),
-  dry: Object.freeze({ scale: 0.22, from: 0.45, share: 0.7, tint: 0xc8b98a }),
+  bare: Object.freeze({ scale: 0.16, from: 0.6, share: 0.7, tint: 0x857a68 }),
+  dry: Object.freeze({ scale: 0.22, from: 0.45, share: 0.7, tint: 0xb8b08c }),
   clump: Object.freeze({ scale: 0.9, from: 0.62, depth: 0.55, relief: 1.5, color: 0x3e4a26 }),
   roll: Object.freeze({ scale: 0.12, step: 0.5, depth: 0.16, light: pair(0.6, -0.8) }),
 });
-export const VERGE_FLOOR = Object.freeze({ ...floor({ grass: "grass_004", grassTint: 0x9aa684, grassFrom: 0.28, dirtFrom: 0.64, leafTint: 0x8d8975 }), patchy: PATCHY });
+export const VERGE_FLOOR = Object.freeze({ ...floor({ grass: "grass_004", grassTint: 0x9aa684, grassFrom: 0.28, dirtFrom: 0.64, leafTint: 0x7a7a68 }), patchy: PATCHY, own: true });
 
 export const SURFACE_GRIME = Object.freeze({
   key: "props",

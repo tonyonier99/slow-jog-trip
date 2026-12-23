@@ -111,6 +111,10 @@ export function buildClutter(byKind, loaded, textures = null) {
   const kit = CITY.vehicles && textures !== null;
   if (kit) group.add(placeVehicles(TWO_WHEELERS.flatMap((kind) => byKind[kind] ?? []).map(withScooterModel), textures, "scooter", { range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach }));
   const usable = Object.keys(byKind).filter((kind) => (loaded[kind] || Object.hasOwn(MODELS, kind)) && !(kit && TWO_WHEELERS.includes(kind)));
-  usable.forEach((kind) => group.add(placeInstances(loaded[kind] ?? MODELS[kind](), byKind[kind], { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach })));
+  usable.forEach((kind) => {
+    const placed = placeInstances(loaded[kind] ?? MODELS[kind](), byKind[kind], { castShadow: true, range: INSTANCES.clutterRange, shadowReach: INSTANCES.smallShadowReach });
+    placed.userData.settles = true;
+    group.add(placed);
+  });
   return group;
 }

@@ -1,6 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 67 條。
 import * as THREE from "three";
 import { HOUSE_KIT } from "./houseKitConfig.js";
+import { isGlassAt } from "./glassTones.js";
 
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
 const DIRECT = Object.freeze([0, 0, 0, 0]);
@@ -50,6 +51,13 @@ export function pushStretched(kit, points, normal, color, rect) {
   const order = windingMatches(points, normal) ? [0, 1, 2, 3] : [0, 3, 2, 1];
   QUAD.forEach((corner) => pushVertex(kit, points[order[corner]], normal, color, STRETCH[order[corner]], rect));
 }
+
+// 格子編號加 ROOM_CODE 代表「這片是看得進去的玻璃」：[格子, 房間寬（負＝左右翻）, 房間高, 有沒有開燈]。見 docs/技術規範.md 第 9 節第 207 條。
+export const ROOM_CODE = 10;
+export const PANE_CODE = 50;
+const GLASS_TILE = Object.freeze({ rect: Object.freeze([PANE_CODE, 0, 1, 1]), meters: 1 });
+export const roomRect = ({ cell, turned, width, height, lit }) => [ROOM_CODE + cell, turned ? -width : width, height, lit ? -1 : 1];
+export const pushRoomPane = (kit, points, normal, color, uvs, rect) => pushTiledPanel(kit, points, normal, color, { rect, meters: 1 }, uvs);
 
 export function pushTwoSided(kit, points, normal, color, tile, uvs) {
   pushTiledPanel(kit, points, normal, color, tile, uvs);
@@ -116,9 +124,10 @@ function legacyAttributes(buffers, kit, total) {
       tile = tileOf(kit, buffers.hints[next].tile);
       next += 1;
     }
+    const { rect, meters } = isGlassAt(buffers, index) ? GLASS_TILE : tile;
     const [u, v] = metricUv(buffers.position, buffers.normal, index);
-    uv.set([u / tile.meters, v / tile.meters], index * 2);
-    tiles.set(tile.rect, index * 4);
+    uv.set([u / meters, v / meters], index * 2);
+    tiles.set(rect, index * 4);
   }
   return { uv, tiles, count };
 }

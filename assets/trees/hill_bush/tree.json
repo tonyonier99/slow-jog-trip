@@ -1,0 +1,34 @@
+{
+ "id": "hill_bush",
+ "source": "searsia_lucida",
+ "height": 2.0,
+ "triangles": {
+  "bark": 420,
+  "leaves": 380
+ },
+ "impostor": {
+  "size": 2.3310257530212404,
+  "bottom": -0.046620515060424805,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  0.07397597871371002,
+  1.1352922573405346,
+  0.09367666647824444
+ ],
+ "reach": 1.0521257310831864,
+ "shadow": {
+  "span": 2.630314327707966
+ },
+ "bytes": {
+  "impostor.webp": 159976,
+  "impostor_mid.webp": 159976,
+  "impostor_nor.webp": 78488,
+  "shadow.webp": 2018,
+  "mesh.glb": 45756
+ },
+ "leaves": "hill_bush",
+ "leafNormal": true,
+ "solidBark": true
+}

@@ -15,6 +15,10 @@ export function showStatus(message) {
   byId("status").hidden = message === "";
 }
 
+export function showTierNote(text) {
+  if (byId("tier-note").textContent !== text) byId("tier-note").textContent = text;
+}
+
 export function showNotice(message) {
   const list = byId("notices");
   if ([...list.children].some((item) => item.dataset.message === message)) return;

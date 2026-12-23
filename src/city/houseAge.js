@@ -64,6 +64,6 @@ ${body}
 export function houseAgeOf(name) {
   if (!ON) return { glsl: "", key: "" };
   const tiles = TILES_GONE && W.tiles.walls.includes(name);
-  const parts = [BASE, W.repaint.walls.includes(name) ? REPAINT : "", tiles ? MISSING : ""];
+  const parts = [BASE, `if (cladOn < 0.5) {${W.repaint.walls.includes(name) ? REPAINT : ""}${tiles ? MISSING : ""}}`];
   return { glsl: wallOnly(parts.join("\n")), key: `-age${W.repaint.walls.includes(name) ? "r" : ""}${tiles ? "t" : ""}` };
 }

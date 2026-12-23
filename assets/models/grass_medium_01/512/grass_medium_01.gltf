@@ -444,7 +444,11 @@
   },
   {
    "sampler": 0,
-   "source": 1
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 1
+    }
+   }
   },
   {
    "sampler": 0,
@@ -455,17 +459,17 @@
   {
    "mimeType": "image/jpeg",
    "name": "grass_medium_01_nor_gl",
-   "uri": "../textures/512/grass_medium_01_nor_gl_1k.jpg"
+   "uri": "../textures/512/grass_medium_01_nor_gl_1k_444.jpg"
   },
   {
-   "mimeType": "image/jpeg",
+   "mimeType": "image/webp",
    "name": "grass_medium_01_diff-grass_medium_01_alpha",
-   "uri": "../textures/512/grass_medium_01_diff_1k.jpg"
+   "uri": "../textures/512/grass_medium_01_diff_1k.webp"
   },
   {
    "mimeType": "image/jpeg",
    "name": "grass_medium_01_rough",
-   "uri": "../textures/512/grass_medium_01_arm_1k.jpg"
+   "uri": "../textures/512/grass_medium_01_arm_1k_444.jpg"
   }
  ],
  "accessors": [
@@ -1469,5 +1473,11 @@
    "byteLength": 1006632,
    "uri": "../grass_medium_01.bin"
   }
+ ],
+ "extensionsUsed": [
+  "EXT_texture_webp"
+ ],
+ "extensionsRequired": [
+  "EXT_texture_webp"
  ]
 }

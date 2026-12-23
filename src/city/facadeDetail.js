@@ -195,9 +195,9 @@ function pushEdge(buffers, building, edge, edgeIndex, traits) {
   const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
   const grounded = Boolean(buffers.kit) && pushGroundKit(buffers.kit, building, edge, arcade);
   if (arcade && buffers.glow && ROW?.arcadeLamps) pushArcadeLamps(buffers.glow, edge, frame);
-  if (arcade && buffers.shopGlow && !grounded) pushShopGlow(buffers.shopGlow, edge, frame);
+  if (arcade && buffers.shopGlow && !grounded && building.named?.signs !== false) pushShopGlow(buffers.shopGlow, edge, frame);
   if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < traits.share.awning) pushAwning(buffers, edge, frame, pick(traits.awnings, building.index, 51 + edgeIndex));
-  if (buffers.kit) pushStreetSigns(buffers.kit, building, edge, frame, arcade);
+  if (buffers.kit && building.named?.signs !== false) pushStreetSigns(buffers.kit, building, edge, frame, arcade);
   if (buffers.kit && !grounded && STYLE.districts.length === 0) pushKitFront(buffers.kit, building, edge, frame, arcade);
 }
 

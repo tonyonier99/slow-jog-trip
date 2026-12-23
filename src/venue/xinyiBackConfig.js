@@ -1,0 +1,212 @@
+import { QUALITY } from "../quality.js";
+
+// 見 docs/技術規範.md 第 9 節第 226 條「民權八街校園側」（H14、H01 反推；區域座標：x 沿民權八街往東南、z 往校內、公尺）。
+const FULL = QUALITY.id !== "low";
+const span = (from, to) => Object.freeze([from, to]);
+const spans = (...items) => Object.freeze(items.map(([from, to]) => span(from, to)));
+const list = (...items) => Object.freeze(items);
+const f = Object.freeze;
+
+const ORIGIN = span(185.1, -322.8);
+const ALONG = span(0.7869, 0.6171);
+const round = (value) => Math.round(value * 100) / 100;
+export const backPoint = (x, z) => f([round(ORIGIN[0] + ALONG[0] * x - ALONG[1] * z), round(ORIGIN[1] + ALONG[1] * x + ALONG[0] * z)]);
+const line = (...points) => f(points.map(([x, z]) => backPoint(x, z)));
+
+export const XINYI_COLORS = f({
+  xyStone: 0xd3d2c0,
+  xyStoneShade: 0xb0ae9f,
+  xyGroove: 0x6c6a62,
+  xyGrey: 0xc6cacb,
+  xyGreyShade: 0xa3a8a9,
+  xyMoss: 0x7d8078,
+  xyBeam: 0xd0cfbf,
+  xySlab: 0xdddccd,
+  xySash: 0xb9b7ae,
+  xyVoid: 0x262726,
+  xyBoard: 0xd9dbd8,
+  xyBar: 0xd3d2cb,
+  xyPipe: 0xa9aaa4,
+  xyUnit: 0xdcdcd6,
+  xyRust: 0x7b3a30,
+  xySheet: 0xcfc3a0,
+  xyShed: 0x9d998a,
+  xyRoot: 0x5d4a3a,
+  xyPole: 0x9a9890,
+  xyPoleBlack: 0x23231f,
+  xyPoleYellow: 0xd9ac24,
+  xyWire: 0x2a2a2a,
+});
+
+export const XINYI_SKINS = f({
+  xyStone: f({ texture: "concrete_wall_007", meters: 3.4, gain: 2.5, roughness: 0.9, shadow: false, also: list("xyStoneShade", "xyGroove", "xyGrey", "xyGreyShade", "xyMoss", "xyBeam", "xySlab") }),
+});
+
+// 直條洗石子：每條寬 pitch，深淺各差一點；牆頂與窗台下較髒。
+export const STRIPES = f({ pitch: 0.33, groove: 0.016, proud: 0.004, tone: span(0.93, 1.05), dirt: 0.8, foot: 0.8, salt: 83 });
+export const PANES = f({ dark: list("glassHotelDark", "glassHotelDark", "glassHotel"), bar: 0.05, proud: 0.03, salt: 29 });
+
+export const TOWER = f({
+  x: span(6.15, 13.95),
+  z: span(-5.6, 3),
+  top: 17.95,
+  roof: 17.2,
+  cope: f({ size: span(0.34, 0.1), material: "xyBeam" }),
+  recess: 0.42,
+  reveal: 0.14,
+  bands: spans([4.64, 7.65], [9.15, 11.05], [12.6, 13.95], [15.55, 17.95]),
+  holes: spans([6.7, 9.45], [10.1, 12.75]),
+  floors: list(
+    f({ y: span(13.95, 15.55), pier: 0.47, window: span(14.0, 14.62), kind: "glass" }),
+    f({ y: span(11.05, 12.6), pier: 0.44, window: span(11.1, 11.68), kind: "board" }),
+    f({ y: span(7.65, 9.15), pier: 0.4, window: span(7.7, 8.33), kind: "board" }),
+    f({ y: span(1.02, 4.64), pier: 0.1, window: span(3.42, 4.05), kind: "bars" }),
+    f({ y: span(0, 0.82), pier: 0.1, window: span(0.18, 0.76), kind: "glass" }),
+  ),
+  ledge: f({ y: span(0.82, 1.02), out: 0.12 }),
+  board: f({ share: 0.26, out: 0.06 }),
+  bars: f({ every: 0.13, width: 0.045, rails: 0.05 }),
+  sidePanes: f({ from: 1, wallFrom: 13.6, windows: spans([14.4, 15.4]), width: 1.4 }),
+  pipes: list(
+    f({ from: list(13.75, 0, -5.68), to: list(13.75, 6.9, -5.68), size: 0.13 }),
+    f({ from: list(13.3, 0.9, -5.68), to: list(13.3, 5.0, -5.68), size: 0.08 }),
+    f({ from: list(6.2, 2.36, -5.66), to: list(14.2, 2.36, -5.66), size: 0.1 }),
+    f({ from: list(9.72, 2.7, -5.5), to: list(13.3, 2.7, -5.5), size: 0.06 }),
+    f({ from: list(9.72, 1.0, -5.5), to: list(9.72, 2.7, -5.5), size: 0.06 }),
+    f({ from: list(13.95, 0, -5.45), to: list(13.95, 13.4, -5.45), size: 0.11 }),
+  ),
+  wires: list(f({ from: list(13.6, 5.6, -5.9), to: list(2, 8.6, -5.9) }), f({ from: list(13.6, 6.1, -5.9), to: list(2, 6.4, -5.9) })),
+});
+
+export const WING = f({
+  x: span(13.95, 56.55),
+  z: span(-4.2, 0.6),
+  top: 15.1,
+  roof: 14.42,
+  first: 17.2,
+  bay: 4,
+  pier: f({ width: 0.62, out: 0.3, top: 13.1 }),
+  mid: 0.32,
+  inset: 0.1,
+  reveal: 0.24,
+  floors: list(
+    f({ sill: 3.25, shade: 4.84, head: 5.73, foot: 2.4 }),
+    f({ sill: 6.9, shade: 8.45, head: 9.4, foot: 6.28 }),
+    f({ sill: 10.55, shade: 12.1, head: 13.05, foot: 9.95 }),
+  ),
+  ground: f({ sill: 0.35, shade: null, head: 1.5, foot: 0 }),
+  shade: f({ thick: 0.22, out: 0.52 }),
+  beams: list(f({ y: span(5.73, 6.28), out: 0.3 }), f({ y: span(9.4, 9.95), out: 0.3 }), f({ y: span(13.05, 15.1), out: 0.34 })),
+  canopy: f({ y: span(1.95, 2.4), out: 0.75 }),
+  lintel: span(1.5, 1.95),
+  gutter: f({ y: 2.52, size: 0.12 }),
+  rail: f({ y: 0.92, size: 0.05 }),
+  units: f({ size: list(0.84, 0.6, 0.32), fan: 0.22, hub: 0.07, slats: 5, slat: 0.014, low: 0.72, high: 2.62, share: 0.42, salt: 47 }),
+});
+
+export const LIBRARY = f({
+  low: f({ x: span(0.3, 6.15), top: 12.95 }),
+  slope: f({ x: span(-1.05, 0.3), top: span(14.7, 12.95) }),
+  main: f({ x: span(-7.8, -1.05), top: 14.7, band: f({ y: span(13.35, 14.7), out: 0.45 }) }),
+  end: f({ x: span(-14.1, -7.8), top: 13.0, slabs: list(11.85, 10.9, 8.25, 7.3, 4.65, 3.7), out: 0.95, thick: 0.14, inset: 0.35 }),
+  z: span(-1, 6),
+  reveal: 0.2,
+  windows: list(
+    f({ holes: spans([-7.1, -4.95], [-4.4, -2.2]), rows: spans([12.15, 12.85], [8.5, 9.25], [4.9, 5.65]) }),
+    f({ holes: spans([0.9, 3.2], [3.6, 5.6]), rows: spans([10.85, 11.6], [7.2, 7.95], [3.6, 4.35]) }),
+    f({ holes: spans([-13.4, -11.2], [-10.7, -8.4]), rows: spans([11.0, 11.8], [7.4, 8.2], [3.8, 4.6]) }),
+    f({ holes: spans([-13.2, -9.2], [-7.1, -2.2], [0.9, 5.6]), rows: spans([0.5, 2.3]) }),
+  ),
+  eave: f({ out: 0.4, thick: 0.12, lift: 0.18 }),
+  tank: f({ x: span(1.6, 2.6), y: span(12.95, 13.7), z: span(-0.6, 0.6) }),
+});
+
+// 殘留矮牆：水泥墩之間是往下凹的弧形矮牆，弧上插鐵條。
+export const SCALLOP = f({ pier: list(0.42, 1.0, 0.3), every: 2.3, wall: 0.16, high: 0.92, low: 0.42, steps: 8, bar: f({ top: 1.04, every: 0.19, size: 0.02, rail: 0.03 }) });
+export const YARD_LINES = f({
+  scallop: spans([5.4, -9.85], [13.5, -10.35], [24, -11.0], [34.5, -11.7], [38.2, -14.0]),
+  corner: spans([-22, -7.6], [-3.2, -7.3]),
+  sheet: spans([-3.2, -7.3], [4.7, -8.6], [5.4, -9.85]),
+});
+export const SHEET = f({ height: 1.72, lift: 0.08, pitch: 0.26, profile: spans([0, 0], [0.14, 0], [0.16, 0.05], [0.24, 0.05]), rails: list(0.62, 1.36), rail: 0.06, postEvery: 1.9, post: 0.07 });
+export const SHED = f({ x: span(-13.6, 1.2), z: span(-6.7, -2.4), y: span(1.95, 2.55), thick: 0.06, every: 0.32, rib: 0.035, posts: 3.7, post: 0.08 });
+export const DRUMS = f({ radius: 0.42, height: 1.05, sides: 14, at: spans([2.4, -7.0], [3.4, -7.2], [1.3, -6.8]) });
+export const ROOTS = f({ at: span(-15.1, -7.0), count: 46, reach: 1.9, high: span(2.2, 4.4), size: span(0.015, 0.05), salt: 61 });
+export const POLE = f({ at: span(26.6, -13.5), radius: 0.15, height: 9.4, sides: 12, stripes: f({ from: 0.5, count: 7, pitch: 0.24 }), stop: 0.35 });
+
+const ring = ([x0, x1], [z0, z1]) => f([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((spot) => f(spot)));
+const FENCE_HALF = 0.2;
+const thin = (points) => points.slice(1).map((end, index) => {
+  const from = points[index];
+  const length = Math.hypot(end[0] - from[0], end[1] - from[1]);
+  const [nx, nz] = [(-(end[1] - from[1]) / length) * FENCE_HALF, ((end[0] - from[0]) / length) * FENCE_HALF];
+  return f([[from[0] - nx, from[1] - nz], [end[0] - nx, end[1] - nz], [end[0] + nx, end[1] + nz], [from[0] + nx, from[1] + nz]].map((spot) => f(spot)));
+});
+const POLE_BOX = [span(POLE.at[0] - POLE.stop, POLE.at[0] + POLE.stop), span(POLE.at[1] - POLE.stop, POLE.at[1] + POLE.stop)];
+export const XINYI_SOLIDS = list(
+  ring(TOWER.x, span(TOWER.z[0], 0.5)), ring(WING.x, span(WING.z[0] - 0.4, 0.5)), ring(span(LIBRARY.end.x[0], TOWER.x[0]), LIBRARY.z),
+  ...Object.values(YARD_LINES).flatMap(thin), ring(...POLE_BOX),
+);
+export const XINYI_HALL = f({ kind: "xinyiBack", at: backPoint(0, 0), toward: backPoint(WING.x[1], 0), solids: XINYI_SOLIDS });
+
+// 信義樓西端臨街那一角讓給圖書館接過來的矮棟（校內那面不動）。
+export const XINYI_RING = line([0, 4.6], [0, 8.71], [55.4, 8.52], [56.55, 0], [6.2, 0], [6.2, 4.6], [0, 4.6]);
+
+// 街邊的樹：信義樓背面一排照 H14、轉角濃蔭照 H01。
+const tree = (x, z, kit, scale, dim, squash = null) => f({ at: backPoint(x, z), kit, scale, dim, free: true, ...(squash ? { squash } : {}) });
+export const XINYI_TREES = list(
+  tree(17.6, -11.2, "round", 1.62, 0.42),
+  tree(27.8, -12.7, "spread", 1.3, 0.45),
+  tree(33.5, -12.9, "canopy", 1.5, 0.45),
+  tree(40.5, -12.6, "spread", 1.35, 0.48),
+  tree(48.5, -12.8, "canopy", 1.45, 0.5),
+  tree(3.2, -9.7, "round", 1.0, 0.7, 1.45),
+  tree(-7.7, -14.2, "canopy", 1.6, 0.55),
+  tree(-7.6, -8.8, "round", 1.45, 0.45),
+  tree(-12.6, -7.2, "round", 1.55, 0.45),
+  tree(-15.1, -7.0, "banyan", 1.3, 0.45),
+  tree(-17.4, -5.6, "round", 1.0, 0.5),
+  tree(-21.4, -6.4, "round", 1.6, 0.6),
+  tree(-26, -2.2, "banyan", 1.2, 0.5),
+);
+
+const BUSH = f({ shift: 0.3, scale: span(0.7, 1.3) });
+const shrubs = (from, to, every, scale) => f({ from: backPoint(...from), to: backPoint(...to), every, scale, fullOnly: true, scatter: BUSH });
+export const XINYI_SHRUBS = list(
+  shrubs([18.8, -10.8], [26, -11.4], 2.1, 1.35),
+  shrubs([5.4, -10.4], [8.0, -10.5], 1.1, 1.5),
+  shrubs([29, -11.9], [37, -13.2], 2.0, 1.4),
+  shrubs([-21.4, -8.6], [-17.6, -8.5], 1.0, 1.9),
+  shrubs([-20, -6.4], [-14.5, -6.2], 1.6, 2.1),
+);
+
+const box = (x, kind, z = -9.0) => f({ line: line([x - 0.6, z], [x + 0.6, z]), kind, fullOnly: true });
+export const XINYI_BOXES = list(box(-13.9, "greyBox"), box(-12.3, "greyBox"), box(-10.6, "greyBoxTall"), box(-9.1, "greyBox"), box(-6.2, "greyBox"), box(-4.6, "greyBox"), box(-3.1, "greyBox"));
+
+const STONES = f({ texture: "japanese_stone_wall", tint: 0xd8cfc4, tile: 1.35 });
+const LITTER = f({ texture: "scattered_leaves_009", tint: 0x8a8272, tile: 1.6 });
+const TAR = f({ texture: "asphalt_02", tint: 0xb4b2a8, tile: 2.6 });
+const EVERY = list(100, 320, -400, -240);
+const walk = (path, from, to, extra) => f({ path, from, to, clip: EVERY, kerb: false, ...extra });
+// 往校內是正的偏移。
+const LIFT = f({ tar: 0.085, stone: 0.085, litter: 0.095 });
+export const XINYI_WALKS = list(
+  walk(line([-15.2, -17.3], [7.4, -17.3]), 0, 8.1, { paving: STONES, kerb: true, grates: 11, lift: LIFT.stone }),
+  walk(line([-27, -17.3], [-15.2, -17.3]), 0, 8.1, { paving: STONES }),
+  walk(line([7.3, -17.4], [38.2, -17.4]), 0, 5.8, { paving: TAR, lift: LIFT.tar }),
+  walk(line([7.2, -12.3], [12, -12.1], [16, -12.7], [20, -12.6], [24, -13.2], [28, -13.0], [32, -13.6], [38.2, -14.3]), 0, 8.4, { paving: LITTER, lift: LIFT.litter }),
+  walk(line([-27, -9.4], [-20, -8.8], [-14, -9.3], [-8, -9.2], [-2, -9.5], [3, -9.9], [7.2, -11.2]), 0, 8.2, { paving: LITTER, lift: LIFT.litter }),
+);
+
+const mark = (from, to, pitch, filled, park) => f({ kind: "loose", from: backPoint(...from), to: backPoint(...to), width: 1.9, pitch, tone: null, filled, park });
+const count = (from, to, skip = []) => f(Array.from({ length: to - from + 1 }, (_, index) => from + index).filter((slot) => !skip.includes(slot)));
+export const XINYI_MARKS = list(
+  mark([-14.8, -15.95], [7.2, -15.95], 0.78, count(0, 27), "campusRow"),
+  mark([-17.4, -12.3], [-9.2, -12.3], 0.86, count(0, 8), "campusRow"),
+  mark([-4.4, -11.9], [6.4, -11.9], 0.84, count(5, 12), "campusRow"),
+  mark([7.9, -15.75], [13.3, -15.75], 5.1, list(0), "eastWhite"),
+  mark([13.1, -15.9], [14.0, -15.9], 0.8, list(0), "campusRow"),
+  mark([13.9, -15.95], [38.3, -15.95], 5.8, count(0, 3), "paleSedan"),
+  mark([-9, -23.9], [4, -23.9], 0.86, count(0, 14, [6]), "campusRow"),
+);
+export const CAMPUS_ROW = f({ pitch: 0.78, vehicle: "scooter", share: 1, tints: FULL ? list(0xc4c8cc, 0x3767c0, 0xe9ecee, 0xb9d23c, 0xc92c30, 0x8fb0bc, 0xf0f0ec, 0x31343a, 0xd8352e, 0x24262a) : list(0x2a2c30) });

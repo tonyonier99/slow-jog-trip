@@ -47,6 +47,20 @@ export function createStrip(tile = 1, { across = false } = {}) {
         sides.push(...NO_SIDE);
       });
     },
+    // 見 docs/技術規範.md 第 9 節第 214 條「路緣石」（sides.y 為 −1 的是路緣石，sides.x 是沿路公尺數）。
+    kerb([ax, az], [bx, bz], [ox, oz], { along, high, width }) {
+      const length = Math.hypot(bx - ax, bz - az);
+      const profile = [[0, 0, 0], [0, high, high], [width, high, high + width]];
+      profile.slice(1, width > 0 ? 3 : 2).forEach(([reach, y, turn], index) => {
+        const [lowReach, lowY, lowTurn] = profile[index];
+        const corners = [[ax, lowReach, lowY, 0, lowTurn, az], [bx, lowReach, lowY, length, lowTurn, bz], [bx, reach, y, length, turn, bz], [ax, reach, y, 0, turn, az]];
+        QUAD.map((at) => corners[at]).forEach(([x, out, lift, run, over, z]) => {
+          positions.push(x + ox * out, lift, z + oz * out);
+          uvs.push((along + run) / tile, over / tile);
+          sides.push(along + run, -1);
+        });
+      });
+    },
     ramp([ax, az], [bx, bz], [ox, oz], reach, high, low) {
       const corners = [[ax, high, az], [bx, high, bz], [bx + ox * reach, low, bz + oz * reach], [ax + ox * reach, low, az + oz * reach]];
       QUAD.forEach((index) => {
@@ -56,7 +70,7 @@ export function createStrip(tile = 1, { across = false } = {}) {
       });
     },
     triangles(vertices, lift) {
-      vertices.forEach(({ x, z, side }) => corner(x, lift, z, side));
+      vertices.forEach(({ x, z, side, lift: own = lift }) => corner(x, own, z, side));
     },
     mesh(material) {
       const geometry = new THREE.BufferGeometry();

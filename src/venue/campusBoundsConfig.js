@@ -45,14 +45,12 @@ export const BOUND_SITES = Object.freeze({
       // 見 docs/技術規範.md 第 9 節第 164 條「第二輪比例」。
       hedges: list({ line: line([-289.71, -96.8], [-287.46, -53.0]), scale: 0.6, lift: 0.4716, tint: 0xc4d0a0 }),
     },
-    { view: 120, pavings: list({ ring: line([-277.5, -109.8], [-262, -109], [-262, -98.6], [-273.6, -98.6]), look: "mosaicLight" }), mirrors: list({ at: at(-276.9, -108.9), yaw: Math.PI / 4 }) },
     // 西安街與文華路96巷的圍牆、東門警衛亭改由 outerWallConfig.js 專屬建模（第 168 條）。
     // 見 docs/技術規範.md 第 9 節第 154 條「西側停車格綠籬」：車頭插進綠籬，綠籬往校內移 0.8。
     // 見 docs/技術規範.md 第 9 節第 159 條「文華路石柱鐵欄」：G2 文華南端戶外梯腳往南到停車場，臨街一段石柱＋矮牆＋鐵欄（位置與長度推測）。
     { view: 115, bounds: list({ kind: "stone", line: line([-279.9, 20.4], [-279.9, 28.4]) }) },
     // 見 docs/技術規範.md 第 9 節第 162 條「文華路臨街綠籬」（campusGroundsConfig.js 的 WENHWA_STREET_HEDGE）；育樂館西側的矮綠籬改成石緣花台（第 177 條「第三輪」）。
     { view: 115, pavings: list({ ring: line([-281.5, 28.6], [-263, 28.6], [-263, 31.4], [-281.5, 31.4]) }) },
-    { view: 115, bounds: list({ kind: "hedge", line: line([-272.34, 115.5], [-270.1, 205.8], [-269.72, 221]) }) },
     // 東門廣場格線改由 eastGateConfig.js 專屬建模，見 docs/技術規範.md 第 9 節第 179 條。
   ),
 });

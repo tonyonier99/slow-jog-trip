@@ -1,10 +1,13 @@
 // 規則見 docs/技術規範.md 第 9 節第 85 條（各棟大樓牆面依頂點色換成自己的牆色、分割、樓層線、窗框、女兒牆、落水管；不多一次繪製）。
 import * as THREE from "three";
-import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
+import { extendShader, injectAfter, injectBefore, injectInstead } from "../shaderInject.js";
 import { CITY, FACADE } from "./cityConfig.js";
 import { WALL_STREAK } from "./facadeMaterial.js";
 import { TRIM_STREAK } from "./facadeWeather.js";
 import { HALL_WEAR } from "./campusSkinConfig.js";
+import { LINE_GLSL, NEAR_TINT, facing, glazed, nearFinished, nearHeaded, nearUniform } from "./nearSurface.js";
+import { NEAR } from "./nearSurfaceConfig.js";
+import { CAMPUS_LINES, CAMPUS_SCANNED } from "./campusScanConfig.js";
 
 const f = (value) => Number(value).toFixed(5);
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
@@ -24,7 +27,16 @@ if (aFacade.x > 0.0) {
   vRoughnessMapUv.y += skinRise * roughnessMapTransform[1][1];
 }`;
 
-const HEAD = `
+const JOINTS = CAMPUS_LINES ? `  vec2 px = nearFoot(uv);
+  float line = nearLines(min(l, size - l), size, joint, px);
+  float fade = nearWhole(px, size);
+` : `  float d = min(min(l.x, size.x - l.x), min(l.y, size.y - l.y));
+  float aa = max(length(fwidth(uv)) * 0.6, 0.0004);
+  float line = 1.0 - smoothstep(joint - aa, joint + aa, d);
+  line = mix(line, 2.0 * joint / min(size.x, size.y), smoothstep(0.35, 1.0, aa / joint));
+  float fade = 1.0 - smoothstep(0.25, 0.7, aa / size.y);
+`;
+const HEAD = `${LINE_GLSL}
 varying float vSkinY;
 float skinLift = 1.0;
 float skinHit = 0.0;
@@ -35,12 +47,7 @@ vec3 skinTiles(vec3 col, vec2 uv, vec2 size, float joint, float grout, float ton
   float row = floor(uv.y / size.y);
   float x = uv.x / size.x + offset * mod(row, 2.0);
   vec2 l = vec2(fract(x) * size.x, fract(uv.y / size.y) * size.y);
-  float d = min(min(l.x, size.x - l.x), min(l.y, size.y - l.y));
-  float aa = max(length(fwidth(uv)) * 0.6, 0.0004);
-  float line = 1.0 - smoothstep(joint - aa, joint + aa, d);
-  line = mix(line, 2.0 * joint / min(size.x, size.y), smoothstep(0.35, 1.0, aa / joint));
-  float fade = 1.0 - smoothstep(0.25, 0.7, aa / size.y);
-  col *= mix(1.0, mix(1.0 - tone, 1.0 + tone, skinHash(vec2(floor(x), row))), fade);
+${JOINTS}  col *= mix(1.0, mix(1.0 - tone, 1.0 + tone, skinHash(vec2(floor(x), row))), fade);
   return mix(col, col * grout, line);
 }
 float skinGrain(vec2 uv) {
@@ -76,7 +83,10 @@ const tiled = (from, u, { size, joint, grout, tone, offset, bold }) => (bold
 const matchOf = (skin) => skin.tones.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");
 
 const tilePart = ({ tile }) =>
-  tile ? `c = ${tiled("c", "vWall.x", tile)};` : "";
+  tile ? `c = ${tiled("c", "vWall.x", tile)};\n    ${glazed(tile.size, tile.joint, tile.offset ?? 0, "vec2(vWall.x, vSkinY)", tile.face)}` : facing("paint");
+
+// 見 docs/技術規範.md 第 9 節第 216 條「雨痕」。
+const wornPart = (tone, u) => (CAMPUS_SCANNED ? `${tone} = nearAge(${tone}, vec2(${u}, vSkinY), step(abs(nearFacing(vNormal).y), 0.5));` : "");
 
 const bandPart = ({ band }) =>
   band ? `c = mix(c, ${v3(band.color)} * mix(${f(band.shade)}, 1.0, step(${f(band.height * 0.25)}, sy)), step(sy, ${f(band.height)}) * step(${LEVEL} * 0.5, vWall.y) * step(vWall.y, top));` : "";
@@ -124,6 +134,7 @@ function caseOf(skin) {
     vec3 c = ${v3(skin.base)} * mix(1.0, texL, ${f(skin.keep)});
     c *= 1.0 + ${f(skin.grain)} * skinGrain(vec2(vWall.x, vSkinY));
     ${tilePart(skin)}
+    ${wornPart("c", "vWall.x")}
     ${bandPart(skin)}
     ${parapetPart(skin)}
     ${pipePart(skin)}
@@ -139,6 +150,8 @@ function caseOf(skin) {
 // 見 docs/技術規範.md 第 9 節第 145 條「圖書館北面」：CITY.hallModelLifts 給沒有牆面座標的零件（柱、上框）認色提亮；沒設不產生。
 const partTile = ({ base, tile }) => `
     diffuseColor.rgb = ${tiled(v3(base), "vSkinU", tile)};
+    ${glazed(tile.size, tile.joint, tile.offset ?? 0, "vec2(vSkinU, vSkinY)", tile.face)}
+    ${wornPart("diffuseColor.rgb", "vSkinU")}
     skinHit = 1.0;
     ${sunPart()}`;
 const modelCase = (part) => `if (${matchOf(part)}) {
@@ -147,34 +160,50 @@ const modelCase = (part) => `if (${matchOf(part)}) {
 const PART_TILES = Boolean(CITY.hallModelLifts?.some(({ tile }) => tile));
 const modelPart = (lifts) => (lifts?.length ? `else {\n  ${lifts.map(modelCase).join(" else ")}\n}` : "");
 
+// 有窗格的牆沒自己的牆面、但顏色在零件磁磚清單裡：只補磁磚縫，底色不動，粗粉刷貼圖收掉。見 docs/技術規範.md 第 9 節第 210 條。
+const sameTile = (part) => `if (${matchOf(part)}) {
+    diffuseColor.rgb = ${tiled(`mix(diffuseColor.rgb, diffuse * vColor.rgb * ${f(NEAR.rest.stucco)}, ${f(NEAR.rest.plain)})`, "vWall.x", part.tile)};
+    ${glazed(part.tile.size, part.tile.joint, part.tile.offset ?? 0, "vec2(vWall.x, vSkinY)", part.tile.face)}
+    ${wornPart("diffuseColor.rgb", "vWall.x")}
+  }`;
+const wallTiles = NEAR.on ? (CITY.hallModelLifts ?? []).filter(({ tile }) => tile && !tile.bold) : [];
+
 const body = (skins) => `
 if (vFacade.x > 0.0) {
   float top = vFacade.z * ${LEVEL};
   float sy = mod(vWall.y, ${LEVEL});
-  ${skins.map(caseOf).join(" else ")}
+  ${[...skins.map(caseOf), ...wallTiles.map(sameTile)].join(" else ")}
 } ${modelPart(CITY.hallModelLifts)}
 `;
 
 const LIFT = "diffuseColor.rgb *= mix(skinLift, 1.0, facadeGlass);";
 
 // 見 docs/技術規範.md 第 9 節第 145 條「白牆直條紋」。
-const softened = (fragment, streak) => injectInstead(fragment, streak, `mix(1.0, ${f(HALL_WEAR.streakShare)}, skinHit) * ${streak}`);
-const softStreak = (fragment) => (PART_TILES ? softened(softened(fragment, WALL_STREAK), TRIM_STREAK) : softened(fragment, WALL_STREAK));
+const softened = (fragment, streak) => injectInstead(fragment, streak, `${CAMPUS_SCANNED ? "(1.0 - max(nearAged, skinHit))" : `mix(1.0, ${f(HALL_WEAR.streakShare)}, skinHit)`} * ${streak}`);
+const softStreak = (fragment) => (PART_TILES || CAMPUS_SCANNED ? softened(softened(fragment, WALL_STREAK), TRIM_STREAK) : softened(fragment, WALL_STREAK));
 
-function withSkins(material, skins) {
+// 牆面座標換成公尺：有窗格的牆用牆上的位置，認色套磁磚的零件用面朝向的那一軸，其他用世界座標。
+const NEAR_BASE = "nearUv = nearPlane(nearWorld(), nearFacing(vNormal));\nnearShare = 1.0 - facadeGlass;";
+const NEAR_WALL = `if (vFacade.x > 0.0) nearUv = vec2(vWall.x, vSkinY);${PART_TILES ? "\nelse if (skinHit > 0.5) nearUv = vec2(vSkinU, vSkinY);" : ""}`;
+const nearPlaced = (fragment) => (fragment.includes(NEAR_TINT) ? injectBefore(fragment, NEAR_TINT, NEAR_WALL) : injectBefore(fragment, "#include <roughnessmap_fragment>", `${NEAR_BASE}\n${NEAR_WALL}`));
+
+function withSkins(material, skins, near) {
   return extendShader(material, "campus-skins", (shader) => {
+    if (near) shader.uniforms.uNearGrain = near;
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", PART_TILES ? `${VERTEX_HEAD}\n${VERTEX_SIDE_HEAD}` : VERTEX_HEAD), "#include <begin_vertex>", PART_TILES ? `${VERTEX_BODY}\n${VERTEX_SIDE_BODY}` : VERTEX_BODY);
     let fragment = injectAfter(shader.fragmentShader, "#include <common>", PART_TILES ? `${VERTEX_SIDE_HEAD}${HEAD}${BLOCKS}` : HEAD);
     fragment = injectAfter(fragment, "#include <color_fragment>", body(skins));
     fragment = injectInstead(fragment, FRAME_LINE, `${FRAME_LINE}\nif (skinFrame.x >= 0.0) frame = skinFrame;`);
     fragment = softStreak(injectAfter(fragment, "#include <alphahash_fragment>", LIFT));
+    if (near) fragment = nearFinished(nearHeaded(nearPlaced(fragment)));
     shader.fragmentShader = CITY.hallSun ? injectAfter(fragment, "#include <lights_fragment_end>", SUN) : fragment;
   });
 }
 
-export function withHallSkins(facade) {
+export function withHallSkins(facade, textures) {
   const skins = CITY.hallSkins;
   if (!skins) return facade;
-  const materials = Object.fromEntries(Object.entries(facade.materials).map(([name, material]) => [name, withSkins(material, skins)]));
+  const near = NEAR.on ? nearUniform(textures) : null;
+  const materials = Object.fromEntries(Object.entries(facade.materials).map(([name, material]) => [name, withSkins(material, skins, near)]));
   return { ...facade, materials };
 }

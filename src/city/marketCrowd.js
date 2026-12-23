@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { AVATAR } from "../config.js";
 import { loadCharacter, spawn } from "../people/character.js";
 import { catchUp, farBodyFor, placeBody } from "../people/farBody.js";
+import { enroll } from "../people/crowdStrain.js";
 import { randomWear } from "../people/tint.js";
 import { QUALITY } from "../quality.js";
 import { distanceToSegment } from "./planMath.js";
@@ -52,6 +53,7 @@ function createWalker(character, group, stands, crowd) {
   const wear = randomWear(character.entry, Math.random);
   const model = spawn(character, wear);
   const look = farBodyFor(model, character, wear);
+  enroll(model);
   const mixer = new THREE.AnimationMixer(model);
   const pace = stands ? 0 : crowd.pace[0] + Math.random() * (crowd.pace[1] - crowd.pace[0]);
   const action = mixer.clipAction(character.clip(stands ? AVATAR.clips.idle.clip : AVATAR.clips.walk.clip));
@@ -93,7 +95,7 @@ export function createMarketCrowd(look, stalls, ways, collision, troupe, focus) 
   const group = new THREE.Group();
   group.name = "marketCrowd";
   const crowd = look.crowd;
-  const count = QUALITY.id === "low" ? crowd.lowCount : crowd.count;
+  const count = Math.ceil((QUALITY.id === "low" ? crowd.lowCount : crowd.count) * QUALITY.walkers);
   let walkers = [];
   let open = false;
   let focused = false;

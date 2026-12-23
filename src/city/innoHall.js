@@ -77,10 +77,10 @@ function jetties() {
 function columns() {
   const { width, out } = INNO.column;
   const { from, to, count } = INNO.eastFace;
-  const north = rangeOf(13).filter((index) => index !== 8).map((index) => Math.min(bayAt(index), INNO.main.x[1] - width / 2));
+  const north = rangeOf(13).filter((index) => index !== 9).map((index) => Math.min(bayAt(index), INNO.main.x[1] - width / 2));
   const east = rangeOf(count + 1).map((index) => from + ((to - from) * index) / count);
   const post = (face) => (s) => face.slab([s - width / 2, s + width / 2], [0, Y.jetty - 0.25], [0, out], C.column);
-  return { boxes: [...north.map(post(NORTH)), ...east.map(post(EAST)), NORTH.slab([bayAt(0), bayAt(7)], Y.band, [0, 0.06], C.reveal), NORTH.slab([bayAt(9), INNO.main.x[1]], Y.band, [0, 0.12], C.side)] };
+  return { boxes: [...north.map(post(NORTH)), ...east.map(post(EAST)), NORTH.slab([bayAt(0), bayAt(8)], Y.band, [0, 0.06], C.reveal), NORTH.slab([bayAt(10), INNO.main.x[1]], Y.band, [0, 0.12], C.side)] };
 }
 
 const bayWindow = (index, { half, y, cols, rows }) => windowOf(NORTH, [bayCentre(index) - half, bayCentre(index) + half], y, { ...LOOK, cols, rows, sill: SILL });

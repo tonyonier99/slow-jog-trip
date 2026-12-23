@@ -1,5 +1,10 @@
 import { EAST_TRACK_FENCE } from "./eastGateConfig.js";
+import { FCU_STAND } from "./fcuStandConfig.js";
 
+const SLIM_POLE = Object.freeze({ girth: 0.55 });
+const SMALL_BLEACHER = Object.freeze({ length: 4.7, rows: 4, tread: 0.55, riser: 0.34, railed: false });
+const LARGE_BLEACHER = Object.freeze({ length: 12, rows: 7, tread: 0.45, riser: 0.38, railed: true });
+const segment = (along, ...strips) => Object.freeze({ along: Object.freeze(along), strips: Object.freeze(strips.map((strip) => Object.freeze(strip))) });
 const lanes = (count) => Object.freeze({ straight: 84.39, radius: 36.5, lanes: count, laneWidth: 1.22 });
 
 export const THIN_LINE = Object.freeze({ minHalfPixels: 0.7, padPixels: 1, maxGrow: 400, boost: 2.5, aheadMeters: 1, roughness: 0.8, order: Object.freeze({ base: -4, marks: -3 }), wear: Object.freeze({ meters: 0.3, fineMeters: 0.05, from: 0.42, to: 0.78, alpha: 0.85, dirtMeters: 4.5, dirt: 0.74, chipMeters: 0.03, chip: Object.freeze([0.74, 0.8]), chipFade: Object.freeze([0.4, 1.2]), grainMeters: 0.006, grain: 0.35 }) });
@@ -89,16 +94,38 @@ const item = (kind, at, faceDeg = 0, extra = {}) => Object.freeze({ kind, at: Ob
 
 const OUTER = 36.5 + 8 * 1.22;
 
+// 見 docs/技術規範.md 第 9 節第 213 條「193 縣道樹種」：第幾棵是蒲葵、樹高倍率多少，其他是椰子。
+const COAST_FANS = Object.freeze({ 4: 0.7, 6: 0.62, 12: 0.32, 13: 0.32, 15: 0.62, 18: 0.7 });
+const coastRow = (spots) => ({
+  palms: Object.freeze(spots.flatMap((spot, index) => (COAST_FANS[index] ? [Object.freeze([...spot, COAST_FANS[index]])] : []))),
+  coconuts: Object.freeze(spots.filter((_, index) => !COAST_FANS[index])),
+});
+
 export const VENUES = Object.freeze({
   fengchia: Object.freeze({
     size: 600,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: -1.2, chute: 18 }),
-    colors: Object.freeze({ track: 0xb5543f, dZone: 0xb0503d, apron: 0xb0503d, band: 0x4d7a60 }),
+    colors: Object.freeze({ track: 0xb5543f, dZone: 0xb0503d, apron: 0xb0503d, band: 0x4a8a62 }),
     infield: Object.freeze({ surface: "grass", length: 100, pitch: null }),
-    apron: Object.freeze({ width: 3.6, band: 2, verge: 0 }),
+    // 見 docs/技術規範.md 第 9 節第 198 條「跑道外圈」：along 沿跑道公尺數，strips 是 [地面, 從跑道外緣, 到]。
+    apron: Object.freeze({
+      width: 3.6,
+      band: 2,
+      verge: 0,
+      segments: Object.freeze([
+        segment([0, 7.2], ["band", 0, 6.7]),
+        segment([7.2, 62.2], ["band", 0, 3.7], ["apron", 3.7, 6.7]),
+        segment([62.2, 84.4], ["band", 0, 6.7]),
+        segment([84.4, 199.06], ["apron", 0, 5.6]),
+        segment([199.06, 338], ["lawn", 0, 6.6]),
+      ]),
+    }),
+    lineFade: 0.62,
+    lide: true,
     start: Object.freeze({ lane: 4, along: 6 }),
     stands: Object.freeze([
-      Object.freeze({ style: "campus", at: Object.freeze([0.8, -(OUTER + 5.7)]), faceDeg: 90, wing: 32.35, centre: 30, rows: 14, title: "Go! 逢甲大學 全校師生運動會" }),
+      // 見 docs/技術規範.md 第 9 節第 198 條「看台」。
+      Object.freeze({ style: "campus", at: Object.freeze([2.1, -(OUTER + 6.7)]), faceDeg: 90, length: FCU_STAND.half * 2, rows: FCU_STAND.seats.rows, title: "Go! 逢甲大學 全校師生運動會" }),
     ]),
     kit: Object.freeze([
       item("rugbyPosts", [-49.4, 0], 0),
@@ -111,8 +138,8 @@ export const VENUES = Object.freeze({
       item("hurdle", [-60, -22], 15),
       item("hurdle", [-63.5, -24], 15),
       item("hurdle", [-72, 6], 90),
-      item("goal", [-62, -(OUTER + 11)], 90),
-      item("goal", [-76, -(OUTER + 11)], 90),
+      item("smallGoal", [-53.8, -63.8], 90),
+      item("smallGoal", [-69.8, -63.8], 90),
       item("longJump", [22, -(OUTER + 2.2)], -90),
       item("bars", [72, OUTER + 9], 0),
       item("bars", [79, OUTER + 9], 0),
@@ -122,10 +149,14 @@ export const VENUES = Object.freeze({
       item("bench", [46, OUTER + 4], -90),
       item("cones", [10, 12], -90, { count: 6, gap: 5 }),
       item("cones", [10, 20], -90, { count: 6, gap: 5 }),
-      // 見 docs/技術規範.md 第 9 節第 179 條「東側燈柱」。
-      item("lightPole", [-(OUTER + 44), 46], 0),
-      item("lightPole", [-(OUTER + 44), -46], 0),
-      item("fence", [-69, -(OUTER + 14)], 90, { length: 40, height: 6, color: 0x3f7a55 }),
+      // 見 docs/技術規範.md 第 9 節第 198 條「燈柱」。
+      item("lightPole", [-36.2, -70.3], -90, SLIM_POLE),
+      item("lightPole", [44.6, -70.3], -90, SLIM_POLE),
+      item("lightPole", [-34.1, -101.3], 90, SLIM_POLE),
+      item("lightPole", [60.4, -103.7], 90, SLIM_POLE),
+      // 見 docs/技術規範.md 第 9 節第 198 條「小看台」：看台前四座鋁梯座、立德前面一座大的。
+      ...[35.4, 30.7, -18, -23.6].map((u) => item("bleacher", [u, -52.4], 90, SMALL_BLEACHER)),
+      item("bleacher", [-92.9, -5.2], 0, LARGE_BLEACHER),
       // 見 docs/技術規範.md 第 9 節第 179 條「東側步道矮鐵網」。
       item("fence", EAST_TRACK_FENCE.at, 0, EAST_TRACK_FENCE),
     ]),
@@ -174,7 +205,7 @@ export const VENUES = Object.freeze({
     size: 700,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: 132.9, chute: 20 }),
     // 跑道色與線的透明度見 docs/技術規範.md 第 9 節第 157 條「跑道」。
-    colors: Object.freeze({ track: 0xdc6f76, dZone: 0xcc6870, apron: 0x3b7656, band: 0x3b7656 }),
+    colors: Object.freeze({ track: 0xd06668, dZone: 0xc05c65, apron: 0x3b7656, band: 0x3b7656 }),
     // 規則見 docs/技術規範.md 第 9 節第 127 條（D05、D06 跑道線較淡）。
     lineFade: 0.18,
     // 規則見 docs/技術規範.md 第 9 節第 143 條（D06：內場沒有足球門與球場線）。
@@ -188,13 +219,12 @@ export const VENUES = Object.freeze({
     arcs: Object.freeze([
       // 背牆材質見第 160 條「彎道看台背牆」；東北彎道（193 縣道那頭）階數見第 176 條「D14 灰色量體」。
       Object.freeze({ from: 81, to: 186, rows: 3, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
-      Object.freeze({ from: 306, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
+      Object.freeze({ from: 330, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
     ]),
     kit: Object.freeze([
       item("cauldron", [-(84.39 / 2 + OUTER + 16), -18], 0),
       item("longJump", [30, OUTER + 3.4], -90),
       item("highJump", [-62, 8], 0),
-      item("shotCircle", [64, -14], 180),
       item("blocks", [-57.6, -(36.5 + 8.6)], 0),
       item("bench", [-16, OUTER + 5.5], -90),
       item("bench", [22, OUTER + 5.5], -90),
@@ -210,7 +240,7 @@ export const VENUES = Object.freeze({
       item("flagpole", [-5.1, OUTER + 10.3], 0),
     ]),
     // 規則見 docs/技術規範.md 第 9 節第 138 條（193 縣道椰子樹靠路緣）。
-    palms: Object.freeze(row([-92, OUTER + 10.3], [92, OUTER + 10.3], 19)),
+    ...coastRow(row([-92, OUTER + 10.3], [92, OUTER + 10.3], 19)),
     people: Object.freeze({
       joggers: 7,
       walkers: 7,

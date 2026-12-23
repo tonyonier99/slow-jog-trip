@@ -24,7 +24,6 @@ export const MARKS = Object.freeze({
 });
 
 export const KIT_MOVES = Object.freeze({
-  meilun: Object.freeze({ shotCircle: Object.freeze({ at: Object.freeze([64, -25]), faceDeg: 90 }) }),
 });
 
 export const PROPS = Object.freeze({

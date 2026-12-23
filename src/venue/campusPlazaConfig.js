@@ -115,7 +115,7 @@ const ENTRY_EDGES = list(
   line([-46.3, 209.6], [-52.8, 209.6], [-52.8, 217.25]),
   line([-5.7, 209.6], [0.8, 209.6], [0.8, 217.25]),
   // 見 docs/技術規範.md 第 9 節第 130 條「春雨塘疊石」：campusGroundsConfig.js 那 5 顆塊石原本走得穿。
-  line([25.6, 239.2], [24.3, 242.1], [25.0, 243.0], [26.2, 244.6]),
+  line([34, 241.4], [32.7, 244.3], [33.4, 245.2], [34.6, 246.8]),
 );
 
 // 見 docs/技術規範.md 第 9 節第 130 條「文華北段長花台」：campusModelConfig.js 的 WENHWA_NORTH_MODELS 第一塊（高 1.05、寬 1.9），原本走得穿。
@@ -124,8 +124,8 @@ const WENHWA_PLANTER = line([-290.15, -97.25], [-289.25, -97.25], [-286.97, -52.
 const rect = (x0, z0, x1, z1) => line([x0, z0], [x1, z0], [x1, z1], [x0, z1]);
 // 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：台階收窄後兩側台階牆（6.2～7.4）與下段兩側花台（11.5～20，台階前 1.3 公尺）不能走進去；與 campusModelConfig.js 的 LIB_STEPS 同一組。
 const LIBRARY_STEP_SOLIDS = list(rect(-33.4, 211.9, -32.2, 217.0), rect(-19.8, 211.9, -18.6, 217.0), rect(-46.0, 208.6, -37.5, 209.9), rect(-14.5, 208.6, -6.0, 209.9));
-// 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：田徑場兩座足球門、北側小球場兩座足球門（含門口，整座不能進）。攀岩塔台座的碰撞在 landmarkFootprint.js（第 192 條）。
-const GOAL_SOLIDS = list(rect(47.3, -4.75, 49.4, 2.75), rect(-49.4, -2.75, -47.3, 4.75), rect(-78.5, 58.4, -71.0, 60.9), rect(-64.4, 58.3, -56.9, 60.9));
+// 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：田徑場兩座足球門（含門口，整座不能進）；看台西側兩座改成小球門，第 198 條，由場地器材自己擋。攀岩塔台座的碰撞在 landmarkFootprint.js（第 192 條）。
+const GOAL_SOLIDS = list(rect(47.3, -4.75, 49.4, 2.75), rect(-49.4, -2.75, -47.3, 4.75));
 const ENTRY_SOLIDS = Object.freeze([WENHWA_PLANTER, ...GOAL_SOLIDS, ...LIBRARY_STEP_SOLIDS]);
 
 const bench = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
@@ -153,12 +153,6 @@ export const RENYAN_DAIS = Object.freeze({
 export const PLAZA_SITES = Object.freeze({
   fengchia: list(
     { view: 140, stepPads: ENTRY_PADS, edgeStops: ENTRY_EDGES, solids: ENTRY_SOLIDS },
-    {
-      view: 110,
-      benches: list(bench(100.5, 166, EAST), bench(100.5, 190, EAST)),
-      bins: list(at(100.5, 171)),
-      lamps: list(at(106, 160), at(106, 178), at(106, 196)),
-    },
     {
       view: 100,
       benches: list(bench(-200.3, -18, EAST)),
@@ -204,5 +198,6 @@ export const RENYAN_PLAZA_DRESS = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 142 條「人言廣場草地」：草地移到西半，長椅、垃圾桶、庭園燈以 x −55 鏡射到東半。
   benches: list(bench(-33, 177.3, SOUTH), bench(-44, 177.3, SOUTH), bench(-33, 185.1, NORTH), bench(-44, 185.1, NORTH)),
   bins: list(at(-49, 177.5), at(-28, 184)),
-  lamps: list(at(-38.5, 170.5), at(-38.5, 181.2), at(-52, 181.2), at(-52, 192), at(-60.3, 198.2), at(-47, 197.8)),
+  lamps: list(at(-38.5, 170.5), at(-38.5, 181.2), at(-52, 181.2), at(-53.6, 193.1), at(-53.9, 200.8), at(-47, 197.8)),
+  lampLook: "darkPost",
 });

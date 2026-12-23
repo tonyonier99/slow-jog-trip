@@ -52,11 +52,11 @@ function doorFree(edge, s) {
   return t < R.door.from - margin || t > R.door.to + margin;
 }
 
-function slotsOf(length, seed) {
+function slotsOf(length, seed, pitch = R.pitch) {
   const slots = [];
   for (let s = R.margin, step = 0; s <= length - R.margin; step += 1) {
     slots.push({ s, salt: seed * 97 + step });
-    s += R.pitch * (1 + (hash(seed * 97 + step, R.salt + 1) - 0.5) * 2 * R.pitchJitter);
+    s += pitch * (1 + (hash(seed * 97 + step, R.salt + 1) - 0.5) * 2 * R.pitchJitter);
   }
   return slots;
 }
@@ -97,19 +97,21 @@ function placeable(probe, onSidewalkCentre, taken, keepClear) {
   return (scooter) => scooterEnds(scooter).every(clear);
 }
 
-// 見 docs/技術規範.md 第 9 節第 168 條「西安街」：site.lines 指定一條線，沿線每 R.pitch 停一台（車身轉 turn），沒設照舊；第 194 條「東側路口」：model 指定整排同一種車型，沒設照舊。
+// 見 docs/技術規範.md 第 9 節第 168 條「西安街」：site.lines 指定一條線，沿線每 R.pitch 停一台（車身轉 turn），沒設照舊；第 202 條：tight 時同一排的車可以貼著停（間距只看 R.pitch），沒設照舊；第 194 條「東側路口」：model 指定整排同一種車型，沒設照舊；第 206 條「機車」：pitch 指定這一排的車距、fineEvery 是每幾台才有一台用最細的模型（0 是整排都不用）、coarse 是其他車粗幾級，沒設照舊。
 function lineCandidates(lines) {
-  return lines.flatMap(({ line, turn, model }, lineIndex) =>
+  return lines.flatMap(({ line, turn, model, tight, pitch, fineEvery, coarse = 1 }, lineIndex) =>
     line.slice(1).flatMap((to, index) => {
       const from = line[index];
       const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
       const along = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-      return slotsOf(length, lineIndex * 31 + index).map(({ s, salt }) => ({
+      return slotsOf(length, lineIndex * 31 + index, pitch).map(({ s, salt }, step) => ({
         kind: "scooter",
         x: from[0] + along[0] * s,
         z: from[1] + along[1] * s,
         yaw: yawOf(along) + turn + (hash(salt, R.salt + 7) - 0.5) * 2 * R.wobble,
         ...(model ? { model } : {}),
+        ...(tight ? { tight } : {}),
+        ...(fineEvery === undefined || (fineEvery > 0 && step % fineEvery === 0) ? {} : { coarse }),
       }));
     }),
   );
@@ -128,7 +130,7 @@ export function planScooterRows(buildings, roads, probe, obstacles) {
     return zone ? rowOnEdge(building, edge, edgeIndex, zone) : [];
   }));
   const scooters = [];
-  const lineFits = (scooter) => scooterEnds(scooter).every(({ x, z, radius }) => !probe.inBuilding(x, z) && taken(x, z).every((other) => Math.hypot(other.x - x, other.z - z) >= other.radius + radius + R.spacing));
+  const lineFits = (scooter) => scooterEnds(scooter).every(({ x, z, radius }) => !probe.inBuilding(x, z) && (scooter.tight ? grid : taken)(x, z).every((other) => Math.hypot(other.x - x, other.z - z) >= other.radius + radius + R.spacing));
   lineCandidates(site.lines ?? []).forEach((scooter) => {
     if (!lineFits(scooter)) return;
     scooters.push(scooter);

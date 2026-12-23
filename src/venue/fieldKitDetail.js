@@ -93,21 +93,21 @@ export function fence(item) {
   const look = FENCE_LOOK[item.color];
   const { rail, cloth, curbWidth } = FENCE_LOOK;
   const { ties, tie, footing, cap, tension, sides } = KIT_DETAIL.fence;
-  const [length, base, height] = [item.length, look.curb, item.height];
+  const [length, base, height, steel] = [item.length, look.curb, item.height, look.steel ?? "steel"];
   const xs = spread(Math.max(2, Math.round(length / FENCE.postEvery) + 1), length);
   return [
     piece(wireKey(look.wire), saggingNet(length, height, base)),
     ...(look.windscreen > 0 ? [box(paintKey(look.cloth), [length, look.windscreen, cloth], [0, base, cloth])] : []),
     ...(base > 0 ? [box("concrete", [length, base, curbWidth], [0, 0, 0])] : []),
     ...xs.flatMap((x) => [
-      post("steel", FENCE.post, base + height, [x, 0, 0], sides),
+      post(steel, FENCE.post, base + height, [x, 0, 0], sides),
       ...fine([
         ...(base > 0 ? [] : [post("concrete", footing[0], footing[1], [x, 0, 0], sides)]),
-        post("steel", cap[0], cap[1], [x, base + height, 0], sides, cap[0] * 0.6),
+        post(steel, cap[0], cap[1], [x, base + height, 0], sides, cap[0] * 0.6),
         ...ties.filter((y) => y < height).map((y) => box("hurdleBlack", tie, [x, base + y, -FENCE.post])),
       ]),
     ]),
-    ...[base + height - rail, base + rail].map((y) => box("steel", [length, rail, rail], [0, y, 0])),
-    beam("steel", [-length / 2, base + tension * 4, -tension], [length / 2, base + tension * 4, -tension], [tension, tension]),
+    ...[base + height - rail, base + rail].map((y) => box(steel, [length, rail, rail], [0, y, 0])),
+    beam(steel, [-length / 2, base + tension * 4, -tension], [length / 2, base + tension * 4, -tension], [tension, tension]),
   ];
 }

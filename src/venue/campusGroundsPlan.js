@@ -2,11 +2,12 @@ import { BOARD, ENTRANCE, NAME_WALL, PAVILION, PLANTER, PORCH, SCREEN, STONE_POS
 import { boundHedges, boundStops } from "./campusBounds.js";
 import { mosGateEdgeStops, mosGateHedges, mosGatePads, mosGateSolids, mosGateStops } from "./mosGate.js";
 import { frameStops, kioskStops, mirrorStops } from "./gateBits.js";
-import { hipKioskStops, outerWallGreens, outerWallStops } from "./outerWall.js";
+import { outerWallGreens, outerWallStops } from "./outerWall.js";
 import { plazaGlows, plazaObstacles } from "./campusPlaza.js";
 import { recHallHedges, recHallSolids, recHallStops } from "./recHall.js";
 import { eastGateSolids } from "./eastGate.js";
 import { laneStops } from "./renyanLane.js";
+import { southLaneHedges, southLaneSolids, southLaneStops } from "./southLane.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37 條。
 const STOP_PAD = 0.1;
@@ -57,7 +58,7 @@ export function porchPosts(spot) {
 export const groundPads = (gates) => [...gates.mosGates.flatMap(mosGatePads), ...gates.stepPads];
 
 export function groundSolids(gates) {
-  return [...gates.entrances.filter(({ walk }) => !walk).map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids), ...gates.eastGates.flatMap(eastGateSolids), ...gates.solids, ...gates.recHalls.flatMap(recHallSolids)];
+  return [...gates.entrances.filter(({ walk }) => !walk).map(entranceRing), ...gates.nameWalls.map(nameWallRing), ...gates.boards.map(boardRing), ...gates.screens.map(screenRing), ...gates.planters.map(({ ring }) => ring), ...gates.ponds.map(({ ring }) => ring), ...gates.pavilions.map(pavilionRing), ...gates.mosGates.flatMap(mosGateSolids), ...gates.eastGates.flatMap(eastGateSolids), ...gates.solids, ...gates.recHalls.flatMap(recHallSolids), ...gates.southLanes.flatMap(southLaneSolids)];
 }
 
 export function groundObstacles(gates) {
@@ -69,12 +70,12 @@ export function groundObstacles(gates) {
     ...gates.mosGates.flatMap(mosGateEdgeStops),
     ...gates.kiosks.flatMap(kioskStops),
     ...gates.walls.flatMap(outerWallStops),
-    ...gates.hipKiosks.flatMap(hipKioskStops),
     ...gates.frames.flatMap(frameStops),
     ...gates.mirrors.flatMap(mirrorStops),
     ...gates.recHalls.flatMap(recHallStops),
     ...plazaObstacles(gates),
     ...gates.renyanLanes.flatMap(laneStops),
+    ...gates.southLanes.flatMap(southLaneStops),
   ];
 }
 
@@ -119,5 +120,5 @@ function planterHedge({ ring, boxHedge }) {
 }
 
 export function hedgeRuns(gates) {
-  return [...gates.entrances.map(entranceHedge), ...gates.nameWalls.map(bedHedge), ...gates.boards.map(boardHedge), ...gates.planters.map(planterHedge), ...gates.hedges, ...gates.bounds.flatMap(boundHedges), ...gates.mosGates.flatMap(mosGateHedges), ...gates.walls.flatMap(outerWallGreens), ...gates.recHalls.flatMap(recHallHedges)];
+  return [...gates.entrances.map(entranceHedge), ...gates.nameWalls.map(bedHedge), ...gates.boards.map(boardHedge), ...gates.planters.map(planterHedge), ...gates.hedges, ...gates.bounds.flatMap(boundHedges), ...gates.mosGates.flatMap(mosGateHedges), ...gates.walls.flatMap(outerWallGreens), ...gates.recHalls.flatMap(recHallHedges), ...gates.southLanes.flatMap(southLaneHedges)];
 }

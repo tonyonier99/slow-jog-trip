@@ -1,5 +1,4 @@
 // 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪：木棧步道」：兩側弧形矮牆花台、白矮牆、紅褐木格柵、紅花；併進土木水利館的網格。
-import { hash } from "../city/planMath.js";
 import { CIVIL_COLORS as C } from "../city/civilHallFaceConfig.js";
 import { CIVIL_WALK as W } from "./civilHallConfig.js";
 
@@ -74,14 +73,4 @@ export function walkMass() {
       ...ridgeWall(wall.heights, wall.z, C.wall),
     ],
   };
-}
-
-// 紅花是小方塊，跟花台綠籬同一個場地，離遠了不畫。
-export function flowerCubes() {
-  const { beds, y, size, look } = W.flowers;
-  const spots = beds.flatMap(({ x, z, count }, bed) => Array.from({ length: count }, (_, index) => {
-    const seed = bed * 1000 + index;
-    return { at: Object.freeze([between(x, hash(seed, 1)), between(z, hash(seed, 3))]), y: between(y, hash(seed, 2)), size: between(size, hash(seed, 4)), yaw: hash(seed, 5) * Math.PI };
-  }));
-  return Object.freeze(spots.map(({ at, y: lift, size: wide, yaw }) => Object.freeze({ at, yaw, parts: Object.freeze([Object.freeze({ material: look, size: [wide, wide * 0.5, wide], from: [0, lift, 0] })]) })));
 }

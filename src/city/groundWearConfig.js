@@ -1,5 +1,6 @@
 // 規則見 docs/技術規範.md 第 4 節第 14 條；CITY.asphaltWear 見第 9 節第 75 條；CITY.paintWear 見第 84 條。
 import { CITY } from "./cityConfig.js";
+import { ROAD_SCAN } from "./roadScanConfig.js";
 export const GROUND_WEAR = Object.freeze({
   asphaltTint: 0xd2d2d2,
   asphalt: Object.freeze({
@@ -45,6 +46,7 @@ export const GROUND_WEAR = Object.freeze({
     grit: 0x8b8474,
     gritShare: 0.55,
     gritScale: 1.7,
+    ...(CITY.roadScan ? ROAD_SCAN.tracks : {}),
   }),
   paint: Object.freeze({ scale: 1.6, wornFrom: 0.42, wornTo: 0.75, worn: 0.62, dirt: 0.12, ...(CITY.paintWear ?? {}) }),
   curb: Object.freeze({ tone: 1.35, foot: 0.06, footShade: 0.6 }),

@@ -1,27 +1,10 @@
 export const STAND_DETAIL = Object.freeze({
   aisle: Object.freeze({ width: 1.1, lift: 0.03, stepsPerRow: 2, treadShare: 0.65, color: 0xdcdbd3, shade: 0xa9a9a1 }),
   handrail: Object.freeze({ height: 0.95, bar: 0.05, postEvery: 2.4 }),
-  topRail: Object.freeze({ height: 0.9, bar: 0.05, postEvery: 2 }),
   frontFace: -0.3,
-  campus: Object.freeze({
-    aisleEvery: 10,
-    doors: Object.freeze({ wing: 3, centre: 2 }),
-    stairs: Object.freeze({ width: 1.4, rise: 0.2, tread: 0.32, gap: 0.15, rail: 1, bar: 0.05, posts: 4 }),
-    underside: Object.freeze({ color: 0xe9e8e1, sheet: 0x9a9993, thick: 0.02, gap: 0.01 }),
-    crossBeams: Object.freeze({ shares: Object.freeze([0.1, 0.5]), size: Object.freeze([0.3, 0.5]) }),
-    speakers: Object.freeze({ every: 7.5, size: Object.freeze([0.45, 0.65, 0.4]), hang: 0.25, rod: 0.06, color: 0x34373a }),
-  }),
   county: Object.freeze({
-    doors: Object.freeze({ wing: 2 }),
-    roofLip: 1.5,
-    backWall: Object.freeze({ rail: 0.15, windows: 0.3 }),
     // 規則見 docs/技術規範.md 第 9 節第 148 條（看台最上排護欄 1.1、走道扶手 0.9）。
-    topRail: Object.freeze({ height: 1.1, bar: 0.05, postEvery: 2 }),
     handrail: Object.freeze({ height: 0.9, bar: 0.05, postEvery: 2.4 }),
-    entrance: Object.freeze({ side: -1, from: 2.4, to: 6.4 }),
-    ribs: Object.freeze({ every: 2.6, size: Object.freeze([0.32, 1.05]), crossEvery: 3 }),
-    backWindows: Object.freeze({ every: 4.2, size: Object.freeze([1.35, 1.5]), lifts: Object.freeze([1.4]), proud: 0.03, bars: 4, bar: 0.035 }),
-    truss: Object.freeze({ color: 0xd2d3cf, depth: 1.5, member: 0.12 }),
   }),
 });
 

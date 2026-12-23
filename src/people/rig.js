@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { AVATAR, PEOPLE } from "../config.js";
+import { loadPacked } from "../packedFile.js";
 
 const QUATERNION_SIZE = 4;
 const PLACE_SIZE = 3;
@@ -31,8 +32,7 @@ function describe(gltf) {
 let rig = null;
 
 export function loadRig() {
-  rig ??= new GLTFLoader()
-    .loadAsync(AVATAR.url)
+  rig ??= loadPacked(new GLTFLoader(), AVATAR.url)
     .then(describe, () => {
       rig = null;
       throw new Error("人物動作檔載入失敗");

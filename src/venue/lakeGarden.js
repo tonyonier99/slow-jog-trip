@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createFoliageMaterial } from "../city/foliage.js";
 import { hash } from "../city/planMath.js";
 import { padHeightAt } from "../city/stepPads.js";
+import { turfEdged } from "../city/campusLawnEdge.js";
 import { GARDEN_LOOK as L, LAKE_GARDEN } from "./lakeGardenConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 192 條「草坡」「日式庭園」。
@@ -152,8 +153,12 @@ function yardMeshes({ mounds, path, creek, bridge, stones, shrubs }, textures) {
   ];
 }
 
+// 見 docs/技術規範.md 第 9 節第 216 條「草地邊緣」。
+const bermRing = ({ at: [cx, cz], x: [x0, x1], profile }) => [[x0, 0], [x1, 0], [x1, -1], [x0, -1]].map(([x, end]) => [cx + x, cz + profile.at(end)[0]]);
+const bermMaterial = (slope, textures) => turfEdged(grassMaterial(textures), textures, { rings: [bermRing(slope)] });
+
 export function gardenGroup(spec, textures) {
-  return new THREE.Group().add(...(spec.slope ? [meshOf([bermTurf(spec.slope)], grassMaterial(textures))] : yardMeshes(spec, textures)));
+  return new THREE.Group().add(...(spec.slope ? [meshOf([bermTurf(spec.slope)], bermMaterial(spec.slope, textures))] : yardMeshes(spec, textures)));
 }
 
 export const gardenPoints = (spec) => (spec.slope ? [spec.slope.at] : spec.shrubs.map(({ at }) => at));

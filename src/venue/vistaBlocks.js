@@ -15,7 +15,13 @@ export function blockOf(ring, city, index, width) {
   return [...boxes, { size: [width * shrink, ring.depth * shrink], span: [levels * city.levelHeight, rise], inset: (ring.depth * (1 - shrink)) / 2 }];
 }
 
-const clearOfCuts = (row, start, end, cut) => row.cuts.every((at) => end < at - cut || start > at + cut);
+// 缺口可以寫成 [位置, 每往外一公尺偏幾公尺]，斜的路穿過去才不會撞進房子。
+const gapOf = (cut, { cut: half, offset, depth }) => {
+  const [at, slant] = Array.isArray(cut) ? cut : [cut, 0];
+  const [middle, reach] = [at + slant * (offset + depth / 2), half + (Math.abs(slant) * depth) / 2];
+  return [middle - reach, middle + reach];
+};
+const clearOfCuts = (row, start, end, layer) => row.cuts.map((cut) => gapOf(cut, layer)).every(([low, high]) => end < low || start > high);
 
 export function rowBlocks(row, layer, salt) {
   const length = Math.hypot(row.to[0] - row.from[0], row.to[1] - row.from[1]);
@@ -27,7 +33,7 @@ export function rowBlocks(row, layer, salt) {
     const width = between(layer.width, hash(salt + index, 1));
     const centre = [row.from[0] + side[0] * (run + width / 2) + out[0] * layer.offset, row.from[1] + side[1] * (run + width / 2) + out[1] * layer.offset];
     const [start, end] = [row.from[along] + side[along] * run, row.from[along] + side[along] * (run + width)].sort((p, q) => p - q);
-    if (run + width <= length && clearOfCuts(row, start, end, layer.cut)) blocks.push({ centre, side, out, width, index });
+    if (run + width <= length && clearOfCuts(row, start, end, layer)) blocks.push({ centre, side, out, width, index });
     run += width + between(layer.gap, hash(salt + index, 4));
   }
   return blocks;

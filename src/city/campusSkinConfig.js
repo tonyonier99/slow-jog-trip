@@ -40,7 +40,10 @@ const skin = (tones, spec) => Object.freeze({ tones: Object.freeze(tones), keep:
 const SMALL_TILE = tile([0.23, 0.065], { joint: 0.004, grout: 0.84, tone: 0.05 });
 const MOSAIC = tile([0.1, 0.1], { joint: 0.003, grout: 0.88, tone: 0.04, offset: 0 });
 const WASH = tile([1.2, 0.8], { joint: 0.008, grout: 0.8, tone: 0.03, offset: 0 });
-const FORMWORK = tile([1.8, 0.9], { joint: 0.006, grout: 0.82, tone: 0.04, offset: 0 });
+const FORMWORK = tile([1.8, 0.9], { face: "form", joint: 0.006, grout: 0.82, tone: 0.04, offset: 0 });
+
+// 見 docs/技術規範.md 第 9 節第 216 條「面材」：face 是近看疊哪一種掃描面材。
+const PAINTED = Object.freeze({ ...WASH, face: "paint" });
 
 // 見 docs/技術規範.md 第 9 節第 121 條「立面受光面」：資電牆底色去黃（受光面 b* +3.4，照片 +0.2）。
 const EE_COOL_BASE = 0xc4c7cb;
@@ -59,7 +62,7 @@ export const HALL_SKINS = Object.freeze({
     skin([0xe6e5e0], { name: "語文大樓", base: 0x948e83, grain: 0.08, tile: WASH, band: band(0x7d786f, 0.35), frame: 0x5d6164, parapet: parapet(0xa7a399), pipes: pipes(4), lift: 2.1 }),
     skin([0xe3e2dc], { name: "育樂館", base: 0xe6e5df, grain: 0.05, frame: 0x9a9fa2, parapet: parapet(0xeeede7), lift: 7 }),
     // 見 docs/技術規範.md 第 9 節第 142 條「行政大樓」：tones 跟 campusLooks.js 的 ADMIN.white 相同。
-    skin([0xeeede8], { name: "行政大樓", base: 0xf4f3ef, grain: 0.03, tile: WASH, band: band(0xdddbd4, 0.22), frame: 0xb4b8ba, parapet: parapet(0xf6f5f1), pipes: pipes(4), lift: 5.6 }),
+    skin([0xeeede8], { name: "行政大樓", base: 0xf4f3ef, grain: 0.03, tile: PAINTED, band: band(0xdddbd4, 0.22), frame: 0xb4b8ba, parapet: parapet(0xf6f5f1), pipes: pipes(4), lift: 5.6 }),
     skin([0xf2f0ea], { name: "第一招待所", base: 0xf2f1ec, grain: 0.04, frame: 0x9fa4a7, lift: 5.2 }),
     skin([0xe8e6df], { name: "一般校舍（白）", base: 0xebe9e2, grain: 0.05, tile: WASH, band: band(0xcdcbc3, 0.22), frame: 0x9fa4a7, parapet: parapet(0xf1efe9), pipes: pipes(4), lift: 4.18 }),
     skin([0xe2e1dc, 0xd6d4cd, 0xcfcac0], { name: "一般校舍", base: 0xdedcd4, grain: 0.06, tile: SMALL_TILE, band: band(0xbdbab2, 0.25), frame: 0x969b9e, parapet: parapet(0xe8e6df), pipes: pipes(4), lift: 3.78 }),

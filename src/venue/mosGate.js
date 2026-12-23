@@ -9,7 +9,9 @@ import { MOS_CAMPUS } from "./mosCampusConfig.js";
 import { northPads, northPieces, northSolids, northStops } from "./mosNorth.js";
 import { southHedges, southPieces, southSolids, southStops } from "./mosSouth.js";
 import { MOS_SOUTH as S } from "./mosSouthConfig.js";
-import { HALF, INNER_TOP, M, PLAZA_TOP, STEPS_END, STREET_SPAN, worldOf } from "./mosGateKit.js";
+import { MOS_BED } from "./mosStreetBedConfig.js";
+import { streetBedHedges } from "./mosStreetBed.js";
+import { HALF, INNER_TOP, M, PLAZA_TOP, STEPS_END, STEP_SPAN, STREET_SPAN, worldOf } from "./mosGateKit.js";
 
 const CAMPUS_STOPS = MOS_CAMPUS.stops;
 
@@ -25,33 +27,28 @@ export function mosGateSolids(spot) {
   const world = worldOf(spot);
   const { at: [px, pz], size: [sx, sz] } = M.pier;
   const pier = rect([px - sx / 2, px + sx / 2], [pz - sz / 2, pz + sz / 2]);
-  return [rect(M.planter.x, M.planter.z), pier, ...southSolids(), ...campusSolids()].map((ring) => ring.map(world)).concat(northSolids(spot));
+  return [...MOS_BED.solids.map(({ x, z }) => rect(x, z)), pier, ...southSolids(), ...campusSolids()].map((ring) => ring.map(world)).concat(northSolids(spot));
 }
 
 export function mosGateStops(spot) {
   const world = worldOf(spot);
   const circle = ([x, z], radius) => ({ x, z, radius });
-  const { pole } = M.road;
   return [
     ...M.columns.map(({ at }) => circle(world(at), M.column.radius + M.stop)),
     ...southStops().map(({ at, radius }) => circle(world(at), radius + M.stop)),
     ...campusStops().map(({ at, radius }) => circle(world(at), radius + M.stop)),
     ...northStops(spot),
     ...[-1, 1].map((side) => circle(world([side * (HALF - M.shutter.column / 2), M.shutter.z]), M.shutter.column / 2)),
-    circle(world(pole.at), pole.radius * 3 + M.stop),
-    circle(world(pole.guy), M.stop * 2),
+    circle(world(MOS_BED.lamp.at), MOS_BED.lamp.foot.size / 2 + M.stop),
   ];
 }
 
 export function mosGateHedges(spot) {
   const world = worldOf(spot);
-  const { x: [x0, x1], z: [z0, z1], wall, hedge } = M.planter;
-  const zMid = (z0 + z1) / 2;
   const shrub = M.pot.shrub;
   return [
     ...campusHedges(spot),
-    ...southHedges().map(({ from, to, scale, lift, tint }) => ({ line: [world(from), world(to)], scale, lift, tint })),
-    { line: [world([x0 + wall + hedge.scale * 0.6, zMid]), world([x1 - wall - hedge.scale * 0.6, zMid])], scale: hedge.scale, lift: hedge.lift, tint: hedge.tint },
+    ...[...southHedges(), ...streetBedHedges()].map(({ from, to, scale, lift, tint }) => ({ line: [world(from), world(to)], scale, lift, tint })),
     ...M.pots.map(({ at: [x, z] }) => ({ line: [world([x - shrub.length / 2, z]), world([x + shrub.length / 2, z])], scale: shrub.scale, lift: shrub.lift + PLAZA_TOP })),
   ];
 }
@@ -63,7 +60,7 @@ function padsLocal() {
   return [
     pad([-HALF, HALF], [front - count * run, front], PLAZA_TOP, INNER_TOP, count, 1),
     pad([-HALF, HALF], [back, front - count * run], INNER_TOP, INNER_TOP, 0, 1),
-    pad(STREET_SPAN, [from, STEPS_END], 0, PLAZA_TOP, M.steps.count, 1),
+    pad(STEP_SPAN, [from, STEPS_END], 0, PLAZA_TOP, M.steps.count, 1),
     pad(STREET_SPAN, [0, from], PLAZA_TOP, PLAZA_TOP, 0, 1),
     pad([-HALF, HALF], [front, 0], PLAZA_TOP, PLAZA_TOP, 0, 1),
     pad(S.hall.x, [S.back, 0], PLAZA_TOP, PLAZA_TOP, 0, 1),

@@ -1,0 +1,34 @@
+{
+ "id": "hill_scrub",
+ "source": "searsia_lucida",
+ "height": 1.5,
+ "triangles": {
+  "bark": 380,
+  "leaves": 340
+ },
+ "impostor": {
+  "size": 2.213622851779461,
+  "bottom": -0.04427245703558923,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.11465168490761676,
+  0.8250295771333582,
+  0.12463243403998879
+ ],
+ "reach": 1.0642417556632024,
+ "shadow": {
+  "span": 2.660604389158006
+ },
+ "bytes": {
+  "impostor.webp": 133850,
+  "impostor_mid.webp": 133850,
+  "impostor_nor.webp": 64002,
+  "shadow.webp": 1536,
+  "mesh.glb": 41952
+ },
+ "leaves": "hill_scrub",
+ "leafNormal": true,
+ "solidBark": true
+}

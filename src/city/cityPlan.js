@@ -26,6 +26,8 @@ import { perimeterOf, withPerimeterTrees } from "../venue/perimeterPlace.js";
 import { edgeOf, withEdgeAreas, withEdgeGreens, withEdgeTrees } from "../venue/edgePlace.js";
 import { gateObstacles, gateSolids, withoutHidden } from "../venue/campusGatePlan.js";
 import { stairHouseStops } from "../venue/schoolCloseUp.js";
+import { nearTownTrees, townBlocks } from "../venue/vistaTownPlan.js";
+import { roadsBeyond } from "../venue/roadReach.js";
 import { huilanStops } from "./huilanPlan.js";
 import { planRoadside, withRoadsideScooters } from "./roadsidePlan.js";
 import { parkedTwoWheelers, planScooterRows, withScooterRows } from "./scooterRows.js";
@@ -58,17 +60,37 @@ const withExtraAreas = (plan) => (CITY.extraAreas ? { ...plan, areas: [...plan.a
 const editedRing = (ring, edits) => ring.flatMap((point) => edits.find(({ at }) => near(point, at))?.with ?? [point]);
 const withAreaEdits = (plan) => (CITY.areaEdits ? { ...plan, areas: plan.areas.map((area) => ({ ...area, ring: editedRing(area.ring, CITY.areaEdits) })) } : plan);
 
+// 見 docs/技術規範.md 第 9 節第 198 條「球場配置」（CITY.courtEdits：外框中心離 at 很近的球場換外框或拿掉；沒設定的地點原樣）。
+function editedCourt(court, { items, within }) {
+  const [x, z] = boundsCenter(court.ring);
+  const edit = items.find(({ at }) => Math.hypot(at[0] - x, at[1] - z) < within);
+  if (!edit) return [court];
+  return edit.ring ? [{ ...court, ...(edit.sport ? { sport: edit.sport } : {}), ring: [...edit.ring, edit.ring[0]] }] : [];
+}
+const middle = (values) => (Math.min(...values) + Math.max(...values)) / 2;
+const boundsCenter = (ring) => [middle(ring.map(([x]) => x)), middle(ring.map(([, z]) => z))];
+const withCourtEdits = (plan) => (CITY.courtEdits ? { ...plan, courts: plan.courts.flatMap((court) => editedCourt(court, CITY.courtEdits)) } : plan);
+
 const near = (point, at) => Math.hypot(point[0] - at[0], point[1] - at[1]) < 0.5;
 // 見 docs/技術規範.md 第 9 節第 81、163 條；第 169 條「小地圖」：搬到 roadWidths.js 跟小地圖工具共用。
 const withCityRoadWidths = (plan) => withRoadWidths(plan, CITY.roadWidths);
 
 // 見 docs/技術規範.md 第 9 節第 121 條「鋪面缺口」（CITY.extraRoads：整群搬動之後補的短步道，不跟著搬；沒設定的地點原樣）。
 const withExtraRoads = (plan) => (CITY.extraRoads ? { ...plan, roads: [...plan.roads, ...CITY.extraRoads] } : plan);
+// 見 docs/技術規範.md 第 9 節第 215 條「第二輪」（CITY.extraPoints、CITY.roadReach；沒設定的地點原樣）。
+const withExtraPoints = (plan) => (CITY.extraPoints ? { ...plan, points: [...plan.points, ...CITY.extraPoints] } : plan);
+const withRoadReach = (plan) => (CITY.roadReach ? { ...plan, roads: [...plan.roads, ...roadsBeyond(plan, CITY.roadReach)] } : plan);
+
+// 見第 215 條「第二輪」：走得到的範圍附近，遠景的樹改種一般行道樹。
+const withTownTrees = (shown, plan) => {
+  const trees = nearTownTrees(CITY.venue, plan, CITY.walkBeyond ?? []);
+  return trees.length > 0 ? { ...shown, points: [...shown.points, ...trees] } : shown;
+};
 
 const withoutGhosts = (plan) => (plan.roads.some((road) => road.ghost) ? { ...plan, roads: plan.roads.filter((road) => !road.ghost) } : plan);
 
 export function prepareCity(source) {
-  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withAreaEdits(withExtraRoads(withPlanMoves(withCityRoadWidths(source), CITY.planMoves)))))), CITY.venue);
+  const measured = withEdgeAreas(withCampusLawns(withPondWater(withExtraAreas(withCourtEdits(withAreaEdits(withExtraPoints(withRoadReach(withExtraRoads(withPlanMoves(withCityRoadWidths(source), CITY.planMoves))))))))), CITY.venue);
   const surveyed = withLevelsByName(withAdditions(measured, [...(CITY.additions ?? []), ...(CITY.backdrops ?? [])]), CITY.levelsByName, CITY.storeysByName);
   const landmarks = pickLandmarks(surveyed, LANDMARKS[ACTIVE_CITY]);
   const { kept, canopies } = splitCanopies(landmarks.rest, surveyed.roads);
@@ -88,13 +110,14 @@ export function prepareCity(source) {
   const shown = withoutGhosts(plan);
   const roadside = planRoadside(shown, placing);
   const clutter = withRoadsideScooters(placeClutter(buildings, placing), roadside.scooters);
-  const { placed, parked } = calmStreets(buildings, placeFurniture(perimeter ? withPerimeterTrees(withEdgeTrees(shown, edge), perimeter) : shown, placing), placeCars(shown, placing));
+  const { placed, parked } = calmStreets(buildings, placeFurniture(withTownTrees(perimeter ? withPerimeterTrees(withEdgeTrees(shown, edge), perimeter) : shown, plan), placing), placeCars(shown, placing));
   const posts = shedObstacles(sheds, plan.roads);
   const fronts = marketEdges(buildings, plan.roads, placing);
   const stalls = stallSpots(plan.roads, placing, base.isWalkable, [...placed.obstacles, ...clutter.obstacles, ...parked.obstacles, ...posts]);
   const live = createLiveObstacles();
-  const others = [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue), ...stairHouseStops(CITY.venue)] : []), ...stallObstacles(stalls), ...posts];
-  const rows = planScooterRows(buildings, shown.roads, placing, [...others, ...parkedTwoWheelers(clutter)]);
-  const collision = withObstacles(base, [...others, ...rows.obstacles], live);
+  const others = [...placed.obstacles, ...clutter.obstacles, ...roadside.obstacles, ...landmarks.obstacles, ...parked.obstacles, ...huilanStops(blocking, waterside.spans), ...(venue ? [...venue.obstacles, ...perimeter.obstacles, ...(edge?.obstacles ?? []), ...wallStops(measured), ...courtBlockers(measured), ...poolBlockers(measured), ...benchBlockers(measured), ...lotParkingBlockers(measured), ...gateObstacles(CITY.venue), ...stairHouseStops(CITY.venue)] : []), ...posts];
+  const rows = planScooterRows(buildings, shown.roads, placing, [...others, ...stallObstacles(stalls), ...parkedTwoWheelers(clutter)]);
+  const town = townBlocks(CITY.venue, plan, CITY.walkBeyond ?? []);
+  const collision = withObstacles(withSolids(base, town.rings), [...others, ...rows.obstacles, ...town.stops], live);
   return { plan: perimeter ? { ...withEdgeGreens(plan, edge), perimeter, edge } : plan, buildings, clutter: withScooterRows(clutter, rows), placed, parked, landmarks, collision, live, canopies, waterside, venue, roadside, market: { sheds, stalls, fronts } };
 }

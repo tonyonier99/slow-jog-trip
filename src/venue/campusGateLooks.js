@@ -5,6 +5,9 @@ import { GATE_APRON, GATE_BARS, GATE_LOOK } from "./campusGateConfig.js";
 import { groundMaterials } from "./campusGroundsLooks.js";
 import { noticeMaterial } from "./noticeBoard.js";
 import { NOTICE_BOARD } from "./noticeBoardConfig.js";
+import { CAMPUS_LINES } from "../city/campusScanConfig.js";
+import { campusMapMaterial } from "./campusMap.js";
+import { CAMPUS_MAP } from "./campusMapConfig.js";
 import { withWeathering } from "./weathering.js";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
@@ -17,7 +20,7 @@ const FLAT_OFFSET =Object.freeze({ polygonOffset: true, polygonOffsetFactor: -1,
 const glowOf = (tint, glow) => (glow > 0 ? { emissive: tint, emissiveIntensity: glow } : {});
 
 function baseOf(textures, { texture, tint, roughness, metalness, meters, gain = 1, flat = false, glow = 0 }) {
-  if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, ...glowOf(tint, glow) });
+  if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness, ...glowOf(tint, glow), ...(flat ? FLAT_OFFSET : {}) });
   const relief = WEATHER.relief[texture] ?? 1;
   const color = new THREE.Color(tint).multiplyScalar(gain);
   const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color, roughness, metalness, normalScale: new THREE.Vector2(relief, relief), ...(flat ? FLAT_OFFSET : {}) });
@@ -39,11 +42,13 @@ function nearFaded(material, near) {
   });
 }
 
-export function createGateMaterials(textures, notices = false) {
+// corner：場館有第 225 條的街角店面才給，沒給就不畫那張招牌圖集。
+export function createGateMaterials(textures, notices = false, corner = false) {
   const makeLook = (look) => nearFaded(weathered(textures, baseOf(textures, look), look.weather), look.near);
   const looks = Object.entries(GATE_LOOK).map(([key, look]) => [key, makeLook(look)]);
   const notice = notices ? [[NOTICE_BOARD.material, noticeMaterial()]] : [];
-  return Object.fromEntries([...looks, ["bars", chainLinkMaterial(GATE_BARS.color, GATE_BARS, "campus-gate-bars")], ...Object.entries(groundMaterials(makeLook)), ...notice]);
+  const map = CAMPUS_LINES ? [[CAMPUS_MAP.material, campusMapMaterial()]] : [];
+  return Object.fromEntries([...looks, ...map, ["bars", chainLinkMaterial(GATE_BARS.color, GATE_BARS, "campus-gate-bars")], ...Object.entries(groundMaterials(makeLook, corner ? textures : null)), ...notice]);
 }
 
 export function apronMaterial(textures) {

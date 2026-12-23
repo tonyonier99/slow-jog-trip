@@ -8,6 +8,7 @@ import { longJump } from "./jumpPit.js";
 import { cauldronPieces } from "./cauldron.js";
 import { shotRing } from "./shotRing.js";
 import { fence, hurdle } from "./fieldKitDetail.js";
+import { bleacherPieces } from "./fieldYard.js";
 
 const SIDES = Object.freeze([-1, 1]);
 const tube = (material, from, to, thick) => beam(material, from, to, [thick, thick]);
@@ -107,6 +108,7 @@ const MAKERS = Object.freeze({
   fence,
   blocks,
   cauldron: cauldronPieces,
+  bleacher: bleacherPieces,
 });
 
 export function kitPieces(item) {

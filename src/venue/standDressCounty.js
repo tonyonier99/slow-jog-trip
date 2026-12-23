@@ -1,6 +1,6 @@
-import { box, metricGrid, plate, posed } from "../city/landmarkParts.js";
+import { box, plate, posed } from "../city/landmarkParts.js";
 import { DRESS, DRESS_LOOK } from "./standDressConfig.js";
-import { doorway, downpipe, onWall, openSpans } from "./standDressParts.js";
+import { downpipe, openSpans } from "./standDressParts.js";
 import { blocksOf, spread } from "./standDetailParts.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
 import { FLAG, STANDS } from "./venueKitConfig.js";
@@ -19,12 +19,10 @@ export function rustRail([left, right], level, depth) {
   const length = right - left;
   const middle = (left + right) / 2;
   const posts = Math.max(2, Math.round(length / postEvery) + 1);
-  const [low, high] = [level + rails[0], level + height - bar];
   return [
     box(material, [length, bar, bar], [middle, level + height - bar, depth]),
     ...rails.map((lift) => box(material, [length, bar, bar], [middle, level + lift, depth])),
     ...spread(posts, left + bar / 2, right - bar / 2).map((x) => box(material, [bar, height, bar], [x, level, depth])),
-    metricGrid("railBars", [[[left, low, depth], [right, low, depth]], [[left, high, depth], [right, high, depth]]], [0, 0, -1]),
   ];
 }
 
@@ -54,30 +52,6 @@ function upperFace(face) {
   ];
 }
 
-function roofTop(spec) {
-  const { height, thick, span, depth, overhang } = STYLE.roof;
-  const centre = spec.rows * STANDS.tread - depth / 2 + STAND_DETAIL.county.roofLip - overhang / 2;
-  const top = height + thick;
-  const { height: rise, thick: wall, color } = DRESSING.parapet;
-  const steel = paintKey(color);
-  const [front, back] = [centre - depth / 2, centre + depth / 2];
-  return [
-    ...[front + wall / 2, back - wall / 2].map((z) => box(steel, [span, rise, wall], [0, top, z])),
-    ...SIDES.map((side) => box(steel, [wall, rise, depth], [side * (span / 2 - wall / 2), top, centre])),
-    ...roofLamps(span, top + rise, front + wall / 2),
-  ];
-}
-
-function roofLamps(span, level, z) {
-  const { count, inset, post, head, tipDeg, glass } = DRESSING.roofLamps;
-  const housing = paintKey(DRESS_LOOK.lampHousing);
-  const lamp = [box(housing, head, [0, -head[1] / 2, 0]), box("lamp", [head[0] * 0.86, head[1] * 0.8, glass], [0, -head[1] * 0.4, -head[2] / 2 - glass / 2])];
-  return spread(count, -span / 2 + inset, span / 2 - inset).flatMap((x) => [
-    box(housing, [post[0], post[1], post[0]], [x, level, z]),
-    ...lamp.map((item) => posed(item, { tip: -tipDeg * DEG, at: [x, level + post[1], z] })),
-  ]);
-}
-
 function baseJoints(spec) {
   const total = spec.centre + 2 * spec.wing;
   const { every, width, proud } = DRESSING.joints;
@@ -89,14 +63,12 @@ function baseJoints(spec) {
 
 function endBlock(spec) {
   const total = spec.centre + 2 * spec.wing;
-  const { side, door, inset } = DRESSING.endBlock;
-  const x = side * (total / 2 - inset);
+  const { side } = DRESSING.endBlock;
   return [
-    ...doorway(x, onWall(STAND_DETAIL.frontFace), { leaf: paintKey(DRESS_LOOK.doorBrown), frame: "wallGrey", width: door[0], height: door[1] }),
     ...downpipe(side * (total / 2 - DRESS.pipe.size), STYLE.base, STAND_DETAIL.frontFace, paintKey(DRESS_LOOK.pipe)),
   ];
 }
 
 export function countyDress(spec) {
-  return [...centreFront(spec), ...roofTop(spec), ...baseJoints(spec), ...endBlock(spec), ...countyPorch(spec)];
+  return [...centreFront(spec), ...baseJoints(spec), ...endBlock(spec), ...countyPorch(spec)];
 }

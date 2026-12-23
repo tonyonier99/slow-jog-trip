@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { beam, box, disc, piece, posed } from "../city/landmarkParts.js";
-import { hash } from "../city/planMath.js";
 import { metricPlane } from "./chainLink.js";
 
 // 逢甲外圈圍牆的單段零件（牆身、柱、鐵欄、斜面牆墩）。規則見 docs/技術規範.md 第 9 節第 168 條。
@@ -62,29 +61,6 @@ export function postParts(segment, style, normal) {
   if (!style.post) return [];
   const yaw = yawOf(segment);
   return postSpots(segment, style.post.every).flatMap((spot) => postAt(spot, yaw, normal, style.post));
-}
-
-// 見 docs/技術規範.md 第 9 節第 182 條「塗鴉牆」。
-function blob({ width, height, sides, seed }, { wobble, salt }) {
-  const points = Array.from({ length: sides }, (_, index) => {
-    const turn = ((index + (hash(seed * 31 + index, salt) - 0.5) * 0.6) / sides) * Math.PI * 2;
-    const reach = 1 - wobble * hash(seed * 37 + index, salt + 1);
-    return new THREE.Vector2(Math.cos(turn) * reach * width / 2, Math.sin(turn) * reach * height / 2);
-  });
-  return new THREE.ShapeGeometry(new THREE.Shape(points)).translate(0, height / 2, 0);
-}
-
-export function muralParts(segment, style, normal, mural) {
-  const [a, b] = segment;
-  const length = lengthOf(segment);
-  const unit = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-  const facing = normal[0] * -unit[1] + normal[1] * unit[0] >= 0 ? 0 : Math.PI;
-  const yaw = yawOf(segment) + facing;
-  return mural.panels.map((panel, index) => {
-    const out = style.base.thick / 2 + mural.gap + (index % mural.layers) * mural.step;
-    const middle = panel.along + panel.width / 2;
-    return posed(piece(panel.look, blob(panel, mural)), { yaw, at: [a[0] + unit[0] * middle + normal[0] * out, panel.bottom, a[1] + unit[1] * middle + normal[1] * out] });
-  });
 }
 
 // 斜面牆墩：每格一塊，街道那一面從底深 foot 斜到頂深 top，靠校內那面是直的。

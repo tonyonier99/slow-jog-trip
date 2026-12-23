@@ -49,8 +49,8 @@ vec3 mosaicColour(vec2 uv) {
 `;
 
 function muralSize() {
-  const { block, mural } = STAND_BACK;
-  return new THREE.Vector2(block - (mural.inset + mural.frame) * 2, mural.high - mural.low);
+  const { mural } = STAND_BACK;
+  return new THREE.Vector2(mural.half * 2, mural.high - mural.low);
 }
 
 const lineOf = (points) => new THREE.Vector4(...points);

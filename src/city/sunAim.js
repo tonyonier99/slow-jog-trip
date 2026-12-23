@@ -28,7 +28,7 @@ export function createSunAim(sun, redraw) {
     aimed = sunOffset;
     const spot = onTexels(new THREE.Vector3(from.x, groundAt(from.x, from.z), from.z), sunOffset, (2 * shadowReach) / sun.shadow.mapSize.x);
     sun.target.position.copy(spot);
-    sun.position.set(...sunOffset).add(spot);
+    sun.position.set(...sunOffset).multiplyScalar(SKY.sunAway).add(spot);
     redraw();
   };
 }

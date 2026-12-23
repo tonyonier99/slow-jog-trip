@@ -103,7 +103,9 @@ const BACK_MATCH = 0.5;
 const keptOut = (spot, zones) => zones.some(({ rect: [x0, z0, x1, z1], back }) =>
   spot.x > x0 && spot.x < x1 && spot.z > z0 && spot.z < z1 && -(spot.out[0] * back[0] + spot.out[1] * back[1]) > BACK_MATCH);
 
-// 見 docs/技術規範.md 第 9 節第 172 條「攤車」。
+const inAreas = (spot, areas) => areas.some(([x0, z0, x1, z1]) => spot.x > x0 && spot.x < x1 && spot.z > z0 && spot.z < z1);
+
+// 見 docs/技術規範.md 第 9 節第 172 條「攤車」、第 202 條。
 export function stallSpots(roads, probe, walkable, taken, market = MARKET_LOOK) {
   if (!market) return [];
   const { stall } = market;
@@ -112,7 +114,7 @@ export function stallSpots(roads, probe, walkable, taken, market = MARKET_LOOK) 
     .filter((road) => market.stallStreets.includes(road.name) && !road.noStalls)
     .flatMap((road) => lineSpots(road.line, road.name, probe, market))
     .filter((spot) => spot.slot % stall.gapEvery !== stall.gapEvery - 1)
-    .filter((spot) => !keptOut(spot, market.stallKeepOut ?? []))
+    .filter((spot) => inAreas(spot, market.stallAreas) && !keptOut(spot, market.stallKeepOut ?? []))
     .filter((spot) => !nearJunction(spot.x, spot.z, junctions, stall.junctionClear))
     .filter((spot) => !crowded(spot, taken, stall.radius * stall.overlap))
     .map((spot) => placement(spot, probe, walkable, stall))
@@ -129,6 +131,19 @@ export function stallGlows(spots, market = MARKET_LOOK) {
   if (!market) return [];
   const { every, height, share } = market.light.lamps;
   return spots.filter((_, index) => index % every === 0).map(({ x, z }) => ({ x, y: height, z, share }));
+}
+
+// 見 docs/技術規範.md 第 9 節第 202 條「夜晚」：店面的燈照到路面。
+export function shopGlows(fronts, market = MARKET_LOOK) {
+  if (!market) return [];
+  const { every, height, out, share } = market.light.shops;
+  return fronts.flatMap(({ edge: { a, b, length, normal } }) => {
+    const count = Math.max(1, Math.round(length / every));
+    return Array.from({ length: count }, (_, index) => {
+      const part = (index + 0.5) / count;
+      return { x: a[0] + (b[0] - a[0]) * part + normal[0] * out, z: a[1] + (b[1] - a[1]) * part + normal[1] * out, y: height, share };
+    });
+  });
 }
 
 export function marketWays(roads, market = MARKET_LOOK) {

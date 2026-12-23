@@ -43,7 +43,7 @@ export function followLoading(label, show) {
 
 export function loadFailure(error) {
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
-  const network = /failed to fetch|networkerror|load failed|network/i.test(String(error?.message ?? error));
+  const network = /failed to fetch|networkerror|load failed|network|module script failed/i.test(String(error?.message ?? error));
   if (offline || network) return "網路連線中斷，場景沒有載完。連上網路後重新整理頁面";
   return `場景載入失敗：${error.message}`;
 }

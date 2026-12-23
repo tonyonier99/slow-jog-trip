@@ -1,4 +1,5 @@
 import { CITIES } from "./cities.js";
+import { QUALITY } from "../quality.js";
 
 export { CITIES };
 export const DEFAULT_CITY = "fengchia";
@@ -12,7 +13,8 @@ export const CITY = Object.freeze({
   attribution: "© OpenStreetMap contributors",
   tileSize: 150,
   tileSplitFloor: 12000,
-  wallTileTiers: Object.freeze(["high"]),
+  wallTileTiers: Object.freeze(["high", "low"]),
+  lowWallTileSize: 260,
   levelHeight: CITIES[ACTIVE_CITY].levelHeight ?? 3.2,
   groundMargin: 300,
   edgeMargin: 8,
@@ -148,7 +150,7 @@ export const TREE_LOOK = Object.freeze({
   core: 0.8,
   coreShade: 0.55,
   cards: Object.freeze({
-    texture: "assets/textures/leaf_cards.png",
+    texture: "assets/textures/leaf_cards.webp",
     meanLight: 0.1841,
     detail: Object.freeze([0.45, 1.8]),
     alphaTest: 0.3,
@@ -216,6 +218,8 @@ export const CITY_LIGHTS = Object.freeze({
   decay: 1.6,
   cell: 60,
   refresh: 4,
+  samePole: 0.5,
+  lens: Object.freeze({ size: Object.freeze([0.6, 0.06, 0.24]), color: 0xffe9c4 }),
   lampDrop: 0.4,
   glow: Object.freeze({ kinds: Object.freeze(["walk", "paved"]), spacing: 16, height: 3.4, share: 0.3 }),
   aimed: Object.freeze({ intensity: 320, reach: 46, decay: 1.6, angle: 1.3, penumbra: 0.3 }),
@@ -548,7 +552,7 @@ export const DETAIL = Object.freeze({
   }),
 });
 
-export const INSTANCES = Object.freeze({ farRange: 420, nearRange: 170, clutterRange: 120, groundRange: 60, smallShadowReach: 45, refreshStep: 12, sectors: 6, startCapacity: 16, growth: 2 });
+export const INSTANCES = Object.freeze({ farRange: 420, nearRange: 170, clutterRange: 120 * QUALITY.far.clutter, groundRange: 60, smallShadowReach: 45, refreshStep: 12, sectors: 6, startCapacity: 16, growth: 2 });
 
 export const CLUTTER = Object.freeze({
   slot: 3.2,

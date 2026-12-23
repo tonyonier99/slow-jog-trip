@@ -1,6 +1,8 @@
 // 規則見 docs/技術規範.md 第 9 節第 69 條（一樓真實開口：近處挖空露出細節網格裡的凹進去的門窗，遠處畫簡化版）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
+import { metalPatch } from "./metalScan.js";
+import { METAL_SCANNED } from "./metalScanConfig.js";
 import { GROUND as G } from "./houseFrontConfig.js";
 
 const ON = Boolean(CITY.houseKit);
@@ -30,7 +32,7 @@ const FAR_FILL = `
 }
 `;
 
-const SHUTTER = `
+const SHUTTER = METAL_SCANNED ? metalPatch("diffuseColor.rgb", v3(G.far.shutter), "shutter", "door", "vWall") : `
 diffuseColor.rgb = ${v3(G.far.shutter)} * (0.8 + 0.2 * step(0.5, fract(vWall.y * 7.5)));
 `;
 

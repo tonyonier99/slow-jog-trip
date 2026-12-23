@@ -2,18 +2,21 @@ import { beam, box, plate, posed } from "../city/landmarkParts.js";
 import { segmentsOf } from "../city/planMath.js";
 import { PALISADE, RAILING, STAND_BACK, STONE_WALL, WALK } from "./edgeConfig.js";
 import { standBackPieces } from "./standBackCounty.js";
-import { fencePanels, palmPitPieces, roadWallPieces } from "./roadWall.js";
+import { roofUnder } from "./standRoofCounty.js";
+import { fencePanels, roadWallPieces } from "./roadWall.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { letteringKey } from "./venueMaterials.js";
 import { ROAD_TEXT, ROAD_TEXT_LOOK } from "./streetPaintConfig.js";
 import { QUALITY } from "../quality.js";
+import { yardWallPieces } from "./yardWalls.js";
+import { insideRing, pointsAlong } from "../city/planMath.js";
 
 const GROUND_TILT = -Math.PI / 2;
 
 function roadTextPieces(venueId) {
   if (QUALITY.id === "low") return [];
   const { size, aspect, ink, lift } = ROAD_TEXT_LOOK;
-  return (ROAD_TEXT[venueId] ?? []).map(({ text, at: [x, z], yaw }) => plate(letteringKey({ text, ground: null, ink, aspect, upright: true, matte: true }), size, [x, lift, z], yaw, GROUND_TILT));
+  return (ROAD_TEXT[venueId] ?? []).map(({ text, at: [x, z], yaw, size: own, pen }) => plate(letteringKey({ text, ground: null, ink, aspect, upright: true, matte: true, ...pen }), own ?? size, [x, lift, z], yaw, GROUND_TILT));
 }
 
 const yawOf = ([ax, az], [bx, bz]) => Math.atan2(-(bz - az), bx - ax);
@@ -73,6 +76,15 @@ function kerbPieces(line) {
   return segmentsOf(line).map(([a, b]) => beam("concrete", [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [width, height]));
 }
 
+const KERB_STEP = 0.5;
+// 見 docs/技術規範.md 第 9 節第 214 條「車道口」（edge.kerbGaps：框內的路緣石斷開；沒設照舊）。
+function gappedKerb(line, gaps) {
+  if (gaps.length === 0) return kerbPieces(line);
+  const open = ([x, z]) => gaps.some(({ ring }) => insideRing(x, z, ring));
+  const crosses = (from, to) => pointsAlong([from, to], KERB_STEP).some(open);
+  return segmentsOf(line).flatMap(([from, to]) => (crosses(from, to) ? segmentsOf([...pointsAlong([from, to], KERB_STEP), to]).filter(([a, b]) => !open(a) && !open(b)).flatMap((pair) => kerbPieces(pair)) : kerbPieces([from, to])));
+}
+
 const FLAT = -Math.PI / 2;
 
 // 規則見 docs/技術規範.md 第 9 節第 148 條（溝蓋近看）。
@@ -102,15 +114,15 @@ function vergePieces({ line: [a, b] }) {
 }
 
 export function edgePieces(edge, venueId) {
-  if (!edge) return [];
+  if (!edge) return roadTextPieces(venueId);
   return [
     ...roadTextPieces(venueId),
     ...edge.rails.flatMap(railRun),
     ...(edge.palisade ? palisadeFrame(edge.palisade) : []),
-    ...palmPitPieces(edge.palmPits),
     ...edge.stoneWalls.flatMap(stoneWallPieces),
-    ...(edge.walk ? [...kerbPieces(edge.walk.kerb), ...edge.walk.medianKerbs.flatMap(kerbPieces), ...edge.walk.verges.flatMap(vergePieces)] : []),
+    ...edge.yardWalls.flatMap(yardWallPieces),
+    ...(edge.walk ? [...gappedKerb(edge.walk.kerb, edge.kerbGaps), ...edge.walk.medianKerbs.flatMap(kerbPieces), ...edge.walk.verges.flatMap(vergePieces)] : []),
     ...edge.sideWalks.flatMap((side) => [...kerbPieces(side.kerb), ...gratePieces(side.grates)]),
-    ...(edge.stand ? standBackPieces(edge.stand).map((item) => posed(item, { yaw: edge.stand.yaw, at: [edge.stand.x, 0, edge.stand.z] })) : []),
+    ...(edge.stand ? standBackPieces(edge.stand, roofUnder).map((item) => posed(item, { yaw: edge.stand.yaw, at: [edge.stand.x, 0, edge.stand.z] })) : []),
   ];
 }

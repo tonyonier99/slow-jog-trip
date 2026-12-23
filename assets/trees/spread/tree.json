@@ -1,33 +1,40 @@
 {
  "id": "spread",
- "source": "jacaranda_tree",
- "height": 8.0,
+ "source": "grow_trees",
+ "height": 8.034,
  "triangles": {
-  "bark": 1899,
-  "leaves": 1000
+  "bark": 1578,
+  "leaves": 2240,
+  "mid": 798
  },
  "impostor": {
-  "size": 11.18764647470111,
-  "bottom": -0.2237529294940222,
+  "size": 13.071238359706467,
+  "bottom": -0.2614247671941293,
   "views": 8,
   "columns": 4
  },
  "crown": [
-  0.24438773841230338,
-  4.792560820948831,
-  0.06371998184921639
+  -0.14094524403396153,
+  5.884831092828137,
+  0.29847509735603467
  ],
- "reach": 5.3786761897601485,
+ "reach": 6.345261339663333,
  "shadow": {
-  "span": 13.446690474400372
+  "span": 15.863153349158331
  },
  "bytes": {
-  "bark.jpg": 152126,
-  "bark_nor.jpg": 212344,
-  "impostor.webp": 129206,
-  "impostor_nor.webp": 169982,
-  "leaves.webp": 142596,
-  "shadow.webp": 2446,
-  "mesh.glb": 210112
- }
+  "impostor.webp": 97030,
+  "impostor_mid.webp": 263106,
+  "impostor_nor.webp": 74102,
+  "shadow.webp": 2432,
+  "mesh.glb": 196252
+ },
+ "leaves": "spread",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "solidTexel": [
+  0.25,
+  0.503
+ ]
 }

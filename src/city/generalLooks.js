@@ -20,7 +20,7 @@ const SHED = Object.freeze({ cage: 0, cageBays: 0, cooler: 0, balcony: 0, laundr
 const DORM_GREY = 0xe6e8e4;
 const CAMPUS_SHED_GREY = 0xc5c7c4;
 const DORM_LEDGE = Object.freeze({ storeys: list(1, 2, 3, 4), color: 0xb3b0a8, share: 0.05, out: 0.32 });
-const dorm = (at, levels) => look({ at: list(...at), within: 9, levels, grille: false, wall: "brushed_concrete", tone: DORM_GREY, window: Object.freeze({ wide: 0.55, tall: 0.38 }), spandrels: DORM_LEDGE, detail: Object.freeze({ cooler: 0.25, cage: 0.45, cageBays: 0.5, hood: 0.2, balcony: 0, laundry: 0 }) });
+const dorm = (at, levels) => look({ at: list(...at), within: 9, levels, clad: "dorm", grille: false, wall: "brushed_concrete", tone: DORM_GREY, window: Object.freeze({ wide: 0.55, tall: 0.38 }), spandrels: DORM_LEDGE, detail: Object.freeze({ cooler: 0.25, cage: 0.45, cageBays: 0.5, hood: 0.2, balcony: 0, laundry: 0 }) });
 
 const DORM_ZONE = list(list(-60, -150), list(0, -150), list(55, -150));
 
@@ -44,8 +44,6 @@ const MEILUN_TALL_WEST = Object.freeze([
 ]);
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
 const RIBBON_WINDOW = Object.freeze({ wide: 0.98, tall: 0.5 });
-// 見 docs/技術規範.md 第 9 節第 163 條「信義樓五層樓梯塔」：H14 樓梯塔每層一條橫向百葉開口。
-const XINYI_STAIR_WINDOW = Object.freeze({ wide: 0.6, tall: 0.28 });
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, coolerSide: true, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
 // 規則見 docs/技術規範.md 第 9 節第 105 條：忠孝樓、仁愛樓的窗加鐵窗（立面貼圖的窗格欄杆）與水泥色雨遮。
 // 第 119 條：鐵窗改成立體鐵窗籠（房屋套件），約四成五的窗。
@@ -54,6 +52,7 @@ const HUALIEN_HOODS = list(0xcfccc4, 0xc6c3bb);
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
 
 const MEILUN_LANE = Object.freeze({
+  clad: true,
   walls: list("beige_wall_001", "white_stucco_02", "rectangular_facade_tiles", "white_stucco_02", "pebble_embedded_concrete", "tw_small_tile"),
   tones: list(0xe8e3d7, 0xdcd3c2, 0xcfcbc1, 0xf0ede6, 0xd6c0ab, 0xd5dad1, 0xc8c7c0, 0xe1d7c4),
   roofBands: list(),
@@ -61,6 +60,37 @@ const MEILUN_LANE = Object.freeze({
   sheds: Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS }),
   detail: TAIWAN_LANE,
 });
+// 見 docs/技術規範.md 第 9 節第 214 條「第二輪：花中北側」（棟中心、牆面、牆色、窗寬；顏色照 H02 粉紅磁磚、H14 米黃、H01 淺灰粉，哪棟配哪色是推測）。
+const NORTH_DETAIL = Object.freeze({ ...TAIWAN_LANE, cage: 0.5, cageBays: 0.5, cooler: 0.85, hood: 0.6, balcony: 0.35 });
+const [NORTH_TILE, NORTH_PLASTER, NORTH_STRIP] = ["tw_small_tile", "white_stucco_02", "rectangular_facade_tiles"];
+const NORTH_BLOCKS = list(
+  list(list(-4.7, -368), NORTH_PLASTER, 0xa7aaa8, 0.6),
+  list(list(19.7, -368), NORTH_TILE, 0xc7a89e, 0.5),
+  list(list(31.3, -368), NORTH_PLASTER, 0xc9bd9f, 0.62),
+  list(list(42.6, -368), NORTH_STRIP, 0xbfc4c2, 0.55),
+  list(list(71.6, -368), NORTH_TILE, 0xbca195, 0.55),
+  list(list(85, -368), NORTH_PLASTER, 0xd0c9b8, 0.66),
+  list(list(112.4, -368), NORTH_PLASTER, 0xc9bd9f, 0.6),
+  list(list(126.7, -368), NORTH_TILE, 0xc7a89e, 0.52),
+  list(list(213.7, -368), NORTH_PLASTER, 0xa7aaa8, 0.6),
+  list(list(227.9, -368), NORTH_TILE, 0xc7a89e, 0.5),
+  list(list(242.8, -368), NORTH_PLASTER, 0xc9bd9f, 0.62),
+  list(list(256.7, -368), NORTH_STRIP, 0xbfc4c2, 0.58),
+  list(list(269, -368), NORTH_PLASTER, 0xd0c9b8, 0.6),
+  list(list(-6.1, -409), NORTH_STRIP, 0xa7aaa8, 0.6),
+  list(list(31.3, -409), NORTH_TILE, 0xbca195, 0.5),
+  list(list(64.8, -409), NORTH_PLASTER, 0xd0c9b8, 0.6),
+  list(list(80.3, -409), NORTH_STRIP, 0xbfc4c2, 0.6),
+  list(list(122.1, -409), NORTH_PLASTER, 0xa7aaa8, 0.6),
+  list(list(147.7, -403), NORTH_TILE, 0xbca195, 0.5),
+  list(list(163.3, -403), NORTH_PLASTER, 0xc9bd9f, 0.62),
+  list(list(179.6, -403), NORTH_STRIP, 0xa7aaa8, 0.55),
+  list(list(198.9, -409), NORTH_PLASTER, 0xd0c9b8, 0.6),
+  list(list(219.2, -409), NORTH_TILE, 0xc7a89e, 0.5),
+  list(list(147.9, -444), NORTH_STRIP, 0xb59f7e, 0.5),
+  list(list(165.3, -444), NORTH_PLASTER, 0xa7aaa8, 0.6),
+  list(list(182.7, -444), NORTH_TILE, 0xc7a89e, 0.5),
+);
 const MEILUN_NORTH_ROW = Object.freeze({ at: list(-75, -265), within: 65 });
 
 const CAMPUS_HALL = Object.freeze({ shop: false, walls: list("white_stucco_02", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xe2e1dc, 0xd6d4cd, 0xe8e6df, 0xcfcac0), grille: false, detail: CAMPUS });
@@ -76,25 +106,26 @@ export const GENERAL_LOOKS = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 154 條「校內一層小屋」：第 33 條寫淺灰牆，但 brushed_concrete 貼圖本身深褐，泳池角小亭、南緣車棚在陰影下近黑；改白粉刷貼圖、色不變。
     look({ uses: list("university"), upTo: 1, unnamed: true, shop: false, roof: "metal", wall: "white_stucco_02", tone: CAMPUS_SHED_GREY, grille: false, clutter: false, window: Object.freeze({ wide: 0.88, tall: 0.6 }), detail: SHED }),
     look({ ...CAMPUS_HALL, uses: list("university", "school", "library") }),
-    ...DORM_ZONE.map((at) => look({ ...dorm(at), within: 40, lowDetail: false })),
-    look({ uses: list("shed"), wall: "brushed_concrete", tones: list(0x9aa3a6, 0x8c969a, 0xa9ada9, 0x7f8b8f), grille: false, window: Object.freeze({ wide: 0.3, tall: 0.2 }), detail: SHED }),
-    look({ uses: list("tower"), walls: list("rectangular_facade_tiles", "brushed_concrete", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xd9d6cf, 0xc7c3ba, 0xb9b8b2, 0xe0d8c8, 0xcfc8bb), window: Object.freeze({ wide: 0.62, tall: 0.5 }), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TOWER }),
-    look({ at: list(-60, -250), within: 140, walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
-    look({ uses: list("house", "terrace", "apartments"), walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
+    ...DORM_ZONE.map((at) => look({ ...dorm(at), within: 40, clad: true, lowDetail: false })),
+    look({ uses: list("shed"), clad: "tin", wall: "brushed_concrete", tones: list(0x9aa3a6, 0x8c969a, 0xa9ada9, 0x7f8b8f), grille: false, window: Object.freeze({ wide: 0.46, tall: 0.32 }), detail: SHED }),
+    look({ uses: list("tower"), clad: true, walls: list("rectangular_facade_tiles", "brushed_concrete", "rectangular_facade_tiles", "white_stucco_02"), tones: list(0xd9d6cf, 0xc7c3ba, 0xb9b8b2, 0xe0d8c8, 0xcfc8bb), window: Object.freeze({ wide: 0.62, tall: 0.5 }), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TOWER }),
+    look({ at: list(-60, -250), within: 140, clad: true, walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
+    look({ uses: list("house", "terrace", "apartments"), clad: true, walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
   ),
   meilun: list(
     // 規則見 docs/技術規範.md 第 9 節第 129、131 條（r04 高樓）。
     look({ at: list(200, -368), within: 6, levels: 7, wall: "rectangular_facade_tiles", tone: 0xe4c2b2, shop: false, grille: false, roofBands: list(), detail: TOWER }),
+    // 見 docs/技術規範.md 第 9 節第 214 條「第二輪：花中北側」。
+    ...NORTH_BLOCKS.map(([at, wall, tone, wide]) => look({ at: list(...at), within: 3, shop: false, wall, tone, window: Object.freeze({ wide, tall: 0.45 }), roofBands: list(), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: NORTH_DETAIL })),
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
     // 見 docs/技術規範.md 第 9 節第 155 條「舊宿舍外牆」（日式木造宿舍深褐牆，推測）。
     // 各棟深淺與窗大小不同見 docs/技術規範.md 第 9 節第 166 條「民權路對面舊宿舍」。
     ...OLD_DORMS.map(([at, tone, wide, tall]) => oldDorm({ at: list(...at), within: 4, tone, window: Object.freeze({ wide, tall }) })),
     oldDorm({ names: list("花蓮高中舊宿舍", "花戀高中舊宿舍", "郭子究音樂文化館"), tone: 0x5e4c3c, window: Object.freeze({ wide: 0.55, tall: 0.5 }) }),
     look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
-    look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x6fb3b0, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
+    look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x9fe6e4, bright: 1, lift: 1.6, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
     // 見 docs/技術規範.md 第 9 節第 163 條「白樓帶狀窗」「仁愛樓拆棟」（H03、H04、H12：整排橫向帶狀玻璃窗）。
     look({ name: TRACK_STREET_NAMES.coastWhite, shop: false, wall: "white_stucco_02", tone: 0xf1f1ee, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: SHED }),
-    look({ name: TRACK_STREET_NAMES.xinyiStair, shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: XINYI_STAIR_WINDOW, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: TRACK_STREET_NAMES.renaiNorth, shop: false, wall: "white_stucco_02", tone: 0xedede8, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     // 規則見 docs/技術規範.md 第 9 節第 146 條（brushed_concrete 背面近看幾乎全黑，改白色粉刷牆配同一灰）。
@@ -112,6 +143,7 @@ export const GENERAL_LOOKS = Object.freeze({
     look({
       at: list(-170, 110),
       within: 90,
+      clad: true,
       walls: list("rectangular_facade_tiles", "beige_wall_001", "white_stucco_02"),
       tones: list(0x8a5c48, 0xe3ddcf, 0xcdc4b0, 0xb9b3a6, 0xeeeae0, 0x9b7460),
       roofBands: list(),

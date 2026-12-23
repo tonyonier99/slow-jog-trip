@@ -3,7 +3,7 @@ import { plaqueMap } from "../city/landmarkText.js";
 import { muralMaterial } from "./standMural.js";
 import { mosaicMaterial } from "./standMosaic.js";
 import { seatMosaicMaterial } from "./seatMosaic.js";
-import { ROAD_WALL, ROAD_WALL_LOOKS } from "./roadWallConfig.js";
+import { ROAD_MOSAIC, ROAD_WALL, ROAD_WALL_LOOKS } from "./roadWallConfig.js";
 import { DIGITS, digitsMaterial } from "./scoreDigits.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { landmarkSkins } from "./landmarkSkins.js";
@@ -12,8 +12,11 @@ import { withWeathering } from "./weathering.js";
 import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 import { QUALITY } from "../quality.js";
 import { CITY } from "../city/cityConfig.js";
+import { withGrain } from "../city/nearSurface.js";
+import { NEAR } from "../city/nearSurfaceConfig.js";
+import { withRoomPane } from "../city/roomGlass.js";
 import { VENUES } from "./venueConfig.js";
-import { DRESS } from "./standDressConfig.js";
+import { FCU_BALUSTERS, FCU_STAND, FCU_STAND_LOOKS } from "./fcuStandConfig.js";
 import { sandWear } from "./sandLook.js";
 import { castWearFor, seatMarks } from "./standWear.js";
 import { NET_WEAR, SEAT_MARKS } from "./fieldWearConfig.js";
@@ -80,7 +83,7 @@ export function quietNets(group) {
   return group;
 }
 
-const SEAT_COLORS = [...Object.values(VENUES).flatMap((venue) => (venue.arcs ?? []).map((arc) => arc.color)), ...STANDS.county.bands, DRESS.campus.seats.color];
+const SEAT_COLORS = [...Object.values(VENUES).flatMap((venue) => (venue.arcs ?? []).map((arc) => arc.color)), ...STANDS.county.bands];
 const SEAT_KEYS = new Set(SEAT_COLORS.map((color) => paintKey(color)));
 const CLOTH_KEYS = new Set(Object.values(FENCE_LOOK).filter((look) => typeof look === "object" && look.cloth).map((look) => paintKey(look.cloth)));
 
@@ -116,20 +119,34 @@ function weatheredWith(textures) {
   };
 }
 
+// 見 docs/技術規範.md 第 9 節第 210 條：水泥、粉刷、磚疊近看細顆粒；玻璃看得到實拍房間。
+const nearLook = (textures) => ([key, material]) => {
+  if (!NEAR.on || material.transparent) return [key, material];
+  if (NEAR.venue.glazed.includes(key)) return [key, withRoomPane(material, textures)];
+  return [key, NEAR.venue.grained.includes(key) ? withGrain(material, textures) : material];
+};
+
 // 規則見 docs/技術規範.md 第 9 節第 141 條：193 縣道牆的材質只在零件用到時才建（其他場地不載入這些貼圖）。
 function roadWallMaterials(textures, used) {
-  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }, look.flat ? { normalMap: null } : {}) : plain(look)]);
-  return used.has(ROAD_WALL.mosaic.material) ? [...looks, [ROAD_WALL.mosaic.material, seatMosaicMaterial()]] : looks;
+  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }, look.flat ? { normalMap: null, roughnessMap: null } : {}) : plain(look)]);
+  return used.has(ROAD_WALL.mosaic.material) ? [...looks, [ROAD_WALL.mosaic.material, seatMosaicMaterial(ROAD_MOSAIC)]] : looks;
+}
+
+// 見 docs/技術規範.md 第 9 節第 198 條「看台材質」：只在零件用到時才建。
+function fcuStandMaterials(textures, used, weathered) {
+  if (!used.has(FCU_STAND.looks.balusters)) return [];
+  const steps = Object.entries(FCU_STAND_LOOKS).map(([key, look]) => weathered([key, textured(textures, look)]));
+  return [...steps, [FCU_STAND.looks.balusters, chainLinkMaterial(FCU_BALUSTERS.color, FCU_BALUSTERS, FCU_STAND.looks.balusters)]];
 }
 
 export function createVenueMaterials(textures, pieces) {
   const weathered = weatheredWith(textures);
   const used = new Set(pieces.map((item) => item.material));
-  const shared = [...Object.entries(VENUE_LOOK).map(([key, look]) => weathered([key, look.texture ? textured(textures, look) : plain(look)])), ...roadWallMaterials(textures, used)];
+  const shared = [...Object.entries(VENUE_LOOK).map(([key, look]) => weathered([key, look.texture ? textured(textures, look) : plain(look)])), ...roadWallMaterials(textures, used), ...fcuStandMaterials(textures, used, weathered)];
   const extra = [...used].map((key) => [key, special(key)]).filter(([, material]) => material).map(weathered);
   const frond = new THREE.MeshStandardMaterial({ color: PALM.crown.color, roughness: 0.75, side: THREE.DoubleSide });
   const flagMap = new THREE.TextureLoader().load(FLAG.url);
   flagMap.colorSpace = THREE.SRGBColorSpace;
   const flag = new THREE.MeshStandardMaterial({ map: flagMap, roughness: 0.85 });
-  return Object.fromEntries([...shared, ...Object.entries(NETTED).map(([key, name]) => [key, netted(name)]), ["frond", frond], ["flag", flag], ["mural", muralMaterial()], ["mosaic", mosaicMaterial()], ...landmarkSkins(textures), ...extra]);
+  return Object.fromEntries([...shared, ...Object.entries(NETTED).map(([key, name]) => [key, netted(name)]), ["frond", frond], ["flag", flag], ["mural", muralMaterial()], ["mosaic", mosaicMaterial()], ...landmarkSkins(textures), ...extra].map(nearLook(textures)));
 }

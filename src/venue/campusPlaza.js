@@ -23,8 +23,8 @@ function binPieces([x, z]) {
   return [post(body, radius, height, [x, 0, z], sides), post(top, radius + 0.02, lid, [x, height, z], sides)];
 }
 
-function lampPieces([x, z]) {
-  const { height, pole, plinth, cup, glow, sides, look } = K.lamp;
+function lampPieces([x, z], look = K.lamp.look) {
+  const { height, pole, plinth, cup, glow, sides } = K.lamp;
   return [lathe(look, plinth, [x, 0, z], sides), lathe(look, [[pole[0], 0], [pole[1], height]], [x, 0, z], sides), lathe(look, cup, [x, height, z], sides), post("lamp", glow[0], glow[1], [x, height - glow[1], z], sides)];
 }
 
@@ -42,7 +42,7 @@ export function plazaPieces(site) {
   return [
     ...drawn(site, "benches").flatMap((spot) => placed(benchPieces(), spot)),
     ...drawn(site, "bins").flatMap(binPieces),
-    ...kinds(site, "lamps").flatMap(lampPieces),
+    ...kinds(site, "lamps").flatMap((spot) => lampPieces(spot, site.lampLook)),
     ...kinds(site, "treeRings").flatMap(treeRingPieces),
     ...kinds(site, "studs").flatMap(studPieces),
     ...kinds(site, "posts").flatMap(postPieces),

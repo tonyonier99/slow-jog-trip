@@ -5,6 +5,12 @@ import { hallFrame } from "./schoolFrontPlan.js";
 import { libraryPieces } from "./schoolLibrary.js";
 import { arcadePieces } from "./schoolArcade.js";
 import { coastGlassHallPieces } from "./coastGlassHall.js";
+import { coastHotelPieces } from "./coastHotel.js";
+import { greyHallPieces } from "./greyHall.js";
+import { poolCoastPieces } from "./poolCoast.js";
+import { POOL_COAST } from "./poolCoastConfig.js";
+import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
+import { xinyiBackPieces } from "./xinyiBack.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 41、54、88 條。
 const mid = ([a, b]) => (a + b) / 2;
@@ -144,28 +150,9 @@ function windowRow(from, to, lift, face, out, curtain) {
   return [...xs.flatMap((x) => pane(x, width)), ...pane((glassFrom + to) / 2, to - glassFrom - mullion * 4)];
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「游泳館臨海岸路面」。
-function poolCoastFace([x0, x1], z) {
-  const { bands, bay, pier, out, mullionEvery, mullion, material, canopy, doors, base } = POOL_HALL.coast;
-  const count = Math.max(1, Math.round((x1 - x0) / bay));
-  const step = (x1 - x0) / count;
-  const spans = Array.from({ length: count }, (_, index) => [x0 + step * index + pier / 2, x0 + step * (index + 1) - pier / 2]);
-  const glassBand = ([a, b], [low, high]) => [
-    box(material, [b - a, high - low, out], [mid([a, b]), low, z - out / 2]),
-    ...stations(a, b, mullionEvery).slice(1, -1).map((x) => box("metal", [mullion, high - low, out * 2], [x, low, z - out])),
-  ];
-  const doorFrom = x0 + canopy.at - ((doors.width + doors.gap) * doors.count - doors.gap) / 2;
-  return [
-    box(base.material, [x1 - x0, base.height, base.out], [mid([x0, x1]), 0, z - base.out / 2]),
-    ...spans.flatMap((span) => bands.flatMap((band) => glassBand(span, band))),
-    box(canopy.material, [canopy.width, canopy.thick, canopy.depth], [x0 + canopy.at, canopy.lift, z - canopy.depth / 2]),
-    ...Array.from({ length: doors.count }, (_, index) => box(doors.material, [doors.width, doors.height, doors.out], [doorFrom + doors.width / 2 + (doors.width + doors.gap) * index, 0, z - doors.out / 2])),
-  ];
-}
-
 function poolWalls([x0, x1], [z0, z1]) {
   const { wall, wallThick, panel, rows } = POOL_HALL;
-  const windows = (z, side) => (side < 0 && POOL_HALL.coast ? poolCoastFace([x0, x1], z) : rows.lifts.flatMap((lift) => windowRow(x0, x1, lift, z, side * rows.out, rows.curtain)));
+  const windows = (z, side) => rows.lifts.flatMap((lift) => windowRow(x0, x1, lift, z, side * rows.out, rows.curtain));
   const along = (z, side) => [
     box("concrete", [size([x0, x1]), wall, wallThick], [mid([x0, x1]), 0, z]),
     box("tile", [size([x0, x1]), panel.high - panel.low, panel.out], [mid([x0, x1]), panel.low, z]),
@@ -216,8 +203,9 @@ function shedPieces([x0, x1], [z0, z1]) {
 }
 
 function poolPieces(hall) {
-  const { x, z } = hall.hall;
-  return [...poolWalls(x, z), ...poolRoof(x, z), ...annexPieces(hall.annex.x, hall.annex.z), ...shedPieces(hall.shed.x, hall.shed.z)];
+  const { x, z: site } = hall.hall;
+  const z = [site[0] + POOL_COAST.front, site[1]];
+  return [...poolCoastPieces(x, site[0]), ...poolWalls(x, z), ...poolRoof(x, z), ...annexPieces(hall.annex.x, hall.annex.z), ...shedPieces(hall.shed.x, hall.shed.z)];
 }
 
 const BUILDERS = Object.freeze({
@@ -225,7 +213,12 @@ const BUILDERS = Object.freeze({
   pool: (frame, hall) => poolPieces(hall),
   library: (frame, hall) => libraryPieces(frame.length, hall.depth),
   arcade: (frame, hall) => arcadePieces(frame.length, hall.depth, hall.part),
-  glass: (frame, hall) => coastGlassHallPieces(frame.length, hall.depth),
+  glass: () => coastGlassHallPieces(),
+  hotel: () => coastHotelPieces(),
+  grey: () => greyHallPieces(),
+  laneEast: () => laneEastPieces(),
+  laneWest: () => laneWestPieces(),
+  xinyiBack: () => xinyiBackPieces(),
 });
 
 export function hallPieces(hall) {

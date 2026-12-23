@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { injectAfter, injectInstead } from "../shaderInject.js";
-import { BARK_FRAGMENT_HEAD, BARK_VERTEX_BODY, BARK_VERTEX_HEAD, CITY_BARK, barkMapFragment } from "./barkLook.js";
-import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, leafGlow } from "./leafLight.js";
+import { BARK_FRAGMENT_HEAD, BARK_VERTEX_BODY, BARK_VERTEX_HEAD, barkKeyOf, barkLookOf, barkMapFragment, barkNormalFragment } from "./barkLook.js";
+import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, crownScatter, leafGlow } from "./leafLight.js";
+import { ACTIVE_CITY } from "./cityConfig.js";
+import { SWAP_HEAD, SWAP_UNIFORMS, swapFade } from "./plantSwap.js";
 import { PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
 
 const f = (value) => value.toFixed(3);
@@ -20,6 +22,13 @@ mat4 plantPlace = modelMatrix * instanceMatrix;
 mat4 plantPlace = modelMatrix;
 #endif`;
 
+// 有高程的地點，實例矩陣還沒加上地面高度，量距離要先補；見 docs/技術規範.md 第 9 節第 217 條。沒有高程的地點這段不編譯。
+export const PLANT_ROOT = `
+vec3 plantRoot = plantPlace[3].xyz;
+#if defined( GROUND_LIFT ) && !defined( GROUND_FIXED )
+plantRoot.y += groundHeightAt(plantRoot.xz);
+#endif`;
+
 const NEVER = 1e6;
 export const MESH_ONLY = Object.freeze([NEVER, NEVER + 1]);
 
@@ -30,35 +39,46 @@ export function fadeBand(meshRange, fade = PLANT_LOD.fade) {
 
 export const fadeVertex = ([from, to]) => `
 ${PLANT_ORIGIN}
-vPlantFade = smoothstep(${f(from)}, ${f(to)}, distance(plantPlace[3].xyz, cameraPosition));`;
+${PLANT_ROOT}
+vPlantFade = smoothstep(${f(from)}, ${f(to)}, distance(plantRoot, cameraPosition));`;
+
+// 遠近兩級互換的植物用這種帶子（第 218 條「換級照時間淡」）；只是遠了就消失的（草叢、落葉）用上面照距離淡的。
+export const swapBand = (range) => Object.freeze(range > 0 ? { swap: true, range, id: `swap${range}` } : { swap: true, range: 0, id: "swap0" });
+
+const bandVertex = (band) => (band.swap ? `${PLANT_ORIGIN}\n${swapFade("vPlantFade", "plantPlace[3].xz", band.range)}` : fadeVertex(band));
+const bandId = (band) => (band.swap ? band.id : band.join("-"));
 
 export const NEAR_ONLY = "if (vPlantFade > plantBayer(gl_FragCoord.xy)) discard;";
 export const FAR_ONLY = "if (vPlantFade <= plantBayer(gl_FragCoord.xy)) discard;";
 
 function withFade(material, band, key, extra = {}) {
   material.onBeforeCompile = (shader) => {
-    const vertex = injectAfter(shader.vertexShader, "#include <common>", `varying float vPlantFade;\n${extra.vertexHead ?? ""}`);
-    shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", `${fadeVertex(band)}\n${extra.vertexBody ?? ""}`);
+    const vertex = injectAfter(shader.vertexShader, "#include <common>", `varying float vPlantFade;\n${band.swap ? SWAP_HEAD : ""}\n${extra.vertexHead ?? ""}`);
+    shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", `${bandVertex(band)}\n${extra.vertexBody ?? ""}`);
     const head = injectAfter(shader.fragmentShader, "#include <common>", `varying float vPlantFade;\n${PLANT_BAYER}\n${extra.fragmentHead ?? ""}`);
     const faded = injectAfter(head, "#include <clipping_planes_fragment>", NEAR_ONLY);
+    Object.assign(shader.uniforms, band.swap ? SWAP_UNIFORMS : {}, extra.uniforms ?? {});
     shader.fragmentShader = (extra.fragment ?? ((source) => source))(faded);
   };
-  material.customProgramCacheKey = () => `${key}-${band.join("-")}`;
+  material.customProgramCacheKey = () => `${key}-${bandId(band)}`;
   return material;
 }
 
-function cityBarkMaterial(texture, band) {
-  const material = new THREE.MeshStandardMaterial({ map: texture, roughness: PLANT_LOOK.barkRoughness });
-  return withFade(material, band, "plant-bark-city", {
+function cityBarkMaterial(kit, band) {
+  const { cityBark, cityBarkNormal } = kit.textures;
+  const look = barkLookOf(kit);
+  const material = new THREE.MeshStandardMaterial({ map: cityBark, roughness: PLANT_LOOK.barkRoughness });
+  return withFade(material, band, `plant-bark-city${barkKeyOf(kit)}`, {
     vertexHead: BARK_VERTEX_HEAD,
     vertexBody: BARK_VERTEX_BODY,
     fragmentHead: BARK_FRAGMENT_HEAD,
-    fragment: (source) => injectInstead(source, "#include <map_fragment>", barkMapFragment(CITY_BARK)),
+    uniforms: { uBarkNormal: { value: cityBarkNormal } },
+    fragment: (source) => injectAfter(injectInstead(source, "#include <map_fragment>", barkMapFragment(look)), "#include <normal_fragment_maps>", barkNormalFragment(look)),
   });
 }
 
 export function barkMaterial(kit, band) {
-  if (kit.textures.cityBark) return cityBarkMaterial(kit.textures.cityBark, band);
+  if (kit.textures.cityBark) return cityBarkMaterial(kit, band);
   const { bark, barkNormal } = kit.textures;
   const scale = new THREE.Vector2(PLANT_LOOK.barkNormal, PLANT_LOOK.barkNormal);
   return withFade(new THREE.MeshStandardMaterial({ map: bark, normalMap: barkNormal, normalScale: scale, roughness: PLANT_LOOK.barkRoughness }), band, "plant-bark");
@@ -71,43 +91,71 @@ vec3 plantLeafColor(vec3 color) {
   return color * ${v3(PLANT_LOOK.leafGrade)};
 }`;
 
+// 規則見 docs/技術規範.md 第 9 節第 218 條「樹下」。
+const LITTER_TOUCH = PLANT_LOOK.litterCities.includes(ACTIVE_CITY) ? `diffuseColor.rgb *= ${v3(PLANT_LOOK.litterTint)}` : "discard";
+
 const LEAF_SHADE = `
 diffuseColor.rgb = plantLeafColor(diffuseColor.rgb);
 ${LEAF_TINT}
-diffuseColor.rgb *= mix(${f(PLANT_LOOK.underside)}, 1.0, smoothstep(-0.9, 0.5, vPlantUp));`;
+diffuseColor.rgb *= mix(${f(PLANT_LOOK.underside)}, 1.0, smoothstep(-0.9, 0.5, vPlantUp));
+if (vPlantUp >= ${f(PLANT_LOOK.litterUp)}) ${LITTER_TOUCH};`;
+
+// 見第 229 條「落葉」：放得很大的樹，落葉也會跟著變大片，不畫。
+const LITTER_SMALL = `
+#ifdef USE_INSTANCING
+if (normal.y >= ${f(PLANT_LOOK.litterUp)} && length(instanceMatrix[0].xyz) > ${f(PLANT_LOOK.litterMaxScale)}) transformed = vec3(0.0);
+#endif`;
 
 const EDGE_ON = `
 {
   vec3 plantFace = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-  diffuseColor.a *= smoothstep(${f(PLANT_LOOK.edgeOn[0])}, ${f(PLANT_LOOK.edgeOn[1])}, abs(dot(plantFace, normalize(vViewPosition))));
+  if (vPlantUp < ${f(PLANT_LOOK.litterUp)}) diffuseColor.a *= smoothstep(${f(PLANT_LOOK.edgeOn[0])}, ${f(PLANT_LOOK.edgeOn[1])}, abs(dot(plantFace, normalize(vViewPosition))));
 }`;
 
 export const leafSheen = (share) => `
 material.specularColor *= mix(1.0, ${f(PLANT_LOOK.leafSpecular)}, ${share});
 material.specularF90 *= mix(1.0, ${f(PLANT_LOOK.leafSpecular)}, ${share});`;
 
-function leafFragment(source) {
-  const dull = injectAfter(source, "#include <lights_physical_fragment>", leafSheen("1.0"));
-  const thinned = injectAfter(dull, "#include <map_fragment>", EDGE_ON);
-  const shaded = injectAfter(thinned, "#include <color_fragment>", LEAF_SHADE);
-  const lit = injectAfter(shaded, "#include <lights_fragment_end>", leafGlow(f(PLANT_LOOK.leafGlow)));
-  return injectAfter(lit, "#include <normal_fragment_begin>", "normal = normalize( vNormal );");
-}
+// 規則見 docs/技術規範.md 第 9 節第 208 條「葉片不糊掉」：縮圖層級越高，透明度補回一些，遠一點的葉叢才不會越來越稀。
+const LEAF_COVER = `
+{
+  vec2 leafTexel = vMapUv * vec2(textureSize(map, 0));
+  float leafLevel = 0.5 * log2(max(max(dot(dFdx(leafTexel), dFdx(leafTexel)), dot(dFdy(leafTexel), dFdy(leafTexel))), 1.0));
+  diffuseColor.a = min(diffuseColor.a * (1.0 + leafLevel * ${f(PLANT_LOOK.leafCover)}), 1.0);
+}`;
 
-export function leafMaterial(kit, band) {
+const LEAF_NORMAL = "normal = normalize(vNormal);";
+const LEAF_RELIEF = `
+{
+  vec2 leafSlope = texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0;
+  normal = normalize(normalize(vNormal) + (tbn[0] * leafSlope.x + tbn[1] * leafSlope.y) * faceDirection * ${f(PLANT_LOOK.leafRelief)});
+}`;
+
+const leafFragment = (relief, edgeOn) => (source) => {
+  const dull = injectAfter(source, "#include <lights_physical_fragment>", leafSheen("1.0"));
+  const thinned = injectAfter(dull, "#include <map_fragment>", `${relief ? LEAF_COVER : ""}\n${edgeOn ? EDGE_ON : ""}`);
+  const shaded = injectAfter(thinned, "#include <color_fragment>", LEAF_SHADE);
+  const lit = injectAfter(shaded, "#include <lights_fragment_end>", `${leafGlow(f(PLANT_LOOK.leafGlow))}\n${crownScatter}`);
+  return relief ? injectAfter(lit, "#include <normal_fragment_maps>", LEAF_RELIEF) : injectAfter(lit, "#include <normal_fragment_begin>", LEAF_NORMAL);
+};
+
+// edgeOn：側看的葉卡淡掉（平面葉叢用）；棕櫚的葉片是彎的面，側看要留著，見第 213 條「材質」。
+export function leafMaterial(kit, band, { edgeOn = true } = {}) {
+  const relief = kit.textures.leavesNormal ?? null;
   const material = new THREE.MeshStandardMaterial({
     map: kit.textures.leaves,
+    ...(relief ? { normalMap: relief } : {}),
     alphaTest: PLANT_LOOK.leafAlphaTest,
     alphaToCoverage: PLANT_LOD.alphaToCoverage,
     side: THREE.DoubleSide,
     vertexColors: true,
     roughness: PLANT_LOOK.leafRoughness,
   });
-  return withFade(material, band, "plant-leaves", {
+  return withFade(material, band, `${relief ? "plant-leaves-relief" : "plant-leaves"}${edgeOn ? "" : "-solid"}`, {
     vertexHead: "varying vec3 vLeafWorld;\nvarying float vPlantUp;",
-    vertexBody: `${LEAF_WORLD}\nvPlantUp = normal.y;`,
+    vertexBody: `${LITTER_SMALL}\n${LEAF_WORLD}\nvPlantUp = normal.y;`,
     fragmentHead: `${LEAF_LIGHT_HEAD}\nvarying float vPlantUp;\n${PLANT_LEAF_COLOR}`,
-    fragment: leafFragment,
+    fragment: leafFragment(Boolean(relief), edgeOn),
   });
 }
 

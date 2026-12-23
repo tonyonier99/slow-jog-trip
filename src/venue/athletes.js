@@ -3,6 +3,7 @@ import { createArmRig } from "../people/armRig.js";
 import { armsFromSpec } from "../people/armSpec.js";
 import { SWING, swingingArms } from "../people/armSwing.js";
 import { loadCharacter, spawn } from "../people/character.js";
+import { enroll, present, waits } from "../people/crowdStrain.js";
 import { farBodyFor, placeBody } from "../people/farBody.js";
 import { randomWear } from "../people/tint.js";
 import { blowOf, clipTime, landed, reactionLength } from "./athleteHits.js";
@@ -20,6 +21,7 @@ function cast(character, group, moves) {
   const wear = randomWear(character.entry, Math.random);
   const model = spawn(character, wear);
   const look = farBodyFor(model, character, wear);
+  enroll(model);
   const rig = createArmRig(model);
   const mixer = new THREE.AnimationMixer(model);
   const actions = moves.map(({ clip, fullSpeed }, index) => {
@@ -132,7 +134,7 @@ function reacting(athlete, dt) {
 
 function routine(athlete, world, dt) {
   const { state, pose } = athlete.step(athlete.state, world.player, dt);
-  const fist = athlete.hittable ? landed(world.fists, pose) : null;
+  const fist = athlete.hittable && present(athlete.model) ? landed(world.fists, pose) : null;
   if (!fist) return { next: { ...athlete, state }, pose, posed: true };
   const blow = blowOf(athlete.hits, fist, pose, world.seconds);
   return { next: { ...athlete, state, hits: blow.hits, reaction: { ...struck(athlete, blow.kind, pose), by: fist.item ?? null } }, pose, posed: false };
@@ -149,6 +151,7 @@ function stepped(athlete, world, dt, frame) {
   const owed = next.owed + dt;
   if (!seen) return { ...next, owed, seen };
   if (slow && next.seen && frame % ATHLETES.cull.slowEvery !== 0) return { ...next, owed };
+  if (next.seen && waits(next.model, owed)) return { ...next, owed };
   next.mixer.update(owed);
   if (posed) next.after?.(next.state);
   return { ...next, owed: 0, seen };

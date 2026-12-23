@@ -1,5 +1,6 @@
 // 地點 meilunshan 照街景補的牌子與路邊小物（位置與尺寸）。規則見 docs/技術規範.md 第 9 節第 75、78、81、92 條。
 import { ROW_HOUSES } from "./meilunshanRow.js";
+import { PATH_LAMPS } from "./hillLampConfig.js";
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const text = (value, ink, share = 1) => Object.freeze({ value, ink, share });
@@ -138,7 +139,7 @@ export const HILL_PROPS = Object.freeze({
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), blocks: Object.freeze({ size: Object.freeze([0.4, 0.2]), joint: 0.012, recess: 0.015, mortar: 0x6e6f6a, tones: Object.freeze([0.9, 1.07]) }), baluster: Object.freeze({ size: 0.07, height: 0.16, every: 0.2, depth: 0.22 }), cap: Object.freeze({ height: 0.07, thick: 0.22 }) }),
   signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   // C03 花台後約 3 公尺的藍灰色庭園燈（見 docs/技術規範.md 第 9 節第 137 條）。
-  gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }, ...SHRINE_LAMPS),
+  gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }, ...SHRINE_LAMPS, ...PATH_LAMPS),
   // 第 140 條：位置是從 C17～C20（2018 年上傳者環景，朝向不準）與 C13、E8 的角度推的，誤差約 2～4 公尺；見 docs/技術規範.md 第 9 節第 140 條。
   // 第 153 條（推測，沒有近照）：屋頂坡度 0.6→0.95、屋面改漆面浪板（PROP_SKINS.roof）、石桌改桌面＋桌腳、四張石凳、柱腳水泥墩、兩端與中間橫樑。
   // 位置、朝向、rise 見 docs/技術規範.md 第 9 節第 158 條。

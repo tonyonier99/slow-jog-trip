@@ -1,4 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 104 條「花圃」：圖集取自 Poly Haven periwinkle_plant、flower_gazania（CC0），見 tools/make_flower_atlas.py。
+import { ROSE_CURVE } from "../city/lawnParkConfig.js";
+import { CIVIL_WALK } from "./civilHallConfig.js";
+
 const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
 
 export const FLOWER_LOOK = Object.freeze({
@@ -30,16 +33,30 @@ const GOLDEN = Object.freeze({ density: 45, size: Object.freeze([0.12, 0.22]), h
 const MAGENTA = Object.freeze({ density: 60, size: Object.freeze([0.14, 0.24]), heights: Object.freeze([0.3, 0.9]), cells: Object.freeze([0, 1]) });
 const yardBed = (points, lift, flowers) => bed(points, { lift, cluster: "renyan", view: 120, leaf: Object.freeze({ density: 20 }), flowers });
 
+// 見 docs/技術規範.md 第 9 節第 199 條「玫瑰與黃花」。
+const BUSH_FLOWERS = Object.freeze({ leaf: Object.freeze({ density: 3 }), flowers: Object.freeze({ density: 60, size: Object.freeze([0.08, 0.14]), heights: Object.freeze([0.75, 1.5]), cells: Object.freeze([2, 3]), tint: Object.freeze([0.95, 1.55, 0.9]) }) });
+const SMALL_BUSH = Object.freeze({ ...BUSH_FLOWERS, flowers: Object.freeze({ ...BUSH_FLOWERS.flowers, heights: Object.freeze([0.45, 0.85]) }) });
+
+// 見 docs/技術規範.md 第 9 節第 212 條「仙丹花」：木棧步道兩側花台，花卡是花蓮迪士尼那張仙丹花（第 106 條）。
+const IXORA = Object.freeze({
+  atlas: "assets/flowers/ixora/flowers.webp", grid: Object.freeze([1, 1]), cluster: "civilWalk", view: 70,
+  leaf: Object.freeze({ density: 0 }),
+  flowers: Object.freeze({ density: 34, size: Object.freeze([0.09, 0.15]), heights: Object.freeze([0.5, 0.64]), tilts: Object.freeze([0.3, 0.85]), cells: Object.freeze([0]), tint: Object.freeze([1.05, 0.42, 0.4]) }),
+});
+const box = ([x0, x1], [z0, z1]) => ring([x0, z0], [x1, z0], [x1, z1], [x0, z1]);
+
 export const FLOWER_BEDS = Object.freeze({
   fengchia: Object.freeze([
-    bed(ring([21.6, 228.6], [24, 228.6], [24, 238.4], [21.6, 238.4])),
+    ...CIVIL_WALK.flowers.map(({ x, z }) => bed(box(x, z), IXORA)),
+    bed(ring([52.4, 231.2], [57.6, 230.6], [57.8, 234.2], [53.2, 234.4]), BUSH_FLOWERS),
     // 見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：B66 前景一整排及腰玫瑰叢。
-    bed(ring([19.6, 245.4], [24.8, 245.4], [24.8, 259.2], [19.6, 259.2]), ROSES),
+    bed(ring(...ROSE_CURVE, [20.9, 263.8]), ROSES),
     bed(ring([33, 255.2], [47.5, 254.6], [47.5, 256.8], [33, 257.4])),
     // 見 docs/技術規範.md 第 9 節第 182 條「西門南花台」。
-    bed(ring([-270.4, 251.8], [-269.85, 251.8], [-269.25, 271.4], [-269.8, 271.4]), { lift: 0.5, cluster: "westGate", view: 115, flowers: Object.freeze({ size: Object.freeze([0.11, 0.16]), density: 50 }) }),
+    bed(ring([-270.3, 251.8], [-269.6, 251.8], [-269.5, 257.6], [-270.2, 257.6]), { lift: 0.5, cluster: "westGate", view: 115, flowers: Object.freeze({ size: Object.freeze([0.11, 0.16]), density: 50 }) }),
     yardBed(ring([-40, 199.8], [-23.4, 199.8], [-23.4, 202.2], [-40, 202.2]), 2.05, GOLDEN),
     yardBed(ring([-46.8, 186.2], [-41.2, 186.2], [-41.2, 188.2], [-46.8, 188.2]), 1.4, MAGENTA),
     yardBed(ring([-35.8, 186.2], [-30.2, 186.2], [-30.2, 188.2], [-35.8, 188.2]), 1.4, MAGENTA),
+    bed(ring([43.8, 231.1], [46, 231.3], [46, 232], [43.8, 231.9]), SMALL_BUSH),
   ]),
 });

@@ -4,14 +4,17 @@ import { QUALITY } from "../quality.js";
 import { BOLLARD, BOOTH_STYLES, GATE_APRON, GATE_SHADELESS, GATE_VIEW, GUARD_BOOTH, GUARD_DRUM, PYLON, SLIDING_GATE } from "./campusGateConfig.js";
 import { boundPieces } from "./campusBounds.js";
 import { mosGatePieces } from "./mosGate.js";
-import { hipKioskPieces, outerWallPieces } from "./outerWall.js";
+import { outerWallPieces } from "./outerWall.js";
 import { WALL_SHADELESS } from "./outerWallConfig.js";
 import { westGatePieces } from "./westGate.js";
 import { WEST_SHADELESS } from "./westGateConfig.js";
+import { CORNER_SHADELESS } from "./cornerShopConfig.js";
 import { recHallGroup } from "./recHall.js";
 import { gongHallGroup } from "./gongHall.js";
 import { eastGatePieces, eastGatePoints } from "./eastGate.js";
 import { EAST_SHADELESS } from "./eastGateConfig.js";
+import { northSidePieces, northSidePoints } from "./northSide.js";
+import { NORTH_SHADELESS } from "./northSideConfig.js";
 import { framePieces, kioskPieces, mirrorPieces } from "./gateBits.js";
 import { bollardSpots, canopyColumns, sitesOf } from "./campusGatePlan.js";
 import { metricPlane } from "./chainLink.js";
@@ -33,11 +36,13 @@ import { daisPieces } from "./plazaDais.js";
 import { yardPieces } from "./renyanYard.js";
 import { lanePieces } from "./renyanLane.js";
 import { gardenGroup, gardenPoints } from "./lakeGarden.js";
+import { southLanePieces, southLanePoints } from "./southLane.js";
+import { SOUTH_SHADELESS } from "./southLaneConfig.js";
 import { drainPieces, edgingPieces, edgingPoints, jointPieces, pitPieces } from "./campusEdgings.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
-const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS, ...WALL_SHADELESS, ...WEST_SHADELESS, ...EAST_SHADELESS]);
+const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS, ...WALL_SHADELESS, ...WEST_SHADELESS, ...CORNER_SHADELESS, ...EAST_SHADELESS, ...NORTH_SHADELESS, ...SOUTH_SHADELESS]);
 
 const pylonShift = () => (((PYLON.base[0] - PYLON.top[0]) / 2) * (PYLON.lean ?? 0));
 
@@ -230,7 +235,6 @@ function groundPieces(site) {
     ...site.mosGates.flatMap(mosGatePieces),
     ...site.kiosks.flatMap((spot) => set(kioskPieces(), spot)),
     ...site.walls.flatMap(outerWallPieces),
-    ...site.hipKiosks.flatMap((spot) => set(hipKioskPieces(), spot)),
     ...site.westGates.flatMap(westGatePieces),
     ...site.eastGates.flatMap(eastGatePieces),
     ...site.frames.flatMap((spot) => set(framePieces(), spot)),
@@ -243,6 +247,9 @@ function groundPieces(site) {
     ...site.pits.flatMap(pitPieces),
     ...site.renyanYards.flatMap(yardPieces),
     ...site.renyanLanes.flatMap(lanePieces),
+    ...site.lawnParks.flatMap(({ pieces }) => pieces()),
+    ...site.northSides.flatMap(northSidePieces),
+    ...site.southLanes.flatMap(southLanePieces),
   ].filter((item) => QUALITY.id !== "low" || !GROUND_LOW_SKIP.includes(item.material));
 }
 
@@ -264,16 +271,16 @@ function siteGroup(site, materials, textures, plants) {
 }
 
 function siteCentre(site) {
-  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.hipKiosks, ...site.frames, ...site.mirrors, ...site.westGates, ...site.recHalls, ...site.gongHalls, ...site.cubes].map(({ at }) => at);
+  const spots = [...site.pylons, ...site.drums, ...site.booths, ...site.entrances, ...site.porches, ...site.nameWalls, ...site.plates, ...site.pavilions, ...site.parkings, ...site.mosGates, ...site.kiosks, ...site.frames, ...site.mirrors, ...site.westGates, ...site.recHalls, ...site.gongHalls, ...site.cubes].map(({ at }) => at);
   const lines = [...site.slides, ...site.screens].flatMap(({ from, to }) => [from, to]);
-  const points = [...spots, ...lines, ...site.hedges.flatMap(({ line }) => line), ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.walls.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site), ...edgingPoints(site), ...site.eastGates.flatMap(eastGatePoints), ...site.gardens.flatMap(gardenPoints)];
+  const points = [...spots, ...lines, ...site.hedges.flatMap(({ line }) => line), ...site.routes.flatMap(({ line }) => line), ...site.bounds.flatMap(({ line }) => line), ...site.walls.flatMap(({ line }) => line), ...site.pavings.flatMap(({ ring }) => ring), ...site.slabGrids.flatMap(({ from, to }) => [from, to]), ...site.ponds.flatMap(({ ring }) => ring), ...site.lawnDress.flatMap(({ circles, paths, rocks = [] }) => [...circles.map(({ at }) => at), ...paths.flatMap(({ line }) => line), ...rocks.map(({ at }) => at)]), ...site.lakeDress.flatMap(({ corridor, deck, spot }) => (corridor ? [corridor.from, corridor.to, ...deck.ring] : [spot])), ...plazaPoints(site), ...edgingPoints(site), ...site.eastGates.flatMap(eastGatePoints), ...site.gardens.flatMap(gardenPoints), ...site.northSides.flatMap(northSidePoints), ...site.southLanes.flatMap(southLanePoints)];
   const sum = points.reduce(([x, z], [px, pz]) => [x + px, z + pz], [0, 0]);
   return [sum[0] / points.length, sum[1] / points.length];
 }
 
 function viewOf(site) {
   if (site.view === null) return GATE_VIEW.hideBeyond;
-  return QUALITY.id === "low" ? Math.min(site.view, GROUND_VIEW.low) : site.view;
+  return QUALITY.id === "low" ? Math.min(site.view, site.lowView ?? GROUND_VIEW.low) : site.view;
 }
 
 function distant(site, materials, textures, plants) {
@@ -293,7 +300,7 @@ export function buildCampusGates(venueId, textures, plants) {
   const sites = sitesOf(venueId);
   if (sites.length === 0) return group;
   const notices = sites.some((site) => site.boards.some((spot) => spot.notice));
-  const materials = createGateMaterials(textures, notices);
+  const materials = createGateMaterials(textures, notices, sites.some((site) => site.westGates.length > 0));
   group.add(...sites.map((site) => distant(site, materials, textures, plants)));
   return group;
 }

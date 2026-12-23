@@ -1,33 +1,40 @@
 {
  "id": "round",
- "source": "island_tree_01",
- "height": 6.5,
+ "source": "grow_trees",
+ "height": 6.48,
  "triangles": {
-  "bark": 1900,
-  "leaves": 1000
+  "bark": 1300,
+  "leaves": 2400,
+  "mid": 746
  },
  "impostor": {
-  "size": 7.522090968804931,
-  "bottom": -0.15044181937609863,
+  "size": 8.724994961290855,
+  "bottom": -0.1744998992258171,
   "views": 8,
   "columns": 4
  },
  "crown": [
-  0.34859512386308344,
-  3.874166785174779,
-  -0.21444859227507074
+  0.0865916005426214,
+  3.7772580812785965,
+  0.0525141861985973
  ],
- "reach": 3.6163898888485244,
+ "reach": 4.23543444722857,
  "shadow": {
-  "span": 9.04097472212131
+  "span": 10.588586118071426
  },
  "bytes": {
-  "bark.jpg": 228380,
-  "bark_nor.jpg": 357153,
-  "impostor.webp": 171604,
-  "impostor_nor.webp": 184174,
-  "leaves.webp": 285630,
-  "shadow.webp": 2336,
-  "mesh.glb": 171012
- }
+  "impostor.webp": 108938,
+  "impostor_mid.webp": 292414,
+  "impostor_nor.webp": 99172,
+  "shadow.webp": 2516,
+  "mesh.glb": 184104
+ },
+ "leaves": "round",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "solidTexel": [
+  0.25,
+  0.503
+ ]
 }

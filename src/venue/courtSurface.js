@@ -6,6 +6,8 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { SURROUNDS } from "./venueKitConfig.js";
 import { COURT_LOOK } from "./groundLookConfig.js";
 import { NOISE_GLSL, glsl } from "./groundFrame.js";
+import { courtPoint } from "./courtFrame.js";
+import { courtsIn, SPECS } from "./courtLayout.js";
 import { CITY } from "../city/cityConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 85 條（CITY.courtLook 調舊化程度、CITY.mergeCourts 把各色球場併成一次繪製；沒設就照舊）。
@@ -35,8 +37,9 @@ function courtMaterial(textures, color) {
   });
 }
 
-export function metricShape(ring, lift, tile = COURT_LOOK.tile) {
-  const geometry = flatShape(ring, lift);
+export const metricShape = (ring, lift, tile = COURT_LOOK.tile) => withGroundUv(flatShape(ring, lift), tile);
+
+function withGroundUv(geometry, tile = COURT_LOOK.tile) {
   const position = geometry.getAttribute("position");
   const uvs = Array.from({ length: position.count }, (_, index) => [position.getX(index) / tile, position.getZ(index) / tile]).flat();
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
@@ -55,8 +58,22 @@ function tinted(geometry, color) {
   return geometry;
 }
 
+// 見 docs/技術規範.md 第 9 節第 198 條「球場外圍色」（SURROUNDS.courts.rims：比賽區照原色、往外 grow 公尺以外換成 color；沒設照舊整塊一色）。
+function playRect(court, grow) {
+  const [s, t] = SPECS[court.sport].size.map((size) => (size / 2) * court.scale + grow);
+  return [[-s, -t], [s, -t], [s, t], [-s, t]].map((point) => courtPoint(court, point));
+}
+
+function rimmed(court, courts, color, { color: rim, grow }) {
+  const inner = courtsIn(court, courts).map((item) => playRect(item, grow));
+  const { lift } = SURROUNDS.courts;
+  return [tinted(withGroundUv(flatShape(court.ring, lift, inner)), rim), ...inner.map((ring) => tinted(metricShape(ring, lift), color))];
+}
+
 function mergedCourts(plan, textures) {
-  const parts = Object.entries(colorsOf(CITY.venue)).flatMap(([sport, color]) => plan.courts.filter((court) => sportOf(court) === sport).map(({ ring }) => tinted(metricShape(ring, SURROUNDS.courts.lift), color)));
+  const rims = SURROUNDS.courts.rims[CITY.venue] ?? {};
+  const paintOf = (court, sport, color) => (rims[sport] ? rimmed(court, plan.courts, color, rims[sport]) : [tinted(metricShape(court.ring, SURROUNDS.courts.lift), color)]);
+  const parts = Object.entries(colorsOf(CITY.venue)).flatMap(([sport, color]) => plan.courts.filter((court) => sportOf(court) === sport).flatMap((court) => paintOf(court, sport, color)));
   const group = new THREE.Group();
   if (parts.length === 0) return group;
   const material = courtMaterial(textures, 0xffffff);

@@ -1,9 +1,12 @@
 import * as THREE from "three";
-import { box, beam, disc, piece, posed, post } from "../city/landmarkParts.js";
+import { box, beam, disc, metricGrid, piece, posed, post } from "../city/landmarkParts.js";
 import { clipRing } from "../city/convexClip.js";
+import { hash } from "../city/planMath.js";
 import { palmRowOf } from "./palmRows.js";
-import { CHEVRON, CONE, KEEP_RIGHT, LAMP_POST, MEDIAN_LAMP, PALM_PIT, POLE_BOARD, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
+import { CHEVRON, CONE, KEEP_RIGHT, LAMP_POST, MEDIAN_LAMP, POLE_BOARD, RIB_FENCE, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
 import { streetExtras } from "./schoolStreetExtras.js";
+import { buildGrassPatches } from "./grassPatches.js";
+import { GRASS_PATCH } from "./grassPatchConfig.js";
 import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
 import { paintMesh } from "./schoolPaint.js";
 import { QUALITY } from "../quality.js";
@@ -95,33 +98,49 @@ function lampPieces({ at, yaw, plain = false, median = false }) {
 
 const boxPiece = ({ at, yaw }) => posed(box("utilityBox", UTILITY_BOX.size, [0, 0, 0]), { yaw, at: [at[0], 0, at[1]] });
 
+// 見 docs/技術規範.md 第 9 節第 222 條「米色浪板圍籬」：烤漆浪板表面是平的，把灰泥貼圖拉大到看不出顆粒。
+function smoothed(item, share) {
+  const geometry = item.geometry.clone();
+  const uv = geometry.getAttribute("uv");
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from(uv.array, (value) => value * share), 2));
+  return piece(item.material, geometry);
+}
+
+// 見 docs/技術規範.md 第 9 節第 222 條「米色浪板圍籬」：走向 a→b 的左手邊是看得到的那面。
+function ribbedSegment([a, b]) {
+  const { sheet, height, pitch, profile, rows, dent, lift, stones, smooth } = RIB_FENCE;
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const along = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  const out = [-along[1], along[0]];
+  const p = (s, y, t) => [a[0] + along[0] * s + out[0] * t, y, a[1] + along[1] * s + out[1] * t];
+  const ribs = Array.from({ length: Math.floor(length / pitch) }, (_, index) => profile.map(([s, t]) => [index * pitch + s, t])).flat();
+  const bulge = (s, share) => dent.out * Math.sin(s * dent.long + Math.sin(share * dent.tall * 2)) * Math.sin(share * Math.PI);
+  const levels = QUALITY.id === "low" ? [rows[0], rows.at(-1)] : rows;
+  const skin = metricGrid(sheet, levels.map((share) => [...ribs, [length, 0]].map(([s, t]) => p(s, lift + share * height, t + bulge(s, share)))), [out[0], 0, out[1]]);
+  const back = metricGrid(sheet, [lift, lift + height].map((y) => [p(0, y, -0.05), p(length, y, -0.05)]), [-out[0], 0, -out[1]]);
+  const yaw = Math.atan2(-along[1], along[0]);
+  const kerb = Array.from({ length: Math.floor(length / stones.every) }, (_, index) => {
+    const lean = (salt) => hash(index, salt) - 0.5;
+    const [x, , z] = p((index + 0.5) * stones.every, 0, stones.out);
+    return posed(box("pitCurb", stones.size, [0, 0, 0]), { tilt: lean(3) * stones.tilt * 2, yaw: yaw + lean(5) * stones.turn * 2, at: [x, 0, z] });
+  });
+  return { sheet: [], frame: [smoothed(skin, smooth), back, ...kerb] };
+}
+
 // 規則見 docs/技術規範.md 第 9 節第 125 條：tinSheets 依序指定每條圍籬的顏色鍵，沒列照舊 tin。
 function tinSegment([a, b], sheetKey = "tin") {
+  if (sheetKey === RIB_FENCE.sheet) return ribbedSegment([a, b]);
   const { height, thick, curb, post: size } = TIN_FENCE;
   const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
   return { sheet: [beam(sheetKey,[a[0], curb[1] + height / 2, a[1]], [b[0], curb[1] + height / 2, b[1]], [thick, height])], frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
 }
 
-function pitPieces([x, z], yaw) {
-  const { size, curb } = PALM_PIT;
-  const [thick, high] = curb;
-  const sides = [[0, (size - thick) / 2, size, thick], [0, -(size - thick) / 2, size, thick], [(size - thick) / 2, 0, thick, size - thick * 2], [-(size - thick) / 2, 0, thick, size - thick * 2]];
-  return sides.map(([lx, lz, w, d]) => posed(box("pitCurb", [w, high, d], [lx, 0, lz]), { yaw, at: [x, 0, z] }));
-}
-
-function pitGrass(spots, yaw, textures) {
-  const { size, curb, soilLift, grass } = PALM_PIT;
-  const inner = size - curb[0] * 2;
-  const pieces = spots.map(([x, z]) => piece("grass", new THREE.PlaneGeometry(inner, inner).rotateX(-Math.PI / 2).rotateY(yaw).translate(x, soilLift, z)));
-  return paintMesh(pieces, textures, { palette: { grass: grass.tint }, texture: grass.texture, meters: grass.meters, roughness: grass.roughness, shadow: false });
-}
-
-const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => palmRowOf(venueId, "fan", index)).map(([x, z]) => [x, z]);
+const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => palmRowOf(venueId, "fan", index)).map(([x, z]) => ({ x, z, yaw: street.palmPits.yaw }));
 
 function streetParts(venueId, street) {
   const tins = street.tins.flatMap((fence, index) => segmentsOf(fence).map((segment) => tinSegment(segment, street.tinSheets?.[index])));
   const pits = pitSpots(venueId, street);
-  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...(street.keepRight ?? []).flatMap(keepRightPieces), ...(street.poleBoards ?? []).flatMap(poleBoardPieces), ...streetExtras(street),...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame), ...pits.flatMap((spot) => pitPieces(spot, street.palmPits.yaw))];
+  const props = [...street.cones.flatMap(conePieces), ...street.chevrons.flatMap(chevronPieces), ...(street.keepRight ?? []).flatMap(keepRightPieces), ...(street.poleBoards ?? []).flatMap(poleBoardPieces), ...streetExtras(street),...lampsOf(street).flatMap(lampPieces), ...(street.boxes ?? []).map(boxPiece), ...tins.flatMap(({ frame }) => frame)];
   return { tins, pits, props };
 }
 
@@ -137,6 +156,5 @@ export function buildSchoolStreet(venueId, textures, { propsMerged = false } = {
   const { tins, pits, props } = streetParts(venueId, street);
   const meshes = propsMerged ? [] : [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
   if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
-  if (pits.length > 0) meshes.push(pitGrass(pits, street.palmPits.yaw, textures));
-  return meshes;
+  return [...meshes, ...buildGrassPatches(pits, GRASS_PATCH.plaza, textures)];
 }

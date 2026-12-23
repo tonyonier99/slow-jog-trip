@@ -56,27 +56,34 @@ export function spotsOf(placements) {
   const size = new THREE.Vector3();
   const at = new THREE.Vector3();
   const color = new THREE.Color();
-  placements.forEach(({ x, y = 0, z, yaw = 0, scale = 1, squash = 1, tint, pitch, roll }, index) => {
+  placements.forEach(({ x, y = 0, z, yaw = 0, scale = 1, squash = 1, tint, pitch, roll, lean }, index) => {
     if (pitch !== undefined || roll !== undefined) turn.setFromEuler(TILT.set(roll ?? 0, yaw, pitch ?? 0));
     else turn.setFromAxisAngle(UP, yaw);
     base.compose(at.set(x, y, z), turn, size.set(scale * squash, scale, scale * squash)).toArray(matrices, index * MATRIX_SIZE);
+    if (lean) leanRow(matrices, index, lean, scale);
     if (tint !== undefined) color.setHex(tint).toArray(colors, index * COLOR_SIZE);
   });
   const layers = Float32Array.from(placements, ({ layer = 0 }) => layer);
   return { matrices, colors, layers, tinted: placements.some(({ tint }) => tint !== undefined) };
 }
 
-function zoneOf(dx, dz, reach) {
+// lean（見第 218 條「每棵不一樣」）：樹頂往 x、z 偏多少（每公尺高），樹腳不動；沒設照舊。
+function leanRow(matrices, index, [x, z], scale) {
+  matrices[index * MATRIX_SIZE + 4] += x * scale;
+  matrices[index * MATRIX_SIZE + 6] += z * scale;
+}
+
+function zoneOf(dx, dz, reach, sectors) {
   const distance = Math.hypot(dx, dz);
   if (distance > reach.far || distance < reach.inner) return OUT_OF_REACH;
   if (distance <= reach.near) return NEAR_ZONE;
-  return 1 + (Math.floor(((Math.atan2(dz, dx) + Math.PI) / FULL_TURN) * SECTORS) % SECTORS);
+  return 1 + (Math.floor(((Math.atan2(dz, dx) + Math.PI) / FULL_TURN) * sectors) % sectors);
 }
 
-function sortIntoZones(placements, center, reach) {
-  const zones = Array.from({ length: SECTORS + 1 }, () => []);
+function sortIntoZones(placements, center, reach, sectors) {
+  const zones = Array.from({ length: sectors + 1 }, () => []);
   placements.forEach(({ x, z }, index) => {
-    const zone = zoneOf(x - center.x, z - center.z, reach);
+    const zone = zoneOf(x - center.x, z - center.z, reach, sectors);
     if (zone !== OUT_OF_REACH) zones[zone].push(index);
   });
   return zones;
@@ -132,7 +139,8 @@ function roomy(group, slot, needed, spots) {
   return { ...slot, mesh };
 }
 
-export function placeInstances(parts, placements, { castShadow = false, range = PROP_FAR_RANGE, from = 0, shadowReach = SKY.shadowRange } = {}) {
+// sectors：這一組自己的分區數，三角形很少的卡片用 1 區省繪製次數；見 docs/技術規範.md 第 9 節第 217 條，沒給照舊。
+export function placeInstances(parts, placements, { castShadow = false, range = PROP_FAR_RANGE, from = 0, shadowReach = SKY.shadowRange, sectors = SECTORS } = {}) {
   const group = new THREE.Group();
   if (placements.length === 0) return group;
   const merged = [...mergedParts(parts.filter((piece) => !piece.loaded)), ...parts.filter((piece) => piece.loaded)];
@@ -140,23 +148,45 @@ export function placeInstances(parts, placements, { castShadow = false, range = 
   const casts = castShadow && SKY.shadows;
   const reach = { near: casts ? shadowReach + INSTANCES.refreshStep : 0, far: range + INSTANCES.refreshStep, inner: Math.max(0, from - INSTANCES.refreshStep) };
   let slots = merged.flatMap((piece) =>
-    Array.from({ length: SECTORS + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, casts && zone === NEAR_ZONE, spots) })),
+    Array.from({ length: sectors + 1 }, (_, zone) => ({ piece, zone, mesh: zoneMesh(piece, INSTANCES.startCapacity, casts && zone === NEAR_ZONE, spots) })),
   );
   slots.forEach((slot) => group.add(slot.mesh));
   group.userData.source = Object.freeze({ parts: merged, placements, from });
+  // 第 220 條「腳踩在鋪面上」：鋪面高度要等整個場景蓋好才知道，擺放高度在那之後補。
+  group.userData.settle = (heightAt) => placements.forEach(({ x, y = 0, z }, index) => (spots.matrices[index * MATRIX_SIZE + 13] = Math.max(y, heightAt(x, z))));
   group.userData.rebuild = (center) => {
-    const zones = sortIntoZones(placements, center, reach);
+    const zones = sortIntoZones(placements, center, reach, sectors);
     slots = slots.map((slot) => roomy(group, slot, zones[slot.zone].length, spots));
     slots.forEach((slot) => fill(slot.mesh, zones[slot.zone], spots));
   };
   return group;
 }
 
+// 一組自己決定要畫哪幾筆的實例（近處的車用，見 docs/技術規範.md 第 9 節第 209 條）：set(rows) 換成 spots 裡的那幾列。
+export function instanceSlot(piece, spots, castShadow = false) {
+  const group = new THREE.Group();
+  let slot = { piece, mesh: zoneMesh(piece, INSTANCES.startCapacity, castShadow, spots) };
+  group.add(slot.mesh);
+  return {
+    group,
+    set(rows) {
+      slot = roomy(group, slot, rows.length, spots);
+      fill(slot.mesh, rows, spots);
+      return slot.mesh;
+    },
+  };
+}
+
 export function ringRefresher(root) {
   const rebuilds = [];
-  root.traverse((node) => { if (node.userData.rebuild) rebuilds.push(node.userData.rebuild); });
+  const followers = [];
+  root.traverse((node) => {
+    if (node.userData.rebuild) rebuilds.push(node.userData.rebuild);
+    if (node.userData.follow) followers.push(node.userData.follow);
+  });
   let center = null;
   return (player) => {
+    followers.forEach((follow) => follow(player));
     if (center && Math.hypot(player.x - center.x, player.z - center.z) < INSTANCES.refreshStep) return false;
     center = { x: player.x, z: player.z };
     rebuilds.forEach((rebuild) => rebuild(center));

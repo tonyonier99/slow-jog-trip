@@ -13,6 +13,7 @@ import { ribbonMesh } from "./ribbon.js";
 import { openRing } from "./planMath.js";
 import { tintedCopy } from "./paving.js";
 import { cutPits } from "./pitMask.js";
+import { lawnEdged } from "./campusLawnEdge.js";
 import { clipRing, keptRing } from "./convexClip.js";
 import { daisRing } from "../venue/daisPlan.js";
 import { densifyFlat } from "./areaDensify.js";
@@ -24,8 +25,15 @@ const MIN_RING_POINTS = 3;
 
 const shapeOf = (ring) => new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
 
-export function flatShape(ring, lift) {
-  const geometry = new THREE.ShapeGeometry(shapeOf(openRing(ring)));
+// holes 見 docs/技術規範.md 第 9 節第 198 條「球場外圍色」（沒給照舊整片）。
+function pierced(ring, holes) {
+  const shape = shapeOf(openRing(ring));
+  shape.holes.push(...holes.map((hole) => shapeOf(openRing(hole))));
+  return shape;
+}
+
+export function flatShape(ring, lift, holes = []) {
+  const geometry = new THREE.ShapeGeometry(pierced(ring, holes));
   geometry.rotateX(FLAT_TURN);
   geometry.translate(0, lift, 0);
   return geometry;
@@ -63,7 +71,7 @@ function areaMeshes(plan, look, pits, ground) {
     if (!groups.has(key)) groups.set(key, { kind: area.kind, shapes: [] });
     groups.get(key).shapes.push(colouredShape(ring, AREAS[area.kind].lift, areaTint(area.kind), areaTile(area.kind), AREAS[area.kind].dense));
   });
-  return [...groups.values()].map(({ kind, shapes }) => mergedMesh(shapes, cutPits(look.flats(kind), pits, "ground")));
+  return [...groups.values()].map(({ kind, shapes }) => mergedMesh(shapes, cutPits(lawnEdged(look.flats(kind), kind, plan, look.textures), pits, "ground")));
 }
 
 function tiledPlane(side, tile) {

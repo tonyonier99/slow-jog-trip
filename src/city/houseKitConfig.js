@@ -7,7 +7,7 @@ export const HOUSE_KIT = Object.freeze({
   models: "house_kit.glb",
   texture: "house_kit",
   alphaCut: 0.5,
-  signSurface: Object.freeze({ rough: 0.5, glow: 1.6 }),
+  signSurface: Object.freeze({ rough: 0.55, glow: 2.3 }),
   stretchEdge: 0.003,
   legacyTile: "paint",
   homeUses: list("house", "terrace", "apartments", "residential", "detached", "semidetached_house", "yes"),
@@ -30,6 +30,7 @@ export const HOUSE_KIT = Object.freeze({
     shopInset: 0.05,
     housing: Object.freeze({ height: 0.36, depth: 0.3, widen: 0.08 }),
     guide: Object.freeze({ width: 0.06, depth: 0.08 }),
+    pull: Object.freeze({ size: list(0.16, 0.035), lift: 0.42, deep: 0.03 }),
     tile: "shutter",
     housingTile: "galvanized",
     tints: list(0xffffff, 0xe8ecee, 0xc8ccd0, 0xb9c4c8, 0xd8d2c4, 0x9aa4a8),
@@ -42,4 +43,13 @@ export const HOUSE_KIT = Object.freeze({
   shed: Object.freeze({ wallTile: "tin", rustTile: "tinRust", rustShare: 0.4 }),
   tank: Object.freeze({ model: "tank", legs: 0.42 }),
   salts: Object.freeze({ cageTone: 1201, hoodTone: 1202, coolerTone: 1203, solid: 1204, door: 1205, doorTone: 1206, canopy: 1207, canopyTone: 1208, meter: 1209, pipeTone: 1210, rust: 1211, raise: 1212 }),
+});
+
+// 見 docs/技術規範.md 第 9 節第 210 條：minerals 是粉刷、水泥類的格子；tiled 近看改用算出來的磁磚分割（圖集一格只有 128 像素）。
+export const KIT_LOOK = Object.freeze({
+  minerals: list("paint", "concrete", "terrazzo", "stain"),
+  tiled: Object.freeze({
+    mosaic: Object.freeze({ color: 0xe1ddd4, grout: 0.62, size: list(0.05, 0.05), joint: 0.0022, offset: 0, tone: 0.05 }),
+    floorTile: Object.freeze({ color: 0xbcaf9c, grout: 0.4, size: list(0.3, 0.3), joint: 0.004, offset: 0, tone: 0.05 }),
+  }),
 });

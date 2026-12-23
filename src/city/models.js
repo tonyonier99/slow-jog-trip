@@ -1,7 +1,6 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MODELS } from "./cityConfig.js";
-import { smallerPath } from "../quality.js";
+import { loadProp } from "./propModel.js";
 
 function standing(parts, { scale, turn }) {
   const box = new THREE.Box3();
@@ -15,8 +14,8 @@ function standing(parts, { scale, turn }) {
   return parts;
 }
 
-async function loadParts(loader, name, spec) {
-  const gltf = await loader.loadAsync(smallerPath(`${MODELS.folder}/${name}/${spec.file}.gltf`, "models"));
+async function loadParts(name, spec) {
+  const gltf = await loadProp(`${MODELS.folder}/${name}/${spec.file}.gltf`);
   const parts = [];
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((node) => {
@@ -27,8 +26,7 @@ async function loadParts(loader, name, spec) {
 }
 
 export async function loadModels() {
-  const loader = new GLTFLoader();
   const names = Object.keys(MODELS.use);
-  const loaded = await Promise.all(names.map((name) => loadParts(loader, name, MODELS.use[name]).catch(() => null)));
+  const loaded = await Promise.all(names.map((name) => loadParts(name, MODELS.use[name]).catch(() => null)));
   return Object.fromEntries(names.map((name, index) => [MODELS.use[name].as, loaded[index]]).filter(([, parts]) => parts));
 }

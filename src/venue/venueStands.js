@@ -1,12 +1,14 @@
-import { beam, box, metricGrid, plate } from "../city/landmarkParts.js";
+import { box, metricGrid, plate } from "../city/landmarkParts.js";
 import { MURAL, STANDS } from "./venueKitConfig.js";
 import { paintKey, TITLE } from "./venueMaterials.js";
-import { campusDetail, campusUnderside } from "./standDetailCampus.js";
+import { standSeats } from "./standDetailCampus.js";
+import { standRoof } from "./fcuStandRoof.js";
 import { STAND_DETAIL } from "./standDetailConfig.js";
-import { DRESS } from "./standDressConfig.js";
 import { countyDetail } from "./standDetailCounty.js";
-import { countyDress, rustRail } from "./standDressCounty.js";
-import { campusBackWall, campusBase, campusFascia, campusFrontStairs, campusSeats, vomitories } from "./standDressCampus.js";
+import { countyDress } from "./standDressCounty.js";
+import { STAND_BACK } from "./standBackConfig.js";
+import { countyRoof } from "./standRoofCounty.js";
+import { standFront } from "./standDressCampus.js";
 
 const HALF_TURN = Math.PI;
 const SIDES = Object.freeze([-1, 1]);
@@ -23,69 +25,11 @@ function slope([seat, shade], { length, rows, riser, base, tread }, centre) {
 
 const shaded = (color) => paintKey(((((color >> 16) & 255) * STANDS.shade) << 16) | ((((color >> 8) & 255) * STANDS.shade) << 8) | ((color & 255) * STANDS.shade));
 
-function railing(length, centre, level, depth) {
-  const { height, bar, postEvery } = STANDS.rail;
-  const posts = Math.max(2, Math.round(length / postEvery) + 1);
-  return [
-    box("white", [length, bar, bar], [centre, level + height, depth]),
-    box("white", [length, bar, bar], [centre, level + height / 2, depth]),
-    ...Array.from({ length: posts }, (_, index) => box("white", [bar, height, bar], [centre - length / 2 + (length * index) / (posts - 1), level, depth])),
-  ];
-}
-
 const sideWall = (material, x, [frontHeight, backHeight], depth) =>
   metricGrid(material, [[[x, 0, 0], [x, 0, depth]], [[x, frontHeight, 0], [x, backHeight, depth]]], [Math.sign(x), 0, 0]);
 
-const title = (text, { width, height, lift }, depth) => plate(`${TITLE}${text}`, [width, height], [0, lift, depth], HALF_TURN);
-
-function taperedRib(material, x, { back, front, overhang, rib, ribFront }, depth) {
-  const [half, top] = [rib[0] / 2, [[back, depth], [front, -overhang]]];
-  const low = [[back - rib[1], depth], [front - ribFront, -overhang]];
-  const side = (at) => metricGrid(material, [top.map(([y, z]) => [at, y, z]), low.map(([y, z]) => [at, y, z])], [Math.sign(at - x), 0, 0]);
-  return [side(x - half), side(x + half), metricGrid(material, [low.map(([y, z]) => [x - half, y, z]), low.map(([y, z]) => [x + half, y, z])], [0, -1, 0])];
-}
-
-function campusRoof(style, centre, depth) {
-  const { back, front, overhang, thick, ribEvery } = style.roof;
-  const ribs = Math.round(centre / ribEvery);
-  return [
-    beam("roof", [0, back, depth], [0, front, -overhang], [centre + 2, thick]),
-    ...Array.from({ length: ribs + 1 }, (_, index) => taperedRib(campusUnderside(), -centre / 2 + (centre * index) / ribs, style.roof, depth)).flat(),
-  ];
-}
-
-function campus(spec) {
-  const style = STANDS.campus;
-  const shape = { rows: spec.rows, riser: style.riser, base: style.base, tread: STANDS.tread };
-  const run = spec.rows * STANDS.tread;
-  const top = style.base + spec.rows * style.riser;
-  const wings = SIDES.flatMap((side) => {
-    const x = side * (spec.centre / 2 + spec.wing / 2);
-    return [
-      ...slope(["terrace", "terraceShade"], { ...shape, length: spec.wing }, x),
-      box("wallGrey", [spec.wing, top + STANDS.rail.height, 0.3], [x, 0, run + 0.15]),
-      ...railing(spec.wing, x, style.base, -0.1),
-      sideWall("wallGrey", side * (spec.centre / 2 + spec.wing), [style.base, top], run),
-    ];
-  });
-  const columns = Math.round(spec.centre / style.columns.every);
-  return [
-    ...wings,
-    ...slope(["terrace", "terraceShade"], { ...shape, length: spec.centre }, 0),
-    box("beige", [spec.centre, style.centreWall, style.back], [0, 0, run + style.back / 2]),
-    ...SIDES.map((side) => box("beige", [0.5, style.centreWall, run / 2], [(side * spec.centre) / 2, 0, run * 0.75])),
-    ...Array.from({ length: columns + 1 }, (_, index) => box("wallGrey", [style.columns.size, style.roof.back, style.columns.size], [-spec.centre / 2 + (spec.centre * index) / columns, 0, run + style.columns.size / 2])),
-    ...campusRoof(style, spec.centre, run + style.back),
-    title(spec.title, style.banner, run - 0.05),
-    ...campusDetail(spec),
-    ...campusBase(spec),
-    ...campusSeats(spec),
-    ...vomitories(spec),
-    ...campusFascia(spec),
-    ...campusBackWall(spec),
-    ...campusFrontStairs(spec),
-  ];
-}
+// 見 docs/技術規範.md 第 9 節第 198 條「看台」。
+const campus = (spec) => [...standFront(), ...standSeats(), ...standRoof(spec.title)];
 
 function countyWing(spec, style, side) {
   const shape = { rows: spec.rows, riser: style.riser, base: style.base, tread: STANDS.tread };
@@ -96,9 +40,8 @@ function countyWing(spec, style, side) {
   const edge = (index) => inner + side * (spec.wing - band * index);
   return [
     ...style.bands.flatMap((color, index) => slope([paintKey(color), shaded(color)], { ...shape, length: band }, (edge(index) + edge(index + 1)) / 2)),
-    box(STANDS.county.backWall, [spec.wing, top, 0.3], [inner + (side * spec.wing) / 2, 0, run + 0.15]),
+    box(STAND_BACK.wall, [spec.wing, STAND_BACK.wallTop, 0.3], [inner + (side * spec.wing) / 2, 0, run + 0.15]),
     sideWall("wallGrey", inner + side * spec.wing, [style.base, top], run),
-    ...rustRail([Math.min(inner, inner + side * spec.wing), Math.max(inner, inner + side * spec.wing)], style.base, -0.1),
   ];
 }
 
@@ -109,17 +52,13 @@ function mural(from, to, depth) {
 
 function countyFront(spec, style) {
   const total = spec.centre + 2 * spec.wing;
-  const { every, size, lift } = style.windows;
+  const { every, size: [wide, tall], lift } = style.windows;
   const count = Math.floor(total / every);
   return [
     box("wallWhite", [total, style.base, 0.3], [0, 0, -0.15]),
     mural(-total / 2, total / 2, -0.31),
-    ...Array.from({ length: count }, (_, index) => box("window", [size, size, 0.05], [-total / 2 + every * (index + 0.5), lift, -0.33])),
+    ...Array.from({ length: count }, (_, index) => box("archDark", [wide, tall, 0.05], [-total / 2 + every * (index + 0.5), lift, -0.33])),
   ];
-}
-
-function deckBanner(text, { width, height, lift, x, ahead }, depth) {
-  return plate(`${TITLE}${text}`, [width, height], [x, lift + height / 2, depth - ahead], HALF_TURN);
 }
 
 function blueFlight(style, rows, body) {
@@ -137,32 +76,16 @@ function centreSteps(spec, style, body) {
   return { run: rows * STANDS.tread, pieces: [...seats, ...blueFlight(style, rows, body)] };
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 131 條（endPosts）。
-function roofEndPosts(spec, style) {
-  if (!style.columns.endPosts) return [];
-  const { height, span } = style.roof;
-  const top = style.base + spec.rows * style.riser;
-  const z = spec.rows * STANDS.tread - style.columns.inset;
-  return [-1, 1].map((side) => box("column", [style.columns.size, height - top, style.columns.size], [side * (span / 2 - style.columns.inset), top, z]));
-}
-
 function countyCentre(spec, style) {
   const run = spec.rows * STANDS.tread;
-  const { floors, floorHeight, depth, upperShare } = style.centre;
-  const { height, thick, span, depth: roofDepth, overhang } = style.roof;
-  const body = (floors - 1) * floorHeight;
-  const corner = style.columns.inset;
+  const { body, box: boxed, depth, upperShare } = style.centre;
   const steps = centreSteps(spec, style, body);
-  const posts = [-1, 1].flatMap((side) => [corner, depth - corner].map((z) => box("column", [style.columns.size, height - body, style.columns.size], [side * (spec.centre / 2 - corner), body, run - depth + z])));
   return [
-    ...roofEndPosts(spec, style),
     box("slab", [spec.centre, style.base, depth], [0, 0, run - depth / 2]),
     ...steps.pieces,
     box("slab", [spec.centre, body - style.base, run - steps.run], [0, style.base, (run + steps.run) / 2]),
-    box("wallGrey", [spec.centre - 2 * corner, floorHeight, depth * upperShare], [0, body, run - (depth * upperShare) / 2]),
-    ...posts,
-    box(paintKey(STAND_DETAIL.county.truss.color), [span, thick, roofDepth], [0, height, run - roofDepth / 2 + STAND_DETAIL.county.roofLip - overhang / 2]),
-    deckBanner(spec.title, style.banner, run - depth - DRESS.county.walkway.depth),
+    box("wallGrey", [spec.centre, boxed, depth * upperShare], [0, body, run - (depth * upperShare) / 2]),
+    ...countyRoof(),
   ];
 }
 

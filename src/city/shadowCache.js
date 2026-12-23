@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { strainNow } from "../street/strain.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 195 條：靜態東西的影子存成一張底圖，平常每格只補畫會動的東西；
 // 太陽的影子範圍跟著「重排點」（sunAim.js）走，換位置才重畫底圖。
@@ -73,7 +74,9 @@ export function createShadowCache(renderer, scene, stillParts) {
     lights.filter(({ shadow }) => shadow.autoUpdate || shadow.needsUpdate).forEach((light) => {
       ensureMap(light.shadow, renderer.capabilities.maxTextureSize);
       const wanted = light.shadow.needsUpdate;
-      if (stale(light)) drawStill(light, camera);
+      const outdated = stale(light);
+      if (!outdated && !wanted && frame % strainNow().shadowEvery !== 0) return;
+      if (outdated) drawStill(light, camera);
       light.shadow.needsUpdate = wanted;
       drawMoving(light, camera);
     });

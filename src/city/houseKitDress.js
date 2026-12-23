@@ -1,6 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 67 條。
 import * as THREE from "three";
 import { CITY, DETAIL } from "./cityConfig.js";
+import { METAL_SCANNED } from "./metalScanConfig.js";
 import { HOUSE_KIT as K } from "./houseKitConfig.js";
 import { baysOf } from "./facadeLayout.js";
 import { frameOf as frameOfEdge } from "./detailBuffers.js";
@@ -186,11 +187,18 @@ function unitsOf(edge) {
   return { units, width: edge.length / units };
 }
 
+// 見 docs/技術規範.md 第 9 節第 215 條「鐵捲門」：門中間的拉手。
+function pushPull(kit, frame, middle, proud) {
+  const { size, lift, deep } = K.door.pull;
+  pushTiledBox(kit, frame, [middle - size[0] / 2, middle + size[0] / 2], [lift, lift + size[1]], [proud, proud + deep], WHITE, tileOf(kit, "darkFrame"));
+}
+
 function pushDoor(kit, frame, [from, to], color, height = K.door.height) {
   const { proud, housing, guide } = K.door;
   pushTiledBox(kit, frame, [from, to], [0, height], [0, proud], color, tileOf(kit, K.door.tile));
   pushTiledBox(kit, frame, [from - housing.widen, to + housing.widen], [height, height + housing.height], [0, housing.depth], color, tileOf(kit, K.door.housingTile));
   [from - guide.width, to].forEach((s) => pushTiledBox(kit, frame, [s, s + guide.width], [0, height], [0, guide.depth], WHITE, tileOf(kit, K.door.housingTile)));
+  if (METAL_SCANNED) pushPull(kit, frame, (from + to) / 2, proud);
 }
 
 function pushMeter(kit, frame, [from, to], seed) {

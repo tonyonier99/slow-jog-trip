@@ -1,4 +1,4 @@
-import { BOLLARD, CHEVRON, CONE, KEEP_RIGHT, LAMP_POST, SCHOOL_STREET, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
+import { BOLLARD, CHEVRON, CONE, KEEP_RIGHT, LAMP_LIGHT, LAMP_POST, MEDIAN_LAMP, SCHOOL_STREET, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 86、88 條。
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -17,6 +17,18 @@ export function postsAlong([a, b], every) {
 export const bollardSpots = (street) => (street.bollards ?? []).flatMap(({ from, to }) => postsAlong([from, to], BOLLARD.every));
 
 export const lampsOf =(street) => [...street.lamps, ...(street.lampRows ?? []).flatMap(({ from, to, every, yaw }) => postsAlong([from, to], every).map((at) => ({ at, yaw })))];
+
+// 見 docs/技術規範.md 第 9 節第 155 條「場地自己的路燈也發光」：光源在桿頂，heads 是燈頭底面的位置（雙臂燈兩個）。
+export function schoolLampGlows(venueId) {
+  const street = streetOf(venueId);
+  if (!street) return [];
+  return lampsOf(street).map(({ at: [x, z], yaw, median = false }) => {
+    const y = median ? MEDIAN_LAMP.height : LAMP_POST.height;
+    const { reach, rise } = LAMP_POST.arm;
+    const headAt = (turn) => Object.freeze({ x: x + Math.cos(yaw + turn) * reach, y: y + rise - LAMP_LIGHT.drop, z: z - Math.sin(yaw + turn) * reach, yaw: yaw + turn });
+    return Object.freeze({ x, z, y, share: median ? LAMP_LIGHT.medianShare : LAMP_LIGHT.share, heads: Object.freeze((median ? [0, Math.PI] : [0]).map(headAt)) });
+  });
+}
 
 export function schoolStreetObstacles(venueId) {
   const street = streetOf(venueId);

@@ -34,7 +34,7 @@ function pushWire(positions, from, to) {
 
 function wireMesh(wires) {
   const positions = [];
-  wires.forEach(([from, to]) => POLES.wires.forEach((slot) => pushWire(positions, armPoint(from, slot), armPoint(to, slot))));
+  wires.forEach(([from, to]) => (from.slots ?? POLES.wires).forEach((slot) => pushWire(positions, armPoint(from, slot), armPoint(to, slot))));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: POLES.wireColor, side: THREE.DoubleSide }));

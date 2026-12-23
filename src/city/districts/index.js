@@ -1,17 +1,24 @@
 import { ACTIVE_CITY, CITY } from "../cityConfig.js";
-import asakusa from "./asakusa.js";
-import chishang from "./chishang.js";
-import dadaocheng from "./dadaocheng.js";
-import kamogawa from "./kamogawa.js";
-import meilunshan from "./meilunshan.js";
-import qijiaochuan from "./qijiaochuan.js";
-import strasbourg from "./strasbourg.js";
-import yuigahama from "./yuigahama.js";
 
-const STYLES = Object.freeze({ asakusa, chishang, dadaocheng, kamogawa, strasbourg, yuigahama, qijiaochuan, meilunshan });
+// 第 223 條：只下載這個地點自己的樣式；loadStyle 完成之後 STYLE 才是這個地點的。
+const LOADERS = Object.freeze({
+  asakusa: () => import("./asakusa.js"),
+  chishang: () => import("./chishang.js"),
+  dadaocheng: () => import("./dadaocheng.js"),
+  kamogawa: () => import("./kamogawa.js"),
+  strasbourg: () => import("./strasbourg.js"),
+  yuigahama: () => import("./yuigahama.js"),
+  qijiaochuan: () => import("./qijiaochuan.js"),
+  meilunshan: () => import("./meilunshan.js"),
+});
 const NONE = Object.freeze({ districts: Object.freeze([]), pushExtras: () => false });
 
-export const STYLE = STYLES[ACTIVE_CITY] ?? NONE;
+export let STYLE = NONE;
+
+export async function loadStyle() {
+  if (!Object.hasOwn(LOADERS, ACTIVE_CITY)) return;
+  STYLE = (await LOADERS[ACTIVE_CITY]()).default;
+}
 
 function distanceToSegment([x, z], [ax, az], [bx, bz]) {
   const [dx, dz] = [bx - ax, bz - az];

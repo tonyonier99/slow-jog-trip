@@ -4,7 +4,9 @@ import { createSpace } from "./perimeterSpace.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { STANDS } from "./venueKitConfig.js";
 import { QUALITY } from "../quality.js";
+import { YARD_WALLS } from "./meilunStreetside.js";
 
+const MEDIAN_SALT = 67;
 const circle = (x, z, radius) => ({ x, z, radius });
 const lerp = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
 
@@ -78,23 +80,26 @@ export function standFrame(stand) {
 
 const localBox = (frame, [x0, x1], [z0, z1]) => [frame.spot(x0, z0), frame.spot(x1, z0), frame.spot(x1, z1), frame.spot(x0, z1)];
 
-function standBackSolids(frame, block) {
-  const { face, wingFace, skin, steps, sign, planters, planter } = STAND_BACK;
-  const front = face + skin.proud;
-  const signAt = front + steps.podium / 2;
+// 規則見 docs/技術規範.md 第 9 節第 197 條（平台、斜坡、西南翼門前台階、東北翼鐵欄都擋得住）。
+function standBackSolids(frame) {
+  const { face, wingFace, steps, ramp, wing: { door }, fence, planters, planter } = STAND_BACK;
+  const reach = steps.deck + ramp.reach;
+  const doorHalf = door.size[0] / 2 + door.wall[0] * 1.5;
   return [
-    localBox(frame, [-block / 2, block / 2], [face, front + steps.podium + (steps.count - 1) * steps.tread]),
-    localBox(frame, [sign.x - sign.size[0] / 2, sign.x + sign.size[0] / 2], [signAt - sign.size[2], signAt + sign.size[2]]),
+    localBox(frame, [-reach, reach], [face, face + steps.podium]),
+    localBox(frame, [-steps.half - door.wall[0], steps.half + door.wall[0]], [face, face + steps.podium + steps.count * steps.tread]),
+    localBox(frame, [door.x - doorHalf, door.x + doorHalf], [wingFace, wingFace + door.deck + door.level / door.rise * door.tread]),
+    localBox(frame, [fence.from, fence.to], [wingFace, fence.z + fence.post]),
     ...planters.map(({ from, to }) => localBox(frame, [from, to], [wingFace, wingFace + planter.depth])),
   ];
 }
 
 function shrubsOf(frame) {
   const { wingFace, planters, planter } = STAND_BACK;
-  return planters.flatMap(({ from, to }, row) =>
+  return planters.flatMap(({ from, to, scale = planter.shrubScale }, row) =>
     stations(from + planter.shrubEvery / 2, to - planter.shrubEvery / 2, planter.shrubEvery).map((lx, index) => {
       const [x, z] = frame.spot(lx, wingFace + planter.depth / 2);
-      return { x, z, yaw: (index * 2.39 + row) % (Math.PI * 2), scale: planter.shrubScale, tint: planter.tints[index % planter.tints.length] };
+      return { x, z, yaw: (index * 2.39 + row) % (Math.PI * 2), scale, tint: planter.tints[index % planter.tints.length] };
     }),
   );
 }
@@ -128,7 +133,7 @@ function rowPoints(row, space, clear, plan) {
   return line.length < 2 ? [] : pointsAlong(line, row.every).filter(([x, z]) => !space.blocked(x, z, clear));
 }
 
-const keptRows = (rows) => (QUALITY.id === "low" ? rows.filter((row) => !row.fullOnly) : rows);
+const keptRows = (rows) => rows.filter((row) => (QUALITY.id === "low" ? !row.fullOnly : !row.lowOnly));
 const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null, row.kit ?? null, null, row.pit ?? null]));
 
 // 規則見 docs/技術規範.md 第 9 節第 173 條（row.scatter：每株前後左右錯開、大小不一；沒設照舊排成一直線同大小）。
@@ -159,14 +164,26 @@ function gratesAlong(line, every) {
 
 const inClip = (clip, holes = []) => ([x, z]) => x >= clip[0] && x <= clip[1] && z >= clip[2] && z <= clip[3] && holes.every(([hx, hz, radius]) => Math.hypot(x - hx, z - hz) > radius);
 
+// 見 docs/技術規範.md 第 9 節第 220 條「順著路的鋪面」：[沿路走幾公尺, 離路中線幾公尺]。
+function roadSpots(run, from, to) {
+  const alongs = run.reduce((sums, point, index) => [...sums, index === 0 ? 0 : sums[index - 1] + Math.hypot(point[0] - run[index - 1][0], point[1] - run[index - 1][1])], []);
+  return alongs.map((along) => [[along, from], [along, to]]);
+}
+
+// 見 docs/技術規範.md 第 9 節第 220 條「順著路的鋪面」：meets 的那一段多走一格，跟下一段鋪面接起來；沒設照舊。
+function walkRuns(stations, inside, meets) {
+  const runs = splitRuns(stations, inside);
+  if (!meets) return runs;
+  return runs.map((run) => [...run, ...stations.slice(stations.indexOf(run[run.length - 1]) + 1).slice(0, 1)]);
+}
+
 function sideWalksOf(specs, plan) {
-  return (specs ?? []).flatMap(({ road, from, to, clip, holes, tint = null, kerb = true, grates = 0, paving = null, lift = WALK.lift }) =>
-    plan.roads
-      .filter((item) => item.name === road)
-      .flatMap((item) => splitRuns([...pointsAlong(item.line, WALK.sideStep), item.line[item.line.length - 1]], inClip(clip, holes)))
+  return keptRows(specs ?? []).flatMap(({ road, path = null, from, to, clip, holes, tint = null, kerb = true, grates = 0, paving = null, lift = WALK.lift, meets = false }) =>
+    (path ? [{ line: path }] : plan.roads.filter((item) => item.name === road))
+      .flatMap((item) => walkRuns([...pointsAlong(item.line, WALK.sideStep), item.line[item.line.length - 1]], inClip(clip, holes), meets))
       .map((run) => {
         const [inner, outer] = [offsetLine(run, from), offsetLine(run, to)];
-        return { strip: inner.map((point, index) => [point, outer[index]]), kerb: kerb ? inner : [], tint, paving, lift, grates: grates ? gratesAlong(offsetLine(run, from - WALK.grate.inset), grates) : [] };
+        return { strip: inner.map((point, index) => [point, outer[index]]), spots: roadSpots(run, from, to), kerb: kerb ? inner : [], tint, paving, lift, grates: grates ? gratesAlong(offsetLine(run, from - WALK.grate.inset), grates) : [] };
       }),
   );
 }
@@ -181,24 +198,28 @@ export function edgeOf(venueId, layout, plan, gates) {
   const stand = layout.stands[spec.standBack] ?? null;
   const frame = stand ? standFrame(stand) : null;
   const walk = frame && spec.lane ? walkOf(plan, spec.lane, stand, frame, space) : null;
-  const solids = frame ? [...standBackSolids(frame, STAND_BACK.block), ...(walk ? walk.verges.map(({ ring }) => ring) : [])] : [];
+  const solids = frame ? [...standBackSolids(frame), ...(walk ? walk.verges.map(({ ring }) => ring) : [])] : [];
   return Object.freeze({
     rails: [...ground, ...(spec.terraceRails ? terraceRails(track, layout.arcs) : [])],
     palisade,
-    palmPits: palmPits(palisade, layout.palms),
+    palmPits: palmPits(palisade, [...layout.palms, ...layout.coconuts]),
     stand: frame ? { x: frame.x, z: frame.z, yaw: frame.yaw, length: stand.length, centre: stand.centre } : null,
     walk,
     sideWalks: sideWalksOf(spec.walks, plan),
-    shrubs: [...(frame ? [...shrubsOf(frame), ...(walk ? vergeShrubs(walk.verges) : [])] : []), ...rowShrubs(spec.plantings, space, plan), ...(walk ? medianShrubs(walk.median, spec.lane.median?.dress?.shrubs, spec.plantings?.tints ?? WALK.verge.tints) : [])],
+    shrubs: [...(frame ? [...shrubsOf(frame), ...(walk && QUALITY.id === "low" ? vergeShrubs(walk.verges) : [])] : []), ...rowShrubs(spec.plantings, space, plan), ...(walk ? medianShrubs(walk.median, spec.lane.median?.dress?.shrubs, spec.plantings?.tints ?? WALK.verge.tints) : [])],
     trees: [...(walk ? walk.trees : []), ...rowTrees(spec.plantings, space, plan)],
     bikePaths: spec.bikePath ? plan.roads.filter((road) => road.name === spec.bikePath.name).map((road) => road.line) : [],
     solids,
     stoneWalls: spec.stoneWalls ?? [],
+    yardWalls: keptRows(spec.yardWalls ?? []),
+    drives: spec.drives ?? [],
+    kerbGaps: spec.kerbGaps ?? [],
     obstacles: [
       ...ground.flatMap((run) => stopsAlong(run.points, RAILING.stopEvery, RAILING.radius)),
       ...(palisade ? stopsAlong([palisade.from, palisade.to], PALISADE.stopEvery, PALISADE.radius) : []),
       ...roadWallStops(palisade),
       ...(spec.stoneWalls ?? []).flatMap(({ line }) => stopsAlong(line, STONE_WALL.stopEvery, STONE_WALL.radius)),
+      ...keptRows(spec.yardWalls ?? []).flatMap(({ line, kind }) => stopsAlong(line, YARD_WALLS[kind].stopEvery, YARD_WALLS[kind].radius)),
       ...(spec.meshFences ?? []).flatMap(({ lines }) => lines.flatMap((line) => stopsAlong(line, MESH_FENCE.stopEvery, MESH_FENCE.radius))),
     ],
   });
@@ -275,11 +296,11 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const verge = steps.map((at) => [offsetAt(at, edgeFromLane), offsetAt(at, kerbAt)]);
   const plaza = [ends[0], ends[1], ...[1, 0].map((index) => offsetAt(endMarks[index], kerbAt + width - WALK.plazaReach))];
   const treeReach = QUALITY.id === "low" ? laneSpec.beyond : laneSpec.treesBeyond ?? laneSpec.beyond;
-  const median = cutMedian(openedMedian(far ? medianOf(near, far, space, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] }, laneSpec.open), laneSpec.cuts);
+  const median = cutMedian(openedMedian(far ? medianOf(near, far, space, laneSpec.median?.planting, [Math.max(0, marks[0] - treeReach), Math.min(sums[sums.length - 1], marks[1] + treeReach)]) : { rings: [], trees: [] }, laneSpec.open), laneSpec.cuts);
   const verges = vergeOf(offsetAt, endMarks, project(near.line, sums, [frame.x, frame.z]));
   const medianKerbs = laneSpec.medianKerb ? kerbsAround(median.rings) : [];
   const look = laneSpec.median;
-  const trees = look?.tree ? median.trees.map(([x, z]) => [x, z, look.tree.scale, look.tree.kit, look.tree.squash]) : median.trees;
+  const trees = look?.tree ? median.trees.map(([x, z]) => [x, z, medianScale(look.tree, [x, z]), look.tree.kit, look.tree.squash]) : median.trees;
   const kerb = [...(laneSpec.capBack ? [offsetAt(from, kerbAt + width)] : []), ...steps.map((at) => offsetAt(at, kerbAt))];
   return { strip, shoulder: verge, plaza, kerb, trees, median: median.rings, medianKind: look?.kind ?? WALK.median.kind, medianTree: look?.tree ?? null, opening: median.opening, medianKerbs, verges };
 }
@@ -312,7 +333,15 @@ function slicedAcross(rings, open) {
 const centre = (ring) => ring.reduce(([x, z], [px, pz]) => [x + px / ring.length, z + pz / ring.length], [0, 0]);
 
 // 見 docs/技術規範.md 第 9 節第 152 條（lane.cuts：側街穿過分隔島的地方整段拿掉，不鋪開口；沒設定照舊）。
-const cutMedian = (median, cuts = []) => cuts.reduce((kept, cut) => ({ ...kept, rings: slicedAcross(kept.rings, cut).filter((ring) => !insideRing(...centre(ring), cut.ring)), trees: kept.trees.filter(([x, z]) => !insideRing(x, z, cut.ring)) }), median);
+function cutOnce(kept, cut) {
+  const rings = slicedAcross(kept.rings, cut);
+  const gone = (ring) => insideRing(...centre(ring), cut.ring);
+  // 見 docs/技術規範.md 第 9 節第 214 條「路口」（cut.pave：拿掉的那段鋪柏油；沒設照舊不鋪）。
+  const opening = cut.pave && kept.opening ? { ...kept.opening, rings: [...kept.opening.rings, ...rings.filter(gone)] } : kept.opening;
+  return { ...kept, opening, rings: rings.filter((ring) => !gone(ring)), trees: kept.trees.filter(([x, z]) => !insideRing(x, z, cut.ring)) };
+}
+
+const cutMedian = (median, cuts = []) => cuts.reduce(cutOnce, median);
 
 function openedMedian({ rings: whole, trees }, open) {
   if (!open) return { rings: whole, trees, opening: null };
@@ -321,8 +350,10 @@ function openedMedian({ rings: whole, trees }, open) {
   return { rings: rings.filter((ring) => !opened(ring)), trees: trees.filter(([x, z]) => !insideRing(x, z, open.ring)), opening: { rings: rings.filter(opened), hole: open.ring } };
 }
 
-function medianOf(near, far, space, [from, to]) {
-  const { edge, every, minWidth, trees } = WALK.median;
+// planting 見 docs/技術規範.md 第 9 節第 214 條「第二輪：分隔島」（樹的株距；沒設照 WALK.median.trees）。
+function medianOf(near, far, space, planting, [from, to]) {
+  const { edge, every, minWidth } = WALK.median;
+  const trees = planting ?? WALK.median.trees;
   const total = near.sums[near.sums.length - 1];
   const pairs = stations(0, total, every).map((at) => {
     const keep = at >= from && at <= to;
@@ -355,12 +386,18 @@ function medianShrubs(rings, row, tints) {
   }).filter(inClip).map(([x, z], index) => ({ x, z, yaw: (index * 2.39) % (Math.PI * 2), scale: row.scale, tint: tints[index % tints.length] }));
 }
 
+// 見 docs/技術規範.md 第 9 節第 214 條「第二輪：分隔島」（tree.scale 給一對數字時每棵大小不同；給單一數字照舊）。
+function medianScale({ scale }, [x, z]) {
+  if (!Array.isArray(scale)) return scale;
+  return scale[0] + (scale[1] - scale[0]) * hash(Math.round(x * 10) + Math.round(z * 10) * 0.37, MEDIAN_SALT);
+}
+
 // 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島路樹）。
 function medianDressed(points, walk) {
   const look = walk?.medianTree;
   if (!look) return points;
   const onMedian = ([x, z]) => walk.median.some((ring) => insideRing(x, z, ring));
-  return points.map((point) => (point.kind === "tree" && onMedian(point.at) ? { ...point, scale: look.scale, kit: look.kit, squash: look.squash } : point));
+  return points.map((point) => (point.kind === "tree" && onMedian(point.at) ? { ...point, scale: medianScale(look, point.at), kit: look.kit, squash: look.squash } : point));
 }
 
 export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...medianDressed(plan.points, edge.walk), ...edge.trees.map(([x, z, scale, kit, squash]) => ({ kind: "tree", at: [x, z], ...(scale ? { scale } : {}), ...(kit ? { kit } : {}), ...(squash ? { squash } : {}) }))] } : plan);
@@ -368,6 +405,7 @@ export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...medi
 const withEdgeCourts = (plan, venueId) => (EDGE[venueId]?.courts ? { ...plan, courts: [...plan.courts, ...EDGE[venueId].courts] } : plan);
 
 // 見 docs/技術規範.md 第 9 節第 94 條：EDGE[場地].courts 補上地圖資料沒有的球場；沒設定的場地照舊。
-export const withEdgeAreas = (plan, venueId) => withEdgeCourts(EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...EDGE[venueId].areas] } : plan, venueId);
+// 見 docs/技術規範.md 第 9 節第 214 條「流暢」（area.fullOnly：流暢畫質不畫這塊；沒設照舊）。
+export const withEdgeAreas = (plan, venueId) => withEdgeCourts(EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...keptRows(EDGE[venueId].areas)] } : plan, venueId);
 
 export const withEdgeGreens = (plan, edge) => (edge?.walk ? { ...plan, areas: [...plan.areas, ...edge.walk.median.map((ring) => ({ kind: edge.walk.medianKind, ring }))] } : plan);

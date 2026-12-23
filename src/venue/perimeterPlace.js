@@ -123,6 +123,9 @@ function pinesOf(spots, space) {
     .map(([x, z], index) => ({ x, z, yaw: hash(index, PINE.salt) * Math.PI * 2, scale: between(PINE.scale, hash(index, PINE.salt + 1)), tint: PINE.tint }));
 }
 
+// 見 docs/技術規範.md 第 9 節第 198 條「外圈綠籬」（shown：只畫框內的綠籬與門柱；沒設照舊全畫）。
+const shownIn = (area) => ({ x, z }) => !area || (x > area[0] && z > area[1] && x < area[2] && z < area[3]);
+
 export function perimeterOf(venueId, layout, plan) {
   if (!Object.hasOwn(PERIMETER, venueId)) throw new Error(`沒有「${venueId}」這個場地的外圍設定`);
   const spec = PERIMETER[venueId];
@@ -139,17 +142,18 @@ export function perimeterOf(venueId, layout, plan) {
   const planted = built.adding({ circles: [...blobs, ...lanes, ...shrubs.map(({ x, z }) => circle(x, z, SHRUB.radius))] });
   const hedgeStops = blobs.map(({ x, z }) => circle(x, z, HEDGE.width / 2));
   const pines = pinesOf(spec.pines, planted);
+  const seen = shownIn(spec.shown);
   return Object.freeze({
-    hedges,
-    blobs,
-    shrubs,
-    gates,
+    hedges: hedges.flatMap((points) => splitRuns(points.map(([x, z]) => seen({ x, z })), points)),
+    blobs: blobs.filter(seen),
+    shrubs: shrubs.filter(seen),
+    gates: gates.filter(seen),
     shed,
     racks,
     bikes: racks.flatMap((rack) => rack.bikes),
     trees: treesOf(track, spec.trees, planted.adding({ circles: pines.map(({ x, z }) => circle(x, z, PINE.clear)), rings: [] })),
     pines,
-    obstacles: [...hedgeStops, ...posts, ...racks.flatMap((rack) => rack.circles), ...shrubs.map(({ x, z }) => circle(x, z, SHRUB.radius)), ...pines.map(({ x, z, scale }) => circle(x, z, PINE.radius * scale))],
+    obstacles: [...[...hedgeStops, ...posts].filter(seen), ...racks.flatMap((rack) => rack.circles), ...shrubs.filter(seen).map(({ x, z }) => circle(x, z, SHRUB.radius)), ...pines.map(({ x, z, scale }) => circle(x, z, PINE.radius * scale))],
     solids: shed ? [shed.ring] : [],
   });
 }

@@ -16,6 +16,15 @@ const WEATHER = Object.freeze({ streak: 0.16, streakScale: 0.9, streakStretch: 0
 // 樓層與窗台高跟 renyanTowerConfig.js 的 floor、wall.window 同一組。
 const SILL_DRIPS = Object.freeze({ every: 3.82, sill: 1.4, reach: 0.9, depth: 0.22, columns: 2.2 });
 
+// 見 docs/技術規範.md 第 9 節第 216 條「人言大樓」：米色長條小磚，尺寸與分割縫是推測（照片看得到是磁磚面，數不出塊數）。
+const SCAN_TILE = Object.freeze({
+  tint: 0xd8e0e6,
+  every: SILL_DRIPS.every,
+  tile: Object.freeze({ size: Object.freeze([0.23, 0.06]), joint: 0.0045, grout: 0.7, tone: 0.07, offset: 0 }),
+  seams: Object.freeze({ wide: 4.6, width: 0.009, shade: 0.5 }),
+  lite: Object.freeze({ patch: 0.16, dirt: 0xb0a48c, reach: 0.8 }),
+});
+
 export const LANDMARK_SKINS = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 175 條「人言米色」：條紋紅往粉紅、淺條往白（B73、B22）。
   brick: Object.freeze({ texture: "rectangular_facade_tiles", tint: 0xffffff, meters: 1.1, gain: 3.4, weather: Object.freeze({ ...WEATHER, drips: SILL_DRIPS }), stripes: Object.freeze({ red: 0xd08c8c, light: 0xf2dcd6, every: 0.55, lightShare: 0.1, soft: 0.04 }) }),
@@ -23,8 +32,17 @@ export const LANDMARK_SKINS = Object.freeze({
   podium: Object.freeze({ texture: "white_stucco_02", tint: 0xe3d6ba, meters: 2.5, gain: 1.06, weather: WEATHER }),
   // 見 docs/技術規範.md 第 9 節第 151 條「人言米色外牆」：粗顆粒灰泥在雨遮底板、近看滿是黑點，換成較平的米色牆面貼圖（推測）。
   // 見 docs/技術規範.md 第 9 節第 175 條「人言米色」：B73、B72 的端塔與中段是近白的米白，0xefe4cc 在遊戲裡偏卡其；第二輪再往冷白。
-  cream: Object.freeze({ texture: "beige_wall_001", tint: 0xcadfff, meters: 3.5, gain: 2.7, weather: Object.freeze({ ...WEATHER, drips: Object.freeze({ ...SILL_DRIPS, depth: 0.16 }) }) }),
-  stained: Object.freeze({ texture: "concrete_wall_008", tint: 0xbcc0bf, meters: 3, gain: 1.4, weather: Object.freeze({ streak: 0.7, streakScale: 0.55, streakStretch: 0.05, base: 0.25, baseReach: 1.2, patch: 0.16, patchScale: 0.07, clump: Object.freeze({ scale: 0.12, stretch: 0.6, from: 0.25, to: 0.6 }), moss: Object.freeze({ tint: 0xb4c296, share: 0.5 }) }) }),
+  cream: Object.freeze({ texture: "beige_wall_001", tint: 0xcadfff, meters: 3.5, gain: 2.7, weather: Object.freeze({ ...WEATHER, drips: Object.freeze({ ...SILL_DRIPS, depth: 0.16 }) }), scan: SCAN_TILE }),
+// 見 docs/技術規範.md 第 9 節第 228 條「體育館水泥」：drips 的 sill 是每道水泥帶的上緣，水痕從那裡往下流。
+  stained: Object.freeze({
+    texture: "concrete_wall_008", tint: 0xb8bfc9, meters: 3, gain: 1.85,
+    weather: Object.freeze({
+      under: 0.6, streak: 0.42, streakScale: 0.9, streakStretch: 0.05, base: 0.25, baseReach: 1.2, patch: 0.2, patchScale: 0.12,
+      clump: Object.freeze({ scale: 0.12, stretch: 0.6, from: 0.15, to: 0.55 }),
+      moss: Object.freeze({ tint: 0xb9b48c, share: 0.35 }),
+      drips: Object.freeze([[20.3, 3.0, 0.92], [19, 2.2, 0.88], [13.9, 1.1, 0.8], [9.6, 1.0, 0.8]].map(([sill, reach, depth]) => Object.freeze({ every: 100, sill, reach, depth, columns: 1.35 }))),
+    }),
+  }),
   window: Object.freeze({ cell: Object.freeze([1.4, 3.6]), clear: 0x3c4246, coated: 0x5e6e78, coatedShare: 0.35, roughness: Object.freeze([0.03, 0.18]), tilt: 0.05, blinds: 0.2, curtains: 0.12, curtainTone: 0xa8a090, room: 0.05, slats: 14, litGroup: Object.freeze([2, 1]), litGlow: 1 }),
   pane: Object.freeze({ clear: 0x6a7276, coated: 0x8d9ba3, coatedShare: 0.3, roughness: Object.freeze([0.03, 0.16]), tilt: 0.05, blinds: 0.55, curtains: 0.3, curtainTone: 0xe6e1d6, room: 0.05, slats: 14, litGroup: Object.freeze([1, 1]), litGlow: 1, frame: Object.freeze({ color: 0xe8e8e2, side: 0.07, top: 0.05, mullion: 0.03, transom: 0.68, headShade: 0.25 }) }),
   // 見 docs/技術規範.md 第 9 節第 159 條「體育館玻璃分格」：G4 一樓玻璃牆直框約 1.4 公尺一道、框是銀灰色（原本 1.8 公尺、近白）；人言中段玻璃同一組材質，一起變。

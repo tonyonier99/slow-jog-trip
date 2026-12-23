@@ -6,7 +6,11 @@ import { IRON_BARS } from "./campusBoundsConfig.js";
 import { MOS_CAMPUS_GLASS, MOS_LIT } from "./mosSideLooks.js";
 import { WALL_LOOK, WALL_MESH } from "./outerWallConfig.js";
 import { WEST_LOOK } from "./westGateConfig.js";
+import { cornerMaterials } from "./cornerMaterials.js";
 import { EAST_LOOK } from "./eastGateConfig.js";
+import { NORTH_LOOK } from "./northSideConfig.js";
+import { southLaneMaterials } from "./southLane.js";
+import { mosShopMaterials } from "./mosShopLooks.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const shown = ({ text, rtl }) => (rtl ? [...text].reverse().join("") : text);
@@ -27,10 +31,13 @@ function roofGlass({ color, opacity, roughness, metalness }) {
   return new THREE.MeshStandardMaterial({ color, opacity, roughness, metalness, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 }
 
-export function groundMaterials(makeLook) {
-  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK }).map(([key, look]) => [key, makeLook(look)]);
+export function groundMaterials(makeLook, corner = null) {
+  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK, ...NORTH_LOOK }).map(([key, look]) => [key, makeLook(look)]);
   return Object.fromEntries([
     ...looks,
+    ...southLaneMaterials(makeLook),
+    ...(corner ? cornerMaterials(makeLook, corner) : []),
+    ...mosShopMaterials(makeLook),
     ["lamp", glowing(GLOWING.lamp)],
     ["litGlass", glowing(GLOWING.litGlass)],
     ["mosLit", glowing(MOS_LIT)],

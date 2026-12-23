@@ -10,7 +10,7 @@ function cornerGlass() {
   const { z: [north, south], x, east, low, high, every, bar: width } = V.corner;
   const sides = [[[east, north], [x, north]], [[x, north], [x, south]]];
   const boxed = [low, high].flatMap((y, index) => sides.flatMap((path) => [
-    ribbon(index ? "dark" : "frost", path, y),
+    ribbon(index ? "dark" : "mist", path, y),
     ...stripes("steel", path, y, { every, width }),
     ...lines("steel", path, [y[0] + 0.05, lerp(...y, 0.52), y[1] - 0.05], width),
   ]));
@@ -19,19 +19,39 @@ function cornerGlass() {
   return [...boxed, ...band("stained", north2, upper.y, 2), ...band("stained", north2, lower.y, 2), ...band("stained", [[east, north], [V.face, north]], V.crown.y, 2)];
 }
 
+function undercroft(path) {
+  const { y, every, height, wall, beam, glass, pane, bar: width } = V.grille;
+  return [
+    ribbon("pale", path, wall),
+    ribbon("shade", offset(path, -0.1), y),
+    ...lines("louver", path, cuts(y, FINE ? every : every * 2), height),
+    ribbon("pale", offset(path, 0.12), beam),
+    ...glass.flatMap((span) => [ribbon("dark", path, span), ...stripes("frame", path, span, { every: pane, width })]),
+  ];
+}
+
+// 一格格的鋼欄杆：立柱、四道橫桿、頂上扶手。
+function balustrade(path, [low, high]) {
+  const { every, post: size, bars, bar: thick } = V.railing;
+  const tall = high - low;
+  return [
+    ...rail(path, [low, high]),
+    ...stripes("steel", path, [low, high], { every, width: size }),
+    ...(FINE ? lines("steel", path, bars.map((share) => low + tall * share), thick) : []),
+  ];
+}
+
 function wallPieces() {
   const { face, z, crown, slabs, rails, back, grille, columns } = V;
   const top = roofHeight(face) - GYM_ROOF.thick;
-  const stops = cuts(grille.y, FINE ? grille.every : grille.every * 2);
   return [
     ...band("stained", front(z, face), crown.y, 2.5),
     ...band("steel", front(z, face - 0.15), crown.low, 0.3),
     ribbon("shade", front(z, face + 2.4), [crown.y[1], top + 0.4]),
     ...slabs.flatMap(({ y, x }) => band("stained", front(z, x), y, back.x - x)),
-    ...rails.flatMap((y, index) => rail(front([V.corner.z[1], z[1]], slabs[index].x + 0.25), y)),
+    ...rails.flatMap((y, index) => balustrade(front([V.corner.z[1], z[1]], slabs[index].x + 0.25), y)),
     ...back.spans.map((y, index) => ribbon(index ? "tan" : "dark", front(z, back.x), y)),
-    ribbon("shade", front(z, grille.x + 0.1), grille.y),
-    ...lines("louver", front(z, grille.x), stops, grille.height),
+    ...undercroft(front(z, grille.x)),
     ...columns.zs.map((at) => post(GYM_LOOKS.pale, columns.radius, columns.top, [columns.x, 0, at], FINE ? 12 : 8)),
   ];
 }

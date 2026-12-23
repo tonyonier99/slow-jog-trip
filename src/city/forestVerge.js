@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { ROADS } from "./cityConfig.js";
 import { groundAt } from "./groundHeight.js";
+import { clearOfFixtures } from "./hillThicketPlan.js";
 import { distanceToSegment, insideRing } from "./planMath.js";
 import { offsetPieces } from "./roadProfile.js";
 
@@ -24,15 +25,17 @@ function onOtherRoad([x, z], others) {
 // config.selfCross：急彎內側那片的中點落在同一條路另一段的路面上就不畫（見 docs/技術規範.md 第 9 節第 106 條）。
 const centreOf = (piece, far) => [(piece.mid[0] + far.mid[0]) / 2, (piece.mid[1] + far.mid[1]) / 2];
 
+// config.fixtures：護欄、花台跟路之間不鋪路肩片（會從牆面穿出來）；見 docs/技術規範.md 第 9 節第 217 條，沒設照舊。
 function keptPieces(road, side, config, others) {
   const half = (road.width ?? ROADS[road.class].width) / 2;
   const inner = offsetPieces(road.line, side * (half - config.inner), config.step);
   const outer = offsetPieces(road.line, side * (half + config.outer), config.step);
   const own = [{ line: road.line, half }];
+  const free = config.fixtures ? clearOfFixtures(config.fixtures) : () => true;
   return inner.map((piece, index) => {
     const far = outer[index];
     const crossed = config.selfCross && onOtherRoad(centreOf(piece, far), own);
-    const drop = skipped(...piece.mid, config) || folded(piece, far) || (config.overRoads && onOtherRoad(far.mid, others)) || crossed;
+    const drop = !free(...far.mid) || skipped(...piece.mid, config) || folded(piece, far) || (config.overRoads && onOtherRoad(far.mid, others)) || crossed;
     return drop ? null : { piece, far };
   });
 }
@@ -62,6 +65,7 @@ function gravelGlsl(config) {
   return `\nfloat vergeGrit = (1.0 - smoothstep(${f(G.reach[0])}, ${f(G.reach[1])}, vVerge + (vergeNoise(vVergeAt * ${f(G.rag)}) - 0.5) * 0.3)) * smoothstep(${f(G.from)}, ${f(G.from + 0.2)}, vergeNoise(vVergeAt * ${f(G.patch)} + 31.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, texture2D(vergeGravel, vVergeAt / ${f(G.tile)}).rgb * vec3(${tint}), vergeGrit * ${f(G.share)});`;
 }
 
+// config.feather：外緣也用雜訊咬碎，不留筆直的硬邊（見 docs/技術規範.md 第 9 節第 217 條）；沒設照舊只有內緣。
 function vergeMaterial(maps, config, gravel) {
   const n = config.noise;
   const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, color: config.tint, roughness: config.roughness, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
@@ -72,7 +76,7 @@ function vergeMaterial(maps, config, gravel) {
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float vergeT;\nvarying float vVerge;\nvarying vec2 vVergeAt;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvVerge = vergeT;\nvVergeAt = position.xz;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${gravel ? "uniform sampler2D vergeGravel;" : ""}\nvarying float vVerge;\nvarying vec2 vVergeAt;\nfloat vergeNoise(vec2 p) { vec2 i = floor(p); vec2 u = fract(p); u = u * u * (3.0 - 2.0 * u); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453); float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); }`)
-      .replace("#include <map_fragment>", `#include <map_fragment>\nfloat vergeN = vergeNoise(vVergeAt * ${f(n.coarse)}) * ${f(n.blend)} + vergeNoise(vVergeAt * ${f(n.fine)}) * ${f(1 - n.blend)};\nif (vVerge + (vergeN - 0.5) * ${f(config.edgeNoise)} < ${f(config.cut)}) discard;\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(${new THREE.Color(config.moss).toArray().map(f).join(", ")}) * ${f(n.mossBoost)}, step(1.0 - ${f(config.mossShare)}, vergeNoise(vVergeAt * ${f(n.moss)} + ${f(n.mossShift)})));${gravelGlsl(config)}`);
+      .replace("#include <map_fragment>", `#include <map_fragment>\nfloat vergeN = vergeNoise(vVergeAt * ${f(n.coarse)}) * ${f(n.blend)} + vergeNoise(vVergeAt * ${f(n.fine)}) * ${f(1 - n.blend)};\nif (${config.feather ? "1.0 - abs(vVerge * 2.0 - 1.0)" : "vVerge"} + (vergeN - 0.5) * ${f(config.edgeNoise)} < ${f(config.cut)}) discard;\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(${new THREE.Color(config.moss).toArray().map(f).join(", ")}) * ${f(n.mossBoost)}, step(1.0 - ${f(config.mossShare)}, vergeNoise(vVergeAt * ${f(n.moss)} + ${f(n.mossShift)})));${gravelGlsl(config)}`);
   };
   return material;
 }

@@ -1,4 +1,5 @@
-import { post } from "../city/landmarkParts.js";
+import { disc, post } from "../city/landmarkParts.js";
+import { cafePieces, cafeRing } from "./mosCafe.js";
 import { MOS_SOUTH } from "./mosSouthConfig.js";
 import { PLAZA_TOP, rod } from "./mosGateKit.js";
 import { diamond, mullions, prism, quadMesh, railing, slab, slabs, slopeWall } from "./mosParts.js";
@@ -48,24 +49,6 @@ function balcony() {
 
 const pane = ({ x, y, z, cols, rows }, look, bar = 0.07) => [slab(look, x, y, [z - 0.03, z]), ...mullions("mosCream", { x, y, z, cols, rows, bar })];
 
-function cafe() {
-  const { x, y, z, street, side, bar, frame, skin } = S.cafe;
-  const face = x[0];
-  const step = (side.z[1] - side.z[0]) / side.cols;
-  const posts = Array.from({ length: side.cols + 1 }, (_, index) => side.z[0] + step * index).map((at) => slab(frame, [face - skin - bar, face - skin], side.y, [at - bar / 2, at + bar / 2]));
-  const lintel = side.y[0] + (side.y[1] - side.y[0]) * side.lintel;
-  return [
-    slab("mosInk", x, y, z),
-    slab("mosHole", [face - skin, face], side.y, side.z),
-    slab("mosLit", [face - skin * 1.4, face], street.lamp, side.z),
-    ...posts,
-    ...[side.y[0], lintel, side.y[1]].map((level) => slab(frame, [face - skin - bar, face - skin], [level - bar / 2, level + bar / 2], side.z)),
-    slab("mosHole", street.x, street.y, [z[1], z[1] + skin]),
-    slab("mosLit", street.x, street.lamp, [z[1], z[1] + skin * 1.4]),
-    ...mullions("mosInk", { x: street.x, y: street.y, z: z[1] + skin * 1.4, cols: street.cols, rows: street.rows, bar }),
-  ];
-}
-
 function arcade() {
   const { radius, sides } = S.pillar;
   const { rear, ceiling } = S;
@@ -114,6 +97,8 @@ function furniture() {
     post("mosSteel", lamp.radius, lamp.height, [lx, 0, lz], 10),
     slab("mosOldWall", [lx - lamp.foot / 2, lx + lamp.foot / 2], [0, lamp.foot], [lz - lamp.foot / 2, lz + lamp.foot / 2]),
     rod("mosSteel", [lx, lamp.height, lz], [lx, lamp.height + 0.3, lz + lamp.arm], lamp.radius * 0.7, 6),
+    disc("mosBandFlat", lamp.mirror.radius, 0.04, [lx, lamp.mirror.y, lz + lamp.radius + 0.06]),
+    disc("mosBandFlat", lamp.mirror.radius * 0.35, 0.08, [lx, lamp.mirror.y, lz + lamp.radius + 0.1], 12),
     ...shrub.trunk.slice(1).map((point, index) => rod("mosStone", shrub.trunk[index], point, shrub.radius, 6)),
   ];
 }
@@ -124,7 +109,7 @@ export function southPieces() {
     ...S.upper.flatMap((spec) => pane(spec, "mosHole")),
     ...railing("mosCream", S.terrace),
     ...S.holes.at.map(([x, y]) => diamond("mosHole", S.holes.size, [x, y, S.holes.z])),
-    ...drum(), ...volume(), ...balcony(), ...cafe(), ...arcade(), ...southEnd(), ...streetEdge(), ...furniture(),
+    ...drum(), ...volume(), ...balcony(), ...cafePieces(), ...arcade(), ...southEnd(), ...streetEdge(), ...furniture(),
   ];
 }
 
@@ -132,7 +117,7 @@ const rect = ([x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 export const southSolids = () => [
   S.drum.ring,
-  rect(S.cafe.x, S.cafe.z),
+  cafeRing(S.back),
   rect([S.retaining.x[0], S.end], [S.retaining.z[0], S.strip2.kerb[1]]),
   rect([S.cafe.x[1], S.bed.x[0]], S.cafe.z),
   rect([S.bed.x[0], S.end], [S.back, S.retaining.z[1]]),

@@ -6,8 +6,8 @@
   "leaves": 260
  },
  "impostor": {
-  "size": 1.7745435962708866,
-  "bottom": -0.035490871925417736,
+  "size": 2.0165140071873027,
+  "bottom": -0.04033028014374605,
   "views": 8,
   "columns": 4
  },
@@ -16,15 +16,18 @@
   0.46411092003029836,
   0.0326215693143615
  ],
- "reach": 0.8531459597456186,
+ "reach": 0.9694778880708185,
  "shadow": {
-  "span": 2.1328648993640464
+  "span": 2.4236947201770462
  },
  "bytes": {
-  "impostor.webp": 139406,
-  "impostor_nor.webp": 84462,
-  "leaves.webp": 499860,
-  "shadow.webp": 2054,
-  "mesh.glb": 26292
- }
+  "impostor.webp": 146638,
+  "impostor_mid.webp": 146638,
+  "impostor_nor.webp": 55642,
+  "shadow.webp": 1706,
+  "mesh.glb": 26048
+ },
+ "leaves": "hedge",
+ "leafNormal": true,
+ "solidBark": false
 }

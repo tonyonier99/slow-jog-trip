@@ -1,7 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 43 條。
+// 規則見 docs/技術規範.md 第 9 節第 43、201 條。
 const list = (...items) => Object.freeze(items);
 
-const SIGN_BAND = Object.freeze({ share: 0.8, low: 0.03, high: 0.24, inset: 0.04, rim: 0.05, glow: 0.35, colors: list(0xc7332b, 0x2a5aa8, 0xe0b52a, 0x2f7d4a, 0xeeeee8, 0xe06d2a, 0x7a3a8a, 0x1f2f45) });
+const SIGN_BAND = Object.freeze({ share: 0.3, low: 0.03, high: 0.24, inset: 0.04, rim: 0.05, glow: 0, colors: list(0x8f8d86, 0xa39c8c, 0x6e7276, 0xb7b2a4, 0x7c6a58, 0x9aa3a6, 0x5d6166, 0xc4bfb2) });
 const BLADE = Object.freeze({ share: 0.4, thick: 0.14, out: list(0.25, 1.05), from: 3.5, reach: 0.62, colors: list(0xc7332b, 0x2a5aa8, 0xe0b52a, 0x2f7d4a, 0xeeeee8, 0xe06d2a) });
 
 const FENGCHIA_ROW = Object.freeze({
@@ -30,7 +30,7 @@ const FENGCHIA_ROW = Object.freeze({
 
 const FENGCHIA_LIT = Object.freeze({
   ...FENGCHIA_ROW,
-  sign: Object.freeze({ ...SIGN_BAND, glow: 1.3 }),
+  sign: SIGN_BAND,
   blade: Object.freeze({ ...BLADE, share: 0.7, glow: Object.freeze({ glow: 1.3, roughness: 0.4 }) }),
   arcadeLamps: Object.freeze({ every: 2.4, size: Object.freeze([1.2, 0.04, 0.12]), color: 0xfff2d6 }),
   shopGlow: Object.freeze({ bay: 3.2, gap: 0.35, low: 0.15, high: 2.55, inset: 0.3, color: 0x2f3439, material: Object.freeze({ glow: 1.1, roughness: 0.2, warm: 0xffd29a }) }),

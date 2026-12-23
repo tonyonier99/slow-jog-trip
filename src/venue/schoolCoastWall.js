@@ -2,7 +2,7 @@ import { beam, box, grid, metricGrid, piece, posed } from "../city/landmarkParts
 import { metricPlane } from "./chainLink.js";
 import { SEAT_MOSAIC_ROWS } from "./seatMosaic.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
-import { PERGOLA, SCHOOL_FENCE } from "./schoolFrontConfig.js";
+import { SCHOOL_FENCE } from "./schoolFrontConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 160 條（海岸路波浪頂白牆、灰色伸縮門、民權路低欄杆、藤架）。
 const TURN = Math.PI * 2;
@@ -62,10 +62,21 @@ export function panelSegment([a, b]) {
   const { length, yaw } = segmentFrame([a, b]);
   const middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const rail = (y) => beam(frameColor, [a[0], y, a[1]], [b[0], y, b[1]], [thick + rim / 2, rim]);
-  return [posed(box(color, [length, height, thick], [0, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }), rail(lift + rim / 2), rail(lift + height - rim / 2)];
+  const stile = (share) => posed(box(frameColor, [rim, height, thick + rim / 2], [0, 0, 0]), { yaw, at: [a[0] + (b[0] - a[0]) * share, lift, a[1] + (b[1] - a[1]) * share] });
+  return [posed(box(color, [length, height, thick], [0, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }), ...[rim / 2, height * 0.42, height - rim / 2].map((y) => rail(lift + y)), ...[0.01, 0.5, 0.99].map(stile)];
 }
 
-export function lowBarsSegment([a, b]) {
+// 見 docs/技術規範.md 第 9 節第 227 條「科學館臨路面」（H10：欄杆之間的水泥柱，柱腳較寬）。
+function barPiers(frame) {
+  const { every, size, foot, cap, material } = SCHOOL_FENCE.lowBars.pier;
+  return steps(frame.length, every).map((along) => frame.at(along, 0, 0)).flatMap((at) => [
+    box(material, size, [0, 0, 0]),
+    box(material, foot, [0, 0, 0]),
+    box(material, [size[0] + cap[0] * 2, cap[1], size[2] + cap[0] * 2], [0, size[1], 0]),
+  ].map((item) => posed(item, { yaw: frame.yaw, at })));
+}
+
+export function lowBarsSegment([a, b], _index, { piers = false } = {}) {
   const { curb, height, post, rail, postEvery, frame: paint = "white", bars = "bars" } = SCHOOL_FENCE.lowBars;
   const frame = segmentFrame([a, b]);
   const top = curb[1] + height;
@@ -76,6 +87,7 @@ export function lowBarsSegment([a, b]) {
     piece(bars, panel),
     beam(paint, [a[0], top - rail / 2, a[1]], [b[0], top - rail / 2, b[1]], [rail, rail]),
     ...posts.map((at) => posed(box(paint, [post, height, post], [0, 0, 0]), { yaw: frame.yaw, at })),
+    ...(piers ? barPiers(frame) : []),
   ];
 }
 
@@ -92,23 +104,17 @@ export function bermPieces({ from, to, offset: [near, far], rise: [low, high], c
   ];
 }
 
-export const pergolaPosts = ({ from, to }) => {
-  const frame = segmentFrame([from, to]);
-  return steps(frame.length, PERGOLA.postEvery).flatMap((along) => [0, PERGOLA.depth].map((offset) => frame.at(along, offset, 0)));
-};
+// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：圍籬」（H03：立柱加三道橫管的灰白圍籬）。
+export function pipeRailSegment([a, b]) {
+  const { height, post: size, postEvery, shares, pipe, color } = SCHOOL_FENCE.pipeRail;
+  const frame = segmentFrame([a, b]);
+  const posts = steps(frame.length, postEvery).map((along) => posed(box(color, [size, height, size], [0, 0, 0]), { yaw: frame.yaw, at: frame.at(along, 0, 0) }));
+  return [...posts, ...shares.map((share) => beam(color, frame.at(0, 0, height * share), frame.at(frame.length, 0, height * share), [pipe, pipe]))];
+}
 
-export function pergolaPieces({ from, to }) {
-  const { depth, height, post, beam: rafter, wood, canopy, fringe } = PERGOLA;
-  const frame = segmentFrame([from, to]);
-  const line = (offset, y) => [frame.at(-canopy.over, offset, y), frame.at(frame.length + canopy.over, offset, y)];
-  const along = (offset, y, size, material) => {
-    const [p, q] = line(offset, y);
-    return beam(material, [p[0], p[1], p[2]], [q[0], q[1], q[2]], size);
-  };
-  return [
-    ...pergolaPosts({ from, to }).map((at) => posed(box(wood, [post, height, post], [0, 0, 0]), { yaw: frame.yaw, at })),
-    ...[0, depth].map((offset) => along(offset, height - rafter[1] / 2, rafter, wood)),
-    along(depth / 2, height + canopy.thick / 2, [depth + canopy.over * 2, canopy.thick], canopy.color),
-    along(-canopy.over, height - fringe.drop / 2, [fringe.thick, fringe.drop], fringe.color),
-  ];
+// 伸縮門與側門的水泥門柱。
+export function gatePierPieces({ at, yaw, size = SCHOOL_FENCE.gatePier.size }) {
+  const { material, cap } = SCHOOL_FENCE.gatePier;
+  const local = [box(material, size, [0, 0, 0]), box("concrete", [size[0] + cap[0], cap[1], size[2] + cap[0]], [0, size[1], 0])];
+  return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }

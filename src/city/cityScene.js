@@ -1,10 +1,13 @@
 import * as THREE from "three";
-import { AVATAR, FIRST_PERSON, GAIT, PEOPLE, SCENE } from "../config.js";
+import { afterScene, openAfterScene } from "../afterScene.js";
+import { AVATAR, FIRST_PERSON, GAIT, LEARNING, LOADING, PEOPLE, SCENE } from "../config.js";
 import { eyeHeightFor } from "../gait.js";
 import { createComposer } from "../street/post.js";
+import { createPaceMeter } from "../street/paceMeter.js";
 import { createResolutionGovernor } from "../street/resolutionGovernor.js";
-import { SKY } from "../street/streetConfig.js";
-import { applyTime } from "../street/timeOfDay.js";
+import { createTierLearner } from "../street/tierLearner.js";
+import { SKY, TEXTURES } from "../street/streetConfig.js";
+import { applyTime, skyOf } from "../street/timeOfDay.js";
 import { findStart } from "./cityCollision.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { buildLandmarks } from "./landmarkModels.js";
@@ -25,8 +28,10 @@ import { localeFor } from "../street/locale.js";
 import { TIMES } from "../street/timeOfDay.js";
 import { createCityLamps } from "./cityLamps.js";
 import { gateGlows, gatePads } from "../venue/campusGatePlan.js";
+import { schoolLampGlows } from "../venue/schoolStreetPlan.js";
 import { createPaving, tintedCopy } from "./paving.js";
 import { withRoadTracks, wornGround } from "./groundWear.js";
+import { scannedRoad } from "./roadScan.js";
 import { withHillAsphalt } from "./hillAsphalt.js";
 import { hillFloorCover } from "./hillFloor.js";
 import { treeTexturesReady } from "./treeKit.js";
@@ -34,7 +39,8 @@ import { buildRoads } from "./roadGeometry.js";
 import { buildFurniture } from "./streetFurniture.js";
 import { buildTreeGround } from "./treeGround.js";
 import { createGroundMaterials } from "../street/materials.js";
-import { createTextureBank } from "../street/textureBank.js";
+import { createTextureBank, warmTextureLoader } from "../street/textureBank.js";
+import { texturesInUse } from "../street/texturesInUse.js";
 import { campusFloors } from "./campusFloors.js";
 import { withDressFinishes } from "./campusFinishes.js";
 import { withHallSkins } from "./campusSkins.js";
@@ -53,13 +59,14 @@ import { buildCanopies } from "./canopies.js";
 import { createMarketCrowd } from "./marketCrowd.js";
 import { createPeopleSight } from "../people/peopleSight.js";
 import { buildNightMarket } from "./nightMarket.js";
-import { stallGlows } from "./nightMarketPlan.js";
+import { shopGlows, stallGlows } from "./nightMarketPlan.js";
 import { createDetailCells } from "./detailCells.js";
 import { loadModels } from "./models.js";
 import { loadPlantKits } from "./plantAssets.js";
 import { loadTerrain as loadTerrainData } from "./terrainRing.js";
 import { buildRoadside } from "./roadsideKit.js";
 import { buildCars } from "./parkedCars.js";
+import { warmVehicles } from "./vehicleKit.js";
 import { ringRefresher } from "./instances.js";
 import { viewPlants } from "./plantView.js";
 import { createDetailMaterial, startFacadeDetail } from "./facadeDetail.js";
@@ -67,13 +74,13 @@ import { createRoofMaterials } from "./roofTiles.js";
 import { createLabelAtlas } from "./labels.js";
 import { prepareCity } from "./cityPlan.js";
 import { buildPoles } from "./utilityPoles.js";
+import { buildPoleLamps, hillLampGlows } from "./hillLamps.js";
 import { buildShoreline } from "./shoreline.js";
 import { createAreaLook } from "./areaMaterial.js";
 import { createWater } from "./water.js";
 import { createRiceField } from "./riceField.js";
 import { createMinimap } from "./minimap.js";
 import { frameOf } from "./planFrame.js";
-import { createRiverSegments } from "./riverSegments.js";
 import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createBakedShade } from "./bakedShade.js";
 import { createVenue } from "../venue/venueScene.js";
@@ -83,8 +90,8 @@ import { createHouseMaterial, loadHouseKit } from "./houseKit.js";
 import { createSignAtlas } from "./signAtlas.js";
 import { SIGN_ATLAS } from "./signConfig.js";
 import { QUALITY } from "../quality.js";
-import { dressGround, loadGround, prepareGround } from "./cityGround.js";
-import { groundAt, useStepPads } from "./groundHeight.js";
+import { footingAt, groundActive, groundAt, pavedAt, useFooting, useStepPads } from "./groundHeight.js";
+import { footingOf } from "./footing.js";
 import { GROUND } from "./groundConfig.js";
 
 const MS_PER_SECOND = 1000;
@@ -119,6 +126,14 @@ function loadTerrain(report) {
     report(error.message);
     return null;
   });
+}
+
+const FLAT = Object.freeze({ grid: null, prepareGround: (_grid, prepared) => prepared, dressGround: () => null });
+
+async function loadGroundKit(report) {
+  if (!CITY.ground) return FLAT;
+  const { loadGround, prepareGround, dressGround } = await import("./cityGround.js");
+  return { grid: await loadGround(report), prepareGround, dressGround };
 }
 
 async function loadPlan() {
@@ -178,15 +193,14 @@ function preferredStart(collision) {
   return collision.isWalkable({ x, z }) ? { x, z, yaw: (yawDeg * Math.PI) / 180 } : null;
 }
 
-export function createKit(renderer, loaded) {
-  const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer);
+export function createKit(textures, loaded) {
   const ground = wornGround(createGroundMaterials(textures), tintedCopy);
   const worn = { ...ground, concrete: campusFloors(textures, "ground")(ground.concrete) };
   const tracked = CITY.roadTracks ? withRoadTracks(worn.asphalt) : worn.asphalt;
   const hilled = CITY.hillAsphalt ? withHillAsphalt(tracked, CITY.hillAsphalt, textures) : tracked;
-  const mats = { ...worn, asphalt: campusFloors(textures, "road")(hilled), paving: campusFloors(textures, "paving")(createPaving(textures)) };
+  const mats = { ...worn, asphalt: scannedRoad(campusFloors(textures, "road")(hilled), textures), paving: campusFloors(textures, "paving")(createPaving(textures)) };
   const locale = localeFor(CITY.country);
-  const kit = { textures, mats, loaded, locale, facade: withHallSkins(withDressFinishes(createFacadeMaterials(textures))), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale), promenade: CITY.river ? createPromenadeMaterials(mats.concrete) : null };
+  const kit = { textures, mats, loaded, locale, facade: withHallSkins(withDressFinishes(createFacadeMaterials(textures), textures), textures), water: createWater(), look: createAreaLook(textures), detailMaterial: createDetailMaterial(), roofs: createRoofMaterials(textures), labels: createLabelAtlas(locale), promenade: CITY.river ? createPromenadeMaterials(mats.concrete) : null };
   const signs = loaded.house ? createSignAtlas(SIGN_ATLAS.size[QUALITY.id] ?? SIGN_ATLAS.size.high) : null;
   const house = loaded.house ? { ...loaded.house, signs: signs.cells, material: createHouseMaterial(textures, loaded.house, signs.texture) } : null;
   return { ...kit, house, groundSurface: CITY.groundSetts ? mats.paving : mats.concrete };
@@ -201,7 +215,7 @@ function keptMaterials(parts, kit) {
 function buildWorld(prepared, kit, troupe) {
   const { plan, buildings, clutter, placed, parked, landmarks, collision, live, canopies, waterside } = prepared;
   const { textures, mats, facade, water, look, detailMaterial, roofs, locale, labels, loaded, house } = kit;
-  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...extraGlows(plan), ...stallGlows(prepared.market.stalls)], prepared.venue?.glows ?? []);
+  const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...schoolLampGlows(CITY.venue), ...hillLampGlows(prepared), ...extraGlows(plan), ...stallGlows(prepared.market.stalls), ...shopGlows(prepared.market.fronts)], prepared.venue?.glows ?? []);
   const market = buildNightMarket(prepared, kit);
   const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
   const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs, house), live);
@@ -212,13 +226,15 @@ function buildWorld(prepared, kit, troupe) {
   const venue = prepared.venue ? createVenue(prepared.venue, textures, troupe, plan, loaded.plants, loaded.terrain) : null;
   const ground = buildGround(plan, water.material, waterside, pits, kit.groundSurface, look, CITY.groundCover ? hillFloorCover(CITY.groundCover, textures) : null);
   const banks = [buildRiverbank(waterside, buildings, collision.probe, { side: groundSide(plan), textures, trim: detailMaterial, look }), buildTerraces(plan, look), buildReedBeds(plan)];
-  const roads = cutMeshes(buildRoads(plan, collision.probe, mats), pits, "road");
+  const roads = cutMeshes(buildRoads(plan, collision.probe, mats, placed.manholes), pits, "road");
+  roads.userData.footing = true;
   const furniture = buildFurniture(plan, placed, loaded);
   const poles = buildPoles(placed.poles, placed.wires);
   const parts = [
     ...(venue?.parts ?? []),
     rice.group,
     lamps.group,
+    ...(CITY.poleLamps ? [buildPoleLamps(prepared)] : []),
     ground,
     ...banks,
     roads,
@@ -243,7 +259,7 @@ function buildWorld(prepared, kit, troupe) {
   return { parts, bigTiled: [ground, roads, poles], facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
-const castTroupe = () => loadCast().then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
+const castTroupe = () => afterScene().then(loadCast).then((list) => troupeFor(castFor(list, ACTIVE_CITY, CITY.people), PEOPLE.troupe, Math.random));
 
 function createPeople(scene, prepared, troupe, report, { probe, river }) {
   const avatar = createAvatar(scene);
@@ -288,7 +304,7 @@ function createChaseCamera(camera, probe) {
     pitch += (slopeAhead(player, player.yaw) - pitch) * Math.min(1, GROUND.view.ease * body.dt);
     const back = third ? cameraBack : 0;
     const [x, z] = [player.x + Math.sin(yaw) * back, player.z + Math.cos(yaw) * back];
-    const height = (third ? AVATAR.camera.height - Math.sin(body.lookPitch) * back : eyeHeightFor(headRise)) + groundAt(player.x, player.z);
+    const height = (third ? AVATAR.camera.height - Math.sin(body.lookPitch) * back : eyeHeightFor(headRise)) + footingAt(player.x, player.z);
     camera.position.set(x, Math.max(height, groundAt(x, z) + GROUND.view.cameraClear), z);
     camera.rotation.set((third ? AVATAR.camera.tilt : 0) + pitch + body.lookPitch, yaw, 0);
     widen(camera, player.speed);
@@ -326,6 +342,33 @@ function createStage(container) {
   return { scene, camera, renderer, sun, composer };
 }
 
+// 規則見 docs/技術規範.md 第 13 節第 9、10 條。
+function createPace(renderer, composer) {
+  const governor = createResolutionGovernor(renderer, composer);
+  const meter = createPaceMeter(renderer);
+  const learner = createTierLearner(meter);
+  let warm = 0;
+  return Object.freeze({
+    begin: meter.begin,
+    steer({ live, dt }) {
+      warm += dt * MS_PER_SECOND;
+      if (!live) return;
+      governor.step(dt, meter.latestCost());
+      learner.wear(dt, governor.now().struggling);
+    },
+    end() {
+      const { level, load } = governor.now();
+      meter.end({ learning: learner.learning() && warm >= LEARNING.warmMs && level + load === 0, checking: governor.slowing() });
+      learner.look();
+    },
+    note() {
+      const { level, scale, load, step, why } = governor.now();
+      const eased = level + load === 0 ? "沒有調降" : `解析度 ${Math.round(scale * 100)}%${step ? `・減到${step}` : ""}`;
+      return `${learner.note()}\n${eased}${why ? `・${why}` : ""}`;
+    },
+  });
+}
+
 function segmentHooks(lamps) {
   const ways = new Map();
   let walkers = null;
@@ -349,25 +392,40 @@ function segmentHooks(lamps) {
 
 const startPoint = () => (CITY.start ? { x: CITY.start[0], z: CITY.start[1] } : null);
 
+// 第 223 條：蓋場景時主執行緒忙著算，先把一定會用到的送出去下載，網路才不會閒著。
+async function askFirst(textures) {
+  const ids = [TEXTURES.asphalt.id, TEXTURES.concrete.id, ...CITY.wallTextures];
+  textures.start(ids.flatMap((id) => Object.values(textures.set(id))));
+  warmVehicles(textures);
+  await new Promise((resolve) => { setTimeout(resolve, LOADING.askMs); });
+}
+
 async function riverFor(index, { kit, scene, base, report, startHint, warm, hooks }) {
   if (!index) return { river: null, collision: base };
+  const { createRiverSegments } = await import("./riverSegments.js");
   const river = createRiverSegments({ index, kit, scene, base, report, reach: CITY.river, warm, hooks });
   if (startHint) await river.prime(startHint);
   return { river, collision: { ...base, ...river.collision, probe: { ...base.probe, ...river.collision.probe } } };
 }
 
 export async function createCity(container, report, startHint = null) {
-  const [measured, models, plants, riverIndex, terrain, tourRoute, house, groundGrid] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report), loadTourRoute(report), loadHouseKit(), loadGround(report)]);
+  skyOf(SKY.defaultTime, CITY.timeTune).catch(() => null);
+  const [measured, models, plants, riverIndex, terrain, tourRoute, house, groundKit] = await Promise.all([loadPlan(), loadModels(), loadPlantKits(), loadRiverIndex(), loadTerrain(report), loadTourRoute(report), loadHouseKit(), loadGroundKit(report), warmTextureLoader()]);
+  const { scene, camera, renderer, sun, composer } = createStage(container);
+  const textures = createTextureBank(renderer.capabilities.getMaxAnisotropy(), renderer, { waits: true });
+  await askFirst(textures);
   const loaded = { ...models, plants, terrain, house };
-  const prepared = prepareGround(groundGrid, prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured));
+  const prepared = groundKit.prepareGround(groundKit.grid, prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured));
   useStepPads(gatePads(CITY.venue));
   const { plan } = prepared;
-  const { scene, camera, renderer, sun, composer } = createStage(container);
   const troupe = castTroupe();
   const shade = CITY.bakedShade ? createBakedShade(CITY.bakedShade, report) : null;
-  const world = buildWorld(prepared, { ...createKit(renderer, loaded), shade }, troupe);
+  const world = buildWorld(prepared, { ...createKit(textures, loaded), shade }, troupe);
   scene.add(...world.parts);
-  const groundDress = dressGround(world, prepared, report);
+  textures.start(texturesInUse(scene, renderer));
+  if (!groundActive()) useFooting(footingOf(world.parts));
+  scene.traverse(({ userData }) => userData.settles && userData.settle?.(pavedAt));
+  const groundDress = groundKit.dressGround(world, prepared, report);
   if (groundDress) scene.add(groundDress);
   world.bigTiled.forEach(tileBigMeshes);
   mergeSceneLines(scene);
@@ -392,19 +450,28 @@ export async function createCity(container, report, startHint = null) {
   const showTags = createNameTags(document.getElementById("name-tags"));
   if (world.venue) scene.add(lowFarCull(world.venue.parts));
   const refreshInstances = ringRefresher(scene);
-  const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] });
+  const minimap = createMinimap(riverIndex?.map ?? { size: plan.size, centre: [0, 0] }, tourRoute);
   const aim = createChaseCamera(camera, collision.probe);
   const sight = createPeopleSight(camera);
-  const keepSmooth = createResolutionGovernor(renderer, composer);
+  const pace = createPace(renderer, composer);
   const movers = new Set(world.venue?.movers ?? []);
   const still = [...world.parts, ...(groundDress ? [groundDress] : [])].filter((part) => !movers.has(part));
   const shadowCache = createShadowCache(renderer, scene, still);
   freezeStill(still, [world.lamps.group, world.backdrop.group, ...(world.venue ? [world.venue.floods.group] : [])]);
   const aimSun = createSunAim(sun, shadowCache.redraw);
 
+  textures.start(texturesInUse(scene, renderer));
   await composer.compile();
+  textures.start(texturesInUse(scene, renderer));
+  await textures.arrived().catch((error) => report(error.message));
+
+  afterScene().then(() => {
+    textures.startAll();
+    return textures.arrived();
+  }).catch((error) => report(error.message));
 
   function render(player, body = NO_BODY) {
+    pace.begin();
     const { headRise, hands, crown } = people.avatar.update({ player, mode: body.mode, cadence: body.cadence, view: body.view, bodyShown: body.body === "shown", arms: body.arms, dt: body.dt });
     aim(player, body, headRise);
     const handsOnScreen = onScreen(camera, hands);
@@ -425,8 +492,9 @@ export async function createCity(container, report, startHint = null) {
     river?.update(player);
     minimap.update(player, world.venue?.nameAt(player.x, player.z) ?? collision.streetNameAt(player.x, player.z), body.others);
     viewPlants(camera);
-    if (body.live) keepSmooth();
+    pace.steer(body);
     composer.render();
+    pace.end();
     return { handsOnScreen, blows, bumps };
   }
 
@@ -435,12 +503,13 @@ export async function createCity(container, report, startHint = null) {
     resolveMove: collision.resolveMove,
     isWalkable: collision.isWalkable,
     render,
+    qualityNote: pace.note,
     peopleReady: Promise.all([people.pedestrians.ready, world.venue?.athletes.ready, people.remotesReady]),
     freeStart: world.venue?.freeStart,
     bendOf: world.venue?.bendOf,
     tourRoute,
     sceneryReady: Promise.all([world.rice.ready, treeTexturesReady()]),
-    setLook: (entry, colors) => people.avatar.setLook(entry, colors),
+    setLook: (entry, colors) => people.avatar.setLook(entry, colors).finally(openAfterScene),
     async setTime(timeId) {
       const offset = await applyTime(lighting, timeId);
       if (!offset) return;

@@ -6,6 +6,7 @@ import { doorSpan } from "./districts/chishang_farm.js";
 import { PARTS } from "./districts/chishang_parts.js";
 import { hasArcade } from "./arcade.js";
 import { hash } from "./planMath.js";
+import { QUALITY } from "../quality.js";
 
 const K = G.kinds;
 const LAYOUTS = new WeakMap();
@@ -21,7 +22,11 @@ function frontOf(building) {
   return (fronts.length ? fronts : building.edges).reduce((best, edge) => (edge.length > best.length ? edge : best));
 }
 
+// 流暢畫質不畫這棟的近看細節時，一樓也不開洞，不然門窗會變成看得穿的空洞。
+const drawnPlain = (building) => QUALITY.id !== "high" && building.named?.lowDetail === false;
+
 function eligible(building, edge) {
+  if (drawnPlain(building)) return false;
   if (!generalHouse(building) || edge.length < G.minEdge || !edge.faces) return false;
   if (building.district) return frontOf(building) === edge;
   return edge.shop || HOUSE_KIT.homeUses.includes(building.use);

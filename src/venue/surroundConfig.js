@@ -24,6 +24,7 @@ export const SURROUND_LOOK = Object.freeze({
   fenceMesh: chain(0x34493d),
   wallMesh: chain(0x8f9a9f),
   steelDark: look(0x1f2426, 0.45, 0.6),
+  fenceFrame: look(0x23352e, 0.55, 0.3),
   screen: look(0x2c5640, 0.95),
   // 規則見 docs/技術規範.md 第 9 節第 146 條（擋風布相鄰兩幅深淺略不同、深色包邊）。
   screenAlt: look(0x30604a, 0.95),
@@ -83,10 +84,12 @@ export const TENNIS = Object.freeze({
 });
 
 // 規則見 docs/技術規範.md 第 9 節第 35 條。
-export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5, gates: Object.freeze([Object.freeze({ at: Object.freeze([215.3, -184.4]), width: 3.2 })]) }), fengchia: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4, small: Object.freeze({ limited: Object.freeze(["basketball"]), maxArea: 1200 }) }) });
+export const COURT_FENCES = Object.freeze({ meilun: Object.freeze({ sports: Object.freeze(["tennis", "basketball"]), height: 4.5, gates: Object.freeze([Object.freeze({ at: Object.freeze([215.3, -184.4]), width: 3.2 })]) }),
+  // 見第 198 條「圍網」：open 是 [x0, z0, x1, z1]，中點落在裡面的邊不設圍網（籃球場相鄰幾塊之間與對著磚步道的東邊敞開）。
+  fengchia: Object.freeze({ sports: Object.freeze(["tennis", "basketball", "multi", "volleyball"]), height: 5.6, heights: Object.freeze({ volleyball: 3.8 }), looks: Object.freeze({ mesh: "fenceMesh", frame: "fenceFrame" }), open: Object.freeze([Object.freeze([28, 74, 62, 101])]), gates: Object.freeze([Object.freeze({ at: Object.freeze([64.54, 79.5]), width: 2 })]) }) });
 
 // 見 docs/技術規範.md 第 9 節第 175 條「人言北面圍網」：bare 是 [x0, z0, x1, z1]，B22 網球場南邊（車道側）只有黑色鐵網。
-export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 2.8, lift: 0.05, thick: 0.03, out: 0.06, bare: Object.freeze([Object.freeze([-92, 98, -10, 108])]), bareLooks: Object.freeze({ mesh: "fenceMesh", frame: "steelDark" }) }), meilun: Object.freeze({ height: 1.8, lift: 0.05, thick: 0.03, out: 0.06, sports: Object.freeze(["tennis", "basketball"]), panels: Object.freeze({ every: 2.5, hem: 0.07, seam: 0.05, proud: 2 }) }) });
+export const TENNIS_SCREEN = Object.freeze({ fengchia: Object.freeze({ height: 3.7, lift: 0.05, thick: 0.03, out: 0.06, bare: Object.freeze([Object.freeze([-92, 98, -10, 108]), Object.freeze([-36, 80, -32, 92])]), bareLooks: Object.freeze({ mesh: "fenceMesh", frame: "steelDark" }) }), meilun: Object.freeze({ height: 1.8, lift: 0.05, thick: 0.03, out: 0.06, sports: Object.freeze(["tennis", "basketball"]), panels: Object.freeze({ every: 2.5, hem: 0.07, seam: 0.05, proud: 2 }) }) });
 
 export const VOLLEYBALL = Object.freeze({
   size: Object.freeze([18, 9]),

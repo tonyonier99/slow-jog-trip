@@ -31,10 +31,11 @@ export const SKY = Object.freeze({
   fogFar: 320,
   shadows: QUALITY.shadows,
   shadowMapSize: QUALITY.shadowMapSize,
-  shadowRange: 70,
+  shadowRange: QUALITY.shadowRange,
   shadowStep: 4,
-  shadowFar: 200,
-  shadowBias: -0.0004,
+  sunAway: QUALITY.sunAway,
+  shadowFar: 200 * QUALITY.sunAway,
+  shadowBias: -0.0004 / QUALITY.sunAway,
 });
 
 export const POST = Object.freeze({
@@ -60,8 +61,7 @@ export const POST = Object.freeze({
   adaptive: Object.freeze({
     scales: Object.freeze([1, 0.88, 0.8, 0.7, 0.6]),
     windowMs: 1000,
-    slowFps: 50,
-    fastFps: 57,
+    ...(QUALITY.minFrameMs > 0 ? { slowFps: 27, fastFps: 29 } : { slowFps: 50, fastFps: 57 }),
     slowWindows: 2,
     fastWindows: 10,
     warmupMs: 5000,
@@ -70,7 +70,19 @@ export const POST = Object.freeze({
     regretMs: 20000,
     gain: 0.08,
     holdMs: 60000,
+    idleShare: 0.5,
   }),
+});
+
+const FULL_LOAD = Object.freeze({ label: "", shadowsOnly: false, shadowEvery: 1, shadowReach: 1, farDetail: 1, restSeconds: 0, crowd: 1 });
+const LESS_SHADOW = Object.freeze({ ...FULL_LOAD, label: "影子", shadowsOnly: true, shadowEvery: 2, shadowReach: 0.6 });
+const LESS_FAR = Object.freeze({ ...LESS_SHADOW, label: "遠處細節", shadowsOnly: false, farDetail: 0.7, restSeconds: 0.045 });
+
+export const STRAIN = Object.freeze({
+  easeSeconds: 8,
+  restBeyond: 20,
+  shadowWithin: 45,
+  steps: Object.freeze([FULL_LOAD, LESS_SHADOW, LESS_FAR, Object.freeze({ ...LESS_FAR, label: "人數七成", crowd: 0.7 }), Object.freeze({ ...LESS_FAR, label: "人數四成五", crowd: 0.45 })]),
 });
 
 export const TEXTURES = Object.freeze({

@@ -1,3 +1,5 @@
+import { QUALITY } from "../quality.js";
+
 const spot = (u, w, reachU, reachW, depth = 1) => Object.freeze([u, w, reachU, reachW, depth]);
 
 export const GRASS_LOOK = Object.freeze({
@@ -14,20 +16,29 @@ export const GRASS_LOOK = Object.freeze({
 
 export const GROUND_LOOK = Object.freeze({
   fengchia: Object.freeze({
-    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xdcd89c }),
+    turf: Object.freeze({ texture: "grass_006", tile: 2.5, tint: 0xe6d0a0 }),
     dryShare: 1,
-    stripeShare: 0.45,
-    edgeShare: 0.55,
-    spots: Object.freeze([spot(-44, 0, 6, 4, 0.2), spot(44, 0, 6, 4, 0.2), spot(22.5, 16, 15, 5, 0.12), spot(-8, -22, 9, 6, 0.1)]),
+    stripeShare: 0.12,
+    edgeShare: 0.9,
+    spots: Object.freeze([spot(-46, 0, 7, 9, 0.75), spot(46, 0, 7, 9, 0.75), spot(22.5, 16, 15, 5, 0.45), spot(-8, -22, 13, 6, 0.45), spot(0, 2, 16, 9, 0.4), spot(-26, 14, 9, 5, 0.4)]),
   }),
   meilun: Object.freeze({
-    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0xbcd296 }),
+    turf: Object.freeze({ texture: "grass_004", tile: 2.5, tint: 0x9fbb74 }),
     // 規則見 docs/技術規範.md 第 9 節第 127 條（D06 草色偏乾）。
-    dryShare: 0.75,
-    stripeShare: 1,
-    edgeShare: 0.4,
+    dryShare: 0.95,
+    // 割草條紋照片上看不到（D06、D12），改淡；草邊露土加重，見第 197 條。
+    stripeShare: 0.2,
+    edgeShare: 0.85,
     spots: Object.freeze([spot(-46.5, 0, 4.5, 6, 0.9), spot(46.5, 0, 4.5, 6, 0.9), spot(-39, 0, 2, 2, 0.6), spot(39, 0, 2, 2, 0.6), spot(-10, 18, 12, 5, 0.5), spot(0, 0, 3, 3, 0.4), spot(22, -12, 3, 2, 0.55), spot(-25, 14, 2.5, 3.5, 0.5), spot(12, 25, 4, 2, 0.45), spot(-30, -20, 3, 2.5, 0.5)]),
   }),
+});
+
+// 見 docs/技術規範.md 第 9 節第 197 條「跑道舊化」（D05、D06：大片深淺不一、水漬、拖痕、內緣較髒）。
+const MEILUN_AGING = Object.freeze({
+  tone: Object.freeze({ meters: 11, fineMeters: 2.6, from: 0.3, to: 0.72, deep: Object.freeze([1.0, 0.92, 1.0]), pale: Object.freeze([1.38, 1.36, 1.36]) }),
+  pool: Object.freeze({ meters: 5.2, fineMeters: 1.1, level: 0.6, soft: 0.035, depth: 0.12, silt: Object.freeze([1.08, 1.14, 1.12]) }),
+  drag: Object.freeze({ length: 7, width: 0.22, from: 0.3, to: 0.7, depth: 0.045 }),
+  rim: Object.freeze({ width: 0.45, ragged: 0.5, depth: 0.3 }),
 });
 
 export const RUBBER_LOOK = Object.freeze({
@@ -48,15 +59,15 @@ export const RUBBER_LOOK = Object.freeze({
   grain: Object.freeze({ meters: 0.0045, depth: 0.28, mottleMeters: 0.32, mottleDepth: 0.07 }),
   bendRadius: 40,
   venues: Object.freeze({
-    fengchia: Object.freeze({ shade: Object.freeze([0.38, 0.17, 0.3]), dust: 0.15, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
-    meilun: Object.freeze({ shade: Object.freeze([0.27, 0.15, 0.16]), dust: 0, detail: 0.4, surfaces: Object.freeze(["track", "dZone"]) }),
+    fengchia: Object.freeze({ shade: Object.freeze([0.38, 0.345, 0.58]), dust: 0.62, surfaces: Object.freeze(["track", "dZone", "apron"]) }),
+    meilun: Object.freeze({ shade: Object.freeze([0.27, 0.15, 0.16]), dust: 0, detail: 0.4, surfaces: Object.freeze(["track", "dZone"]), aging: MEILUN_AGING }),
   }),
 });
 
 export const BLADES = Object.freeze({
   cell: 0.1,
-  range: 7,
-  fadeFrom: 3.5,
+  range: 7 * QUALITY.far.blades,
+  fadeFrom: 3.5 * QUALITY.far.blades,
   perTuft: 5,
   spread: 0.07,
   width: Object.freeze([0.012, 0.022]),

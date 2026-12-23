@@ -10,6 +10,7 @@ export const GROUND = spec({
   unit: spec({ home: 5, shop: 4.2, min: 2.6 }),
   kinds: spec({ plain: 0, roller: 1, shop: 2, door: 3, window: 4 }),
   shop: spec({ height: 2.75, headroom: 0.28, depth: list(0.6, 1.1), arcadeDepth: list(0.3, 0.55), closed: 0.14, half: 0.3, halfDrop: list(0.35, 0.95), door: 1.7, kick: 0.32, transom: 2.25, mullion: 0.05, lit: 0.75, transomGap: 0.2, doorShare: 0.45, doorEdge: 0.1, minPane: 0.2, pane: 1.6, bar: 0.06, kickBar: 0.04, halfBox: list(0.32, 0.3, 0.05), halfFace: list(0.02, 0.05), halfTones: list(3, 4) }),
+  leaf: spec({ stile: 0.05, rail: 0.09, proud: 0.04, handle: list(0.09, 0.03), grip: list(0.85, 1.45) }),
   door: spec({ width: list(0.95, 1.5), height: 2.25, depth: list(0.3, 0.65), step: 0.13, tints: list(0xffffff, 0xf0ece2, 0xb04a36, 0x6e7c6a, 0x8a6a4e, 0x9aa2a8, 0x4d5a68) }),
   window: spec({ width: list(1.1, 1.8), sill: 0.95, top: 2.25, depth: 0.2, cage: 0.45, ledge: 0.06, ledgeOut: 0.07 }),
   roller: spec({ share: 0.6, span: 0.6, height: 2.4, sideWindow: 0.35 }),

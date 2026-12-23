@@ -116,7 +116,11 @@
   },
   {
    "sampler": 0,
-   "source": 1
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 1
+    }
+   }
   },
   {
    "sampler": 0,
@@ -127,17 +131,17 @@
   {
    "mimeType": "image/jpeg",
    "name": "potted_plant_04_nor_gl",
-   "uri": "../textures/512/potted_plant_04_nor_gl_1k.jpg"
+   "uri": "../textures/512/potted_plant_04_nor_gl_1k_444.jpg"
   },
   {
-   "mimeType": "image/jpeg",
+   "mimeType": "image/webp",
    "name": "potted_plant_04_diff",
-   "uri": "../textures/512/potted_plant_04_diff_1k.jpg"
+   "uri": "../textures/512/potted_plant_04_diff_1k.webp"
   },
   {
    "mimeType": "image/jpeg",
    "name": "potted_plant_04_rough",
-   "uri": "../textures/512/potted_plant_04_arm_1k.jpg"
+   "uri": "../textures/512/potted_plant_04_arm_1k_444.jpg"
   }
  ],
  "accessors": [
@@ -387,5 +391,11 @@
    "byteLength": 90592,
    "uri": "../potted_plant_04_lite.bin"
   }
+ ],
+ "extensionsUsed": [
+  "EXT_texture_webp"
+ ],
+ "extensionsRequired": [
+  "EXT_texture_webp"
  ]
 }

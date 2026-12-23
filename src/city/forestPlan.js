@@ -2,6 +2,7 @@
 import { ROADS } from "./cityConfig.js";
 import { hash, insideRing, openRing } from "./planMath.js";
 import { ringTester } from "./ringIndex.js";
+import { clearOfFixtures, litterClear, litterSpots, rowsAsThicket, thicketSpots, wildShrubs } from "./hillThicketPlan.js";
 
 const ROUND = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const between = ([low, high], t) => low + (high - low) * t;
@@ -116,9 +117,10 @@ function zoneOf(forest, x, z) {
 }
 
 function trees(points, row, salt, facing, kitsAt, scaleAt = () => row.scale) {
-  return points.map(({ x, z, toward, key }) => ({
+  return points.map(({ x, z, toward, key, solid }) => ({
     x,
     z,
+    ...(solid ? { solid } : {}),
     scale: between(scaleAt(x, z), hash(key, salt + 2)),
     yaw: facing ? Math.atan2(toward[0], toward[1]) + (hash(key, salt + 3) - 0.5) * 0.6 : hash(key, salt + 3) * Math.PI * 2,
     look: { kit: weightedPick(kitsAt(x, z), hash(key, salt + 4)) },
@@ -242,6 +244,14 @@ const WHITE = 0xffffff;
 const channels = (hex) => [16, 8, 0].map((shift) => (hex >> shift) & 255);
 const dimmed = (hex, dim) => channels(hex).reduce((sum, value) => sum * 256 + Math.round(value * dim), 0);
 
+// zone.dims：某區某種樹的葉色壓暗（見 docs/技術規範.md 第 9 節第 217 條）；沒設照舊。
+function toned(forest, list) {
+  return list.map((item) => {
+    const dim = zoneOf(forest, item.x, item.z)?.dims?.[item.look.kit];
+    return dim ? { ...item, tint: item.tint ?? WHITE, dim } : item;
+  });
+}
+
 function shaded(forest, list, tree = false) {
   if (!forest.shade) return list;
   return list.map((item) => {
@@ -251,6 +261,35 @@ function shaded(forest, list, tree = false) {
   });
 }
 
+// 路邊一排加林子深處幾排（wild.deep）；深處只種在 zones 列的林區，同第 98 條。
+function wildPoints(roads, forest, keep) {
+  const { wild } = forest;
+  const { deep } = wild;
+  const inner = deep.bands.flatMap((band, index) => sideRow(roads, forest, deep, band, wild.salt + 5 + index)).filter(({ x, z }) => deep.zones.includes(zoneOf(forest, x, z)?.name));
+  return [...keep(sideRow(roads, forest, wild, wild.gap, wild.salt), wild.spacing * 0.5), ...keep(inner, deep.spacing * 0.5)];
+}
+
+// forest.thicket、wild、litter：見 docs/技術規範.md 第 9 節第 217 條；沒設照舊。
+function wildGrowth(roads, forest, { keep, near, spill, onRoad }) {
+  const { thicket, wild, litter } = forest;
+  if (!thicket) return { thicket: [], wild: [], litter: [] };
+  const free = clearOfFixtures(forest.fixtures);
+  const rowOf = (lines, ok, clear = free) => (row, salt) => thinned(sideRow(lines, forest, row, row.gap, salt).filter(({ x, z }) => ok(x, z) && clear(x, z)), row.spacing * 0.45);
+  const groves = keep(groveFill(forest, forest.groveFill?.herb, thicket.salt), forest.herb.spacing * 0.45);
+  const shrubSpots = wild ? wildPoints(roads, forest, keep) : [];
+  return {
+    thicket: shaded(forest, lowSight(forest, [...thicketSpots(thicket, rowOf(roads, near), groves), ...rowsAsThicket(thicket, rowHerbs(forest.rows, forest, forest.salt.shrub + 5), forest.understory.broads)])),
+    wild: shaded(forest, lowSight(forest, wild ? wildShrubs(wild, thicket, shrubSpots, weightedPick) : []), true),
+    litter: litter ? shaded(forest, litterSpots(litter, rowOf(roads.filter((road) => litter.classes.includes(road.class)), spill, litterClear(forest.fixtures)), onRoad)) : [],
+  };
+}
+
+// 見 docs/技術規範.md 第 9 節第 217 條：草與落葉可以貼到路邊，落葉再往路面撒出去一點。
+function edgeTests(plan, probe, forest) {
+  const open = { ...forest, roadClear: 0, buildingClear: forest.thicket?.buildingClear ?? forest.buildingClear };
+  return { near: groundTest(plan, probe, open), spill: groundTest(plan, { ...probe, onRoadSurface: () => false }, open), onRoad: probe.onRoadSurface };
+}
+
 export function planForest(plan, probe, forest) {
   if (!forest) return null;
   const ok = groundTest(plan, probe, forest);
@@ -258,18 +297,24 @@ export function planForest(plan, probe, forest) {
   const keep = (points, gap) => thinned(points.filter(({ x, z }) => ok(x, z)), gap);
   const { edge, deep, shrub, herb, salt } = forest;
   const edgeSpots = keep(sideRow(roads, forest, edge, edge.gap, salt.edge), edge.spacing * 0.55);
-  const deepSpots = keep(deep.bands.flatMap((band, index) => sideRow(roads, forest, deep, band, salt.deep + index)), deep.spacing * 0.6);
+  const deepSpots = keep(deep.bands.flatMap((band, index) => sideRow(roads, forest, deep, band, salt.deep + index).map((spot) => ({ ...spot, solid: index < (deep.solidBands ?? 0) }))), deep.spacing * 0.6);
   const kitsOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.[part] ?? row.kits;
   const scaleOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.scales?.[part] ?? row.scale;
   const groveRow = forest.groveTrees;
   const groveSpots = groveRow ? keep(groveFill(forest, groveRow.spacing, salt.edge + 3), groveRow.spacing * 0.6) : [];
   const edgeTrees = [...clearSight(forest, [...trees(edgeSpots, edge, salt.edge, true, kitsOf(edge, "edge"), scaleOf(edge, "edge")), ...(groveRow ? trees(groveSpots, groveRow, salt.edge + 3, false, () => groveRow.kits) : [])]), ...specimens(forest)];
   const hedge = forest.hedge ? keep(sideRow(roads, forest, forest.hedge, forest.hedge.gap, salt.hedge), forest.hedge.spacing * 0.5).filter(({ x, z }) => zoneOf(forest, x, z)?.hedge) : [];
+  const roadShrubs = forest.thicket ? [] : [...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)];
+  const roadHerbs = forest.thicket ? [] : [...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)];
+  // deepShrub.clear：離任何一條路都要這麼遠（彎道內側會離另一段很近）；見 docs/技術規範.md 第 9 節第 217 條，沒設照舊。
+  const far = forest.deepShrub?.clear ? groundTest(plan, probe, { ...forest, roadClear: forest.deepShrub.clear }) : ok;
+  const keepDeep = (points, gap) => thinned(points.filter(({ x, z }) => far(x, z)), gap);
   return Object.freeze({
-    edge: shaded(forest, edgeTrees, true),
-    deep: shaded(forest, clearSight(forest, trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep"), scaleOf(deep, "deep"))), true),
-    shrubs: shaded(forest, lowSight(forest, [...shrubs(keep([...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)], shrub.spacing * 0.5), shrub, salt.shrub), ...deepShrubs(roads, forest, keep), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge), ...rowShrubs(forest.rows, salt.shrub + 5)]), true),
-    herbs: shaded(forest, [...herbs(keep([...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)], herb.spacing * 0.45), forest, salt.herb), ...rowHerbs(forest.rows, forest, salt.shrub + 5)]),
+    ...wildGrowth(roads, forest, { keep, ...edgeTests(plan, probe, forest) }),
+    edge: shaded(forest, toned(forest, edgeTrees), true),
+    deep: shaded(forest, toned(forest, clearSight(forest, trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep"), scaleOf(deep, "deep")))), true),
+    shrubs: shaded(forest, lowSight(forest, [...shrubs(keep(roadShrubs, shrub.spacing * 0.5), shrub, salt.shrub), ...deepShrubs(roads, forest, keepDeep), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge), ...rowShrubs(forest.rows, salt.shrub + 5)]), true),
+    herbs: shaded(forest, [...herbs(keep(roadHerbs, herb.spacing * 0.45), forest, salt.herb), ...(forest.thicket ? [] : rowHerbs(forest.rows, forest, salt.shrub + 5))]),
     crowns: crowns(roads, forest, ok).filter(({ x, z }) => !sightHit(forest, x, z, "crowns")),
     obstacles: edgeTrees.map(({ x, z, scale }) => ({ x, z, radius: edge.obstacle * scale })),
   });

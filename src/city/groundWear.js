@@ -1,6 +1,8 @@
+import { Color } from "three";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { GROUND_WEAR } from "./groundWearConfig.js";
 import { CITY } from "./cityConfig.js";
+import { ROAD_SCANNED } from "./roadScan.js";
 
 const f = (value) => value.toFixed(4);
 const { asphalt: A, slab: S, paint: P, curb: C, tracks: T } = GROUND_WEAR;
@@ -43,7 +45,7 @@ const asphaltBody = (rect = null) => `
   diffuseColor.rgb *= 1.0 - ${f(A.oilDepth)} * wearOil;
   float ridge = abs(wearNoise(wp * ${f(A.crackScale)}) + 0.5 * wearNoise(wp * ${f(A.crackScale * 2.7)} + 5.0) - 0.75);
   float crack = (1.0 - smoothstep(0.0, ${f(A.crackWidth)}, ridge)) * smoothstep(0.5, 0.72, wearNoise(wp * 0.07 + 21.0)) * near${calm(rect)};
-  diffuseColor.rgb *= 1.0 - ${f(A.crackDepth)} * crack * (1.0 - mend);
+  diffuseColor.rgb *= 1.0 - ${f(ROAD_SCANNED ? 0 : A.crackDepth)} * crack * (1.0 - mend);
   diffuseColor.rgb *= mix(${f(A.age[0])}, ${f(A.age[1])}, wearNoise(wp * ${f(A.ageScale)} + 40.0));
 }
 `;
@@ -126,5 +128,20 @@ export const withAsphaltWear = (material) => wear(material, calmRect ? "asphalt-
 export const withSlabJoints = (material) => wear(material, "slab-joints", SLAB);
 export const withPaintWear = (material) => wear(material, "paint-wear", PAINT);
 export const withCurbFace = (material) => wear(material, "curb-face", CURB);
+
+// 見 docs/技術規範.md 第 9 節第 214 條「路緣石」（ribbon.js 的 kerb 把 aAcross.y 標成 −1）。
+export function withCurbStone(material, { tint, every, joint, depth }) {
+  const stone = new Color(tint).toArray().map(f).join(", ");
+  return extendShader(material, "curb-stone", (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "attribute vec2 aAcross;\nvarying vec2 vCurbAt;"), "#include <begin_vertex>", "vCurbAt = aAcross;");
+    const head = injectAfter(shader.fragmentShader, "#include <common>", "varying vec2 vCurbAt;");
+    shader.fragmentShader = injectAfter(head, "#include <color_fragment>", `if (vCurbAt.y < -0.5) {
+  float run = fract(vCurbAt.x / ${f(every)}) * ${f(every)};
+  float seam = (1.0 - smoothstep(0.0, ${f(joint)}, min(run, ${f(every)} - run))) * (1.0 - smoothstep(8.0, 22.0, length(vViewPosition)));
+  float stone = 0.86 + 0.28 * wearNoise(vec2(vCurbAt.x * 1.7, 3.0)) - 0.1 * wearNoise(vWearPos.xz * 7.0);
+  diffuseColor.rgb = vec3(${stone}) * stone * (1.0 - ${f(depth)} * seam) * mix(0.72, 1.0, smoothstep(0.0, 0.06, vWearPos.y));
+}`);
+  });
+}
 
 export const wornGround = (mats, tinted) => ({ ...mats, asphalt: withAsphaltWear(tinted(mats.asphalt, GROUND_WEAR.asphaltTint)) });

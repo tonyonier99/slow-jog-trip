@@ -3,6 +3,8 @@ import { injectAfter } from "../shaderInject.js";
 import { FACADE_NIGHT } from "../city/facadeNight.js";
 import { LANDMARK_SKINS, SKIN_KEYS } from "./landmarkSkinConfig.js";
 import { CITY } from "../city/cityConfig.js";
+import { CAMPUS_LINES, CAMPUS_SCANNED } from "../city/campusScanConfig.js";
+import { LINE_GLSL, glazed } from "../city/nearSurface.js";
 
 const f = (value) => value.toFixed(3);
 const linear = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
@@ -38,7 +40,7 @@ vec2 skinFace() {
   vec3 n = normalize(vSkinNormal);
   return abs(n.x) > abs(n.z) ? vec2(vSkinPos.z, vSkinPos.y) : vec2(vSkinPos.x, vSkinPos.y);
 }
-`;
+${CAMPUS_SCANNED ? "" : LINE_GLSL}`;
 
 const WORLD_CELL = (look) => `
 vec2 face = skinFace();
@@ -126,11 +128,25 @@ function weatherOf(W) {
   float runs = smoothstep(0.5, 0.88, skinNoise(vec2(face.x * ${f(W.streakScale)}, face.y * ${f(W.streakStretch)})));
   ${clump}
   ${moss}
+  ${W.under ? `diffuseColor.rgb *= mix(1.0, ${f(W.under)}, step(0.5, -normalize(vSkinNormal).y));` : ""}
   diffuseColor.rgb *= 1.0 - ${f(W.streak)} * runs * upright;
   diffuseColor.rgb *= 1.0 - ${f(W.base)} * (1.0 - smoothstep(0.0, ${f(W.baseReach)}, vSkinPos.y)) * upright;
   diffuseColor.rgb *= 1.0 + ${f(W.patch)} * (skinNoise(face * ${f(W.patchScale)}) - 0.5) * 2.0;
 }
-${W.drips ? dripsOf(W.drips) : ""}`;
+${[W.drips ?? []].flat().map(dripsOf).join("")}`;
+}
+
+// 見 docs/技術規範.md 第 9 節第 216 條「人言大樓」：tile 是牆面磁磚、every 是樓層高，seams 是每隔幾公尺一道分割縫。
+function scannedWall({ tile: { size, joint, grout, tone, offset }, every, seams }) {
+  return `
+if (abs(normalize(vSkinNormal).y) < 0.5) {
+  vec2 face = skinFace();
+  diffuseColor.rgb = nearTiles(diffuseColor.rgb, face, vec2(${size.map(f).join(", ")}), ${f(joint)}, ${f(grout)}, ${f(tone)}, ${f(offset)});
+  vec2 seamAt = abs(fract(face / vec2(${f(seams.wide)}, ${f(every)}) + vec2(0.5, 0.5)) - 0.5) * vec2(${f(seams.wide)}, ${f(every)});
+  diffuseColor.rgb *= mix(1.0, ${f(seams.shade)}, nearLines(seamAt, vec2(${f(seams.wide)}, ${f(every)}), ${f(seams.width)}, nearFoot(face)));
+  diffuseColor.rgb = nearWorn(diffuseColor.rgb, face, face.y, ${f(every)} - mod(face.y, ${f(every)}));
+  ${glazed(size, joint, offset, "face")}
+}`;
 }
 
 function stripesOf({ red, light, every, lightShare, soft }) {
@@ -142,6 +158,27 @@ function stripesOf({ red, light, every, lightShare, soft }) {
 }
 `;
 }
+
+// 流暢版的人言牆面：沒有掃描貼圖，只畫磚縫、分割縫、牆腳髒污。
+function plainWall({ tile: { size, joint, grout }, every, seams, lite }) {
+  return `
+if (abs(normalize(vSkinNormal).y) < 0.5) {
+  vec2 face = skinFace();
+  vec2 size = vec2(${size.map(f).join(", ")});
+  vec2 room = vec2(${f(seams.wide)}, ${f(every)});
+  vec2 inTile = fract(face / size) * size;
+  vec2 seamAt = abs(fract(face / room + 0.5) - 0.5) * room;
+  diffuseColor.rgb *= mix(1.0, ${f(grout)}, nearLines(min(inTile, size - inTile), size, ${f(joint)}, nearFoot(face)));
+  diffuseColor.rgb *= mix(1.0, ${f(seams.shade)}, nearLines(seamAt, room, ${f(seams.width)}, nearFoot(face)));
+  diffuseColor.rgb *= 1.0 + ${f(lite.patch)} * (skinNoise(face * vec2(0.5, 0.22)) - 0.5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${linear(lite.dirt)}, 1.0 - smoothstep(0.0, ${f(lite.reach)}, face.y + skinNoise(face * 2.7) * ${f(lite.reach)}));
+}`;
+}
+
+const wallOf = ({ scan, weather }) => {
+  if (CAMPUS_SCANNED && scan) return scannedWall(scan);
+  return CAMPUS_LINES && scan ? plainWall(scan) : weatherOf(weather);
+};
 
 function hooked(material, key, fragmentParts) {
   material.onBeforeCompile = (shader) => {
@@ -164,10 +201,10 @@ function glassSkin(look, key, cell) {
   ]);
 }
 
-function tileSkin(textures, { texture, tint, meters, gain, weather, stripes }, key) {
-  const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: new THREE.Color(tint).multiplyScalar(gain) });
+function tileSkin(textures, { texture, tint, meters, gain, weather, stripes, scan }, key) {
+  const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: new THREE.Color(CAMPUS_LINES && scan ? scan.tint : tint).multiplyScalar(gain) });
   material.userData.meters = meters;
-  return hooked(material, key, [["#include <color_fragment>", `${stripes ? stripesOf(stripes) : ""}${weatherOf(weather)}`]]);
+  return hooked(material, key, [["#include <color_fragment>", `${stripes ? stripesOf(stripes) : ""}${wallOf({ scan, weather })}`]]);
 }
 
 export function landmarkSkins(textures) {

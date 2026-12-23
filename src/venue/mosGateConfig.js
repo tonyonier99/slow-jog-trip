@@ -8,9 +8,8 @@ export const MOS_GATE = Object.freeze({
   gap: 10,
   street: -8.3,
   south: 15.5,
-  steps: Object.freeze({ count: 5, rise: 0.14, run: 0.55, from: 4.05, nose: 0.05 }),
-  plaza: Object.freeze({ cell: 0.6, major: 4, majorLine: 0.24, skin: 0.02, thick: 0.01 }),
-  chips: Object.freeze({ size: pair(0.28, 0.18), lowSize: pair(0.5, 0.4), hallSize: pair(0.44, 0.3), gap: 0.018, shares: pair(0.42, 0.24), seed: 17, hash: Object.freeze([127.1, 311.7, 43758.5453]) }),
+  steps: Object.freeze({ count: 5, rise: 0.14, run: 0.55, from: 4.05, nose: 0.03, left: -3.72, lip: 0.045, riser: "mosRiser" }),
+  plaza: Object.freeze({ cell: 0.6, major: 4, majorLine: 0.24, skin: 0.02, thick: 0.01, look: "mosSett" }),
   inner: Object.freeze({ count: 4, rise: 0.14, run: 0.36, front: -0.8, back: -6.5 }),
   walkable: true,
   edgeStop: Object.freeze({ every: 0.8, radius: 0.3 }),
@@ -38,20 +37,19 @@ export const MOS_GATE = Object.freeze({
     { x: pair(-6.5, -8.3), z: pair(3.02, 3.32), y: pair(5.0, 15.0) },
   ),
   windows: list({ x: pair(-6.6, -7.9), z: 3.34, y: pair(6.0, 13.6) }),
-  planter: Object.freeze({ x: pair(-13.5, -8.4), z: pair(4.35, 6.7), wall: 0.28, height: 0.9, hedge: Object.freeze({ scale: 0.7, lift: 0.5502, tint: 0xc4d0a0 }) }),
   pots: list({ at: at(5.1, 5.4) }, { at: at(7.6, 5.3) }),
   pot: Object.freeze({ radius: 0.45, height: 0.75, sides: 14, shrub: Object.freeze({ scale: 0.5, lift: 0.62, length: 0.8 }) }),
   road: Object.freeze({
     kerb: Object.freeze({ z: 7.2, width: 0.16, x: pair(-26, 30) }),
     paint: Object.freeze({ y: 0.045, thick: 0.012 }),
     asphalt: Object.freeze({ z: pair(11.8, 16.8), x: pair(-38, 31) }),
-    crossing: Object.freeze({ x: pair(12.2, 16.2), z: pair(7.4, 16.6), bar: 0.45, gap: 0.45, rim: 0.3 }),
-    word: Object.freeze({ at: at(-1.0, 9.6), size: pair(1.7, 4.6) }),
-    pole: Object.freeze({ at: at(-4.6, 6.7), radius: 0.16, height: 9.5, guy: at(-7.6, 6.7), guyTop: 7.0, wire: 0.015, sleeve: Object.freeze({ length: 2.2, radius: 0.06, stripes: 8, gap: 0.02 }), base: 0.25, plate: Object.freeze({ size: pair(0.5, 0.95), lift: 7.6 }) }),
+    crossings: list(pair(12.9, 15.5), pair(23.7, 26.3)),
+    crossing: Object.freeze({ z: pair(7.4, 16.6), bar: 0.5, gap: 0.9, lift: 0.022 }),
+    stopLine: Object.freeze({ x: pair(8.2, 8.5), z: pair(12.1, 16.5) }),
   }),
   looks: Object.freeze({
-    tile: "mosPaveBase", chipWhite: "mosPaveLight", chipGrey: "mosPaveDark", inlay: "mosBandFlat", step: "mosStair", concrete: "mosPier", bridge: "mosBridge", brick: "mosTile", soffit: "mosSoffit", joint: "mosJoint", old: "mosOldWall", hole: "mosHole", white: "mosSteelPale", glass: "mosGlass", roof: "roofGlass", dark: "mosInk",
-    kerb: "mosRed", green: "mosGreen", line: "mosLine", orange: "mosOrange", sign: "mosSign", asphalt: "mosAsphalt", word: "wenhwaRoad", pot: "mosOldWall",
+    tile: "mosPaveBase", inlay: "mosBandFlat", step: "mosStair", concrete: "mosPier", bridge: "mosBridge", brick: "mosTile", soffit: "mosSoffit", joint: "mosJoint", old: "mosOldWall", hole: "mosHole", white: "mosSteelPale", glass: "mosGlass", roof: "roofGlass", dark: "mosInk",
+    kerb: "mosRed", green: "mosGreen", line: "mosLine", orange: "mosOrange", sign: "mosSign", asphalt: "mosAsphalt", pot: "mosOldWall",
   }),
   stop: 0.15,
 });
@@ -68,6 +66,3 @@ export const WENHWA_ARCADE_PROBE = Object.freeze({
   laneWidth: 2.4,
   line: list(at(-294.0, 2), at(-294.1, -40), at(-294.6, -55), at(-294.9, -65), at(-295.3, -85), at(-295.5, -96)),
 });
-
-// 見 docs/技術規範.md 第 9 節第 164 條「第三輪」：校門台階、廣場、南段植栽帶與北段店前人行道不擺攤（只管靠校園這一側，車道上的照舊）。
-export const MOS_STALL_KEEP_OUT = list({ rect: list(-289.6, -49.2, -273, 13), back: at(1, 0) });

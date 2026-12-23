@@ -7,7 +7,9 @@ import { frameOf } from "./detailBuffers.js";
 import { groundOpenings } from "./groundLayout.js";
 import { hash } from "./planMath.js";
 import { QUALITY } from "../quality.js";
-import { litRect, pushStretched, pushTiledBox, pushTiledPanel, tileOf } from "./houseKitParts.js";
+import { FACADE_LOOK } from "./facadeLookConfig.js";
+import { ROOM_CELLS } from "./roomPhoto.js";
+import { litRect, pushRoomPane, roomRect, signRect, pushStretched, pushTiledBox, pushTiledPanel, tileOf } from "./houseKitParts.js";
 import { kitCage, kitRoller } from "./houseKitDress.js";
 
 const FULL = QUALITY.id === "high";
@@ -46,7 +48,46 @@ function panesOf([from, to], most) {
   return Array.from({ length: count }, (_, index) => [from + ((to - from) * index) / count, from + ((to - from) * (index + 1)) / count]);
 }
 
+// 看得進去的玻璃：同一間店的每片玻璃共用一個房間，座標以店面中線、地坪為原點。見 docs/技術規範.md 第 9 節第 207 條。
+function roomPane(kit, frame, { s, low, high, seed }, cells, lit) {
+  const at = pointOf(frame);
+  const middle = (s[0] + s[1]) / 2;
+  const cell = cells[Math.floor(hash(seed, G.salts.tint) * cells.length)];
+  const rect = roomRect({ cell, turned: hash(seed, G.salts.drop) < 0.5, width: s[1] - s[0], height: high - low, lit });
+  return ([s0, s1], [y0, y1], t) =>
+    pushRoomPane(kit, [at(s0, y0, t), at(s1, y0, t), at(s1, y1, t), at(s0, y1, t)], outOf(frame), WHITE, [[s0, y0], [s1, y0], [s1, y1], [s0, y1]].map(([u, v]) => [u - middle, v - low]), rect);
+}
+
+function pushLeaves(kit, frame, [s0, s1], [low, high], back) {
+  const { stile, rail, proud, handle: [apart, thick], grip } = G.leaf;
+  const middle = (s0 + s1) / 2;
+  [s0 + stile / 2, middle, s1 - stile / 2].forEach((at) => bar(kit, frame, [at - stile / 2, at + stile / 2], [low, high], [back, back + proud]));
+  [[low, low + rail], [high - rail, high]].forEach((y) => bar(kit, frame, [s0, s1], y, [back, back + proud]));
+  [-1, 1].forEach((side) => pushTiledBox(kit, frame, [middle + side * apart - thick / 2, middle + side * apart + thick / 2], [low + grip[0], low + grip[1]], [back + proud, back + proud * 2], WHITE, tileOf(kit, "darkFrame")));
+}
+
+function pushRoomFront(kit, frame, item, lit) {
+  const { s, high, depth, seed } = item;
+  const [back, floor] = [-depth, G.floor];
+  const { transomGap, doorShare, doorEdge, minPane, pane: widest, bar: thick, kickBar, mullion } = G.shop;
+  const [kick, transom] = [floor + G.shop.kick, Math.min(G.shop.transom, high - transomGap)];
+  const door = Math.min(G.shop.door, (s[1] - s[0]) * doorShare);
+  const doorAt = hash(seed, G.salts.side) < 0.5 ? (s[0] + s[1] - door) / 2 : s[1] - door - doorEdge;
+  const pane = roomPane(kit, frame, { s, low: floor, high, seed }, ROOM_CELLS.shops, lit);
+  [[s[0], doorAt], [doorAt + door, s[1]]].filter(([a, b]) => b - a > minPane).forEach((span) => {
+    pane(span, [kick, transom], back);
+    panesOf(span, widest).slice(1).forEach(([a]) => bar(kit, frame, [a - mullion / 2, a + mullion / 2], [kick, transom], [back, back + thick]));
+    bar(kit, frame, span, [floor, kick], [back, back + kickBar]);
+  });
+  pane([doorAt, doorAt + door], [floor, transom], back);
+  pushLeaves(kit, frame, [doorAt, doorAt + door], [floor, transom], back);
+  bar(kit, frame, s, [transom, transom + thick], [back, back + thick]);
+  pane(s, [transom + thick, high], back);
+  pushFloor(kit, frame, s, [back, 0], floor, "floorTile");
+}
+
 function pushStorefront(kit, frame, item, lit) {
+  if (FACADE_LOOK.rooms) return pushRoomFront(kit, frame, item, lit);
   const { s, high, depth, seed } = item;
   const back = -depth;
   const floor = G.floor;
@@ -77,6 +118,15 @@ function pushHalfShutter(kit, frame, item) {
   pushTiledBox(kit, frame, s, [high - drop, high], G.shop.halfFace, color, tileOf(kit, "shutter"));
 }
 
+// 見 docs/技術規範.md 第 9 節第 201 條「門牌」。
+function pushDoorPlate(kit, frame, from, seed) {
+  const { size, lift, proud } = G.plate;
+  const at = pointOf(frame);
+  const cells = kit.signs.doors;
+  const [to, high, t] = [from + size[0], lift + size[1], proud + 0.003];
+  pushStretched(kit, [at(from, lift, t), at(to, lift, t), at(to, high, t), at(from, high, t)], outOf(frame), WHITE, signRect(cells[Math.floor(hash(seed, G.salts.drop) * cells.length)], false));
+}
+
 function pushHomeDoor(kit, frame, item) {
   const { s, high, depth, seed } = item;
   const step = G.floor + G.door.step;
@@ -89,6 +139,7 @@ function pushHomeDoor(kit, frame, item) {
   bar(kit, frame, [s[0], s[1]], [high - thick, high], t);
   [[s[0], s[0] + thick], [s[1] - thick, s[1]]].forEach((side) => bar(kit, frame, side, [step, high - thick], t));
   pushTiledBox(kit, frame, [s[1] + G.plate.gap, s[1] + G.plate.gap + G.plate.size[0]], [G.plate.lift, G.plate.lift + G.plate.size[1]], [0, G.plate.proud], tone(G.plate.color), tileOf(kit, "white"));
+  if (kit.signs?.doors) pushDoorPlate(kit, frame, s[1] + G.plate.gap, seed);
 }
 
 function pushGroundWindow(kit, frame, item) {

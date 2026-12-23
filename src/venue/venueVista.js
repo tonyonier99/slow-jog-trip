@@ -1,11 +1,13 @@
 import * as THREE from "three";
 import { injectAfter as after, injectInstead as instead } from "../shaderInject.js";
 import { hash } from "../city/planMath.js";
+import { QUALITY } from "../quality.js";
 import { VISTA, VISTAS } from "./vistaConfig.js";
 import { cityRingGeometry } from "./vistaCity.js";
 import { fringeGeometry } from "./vistaFringe.js";
 import { buildClouds } from "./vistaClouds.js";
 import { FOLLOW, NOISE, glsl } from "./vistaGlsl.js";
+import { buildTown } from "./vistaTown.js";
 import { buildTerrainRing } from "../city/terrainRing.js";
 
 const DEG = Math.PI / 180;
@@ -49,11 +51,13 @@ function heightAt(range, crest, bearing, t) {
   return crest * (shape + spurAt(range, bearing, t) * (range.spurShare ?? VISTA.spur.share) * Math.sin(Math.PI * shape) * (1 - t));
 }
 
+const grainOf = (range) => ({ steps: range.rows ?? VISTA.rows, stepDeg: VISTA.stepDeg, ...(QUALITY.id === "low" && range.lite ? { steps: range.lite.rows, stepDeg: range.lite.stepDeg } : {}) });
+
 function rangeGeometry(range) {
-  const columns = Math.ceil((range.to - range.from) / VISTA.stepDeg) + 1;
-  const steps = range.rows ?? VISTA.rows;
+  const { steps, stepDeg } = grainOf(range);
+  const columns = Math.ceil((range.to - range.from) / stepDeg) + 1;
   const rows = steps + 1;
-  const crests = Array.from({ length: columns }, (_, column) => crestHeight(range, range.from + column * VISTA.stepDeg));
+  const crests = Array.from({ length: columns }, (_, column) => crestHeight(range, range.from + column * stepDeg));
   const peak = Math.max(...crests, 1);
   const positions = [];
   const colors = [];
@@ -61,7 +65,7 @@ function rangeGeometry(range) {
     const t = 1 - row / steps;
     const radius = range.radius + range.depth * t;
     crests.forEach((crest, column) => {
-      const bearing = range.from + column * VISTA.stepDeg;
+      const bearing = range.from + column * stepDeg;
       const y = row === rows - 1 ? VISTA.base : heightAt(range, crest, bearing, t);
       positions.push(Math.sin(bearing * DEG) * radius, y, -Math.cos(bearing * DEG) * radius);
       const color = rangeColor(range, bearing * DEG * range.radius, t, Math.max(0, y) / peak).multiplyScalar(1 + VISTA.spur.shade * spurAt(range, bearing, t));
@@ -134,7 +138,7 @@ function fringeMesh(fringe, city) {
   return mesh;
 }
 
-export function buildVista(venueId, terrain = null) {
+export function buildVista(venueId, terrain = null, { plan = null, textures = null, walkable = [] } = {}) {
   const spec = VISTAS[venueId];
   const group = new THREE.Group();
   if (!spec) return group;
@@ -149,6 +153,7 @@ export function buildVista(venueId, terrain = null) {
   });
   const rings = [...(spec.city?.rings ?? [])].sort((a, b) => b.radius - a.radius);
   rings.forEach((ring, index) => group.add(placed(cityRingGeometry(ring, spec.city), hazeMaterial({ haze: ring.haze, peak: 1, floor: spec.city.levelHeight, windows: VISTA.city.windows }), BEHIND_EVERYTHING + ranges.length * 2 + index)));
+  if (textures) buildTown(venueId, plan, textures, walkable).forEach((mesh) => group.add(mesh));
   if (spec.fringe) group.add(fringeMesh(spec.fringe, spec.city));
   return group;
 }

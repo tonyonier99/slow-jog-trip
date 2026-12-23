@@ -3,12 +3,12 @@
  "source": "juniper_src",
  "height": 5.0,
  "triangles": {
-  "bark": 96,
+  "bark": 259,
   "leaves": 720
  },
  "impostor": {
-  "size": 5.2,
-  "bottom": -0.10400000000000001,
+  "size": 5.1245189285278325,
+  "bottom": -0.10249037857055665,
   "views": 8,
   "columns": 4
  },
@@ -17,17 +17,18 @@
   2.7972956619971288,
   0.003546049261782976
  ],
- "reach": 1.317437589306089,
+ "reach": 1.2604718825455556,
  "shadow": {
-  "span": 3.2935939732652226
+  "span": 3.151179706363889
  },
  "bytes": {
-  "bark.jpg": 311829,
-  "bark_nor.jpg": 199931,
-  "impostor.webp": 63864,
-  "impostor_nor.webp": 67344,
-  "leaves.webp": 69246,
-  "shadow.webp": 2138,
-  "mesh.glb": 74016
- }
+  "impostor.webp": 159462,
+  "impostor_mid.webp": 159462,
+  "impostor_nor.webp": 70778,
+  "shadow.webp": 1954,
+  "mesh.glb": 74200
+ },
+ "leaves": "araucaria",
+ "leafNormal": true,
+ "solidBark": true
 }

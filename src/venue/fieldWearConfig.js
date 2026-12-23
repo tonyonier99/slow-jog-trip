@@ -85,11 +85,11 @@ export const GRASS_WEAR = f({
   pathRagged: f({ meters: 0.9, share: 0.45 }),
   paths: f({
     meilun: Object.freeze([path([-24, -34.5], [18, 34], 1.3, 0.55), path([30, -34.5], [44, -6], 1.1, 0.45), path([-58, 3], [-44, 3], 2.2, 0.5)]),
-    fengchia: Object.freeze([path([-28, -34.5], [30, 34.5], 1.2, 0.15), path([46, 34.5], [58, 8], 1.1, 0.12)]),
+    fengchia: Object.freeze([path([-28, -34.5], [30, 34.5], 1.4, 0.16), path([46, 34.5], [58, 8], 1.3, 0.25)]),
   }),
   weeds: f({ from: -2, to: -0.25, meters: 0.32, fine: 0.11, threshold: f([0.5, 0.68]), tint: v3(0.78, 0.98, 0.62), dark: 0.78, flowers: f({ meters: 0.05, from: 0.9, to: 0.96, color: v3(0.86, 0.84, 0.52) }) }),
   flattened: f({ lift: 1.1, tint: v3(1.06, 1.05, 0.92) }),
-  kerbBald: f({ width: 0.55, ragged: 0.3, meters: 0.55, fine: 0.09, depth: f({ meilun: 0.85, fengchia: 0.15 }) }),
+  kerbBald: f({ width: 0.55, ragged: 0.3, meters: 0.55, fine: 0.09, depth: f({ meilun: 0.85, fengchia: 0.5 }) }),
 });
 
 export const KIT_DETAIL = f({

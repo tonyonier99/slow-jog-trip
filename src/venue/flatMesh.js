@@ -7,17 +7,18 @@ export function createFlat(tile = 1) {
   const positions = [];
   const uvs = [];
   const acrosses = [];
-  const corner = ({ at: [x, z], across }, lift) => {
+  const corner = ({ at: [x, z], across, spot = [x, z] }, lift) => {
     positions.push(x, lift, z);
-    uvs.push(x / tile, z / tile);
+    uvs.push(spot[0] / tile, spot[1] / tile);
     acrosses.push(across[0], across[1], across[2]);
   };
   const plain = (at) => ({ at, across: NO_WIDTH });
   const triangle = (a, b, c, lift) => (cross(a.at, b.at, c.at) < 0 ? [a, b, c] : [a, c, b]).forEach((point) => corner(point, lift));
   const flat = {
-    quad(corners, lift) {
+    // spots：四個角的鋪面座標（公尺），見 docs/技術規範.md 第 9 節第 220 條「順著路的鋪面」；沒給用世界座標。
+    quad(corners, lift, spots = corners) {
       const across = acrossOf(corners);
-      const [a, b, c, d] = corners.map((at, index) => ({ at, across: across[index] }));
+      const [a, b, c, d] = corners.map((at, index) => ({ at, across: across[index], spot: spots[index] }));
       triangle(a, b, c, lift);
       triangle(a, c, d, lift);
       return flat;

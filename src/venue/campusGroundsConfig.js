@@ -1,9 +1,9 @@
+import { NORTH_LETTERS } from "./northSideConfig.js";
 import { zhongqinCrownSite, zhongqinGroundSite } from "./zhongqinGrounds.js";
 import { scienceHedges } from "./scienceEntry.js";
 import { RENYAN_DAIS, RENYAN_PLAZA_DRESS } from "./campusPlazaConfig.js";
 import { liftHeight, RAMP_RAIL_BARS } from "../city/campusMassConfig.js";
 import { XUESI_EDGING } from "./campusEdgingConfig.js";
-import { WEST_GATE } from "./westGateConfig.js";
 import { RENYAN_FRONT } from "./renyanFrontConfig.js";
 import { eecsGroundSite } from "./eecsGrounds.js";
 import { archLangSite } from "./archLangGrounds.js";
@@ -18,6 +18,7 @@ import { civilBedSite, civilGroundSite } from "./civilHall.js";
 import { xuesiStairsSite } from "./xuesiStairs.js";
 import { gardenSites } from "./lakeGardenConfig.js";
 import { libraryGroundSite } from "./libraryGroundsConfig.js";
+import { lawnParkSites } from "./lawnPark.js";
 import { MOS_SIDE_LOOK, MOS_SIDE_SHADELESS } from "./mosSideLooks.js";
 // 見 docs/技術規範.md 第 9 節第 145 條「學思樓字牆」：直書樓名掛在東面實牆約七成高。
 const XUESI_NAME_LIFT = 17.7;
@@ -75,6 +76,9 @@ export const GROUND_LOOK = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 159 條「草坪土徑硬邊」：踩禿的草帶原本是淺黃綠、邊緣一圈硬多邊形；改成接近草色的乾草綠、土色壓暗。
   wornSoft: look(0x9ea06a, 0.95, null, { texture: "grass_006", meters: 2.5, gain: 0.95 }),
   troddenSoft: look(0x8c7c60, 0.95, null, { texture: "sand_01", meters: 2.2, gain: 0.8 }),
+  // 見 docs/技術規範.md 第 9 節第 199 條「零件」。
+  parkSlab: look(0xf4f2ec, 0.85, null, { texture: "granite_tile_04", meters: 1.7, gain: 1.9 }),
+  dryLawn: look(0xada778, 0.95, null, { texture: "grass_006", meters: 2.4, gain: 1.0 }),
   mosaicLight: look(0xc4c3be, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.3 }),
   mosaicDark: look(0x6b6a67, 0.8, null, { texture: "granite_tile_04", meters: 0.9, gain: 1.0, flat: true }),
   darkPost: look(0x262729, 0.45, "metal", { metalness: 0.4 }),
@@ -110,7 +114,7 @@ export const LAKE_DRESS = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 151 條「岸邊草叢」：葉片寬 14～24 公分像寬板，收細到 5～9 公分、葉數 5 → 8；葉色另用 reed（推測）。
   shoreTufts: Object.freeze({ every: 1.3, keep: 0.55, out: Object.freeze([0.25, 0.7]), height: Object.freeze([0.8, 1.4]), radius: Object.freeze([0.025, 0.045]), blades: 8, lean: 0.35, spread: 0.22, run: 3, gaps: 0.45, sides: 3, material: "reed", salt: 91000 }),
   lawnRocks: Object.freeze({ squash: 0.5, rough: 0.28, above: 0.55, segments: Object.freeze([11, 7]), material: "granite", salt: 81000 }),
-  lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76]), Object.freeze([32, 238]), Object.freeze([44, 244.5]), Object.freeze([36.5, 249])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
+  lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76]), Object.freeze([36.5, 241.5]), Object.freeze([44, 244.5]), Object.freeze([38, 249])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
 });
 
 // 見 docs/技術規範.md 第 9 節第 181 條「岸邊水草」：B20、B49、B76 學思湖東段水道兩岸與西側小池沒有水草。
@@ -178,8 +182,8 @@ const letters = (spec) => Object.freeze({ font: LETTER_FONT, roughness: 0.4, met
 export const SIGN_LETTERS = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 168 條「西門」：A08 碑上「大學」是靠近頂端、刻進石面的深色字（原本金色在中段）。
   // 見 docs/技術規範.md 第 9 節第 172 條「方尖碑」。
-  pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([0.95, 4.4]), lift: 10.4, across: 0, gap: 0.015, ink: 0x4d443a }),
-  slowRoad: letters({ text: "慢", upright: true, rtl: false, size: Object.freeze([2.0, 2.0]), lift: 0, across: 0, gap: 0, ink: 0xf0f0ea, font: SIGN_FONT, roughness: 0.85, metalness: 0 }),
+  // 見 docs/技術規範.md 第 9 節第 205 條「方尖碑」「轉角店面」。
+  pylonName: letters({ text: "逢甲大學", upright: true, rtl: false, size: Object.freeze([1.5, 9.4]), lift: 12.7, across: 0, gap: 0.015, ink: 0x8a6f60, roughness: 0.9, metalness: 0, letterFill: 0.6 }),
   wallName: letters({ text: "人言大樓", upright: false, rtl: true, size: Object.freeze([4.43, 0.66]), lift: 0.925, across: 0, gap: 0.01, ink: 0xb89048 }),
   qiuName: letters({ text: "丘逢甲先生紀念館", upright: false, rtl: true, size: Object.freeze([9.4, 0.72]), lift: QIU_SIGN.lift, across: 0, gap: 0.025, ink: 0x8a744a, ground: 0xb9b7b2, roughness: 0.6, metalness: 0 }),
   adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([3.8, 0.85]), lift: 12.1, across: 0, gap: 0.03, ink: 0xc79a3c }),
@@ -190,9 +194,8 @@ export const SIGN_LETTERS = Object.freeze({
   parkGate: letters({ text: "出口 Exit　入口 Entrance", panels: true, upright: false, rtl: false, size: Object.freeze([5.4, 0.42]), lift: 2.85, across: 0, gap: 0.01, ink: 0x1b1b1b, ground: 0xe2b72e, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   parkName: letters({ text: "體育館停車場", upright: true, rtl: false, size: Object.freeze([0.6, 2.4]), lift: 1.75, across: 5.2, gap: 0.01, ink: 0x1f4f8f, ground: 0xf2f1ec, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   xuesiName: letters({ text: "學思樓", upright: true, rtl: false, size: Object.freeze([1.15, 4.0]), lift: XUESI_NAME_LIFT, across: 0, gap: 0.02, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
-  // 見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：字移到南段臨文華路的牆、雨遮下方（A22、G1）；路面「文華」白字（A24）。
+  // 見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：字移到南段臨文華路的牆、雨遮下方（A22、G1）。
   wenhwaName: letters({ text: "FCU Wenhwa Innovation Center", upright: false, rtl: false, size: Object.freeze([6.4, 0.5]), lift: 8.55, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
-  wenhwaRoad: letters({ text: "文華", upright: true, rtl: true, size: Object.freeze([1.7, 4.6]), lift: 0, across: 0, gap: 0, ink: 0xf0f0ea, font: SIGN_FONT, roughness: 0.85, metalness: 0 }),
   bizName: letters({ text: "商學大樓", upright: false, rtl: false, size: Object.freeze([4.0, 0.75]), lift: BIZ_NAME_LIFT, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   // 見 docs/技術規範.md 第 9 節第 186 條「入口」：B11 門旁木板直書。
   eeName: letters({ text: "資訊電機館", upright: true, rtl: false, size: Object.freeze([0.42, 1.85]), lift: 3.0, across: 0, gap: 0.01, ink: NAME_INK, metalness: NAME_METAL }),
@@ -201,6 +204,10 @@ export const SIGN_LETTERS = Object.freeze({
   langName: letters({ text: "語文大樓", upright: false, rtl: false, size: Object.freeze([2.2, 0.46]), lift: 3.62, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   engName: letters({ text: "工學館", upright: false, rtl: false, size: Object.freeze([3.0, 0.62]), lift: 4.87, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.6, 2.5]), lift: 8.2, across: 2.2, gap: 0.015, ink: 0xc09a4e }),
+  // 見 docs/技術規範.md 第 9 節第 206 條「西北角」「智慧創新港」。
+  northName: letters(NORTH_LETTERS.northName),
+  northRoad: letters(NORTH_LETTERS.northRoad),
+  northInno: letters(NORTH_LETTERS.northInno),
 });
 
 // 見 docs/技術規範.md 第 9 節第 76 條；尺寸是派工定的推測值（照片 r05 目測）。
@@ -260,7 +267,7 @@ export const FLOOD_LAMP = Object.freeze({ size: Object.freeze([0.42, 0.24, 0.2])
 
 export const GROUND_VIEW = Object.freeze({ low: 60 });
 
-export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "sandRock","mosaicLight", "mosaicDark", "paving", "slab", "pebble", "lotus", "trodden", "worn", "troddenSoft", "wornSoft", "grate", "steel", "railSteel", "renyanRail", "yardRed", "mosGlass", "mosRed", "mosGreen", "mosLine", "mosOrange", "mosSign", "mosAsphalt", ...MOS_SIDE_SHADELESS, "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
+export const GROUND_SHADELESS = Object.freeze(["ironBars", "shoreRock", "shoreRockDark", "sandRock","mosaicLight", "mosaicDark", "paving", "slab", "pebble", "lotus", "trodden", "worn", "troddenSoft", "wornSoft", "parkSlab", "dryLawn", "grate", "steel", "railSteel", "renyanRail", "yardRed", "mosGlass", "mosRed", "mosGreen", "mosLine", "mosOrange", "mosSign", "mosAsphalt", ...MOS_SIDE_SHADELESS, "lamp", "litGlass", "roofGlass", "blockGrid", "boardFace", ...Object.keys(SIGN_LETTERS)]);
 
 export const GROUND_LOW_SKIP = Object.freeze(["grate", "blockGrid", "lamp", "mosaicDark"]);
 
@@ -287,10 +294,7 @@ const b54Row = (x, { box, tint }) => ({ line: Object.freeze(B54_PATH.z.map((z) =
 const B54_BEDS = list(...B54_ROWS.flatMap((row) => [b54Row(B54_PATH.west - row.inset, row), b54Row(B54_PATH.east + row.inset, row)]));
 const B54_REACH = Object.freeze([Math.min(...B54_ROWS.map(({ inset, box }) => inset - box.width / 2)), Math.max(...B54_ROWS.map(({ inset, box }) => inset + box.width / 2))]);
 // 見 docs/技術規範.md 第 9 節第 159 條「體育館北面綠籬」：G4 玻璃牆腳一整排修剪綠籬（寬高推測）；第 192 條：停車入口移到西面後補滿，只在 A39 鋼構門廳前斷開。
-const GYM_NORTH_HEDGE = Object.freeze({ box: Object.freeze({ width: 0.9, height: 0.95 }), runs: Object.freeze([Object.freeze([at(-88.5, -107.1), at(-24, -106.4)]), Object.freeze([at(-10.5, -106.4), at(8, -106.2)])]) });
-// 見 docs/技術規範.md 第 9 節第 162 條「文華路臨街綠籬」、第 172 條「文華路東側綠籬」。
-// 見 docs/技術規範.md 第 9 節第 182 條「文華路綠籬」。
-const WENHWA_STREET_HEDGE = Object.freeze({ tint: 0x4e6234, cards: "hedge", box: Object.freeze({ width: 0.9, height: 1.6 }), runs: Object.freeze([Object.freeze([at(-280.6, 40), at(-280.6, 60)]), Object.freeze([at(-280.6, 64.5), at(-280.6, 104)]), Object.freeze([at(-278.4, 116.5), at(-276.25, 204)])]) });
+const GYM_NORTH_HEDGE = Object.freeze({ box: Object.freeze({ width: 1.0, height: 1.4 }), runs: Object.freeze([Object.freeze([at(-88.5, -107.1), at(-24, -106.4)]), Object.freeze([at(-10.5, -106.4), at(8, -106.2)])]) });
 const boxHedgeRun = (box, tint = GREEN_LEAF, cards = null) => (line) => ({ line, box, tint, scale: 1, lift: 0, ...(cards ? { cards } : {}) });
 function boxHedgeSolid(box) {
   const half = box.width / 2 + BOX_HEDGE.shell;
@@ -346,16 +350,16 @@ export const GROUND_SITES = Object.freeze({
     // 見 docs/技術規範.md 第 9 節第 110 條：春雨塘自己一個場地（原本跟學思湖同一個場地，走到春雨塘時看不到它的荷葉與岸邊）。
     {
       view: 75,
-      lakeDress: list({ venue: "fengchia", rings: Object.freeze([2]), spot: at(37.8, 243), pergola: Object.freeze({ from: at(19.5, 229.5), to: at(28.5, 229.5), width: 3 }) }),
+      lakeDress: list({ venue: "fengchia", rings: Object.freeze([2]), spot: at(40.5, 245.5), pergola: Object.freeze({ from: at(19.5, 229.5), to: at(28.5, 229.5), width: 3 }) }),
       stops: Object.freeze([19.5, 22.5, 25.5, 28.5].flatMap((x) => [at(x, 228), at(x, 231)])),
       stepPads: list({ at: at(24, 229.5), yaw: 0, x: Object.freeze([-5.1, 5.1]), z: Object.freeze([-2, 2]), low: 0.15, high: 0.15, steps: 0, lowSide: 1 }),
     },
-    { view: 120, plates: list({ key: "qiuName", at: QIU_SIGN.at, yaw: QIU_SIGN.yaw }), lawnDress: list({ circles: list({ at: at(-86.5, 252.7), radius: 2.3 }), stones: list({ from: at(-98.3, 250.2), to: at(-89.3, 252), count: 7 }), paths: NONE_LIST }), hedges: list({ line: Object.freeze([at(-123.5, 275.1), at(-102.5, 275.1)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-84.5, 275.1), at(-63.5, 275.1)]), scale: 0.75, lift: 0 }) },
+    { view: 120, plates: list({ key: "qiuName", at: QIU_SIGN.at, yaw: QIU_SIGN.yaw }), lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: NONE_LIST }), hedges: list({ line: Object.freeze([at(-123.5, 275.1), at(-102.5, 275.1)]), scale: 0.75, lift: 0 }, { line: Object.freeze([at(-84.5, 275.1), at(-63.5, 275.1)]), scale: 0.75, lift: 0 }) },
     { view: 120, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: list({ line: Object.freeze([at(-100, 27), at(-136, 61), at(-181, 101)]), width: 1.1, seed: 3, look: SOFT_PATH }, { line: Object.freeze([at(-96.5, 80), at(-128, 95), at(-140, 105.5)]), width: 0.9, seed: 41, look: SOFT_PATH }) }) },
     // 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」（B52：草坪上一叢塊石＋一列踏石，位置推測）。
     { view: 110, lawnDress: list({ circles: NONE_LIST, stones: list({ from: at(-144.2, -40.4), to: at(-145.6, -37.4), count: 4 }, { from: at(-151.2, -38.5), to: at(-152.8, -42.2), count: 4 }), paths: NONE_LIST, rocks: list({ at: at(-147.7, -38.4), size: 0.7 }, { at: at(-149.7, -38.3), size: 0.85 }) }) },
     // 見 docs/技術規範.md 第 9 節第 101 條「春雨塘」：疊石跌水那一角（學校新聞照片；位置推測）。
-    { view: 110, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: NONE_LIST, rocks: list({ at: at(25.2, 241.2), size: 0.95 }, { at: at(25.0, 243.0), size: 0.8 }, { at: at(25.6, 239.6), size: 0.7 }, { at: at(24.3, 242.1), size: 1.1 }, { at: at(26.2, 244.3), size: 0.55 }) }) },
+    { view: 110, lawnDress: list({ circles: NONE_LIST, stones: NONE_LIST, paths: NONE_LIST, rocks: list({ at: at(33.6, 243.4), size: 0.95 }, { at: at(33.4, 245.2), size: 0.8 }, { at: at(34.0, 241.8), size: 0.7 }, { at: at(32.7, 244.3), size: 1.1 }, { at: at(34.6, 246.5), size: 0.55 }) }) },
     // 見 docs/技術規範.md 第 9 節第 189 條：門廊與入口的可走面、綠籬、字牌。
     adminGroundSite(),
     // 見 docs/技術規範.md 第 9 節第 187 條：忠勤樓的平台台階、小館、綠籬。
@@ -387,14 +391,15 @@ export const GROUND_SITES = Object.freeze({
     xuesiStairsSite(),
     // 見 docs/技術規範.md 第 9 節第 192 條「草坡」「日式庭園」。
     ...gardenSites(),
+    // 見 docs/技術規範.md 第 9 節第 199 條：草坪石椅、石板、玫瑰花圃、人言磚台與樹冠。
+    ...lawnParkSites(),
     { view: 110, hedges: B54_BEDS, solids: list(b54Solid(-1), b54Solid(1)) },
     { view: 120, pavings: POOL_BANDS },
     boxHedgeSite(GYM_NORTH_HEDGE),
-    boxHedgeSite(WENHWA_STREET_HEDGE),
     // 見 docs/技術規範.md 第 9 節第 142 條「圖書館北面入口」：下段台階兩側花台上的綠籬（花台高 0.75，campusModelConfig.js 的 LIB_STEPS）。
     { view: 110, hedges: list({ line: Object.freeze([at(-45.5, 209.25), at(-38, 209.25)]), scale: 0.6, lift: 0.75 }, { line: Object.freeze([at(-14, 209.25), at(-6.5, 209.25)]), scale: 0.6, lift: 0.75 }) },
     // 見 docs/技術規範.md 第 9 節第 130 條「春雨塘南緣灌木」：B78 往南看池子那一頭是一整片矮灌木，遊戲原本是空草坡（位置推測）。
-    { view: 90, hedges: list({ line: Object.freeze([at(29.5, 255.4), at(38, 254.4), at(47, 253.3)]), scale: 1, lift: 0 }) },
+    { view: 90, hedges: list({ line: Object.freeze([at(34, 255.6), at(40, 254.9), at(48, 254.4)]), scale: 1, lift: 0 }) },
   ),
 });
 
@@ -402,17 +407,13 @@ export const GATE_EXTRAS = Object.freeze({
   fengchia: Object.freeze({
     west: Object.freeze({
       screens: list({ from: at(-255.8, 227), to: at(-255.8, 236.5) }),
-      stones: Object.freeze([at(-271.3, 240.6), at(-271.3, 244.2), at(-271.3, 247.8)]),
-      planters: list({ ring: WEST_GATE.planter }),
       boards: list({ at: at(-243.5, 245.3), yaw: NORTH }),
-      lights: list({ at: at(-269.4, 243.1), y: 2.9 }),
+      lights: list({ at: at(-271.0, 240.6), y: 2.9 }),
     }),
     north: Object.freeze({
-      boxJunctions: list({ at: at(-100.5, -115.6), yaw: 0, size: Object.freeze([12, 7]) }),
-      floods: list({ at: at(-93.5, -107.9), yaw: NORTH, y: 3.35 }),
       lights: list({ at: at(-93.5, -108.6), y: 3.2 }),
       // 見 docs/技術規範.md 第 9 節第 192 條「停車場入口」：r04、r05 在西北戶外樓梯底下、面向校內車道。
-      parkings: list({ at: at(-92.2, -88.8), yaw: WEST }),
+      parkings: list({ at: at(-92.2, -85.3), yaw: WEST }),
     }),
   }),
   meilun: Object.freeze({

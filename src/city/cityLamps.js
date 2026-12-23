@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CITY, CITY_LIGHTS, FURNITURE } from "./cityConfig.js";
-import { groundAt } from "./groundHeight.js";
+import { groundActive, groundAt } from "./groundHeight.js";
 
 const cellOf = (value) => Math.floor(value / CITY_LIGHTS.cell);
 
@@ -47,9 +47,31 @@ function aimedLights() {
   return { group, lights, intensity, place };
 }
 
+// 見 docs/技術規範.md 第 9 節第 155 條「D01、D09 路燈」：雙臂燈是同一點擺兩盞，光源只算一個，否則最近幾盞的名額被同一支桿子佔掉。
+const onePerPole = (lamps) => lamps.filter(({ x, z }, index) => lamps.findIndex((other) => Math.hypot(other.x - x, other.z - z) < CITY_LIGHTS.samePole) === index);
+
+// 燈頭底面：只在路燈亮的時段看得到，全部合成一次繪製。
+function lampLenses(glows) {
+  const heads = glows.flatMap(({ heads: list = [] }) => list);
+  if (heads.length === 0) return null;
+  const { size, color } = CITY_LIGHTS.lens;
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color }), heads.length);
+  const pose = new THREE.Object3D();
+  heads.forEach(({ x, y, z, yaw, scale = [1, 1, 1] }, index) => {
+    // 有地形的地點，整批零件之後會一起貼到地面上，這裡再加一次就浮起來。
+    pose.position.set(x, y + (groundActive() ? 0 : groundAt(x, z)), z);
+    pose.rotation.set(0, yaw, 0);
+    pose.scale.set(...scale);
+    pose.updateMatrix();
+    mesh.setMatrixAt(index, pose.matrix);
+  });
+  mesh.computeBoundingSphere();
+  return mesh;
+}
+
 export function createCityLamps(lamps, glows, floodPoles) {
   const poleTop = (CITY.lampHeight ?? FURNITURE.lampHeight) - CITY_LIGHTS.lampDrop;
-  const street = [...lamps.map(({ x, z }) => ({ x, z, y: poleTop, share: 1 })), ...glows];
+  const street = [...onePerPole(lamps).map(({ x, z }) => ({ x, z, y: poleTop, share: 1 })), ...glows];
   const extras = new Map();
   const looks = { round: roundLights(), aimed: aimedLights() };
   const fillCells = () => {
@@ -61,6 +83,8 @@ export function createCityLamps(lamps, glows, floodPoles) {
   const group = new THREE.Group();
   group.visible = false;
   group.add(looks.round.group, looks.aimed.group);
+  const lenses = lampLenses(glows);
+  if (lenses) group.add(lenses);
 
   let look = looks.round;
   let aimedAt = null;

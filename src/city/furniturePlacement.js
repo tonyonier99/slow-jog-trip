@@ -1,3 +1,4 @@
+import { respecied } from "./treeSpecies.js";
 import { CITY, CITY_LIGHTS, FURNITURE, OBSTACLES, PARKS, POLES } from "./cityConfig.js";
 import { pondRingsOf } from "./pondConfig.js";
 import { QUALITY } from "../quality.js";
@@ -128,9 +129,14 @@ function treePlacements(plan, probe) {
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
   const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim, leaf, free, boxed }) => ({ at, scale, ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
-    .map(({ at: [x, z], scale, squash, dim, leaf, look, free, boxed }, index) => ({ x, z, ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...shadeOf(dim ?? regionDim(x, z)), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
+    .map((spec, order) => ({ ...spec, index: seedOf(order) }))
+    .map(({ at: [x, z], scale, squash, dim, leaf, look, free, boxed, index }) => ({ x, z, ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...shadeOf(dim ?? regionDim(x, z)), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
+    .map(respecied)
     .filter(({ x, z, free, boxed }) => (boxed || !probe.inBuilding(x, z)) && (free || (!probe.inCarriageway(x, z) && !inBare(x, z))) && !probe.inWater(x, z) && !inPond(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
+
+// 見 docs/技術規範.md 第 9 節第 199 條「樹的方向」：CITY.treeSeedShifts 從第 from 棵起把序號加上 add，圖資樹增減時後面每棵樹的大小與方向不變；沒設照舊。
+const seedOf = (order) => (CITY.treeSeedShifts ?? []).reduce((sum, { from, add }) => (order >= from ? sum + add : sum), order);
 
 const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });
 
@@ -169,9 +175,19 @@ const poleFree = (x, z) => (CITY.poleFree ?? []).some(([x0, z0, x1, z1]) => x > 
 // CITY.poleRoads：只在這些路名立電桿；CITY.poleSides：指定某條路的電桿在哪一側（見 docs/技術規範.md 第 9 節第 103 條）；沒設定就照舊。
 const poleRoad = (road) => POLES.classes.includes(road.class) && (!CITY.poleRoads || CITY.poleRoads.includes(road.name));
 
+// CITY.poleLines：見 docs/技術規範.md 第 9 節第 222 條「電線桿」：這條路的電桿一根一根列（照片看得到位置），slots 是這一排多掛的電線；沒設定照舊。
+function linePoles({ points, slots }) {
+  return points.map(([x, z], index) => {
+    const [from, to] = index > 0 ? [points[index - 1], points[index]] : [points[0], points[1]];
+    return { x, z, yaw: yawOf([to[0] - from[0], to[1] - from[1]]), transformer: false, slots };
+  });
+}
+
 function polePlacements(plan, probe) {
   if (!CITY.poles || (QUALITY.id === "low" && CITY.polesLow === false)) return { poles: [], wires: [] };
-  const runs = plan.roads.map((road, index) => (poleRoad(road) ? polesAlong(road, index, probe) : []));
+  const listed = CITY.poleLines ?? [];
+  const auto = plan.roads.map((road, index) => (poleRoad(road) && !listed.some(({ road: name }) => name === road.name) ? polesAlong(road, index, probe) : []));
+  const runs = [...auto, ...listed.map(linePoles)];
   const wires = runs.flatMap((run) => run.slice(1).map((pole, at) => [run[at], pole])).filter(([from, to]) => Math.hypot(to.x - from.x, to.z - from.z) <= POLES.maxSpan);
   return { poles: runs.flat(), wires };
 }

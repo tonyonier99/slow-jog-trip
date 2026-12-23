@@ -171,6 +171,7 @@ body[data-panel] #boot-spinner,
   transform: translate(-50%, -50%);
 }
 
+#tier-note { position: fixed; top: 34px; left: 12px; z-index: 30; margin: 0; padding: 4px 8px; font-size: 12px; white-space: pre-line; color: var(--label); background: rgba(0, 0, 0, 0.45); border-radius: 8px; pointer-events: none; }
 #hint { position: fixed; top: var(--gap); left: 0; right: 0; margin: 0; text-align: center; font-size: 12px; color: var(--label-2); text-shadow: 0 1px 3px #000; }
 
 .panel {
@@ -247,6 +248,7 @@ body[data-panel] #boot-spinner,
 .ticket:disabled .caption { color: var(--label-3); }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); gap: 2px; padding: 2px; background: var(--fill); border-radius: 9px; }
+#quality-choices,
 #tempo-choices { grid-template-columns: repeat(5, 1fr); }
 .choices button {
   padding: 6px 8px;
@@ -347,7 +349,10 @@ body[data-panel="countdown"] #stats { visibility: hidden; }
   background: #efece6;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
-#minimap-map { position: absolute; top: 50%; left: 50%; max-width: none; transform-origin: 0 0; }
+#minimap-map, #minimap-route { position: absolute; top: 50%; left: 50%; max-width: none; transform-origin: 0 0; }
+#minimap-route polygon { fill: none; stroke-linejoin: round; }
+#minimap-route .route-edge { stroke: #fff; stroke-width: 6; }
+#minimap-route .route-line { stroke: var(--tint); stroke-width: 3; }
 #minimap-arrow {
   position: absolute;
   top: 50%;

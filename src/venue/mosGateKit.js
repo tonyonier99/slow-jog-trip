@@ -9,6 +9,7 @@ export const HALF = M.gap / 2;
 export const PLAZA_TOP = M.steps.rise * M.steps.count;
 export const INNER_TOP = PLAZA_TOP + M.inner.rise * M.inner.count;
 export const STREET_SPAN = Object.freeze([M.street, M.south]);
+export const STEP_SPAN = Object.freeze([M.steps.left, M.south]);
 export const STEPS_END = M.steps.from + M.steps.count * M.steps.run;
 
 const UP = new THREE.Vector3(0, 1, 0);

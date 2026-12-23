@@ -39,16 +39,15 @@ export const VISTAS = Object.freeze({
     ]),
     city: Object.freeze({
       rings: Object.freeze([
-        Object.freeze({ from: 168, to: 420, radius: 355, levels: Object.freeze([2, 6]), lean: 1.8, width: Object.freeze([10, 26]), depth: 12, gap: Object.freeze([1, 9]), haze: 0.3, seed: 41, color: 0xb4b6b1, crown: Object.freeze({ share: 0.25, shrink: 0.5, levels: Object.freeze([1, 1]) }) }),
       ]),
       levelHeight: 3.1,
       tones: Object.freeze([1, 0.92, 1.06, 0.86, 0.97]),
     }),
     fringe: Object.freeze({
       rows: Object.freeze([
-        Object.freeze({ from: at(-350, -350), to: at(350, -350), cuts: Object.freeze([-348, -297, -245.3, -222.8, -140.5, -86.2, -31.7, 5.1, 55, 96.5, 145.2, 163.8, 182.3, 283.1, 322.5]) }),
-        Object.freeze({ from: at(-350, -60), to: at(-350, -350), cuts: Object.freeze([-84.1, -114.5, -270.8, -301.7]) }),
-        Object.freeze({ from: at(140, -385), to: at(192, -385), cuts: Object.freeze([]) }),
+        Object.freeze({ from: at(-350, -350), to: at(350, -350), cuts: Object.freeze([-348, at(-297, 0.15), at(-245.3, 0.71), at(-222.8, -1.44), at(-140.5, 0.78), at(-86.2, -1.31), at(-31.7, 0.77), at(5.1, 0.8), at(55, 0.77), at(96.5, 0.8), 145.2, 163.8, 182.3, at(283.1, 0.82), 322.5]) }),
+        Object.freeze({ from: at(-350, -60), to: at(-350, -350), cuts: Object.freeze([at(-84.1, 1.33), at(-114.5, -0.32), -270.8, at(-301.7, -0.16)]) }),
+        Object.freeze({ from: at(140, -385), to: at(192, -385), cuts: Object.freeze([at(125, 0.8)]) }),
       ]),
       layers: Object.freeze([
         Object.freeze({ offset: 12, cut: 5, depth: 12, asBuildings: true, levels: Object.freeze([2, 5]), lean: 1.4, width: Object.freeze([7, 16]), gap: Object.freeze([0.4, 2.5]), seed: 61, color: 0xb9b4a8, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 1]) }) }),
@@ -61,13 +60,11 @@ export const VISTAS = Object.freeze({
   }),
   fengchia: Object.freeze({
     ranges: Object.freeze([
-      range({ from: 40, to: 150, radius: 575, depth: 20, height: Object.freeze([0.025, 0.05]), crestMeters: 160, color: 0x6a7f78, haze: 0.72, seed: 5, clouds: false }),
+      range({ from: 40, to: 150, radius: 575, depth: 20, height: Object.freeze([0.025, 0.05]), crestMeters: 160, color: 0x6a7f78, haze: 0.72, seed: 5, clouds: false, lite: Object.freeze({ rows: 3, stepDeg: 1 }) }),
     ]),
     city: Object.freeze({
+      // 見第 215 條「天際線」：三圈跟著鏡頭走的方塊換成 vistaTownConfig.js 的街廓。
       rings: Object.freeze([
-        Object.freeze({ radius: 440, levels: Object.freeze([2, 7]), lean: 2, width: Object.freeze([8, 22]), depth: 14, gap: Object.freeze([2, 10]), haze: 0.3, seed: 7, color: 0xb2b1aa, crown: Object.freeze({ share: 0.3, shrink: 0.55, levels: Object.freeze([1, 2]) }) }),
-        Object.freeze({ radius: 505, levels: Object.freeze([3, 11]), lean: 2.4, width: Object.freeze([10, 26]), depth: 16, gap: Object.freeze([2, 12]), haze: 0.42, seed: 19, color: 0xa9abaa, crown: Object.freeze({ share: 0.3, shrink: 0.6, levels: Object.freeze([1, 3]) }) }),
-        Object.freeze({ radius: 570, levels: Object.freeze([5, 17]), lean: 2.8, width: Object.freeze([10, 22]), depth: 14, gap: Object.freeze([8, 34]), haze: 0.54, seed: 31, color: 0xa3a8ac }),
       ]),
       levelHeight: 3.1,
       tones: Object.freeze([1, 0.8, 1.14, 0.7, 0.94, 1.08, 0.86, 1.2]),

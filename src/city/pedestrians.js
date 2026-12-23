@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { AVATAR, PEDESTRIANS } from "../config.js";
 import { loadCharacter, spawn } from "../people/character.js";
 import { catchUp, farBodyFor, placeBody } from "../people/farBody.js";
+import { enroll } from "../people/crowdStrain.js";
 import { randomWear } from "../people/tint.js";
 import { distanceToSegment, segmentsOf } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
-import { groundAt } from "./groundHeight.js";
+import { footingAt } from "./groundHeight.js";
 import { CITY } from "./cityConfig.js";
 import { QUALITY } from "../quality.js";
 
@@ -49,6 +50,7 @@ function createWalker(character, group) {
   const wear = randomWear(character.entry, Math.random);
   const model = spawn(character, wear);
   const look = farBodyFor(model, character, wear);
+  enroll(model);
   const mixer = new THREE.AnimationMixer(model);
   const pace = PEDESTRIANS.pace[0] + Math.random() * (PEDESTRIANS.pace[1] - PEDESTRIANS.pace[0]);
   const action = mixer.clipAction(character.clip(AVATAR.clips.walk.clip));
@@ -62,7 +64,7 @@ function createWalker(character, group) {
 
 // CITY.pedestrianShadow：這張圖路人投影只到多近（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEDESTRIANS。
 // CITY.pedestrianCount：這張圖各畫質的路人數（見 docs/技術規範.md 第 9 節第 111 條）；沒設定照 CROWD.count（第 115 條）。
-const WALKER_COUNT = CITY.pedestrianCount?.[QUALITY.id] ?? CROWD.count;
+const WALKER_COUNT = Math.ceil((CITY.pedestrianCount?.[QUALITY.id] ?? CROWD.count) * QUALITY.walkers);
 const SHADOW = Object.freeze({ within: CITY.pedestrianShadow?.within ?? PEDESTRIANS.shadowWithin, behind: CITY.pedestrianShadow?.behind ?? PEDESTRIANS.shadowBehind });
 
 function castsShadow(model, player) {
@@ -85,7 +87,7 @@ function stepped(walker, ways, player, probe, dt, sight) {
   if (!current) return { ...walker, route: null };
   const route = advanced(current, pace, dt);
   const [x, z] = [route.from[0] + route.dir[0] * route.at, route.from[1] + route.dir[1] * route.at];
-  model.position.set(x, groundAt(x, z), z);
+  model.position.set(x, footingAt(x, z), z);
   model.rotation.y = Math.atan2(route.dir[0] * route.heading, route.dir[1] * route.heading);
   const seen = placeBody(walker.look, model, sight, castsShadow(model, player));
   return { ...walker, route, owed: catchUp(mixer, walker.owed + dt, seen) };

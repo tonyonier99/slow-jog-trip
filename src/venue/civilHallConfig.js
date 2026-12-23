@@ -16,7 +16,7 @@ export const CIVIL_WALK = f({
   wall: f({ x: pair(-262, -222.7), z: pair(-29.35, -29.15), heights: list(pair(-262, 0.95), pair(-243, 0.95), pair(-238, 0.6), pair(-222.7, 0.6)), soil: 0.12 }),
   back: pair(-29.15, -26.8),
   fence: f({ x: pair(-258.6, -222.6), z: -27.45, y: pair(0.35, 2.85), slats: 13, slat: 0.145, thick: 0.05, post: 0.1, every: 2.4 }),
-  flowers: f({ beds: list(f({ x: pair(-261, -249.4), z: pair(-37.6, -35.95), count: 110 }), f({ x: pair(-261, -245.6), z: pair(-30.45, -29.5), count: 90 })), y: pair(0.5, 0.68), size: pair(0.07, 0.15), look: "mosRed" }),
+  flowers: list(f({ x: pair(-261, -249.4), z: pair(-36.85, -36.1) }), f({ x: pair(-261, -245.6), z: pair(-30.3, -29.7) })),
 });
 
 const CIVIL_LEAF = 0xdfe8c4;

@@ -123,6 +123,8 @@ export const WEATHER = Object.freeze({
   shape: Object.freeze({ bleach: Object.freeze([0.25, 0.85]), bleachLift: 1.06, sideShare: 0.55, edgeMeters: 0.45, edgeShare: 0.6, mask: Object.freeze([0.4, 0.8]), run: Object.freeze([0.5, 0.85]), dustMeters: 0.8, dirtRough: 0.25 }),
   looks: Object.freeze({
     concrete: "masonry",
+    fcuStep: "masonry",
+    fcuRise: "masonry",
     terrace: "seat",
     terraceShade: "seat",
     brick: "masonry",

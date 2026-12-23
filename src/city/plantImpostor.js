@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { injectAfter, injectInstead } from "../shaderInject.js";
-import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, leafGlow } from "./leafLight.js";
+import { LEAF_LIGHT_HEAD, LEAF_TINT, LEAF_WORLD, crownScatterFor, leafGlow } from "./leafLight.js";
 import { FAR_ONLY, PLANT_BAYER, PLANT_LEAF_COLOR, PLANT_ORIGIN, leafSheen } from "./plantMaterials.js";
+import { SWAP_HEAD, SWAP_UNIFORMS, swapFade } from "./plantSwap.js";
 import { PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
 import { QUALITY } from "../quality.js";
 
@@ -46,7 +47,7 @@ vPlantUvA = plantTile(plantFrame, plantCorner);
 vPlantUvB = plantTile(plantFrame + 1.0, plantCorner);
 vec3 transformed = vec3(plantLook.y, 0.0, -plantLook.x) * plantCorner.x * plantShape.x + vec3(0.0, plantShape.y + plantCorner.y * plantShape.x, 0.0);
 vPlantBasis = mat3(viewMatrix * plantPlace);
-vPlantFade = smoothstep(${f(band[0])}, ${f(band[1])}, distance(plantPlace[3].xyz, cameraPosition));
+${swapFade("vPlantFade", "plantPlace[3].xz", band.range)}
 ${BARK ? "vPlantCard = vec2(plantCorner.x * plantShape.x, plantShape.y + plantCorner.y * plantShape.x);" : ""}
 ${LEAF_WORLD}`;
 }
@@ -141,14 +142,14 @@ function fragment(source, count) {
   const faded = injectAfter(head, "#include <clipping_planes_fragment>", FAR_ONLY);
   const sampled = injectInstead(injectInstead(faded, "#include <map_fragment>", SAMPLE), "#include <color_fragment>", TINT);
   const dull = injectAfter(sampled, "#include <lights_physical_fragment>", leafSheen("plantLeaf"));
-  const lit = injectAfter(dull, "#include <lights_fragment_end>", leafGlow(`plantLeaf * ${f(PLANT_LOOK.leafGlow)}`));
+  const lit = injectAfter(dull, "#include <lights_fragment_end>", `${leafGlow(`plantLeaf * ${f(PLANT_LOOK.leafGlow)}`)}\n${crownScatterFor("plantLeaf")}`);
   return injectAfter(lit, "#include <normal_fragment_begin>", "normal = normalize(vPlantBasis * (plantNormal.xyz * 2.0 - 1.0));");
 }
 
 let sharedBark = null;
 function barkTexture() {
   if (sharedBark) return sharedBark;
-  const url = `assets/textures/${QUALITY.textures.folder}/${BARK.texture}_diff.jpg`;
+  const url = `assets/textures/${QUALITY.textures.folder}/${BARK.texture}_diff.webp`;
   sharedBark = new THREE.TextureLoader().load(url, undefined, undefined, () => { throw new Error(`貼片樹皮貼圖載入失敗：${url}`); });
   sharedBark.colorSpace = THREE.SRGBColorSpace;
   sharedBark.wrapS = sharedBark.wrapT = THREE.RepeatWrapping;
@@ -162,10 +163,11 @@ export function impostorMaterial(kits, band) {
   const textures = BARK ? [...own, ["uPlantBark", { value: barkTexture() }]] : own;
   material.onBeforeCompile = (shader) => {
     textures.forEach(([name, uniform]) => { shader.uniforms[name] = uniform; });
-    shader.vertexShader = injectInstead(injectAfter(shader.vertexShader, "#include <common>", vertexHead(kits, layout)), "#include <begin_vertex>", billboard(layout.views, kits.length, band));
+    Object.assign(shader.uniforms, SWAP_UNIFORMS);
+    shader.vertexShader = injectInstead(injectAfter(shader.vertexShader, "#include <common>", `${SWAP_HEAD}\n${vertexHead(kits, layout)}`), "#include <begin_vertex>", billboard(layout.views, kits.length, band));
     shader.fragmentShader = fragment(shader.fragmentShader, kits.length);
   };
-  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}${SOFT?.detail ? "-grain" : ""}${BARK ? "-bark" : ""}-${kits.map(({ id }) => id).join("-")}-${band.join("-")}`;
+  material.customProgramCacheKey = () => `plant-impostor${SOFT ? "-soft" : ""}${SOFT?.detail ? "-grain" : ""}${BARK ? "-bark" : ""}-${kits.map(({ id }) => id).join("-")}-${band.id}`;
   return material;
 }
 

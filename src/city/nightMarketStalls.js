@@ -5,7 +5,7 @@ import { hash } from "./planMath.js";
 
 const FULL = QUALITY.id === "high";
 
-// 規則見 docs/技術規範.md 第 9 節第 60 條（攤車、帆布棚、桌椅、衣架、瓦斯桶都是頂點色方塊，併成一個網格）。
+// 規則見 docs/技術規範.md 第 9 節第 60、201 條（攤車、帆布棚、桌椅、衣架、瓦斯桶都是頂點色方塊，併成一個網格）。
 const tone = (hex) => new THREE.Color(hex);
 const pickTone = (list, salt, key) => tone(list[Math.floor(hash(salt, key) * list.length)]);
 
@@ -63,6 +63,8 @@ function pushCart(parts, frame, spot, look, open) {
   pushBox(parts.body, frame, [-half, half], [cart.leg, cart.body], [-deep, deep], tone(cart.steel));
   pushLegs(parts.body, frame, cart.length, cart.depth, cart.leg, tone(cart.steel).multiplyScalar(0.5));
   pushCylinder(parts.body, frame, [half + gas.at[0], -deep + gas.at[1]], gas.radius, [0, gas.height], gas.sides, pickTone(gas.colors, spot.salt, 211));
+  const { skirt } = look.stall;
+  parts.write({ frame, s: [-half + skirt.inset, half - skirt.inset], y: skirt.y, t: deep + skirt.proud, ...parts.signs.pick("small", spot.salt + 11), lit: 0 });
   if (!open) {
     pushBox(parts.body, frame, [-half - 0.03, half + 0.03], [cart.body - 0.05, cart.body + cart.case], [-deep - 0.03, deep + 0.03], tone(cart.cover));
     return;
@@ -73,7 +75,7 @@ function pushCart(parts, frame, spot, look, open) {
   pushBox(parts.body, frame, [-half - 0.15, half + 0.15], [cart.roof - 0.04, cart.roof], [-deep - 0.1, deep + 0.38], tone(cart.roofColor));
   pushBulbs(parts.glow, frame, [-half, half], cart.roof - bulb.drop, deep + 0.3, bulb);
   pushBox(parts.body, frame, [-half - 0.05, half + 0.05], [cart.sign[0] - 0.03, cart.sign[1] + 0.03], [deep + 0.33, deep + 0.38], tone(look.stall.colors.signBack));
-  parts.write({ frame, s: [-half, half], y: cart.sign, t: deep + 0.39, ...parts.label(spot, false) });
+  parts.write({ frame, s: [-half, half], y: cart.sign, t: deep + 0.39, ...parts.signs.pick("small", spot.salt) });
 }
 
 function pushTarp(buffers, frame, tent, salt) {
@@ -110,7 +112,7 @@ function pushTent(parts, frame, spot, look, open) {
   pushBulbs(parts.glow, frame, [-half, half], tent.eave - bulb.drop - 0.2, deep + 0.05, bulb);
   pushBox(parts.glow, frame, [-half * 0.7, half * 0.7], [tent.ridge - 0.42, tent.ridge - 0.38], [-deep * 0.6, -deep * 0.2], tone(tent.lamp));
   pushBulbs(parts.glow, frame, [-half * 0.6, half * 0.6], (tent.eave + tent.ridge) / 2 - 0.25, 0, bulb);
-  parts.write({ frame, s: [-half + 0.1, half - 0.1], y: tent.sign, t: deep + 0.17, ...parts.label(spot, false) });
+  parts.write({ frame, s: [-half + 0.1, half - 0.1], y: tent.sign, t: deep + 0.17, ...parts.signs.pick("small", spot.salt) });
 }
 
 function pushTableSet(parts, frame, spot, look, open) {
@@ -145,7 +147,7 @@ function pushRack(parts, frame, spot, look, open) {
 function pushHanging(parts, frame, spot, look) {
   const { hanging } = look.signs;
   const along = (hash(spot.salt, 252) < 0.5 ? -1 : 1) * hanging.along;
-  parts.write({ frame, s: along, y: [hanging.low, hanging.high], t: [hanging.out - hanging.width / 2, hanging.out + hanging.width / 2], thick: 0.04, ...parts.label({ salt: spot.salt + 3 }, false) });
+  parts.write({ frame, s: along, y: [hanging.low, hanging.high], t: [hanging.out - hanging.width / 2, hanging.out + hanging.width / 2], thick: 0.04, ...parts.signs.pick("small", spot.salt + 3) });
 }
 
 function pushStandSign(parts, frame, spot, look) {
@@ -155,7 +157,7 @@ function pushStandSign(parts, frame, spot, look) {
   const sign = { origin: [frame.origin[0] + frame.out[0] * ahead + frame.along[0] * side, frame.origin[1] + frame.out[1] * ahead + frame.along[1] * side], along: frame.along, out: frame.out };
   const half = standSign.width / 2;
   pushBox(parts.body, sign, [-half - 0.03, half + 0.03], [standSign.foot - 0.03, standSign.foot + standSign.height + 0.03], [-0.03, 0.03], tone(look.stall.colors.signBack));
-  parts.write({ frame: sign, s: [-half, half], y: [standSign.foot, standSign.foot + standSign.height], t: 0.035, ...parts.label(spot, true) });
+  parts.write({ frame: sign, s: [-half, half], y: [standSign.foot, standSign.foot + standSign.height], t: 0.035, ...parts.signs.pick("menus", spot.salt) });
 }
 
 const BUILDERS = Object.freeze({ cart: pushCart, tent: pushTent, table: pushTableSet, rack: pushRack });

@@ -67,8 +67,8 @@ function flower(context, random, centre, radius, colors) {
   context.fill();
 }
 
-function flowerRow(context, random, [left, top, width, height], names) {
-  const [low, high] = SEAT_MOSAIC.flower.radius;
+function flowerRow(context, random, look, [left, top, width, height], names) {
+  const [low, high] = look.flower.radius;
   names.forEach((name, index) => {
     const share = (index + 0.5) / names.length;
     const bulge = Math.sqrt(Math.max(0, 1 - (2 * share - 1) ** 2));
@@ -78,22 +78,29 @@ function flowerRow(context, random, [left, top, width, height], names) {
   });
 }
 
-function paintVariant(context, { seed, flowers }, row) {
-  const [width, height] = SEAT_MOSAIC.pixels;
-  const { margin, rim } = SEAT_MOSAIC;
+function outline(context, [cx, cy], [rx, ry], corner) {
+  if (!corner) return ellipsePath(context, [cx, cy], [rx, ry]);
+  context.beginPath();
+  context.roundRect(cx - rx, cy - ry, rx * 2, ry * 2, ry * 2 * corner);
+  return undefined;
+}
+
+function paintVariant(context, look, { seed, flowers }, row) {
+  const [width, height] = look.pixels;
+  const { margin, rim, corner } = look;
   const random = randomFrom(seed);
   const box = [margin, row * height + margin, width - margin * 2, height - margin * 2];
   const centre = [width / 2, row * height + height / 2];
   const radii = [box[2] / 2, box[3] / 2];
   context.save();
-  ellipsePath(context, centre, radii);
+  outline(context, centre, radii, corner);
   context.fillStyle = css(SEAT_MOSAIC.grout);
   context.fill();
   context.clip();
-  chipField(context, random, box, SEAT_MOSAIC.chip, SEAT_MOSAIC.whites);
-  flowerRow(context, random, box, flowers);
+  chipField(context, random, box, look.chip, SEAT_MOSAIC.whites);
+  flowerRow(context, random, look, box, flowers);
   context.restore();
-  ellipsePath(context, centre, [radii[0] - rim.width / 2, radii[1] - rim.width / 2]);
+  outline(context, centre, [radii[0] - rim.width / 2, radii[1] - rim.width / 2], corner);
   context.strokeStyle = css(rim.color);
   context.lineWidth = rim.width;
   context.stroke();
@@ -101,12 +108,12 @@ function paintVariant(context, { seed, flowers }, row) {
 
 export const SEAT_MOSAIC_ROWS = SEAT_MOSAIC.variants.length;
 
-export function seatMosaicMaterial() {
-  const [width, height] = SEAT_MOSAIC.pixels;
+export function seatMosaicMaterial(look = SEAT_MOSAIC) {
+  const [width, height] = look.pixels;
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [width, height * SEAT_MOSAIC_ROWS];
   const context = canvas.getContext("2d");
-  SEAT_MOSAIC.variants.forEach((variant, row) => paintVariant(context, variant, row));
+  look.variants.forEach((variant, row) => paintVariant(context, look, variant, row));
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = SEAT_MOSAIC.anisotropy;

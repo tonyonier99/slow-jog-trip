@@ -64,32 +64,18 @@ export function mullions(look, { x: [x0, x1], y: [y0, y1], z, cols, rows = [], b
   return [...uprights, ...rails];
 }
 
-const chance = (col, row, { hash: [a, b, spread], seed }) => {
-  const value = Math.sin(col * a + row * b + seed) * spread;
-  return value - Math.floor(value);
-};
-
-function chipLook(roll, { shares }, looks) {
-  const index = shares.findIndex((_, at) => roll < shares.slice(0, at + 1).reduce((sum, share) => sum + share, 0));
-  return index < 0 ? null : looks[index];
-}
-
-// 見 docs/技術規範.md 第 9 節第 164 條「第三輪」的「鋪面」。
-export function chips({ x: [x0, x1], z: [z0, z1], y }, spec, looks) {
-  const [wide, deep] = spec.size;
-  const [cols, rows] = [Math.floor((x1 - x0) / wide), Math.floor((z1 - z0) / deep)];
-  const cells = Array.from({ length: cols * rows }, (_, index) => [index % cols, Math.floor(index / cols)]);
-  const placed = cells.map(([col, row]) => ({ look: chipLook(chance(col, row, spec), spec, looks), x: x0 + wide * (col + (row % 2 === 0 ? 0 : 0.5)), z: z0 + deep * row })).filter(({ look }) => look);
-  return looks.flatMap((look) => {
-    const own = placed.filter((item) => item.look === look);
-    if (own.length === 0) return [];
-    const quad = ({ x, z }) => {
-      const [a, b, c, d] = [x + spec.gap, Math.min(x + wide, x1), z + spec.gap, z + deep];
-      return { points: [[a, y, c], [b, y, c], [b, y, d], [a, y, d]], toward: [0, 1, 0] };
-    };
-    return [quadMesh(look, own.map(quad))];
-  });
-}
-
 export const diamond = (look, size, [x, y, z]) => quadMesh(look, [{ points: [[x - size, y, z], [x, y - size, z], [x + size, y, z], [x, y + size, z]], toward: [0, 0, 1] }]);
 export const mat = (look, [w, d], [x, y, z]) => plate(look, [w, d], [x, y, z], 0, FLAT);
+
+export const tileFloor = (look, [x0, x1], [z0, z1], y) => quadMesh(look, [{ points: [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], toward: [0, 1, 0] }]);
+export const tileRiser = (look, [x0, x1], [y0, y1], z) => quadMesh(look, [{ points: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], toward: [0, 0, 1] }]);
+
+// 橫條面磚：一塊實牆加一道道深色橫縫。見 docs/技術規範.md 第 9 節第 224 條「橫條面磚」。
+const RIB = Object.freeze({ every: 0.105, tall: 0.013, out: 0.004 });
+export function sidingWall(x, [y0, y1], [z0, z1]) {
+  const count = Math.floor((y1 - y0) / RIB.every);
+  const grooves = Array.from({ length: count }, (_, index) => y0 + RIB.every * (index + 0.5)).flatMap((y) => [
+    { points: [[x[0], y, z1 + RIB.out], [x[1], y, z1 + RIB.out], [x[1], y + RIB.tall, z1 + RIB.out], [x[0], y + RIB.tall, z1 + RIB.out]], toward: [0, 0, 1] },
+  ]);
+  return [slab("mosSiding", x, [y0, y1], [z0, z1]), quadMesh("mosGroove", grooves)];
+}

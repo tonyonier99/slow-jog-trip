@@ -3,7 +3,7 @@ import { metricPlane } from "./chainLink.js";
 import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_BANNERS, SCHOOL_FENCE, SCHOOL_SIGN } from "./schoolFrontConfig.js";
 import { hash } from "../city/planMath.js";
 import { fenceSegments, inward } from "./schoolFrontPlan.js";
-import { lowBarsSegment, panelSegment, waveSegment } from "./schoolCoastWall.js";
+import { lowBarsSegment, panelSegment, pipeRailSegment, waveSegment } from "./schoolCoastWall.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 41、54、57 條。
 function postsOn([a, b]) {
@@ -33,7 +33,8 @@ function wallSegment([a, b], { wall, cap, color, capColor = "concrete" }) {
 const lowSegment = (segment) => wallSegment(segment, SCHOOL_FENCE.low);
 
 // 見 docs/技術規範.md 第 9 節第 171 條「海岸路灰牆」。
-const solidSegment = (segment) => wallSegment(segment, SCHOOL_FENCE.solid);
+// 單段 height 見 docs/技術規範.md 第 9 節第 171 條「第三輪：圍籬」。
+const solidSegment = (segment, _index, { height }) => wallSegment(segment, height ? { ...SCHOOL_FENCE.solid, wall: Object.freeze([SCHOOL_FENCE.solid.wall[0], height]) } : SCHOOL_FENCE.solid);
 
 function planterSegment([a, b]) {
   const { wall, width, soil, color } = SCHOOL_FENCE.planter;
@@ -52,7 +53,7 @@ function bedSegment([a, b]) {
   return [beam(color, [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb)];
 }
 
-const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment, solid: solidSegment, lowBars: lowBarsSegment, panel: panelSegment, wave: waveSegment });
+const SEGMENTS = Object.freeze({ bars: barsSegment, low: lowSegment, planter: planterSegment, bed: bedSegment, solid: solidSegment, lowBars: lowBarsSegment, panel: panelSegment, wave: waveSegment, pipeRail: pipeRailSegment });
 
 function bannerFace({ wide, top, pattern }) {
   const { low, thick } = SCHOOL_BANNERS;
@@ -94,7 +95,7 @@ function bannerRun([a, b], salt) {
   });
 }
 
-export const fencePieces = (fence) => [...fenceSegments(fence).flatMap(SEGMENTS[fence.kind]), ...(fence.banners ? fenceSegments(fence).flatMap((segment, index) => bannerRun(segment, index * 7)) : [])];
+export const fencePieces = (fence) => [...fenceSegments(fence).flatMap((segment, index) => SEGMENTS[fence.kind](segment, index, fence)), ...(fence.banners ? fenceSegments(fence).flatMap((segment, index) => bannerRun(segment, index * 7)) : [])];
 
 function pillarJoints([width, height, depth], low) {
   const { every, columns, width: line, proud } = GATE_PILLAR.joints;

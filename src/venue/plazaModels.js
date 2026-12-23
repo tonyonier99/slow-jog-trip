@@ -1,8 +1,7 @@
 // 規則見 docs/技術規範.md 第 9 節第 90 條（廣場長椅、垃圾桶、花缽改用模型檔；同一場地同一模型同一材質一次繪製，場地的 LOD 一起收）；第 128 條：同一模型裡同材質的網格先併成一個。
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { smallerPath } from "../quality.js";
+import { loadProp } from "../city/propModel.js";
 import { PLAZA_MODELS } from "./campusPlazaConfig.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -18,8 +17,8 @@ function grounded(parts) {
   return parts.map(({ geometry, material }) => ({ geometry: geometry.translate(-centre.x, -box.min.y, -centre.z), material }));
 }
 
-async function loadKind(loader, { file, scale }) {
-  const gltf = await loader.loadAsync(smallerPath(`${PLAZA_MODELS.folder}/${file}.gltf`, "models"));
+async function loadKind({ file, scale }) {
+  const gltf = await loadProp(`${PLAZA_MODELS.folder}/${file}.gltf`);
   gltf.scene.updateMatrixWorld(true);
   const parts = [];
   gltf.scene.traverse((node) => {
@@ -39,9 +38,8 @@ function byMaterial(parts, file) {
 }
 
 function partsReady() {
-  const loader = new GLTFLoader();
   const kinds = Object.entries(PLAZA_MODELS.kinds);
-  shared.parts ??= Promise.all(kinds.map(async ([kind, spec]) => [kind, await loadKind(loader, spec)])).then(Object.fromEntries);
+  shared.parts ??= Promise.all(kinds.map(async ([kind, spec]) => [kind, await loadKind(spec)])).then(Object.fromEntries);
   return shared.parts;
 }
 

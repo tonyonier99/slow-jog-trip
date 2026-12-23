@@ -34,7 +34,7 @@ function pushFlat(buffers, corners, normal, paint) {
     buffers.color.push(paint.color.r, paint.color.g, paint.color.b);
     buffers.aFacade.push(...paint.facade);
     buffers.aSeed.push(paint.seed.value);
-    buffers.aWindow.push(0, 0, 0);
+    buffers.aWindow.push(0, 0, paint.seed.window?.[2] ?? 0);
     buffers.aGround?.push(-1, 0, 0, 0);
     buffers.aBright?.push(0);
   });

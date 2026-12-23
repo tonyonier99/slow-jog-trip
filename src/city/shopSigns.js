@@ -1,7 +1,11 @@
 import * as THREE from "three";
 import { SIGN_COLORS } from "../street/streetConfig.js";
 import { CITY, SIGNS } from "./cityConfig.js";
+import { generalHouse } from "./groundLayout.js";
+import { MARKET_LOOK } from "./nightMarketPlan.js";
 import { hash } from "./planMath.js";
+import { createSignMaterial, createSignPanels } from "./signs/signPanels.js";
+import { signSheet } from "./signs/signSheet.js";
 
 const TURNED_WHEN_VERTICAL = new Set(["ー", "〜", "－", "・"]);
 const QUAD_UV = Object.freeze([[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]);
@@ -100,12 +104,35 @@ function pillarCorners({ mid, normal, a, b, length }, levels, slide) {
   return [[near[0], low, near[1]], [far[0], low, far[1]], [far[0], high, far[1]], [near[0], high, near[1]]];
 }
 
+const FLAT = Object.freeze({ lit: 0.7 });
+const covered = (building, edge) => generalHouse(building) || Boolean(MARKET_LOOK?.streets.includes(edge.street));
+
+// 見 docs/技術規範.md 第 9 節第 201 條：有零件組的城市，一般房子與夜市街由各自的招牌負責，這裡只補剩下的店面。
+function buildSheetSigns(buildings) {
+  const { texture, cells } = signSheet();
+  const panels = createSignPanels();
+  buildings.filter((building) => building.district?.signs !== false && building.named?.signs !== false).forEach((building) => building.edges.forEach((edge, edgeIndex) => {
+    if (!edge.shop || edge.length < SIGNS.minEdge || covered(building, edge)) return;
+    const pick = (list, salt) => list[Math.floor(hash(building.index, salt + edgeIndex) * list.length)];
+    const [p, q, r, t] = boardCorners(edge, Math.min(edge.length * 0.82, SIGNS.boardMaxWidth));
+    panels.face([p, q, r, t], pick(cells.small, 20), FLAT);
+    if (building.levels < SIGNS.pillarFromLevels || hash(building.index, 40 + edgeIndex) >= CITY.pillarShare) return;
+    const corners = pillarCorners(edge, building.levels, (hash(building.index, 60 + edgeIndex) - 0.5) * edge.length * 0.6);
+    panels.face(corners, pick(cells.blades, 80), FLAT);
+    panels.face([corners[1], corners[0], corners[3], corners[2]], pick(cells.blades, 80), FLAT);
+  }));
+  const group = new THREE.Group();
+  if (!panels.isEmpty()) group.add(panels.mesh(createSignMaterial(texture)));
+  return group;
+}
+
 export function buildShopSigns(buildings, locale) {
+  if (CITY.houseKit) return buildSheetSigns(buildings);
   const boards = createAtlas(locale, SIGNS.boardAtlas, drawBoard);
   const pillars = createAtlas(locale, SIGNS.pillarAtlas, drawPillar);
   const [boardSheet, pillarSheet] = [createSheet(), createSheet()];
   buildings.forEach((building) => {
-    if (building.district?.signs === false) return;
+    if (building.district?.signs === false || building.named?.signs === false) return;
     building.edges.forEach((edge, edgeIndex) => {
       if (!edge.shop || edge.length < SIGNS.minEdge) return;
       const pick = Math.floor(hash(building.index, 20 + edgeIndex) * boards.cells.length);

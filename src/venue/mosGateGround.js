@@ -1,19 +1,18 @@
-import { beam, box, plate, post } from "../city/landmarkParts.js";
-import { QUALITY } from "../quality.js";
-import { HALF, L, M, PLAZA_TOP, STREET_SPAN, rod, span } from "./mosGateKit.js";
-import { chips } from "./mosParts.js";
+import { beam, box, post } from "../city/landmarkParts.js";
+import { HALF, L, M, PLAZA_TOP, STEP_SPAN, STREET_SPAN, span } from "./mosGateKit.js";
+import { tileFloor, tileRiser } from "./mosParts.js";
 import { MOS_SOUTH as S } from "./mosSouthConfig.js";
+import { streetBedPieces } from "./mosStreetBed.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：臨街台階、拼花廣場、花台與盆栽、路緣、斑馬線、路面字、電桿拉線。
-const QUARTER = Math.PI / 2;
 
 function streetSteps() {
-  const { count, rise, run, from, nose } = M.steps;
-  const { width, mid } = span(STREET_SPAN);
+  const { count, rise, run, from, nose, riser, lip } = M.steps;
+  const { width, mid } = span(STEP_SPAN);
   return Array.from({ length: count }, (_, step) => {
     const z0 = from + run * (count - 1 - step);
     const top = rise * (step + 1);
-    return [box(L.step, [width, top, run], [mid, 0, z0 + run / 2]), box(L.inlay, [width, M.plaza.thick, nose], [mid, top, z0 + run - nose / 2])];
+    return [box(L.step, [width, top, run], [mid, 0, z0 + run / 2]), box(L.step, [width, lip, nose], [mid, top - lip, z0 + run + nose / 2]), tileRiser(riser, STEP_SPAN, [top - rise, top - lip], z0 + run + 0.006)];
   }).flat();
 }
 
@@ -43,70 +42,44 @@ function setGrid([x0, x1], [z0, z1]) {
   return [...along, ...across];
 }
 
-const chipLooks = [L.chipWhite, L.chipGrey];
-const stones = (x, z, size) => chips({ x, z, y: PLAZA_TOP + M.plaza.thick * 0.5 }, { ...M.chips, size: QUALITY.id === "low" ? M.chips.lowSize : size }, chipLooks);
+const sett = (x, z) => tileFloor(M.plaza.look, x, z, PLAZA_TOP + M.plaza.thick * 0.5);
 const HALL = [S.back, 0];
 
 const plazaGrid = () => [
   ...setGrid(STREET_SPAN, [0, M.steps.from]),
   ...setGrid(S.hall.x, HALL),
   ...setGrid(S.deck.x, S.deck.z),
-  ...stones(STREET_SPAN, [0, M.steps.from], M.chips.size),
-  ...stones([-HALF, HALF], [M.inner.front, 0], M.chips.size),
-  ...stones(S.hall.x, HALL, M.chips.hallSize),
-  ...stones(S.deck.x, S.deck.z, M.chips.hallSize),
+  sett(STREET_SPAN, [0, M.steps.from]),
+  sett([-HALF, HALF], [M.inner.front, 0]),
+  sett(S.hall.x, HALL),
+  sett(S.deck.x, S.deck.z),
 ];
-
-function planterWalls() {
-  const { x: [x0, x1], z: [z0, z1], wall, height } = M.planter;
-  const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  return corners.map((point, index) => {
-    const next = corners[(index + 1) % corners.length];
-    return beam(L.old, [point[0], height / 2, point[1]], [next[0], height / 2, next[1]], [wall, height]);
-  });
-}
 
 const pots = () => M.pots.map(({ at: [x, z] }) => post(L.pot, M.pot.radius, M.pot.height, [x, PLAZA_TOP, z], M.pot.sides));
 
+function flat(look, [x0, x1], [z0, z1], lift = 0) {
+  const { y, thick } = M.road.paint;
+  return box(look, [Math.abs(x1 - x0), thick, Math.abs(z1 - z0)], [(x0 + x1) / 2, y - thick + lift, (z0 + z1) / 2]);
+}
+
+function crossingPaint(along) {
+  const { crossing, paint } = M.road;
+  const [from, to] = crossing.z;
+  const bars = Math.floor((to - from + crossing.gap) / (crossing.bar + crossing.gap));
+  const stripes = Array.from({ length: bars }, (_, index) => from + index * (crossing.bar + crossing.gap)).map((z) => flat(L.line, along, [z, z + crossing.bar], crossing.lift + paint.thick / 2));
+  return [flat(L.green, along, crossing.z, crossing.lift), ...stripes];
+}
+
 function roadPaint() {
-  const { kerb, paint, asphalt, crossing, word } = M.road;
-  const flat = (look, [x0, x1], [z0, z1], lift = 0) => box(look, [Math.abs(x1 - x0), paint.thick, Math.abs(z1 - z0)], [(x0 + x1) / 2, paint.y - paint.thick + lift, (z0 + z1) / 2]);
-  const inner = [crossing.x[0] + crossing.rim, crossing.x[1] - crossing.rim];
-  const bars = Math.floor((inner[1] - inner[0] + crossing.gap) / (crossing.bar + crossing.gap));
-  const stripes = Array.from({ length: bars }, (_, index) => inner[0] + index * (crossing.bar + crossing.gap)).map((x) => flat(L.line, [x, x + crossing.bar], crossing.z, paint.thick / 2));
+  const { kerb, paint, asphalt, crossing, crossings, stopLine } = M.road;
   return [
     flat(L.asphalt, asphalt.x, asphalt.z, -paint.thick),
     flat(L.kerb, kerb.x, [kerb.z - kerb.width / 2, kerb.z + kerb.width / 2]),
-    flat(L.green, crossing.x, crossing.z),
-    ...stripes,
-    plate(L.word, word.size, [word.at[0], paint.y + paint.thick, word.at[1]], QUARTER, -QUARTER),
-  ];
-}
-
-function sleeve(from, to, { length, radius, stripes }, lift) {
-  const along = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
-  const total = Math.hypot(...along);
-  const point = (share) => from.map((value, axis) => value + along[axis] * share);
-  const step = length / total / stripes;
-  const start = lift / total;
-  return Array.from({ length: stripes }, (_, index) => rod(index % 2 === 0 ? L.orange : L.line, point(start + step * index), point(start + step * (index + 1)), radius, 8));
-}
-
-function pole() {
-  const { at: [x, z], radius, height, guy, guyTop, wire, sleeve: cover, base, plate: board } = M.road.pole;
-  const top = [x, guyTop, z];
-  const anchor = [guy[0], 0, guy[1]];
-  const [wide, tall] = board.size;
-  return [
-    post(L.dark, radius, height, [x, 0, z], 10),
-    box(L.concrete, [base * 3, base, base * 3], [x, 0, z]),
-    box(L.sign, [wide, tall, radius], [x, board.lift, z + radius * 1.6]),
-    ...sleeve([x, 0, z], [x, height, z], { ...cover, radius: radius + cover.gap }, base),
-    rod(L.dark, top, anchor, wire, 4),
-    ...sleeve(anchor, top, cover, 0),
+    ...crossings.flatMap(crossingPaint),
+    flat(L.line, stopLine.x, stopLine.z, crossing.lift),
   ];
 }
 
 export function groundPieces() {
-  return [...streetSteps(), ...plazaSlabs(), ...plazaGrid(), ...planterWalls(), ...pots(), ...roadPaint(), ...pole()];
+  return [...streetSteps(), ...plazaSlabs(), ...plazaGrid(), ...streetBedPieces(), ...pots(), ...roadPaint()];
 }

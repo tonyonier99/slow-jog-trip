@@ -1,57 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 60 條（逢甲夜市街景：攤位、招牌、燈、人潮）。
-import { MOS_STALL_KEEP_OUT } from "../venue/mosGateConfig.js";
+// 規則見 docs/技術規範.md 第 9 節第 60、201 條（逢甲夜市街景：攤位、招牌、燈、人潮）。
 import { WEST_STALL_KEEP_OUT } from "../venue/westGateConfig.js";
+import { WENHWA } from "./wenhwaStreetConfig.js";
 const list = (...items) => Object.freeze(items);
-const shop = (name, item, price) => Object.freeze({ name, item, price });
-
-const FOOD = list(
-  shop("王記雞排", "香雞排・鹽酥雞", "雞排 $80"),
-  shop("阿成炸雞排", "現炸大雞排", "雞排 $75"),
-  shop("黑糖珍珠鮮奶", "手搖飲・現煮珍珠", "珍奶 $55"),
-  shop("林家古早味滷味", "自選滷味・加熱", "滷味自選"),
-  shop("陳媽媽臭豆腐", "麻辣・清蒸・酥炸", "臭豆腐 $60"),
-  shop("小周炭烤", "烤玉米・烤肉串", "烤肉串 $40"),
-  shop("大腸包小腸", "炭烤香腸・糯米腸", "一份 $65"),
-  shop("章魚燒", "日式章魚燒・大阪燒", "8顆 $60"),
-  shop("地瓜球", "QQ地瓜球・雞蛋糕", "一包 $40"),
-  shop("胡椒餅", "炭火現烤", "一個 $50"),
-  shop("蔥油餅加蛋", "古早味蔥抓餅", "$45"),
-  shop("芒果雪花冰", "季節水果冰", "雪花冰 $90"),
-  shop("現打果汁", "木瓜牛奶・西瓜汁", "果汁 $50"),
-  shop("蚵仔煎", "蚵仔煎・蝦仁煎", "$70"),
-  shop("水煎包", "高麗菜・韭菜", "4個 $50"),
-  shop("紅豆餅", "紅豆・奶油・芋頭", "一個 $15"),
-  shop("碳烤魷魚", "整隻現烤", "魷魚 $100"),
-  shop("骰子牛排", "炙燒牛肉粒", "一份 $120"),
-  shop("麻辣燙", "自選麻辣鍋物", "$90起"),
-  shop("烤肉飯糰", "炭烤飯糰", "$60"),
-  shop("豆花粉圓", "傳統豆花・剉冰", "豆花 $40"),
-  shop("鹽酥雞", "四季豆・甜不辣", "自選 $50"),
-);
-
-const GOODS = list(
-  shop("潮流服飾", "韓版女裝・T恤", "全館 $199"),
-  shop("流行飾品", "耳環・髮飾", "3件 $100"),
-  shop("帽子專賣", "棒球帽・漁夫帽", "$290"),
-  shop("鞋子特賣", "運動鞋・拖鞋", "$390起"),
-  shop("手機殼配件", "貼膜・充電線", "$150"),
-  shop("襪子專賣", "5雙 $100", "5雙 $100"),
-  shop("夾娃娃", "24小時營業", "一次 $10"),
-  shop("美妝小舖", "面膜・保養品", "買二送一"),
-);
-
-const SIGN_PALETTES = list(
-  Object.freeze({ back: "#c8231f", text: "#fff6d8", edge: "#ffd24a" }),
-  Object.freeze({ back: "#ffd230", text: "#b0161a", edge: "#b0161a" }),
-  Object.freeze({ back: "#f4f1e6", text: "#c01818", edge: "#c01818" }),
-  Object.freeze({ back: "#1f5fbf", text: "#ffffff", edge: "#ffe14a" }),
-  Object.freeze({ back: "#22863f", text: "#fffbe8", edge: "#f7f7f0" }),
-  Object.freeze({ back: "#f26b1d", text: "#ffffff", edge: "#fff1c4" }),
-  Object.freeze({ back: "#ffffff", text: "#1a3f8a", edge: "#1a3f8a" }),
-  Object.freeze({ back: "#e2347f", text: "#ffffff", edge: "#ffe0f0" }),
-  Object.freeze({ back: "#111418", text: "#ffd23a", edge: "#ffd23a" }),
-  Object.freeze({ back: "#7a2a8c", text: "#fff3ff", edge: "#ffd6ff" }),
-);
 
 const STALL = Object.freeze({
   every: 3.0,
@@ -61,8 +11,6 @@ const STALL = Object.freeze({
   lineClear: 2.6,
   minEdge: 6,
   kinds: list("cart", "cart", "tent", "tent", "table", "rack", "cart", "tent"),
-  dayShare: 0.35,
-  lowShare: 0.3,
   radius: 0.75,
   pair: 0.6,
   overlap: 0.5,
@@ -76,15 +24,35 @@ const STALL = Object.freeze({
   colors: Object.freeze({ signBack: 0x26282a, post: 0x929799, tableTop: 0xdedad0, rack: 0x6c7073 }),
   goods: list(0xc98a3a, 0xa8562a, 0xe8d6a8, 0x7a4524, 0xd9b458, 0x6f9a48, 0xb83a2a),
   tray: Object.freeze({ width: 0.26, depth: 0.2, gap: 0.06, low: 0.035, high: 0.09, rows: 2 }),
-  standSign: Object.freeze({ width: 0.55, height: 0.85, foot: 0.25, share: 0.45, at: list(0.9, 1.1) }),
+  standSign: Object.freeze({ width: 0.56, height: 0.84, foot: 0.25, share: 0.45, at: list(0.9, 1.1) }),
+  skirt: Object.freeze({ inset: 0.06, y: list(0.26, 0.66), proud: 0.012 }),
 });
 
 const SHOP_SIGNS = Object.freeze({
-  band: Object.freeze({ low: 0.6, high: 1.6, margin: 0.18, proud: 0.16 }),
-  upper: Object.freeze({ share: 0.45, lift: 3.2, low: 0.5, high: 1.5, margin: 0.4, proud: 0.12 }),
-  blade: Object.freeze({ share: 0.9, width: 0.62, low: 3.6, tall: list(2.8, 6), out: list(0.25, 0.9) }),
-  hanging: Object.freeze({ width: 1.1, low: 1.72, high: 2.08, out: 0.3, along: 0.6 }),
-  banner: Object.freeze({ every: 5.5, width: 1.9, high: 0.55, drop: 0.25 }),
+  fade: list(0.7, 1.02),
+  lit: Object.freeze({ dead: 0.1, level: list(0.55, 1) }),
+  fascia: Object.freeze({ shares: Object.freeze({ long: 0.14, cloth: 0.05, bare: 0.24 }), margin: list(0.02, 0.32), low: list(0.05, 0.4), overShed: list(1, 1.4), shedProbe: 1.5, high: list(0.65, 1.35), ratio: list(0.19, 0.26), longRatio: list(0.12, 0.15), proud: list(0.34, 0.62), lean: list(0, 0.24), roll: 0.03 }),
+  cloth: Object.freeze({ width: list(2.4, 3.8), low: list(0.2, 0.8), ratio: 4, proud: 0.35, roll: 0.12 }),
+  lamps: Object.freeze({ every: 2.6, rise: 0.22, reach: 0.42, head: 0.06 }),
+  upper: Object.freeze({ share: 0.32, wide: list(0.5, 0.94), low: list(0.3, 1.1), ratio: list(0.19, 0.3), proud: 0.36 }),
+  blade: Object.freeze({ share: 0.62, second: 0.22, width: list(0.5, 1.2), low: list(0.6, 2.6), aspect: list(3.5, 4.4), least: 2.4, out: list(0.15, 1.5), thick: list(0.12, 0.28), trussFrom: 0.45 }),
+  sideBox: Object.freeze({ share: 0.42, tall: 0.35, width: list(1.0, 1.7), tallWidth: list(0.5, 0.75), low: list(-0.05, 0.9), near: 0.35 }),
+  awning: Object.freeze({ share: 0.26, reach: list(0.8, 1.4), fall: 0.32, valance: 0.26, stripes: 8, pale: 0xe9e4d6, colors: list(0xa82a22, 0x8a5a24, 0x2f5a48, 0x34507a, 0x6e6a62, 0xb98a2a) }),
+  led: Object.freeze({ share: 0.14, width: 2.4, high: 0.26, drop: 0.12, proud: 0.12 }),
+  standing: Object.freeze({ share: 0.34, width: list(0.45, 0.62), edge: 0.5, foot: 0.12, out: 0.5, lean: 0.16 }),
+  note: Object.freeze({ share: 0.4, width: list(0.3, 0.5), low: list(1.05, 1.4), edge: 0.35, proud: 0.03, roll: 0.03 }),
+  hanging: Object.freeze({ width: 1.1, low: 1.76, high: 2.08, out: 0.3, along: 0.6 }),
+  banner: Object.freeze({ every: 5.5, width: 1.9, ratio: 4, drop: 0.25, scale: list(0.75, 1.2), cloth: 0.2 }),
+});
+
+const NORTH_SOUTH = list(0, 1);
+const EAST_WEST = list(1, 0);
+const ROAD_SIGNS = Object.freeze({
+  look: Object.freeze({ low: 2.85, step: 0.5, wide: 0.9, thick: 0.012, gap: 0.06, post: 0.035 }),
+  posts: list(
+    Object.freeze({ at: list(-297.5, -107.2), pole: 3.4, plates: list(Object.freeze({ name: "文華路", along: NORTH_SOUTH }), Object.freeze({ name: "西安街", along: EAST_WEST })) }),
+    Object.freeze({ at: list(-282.5, 238.6), pole: 0, plates: list(Object.freeze({ name: "文華路", along: list(0, -1) }), Object.freeze({ name: "逢甲路", along: list(-1, 0) })) }),
+  ),
 });
 
 const CANOPY_SHEDS = Object.freeze({ use: "shed", maxLevels: 1, reach: 9, height: 3.35, slab: 0.08, post: 0.09, postEvery: 4.5, edgeLift: 0.25, color: 0xb9bdbe, under: 0x8d9295 });
@@ -92,29 +60,25 @@ const CANOPY_SHEDS = Object.freeze({ use: "shed", maxLevels: 1, reach: 9, height
 const LIGHT = Object.freeze({
   pool: Object.freeze({ radius: 3.2, lift: 0.05, color: 0xffc98a, glow: 0.16, shopEvery: 3.2, shopOut: 1.2 }),
   lamps: Object.freeze({ every: 2, height: 3.1, share: 0.09 }),
+  shops: Object.freeze({ every: 11, height: 3.2, out: 2.4, share: 0.16 }),
   glow: Object.freeze({ bulbsMaterial: Object.freeze({ glow: 2.4, roughness: 0.5, warm: null }), tubesMaterial: Object.freeze({ glow: 1.8, roughness: 0.4, warm: null }) }),
 });
 
 const CROWD = Object.freeze({ count: 3, lowCount: 0, focus: 4, lowFocus: 2, focusOffset: 2, standers: 0.35, spawnNear: 7, spawnFar: 42, despawn: 52, spread: 3.2, stallGap: 0.4, minRun: 8, tries: 6, reach: 40, standOut: 1.45, pace: list(0.55, 1.05) });
 
-const ATLAS = Object.freeze({ flat: Object.freeze({ columns: 4, rows: 12, cell: list(512, 128) }), upright: Object.freeze({ columns: 16, rows: 2, cell: list(128, 512) }), lowScale: 0.5, glyph: 0.58, small: 0.24, glow: 0.35, roughness: 0.45 });
-
 export const MARKET = Object.freeze({
   fengchia: Object.freeze({
     streets: list("文華路", "逢甲路", "文華路138巷", "文華路162巷"),
     stallStreets: list("文華路", "逢甲路"),
-    stallKeepOut: list(...WEST_STALL_KEEP_OUT, ...MOS_STALL_KEEP_OUT),
+    stallAreas: WENHWA.stallAreas,
+    stallKeepOut: WEST_STALL_KEEP_OUT,
     facing: Object.freeze({ reach: 14, probe: 2, clear: 2.5, minEdge: 3, step: 0.5 }),
-    food: FOOD,
-    goods: GOODS,
-    goodsShare: 0.3,
-    palettes: SIGN_PALETTES,
     stall: STALL,
     signs: SHOP_SIGNS,
+    roadSigns: ROAD_SIGNS,
     sheds: CANOPY_SHEDS,
     light: LIGHT,
     crowd: CROWD,
-    atlas: ATLAS,
     view: 150,
   }),
 });

@@ -1,0 +1,306 @@
+{
+ "asset": {
+  "generator": "Khronos glTF Blender I/O v5.3.43",
+  "version": "2.0"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "name": "Scene",
+   "nodes": [
+    0,
+    1
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "campus_bench_iron"
+  },
+  {
+   "mesh": 1,
+   "name": "campus_bench_timber"
+  }
+ ],
+ "materials": [
+  {
+   "doubleSided": true,
+   "name": "modular_street_seating_supports",
+   "normalTexture": {
+    "index": 0
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 1
+    },
+    "metallicRoughnessTexture": {
+     "index": 2
+    }
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "modular_street_seating_timber",
+   "normalTexture": {
+    "index": 3
+   },
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4
+    },
+    "metallicFactor": 0,
+    "metallicRoughnessTexture": {
+     "index": 5
+    }
+   }
+  }
+ ],
+ "meshes": [
+  {
+   "name": "crossbar",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  },
+  {
+   "name": "seat",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 4,
+      "NORMAL": 5,
+      "TEXCOORD_0": 6,
+      "TEXCOORD_1": 7
+     },
+     "indices": 8,
+     "material": 1
+    }
+   ]
+  }
+ ],
+ "textures": [
+  {
+   "sampler": 0,
+   "source": 0
+  },
+  {
+   "sampler": 0,
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 1
+    }
+   }
+  },
+  {
+   "sampler": 0,
+   "source": 2
+  },
+  {
+   "sampler": 0,
+   "source": 3
+  },
+  {
+   "sampler": 0,
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 4
+    }
+   }
+  },
+  {
+   "sampler": 0,
+   "source": 5
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/jpeg",
+   "name": "modular_street_seating_supports_nor_gl_1k",
+   "uri": "../textures/1k/modular_street_seating_supports_nor_gl_1k_444.jpg"
+  },
+  {
+   "mimeType": "image/webp",
+   "name": "modular_street_seating_supports_diff_1k",
+   "uri": "../textures/1k/modular_street_seating_supports_diff_1k.webp"
+  },
+  {
+   "mimeType": "image/jpeg",
+   "name": "modular_street_seating_supports_arm_1k",
+   "uri": "../textures/1k/modular_street_seating_supports_arm_1k_444.jpg"
+  },
+  {
+   "mimeType": "image/jpeg",
+   "name": "modular_street_seating_timber_nor_gl_1k",
+   "uri": "../textures/1k/modular_street_seating_timber_nor_gl_1k_444.jpg"
+  },
+  {
+   "mimeType": "image/webp",
+   "name": "modular_street_seating_timber_diff_1k",
+   "uri": "../textures/1k/modular_street_seating_timber_diff_1k.webp"
+  },
+  {
+   "mimeType": "image/jpeg",
+   "name": "modular_street_seating_timber_arm_1k",
+   "uri": "../textures/1k/modular_street_seating_timber_arm_1k_444.jpg"
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 2193,
+   "max": [
+    1.2005337476730347,
+    0.8652612566947937,
+    0.3006024956703186
+   ],
+   "min": [
+    -1.2005864381790161,
+    -2.7496525056847076e-09,
+    -0.3706393539905548
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 2193,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 2193,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 5400,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 4,
+   "componentType": 5126,
+   "count": 1120,
+   "max": [
+    0.9200000166893005,
+    0.8620110154151917,
+    0.30000001192092896
+   ],
+   "min": [
+    -0.9199999570846558,
+    0.42500004172325134,
+    -0.3602291941642761
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 5,
+   "componentType": 5126,
+   "count": 1120,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 6,
+   "componentType": 5126,
+   "count": 1120,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 7,
+   "componentType": 5126,
+   "count": 1120,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 8,
+   "componentType": 5123,
+   "count": 1752,
+   "type": "SCALAR"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteLength": 26316,
+   "byteOffset": 0,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 26316,
+   "byteOffset": 26316,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 17544,
+   "byteOffset": 52632,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 10800,
+   "byteOffset": 70176,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 13440,
+   "byteOffset": 80976,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 13440,
+   "byteOffset": 94416,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 8960,
+   "byteOffset": 107856,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 8960,
+   "byteOffset": 116816,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 3504,
+   "byteOffset": 125776,
+   "target": 34963
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9729,
+   "minFilter": 9987
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 129280,
+   "uri": "../campus_bench.bin"
+  }
+ ],
+ "extensionsUsed": [
+  "EXT_texture_webp"
+ ],
+ "extensionsRequired": [
+  "EXT_texture_webp"
+ ]
+}

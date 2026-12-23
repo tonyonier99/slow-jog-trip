@@ -18,10 +18,14 @@ export function reading(road, [x, z]) {
   }, { distance: Infinity, across: 0, beyond: false });
 }
 
+// 量到路面邊緣的點差一點點就算不在上面，抬高時要放寬（公尺）。
+const COVER_SLACK = 0.12;
+
 function sideAt(arms, point) {
-  const scored = arms.map(({ road, half }) => ({ half, ...reading(road, point) })).map((item) => (item.beyond ? { ...item, distance: Infinity } : item));
+  const scored = arms.map(({ road, half, lift }) => ({ half, lift, ...reading(road, point) })).map((item) => (item.beyond ? { ...item, distance: Infinity } : item));
   const inner = scored.reduce((best, item) => (item.half - item.distance > best.half - best.distance ? item : best));
-  return { inside: inner.distance <= inner.half, side: [inner.across, inner.half] };
+  const covering = scored.filter((item) => item.distance <= item.half + COVER_SLACK).map(({ lift }) => lift);
+  return { inside: inner.distance <= inner.half, side: [inner.across, inner.half], liftHere: Math.max(inner.lift, ...covering) };
 }
 
 function reachAlong(arms, [x, z], angle, spec) {
@@ -35,17 +39,19 @@ function reachAlong(arms, [x, z], angle, spec) {
 
 const ringRadii = (arms, at, spec) => Array.from({ length: spec.sides }, (_, index) => reachAlong(arms, at, (index / spec.sides) * Math.PI * 2, spec));
 
-function vertex(arms, [x, z]) {
-  return { x, z, side: sideAt(arms, [x, z]).side };
+// spec.follow：每個角落照蓋到它的路面最高的那條抬高，窄路那一段的邊線才不會被蓋住；見第 215 條「路口」。
+function vertex(arms, [x, z], spec) {
+  const { side, liftHere } = sideAt(arms, [x, z]);
+  return { x, z, side, ...(spec.follow ? { lift: liftHere + spec.lift } : {}) };
 }
 
 function patchTriangles(arms, at, spec) {
   const radii = ringRadii(arms, at, spec);
   const rings = spec.rings.map((share) => radii.map((radius, index) => {
     const angle = (index / spec.sides) * Math.PI * 2;
-    return vertex(arms, [at[0] + Math.cos(angle) * radius * share, at[1] + Math.sin(angle) * radius * share]);
+    return vertex(arms, [at[0] + Math.cos(angle) * radius * share, at[1] + Math.sin(angle) * radius * share], spec);
   }));
-  const centre = vertex(arms, at);
+  const centre = vertex(arms, at, spec);
   const fan = radii.flatMap((_, index) => [centre, rings[0][(index + 1) % spec.sides], rings[0][index]]);
   const bands = rings.slice(1).flatMap((outer, ring) => radii.flatMap((_, index) => {
     const next = (index + 1) % spec.sides;

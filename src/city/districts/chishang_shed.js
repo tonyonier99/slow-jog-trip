@@ -117,7 +117,8 @@ export function pushBarn(buffers, building, look, budget = undefined) {
   pushStock(buffers, building, doors);
   const leanTo = hash(building.index, SHED.salts.leanTo) < SHED.leanTo.share ? pushLeanTo(buffers, building) : null;
   if (leanTo) pushSideYard(buffers, building, leanTo, { farm: true });
-  pushWallRibs(buffers, building, left);
+  // look.wallRibs === false：見 docs/技術規範.md 第 9 節第 217 條；沒設照舊。
+  if (look.wallRibs !== false) pushWallRibs(buffers, building, left);
 }
 
 function siloSpots(building) {

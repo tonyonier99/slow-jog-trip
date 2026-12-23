@@ -123,7 +123,11 @@
   },
   {
    "sampler": 0,
-   "source": 1
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 1
+    }
+   }
   },
   {
    "sampler": 0,
@@ -135,7 +139,11 @@
   },
   {
    "sampler": 0,
-   "source": 4
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 4
+    }
+   }
   },
   {
    "sampler": 0,
@@ -146,32 +154,32 @@
   {
    "mimeType": "image/jpeg",
    "name": "outdoor_table_chair_set_01_chair_nor_gl",
-   "uri": "../textures/512/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg"
+   "uri": "../textures/512/outdoor_table_chair_set_01_chair_nor_gl_1k_444.jpg"
   },
   {
-   "mimeType": "image/jpeg",
+   "mimeType": "image/webp",
    "name": "outdoor_table_chair_set_01_chair_diff",
-   "uri": "../textures/512/outdoor_table_chair_set_01_chair_diff_1k.jpg"
+   "uri": "../textures/512/outdoor_table_chair_set_01_chair_diff_1k.webp"
   },
   {
    "mimeType": "image/jpeg",
    "name": "outdoor_table_chair_set_01_chair_metal-outdoor_table_chair_set_01_chair_rough",
-   "uri": "../textures/512/outdoor_table_chair_set_01_chair_arm_1k.jpg"
+   "uri": "../textures/512/outdoor_table_chair_set_01_chair_arm_1k_444.jpg"
   },
   {
    "mimeType": "image/jpeg",
    "name": "outdoor_table_chair_set_01_table_nor_gl",
-   "uri": "../textures/512/outdoor_table_chair_set_01_table_nor_gl_1k.jpg"
+   "uri": "../textures/512/outdoor_table_chair_set_01_table_nor_gl_1k_444.jpg"
   },
   {
-   "mimeType": "image/jpeg",
+   "mimeType": "image/webp",
    "name": "outdoor_table_chair_set_01_table_diff",
-   "uri": "../textures/512/outdoor_table_chair_set_01_table_diff_1k.jpg"
+   "uri": "../textures/512/outdoor_table_chair_set_01_table_diff_1k.webp"
   },
   {
    "mimeType": "image/jpeg",
    "name": "outdoor_table_chair_set_01_table_metal-outdoor_table_chair_set_01_table_rough",
-   "uri": "../textures/512/outdoor_table_chair_set_01_table_arm_1k.jpg"
+   "uri": "../textures/512/outdoor_table_chair_set_01_table_arm_1k_444.jpg"
   }
  ],
  "accessors": [
@@ -363,5 +371,11 @@
    "byteLength": 199416,
    "uri": "../outdoor_table_chair_set_01_lite.bin"
   }
+ ],
+ "extensionsUsed": [
+  "EXT_texture_webp"
+ ],
+ "extensionsRequired": [
+  "EXT_texture_webp"
  ]
 }

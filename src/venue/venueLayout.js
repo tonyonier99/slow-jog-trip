@@ -6,6 +6,8 @@ import { KIT, PALM, STANDS, SURROUNDS } from "./venueKitConfig.js";
 import { fieldPropsOf } from "./fieldPropsPlace.js";
 import { grabSetOf } from "./grabPlace.js";
 import { standStops } from "./standStops.js";
+import { FCU_STAND, seatSpans } from "./fcuStandConfig.js";
+import { bleacherStops, lideStops } from "./fieldYard.js";
 import { movedKit } from "./kitMoves.js";
 import { rubberShadeOf, rubberTone } from "./rubberTone.js";
 import { landmarkSolids } from "./landmarkFootprint.js";
@@ -23,6 +25,7 @@ const roadOf = (name, kind, line) => ({ class: kind, name: name || null, covered
 
 export function standDepth(spec) {
   if (spec.style === "terrace") return spec.rows * STANDS.terrace.tread;
+  if (spec.style === "campus") return FCU_STAND.depth;
   return spec.rows * STANDS.tread + STANDS[spec.style].back;
 }
 
@@ -71,6 +74,7 @@ const FOOTPRINTS = Object.freeze({
   lightPole: () => [[0, 0, KIT.lightPole.radius]],
   scoreboard: () => [-1, 1].map((side) => [side * (SCOREBOARD.width / 2 - SCOREBOARD.legInset), -(SCOREBOARD.depth + SCOREBOARD.leg) / 2, SCOREBOARD.footing.size]),
   flagpole: () => [[0, 0, KIT.flagpole.radius]],
+  bleacher: bleacherStops,
   fence: (item) => along(item.length, FENCE_STEP, FENCE_RADIUS),
   cauldron: () => along(KIT.cauldron.base[0] - 4, 2.5, KIT.cauldron.radius * 0.65),
 });
@@ -105,17 +109,25 @@ function dancersOf(venue, track) {
 
 function rowShape(stand) {
   if (stand.style === "terrace") return { ...STANDS.terrace, base: 0 };
+  if (stand.style === "campus") return { ...FCU_STAND.seats, base: FCU_STAND.deck };
   return { tread: STANDS.tread, riser: STANDS[stand.style].riser, base: STANDS[stand.style].base };
 }
 
+// 見 docs/技術規範.md 第 9 節第 198 條「看台上的人」：逢甲看台只坐兩翼，沿幾段座位排開；其他看台照舊整條。
+function seatAcross(stand, share) {
+  if (stand.style !== "campus") return (share - 0.5) * (stand.length - 2 * ATHLETES.seat.margin);
+  const spans = seatSpans();
+  const [left, right] = spans[Math.min(spans.length - 1, Math.floor(share * spans.length))];
+  return left + (right - left) * (share * spans.length - Math.floor(share * spans.length));
+}
+
 function seatsOf(venue, stands) {
-  const { margin } = ATHLETES.seat;
   return Array.from({ length: venue.people.seats }, (_, index) => {
     const stand = stands[Math.floor(hash(index, 31) * stands.length)];
-    const { tread, riser, base } = rowShape(stand);
+    const { tread, riser, base, front = 0 } = rowShape(stand);
     const row = 1 + Math.floor(hash(index, 37) * (stand.rows - 1));
-    const across = (hash(index, 41) - 0.5) * (stand.length - 2 * margin);
-    const lz = row * tread - ATHLETES.seat.in;
+    const across = seatAcross(stand, hash(index, 41));
+    const lz = front + row * tread - ATHLETES.seat.in;
     return {
       kind: hash(index, 43) < 0.35 ? "sitTalk" : "sit",
       x: stand.x + across * Math.cos(stand.yaw) + lz * Math.sin(stand.yaw),
@@ -134,8 +146,9 @@ export function layoutOf(venueId) {
   const arcs = (venue.arcs ?? []).map((spec) => arcOf(venue, track, spec));
   const kit = kitOf({ ...venue, kit: movedKit(venueId, venue.kit) }, track, venueId);
   const rows = palmRowSpots(venueId);
-  const palms = [...(venue.palms ?? []).map(([u, w]) => track.world(u, w)), ...palmSpots(venueId), ...rows.fan];
-  const coconuts = rows.coconut;
+  const planted = (list) => (list ?? []).map(([u, w, scale]) => [...track.world(u, w), ...(scale ? [scale] : [])]);
+  const palms = [...planted(venue.palms), ...palmSpots(venueId), ...rows.fan];
+  const coconuts = [...planted(venue.coconuts), ...rows.coconut];
   const props = fieldPropsOf(venueId, track);
   const things = grabSetOf(venueId, track);
   const shelves = things.shelves.flatMap((shelf) => shelf.circles);
@@ -152,7 +165,7 @@ export function layoutOf(venueId) {
     things,
     spots: [...standing, ...seatsOf(venue, stands)],
     shuttles: venue.people.shuttles.map(({ from, to }) => ({ from: track.world(...from), to: track.world(...to) })),
-    solids: [...[...stands, ...arcs].map((item) => item.ring), ...stands.flatMap(standStops)],
+    solids: [...[...stands, ...arcs].map((item) => item.ring), ...stands.flatMap(standStops), ...(venue.lide ? lideStops() : [])],
     fixtures: [...kit.flatMap((item) => item.circles.map((circle) => ({ ...circle, kind: item.kind }))), ...[...palms, ...coconuts].map(([x, z]) => ({ x, z, radius: PALM.radius, kind: "palm" })), ...props.flatMap((item) => item.circles), ...shelves],
     glows: kit.filter((item) => item.kind === "lightPole").map(({ x, z, height }) => ({ x, z, y: height ?? KIT.lightPole.height, share: KIT.lightPole.glowShare })),
     obstacles: [...kit.flatMap((item) => item.circles), ...[...palms, ...coconuts].map(([x, z]) => ({ x, z, radius: PALM.radius })), ...props.flatMap((item) => item.circles), ...shelves, ...standing.map(({ x, z }) => ({ x, z, radius: ATHLETES.body }))],

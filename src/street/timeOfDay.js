@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { loadPacked } from "../packedFile.js";
 import { smallerPath } from "../quality.js";
 import { POST, SKY } from "./streetConfig.js";
 
@@ -12,7 +13,7 @@ const CITY_GLOW = Object.freeze({ color: Object.freeze([0.9, 0.72, 0.52]), stren
 export const TIMES = Object.freeze({
   morning: Object.freeze({ sky: DAWN_SKY, background: 0.6, environment: 1.25, exposure: 1.02, sunColor: 0xffb48c, sunIntensity: 2.5, sunShadow: true, sunOffset: Object.freeze([21, 6, 34]), fogColor: 0xcdb7c4, haze: 0.6, emissive: 1.6, look: POST.looks.soft, lamps: 20, lampLook: "round", windows: 0.25, windowSpill: 0.25 }),
   day: Object.freeze({ sky: DAY_SKY, background: 1.6, environment: 1.3, exposure: 0.8, sunColor: 0xfff0d6, sunIntensity: 10, sunShadow: true, sunOffset: Object.freeze([31, 40, 21]), fogColor: 0xc9d6e2, haze: 1, emissive: 1, look: POST.looks.clearDay, lamps: 0, lampLook: "round", windows: 0, windowSpill: 0 }),
-  night: Object.freeze({ sky: LOW_SUN_SKY, cityGlow: CITY_GLOW, background: 0.02, environment: 0.03, exposure: 1.3, sunColor: 0x8fa6d6, sunIntensity: 0.1, sunShadow: false, sunOffset: Object.freeze([-18, 42, 26]), fogColor: 0x0b0d14, haze: 1, emissive: 7, look: POST.looks.soft, lamps: 260, lampLook: "aimed", windows: 1, windowSpill: 0.12 }),
+  night: Object.freeze({ sky: LOW_SUN_SKY, cityGlow: CITY_GLOW, background: 0.02, environment: 0.08, exposure: 1.3, sunColor: 0x8fa6d6, sunIntensity: 0.6, sunShadow: false, sunOffset: Object.freeze([-18, 42, 26]), fogColor: 0x0b0d14, haze: 1, emissive: 7, look: POST.looks.soft, lamps: 260, lampLook: "aimed", windows: 1, windowSpill: 0.12 }),
 });
 
 const SUN_DISC_CAP = 12;
@@ -82,7 +83,7 @@ function loadSky(url, glow) {
   if (!skies.has(key)) {
     skies.set(
       key,
-      loader.loadAsync(url).then(
+      loadPacked(loader, url).then(
         (texture) => {
           texture.mapping = THREE.EquirectangularReflectionMapping;
           texture.image = { ...texture.image, data: preparedSky(texture.image.data, texture.image.width, texture.image.height, GROUNDS[url], glow) };
@@ -108,8 +109,15 @@ function scaleEmissive(scene, factor, lampLook) {
   });
 }
 
+const timeFor = (timeId, tune) => ({ ...TIMES[timeId], ...(tune?.[timeId] ?? {}) });
+
+export function skyOf(timeId, tune) {
+  const { sky, cityGlow } = timeFor(timeId, tune);
+  return loadSky(sky, cityGlow);
+}
+
 export async function applyTime({ scene, renderer, sun, lamps, tune, composer }, timeId) {
-  const time = { ...TIMES[timeId], ...(tune?.[timeId] ?? {}) };
+  const time = timeFor(timeId, tune);
   latestRequest += 1;
   const request = latestRequest;
   const sky = await loadSky(time.sky, time.cityGlow);

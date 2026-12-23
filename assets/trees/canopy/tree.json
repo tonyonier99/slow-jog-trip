@@ -1,33 +1,40 @@
 {
  "id": "canopy",
- "source": "tree_small_02",
- "height": 7.0,
+ "source": "grow_trees",
+ "height": 7.259,
  "triangles": {
-  "bark": 1900,
-  "leaves": 1000
+  "bark": 1078,
+  "leaves": 1920,
+  "mid": 654
  },
  "impostor": {
-  "size": 9.379221660087586,
-  "bottom": -0.18758443320175172,
+  "size": 9.760512752027925,
+  "bottom": -0.1952102550405585,
   "views": 8,
   "columns": 4
  },
  "crown": [
-  0.3061798134482477,
-  5.291573932827938,
-  0.6627548139254721
+  -0.10459606621236113,
+  4.496139336922244,
+  0.102898900270375
  ],
- "reach": 4.509241182734416,
+ "reach": 4.7381129864213225,
  "shadow": {
-  "span": 11.273102956836041
+  "span": 11.845282466053305
  },
  "bytes": {
-  "bark.jpg": 245381,
-  "bark_nor.jpg": 345785,
-  "impostor.webp": 109426,
-  "impostor_nor.webp": 100220,
-  "leaves.webp": 309126,
-  "shadow.webp": 1524,
-  "mesh.glb": 188356
- }
+  "impostor.webp": 89194,
+  "impostor_mid.webp": 234876,
+  "impostor_nor.webp": 78358,
+  "shadow.webp": 2174,
+  "mesh.glb": 166124
+ },
+ "leaves": "canopy",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "solidTexel": [
+  0.25,
+  0.503
+ ]
 }

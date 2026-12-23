@@ -3,7 +3,6 @@ export const MEILUN_SCHOOL_STOREYS = Object.freeze({ drawn: 3.2, upper: 3.6, gro
 
 export const MEILUN_SCHOOL_LEVELS = Object.freeze({
   信義樓: 4,
-  信義樓樓梯塔: 5,
   和平樓: 3,
   忠孝樓: 2,
   仁愛樓: 2,

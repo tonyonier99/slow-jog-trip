@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { isGlassAt } from "./glassTones.js";
 import { BUILDING_LEVELS, CITY, FACADE } from "./cityConfig.js";
 import { arcadeBack, hasArcade, pushArcade } from "./arcade.js";
 import { createDetailBuffers, tiledInto, tiledMeshes } from "./detailBuffers.js";
@@ -9,6 +10,7 @@ import { roofTilesOf } from "./roofTiles.js";
 import { dressOf } from "./buildingDress.js";
 import { DRESS } from "./dressConfig.js";
 import { asDrawn, namedLookOf } from "./buildingLooks.js";
+import { cladCodeOf, cladOf, cladToneOf } from "./houseClad.js";
 import { ROW, roofKindOf, rowVariant, rowWindowCode, withRowUnits } from "./rowLayout.js";
 import { rampEaves, rampHeight, rampOf, rampRoofTriangles } from "./rampRoof.js";
 import { groundOpenings } from "./groundLayout.js";
@@ -23,6 +25,7 @@ import { edgeWindowSeed, isBlankEdge, wallEdgeOf } from "./edgeWindows.js";
 const MIN_RING_POINTS = 3;
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
 const NOT_FACADE = Object.freeze([0, 0, 0]);
+const GLASS_PART = Object.freeze([-1, 0, 0]);
 const NO_WINDOW = Object.freeze([0, 0, 0]);
 const UP = Object.freeze([0, 1, 0]);
 const NO_GRILLE = 2;
@@ -83,10 +86,11 @@ export function describeBuildings(plan, probe) {
         return { a, b, length, normal, mid, shop, kind, street, arcadeOk: arcadeAllowed(named, building.use), faces: kind !== null, open: !walled && !probe.inBuilding(mid[0] + normal[0] * FACADE.streetProbe, mid[1] + normal[1] * FACADE.streetProbe) };
       });
       const opening = named?.window ? { ...windowOf(index, look), ...named.window } : windowOf(index, look);
-      const wall = named?.wall ?? pickOf(named?.walls, index, 4) ?? district?.wallFor?.(building, index) ?? pickOf(look.wallTextures, index, 4);
+      const clad = cladOf(named, index);
+      const wall = clad?.wall ?? named?.wall ?? pickOf(named?.walls, index, 4) ?? district?.wallFor?.(building, index) ?? pickOf(look.wallTextures, index, 4);
       const rowEdges = withRowUnits({ use: building.use, levels, units: building.units, name: building.name, area: ringArea(ring) }, edges);
       const roof = roofKindOf(ring, edges, named, index);
-      return { index, ring, levels, storeys: named?.ramp ? null : building.storeys ?? null, edges: rowEdges, district, named, roof, variant: rowVariant(index), use: building.use, name: building.name, opening, wall, center, tone: named?.tone ?? pickOf(named?.tones, index, 2) ?? pickOf(look.tones, index, 2) };
+      return { index, ring, levels, storeys: named?.ramp ? null : building.storeys ?? null, edges: rowEdges, district, named, roof, variant: rowVariant(index), use: building.use, name: building.name, opening, wall, clad, center, tone: clad?.tone ?? named?.tone ?? pickOf(named?.tones, index, 2) ?? pickOf(look.tones, index, 2) };
     })
     .filter(Boolean);
 }
@@ -160,18 +164,20 @@ function wallBands(building, from, top) {
 }
 
 function edgeSeed(seed, edge, building) {
-  if (!edge.rowUnits) return seed;
+  if (!edge.rowUnits && !building.clad) return seed;
   const [wide, tall, flags] = seed.window;
-  return { ...seed, window: [wide, tall, rowWindowCode(flags, building.variant, edge.rowUnits)] };
+  return { ...seed, window: [wide, tall, rowWindowCode(flags, building.variant, edge.rowUnits ?? 0) + cladCodeOf(building.clad, edge)] };
 }
 
 const frontOf = (edge) => (edge.shop ? 1 : edge.rowUnits && edge.faces ? ROW.frontFlag : 0);
 
-function pushWalls(buffers, building, color, seed) {
+const wallColor = (building, edge) => new THREE.Color(cladToneOf(building, edge)).multiplyScalar(liftOf(building));
+
+function pushWalls(buffers, building, seed) {
   const top = wallTop(building);
   building.edges.forEach((edge) => {
     const windowless = building.district?.windows === false || building.named?.windows === false || isBlankEdge(building, edge);
-    const paint = { color, seed: brightSeed(edgeSeed(edgeWindowSeed(seed, edge, building), edge, building), building), facade: [edge.length, frontOf(edge), windowless ? 0 : building.levels] };
+    const paint = { color: wallColor(building, edge), seed: brightSeed(edgeSeed(edgeWindowSeed(seed, edge, building), edge, building), building), facade: [edge.length, frontOf(edge), windowless ? 0 : building.levels] };
     const ramp = rampOf(building);
     if (ramp) {
       wallQuad(buffers, edge, [0, rampHeight(ramp, edge.a), rampHeight(ramp, edge.b)], paint);
@@ -187,7 +193,7 @@ function pushWalls(buffers, building, color, seed) {
     wallQuad(buffers, edge, [CITY.arcade.clear, top], paint);
     if (openings) pushGroundStrip(buffers, arcadeBack(edge), [0, CITY.arcade.clear], openings, paint, wallQuad);
     else wallQuad(buffers, arcadeBack(edge), [0, CITY.arcade.clear], paint);
-    pushArcade(buffers, edge, { color: color.clone().multiplyScalar(CITY.arcade.shade), seed: paint.seed, facade: NOT_FACADE });
+    pushArcade(buffers, edge, { color: paint.color.clone().multiplyScalar(CITY.arcade.shade), seed: paint.seed, facade: NOT_FACADE });
   });
 }
 
@@ -327,7 +333,7 @@ function pushDress(buffers, building, seed) {
     const position = dress.position.slice(at, at + 3);
     const normal = dress.normal.slice(at, at + 3);
     const [r, g, b] = dress.color.slice(at, at + 3).map((part) => part * lift);
-    pushVertex(buffers, position, normal, metricUvOf(position, normal), { r, g, b }, NOT_FACADE, lit);
+    pushVertex(buffers, position, normal, metricUvOf(position, normal), { r, g, b }, isGlassAt(dress, at / 3) ? GLASS_PART : NOT_FACADE, lit);
   }
 }
 
@@ -349,13 +355,12 @@ function buffersFor(byWall, wall) {
 export function buildBuildings(buildings, materials, roofs) {
   const byWall = new Map();
   const tiled = createDetailBuffers();
-  const color = new THREE.Color();
   buildings.map(asDrawn).forEach((building) => {
     const walls = buffersFor(byWall, building.wall);
     const opening = building.opening;
     const seed = { value: hash(building.index, 3) * 100, window: [opening.wide, opening.tall, (opening.lightFrame ? 1 : 0) + (building.named?.grille === false ? NO_GRILLE : 0)] };
     const from = walls.position.length;
-    pushWalls(walls, building, color.setHex(building.tone).multiplyScalar(liftOf(building)), seed);
+    pushWalls(walls, building, seed);
     pushRoofBands(walls, building, seed);
     pushRoof(walls, tiled, building, seed);
     if (building.storeys) liftFrom(walls.position, from, storeyLift(building));
@@ -363,8 +368,8 @@ export function buildBuildings(buildings, materials, roofs) {
   });
   const group = new THREE.Group();
   const wallTiles = CITY.wallTileTiers.includes(QUALITY.id);
-  // 見 docs/技術規範.md 第 9 節第 155 條「起點繪製」（CITY.wallTileSize）。
-  const wallTile = CITY.wallTileSize ?? CITY.tileSize;
+  // 見 docs/技術規範.md 第 9 節第 70 條「8.」、第 155 條「起點繪製」（CITY.wallTileSize）。
+  const wallTile = QUALITY.id === "low" ? CITY.lowWallTileSize : (CITY.wallTileSize ?? CITY.tileSize);
   byWall.forEach((buffers, wall) => group.add(wallTiles ? splitIntoTiles(toMesh(buffers, materials[wall]), wallTile) : toMesh(buffers, materials[wall])));
   tiledMeshes(tiled, roofs).forEach((mesh) => group.add(mesh));
   return withShadowProxy(group, { tiled: true });

@@ -1,78 +1,78 @@
-import { beam, box } from "../city/landmarkParts.js";
-import { STAND_DETAIL } from "./standDetailConfig.js";
-import { aisle, blocksOf, slopeRail, spread, straightRail } from "./standDetailParts.js";
-import { STANDS } from "./venueKitConfig.js";
-import { paintKey } from "./venueMaterials.js";
+import { box, metricGrid } from "../city/landmarkParts.js";
+import { openSpans } from "./standDressParts.js";
+import { FCU_STAND, rowDepth, rowTop } from "./fcuStandConfig.js";
+import { SIDES, flank, flat, front, lookOf, slab, slopingRail } from "./fcuStandParts.js";
+import { spread } from "./standDetailParts.js";
 
-const SIDES = Object.freeze([-1, 1]);
-const DETAIL = STAND_DETAIL.campus;
+// 見 docs/技術規範.md 第 9 節第 198 條「看台座位」。
+const { seats, deck, half, depth, parapet, centre, vomitories, rail } = FCU_STAND;
+const TOP = rowTop(seats.rows - 1);
+const landing = rowTop(seats.low - 1);
+const hatch = (x) => [x - vomitories.width / 2, x + vomitories.width / 2];
 
-export const campusUnderside = () => paintKey(DETAIL.underside.color);
+const inHatch = (row) => row >= vomitories.rows[0] && row < vomitories.rows[1];
+const wingOf = (side, row) => {
+  const inner = row < seats.low ? seats.inner : seats.outer;
+  return side < 0 ? [-half, -inner] : [inner, half];
+};
 
-function sections(spec) {
-  const wingAt = (side) => side * (spec.centre / 2 + spec.wing / 2);
-  return [{ x: 0, length: spec.centre }, ...SIDES.map((side) => ({ x: wingAt(side), length: spec.wing, side }))];
+function wingRow(side, row) {
+  const [left, right] = wingOf(side, row);
+  const spans = inHatch(row) ? openSpans(left, right, vomitories.at.filter((x) => x * side > 0).map(hatch)) : [[left, right]];
+  const near = rowDepth(row);
+  const far = row === seats.rows - 1 ? depth : near + seats.tread;
+  return spans.flatMap((span) => [front("rise", span, [rowTop(row) - seats.riser, rowTop(row)], near), flat("step", span, rowTop(row), [near, far])]);
 }
 
-function seating(spec, shape) {
-  return sections(spec).flatMap(({ x, length }) => blocksOf(x, length, Math.max(1, Math.round(length / DETAIL.aisleEvery))).edges.map((edge) => aisle(edge, shape)).flat());
+function stepped(look, x, [first, last], floor, facing) {
+  return Array.from({ length: last - first }, (_, index) => first + index).map((row) => flank(look, x, [rowDepth(row), rowDepth(row) + seats.tread], [floor, rowTop(row)], facing));
 }
 
-function wingTops(spec, level, depth) {
-  return sections(spec)
-    .filter((section) => section.side)
-    .flatMap(({ x, length }) => straightRail(length, x, level, depth, STAND_DETAIL.topRail));
-}
-
-function endStairs(spec, base) {
-  const { width, rise, tread, gap, rail, bar, posts } = DETAIL.stairs;
-  const count = Math.round(base / rise);
-  const end = spec.centre / 2 + spec.wing;
-  const sides = [gap, gap + width];
-  return SIDES.flatMap((side) => [
-    ...Array.from({ length: count }, (_, index) => box("concrete", [tread, rise * (count - index), width], [side * (end + tread * (index + 0.5)), 0, gap + width / 2])),
-    ...sides.flatMap((z) => slopeRail([side * end, base, z], [side * (end + tread * count), 0, z], { height: rail, bar }, posts)),
-  ]);
-}
-
-function roofLine(style, depth) {
-  const { back, front, overhang } = style.roof;
-  return (z) => back + ((front - back) * (depth - z)) / (depth + overhang);
-}
-
-function roofUnder(spec, style, depth) {
-  const { back, front, overhang, thick, rib } = style.roof;
-  const level = roofLine(style, depth);
-  const span = spec.centre + 2;
-  const [width, height] = DETAIL.crossBeams.size;
-  const ribDepth = (share) => rib[1] + (style.roof.ribFront - rib[1]) * share;
-  const beams = DETAIL.crossBeams.shares.map((share) => {
-    const z = depth - (depth + overhang) * share;
-    return { z, bottom: level(z) - ribDepth(share) - height / 2 };
-  });
-  const speakers = spread(Math.round(spec.centre / DETAIL.speakers.every) + 1, -spec.centre / 2, spec.centre / 2);
-  const { size, hang, rod, color } = DETAIL.speakers;
-  const lead = beams[beams.length - 1];
-  const sheet = DETAIL.underside;
+function wing(side) {
+  const outer = side * half;
+  const inner = side * seats.outer;
+  const [from, to] = side < 0 ? [-half, -seats.outer] : [seats.outer, half];
+  const wallTop = TOP + parapet.height;
   return [
-    beam(paintKey(sheet.sheet), [0, back - thick / 2 - sheet.gap, depth], [0, front - thick / 2 - sheet.gap, -overhang], [span, sheet.thick]),
-    ...beams.map(({ z, bottom }) => box(campusUnderside(), [span, height, width], [0, bottom, z])),
-    ...speakers.flatMap((x) => [
-      box("steel", [rod, hang, rod], [x, lead.bottom - hang, lead.z]),
-      box(paintKey(color), size, [x, lead.bottom - hang - size[1], lead.z]),
+    ...Array.from({ length: seats.rows }, (_, row) => wingRow(side, row)).flat(),
+    ...stepped("rise", outer, [0, seats.rows], deck, side),
+    ...stepped("rise", inner, [seats.low, seats.rows], landing, -side),
+    slab("rise", [from, to], [deck, wallTop], [depth, depth + parapet.thick]),
+    metricGrid(lookOf("wall"), [[[from, 0, depth + parapet.thick], [to, 0, depth + parapet.thick]], [[from, deck, depth + parapet.thick], [to, deck, depth + parapet.thick]]], [0, 0, 1]),
+    metricGrid(lookOf("wall"), [[[inner, landing, rowDepth(seats.low)], [inner, landing, centre.wall]], [[inner, landing + 1, rowDepth(seats.low)], [inner, TOP + 1, centre.wall]]], [-side, 0, 0]),
+    ...slopingRail([outer, rowTop(0), rowDepth(0)], [outer, TOP, rowDepth(seats.rows - 1)], vomitories.rail, centre.posts),
+  ];
+}
+
+function vomitory(x) {
+  const [first, last] = vomitories.rows;
+  const [near, far] = [rowDepth(first), rowDepth(last)];
+  const [doorWide, doorHigh] = vomitories.door;
+  const sides = hatch(x);
+  return [
+    flat("step", sides, landing, [near, far]),
+    ...sides.flatMap((at, index) => stepped("rise", at, [first, last], landing, index === 0 ? 1 : -1)),
+    front("rise", sides, [landing, rowTop(last)], far),
+    front("dark", [x - doorWide / 2, x + doorWide / 2], [landing, landing + doorHigh], far - 0.02),
+    ...sides.flatMap((at) => slopingRail([at, rowTop(first), near], [at, rowTop(last), far], vomitories.rail, vomitories.posts)),
+    slab("rail", sides, [rowTop(last) + vomitories.rail - rail.bar, rowTop(last) + vomitories.rail], [far - rail.bar / 2, far + rail.bar / 2]),
+    ...spread(5, ...sides).map((at) => box(lookOf("rail"), [0.05, vomitories.rail, 0.05], [at, rowTop(last), far])),
+  ];
+}
+
+function centreSeats() {
+  const run = (centre.wall - seats.front) / centre.rows;
+  const rise = (FCU_STAND.house.banner.lift - 0.1 - deck) / centre.rows;
+  const whole = [-centre.half, centre.half];
+  const level = (row) => deck + rise * (row + 1);
+  return [
+    ...Array.from({ length: centre.rows }, (_, row) => [front("rise", whole, [level(row) - rise, level(row)], seats.front + run * row), flat("step", whole, level(row), [seats.front + run * row, seats.front + run * (row + 1)])]).flat(),
+    ...SIDES.flatMap((side) => [
+      ...Array.from({ length: centre.rows }, (_, row) => flank("rise", side * centre.half, [seats.front + run * row, seats.front + run * (row + 1)], [deck, level(row)], side)),
+      ...slopingRail([side * centre.half, level(0), seats.front], [side * centre.half, level(centre.rows - 1), centre.wall], centre.rail, centre.posts),
+      flat("step", side < 0 ? [-seats.outer, -centre.half] : [centre.half, seats.outer], landing, [rowDepth(seats.low), centre.wall]),
     ]),
   ];
 }
 
-export function campusDetail(spec) {
-  const style = STANDS.campus;
-  const shape = { rows: spec.rows, riser: style.riser, base: style.base, tread: STANDS.tread };
-  const run = spec.rows * STANDS.tread;
-  const top = style.base + spec.rows * style.riser;
-  return [
-    ...seating(spec, shape),
-    ...wingTops(spec, top + STANDS.rail.height, run + 0.15),
-    ...endStairs(spec, style.base),
-    ...roofUnder(spec, style, run + style.back),
-  ];
-}
+export const standSeats = () => [flat("step", [-half, half], deck, [-FCU_STAND.base.beam.out, seats.front]), ...SIDES.flatMap(wing), ...vomitories.at.flatMap(vomitory), ...centreSeats()];

@@ -1,4 +1,4 @@
-import { EAST_WALK_SQUASH, EAST_WALK_TREES } from "../venue/eastGateConfig.js";
+import { EAST_MORE_TREES, EAST_WALK_TREES } from "../venue/eastRingConfig.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 76、89 條（學思湖邊的垂柳與南洋杉；位置照照片推測）、第 79 條（大草坪邊的大樹）。
 import { civilTrees } from "../venue/civilHall.js";
@@ -12,12 +12,17 @@ import { GYM_TREES, SLOPE_TREES } from "./gymYardConfig.js";
 import { ADMIN_GROUNDS } from "./adminGroundsConfig.js";
 import { SCI_ALLEY } from "./sciAlleyConfig.js";
 import { TWIN_GROUNDS } from "./twinGroundsConfig.js";
+import { FIELD_GROUNDS } from "./fieldGroundsConfig.js";
 import { LIBRARY_TREES } from "../venue/libraryGroundsConfig.js";
 import { recHallTrees } from "../venue/recHallPlan.js";
-import { NORTH_RAIN_TREE_SCALE, WALL_TREES } from "../venue/outerWallConfig.js";
+import { WALL_TREES } from "../venue/outerWallConfig.js";
+import { NORTH_RAIN_TREE, NORTH_TREES } from "../venue/northSideConfig.js";
+import { SOUTH_TREES, SOUTH_TREE_SWAP } from "../venue/southLaneConfig.js";
 import { BUSINESS_TREES } from "./businessHallConfig.js";
 import { MOS_TREES } from "../venue/mosTreesConfig.js";
+import { LAWN_PARK } from "./lawnParkConfig.js";
 import { GONG_GROUNDS } from "../venue/gongGroundsConfig.js";
+import { WEST_TREES } from "../venue/westStreetConfig.js";
 // 見 docs/技術規範.md 第 9 節第 118 條「樹」：南洋杉照 B52、B54 收窄（squash 是水平方向的比例）。
 const ARAUCARIA_SQUASH = 0.75;
 const SLIM_BROADLEAF_SQUASH = 0.6;
@@ -36,13 +41,13 @@ const young = (x, z, scale = 0.7) => Object.freeze({ at: Object.freeze([x, z]), 
 const dimmed = (spec, dim) => Object.freeze({ ...spec, dim });
 const RENYAN_B73_TREES = Object.freeze([
   ...[[-27, 193, "banyan", 1.3], [-26.5, 182, "banyan", 1.35], [-27, 171, "banyan", 1.25], [-69, 217.4, "spread", 1.6], [-54.2, 218.4, "spread", 1.5]].map(([x, z, kit, scale]) => pitted(dimmed(tree(x, z, kit, scale), 0.78))),
-  ...[[-75.6, 207.8, "round", 2.0], [-77, 173, "round", 2.4], [-72, 186, "round", 0.8]].map(([x, z, kit, scale]) => dimmed(tree(x, z, kit, scale), 0.8)),
+  ...[[-75.6, 207.8, "round", 2.0], [-77, 173, "round", 2.4], [-72, 194, "round", 0.8]].map(([x, z, kit, scale]) => Object.freeze({ ...dimmed(tree(x, z, kit, scale), 0.8), boxed: true })),
 ]);
 const PLAZA_TREES = Object.freeze([
   ...EECS_GROUNDS.eastTrees,
   ...[145, 165, 185, 205, 225].map((x) => young(x, 50, 0.65)),
   ...SLOPE_TREES.slice(0, 2),
-  ...[-46, -38, -14, -6].map((x) => tree(x, 211, "banyan", 0.85)),
+  ...[-46, -38, -14, -6].map((x) => tree(x, 211, "banyan", 1.2)),
   ...RENYAN_B73_TREES,
 ]);
 
@@ -80,12 +85,12 @@ const PHOTO_TREES = Object.freeze([
   ...civilTrees().map(pitted),
 ]);
 
-// 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」：榕樹與圓冠樹模型（assets/trees/banyan、round 的 mesh.glb）樹根貼地處半徑約 1.06、0.70，擋人的圓照這個放大（再乘樹的 scale）。
-export const TRUNK_REACH = Object.freeze({ banyan: 1.0, round: 0.7 });
+// 見 docs/技術規範.md 第 9 節第 133 條「走得穿的物件」、第 218 條「擋人的圓」。
+export const TRUNK_REACH = Object.freeze({ banyan: 0.65, round: 0.35 });
 
 // 見 docs/技術規範.md 第 9 節第 168 條「北門」：A33～A36 北門白牆後一棵冠幅很大的雨豆樹（位置推測）。
-// 見 docs/技術規範.md 第 9 節第 182 條「北門雨豆樹」。
-const OUTER_TREES = Object.freeze([tree(-108, -100.5, "spread", NORTH_RAIN_TREE_SCALE),...EAST_WALK_TREES.map(([x, z, scale]) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, squash: EAST_WALK_SQUASH, stake: true })), ...WALL_TREES]);
+// 見 docs/技術規範.md 第 9 節第 206 條「北門大樹」。
+const OUTER_TREES = Object.freeze([NORTH_RAIN_TREE, ...EAST_WALK_TREES, ...WALL_TREES]);
 
 export const CAMPUS_TREES = Object.freeze({
   fengchia: Object.freeze([
@@ -124,5 +129,16 @@ export const CAMPUS_TREES = Object.freeze({
     ...TWIN_GROUNDS.moreTrees,
     // 見 docs/技術規範.md 第 9 節第 196 條「第一招待所」。
     ...GUEST_HOUSE.trees,
+    ...FIELD_GROUNDS.trees,
+    // 見 docs/技術規範.md 第 9 節第 199 條「樹」。
+    ...LAWN_PARK.trees,
+    // 見 docs/技術規範.md 第 9 節第 204 條「樹」。
+    ...EAST_MORE_TREES,
+    // 見 docs/技術規範.md 第 9 節第 206 條「樹」。
+    ...NORTH_TREES,
+    // 見 docs/技術規範.md 第 9 節第 205 條「樹」。
+    ...WEST_TREES,
+    // 見 docs/技術規範.md 第 9 節第 203 條「樹」。
+    ...SOUTH_TREES.slice(SOUTH_TREE_SWAP),
   ]),
 });

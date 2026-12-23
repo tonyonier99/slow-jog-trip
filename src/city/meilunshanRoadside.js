@@ -1,4 +1,5 @@
 // 地點 meilunshan 順著坡的路邊設施（白底藍邊磚紅壓頂的矮花台、水泥護欄矮牆、白色雙管欄杆、水泥路緣、新興路南側木欄杆）。規則見 docs/技術規範.md 第 9 節第 73、75、78、81、87、92 條（HILL_POLE_FREE：山上車道上段與內圈、忠烈祠廣場不立電線桿，廣場見第 106 條）。
+import { QUALITY } from "../quality.js";
 import { HILL_LOT } from "./meilunshanLook.js";
 
 const point = (x, z) => Object.freeze([x, z]);
@@ -44,7 +45,7 @@ export const ROADSIDE = Object.freeze({
     rubbleWall: Object.freeze({ shape: "box", width: 0.45, height: 0.5, color: 0x8f8a7e, roughness: 0.92, skin: "stone" }),
     // 見 docs/技術規範.md 第 9 節第 161 條。
     ditchBank: Object.freeze({ shape: "box", width: 0.4, height: 0.6, color: 0x6f6c63, roughness: 0.95, skin: "stone" }),
-    parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0xa6a298, roughness: 0.85 }),
+    parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0x8f8b80, roughness: 0.85, ...(QUALITY.id === "high" ? { skin: "parapet" } : {}) }),
     curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
     islandCurb: Object.freeze({ shape: "box", width: 0.2, height: 0.35, color: 0xa9a69e, roughness: 0.9 }),
     pipeRail: Object.freeze({ shape: "rail", skin: "metal", post: Object.freeze({ size: 0.07, height: 0.95, spacing: 2.2 }), bars: Object.freeze([0.5, 0.9]), radius: 0.03, sides: 6, color: 0xe6e6e2, roughness: 0.4 }),
@@ -82,7 +83,9 @@ export const ROADSIDE = Object.freeze({
 
 // 見 docs/技術規範.md 第 9 節第 174 條。
 const SHRINE_LOT_POLE_FREE = Object.freeze([-92, 92, -50, 138]);
+// C05、C09～C12、T01：上山車道這段沒有電線桿，見 docs/技術規範.md 第 9 節第 217 條。
+const UPPER_LANE_POLE_FREE = Object.freeze([Object.freeze([-30, 58, 4, 102]), Object.freeze([-25, -42, -2, 27])]);
 // 第一個方框見 docs/技術規範.md 第 9 節第 158 條。
-export const HILL_POLE_FREE = Object.freeze([Object.freeze([-25, 25, -5, 60]), Object.freeze([0, 88, 16, 99]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20]), Object.freeze([-117, 51, -86.4, 82.6]), SHRINE_LOT_POLE_FREE]);
+export const HILL_POLE_FREE = Object.freeze([Object.freeze([-25, 25, -5, 60]), Object.freeze([0, 88, 16, 99]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20]), Object.freeze([-117, 51, -86.4, 82.6]), SHRINE_LOT_POLE_FREE, ...UPPER_LANE_POLE_FREE]);
 
 export const NARROW_LANES = Object.freeze([Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);

@@ -2,7 +2,7 @@ import { followArms, initialArms } from "../armPose.js";
 import { gaitFor } from "../gait.js";
 import { loadCharacter } from "../people/character.js";
 import { embody, headPlace, leave } from "../people/embodied.js";
-import { groundAt } from "../city/groundHeight.js";
+import { footingAt } from "../city/groundHeight.js";
 
 function createRunner(scene, report) {
   let body = null;
@@ -30,7 +30,7 @@ function createRunner(scene, report) {
     const lift = body.gaits.update({ gait: gaitFor(remote.mode, remote.speed, body.gaits.playing()), speed: remote.speed, cadence: remote.cadence, dt });
     body.model.visible = true;
     body.model.rotation.y = remote.yaw + Math.PI;
-    body.model.position.set(remote.x, lift + groundAt(remote.x, remote.z), remote.z);
+    body.model.position.set(remote.x, lift + footingAt(remote.x, remote.z), remote.z);
     body.arms.pose(arms);
     return headPlace(body);
   }

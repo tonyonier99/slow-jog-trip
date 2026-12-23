@@ -6,16 +6,20 @@ import { PLANT_BAYER } from "../city/plantMaterials.js";
 import { farGeometry } from "./farGeometry.js";
 import { CITY } from "../city/cityConfig.js";
 import { setSpan } from "../drawSpan.js";
+import { strainNow } from "../street/strain.js";
+import { STRAIN } from "../street/streetConfig.js";
+import { attend, waits } from "./crowdStrain.js";
 import { isRecolored, tintMath, tintUniforms, TINT_DECLARE } from "./tint.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 const MAP_ANCHOR = "#include <map_fragment>";
 // CITY.peopleFarFade：這張圖路人換簡化身體的距離（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEOPLE_FAR.fade。
-const FADE = CITY.peopleFarFade ?? PEOPLE_FAR.fade;
-const [FADE_FROM, FADE_TO] = FADE;
+// 省電整個人一律用簡化身體、極致把距離拉遠（見 docs/技術規範.md 第 13 節第 8 條）。
+const FADE = Object.freeze(QUALITY.far.allSimple ? PEOPLE_FAR.always : (CITY.peopleFarFade ?? PEOPLE_FAR.fade).map((metres) => metres * QUALITY.far.people));
+const fadeUniform = { value: new THREE.Vector2(...FADE) };
 // CITY.peopleFarCoarse：這張圖更遠處換更粗的簡化身體（見 docs/技術規範.md 第 9 節第 138 條）；沒設定就不換。
 const COARSE = CITY.peopleFarCoarse ?? null;
-const FADE_VERTEX = `vFarFade = smoothstep(${FADE_FROM.toFixed(1)}, ${FADE_TO.toFixed(1)}, distance(modelMatrix[3].xyz, cameraPosition));`;
+const FADE_VERTEX = "vFarFade = smoothstep(uFarFade.x, uFarFade.y, distance(modelMatrix[3].xyz, cameraPosition));";
 const NEAR_KEEP = "if (vFarFade > plantBayer(gl_FragCoord.xy)) discard;";
 const FAR_KEEP = "if (vFarFade <= plantBayer(gl_FragCoord.xy)) discard;";
 const built = new WeakMap();
@@ -24,10 +28,11 @@ const casting = new WeakMap();
 const NO_FAR = Object.freeze({ near: Object.freeze([]), far: null });
 
 // CITY.peopleFarTiers：這張圖哪些畫質建遠處簡化身體（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照 PEOPLE_FAR.tiers。
-export const farBodiesOn = () => (CITY.peopleFarTiers ?? PEOPLE_FAR.tiers).includes(QUALITY.id);
+export const farBodiesOn = () => QUALITY.far.allSimple || (CITY.peopleFarTiers ?? PEOPLE_FAR.tiers).includes(QUALITY.id);
 
 function withFade(shader, keep) {
-  const vertex = injectAfter(shader.vertexShader, "#include <common>", "varying float vFarFade;");
+  Object.assign(shader.uniforms, { uFarFade: fadeUniform });
+  const vertex = injectAfter(shader.vertexShader, "#include <common>", "varying float vFarFade;\nuniform vec2 uFarFade;");
   shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", FADE_VERTEX);
   const fragment = injectAfter(shader.fragmentShader, "#include <common>", `varying float vFarFade;\n${PLANT_BAYER}`);
   shader.fragmentShader = injectAfter(fragment, "#include <clipping_planes_fragment>", keep);
@@ -123,8 +128,14 @@ export function farBodyFor(model, character, colors) {
   return Object.freeze({ near: Object.freeze(near), far, fine: shape.geometry, coarse: shape.coarse });
 }
 
+function fadeNow() {
+  const [from, to] = QUALITY.far.allSimple ? FADE : FADE.map((metres) => metres * strainNow().farDetail);
+  if (fadeUniform.value.x !== from) fadeUniform.value.set(from, to);
+  return [from, to];
+}
+
 function showFar(body, distance, shadowed) {
-  const [from, to] = FADE;
+  const [from, to] = fadeNow();
   const nearShown = distance < to + PEOPLE_FAR.margin;
   const farShown = distance > from - PEOPLE_FAR.margin;
   body.near.forEach((mesh) => {
@@ -147,15 +158,19 @@ function castAs(model, shadowed) {
 
 // 規則見 docs/技術規範.md 第 9 節第 195 條「看不到的人」。
 export function placeBody(body, model, sight, shadowWanted) {
-  const shadowed = QUALITY.shadows && shadowWanted && sight.shadowSeen(model.position);
-  if (body.far) showFar(body, sight.distanceTo(model.position), shadowed);
+  const distance = sight.distanceTo(model.position);
+  const { shadowReach } = strainNow();
+  const near = shadowReach === 1 || distance <= STRAIN.shadowWithin * shadowReach;
+  const shadowed = QUALITY.shadows && shadowWanted && near && sight.shadowSeen(model.position);
+  if (body.far) showFar(body, distance, shadowed);
   else castAs(model, shadowed);
-  model.visible = shadowed || sight.bodySeen(model.position);
+  const onScreen = shadowed || sight.bodySeen(model.position);
+  model.visible = attend(model, distance, onScreen) && onScreen;
   return model.visible;
 }
 
 export function catchUp(mixer, owed, seen) {
-  if (!seen) return owed;
+  if (!seen || waits(mixer.getRoot(), owed)) return owed;
   mixer.update(owed);
   return 0;
 }

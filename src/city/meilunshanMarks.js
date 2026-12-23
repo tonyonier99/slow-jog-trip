@@ -1,4 +1,5 @@
 // 地點 meilunshan 的路面標線、路面磨損與路肩落葉。規則見 docs/技術規範.md 第 9 節第 75、84、87、92 條。
+import { ROADSIDE } from "./meilunshanRoadside.js";
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 
@@ -38,8 +39,8 @@ export const ROAD_MARKS = Object.freeze({
     Object.freeze({ road: point(87.7, 65.1), length: 15, width: 6 }),
     Object.freeze({ road: point(-45.5, 161.1), length: 11, width: 6 }),
   ]),
-  // 第二個「新興路」照 C28：路口南側分岔、往東南那條車道，見 docs/技術規範.md 第 9 節第 126 條。
-  words: Object.freeze([Object.freeze({ text: "新興路", at: point(57, 85), toward: point(0.835, -0.551), across: 1.5, length: 3.6, width: 1.3 }), Object.freeze({ text: "新興路", at: point(96.75, 75.78), toward: point(0.6465, 0.763), across: 1.75, length: 4.2, width: 1.6 }), Object.freeze({ text: "慢", at: point(101.6, 81.7), toward: point(0.6465, 0.763), across: 1.75, length: 1.5, width: 1.5 }), ONEWAY_ARROW]),
+  // 見 docs/技術規範.md 第 9 節第 202 條「路名不是漆字」。
+  words: Object.freeze([Object.freeze({ text: "慢", at: point(101.6, 81.7), toward: point(0.6465, 0.763), across: 1.75, length: 1.5, width: 1.5 }), ONEWAY_ARROW]),
   // C28 路口往東南的分岔是單行道：東北半邊與路口東北角畫白色斜紋槽化區、分岔不畫黃色中線（照 E2、E3）；見 docs/技術規範.md 第 9 節第 140 條。
   hatch: Object.freeze({ width: 0.42, spacing: 1.05, outline: 0.15 }),
   hatches: Object.freeze([Object.freeze({ ring: line([90.3, 68.2], [103.2, 83.4], [109.8, 85.7], [105.55, 79.7], [100.9, 70.3], [101.0, 64.2], [96.4, 65.1], [92.0, 66.0]), across: point(0.966, 0.259), road: point(95, 72), floor: 0.04 })]),
@@ -64,7 +65,7 @@ export const VERGE = Object.freeze({
   lift: 0.05,
   tile: 2.2,
   texture: "scattered_leaves_009",
-  tint: 0x9c9a7c,
+  tint: 0x827d68,
   moss: 0x5d6b3a,
   mossShare: 0.35,
   qualities: Object.freeze(["high"]),
@@ -72,6 +73,8 @@ export const VERGE = Object.freeze({
   overRoads: true,
   selfCross: true,
   taper: true,
+  feather: true,
+  fixtures: Object.freeze({ runs: Object.freeze(ROADSIDE.runs.filter(({ kind }) => kind === "parapet" || kind === "planter")), walls: Object.freeze([]), runMargin: 0.6, wallMargin: 0 }),
   noise: Object.freeze({ coarse: 0.45, fine: 1.6, blend: 0.85, moss: 0.7, mossShift: 17, mossBoost: 2 }),
   cut: 0.5,
   roughness: 0.95,

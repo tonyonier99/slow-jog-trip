@@ -27,10 +27,11 @@ const XINYI_BEDS = Object.freeze([[5, 15], [19, 29], [33, 41]]);
 const FACING_COURTYARD = -0.684;
 const XINYI_SEATS = Object.freeze({ out: 8.5, along: Object.freeze([10, 24, 37]), bin: 17 });
 const FACING_COAST = 0.824;
-const COAST_PLAZA_SEATS = Object.freeze([[271.75, -219.1], [267.0, -213.96], [262.24, -208.82], [257.49, -203.69], [252.74, -198.55], [247.98, -193.41]]);
+// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：藤架與廣場」：H12 反推離路中線 9 公尺、間距 5.1 公尺。
+const COAST_PLAZA_SEATS = Object.freeze([[272.32, -214.69], [268.86, -210.95], [265.4, -207.2], [261.94, -203.46], [258.47, -199.72], [255.01, -195.97], [251.55, -192.23], [248.08, -188.49]]);
 
 export const MEILUN_CAMPUS_SITES = list(
-  { view: 55, benches: list(seat(194.5, -138.3, FACING_GYM), seat(200.0, -144.3, FACING_GYM), seat(205.4, -150.3, FACING_GYM)), bins: list(at(210.8, -156.2)) },
+  { view: 55, benches: list(seat(194.0, -172.73, FACING_GYM), seat(187.21, -165.39, FACING_GYM), seat(180.42, -158.05, FACING_GYM)), bins: list(at(200.11, -179.33)) },
   { view: 50, benches: list(seat(210.8, -207.2, FACING_COURT), seat(229.8, -230.4, FACING_COURT)), bins: list(at(208.0, -183.0)) },
   { view: 50, boards: list({ at: at(146, -246), yaw: FACING_PLAZA, notice: true }), pots: list(at(173.27, -255.83), at(170.64, -252.82), at(168.01, -249.81)) },
   {

@@ -28,14 +28,14 @@ function sideStair(spec, { side, inner, outer, far }) {
   const top = base + spec.rows * riser;
   return [
     ...steps,
-    box("wallGrey", [wall, base, far], [edge, 0, far / 2]),
-    ...[outer, outer - side * wall].map((x) => metricGrid("wallGrey", [[[x, base, 0], [x, base, far]], [[x, base + PORCH.rail, 0], [x, top + PORCH.rail, far]]], [x === outer ? side : -side, 0, 0])),
-    beam("wallGrey", [edge, base + PORCH.rail, 0], [edge, top + PORCH.rail, far], [wall, PORCH.bar]),
+    box("wallWhite", [wall, base, far], [edge, 0, far / 2]),
+    ...[outer, outer - side * wall].map((x) => metricGrid("wallWhite", [[[x, base, 0], [x, base, far]], [[x, base + PORCH.rail, 0], [x, top + PORCH.rail, far]]], [x === outer ? side : -side, 0, 0])),
+    beam("wallWhite", [edge, base + PORCH.rail, 0], [edge, top + PORCH.rail, far], [wall, PORCH.bar]),
     ...slopeRail([inner + (side * PORCH.bar) / 2, base, 0], [inner + (side * PORCH.bar) / 2, top, far], { height: PORCH.rail, bar: PORCH.bar }, posts),
   ];
 }
 
 export function countyPorch(spec) {
-  const { blue, grey, count } = porchFlights(spec);
-  return [...flight("blueStep", blue, count), ...flight("concrete", grey, count), ...flightRail(blue, PORCH.bar), ...flightRail(grey, PORCH.bar), ...sideStairSpans(spec).flatMap((span) => sideStair(spec, span))];
+  const { flights, count } = porchFlights(spec);
+  return [...flights.flatMap((item) => [...flight("concrete", item, count), ...flightRail(item, PORCH.bar)]), ...sideStairSpans(spec).flatMap((span) => sideStair(spec, span))];
 }

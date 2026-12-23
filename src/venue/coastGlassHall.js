@@ -1,87 +1,223 @@
-import { beam, box, piece, post } from "../city/landmarkParts.js";
+import * as THREE from "three";
+import { hash } from "../city/planMath.js";
+import { beam, box, metricGrid, piece, post } from "../city/landmarkParts.js";
+import { QUALITY } from "../quality.js";
 import { metricPlane } from "./chainLink.js";
-import { COAST_GLASS_HALL } from "./coastGlassHallConfig.js";
+import { COAST_GLASS_HALL as HALL } from "./coastGlassHallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 171 條「海岸路白色玻璃樓專屬建模」。
-const { storey, storeys, balcony, corner, sides, slab, glass, mullion, rail, parapet, stair } = COAST_GLASS_HALL;
-const range = (count) => Array.from({ length: count }, (_, index) => index);
+// 規則見 docs/技術規範.md 第 9 節第 171 條「第三輪：弧形玻璃樓」。
+const LOW = QUALITY.id === "low";
+const { curve } = HALL;
+const angleAt = (t) => curve.heading + curve.bend * t;
+const range = (from, to, step) => {
+  const count = Math.max(1, Math.round((to - from) / step));
+  return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
+};
+const pairs = (list) => list.slice(1).map((next, index) => [list[index], next]);
 
-function roundedBlock(material, [x0, x1], [z0, z1], radius, [y0, y1]) {
-  const tall = y1 - y0;
+// 弧面上走 t 公尺、往外（西南與海岸路那一側）離開 out 公尺的平面座標。
+function spot(t, out = 0) {
+  const [from, to] = [curve.heading, angleAt(t)];
+  const x = -(Math.sin(to) - Math.sin(from)) / curve.bend;
+  const z = -(Math.cos(to) - Math.cos(from)) / curve.bend;
+  return [x - Math.sin(to) * out, z - Math.cos(to) * out];
+}
+
+const outward = (t) => [-Math.sin(angleAt(t)), 0, -Math.cos(angleAt(t))];
+const point = (t, out, y) => {
+  const [x, z] = spot(t, out);
+  return [x, y, z];
+};
+const TS = range(0, curve.length, LOW ? curve.step * 2 : curve.step);
+
+function strip(material, ts, out, [low, high]) {
+  return metricGrid(material, [ts.map((t) => point(t, out, low)), ts.map((t) => point(t, out, high))], outward(curve.length / 2));
+}
+
+function shelf(material, ts, [near, far], y, facing) {
+  return metricGrid(material, [ts.map((t) => point(t, near, y)), ts.map((t) => point(t, far, y))], [0, facing, 0]);
+}
+
+const curvedSlab = (material, ts, [near, far], [low, high]) => [strip(material, ts, far, [low, high]), shelf(material, ts, [near, far], high, 1), shelf(material, ts, [near, far], low, -1)];
+
+const outline = (out = 0) => [...TS.map((t) => spot(t, out)), ...HALL.back];
+
+function plateOf(material, ring, y) {
+  const shape = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
+  return piece(material, new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0));
+}
+
+function backWalls() {
+  const ring = [spot(curve.length), ...HALL.back];
+  const centre = [-6, -5];
+  return pairs(ring).map(([a, b]) => {
+    const out = [(a[0] + b[0]) / 2 - centre[0], 0, (a[1] + b[1]) / 2 - centre[1]];
+    return metricGrid("white", [[[a[0], 0, a[1]], [b[0], 0, b[1]]], [[a[0], HALL.bands[2][1], a[1]], [b[0], HALL.bands[2][1], b[1]]]], out);
+  });
+}
+
+// 沒有照片的東北面：每層一條玻璃帶，跟弧面同高（推測）。
+function sideGlass() {
+  const [a, b] = [HALL.back[0], HALL.back[1]];
+  const shift = 0.05;
+  const lerp = (share) => [a[0] + (b[0] - a[0]) * share - shift, a[1] + (b[1] - a[1]) * share];
+  return HALL.glass.flatMap(({ y }, row) => pairs(range(0.06, 0.94, 0.12)).map(([from, to], index) => {
+    const [p, q] = [lerp(from), lerp(to - 0.008)];
+    return metricGrid(paneOf(row + 5, index), [[[p[0], y[0], p[1]], [q[0], y[0], q[1]]], [[p[0], y[1], p[1]], [q[0], y[1], q[1]]]], [-1, 0, 0]);
+  }));
+}
+
+const paneOf = (row, index) => HALL.panes[Math.floor(hash(row * 31 + index, 17) * HALL.panes.length)];
+
+function glassRow({ y, from }, row) {
+  const { mullion, rails } = HALL;
+  const ts = range(from, curve.length, curve.step);
+  const cells = pairs(ts).map(([a, b], index) => metricGrid(paneOf(row, index), [[point(a, 0, y[0]), point(b, 0, y[0])], [point(a, 0, y[1]), point(b, 0, y[1])]], outward((a + b) / 2)));
+  const bars = ts.filter((_, index) => !LOW || index % 2 === 0).map((t) => beam(mullion.material, point(t, -0.02, (y[0] + y[1]) / 2), point(t, mullion.out, (y[0] + y[1]) / 2), [mullion.width, y[1] - y[0]]));
+  const lines = LOW ? [] : rails.shares.map((share) => y[0] + (y[1] - y[0]) * share).map((level) => strip(mullion.material, TS.filter((t) => t >= from - 0.01), rails.out, [level - rails.thick / 2, level + rails.thick / 2]));
+  return [...cells, ...bars, ...lines];
+}
+
+function railingOn(ts, out, y) {
+  const { height, bar, material, bars } = HALL.railing;
+  return pairs(ts).flatMap(([a, b]) => {
+    const [p, q] = [point(a, out, y), point(b, out, y)];
+    return railPanel(p, q, { height, bar, material, bars });
+  });
+}
+
+function railPanel(p, q, { height, bar, material, bars }) {
+  const run = Math.hypot(q[0] - p[0], q[2] - p[2]);
+  const yaw = Math.atan2(-(q[2] - p[2]), q[0] - p[0]);
+  const plane = metricPlane(run, height).rotateY(yaw).translate((p[0] + q[0]) / 2, p[1] + height / 2, (p[2] + q[2]) / 2);
+  return [piece(bars, plane), beam(material, [p[0], p[1] + height, p[2]], [q[0], q[1] + height, q[2]], [bar, bar])];
+}
+
+function deckPieces() {
+  const { deck, porch } = HALL;
+  const long = pairs(range(0, curve.length, curve.length / 6)).flat().filter((t, index, list) => index === 0 || t !== list[index - 1]);
   return [
-    box(material, [x1 - x0 - radius, tall, z1 - z0], [(x0 + radius + x1) / 2, y0, (z0 + z1) / 2]),
-    box(material, [radius, tall, z1 - z0 - radius], [x0 + radius / 2, y0, (z0 + radius + z1) / 2]),
-    post(material, radius, tall, [x0 + radius, y0, z0 + radius], sides),
+    ...curvedSlab(deck.material, TS, [-0.4, deck.out], [deck.top - deck.thick, deck.top]),
+    ...railingOn(long, deck.out - 0.08, deck.top),
+    strip(porch.material, TS.filter((t) => t <= porch.to + 0.5), -porch.back, [deck.top, HALL.bands[0][0]]),
+    shelf(porch.material, TS.filter((t) => t <= porch.to + 0.5), [-porch.back, 0], HALL.bands[0][0], -1),
   ];
 }
 
-function edgeLine(core, depth) {
-  const reach = corner - rail.inset;
-  const arc = range(rail.arcSteps + 1).map((step) => (Math.PI / 2) * (step / rail.arcSteps)).map((angle) => [corner - reach * Math.sin(angle), corner - reach * Math.cos(angle)]);
-  return [[core, rail.inset], ...arc, [rail.inset, depth]];
+function basePieces() {
+  const { base, deck } = HALL;
+  const split = base.cream.to;
+  const under = [0, deck.top - deck.thick];
+  const cream = TS.filter((t) => t <= split + 0.1);
+  const rest = [cream.at(-1), ...TS.filter((t) => t > split + 0.1)];
+  const opening = ({ from, to, y }) => {
+    const ts = range(from, to, 1.4);
+    return [...pairs(ts).map(([a, b], index) => strip(paneOf(9, index), [a, b], -base.inset + 0.05, y)), ...ts.map((t) => beam("white", point(t, -base.inset, (y[0] + y[1]) / 2), point(t, -base.inset + 0.12, (y[0] + y[1]) / 2), [0.1, y[1] - y[0] + 0.12]))];
+  };
+  return [strip(base.cream.material, cream, -base.inset, under), strip(base.material, rest, -base.inset, under), ...opening(base.window), ...opening({ ...base.door })];
 }
 
-const segmentsOf = (line) => line.slice(1).map((to, index) => [line[index], to]).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.01);
-
-function barsPanel([a, b], low, high) {
-  const yaw = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
-  const geometry = metricPlane(Math.hypot(b[0] - a[0], b[1] - a[1]), high - low).rotateY(yaw).translate((a[0] + b[0]) / 2, (low + high) / 2, (a[1] + b[1]) / 2);
-  return piece(rail.bars, geometry);
+// 露台下來的實心斜牆樓梯（H12）與路邊草坡上的白欄杆斜梯（H03）。
+function stairPieces() {
+  const { stair, ramp, deck, railing } = HALL;
+  const middle = (from, to, share) => from + (to - from) * share;
+  const top = [stair.from, deck.top - 0.1];
+  const foot = [stair.to, stair.foot];
+  const side = (out) => beam(stair.material, point(top[0], out, top[1] + stair.parapet / 2 - 0.3), point(foot[0], out, foot[1] + stair.parapet / 2 - 0.3), [0.16, stair.parapet + 0.5]);
+  const walk = beam(stair.material, point(top[0], stair.out, top[1]), point(foot[0], stair.out, foot[1]), [stair.width, stair.thick]);
+  const ends = [0, 0.5, 1].map((share) => [middle(ramp.from, ramp.to, share), middle(ramp.low, ramp.high, share)]);
+  const flights = pairs(ends).flatMap(([a, b]) => [
+    beam(ramp.curb, point(a[0], ramp.out, a[1]), point(b[0], ramp.out, b[1]), [ramp.width, ramp.thick]),
+    ...pickets([a, b], ramp.out + ramp.width / 2, railing.height),
+    metricGrid(stair.material, [[point(a[0], ramp.out + ramp.width / 2, 0), point(b[0], ramp.out + ramp.width / 2, 0)], [point(a[0], ramp.out + ramp.width / 2, a[1]), point(b[0], ramp.out + ramp.width / 2, b[1])]], outward(a[0])),
+  ]);
+  return [walk, side(stair.out - stair.width / 2), side(stair.out + stair.width / 2), ...flights];
 }
 
-function railing(line, y) {
-  const top = y + rail.height;
-  const bar = (at, [a, b]) => beam(rail.material, [a[0], at, a[1]], [b[0], at, b[1]], rail.bar);
-  return segmentsOf(line).flatMap((segment) => [bar(top - rail.bar[1] / 2, segment), bar(y + rail.height * rail.mid, segment), barsPanel(segment, y, top - rail.bar[1])]);
+function pickets([a, b], out, height) {
+  const count = LOW ? 6 : 26;
+  const spots = Array.from({ length: count + 1 }, (_, index) => index / count).map((share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
+  const [p, q] = [point(a[0], out, a[1] + height), point(b[0], out, b[1] + height)];
+  return [beam("white", p, q, [0.08, 0.08]), ...spots.map(([t, y]) => box("white", [0.05, height, 0.05], point(t, out, y)))];
 }
 
-const solidRim = (line, y) => segmentsOf(line).map(([a, b]) => beam(slab.material, [a[0], y + parapet.height / 2, a[1]], [b[0], y + parapet.height / 2, b[1]], [parapet.thick, parapet.height]));
-
-function mullions(core, depth, [low, high]) {
-  const along = (from, to) => range(Math.max(0, Math.floor((to - from) / mullion.every))).map((index) => from + mullion.every * (index + 0.5));
-  const size = [mullion.width, high - low, mullion.width];
+function roofPieces() {
+  const { roof, bands, railing } = HALL;
+  const floor = bands[2][1];
+  const ring = outline(roof.out);
+  const posts = range(1.2, curve.length - 1, roof.posts.every);
+  const ribs = range(0.6, curve.length - 0.4, roof.beams.every);
+  const under = roof.y - roof.beams.size[1] / 2;
   return [
-    ...along(corner, core).map((x) => box(mullion.material, size, [x, low, balcony - mullion.out])),
-    ...along(corner, depth).map((z) => box(mullion.material, size, [balcony - mullion.out, low, z])),
+    plateOf(roof.material, ring, roof.y + roof.thick),
+    ...curvedSlab(roof.soffit, TS, [-roof.core.inset, roof.out], [roof.y, roof.y + 0.02]),
+    strip(roof.material, TS, roof.out, [roof.y, roof.y + roof.thick]),
+    strip(roof.core.material, TS, -roof.core.inset, [floor, roof.y]),
+    plateOf("hallSoffit", outline(0), floor),
+    ...posts.map((t) => post(roof.material, roof.posts.radius, roof.y - floor, point(t, -roof.posts.inset, floor), 8)),
+    ...ribs.map((t) => beam(roof.material, point(t, -roof.core.inset, under), point(t, roof.out - 0.15, under), roof.beams.size)),
+    ...railingOn(range(0, curve.length, curve.length / 5), -0.1, floor - railing.height * 0.25),
   ];
 }
 
-function floorPieces(core, depth, level) {
-  const [low, high] = [level * storey + slab.above, (level + 1) * storey - slab.below];
-  return [...roundedBlock(glass, [balcony, core], [balcony, depth], corner - balcony, [low, high]), ...mullions(core, depth, [low, high])];
+function finPieces() {
+  const { fin, deck } = HALL;
+  const height = fin.top - deck.top + deck.thick;
+  const [near, far] = [spot(0, fin.out), spot(0, -fin.deep)];
+  const y = deck.top - deck.thick + height / 2;
+  return [beam(fin.material, [near[0], y, near[1]], [far[0], y, far[1]], [fin.thick, height])];
 }
 
-function levelPieces(core, depth, level) {
-  const y = level * storey;
-  const line = edgeLine(core, depth);
-  const deck = roundedBlock(slab.material, [0, core], [0, depth], corner, [y - slab.below, y + slab.above]);
-  return [...deck, ...(level === storeys ? solidRim(line, y + slab.above) : railing(line, y + slab.above))];
+function wingStairs() {
+  const { stair, floors, material } = HALL.wing;
+  const levels = [0, ...floors];
+  return pairs(levels).flatMap(([low, high], index) => {
+    const flip = index % 2 === 0;
+    const [near, far] = [stair.start, stair.start + stair.run];
+    const [za, zb] = flip ? [far, near] : [near, far];
+    const outer = stair.x + stair.width / 2;
+    return [
+      beam(material, [stair.x, low, za], [stair.x, high - 0.1, zb], [stair.width, stair.thick]),
+      ...[outer, outer - stair.width].map((x) => beam(material, [x, low + 0.55, za], [x, high + 0.45, zb], stair.guard)),
+      box(material, [stair.width + 0.7, 0.2, stair.landing], [stair.x - 0.3, high - 0.2, zb + (flip ? -1 : 1) * stair.landing / 2]),
+    ];
+  });
 }
 
-function flightPieces(core, length, depth, level) {
-  const { width, thick, margin, guard, landing } = stair;
-  const [laneA, laneB] = [core + margin + width / 2, length - margin - width / 2];
-  const [near, far] = [landing, depth - landing];
-  const [y0, half, y1] = [level * storey, level * storey + storey / 2, (level + 1) * storey];
-  const side = length - guard[0] / 2;
+// 白牆後那一段開放走廊與折返戶外梯（H12 左段）。
+function wingPieces() {
+  const { x, z, floors, slab, rail, column, columnEvery, wall, top, material } = HALL.wing;
+  const [wide, deep] = [x[1] - x[0], z[1] - z[0]];
+  const centre = [(x[0] + x[1]) / 2, (z[0] + z[1]) / 2];
+  const columns = range(z[0] + 0.4, z[1] - 0.4, columnEvery);
   return [
-    beam(stair.wall, [laneA, y0, near], [laneA, half, far], [width, thick]),
-    beam(stair.wall, [laneB, half, far], [laneB, y1, near], [width, thick]),
-    box(stair.wall, [length - core, thick, landing], [(core + length) / 2, half - thick, depth - landing / 2]),
-    box(stair.wall, [length - core, thick, landing], [(core + length) / 2, y1 - thick, landing / 2]),
-    beam(stair.wall, [side, half + guard[1] / 2, far], [side, y1 + guard[1] / 2, near], guard),
-    beam(stair.wall, [side, y0 + guard[1] / 2, near], [side, half + guard[1] / 2, far], guard),
-    beam(stair.wall, [core, y1 + guard[1] / 2, guard[0] / 2], [length, y1 + guard[1] / 2, guard[0] / 2], guard),
+    box(wall, [0.3, top, deep], [x[0], 0, centre[1]]),
+    ...floors.map((y) => box(material, [wide, slab, deep], [centre[0], y - slab, centre[1]])),
+    ...floors.map((y) => box(material, [rail[0], rail[1], deep], [x[1] - rail[0] / 2, y, centre[1]])),
+    box(material, [wide + 0.6, slab, deep + 0.6], [centre[0], top - slab, centre[1]]),
+    ...columns.map((at) => box(material, [column, top, column], [x[1] - 0.5, 0, at])),
+    ...wingStairs(),
   ];
 }
 
-export function coastGlassHallPieces(length, depth) {
-  const core = length - stair.span;
-  const top = storeys * storey;
+function lampPieces() {
+  const { spots, height, radius, globe, material } = HALL.lamps;
+  return spots.flatMap(([x, z]) => [post(material, radius, height, [x, 0, z], 8, radius * 0.7), post("hallGlobe", globe * 0.7, globe * 2, [x, height, z], 8, globe)]);
+}
+
+export function coastGlassHallPieces() {
+  const { band, bands, glass } = HALL;
   return [
-    ...range(storeys).flatMap((level) => floorPieces(core, depth, level)),
-    ...range(storeys).map((level) => level + 1).flatMap((level) => levelPieces(core, depth, level)),
-    box(stair.wall, [stair.thick, top, depth - balcony], [core - stair.thick / 2, 0, (depth + balcony) / 2]),
-    ...range(storeys - 1).flatMap((level) => flightPieces(core, length, depth, level)),
+    ...glass.flatMap(glassRow),
+    ...bands.flatMap((y) => curvedSlab(band.material, TS, [-0.3, band.out], y)),
+    ...backWalls(),
+    ...sideGlass(),
+    ...deckPieces(),
+    ...basePieces(),
+    ...stairPieces(),
+    ...roofPieces(),
+    ...finPieces(),
+    ...wingPieces(),
+    ...lampPieces(),
   ];
 }

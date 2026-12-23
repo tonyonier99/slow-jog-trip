@@ -1,67 +1,10 @@
 import { beam, box, piece } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
-import { metricShape } from "./courtSurface.js";
 import { EAST_GATE } from "./eastGateConfig.js";
+import { islandPieces, islandSolids, northPieces, northSolids, pillarPieces, pillarSolids, planterPieces, planterSolids } from "./eastRing.js";
+import { kioskPieces, kioskSolids } from "./eastKiosk.js";
 
-// 見 docs/技術規範.md 第 9 節第 179 條。
-const ringOf = ([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-
-function clipHalf(points, normal, limit) {
-  const side = ([x, z]) => limit - (x * normal[0] + z * normal[1]);
-  return points.flatMap((point, index) => {
-    const next = points[(index + 1) % points.length];
-    const [a, b] = [side(point), side(next)];
-    const kept = a >= 0 ? [point] : [];
-    if (a * b >= 0) return kept;
-    const share = a / (a - b);
-    return [...kept, [point[0] + (next[0] - point[0]) * share, point[1] + (next[1] - point[1]) * share]];
-  });
-}
-
-function bandRing(area, normal, centre, width) {
-  const upper = clipHalf(ringOf(area), normal, centre + width / 2);
-  return clipHalf(upper, [-normal[0], -normal[1]], -(centre - width / 2));
-}
-
-function bandPieces(area) {
-  const { look, origin, step, width, lifts } = EAST_GATE.bands;
-  return [[Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, -Math.SQRT1_2]].flatMap((normal, family) => {
-    const dots = ringOf(area).map(([x, z]) => (x - origin[0]) * normal[0] + (z - origin[1]) * normal[1]);
-    const first = Math.ceil(Math.min(...dots) / step);
-    const last = Math.floor(Math.max(...dots) / step);
-    const base = origin[0] * normal[0] + origin[1] * normal[1];
-    return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => bandRing(area, normal, base + (first + index) * step, width))
-      .filter((ring) => ring.length >= 3)
-      .map((ring) => piece(look, metricShape(ring, lifts[family], 1)));
-  });
-}
-
-function lawnPieces() {
-  const { look, lift, rect, kerb } = EAST_GATE.lawn;
-  const ring = ringOf(rect);
-  const edges = ring.map((point, index) => [point, ring[(index + 1) % ring.length]]);
-  return [piece(look, metricShape(ring, lift, 1)), ...edges.map(([a, b]) => beam(kerb.look, [a[0], kerb.height / 2, a[1]], [b[0], kerb.height / 2, b[1]], [kerb.width, kerb.height]))];
-}
-
-function crossingPieces() {
-  const { x, z, bar, gap, rim, lift, thick } = EAST_GATE.crossing;
-  const count = Math.floor((x[1] - x[0] - rim * 2 + gap) / (bar + gap));
-  const depth = z[1] - z[0] - rim * 2;
-  const stripes = Array.from({ length: count }, (_, index) => x[0] + rim + index * (bar + gap) + bar / 2).map((cx) => box("eastWhite", [bar, thick, depth], [cx, lift + thick, (z[0] + z[1]) / 2]));
-  return [box("eastGreen", [x[1] - x[0], thick, z[1] - z[0]], [(x[0] + x[1]) / 2, lift, (z[0] + z[1]) / 2]), ...stripes];
-}
-
-function plazaPieces() {
-  const { plaza, centreLine: line } = EAST_GATE;
-  return [
-    ...plaza.rects.map((area) => piece(plaza.look, metricShape(ringOf(area), plaza.lift, 1))),
-    ...plaza.rects.flatMap(bandPieces),
-    ...lawnPieces(),
-    ...crossingPieces(),
-    beam(line.look, [line.from[0], line.y, line.from[1]], [line.to[0], line.y, line.to[1]], [line.width, line.thick]),
-  ];
-}
-
+// 見 docs/技術規範.md 第 9 節第 179、204 條。
 function leafPieces([hx, hz], angle, direction) {
   const { width, height, kick, frame } = EAST_GATE.southLeaves;
   const [dx, dz] = [Math.cos(angle) * direction, Math.sin(angle) * direction];
@@ -98,7 +41,7 @@ function slatPieces() {
   };
   const upright = (index) => {
     const [x, z] = along(index / (posts - 1));
-    return box(look, [post, height, post], [x, height / 2, z]);
+    return box(look, [post, height, post], [x, 0, z]);
   };
   return [...Array.from({ length: boards }, (_, index) => rail(index)), ...Array.from({ length: posts }, (_, index) => upright(index))];
 }
@@ -110,15 +53,7 @@ function slatSolids() {
   return [[[x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz], [x0 + nx, z0 + nz]]];
 }
 
-const PIECES = Object.freeze({ south: southPieces, slats: slatPieces, plaza: plazaPieces });
-
-export function eastGatePieces({ part }) {
-  return PIECES[part]();
-}
-
-export function eastGateSolids({ part }) {
-  if (part === "slats") return slatSolids();
-  if (part !== "south") return [];
+function southSolids() {
   const { hinges, swing, width, stop } = EAST_GATE.southLeaves;
   return hinges.map(([hx, hz], index) => {
     const direction = index === 0 ? 1 : -1;
@@ -129,8 +64,18 @@ export function eastGateSolids({ part }) {
   });
 }
 
-export function eastGatePoints({ part, at }) {
-  if (part === "south") return [at];
-  if (part === "slats") return EAST_GATE.slats.line;
-  return EAST_GATE.plaza.rects.flatMap(ringOf);
-}
+const PARTS = Object.freeze({
+  south: Object.freeze({ pieces: southPieces, solids: southSolids }),
+  slats: Object.freeze({ pieces: slatPieces, solids: slatSolids }),
+  plaza: Object.freeze({ pieces: islandPieces, solids: islandSolids }),
+  kiosk: Object.freeze({ pieces: kioskPieces, solids: kioskSolids }),
+  north: Object.freeze({ pieces: northPieces, solids: northSolids }),
+  planter: Object.freeze({ pieces: planterPieces, solids: planterSolids }),
+  pillar: Object.freeze({ pieces: pillarPieces, solids: pillarSolids }),
+});
+
+export const eastGatePieces = ({ part }) => PARTS[part].pieces();
+
+export const eastGateSolids = ({ part }) => PARTS[part].solids();
+
+export const eastGatePoints = ({ at }) => [at];

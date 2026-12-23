@@ -5,7 +5,7 @@ const textured = (texture, tint, meters, gain = 1) => Object.freeze({ texture, t
 const MEILUN_COURT_BLUE = 0x3e6b9e;
 
 // 見 docs/技術規範.md 第 9 節第 121 條「球場綠」：照 B26 量（a* −32、L* 57），原本 0x0f9c46 出來偏淺偏灰；暗綠 0x00702e 反而更灰（a* −14.5），亮綠 0x00b04a 最綠（a* −26.7）但 b* 偏黃，取中間。
-const FENGCHIA_COURT = Object.freeze({ court: 0x00b050, tennis: 0x00b056 });
+const FENGCHIA_COURT = Object.freeze({ court: 0x00a349, tennis: 0x009a4e });
 
 export const VENUE_LOOK = Object.freeze({
   concrete: textured("concrete_wall_008", 0xd2d0c8, 3),
@@ -47,6 +47,8 @@ export const VENUE_LOOK = Object.freeze({
   towerCream: look(0xc4a468, 0.9),
   columnGrey: look(0xa7a8a4, 0.8),
   roofWhite: look(0xe9e8e2, 0.7),
+  // 見 docs/技術規範.md 第 9 節第 226 條「電箱」。
+  boxGrey: look(0x868b8d, 0.75),
   rock: textured("japanese_stone_wall", 0xb4b1aa, 2.2),
   pinkColumn: textured("white_stucco_02", 0xdcc0b8, 2.5),
   facadeTile: textured("rectangular_facade_tiles", 0xfff9ee, 1.6, 4.4),
@@ -81,18 +83,7 @@ export const STANDS = Object.freeze({
   tread: 0.8,
   seatShare: 0.7,
   shade: 0.7,
-  rail: Object.freeze({ height: 1.05, bar: 0.05, postEvery: 2 }),
   title: Object.freeze({ ground: 0xa8342b, ink: 0xf4f0e6, aspect: 6 }),
-  campus: Object.freeze({
-    riser: 0.4,
-    base: 2.4,
-    back: 8,
-    brick: 1.3,
-    centreWall: 12.2,
-    roof: Object.freeze({ back: 12.8, front: 13.6, overhang: 3, thick: 0.4, ribEvery: 2.1, rib: Object.freeze([0.24, 1.5]), ribFront: 0.35 }),
-    columns: Object.freeze({ every: 7.5, size: 0.7 }),
-    banner: Object.freeze({ width: 14, height: 2.4, lift: 9.4 }),
-  }),
   // 規則見 docs/技術規範.md 第 9 節第 125 條（主看台高度）；座位區與台基的比例見第 143 條。
   county: Object.freeze({
     riser: 0.2,
@@ -100,13 +91,10 @@ export const STANDS = Object.freeze({
     back: 4.3,
     // 規則見 docs/技術規範.md 第 9 節第 141 條（主看台座位由外往內黃、粉、紅，照 2026-10 街景）。
     bands: Object.freeze([0xdcc067, 0xd8a0aa, 0xcc4f3e]),
-    windows: Object.freeze({ every: 2.6, size: 0.5, lift: 1.5 }),
-    centre: Object.freeze({ floors: 3, floorHeight: 2.9, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
-    roof: Object.freeze({ height: 8.7, thick: 1.1, span: 42, depth: 15, overhang: 4 }),
-    columns: Object.freeze({ size: 1, inset: 1.5, endPosts: true }),
-    stairs: Object.freeze({ width: 4, run: 5 }),
-    backWall: "facadeTile",
-    banner: Object.freeze({ width: 4.2, height: 0.7, lift: 3.35, x: -4.25, ahead: 0.08 }),
+    // 正面的窗、正中包廂、兩側對稱的灰階梯見第 197 條（wall_wide、wall_close、road_north）。
+    windows: Object.freeze({ every: 2.1, size: Object.freeze([0.92, 0.42]), lift: 1.75 }),
+    centre: Object.freeze({ body: 4.3, box: 4.2, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
+    stairs: Object.freeze({ width: 0.3 }),
   }),
   terrace: Object.freeze({ tread: 0.75, riser: 0.38, gap: 1.5, stepMeters: 2.5 }),
 });
@@ -123,14 +111,15 @@ export const MURAL = Object.freeze({
   height: 1.5,
   pixels: Object.freeze([512, 150]),
   anisotropy: 8,
-  ground: 0xcfcdc5,
-  fill: 0x6f86c4,
-  line: 0xc97f62,
-  stroke: 0x18245c,
+  // 淡色細弧線見第 197 條（wall_wide、road_north）。
+  ground: 0xdad8d1,
+  fill: 0xbcc3da,
+  line: 0xcfc3c2,
+  stroke: 0x7b86ae,
   waves: Object.freeze({
     fill: Object.freeze({ level: 0.34, swing: 0.28, phase: 0 }),
     line: Object.freeze({ level: 0.5, swing: 0.2, phase: 0.3, width: 0.09 }),
-    stroke: Object.freeze({ level: 0.42, swing: 0.32, phase: 0.5, width: 0.18, below: 0.35 }),
+    stroke: Object.freeze({ level: 0.42, swing: 0.32, phase: 0.5, width: 0.06, below: 0.35 }),
   }),
 });
 
@@ -201,7 +190,8 @@ export const JUMP_PIT = Object.freeze({
 
 export const SURROUNDS = Object.freeze({
   // 見 docs/技術規範.md 第 9 節第 113 條：逢甲球場照 B26 改成較飽和的綠。
-  courts: Object.freeze({ lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: FENGCHIA_COURT.tennis, basketball: FENGCHIA_COURT.court, handball: FENGCHIA_COURT.court, multi: FENGCHIA_COURT.court }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
+  // 見 docs/技術規範.md 第 9 節第 198 條「球場外圍色」：網球場外圍紅、排球場外圍藍（B81、B26）。
+  courts: Object.freeze({ rims: Object.freeze({ fengchia: Object.freeze({ tennis: Object.freeze({ color: 0x9c4b42, grow: 1.4 }), volleyball: Object.freeze({ color: 0x3667a8, grow: 4.1 }) }) }), lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: FENGCHIA_COURT.tennis, basketball: FENGCHIA_COURT.court, handball: FENGCHIA_COURT.court, multi: FENGCHIA_COURT.court }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
   pool: Object.freeze({ lift: 0.03, color: 0x3aa6cf, roughness: 0.12, rim: 0.5 }),
   line: Object.freeze({ width: 0.1, lift: 0.01, color: 0xf2f0ea }),
   wall: Object.freeze({ height: 1.5, thick: 0.2, radius: 0.3, step: 0.8 }),

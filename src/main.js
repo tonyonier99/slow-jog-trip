@@ -4,7 +4,7 @@ import { createAudioPanel } from "./audio/audioPanel.js";
 import { createArmTracking, troubleWith } from "./armTracking.js";
 import { createDetector } from "./detector.js";
 import { DefaultLoadingManager } from "three";
-import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus } from "./hud.js";
+import { createDetectMeter, createFpsCounter, setupOffsetBar, showNotice, showStats, showStatus, showTierNote } from "./hud.js";
 import { createFreeInput } from "./freeInput.js";
 import { stepFree } from "./freeMove.js";
 import { createKeyboard } from "./keyboard.js";
@@ -25,16 +25,20 @@ import { startCamera, watchFrames } from "./pose.js";
 import { ACTIVE_SCENE, DETECTION, SCENIC, SESSION } from "./config.js";
 import { ACTIVE_CITY, CITY } from "./city/cityConfig.js";
 import { loadCast, wardrobeFor } from "./people/cast.js";
-import { createCity } from "./city/cityScene.js";
-import { createStreet as createModeledStreet } from "./scene.js";
+import { loadStyle } from "./city/districts/index.js";
 import { turnRateFor } from "./steering.js";
 import { initialTracking, modeOf, relearnFacing, stepsPerMinute, trackBody, turnOffset } from "./tracking.js";
 
 const MAX_FRAME_SECONDS = 0.1;
 const ON_THE_FIELD = Object.freeze(["countdown", "running", "paused"]);
 const NO_ONE = Object.freeze([]);
-const SCENE_BUILDERS = { modeled: createModeledStreet, city: createCity };
+// 第 9 節第 223 條：場景的程式用到才下載；地區樣式要先到，街景程式載入時就會讀它。
+const SCENE_BUILDERS = {
+  modeled: (...asked) => import("./scene.js").then(({ createStreet }) => createStreet(...asked)),
+  city: (...asked) => loadStyle().then(() => import("./city/cityScene.js")).then(({ createCity }) => createCity(...asked)),
+};
 const query = new URLSearchParams(window.location.search);
+const developing = query.has("dev");
 const sceneName = query.get("scene") ?? ACTIVE_SCENE;
 const detectChoice = DETECTION.choices[Object.hasOwn(DETECTION.choices, query.get(DETECTION.queryKey)) ? query.get(DETECTION.queryKey) : DETECTION.defaultChoice];
 
@@ -221,6 +225,10 @@ function driveByHand(street, live, dt, view) {
 }
 
 function frame(street, previousMs, nowMs) {
+  if (nowMs - previousMs < QUALITY.minFrameMs) {
+    requestAnimationFrame((next) => frame(street, previousMs, next));
+    return;
+  }
   const dt = Math.min(MAX_FRAME_SECONDS, (nowMs - previousMs) / 1000);
   if (keyboard.consume("KeyC")) tracking = relearnFacing(tracking);
   if (keyboard.consume("Space")) session.togglePause();
@@ -257,6 +265,7 @@ function frame(street, previousMs, nowMs) {
     detect: { ...detectMeter.read(nowMs), where: detector?.where() ?? "none" },
     offset,
   });
+  if (developing && street.qualityNote) showTierNote(street.qualityNote());
   requestAnimationFrame((next) => frame(street, nowMs, next));
 }
 

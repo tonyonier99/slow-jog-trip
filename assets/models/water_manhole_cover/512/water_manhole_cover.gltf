@@ -77,7 +77,11 @@
   },
   {
    "sampler": 0,
-   "source": 1
+   "extensions": {
+    "EXT_texture_webp": {
+     "source": 1
+    }
+   }
   },
   {
    "sampler": 0,
@@ -88,17 +92,17 @@
   {
    "mimeType": "image/jpeg",
    "name": "water_manhole_cover_nor_gl",
-   "uri": "../textures/512/water_manhole_cover_nor_gl_1k.jpg"
+   "uri": "../textures/512/water_manhole_cover_nor_gl_1k_444.jpg"
   },
   {
-   "mimeType": "image/jpeg",
+   "mimeType": "image/webp",
    "name": "water_manhole_cover_diff",
-   "uri": "../textures/512/water_manhole_cover_diff_1k.jpg"
+   "uri": "../textures/512/water_manhole_cover_diff_1k.webp"
   },
   {
    "mimeType": "image/jpeg",
    "name": "water_manhole_cover_metal-water_manhole_cover_rough",
-   "uri": "../textures/512/water_manhole_cover_arm_1k.jpg"
+   "uri": "../textures/512/water_manhole_cover_arm_1k_444.jpg"
   }
  ],
  "accessors": [
@@ -232,5 +236,11 @@
    "byteLength": 202320,
    "uri": "../water_manhole_cover.bin"
   }
+ ],
+ "extensionsUsed": [
+  "EXT_texture_webp"
+ ],
+ "extensionsRequired": [
+  "EXT_texture_webp"
  ]
 }

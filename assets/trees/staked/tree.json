@@ -1,0 +1,44 @@
+{
+ "id": "staked",
+ "source": "grow_trees",
+ "height": 7.209,
+ "triangles": {
+  "bark": 1238,
+  "leaves": 1360,
+  "mid": 682
+ },
+ "impostor": {
+  "size": 7.425233769416809,
+  "bottom": -0.14850467538833617,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  0.09780351329310705,
+  4.673976439599832,
+  0.07320852673235186
+ ],
+ "reach": 3.1558419728826754,
+ "shadow": {
+  "span": 7.889604932206689
+ },
+ "bytes": {
+  "impostor.webp": 145784,
+  "impostor_mid.webp": 371622,
+  "impostor_nor.webp": 85630,
+  "shadow.webp": 2194,
+  "mesh.glb": 169000
+ },
+ "leaves": "canopy",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "solidTexel": [
+  0.25,
+  0.503
+ ],
+ "barkLook": {
+  "gain": 1.05,
+  "gray": 0.8
+ }
+}

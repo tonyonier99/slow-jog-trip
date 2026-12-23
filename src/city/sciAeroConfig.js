@@ -17,7 +17,7 @@ export const SCI_COLORS = f({
 });
 
 const skin = (tones, base, tile, lift) => f({ tones: Object.freeze(tones), base, tile, lift });
-const FORM = f({ size: pair(1.8, 1.2), joint: 0.008, grout: 0.9, tone: 0.02, offset: 0 });
+const FORM = f({ face: "form", size: pair(1.8, 1.2), joint: 0.008, grout: 0.9, tone: 0.02, offset: 0 });
 const LONG_TILE = f({ size: pair(0.6, 0.1), joint: 0.008, grout: 0.8, tone: 0.03, offset: 0 });
 const SQUARE_TILE = f({ size: pair(0.3, 0.3), joint: 0.014, grout: 0.7, tone: 0.04, offset: 0 });
 const C = SCI_COLORS;

@@ -9,13 +9,13 @@ const conifer = (x, z, high) => [[1, 0.95, 0.7], [0.93, 0.86, 0.6]].map(([share,
 const CONIFERS = [[-262.2, 126.5, 16.5], [-262.2, 134.8, 17.5], [-262.3, 156.1, 17], [-262.2, 158.2, 15.5], [-262.0, 163.4, 18.5]].flatMap(([x, z, high]) => conifer(x, z, high));
 const WEST_ROW = [
   tree(-261.0, 169.4, "banyan", 1.25, 0.5, 0.62),
-  tree(-260.6, 175.8, "canopy", 1.95, 0.8, 0.62), tree(-260.6, 180.6, "canopy", 2.0, 0.8, 0.6), tree(-260.8, 187.1, "round", 2.15, 0.7, 0.85),
-  tree(-261.4, 198.2, "round", 2.35, 0.95, 0.8),
+  tree(-260.6, 175.8, "canopy", 1.95, 1.0, 0.55), tree(-260.6, 180.6, "canopy", 2.0, 1.0, 0.52), tree(-260.8, 187.1, "round", 2.05, 1.0, 0.55),
+  tree(-261.4, 198.2, "round", 2.2, 1.05, 0.52),
 ];
 // 雨豆樹（B42、B69：粗幹、樹冠底平頂圓、很密）：枝幹用圓冠模型，精緻版外面再鋪一層葉叢圓頂（crownCards.js）。[x, z, 樹高, 冠幅, 冠底]。
 const RAIN_SPOTS = [[-225.9, 228.6, 10.4, 14.5, 3.9], [-208.2, 226.7, 10.7, 12.6, 3.9], [-198.8, 220.6, 11.2, 14.2, 4.6], [-181.6, 224.8, 12, 16, 4.2]];
 const RAIN_TREES = RAIN_SPOTS.map(([x, z, high, wide]) => tree(x, z, "round", (high * 0.93) / 6.7, ((wide * 0.88) / 7.1) * (6.7 / (high * 0.93)), 0.85));
-const FRONT_TREES = [tree(-250.6, 215.6, "round", 1.75, 1, 0.68), tree(-242, 215.2, "round", 1.7, 1, 0.75)];
+const FRONT_TREES = [tree(-250.6, 215.6, "round", 2.1, 1.1, 0.5), tree(-242, 215.2, "round", 1.7, 1, 0.75)];
 const COURT_TREES = [tree(-214.4, 157.2, "banyan", 1.2, 0.72, 0.7), tree(-238, 145, "banyan", 1.4, 1, 0.72), tree(-189.8, 172.4, "banyan", 1.45, 0.95, 0.66)];
 // 位置照第 190 條「樹」：B38、B37 兩張交會。
 const RING_TREE = at(-183.3, 156.5);
@@ -24,8 +24,8 @@ const hedge = (width, height, ...lines) => Object.freeze({ box: Object.freeze({ 
 
 export const CROWN = Object.freeze({
   density: 26, size: Object.freeze([0.95, 1.7]), depth: Object.freeze([0.9, 1.03]), lowBias: 0.95, flat: 0.85, lump: 0.045, bump: 0.05, turn: 1.1, sag: 0.5,
-  underEvery: 5, underShade: 0.32, tint: 0x86a163, shades: Object.freeze([0.62, 1.15]), jitter: 0.45,
-  core: Object.freeze({ sides: 20, tiers: 5, shrink: 0.84, color: 0x141d0b }),
+  underEvery: 5, underShade: 0.6, tint: 0x86a163, shades: Object.freeze([0.62, 1.15]), jitter: 0.45,
+  core: Object.freeze({ sides: 20, tiers: 5, shrink: 0.84, color: 0x34491d, leafMeters: 1.3 }),
 });
 
 export const ZQ_GROUNDS = Object.freeze({

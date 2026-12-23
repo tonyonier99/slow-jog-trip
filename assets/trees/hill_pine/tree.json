@@ -1,0 +1,34 @@
+{
+ "id": "hill_pine",
+ "source": "hill_pine_src",
+ "height": 9.0,
+ "triangles": {
+  "bark": 2200,
+  "leaves": 1240
+ },
+ "impostor": {
+  "size": 11.978090545733862,
+  "bottom": -0.23956181091467724,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -1.7444393005243488,
+  5.877205763425748,
+  -0.3384252813694158
+ ],
+ "reach": 5.758697377756664,
+ "shadow": {
+  "span": 14.39674344439166
+ },
+ "bytes": {
+  "impostor.webp": 169660,
+  "impostor_mid.webp": 169660,
+  "impostor_nor.webp": 95148,
+  "shadow.webp": 1590,
+  "mesh.glb": 157584
+ },
+ "leaves": "hill_pine",
+ "leafNormal": true,
+ "solidBark": true
+}

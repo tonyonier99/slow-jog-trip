@@ -3,10 +3,12 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PLANT_KITS, PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { QUALITY } from "../quality.js";
-import { loadCityBark, smoothBark } from "./barkLook.js";
+import { CITY_BARK, loadBarkTextures, smoothBark } from "./barkLook.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
 const FAR_FILES = Object.freeze({ impostor: "impostor.webp", impostorNormal: "impostor_nor.webp", shadow: "shadow.webp" });
+// 規則見 docs/技術規範.md 第 9 節第 208 條：葉叢圖可以幾種樹共用（tree.json 的 leaves），帶法線的多載一張。
+const LEAF_NORMAL = "leaves_nor.webp";
 const COLOR_FILES = new Set(["bark", "leaves", "impostor"]);
 const MANIFEST_KEYS = Object.freeze(["impostor", "crown", "reach", "shadow", "height", "triangles"]);
 
@@ -42,12 +44,18 @@ async function loadMeshes(folder) {
 
 // CITY.sharpImpostor：這些樹種在這些畫質改用高解析的貼片圖（同樣的排列，只是每格像素多；見 docs/技術規範.md 第 9 節第 111 條）；沒設定照舊。
 const SHARP = CITY.sharpImpostor?.qualities.includes(QUALITY.id) ? CITY.sharpImpostor : null;
-const farFiles = (id) => (SHARP?.kits.includes(id) ? { ...FAR_FILES, impostor: SHARP.file } : FAR_FILES);
+// 第 218 條「貼片」：自己長的樹（tree.json 有 sharp）精緻版用大圖，流暢版用小圖。
+const sharpFile = (id, manifest) => (SHARP?.kits.includes(id) ? SHARP.file : QUALITY.id !== "low" && manifest.sharp);
+const farFiles = (id, manifest) => (sharpFile(id, manifest) ? { ...FAR_FILES, impostor: sharpFile(id, manifest) } : FAR_FILES);
+
+const ownBark = ({ triangles, solidBark }) => triangles.bark > 0 && !solidBark && !CITY_BARK;
 
 function filesFor(id, manifest, withMesh) {
-  if (!withMesh) return farFiles(id);
-  const bark = manifest.triangles.bark > 0 ? { bark: MESH_FILES.bark, barkNormal: MESH_FILES.barkNormal } : {};
-  return { ...farFiles(id), leaves: MESH_FILES.leaves, ...bark };
+  if (!withMesh) return farFiles(id, manifest);
+  const bark = ownBark(manifest) ? { bark: MESH_FILES.bark, barkNormal: MESH_FILES.barkNormal } : {};
+  const shelf = `../${manifest.leaves ?? id}`;
+  const relief = manifest.leafNormal ? { leavesNormal: `${shelf}/${LEAF_NORMAL}` } : {};
+  return { ...farFiles(id, manifest), leaves: `${shelf}/${MESH_FILES.leaves}`, ...relief, ...bark };
 }
 
 async function loadKit(id, withMesh) {
@@ -67,13 +75,14 @@ const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PL
 
 const needsMesh = (id) => id === PLANT_KITS.hedge || (id === PLANT_KITS.shrub ? PLANT_LOD.shrubMesh > 0 : PLANT_LOD.treeMesh > 0);
 
-function withCityBark(kit, texture) {
-  if (!texture || !kit.meshes.bark) return kit;
-  return { ...kit, meshes: { ...kit.meshes, bark: smoothBark(kit.meshes.bark) }, textures: { ...kit.textures, cityBark: texture } };
+function withCityBark(kit, barkTextures) {
+  if (!kit.meshes.bark || (!kit.manifest.solidBark && !CITY_BARK)) return kit;
+  const bark = kit.manifest.solidBark ? kit.meshes.bark : smoothBark(kit.meshes.bark);
+  return { ...kit, meshes: { ...kit.meshes, bark }, textures: { ...kit.textures, ...barkTextures } };
 }
 
 export async function loadPlantKits() {
   const ids = kitIds();
-  const [cityBark, ...kits] = await Promise.all([loadCityBark(), ...ids.map((id) => loadKit(id, needsMesh(id)))]);
-  return Object.fromEntries(kits.map((kit) => [kit.id, withCityBark(kit, cityBark)]));
+  const [barkTextures, ...kits] = await Promise.all([loadBarkTextures(PLANT_LOD.treeMesh > 0), ...ids.map((id) => loadKit(id, needsMesh(id)))]);
+  return Object.fromEntries(kits.map((kit) => [kit.id, withCityBark(kit, barkTextures)]));
 }

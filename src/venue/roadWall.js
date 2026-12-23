@@ -1,9 +1,11 @@
 import { beam, box, grid, metricGrid, post, posed } from "../city/landmarkParts.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { SEAT_MOSAIC_ROWS } from "./seatMosaic.js";
+import { hash } from "../city/planMath.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 141 條（193 縣道牆的構造由外到內）。
 const TURN = Math.PI * 2;
+const MOSAIC_SALT = 19;
 
 export function wallFrame({ from, to, length, out }) {
   const dir = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
@@ -20,7 +22,8 @@ export function seatRuns(length) {
   return grow([], inset, 0);
 }
 
-const seatTop = (along) => ROAD_WALL.seat.wave.mid + ROAD_WALL.seat.wave.swing * Math.sin((TURN * along) / ROAD_WALL.seat.wave.period);
+// 規則見 docs/技術規範.md 第 9 節第 197 條：每段從波谷開始，波峰在每個週期正中。
+const seatTop = (start, along) => ROAD_WALL.seat.wave.mid - ROAD_WALL.seat.wave.swing * Math.cos((TURN * (along - start)) / ROAD_WALL.seat.wave.period);
 
 function samples([start, end]) {
   const count = Math.max(1, Math.round((end - start) / ROAD_WALL.seat.step));
@@ -28,32 +31,45 @@ function samples([start, end]) {
 }
 
 function seatPieces(frame, run) {
-  const { back, depth, material } = ROAD_WALL.seat;
+  const { back, depth, material, fill } = ROAD_WALL.seat;
   const front = back + depth;
   const steps = samples(run);
-  const row = (offset, high) => steps.map((along) => frame.at(along, offset, high ? seatTop(along) : 0));
+  const top = (along) => seatTop(run[0], along);
+  const row = (offset, high) => steps.map((along) => frame.at(along, offset, high(along)));
+  const ground = () => 0;
   const outward = [frame.out[0], 0, frame.out[1]];
-  const end = (along, sign) => metricGrid(material, [[frame.at(along, back, 0), frame.at(along, front, 0)], [frame.at(along, back, seatTop(along)), frame.at(along, front, seatTop(along))]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
+  const end = (along, sign) => metricGrid(material, [[frame.at(along, back, 0), frame.at(along, front, 0)], [frame.at(along, back, top(along)), frame.at(along, front, top(along))]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
+  const filled = [ROAD_WALL.depth / 2, back].map((offset) => run.map((along) => frame.at(along, offset, fill.height)));
   return [
-    metricGrid(material, [row(front, false), row(front, true)], outward),
-    metricGrid(material, [row(back, false), row(back, true)], [-outward[0], 0, -outward[2]]),
-    metricGrid(material, [row(front, true), row(back, true)], [0, 1, 0]),
+    metricGrid(material, [row(front, ground), row(front, top)], outward),
+    metricGrid(material, [row(back, () => fill.height), row(back, top)], [-outward[0], 0, -outward[2]]),
+    metricGrid(material, [row(front, top), row(back, top)], [0, 1, 0]),
+    metricGrid(fill.material, filled, [0, 1, 0]),
     end(run[0], -1),
     end(run[1], 1),
   ];
 }
 
-function mosaicPiece(frame, [start, end], index) {
-  const { share, min, max, minSegment, height, lift, proud, material } = ROAD_WALL.mosaic;
-  if (end - start < minSegment) return [];
-  const span = Math.min(max, Math.max(min, (end - start) * share));
-  const middle = (start + end) / 2;
+function mosaicPiece(frame, start, middle, index) {
+  const { width, height, lift, follow, columns, proud, material } = ROAD_WALL.mosaic;
+  const span = width[0] + (width[1] - width[0]) * hash(index, MOSAIC_SALT);
   const offset = ROAD_WALL.seat.back + ROAD_WALL.seat.depth + proud;
-  const [low, high] = [lift - height / 2, lift + height / 2];
   const row = index % SEAT_MOSAIC_ROWS;
   const [v0, v1] = [1 - (row + 1) / SEAT_MOSAIC_ROWS, 1 - row / SEAT_MOSAIC_ROWS];
-  const points = [[frame.at(middle - span / 2, offset, low), frame.at(middle + span / 2, offset, low)], [frame.at(middle - span / 2, offset, high), frame.at(middle + span / 2, offset, high)]];
-  return [grid(material, points, [[[0, v0], [1, v0]], [[0, v1], [1, v1]]], [frame.out[0], 0, frame.out[1]])];
+  const shares = Array.from({ length: columns + 1 }, (_, at) => at / columns);
+  const peak = seatTop(start, middle);
+  const line = (side) => shares.map((share) => {
+    const along = middle + (share - 0.5) * span;
+    return frame.at(along, offset, lift + (side * height) / 2 + (seatTop(start, along) - peak) * follow);
+  });
+  return grid(material, [line(-1), line(1)], [shares.map((u) => [u, v0]), shares.map((u) => [u, v1])], [frame.out[0], 0, frame.out[1]]);
+}
+
+function mosaicPieces(frame, runs) {
+  const { period } = ROAD_WALL.seat.wave;
+  return runs
+    .flatMap(([start, end]) => Array.from({ length: Math.round((end - start) / period) }, (_, wave) => ({ start, middle: start + period * (wave + 0.5) })))
+    .map(({ start, middle }, index) => mosaicPiece(frame, start, middle, index));
 }
 
 // 規則見 docs/技術規範.md 第 9 節第 173 條：牆高、亂石高沿牆變化（折線，[離東北端公尺, 高]）。
@@ -84,13 +100,13 @@ function shellPieces(frame, stations) {
   const under = (along) => wallTopAt(along) - cap[1];
   const top = (along) => wallTopAt(along) + grass.thick;
   const across = (y, from, to) => [stations.map((along) => frame.at(along, from, y(along))), stations.map((along) => frame.at(along, to, y(along)))];
-  const end = (along, sign) => metricGrid("concrete", [[frame.at(along, -depth / 2, 0), frame.at(along, depth / 2, 0)], [frame.at(along, -depth / 2, wallTopAt(along)), frame.at(along, depth / 2, wallTopAt(along))]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
+  const end = (along, sign) => metricGrid(ROAD_WALL.shell, [[frame.at(along, -depth / 2, 0), frame.at(along, depth / 2, 0)], [frame.at(along, -depth / 2, wallTopAt(along)), frame.at(along, depth / 2, wallTopAt(along))]], [frame.dir[0] * sign, 0, frame.dir[1] * sign]);
   return [
-    metricGrid("concrete", band(frame, stations, depth / 2, ground, under), out),
-    metricGrid("concrete", band(frame, stations, -depth / 2, ground, under), back),
-    metricGrid("concrete", band(frame, stations, cap[0] / 2, under, wallTopAt), out),
-    metricGrid("concrete", band(frame, stations, -cap[0] / 2, under, wallTopAt), back),
-    metricGrid("concrete", across(wallTopAt, -cap[0] / 2, cap[0] / 2), [0, 1, 0]),
+    metricGrid(ROAD_WALL.shell, band(frame, stations, depth / 2, ground, under), out),
+    metricGrid(ROAD_WALL.shell, band(frame, stations, -depth / 2, ground, under), back),
+    metricGrid(ROAD_WALL.shell, band(frame, stations, cap[0] / 2, under, wallTopAt), out),
+    metricGrid(ROAD_WALL.shell, band(frame, stations, -cap[0] / 2, under, wallTopAt), back),
+    metricGrid(ROAD_WALL.shell, across(wallTopAt, -cap[0] / 2, cap[0] / 2), [0, 1, 0]),
     metricGrid(grass.material, across(top, -grass.width / 2, grass.width / 2), [0, 1, 0]),
     end(0, -1),
     end(frame.length, 1),
@@ -137,7 +153,7 @@ function bodyPieces(frame) {
 export function roadWallPieces(palisade) {
   const frame = wallFrame(palisade);
   const runs = seatRuns(frame.length);
-  return [...bodyPieces(frame), ...runs.flatMap((run) => seatPieces(frame, run)), ...runs.flatMap((run, index) => mosaicPiece(frame, run, index))];
+  return [...bodyPieces(frame), ...runs.flatMap((run) => seatPieces(frame, run)), ...mosaicPieces(frame, runs)];
 }
 
 export function fenceRows(palisade) {
@@ -175,15 +191,4 @@ export function fencePanels(palisade) {
   const count = Math.floor(frame.length / (panel + gap));
   const spare = (frame.length - count * (panel + gap)) / 2;
   return Array.from({ length: count }, (_, index) => spare + index * (panel + gap) + gap / 2).flatMap((start) => panelPieces(frame, [start, start + panel], wallTopAt(start + panel / 2)));
-}
-
-export function palmPitPieces(pits) {
-  const { size, curb, lift, soil, material } = ROAD_WALL.pit;
-  const [thick, high] = curb;
-  const inner = size - thick * 2;
-  const sides = [[0, (size - thick) / 2, size, thick], [0, -(size - thick) / 2, size, thick], [(size - thick) / 2, 0, thick, inner], [-(size - thick) / 2, 0, thick, inner]];
-  return pits.flatMap(({ x, z, yaw }) => [
-    ...sides.map(([lx, lz, w, d]) => posed(box("concrete", [w, high, d], [lx, lift - high / 2, lz]), { yaw, at: [x, 0, z] })),
-    posed(box(material, [inner, soil.thick, inner], [0, lift - soil.sink, 0]), { yaw, at: [x, 0, z] }),
-  ]);
 }

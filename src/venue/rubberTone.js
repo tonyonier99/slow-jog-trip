@@ -20,6 +20,11 @@ export function rubberDetailOf(venueId, surfaceName) {
   return look?.detail !== undefined && look.surfaces.includes(surfaceName) ? look.detail : RUBBER_LOOK.detail;
 }
 
+export function rubberAgingOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look && look.surfaces.includes(surfaceName) ? look.aging ?? null : null;
+}
+
 export function rubberDustOf(venueId, surfaceName) {
   const look = RUBBER_LOOK.venues[venueId];
   return look && look.surfaces.includes(surfaceName) ? look.dust : RUBBER_LOOK.dust.depth;

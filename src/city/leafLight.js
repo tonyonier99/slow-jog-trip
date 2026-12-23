@@ -29,4 +29,16 @@ export const leafGlow = (share) => `
 #endif
 `;
 
+// 規則見 docs/技術規範.md 第 9 節第 208 條「樹冠底面透光」：太陽照進樹冠後在葉子之間散開的光，不看影子，所以站在樹下抬頭看葉子是透亮的黃綠、不是全黑；跟著太陽亮度走；晚上的下限見第 218 條「貼片」。
+export const crownScatterFor = (share) => `
+#if NUM_DIR_LIGHTS > 0
+{
+  float under = smoothstep(${f(L.scatterFrom)}, ${f(L.scatterTo)}, normalize(vLeafWorld - cameraPosition).y);
+  reflectedLight.indirectDiffuse += diffuseColor.rgb * ${v3(L.throughTint)} * max(directionalLights[0].color, ${v3(L.scatterNight)}) * RECIPROCAL_PI * mix(${f(L.scatter)}, ${f(L.scatterUnder)}, under) * (${share});
+}
+#endif
+`;
+
+export const crownScatter = crownScatterFor("1.0");
+
 export const LEAF_GLOW = leafGlow("1.0");

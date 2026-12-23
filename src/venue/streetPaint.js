@@ -46,13 +46,16 @@ function stripCorners({ from, to, width }) {
   return { length, corners: [[from[0] - nx * half, from[1] - nz * half, 0, 0], [to[0] - nx * half, to[1] - nz * half, length, 0], [to[0] + nx * half, to[1] + nz * half, length, width], [from[0] + nx * half, from[1] + nz * half, 0, width]] };
 }
 
-function paintGeometry(marks) {
+const AS_DRAWN = Object.freeze([0, 1, 2, 0, 2, 3]);
+const UPWARD = Object.freeze([0, 2, 1, 0, 3, 2]);
+
+function paintGeometry(marks, order) {
   const [positions, uvs, specs, colors, normals] = [[], [], [], [], []];
   const { lift, yellow, white } = STREET_PAINT_LOOK;
   marks.forEach((item) => {
     const { length, corners } = stripCorners(item);
     const color = new THREE.Color(item.tone ? STREET_PAINT_LOOK[item.tone] : item.kind === "box" ? yellow : white);
-    [0, 1, 2, 0, 2, 3].forEach((index) => {
+    order.forEach((index) => {
       const [x, z, u, v] = corners[index];
       positions.push(x, lift, z);
       uvs.push(u, v);
@@ -91,7 +94,7 @@ function paintMaterial() {
 export function buildStreetPaint(venueId, extra = []) {
   const marks = [...(STREET_PAINT[venueId] ?? []), ...extra].filter((mark) => mark.kind in PAINT_KINDS);
   if (marks.length === 0) return null;
-  const mesh = new THREE.Mesh(paintGeometry(marks), paintMaterial());
+  const mesh = new THREE.Mesh(paintGeometry(marks, STREET_PAINT_LOOK.upward.includes(venueId) ? UPWARD : AS_DRAWN), paintMaterial());
   mesh.receiveShadow = true;
   mesh.renderOrder = 2;
   return mesh;

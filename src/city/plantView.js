@@ -4,21 +4,23 @@ import { INSTANCES } from "./cityConfig.js";
 import { PLANT_VIEW } from "./treeConfig.js";
 import { setSpan } from "../drawSpan.js";
 import { groundAt } from "./groundHeight.js";
+import { stepPlantSwap } from "./plantSwap.js";
 
 // 規則見 docs/技術規範.md 第 9 節第 70 條。
 const MATRIX_SIZE = 16;
 const COLOR_SIZE = 3;
 const live = new Set();
-const NONE = Object.freeze([]);
+export const NONE = Object.freeze([]);
+export const enlistPlants = (group) => live.add(group);
 
-function sharedGeometry(geometry) {
+export function sharedGeometry(geometry) {
   const copy = new THREE.BufferGeometry();
   Object.entries(geometry.attributes).forEach(([name, attribute]) => copy.setAttribute(name, attribute));
   if (geometry.index) copy.setIndex(geometry.index);
   return copy;
 }
 
-function plantMesh({ geometry, material, tinted }, capacity, spots, shadow) {
+export function plantMesh({ geometry, material, tinted }, capacity, spots, shadow) {
   const mesh = new THREE.InstancedMesh(shadow ? sharedGeometry(geometry) : geometry, material, capacity);
   if (tinted && spots.tinted) mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * COLOR_SIZE).fill(1), COLOR_SIZE);
   mesh.castShadow = shadow;
@@ -38,7 +40,7 @@ function copyRows(target, source, rows, width) {
   });
 }
 
-function fill(mesh, rows, spots) {
+export function fillPlants(mesh, rows, spots) {
   copyRows(mesh.instanceMatrix.array, spots.matrices, rows, MATRIX_SIZE);
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) {
@@ -50,7 +52,7 @@ function fill(mesh, rows, spots) {
   if (mesh.visible) mesh.computeBoundingSphere();
 }
 
-function marksOf(placements, manifest) {
+export function marksOf(placements, manifest) {
   const { size, bottom } = manifest.impostor;
   return placements.map(({ x, y = 0, z, scale = 1 }) => {
     const ground = y + groundAt(x, z);
@@ -58,10 +60,10 @@ function marksOf(placements, manifest) {
   });
 }
 
-const sameRows = (a, b) => a.length === b.length && a.every((row, slot) => row === b[slot]);
+export const sameRows = (a, b) => a.length === b.length && a.every((row, slot) => row === b[slot]);
 
 function refill(meshes, pass, rows, last, spots) {
-  if (!sameRows(rows, last)) meshes.forEach((pair) => fill(pair[pass], rows, spots));
+  if (!sameRows(rows, last)) meshes.forEach((pair) => fillPlants(pair[pass], rows, spots));
 }
 
 export function placeViewedPlants(parts, placements, manifest, range, { tight = false } = {}) {
@@ -105,6 +107,7 @@ const inScene = (node) => {
 
 export function viewPlants(camera) {
   camera.updateMatrixWorld();
+  stepPlantSwap(camera.position);
   const sight = plantSight(camera);
   live.forEach((group) => {
     if (inScene(group)) {
