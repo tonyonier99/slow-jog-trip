@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 49 條（共善樓的斜草坡屋頂）。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 

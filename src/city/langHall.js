@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條：語文大樓三面（南、東、北）與南北入口（數字在 archLangConfig.js）。
 import { ARCH_LANG, ARCH_LANG_COLORS as C } from "./archLangConfig.js";
 import { block, box, coolerAt, crown, FACES, flat, frameBay, gather, glassRow, ledge, northEnd, pair, pane, post, quadsOf, rangeOf, spansOf, world } from "./archLangParts.js";
 import { langYard } from "./archLangYard.js";
@@ -57,7 +56,6 @@ function vaultShell(span) {
   });
 }
 
-// 拱腳之間的倒三角填面（兩拱相接處的水平邊）與兩側收頭。
 function vaultSpringers() {
   return vault.edges.map((s) => {
     const half = 0.12;

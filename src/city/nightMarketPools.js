@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { FACADE_NIGHT } from "./facadeNight.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60 條：攤位與店面前地上被燈照亮的一圈（加法混色，只有夜晚亮）。
 const QUAD = Object.freeze([[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]);
 
 const VERTEX = `

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 213 條：葉用闊葉樹同一種葉材質（正反面、透光、夜晚一致），樹幹用掃描棕櫚樹皮。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { MESH_ONLY, leafMaterial } from "../city/plantMaterials.js";

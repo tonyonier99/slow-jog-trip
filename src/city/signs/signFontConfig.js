@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（字型：Google Fonts 上 OFL 授權的字，只收用得到的字；載入失敗退回系統字型）。
+// 字型：Google Fonts 上 OFL 授權的字，只收用得到的字；載入失敗退回系統字型。
 const SANS = '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
 const SERIF = '"Songti TC", "Noto Serif CJK TC", "PMingLiU", serif';
 const KAI = '"BiauKai", "Kaiti TC", "DFKai-SB", serif';

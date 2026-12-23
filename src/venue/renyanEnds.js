@@ -3,7 +3,6 @@ import { RENYAN } from "./renyanTowerConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 import { SIDES, gable, gableRoof, pane, range, slab, spots, triangle } from "./renyanKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：端塔」：兩側低、中間高的階梯山牆，正面中央一道紅磚凹槽。
 const E = RENYAN.ends;
 
 function massing(wide, deep) {

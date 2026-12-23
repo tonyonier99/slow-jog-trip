@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 73、84、87、92 條：順著地面坡度的路邊設施。高度是絕對值（GROUND_FIXED），不再被地面抬一次。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { groundAt } from "./groundHeight.js";
@@ -32,7 +31,6 @@ function pushQuad(out, corners, color) {
   });
 }
 
-// 側面由下往上分層（look.trim：白底、藍邊、磚紅壓頂）；沒設定 trim 就是整面一色（見 docs/技術規範.md 第 9 節第 92 條）。
 function sideLayers(look, sink) {
   const base = { from: -sink, to: look.height, color: new THREE.Color(look.color) };
   if (!look.trim) return [base];
@@ -119,7 +117,6 @@ function railRun(run, look, config, upright) {
   return mergeGeometries(posted);
 }
 
-// three.js 的 MeshStandardMaterial 複製時把 defines 重設成只有 STANDARD，所以 GROUND_FIXED 要在複製之後才加（見 docs/技術規範.md 第 9 節第 87 條）。
 function fixedMaterial(roughness, skin, textures) {
   const material = withSurfaceGrime(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness, metalness: skin.metalness, vertexColors: true, side: THREE.DoubleSide }), skin, textures.set(skin.grain.texture).map);
   material.defines = { ...material.defines, GROUND_FIXED: "" };
@@ -134,7 +131,6 @@ function runPiece(run, config) {
   return { key: `${skinName}|${look.roughness}`, skin, roughness: look.roughness, geometry };
 }
 
-// config.batch：同材質（皮＋粗糙度）的各段併成一個網格，見 docs/技術規範.md 第 9 節第 153 條；沒設照舊一段一個網格。
 function batched(pieces) {
   const keys = [...new Set(pieces.map((piece) => piece.key))];
   return keys.map((key) => {

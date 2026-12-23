@@ -4,7 +4,6 @@ import { CITY } from "./cityConfig.js";
 import { pondRingsOf } from "./pondConfig.js";
 import { distanceToSegment, insideRing, openRing, ringArea, segmentsOf } from "./planMath.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 76 條（學思湖水面的倒影、靠岸變淺）。
 const TAU = Math.PI * 2;
 const half = (value) => THREE.DataUtils.toHalfFloat(value);
 const glsl = (value) => value.toFixed(4);
@@ -25,11 +24,9 @@ float mirrorNoise(vec2 p) {
   return mix(mix(mirrorHash(cell), mirrorHash(cell + vec2(1.0, 0.0)), blend.x), mix(mirrorHash(cell + vec2(0.0, 1.0)), mirrorHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
 }`;
 
-// 見 docs/技術規範.md 第 9 節第 104 條「淺水透底」：shore 設了 soft 時，草坡水塘的岸邊往外 soft.reach 公尺內透出池底顏色；沒設照舊。
 const softShallow = (soft) => (soft ? `
   float softNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.g);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(soft.color)}), softNear * ${glsl(soft.share)});` : "");
-// 見 docs/技術規範.md 第 9 節第 181 條「湖水色」：shore 設了 hard 時，石岸水塘（不是草坡）整片水色往 hard.color 拉、天空與倒影乘 hard.sky；沒設照舊。
 const hardTint = (hard) => (hard ? `
   mirrorHard = mirrorShoreAt.b;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(hard.color)}), mirrorHard * ${glsl(hard.share)});` : "");

@@ -2,7 +2,6 @@ import { lathe, metricGrid, post } from "../city/landmarkParts.js";
 import { FINE, GYM_DRUM, GYM_LOOKS } from "./gymHallConfig.js";
 import { lerp, range } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「東南圓筒」。
 const [X, Z] = GYM_DRUM.at;
 
 const ringLathe = (look, profile) => lathe(GYM_LOOKS[look], profile, [X, 0, Z], GYM_DRUM.sides);

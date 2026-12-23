@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 189 條：行政大樓、行政二館共用的零件工具。館內座標 u 往東、v 往南（原點是西北屋角），轉一個小角度後才是遊戲座標；一面牆用 s 沿牆、t 往外。
 export const pair = (a, b) => Object.freeze([a, b]);
 export const range = (count) => Array.from({ length: count }, (_, index) => index);
 export const steps = (list) => list.slice(1).map((to, index) => [list[index], to]);
@@ -6,7 +5,6 @@ export const mix = (a, b, share) => a + (b - a) * share;
 export const raised = ([low, high], by) => pair(low + by, high + by);
 export const pickFrom = (tones, a, b) => tones[Math.floor((Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1) * tones.length)];
 
-// 見第 189 條「近看才有的細部」：標了 fine 的面只在走近時由細節格建，遠看只剩牆、柱與整排玻璃。
 export const fine = (quads) => quads.map((item) => ({ ...item, fine: true }));
 
 export function placeOf({ origin: [x, z], tilt }) {
@@ -33,7 +31,6 @@ export function quad(place, points, normal, color) {
   return { points: points.map(place.point), normal: place.turn(normal), color };
 }
 
-// 只畫看得到的面：pane 一片、ledge 正面＋上下、fin 正面＋兩側、block 五面。
 export function faceOf(place, side, corner) {
   const { out, along, at } = SIDES[side];
   const p = (s, y, t) => { const [u, v] = at(corner, s, t); return [u, y, v]; };
@@ -48,7 +45,6 @@ export function faceOf(place, side, corner) {
 
 const shares = ([a, b], list) => steps(list).map(([from, to]) => pair(mix(a, b, from), mix(a, b, to)));
 
-// 一扇窗：cols、rows 是分格的比例；tints 由下往上每排一組玻璃色；heavy 是較粗的直框（第幾條）。
 export function windowQuads(face, span, y, { cols, rows, tints, depth, bar, frame, reveal, heavy = [], heavyBar = bar }, salt = 0) {
   const back = -depth;
   const front = back + 0.04;
@@ -72,7 +68,6 @@ const gaps = ([a, b], holes) => {
   return from.map((start, index) => pair(start, to[index])).filter(([start, end]) => end - start > 0.01);
 };
 
-// 開洞牆：rows 是由下往上的窗列 { y, holes }，洞以外的牆補滿。
 export function wallQuads(face, span, [low, high], rows, color) {
   const sorted = [...rows].sort((m, n) => m.y[0] - n.y[0]);
   const bands = gaps([low, high], sorted.map(({ y }) => y)).map((y) => face.pane(span, y, 0, color));
@@ -93,7 +88,6 @@ export const boxQuads = (place, [u0, u1], y, [v0, v1], color) => {
   return [...face.block([u0, u1], y, [0, v1 - v0], color), faceOf(place, "north", [0, v0]).pane([u0, u1], y, 0, color)];
 };
 
-// 冷氣室外機：箱子加一片深色圓扇（六邊形兩片四邊形）。
 export function coolerQuads(face, s, y, { size: [wide, high, deep], gap, fan, color, dark }) {
   const front = gap + deep + 0.01;
   const [cx, cy] = [s - wide * 0.14, y + high / 2];

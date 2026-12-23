@@ -1,7 +1,6 @@
 import { SCHOOL_FACADES } from "./schoolFacadeConfig.js";
 import { frameOf, spot } from "./schoolFrame.js";
 
-// 綜合大樓弧形雨遮圓柱、玻璃圓柱樓梯間的碰撞圓：規則見 docs/技術規範.md 第 9 節第 143 條。
 export function porchCurve(porch, near) {
   return { back: near, base: near + porch.reach - porch.bulge, bulge: porch.bulge };
 }

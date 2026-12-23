@@ -1,4 +1,3 @@
-// 出處：docs/技術規範.md 第 9 節第 38 條。
 const f = (fields) => Object.freeze(fields);
 const v3 = (r, g, b) => Object.freeze([r, g, b]);
 
@@ -44,7 +43,6 @@ export const SHOT_RING = f({
     dents: f({ cell: 0.42, jitter: 0.5, raggedMeters: 0.02, from: 5.5, to: 13.5, peak: 9.5, spread: 3.2, density: 0.5, radius: f([0.03, 0.055]), skid: 1.6, ragged: 0.45, shade: 0.4, ring: 0.06, pit: v3(0.1, 0.05, 0.045), dust: v3(0.62, 0.5, 0.44) }),
     scuffs: f({ arcMeters: 0.05, chalkMeters: 0.35, inner: 0.35, outer: 1.02, arcs: 7, width: 0.012, alpha: 0.38, color: v3(0.18, 0.17, 0.16), chalk: v3(0.86, 0.84, 0.8), chalkAlpha: 0.22, front: 0.4 }),
     dust: f({ meters: 1.6, alpha: 0.16, color: v3(0.55, 0.45, 0.38) }),
-    // 規則見 docs/技術規範.md 第 9 節第 146 條（鉛球落地區粉塵）。
     dustByVenue: f({ meilun: f({ meters: 0.45, alpha: 0.08, color: v3(0.5, 0.26, 0.22) }) }),
   }),
 });

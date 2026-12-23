@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 46 條（農地分類：翻土、菜畦、作物、雜草、休耕、收割後稻茬）。
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { FIELDS } from "./cityConfig.js";
 import { FIELD_KINDS as K, FIELD_LOOK as L } from "./qijiaochuanLook.js";

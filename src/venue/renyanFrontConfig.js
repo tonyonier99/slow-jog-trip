@@ -1,10 +1,8 @@
-// 規則見 docs/技術規範.md 第 9 節第 175 條。
 const at = (x, z) => Object.freeze([x, z]);
 const ring = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 
 export const RENYAN_FRONT = Object.freeze({
-  // B22 反推：樓面離鏡頭 6.4 公尺、眼高 2.6；窗寬 2.6、間距 3.1、窗台 1.35、窗頂 6.5。
   north: Object.freeze({
     bay: 3.1,
     glass: 2.6,

@@ -131,7 +131,6 @@ function gableFrame(shape, side, face, floor) {
   ];
 }
 
-// 見 docs/技術規範.md 第 9 節第 174 條。
 function hipGables(shape, plain = false) {
   if (shape.kind !== "irimoya") return [];
   const { recess, board, proud } = T.gable;

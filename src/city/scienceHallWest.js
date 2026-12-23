@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪：西面」：外凸箱形窗三排、斜底騎樓、肋柱、半地下、花台。
 import { SCIENCE_BAND as B, SCIENCE_COLORS as C, SCIENCE_LEVELS as L, SCIENCE_PLANTER as P, SCIENCE_WEST as W } from "./scienceHallConfig.js";
 import { block, coolerBox, quad, range } from "./scienceHallFaces.js";
 

@@ -47,10 +47,8 @@ function aimedLights() {
   return { group, lights, intensity, place };
 }
 
-// 見 docs/技術規範.md 第 9 節第 155 條「D01、D09 路燈」：雙臂燈是同一點擺兩盞，光源只算一個，否則最近幾盞的名額被同一支桿子佔掉。
 const onePerPole = (lamps) => lamps.filter(({ x, z }, index) => lamps.findIndex((other) => Math.hypot(other.x - x, other.z - z) < CITY_LIGHTS.samePole) === index);
 
-// 燈頭底面：只在路燈亮的時段看得到，全部合成一次繪製。
 function lampLenses(glows) {
   const heads = glows.flatMap(({ heads: list = [] }) => list);
   if (heads.length === 0) return null;
@@ -58,7 +56,6 @@ function lampLenses(glows) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color }), heads.length);
   const pose = new THREE.Object3D();
   heads.forEach(({ x, y, z, yaw, scale = [1, 1, 1] }, index) => {
-    // 有地形的地點，整批零件之後會一起貼到地面上，這裡再加一次就浮起來。
     pose.position.set(x, y + (groundActive() ? 0 : groundAt(x, z)), z);
     pose.rotation.set(0, yaw, 0);
     pose.scale.set(...scale);

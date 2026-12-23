@@ -5,7 +5,6 @@ import { shopCell } from "./mosShopArt.js";
 import { artMesh, frontFace } from "./mosShopKit.js";
 import { MOS_BED as B } from "./mosStreetBedConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「門柱前花台」：高低兩道洗石子牆、灌木、電桿與斜撐、路燈桿與路牌背面。
 function sloped(look, { x: [x0, x1], z: [z0, z1], h: [high, low] }) {
   const flank = (x, sign) => ({ points: [[x, 0, z0], [x, 0, z1], [x, low, z1], [x, high, z0]], toward: [sign, 0, 0] });
   return quadMesh(look, [flank(x0, -1), flank(x1, 1), { points: [[x0, high, z0], [x1, high, z0], [x1, low, z1], [x0, low, z1]], toward: [0, 1, 0] }]);

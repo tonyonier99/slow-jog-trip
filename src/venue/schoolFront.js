@@ -31,13 +31,11 @@ import { ROAD_WALL } from "./roadWallConfig.js";
 import { LANE_COLORS, LANE_SKINS } from "./laneHomesConfig.js";
 import { XINYI_COLORS, XINYI_SKINS } from "./xinyiBackConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54、86、88、94、99、103 條。
 const BARS = "bars";
 const BARS_DARK = "barsDark";
 
 function paintMeshes(pieces, textures, venueId) {
   const skins = { ...SCHOOL_PAINT.skins, ...BLOCK_SKINS, ...LANE_SKINS, ...XINYI_SKINS };
-  // 見 docs/技術規範.md 第 9 節第 171 條「第三輪：玻璃分色」：skin.also 列的顏色跟主鍵同一塊網格；沒設照舊一鍵一塊。
   const skinKeys = new Map(Object.entries(skins).flatMap(([key, skin]) => [key, ...(skin.also ?? [])].map((name) => [name, key])));
   const plain = pieces.filter((item) => !skinKeys.has(item.material));
   const look = SCHOOL_FINE[venueId];
@@ -59,13 +57,11 @@ function barsMesh(pieces, spec = SCHOOL_BARS, name = "school-front-bars") {
   return mesh;
 }
 
-// 見 docs/技術規範.md 第 9 節第 166 條「民權路深色矮欄杆」：沒有 barsDark 零件就不建。
 function darkBarsMeshes(pieces) {
   const dark = pieces.filter((item) => item.material === BARS_DARK);
   return dark.length > 0 ? [barsMesh(dark, SCHOOL_BARS_DARK, "school-front-bars-dark")] : [];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 160 條（海岸路白牆的馬賽克沿用 193 縣道牆的碎石花）。
 function mosaicMeshes(pieces) {
   if (pieces.length === 0) return [];
   const mesh = new THREE.Mesh(mergeGeometries(pieces.map((item) => item.geometry)), seatMosaicMaterial());
@@ -73,7 +69,6 @@ function mosaicMeshes(pieces) {
   return [mesh];
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：藤架與廣場」（遠了收起）。
 function pergolaVines(school, plants) {
   const kit = plants?.[PLANT_KITS.hedge];
   if (!kit || QUALITY.id === "low") return [];
@@ -81,7 +76,6 @@ function pergolaVines(school, plants) {
   return runs.length > 0 ? [hiddenBeyond(leafCardMesh(runs, kit), PERGOLA.vines.view)] : [];
 }
 
-// 見 docs/技術規範.md 第 9 節第 227 條「科學館臨路面」（遠了收起、流暢版不畫）。
 function hallVines(school, plants) {
   const kit = plants?.[PLANT_KITS.hedge];
   if (!kit || QUALITY.id === "low") return [];

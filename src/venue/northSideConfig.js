@@ -1,5 +1,3 @@
-// 逢甲北門與西安街（A27、A29～A41）的專屬設定。規則見 docs/技術規範.md 第 9 節第 206 條。
-// 座標 x 往東、z 往南，單位公尺；數字由同機位照片反推。
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
@@ -54,12 +52,10 @@ export const NORTH_KIT = f({
 
 const strip = (outer, inner) => Object.freeze([...outer, ...[...inner].reverse()]);
 
-// 北門（A33～A37）：白牆弧形、弧外是紅磚人行道轉角。
 const GATE_CURVE = line([-110.6, -107.3], [-112, -107.7], [-113.4, -108.4], [-115, -109.4], [-117, -110.15], [-119.4, -110.5]);
 const HOARDING = line([-110.6, -107.05], [-112.1, -107.45], [-113.6, -108.2], [-115.8, -109.45]);
 const APRON_KERB = line([-106.9, -107.4], [-107.3, -108.9], [-108.2, -110.0], [-109.6, -110.7], [-111.9, -111.0], [-116, -111.05], [-119.6, -111.0]);
 
-// 北面人行道的緣石線（A38～A41：由西往東斜著往北退）。
 const WALK_KERB = line([-97.4, -108.4], [-96.2, -109.8], [-94.6, -110.5], [-88, -110.4], [-55, -110.2], [-10, -110.5], [9, -111.6], [40, -113.5], [60, -114.2], [80, -114.7], [88, -115]);
 const WALK_BACK = line([-97.4, -104.8], [8.9, -104.6], [9, -104.6], [45.5, -104.6], [45.6, -110.9], [88, -110.9]);
 const GUTTER = 0.95;
@@ -114,7 +110,6 @@ const eastWalk = f({
   signPole: f({ at: at(88.3, -114.4), height: 0, radius: 0.17 }),
 });
 
-// 西北角（A27）：黃米色直立牆板、淺綠玻璃梯間、灰紫色牆與四層挑出陽台、拼花廣場。
 const corner = f({
   part: "corner",
   slab: f({ x: Object.freeze([-277.3, -276.7]), z: Object.freeze([-102.5, -97.4]), top: 17.5, look: "northBeige" }),
@@ -155,7 +150,6 @@ export const NORTH_LETTERS = f({
   northRoad: f({ text: "凱旋七路", upright: true, rtl: false, size: Object.freeze([0.5, 1.5]), lift: 4.6, across: 0, gap: 0.22, ink: 0xf2f2ee, ground: 0x1f7a58, roughness: 0.7, metalness: 0 }),
 });
 
-// 路面漆線（A27、A33～A41）：校園側紅線、綠底白條行人穿越道、路口白條；「慢」是漆在路上的。
 const GREEN = "green";
 const RED_WIDTH = 0.13;
 export const NORTH_PAINT = f({
@@ -182,7 +176,6 @@ export const NORTH_PAINT = f({
 
 export const NORTH_STREET = f({
   paintSkip: list(Object.freeze([-300, -122, 92, -108]), Object.freeze([-108, -134, -92, -122])),
-  // 西安街照照片放寬並往北移一點，路口三個接點不動。
   road: f({ start: at(-293.2, -112.1), next: at(-226.3, -111.4), laneWidth: 7.4, line: line([-293.2, -112.1], [-284, -112.7], [-226.3, -113.2], [-160, -114.1], [-106.8, -115.5], [-99.9, -115.7], [-94.5, -115.7], [-49.9, -115.5], [87.3, -120.2], [89.8, -120.2], [92.6, -120.5]) }),
   ownCrossings: list(at(-106.8, -115.5), at(-94.5, -115.7), at(-100.2, -121.9), at(-99.1, -108.2)),
   poleFree: list(Object.freeze([-114, -125, -86, -104]), Object.freeze([-90, -113, 92, -104])),
@@ -203,10 +196,8 @@ export const NORTH_SCOOTERS = list(
   row([[82.2, -113.2], [79.0, -113.2]], { pitch: 0.95 }),
 );
 
-// 拼花廣場與北門口不放機車。
 export const NORTH_KEEP_CLEAR = list({ x: -282.5, z: -103, r: 7.5 }, { x: -100.5, z: -107, r: 7 }, { x: -113, z: -109.5, r: 5 });
 
-// 樹（A29～A37）：都接在逢甲樹清單最後面，前面各棵樹的大小與朝向不變。
 const tree = (x, z, kit, scale, dim, extra = {}) => f({ at: at(x, z), kit, scale, dim, free: true, boxed: true, ...extra });
 export const NORTH_RAIN_TREE = tree(-118.7, -106.4, "spread", 1.65, 0.3);
 const BACK_ROW = Object.freeze([[-108.6, 1.25], [-117.6, 1.35], [-126.6, 1.3], [-135.4, 1.4], [-144.4, 1.25], [-153.4, 1.35]]);

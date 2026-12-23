@@ -3,7 +3,6 @@ import { L, rod } from "./mosGateKit.js";
 import { pickets } from "./mosCampusRail.js";
 import { quadMesh } from "./mosParts.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 196 條「斜梯」：往北升到二樓的實心側牆斜梯，梯下半圓拱開口，兩側白色欄杆。
 const S = C.stair;
 const rangeOf = (count) => Array.from({ length: count }, (_, index) => index);
 const RUN = (S.x[1] - S.x[0]) / S.steps;

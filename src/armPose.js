@@ -15,7 +15,6 @@ const NEITHER = Object.freeze(Object.fromEntries(SIDES.map((name) => [name, null
 export const initialArms = Object.freeze(Object.fromEntries(SIDES.map((name) => [name, NO_SIDE])));
 export const NOTHING_SEEN = Object.freeze({ limbs: NEITHER, palms: NEITHER });
 
-// MediaPipe 的世界座標：x 往畫面右、y 往下、z 遠離鏡頭；人物模型：x 往人物左手邊、y 往上、z 往人物前方。
 const toModel = ({ x, y, z }) => [x, -y, -z];
 
 const share = (ratePerSecond, seconds) => Math.min(1, ratePerSecond * seconds);

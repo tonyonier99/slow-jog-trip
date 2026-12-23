@@ -14,7 +14,6 @@ const frontal = (left, right, bottom, height, z, mode) => ({ from: [left, bottom
 const rearward = (left, right, bottom, height, z, mode) => ({ ...frontal(left, right, bottom, height, z, mode), normal: TO_BACK });
 const sideways = (x, side, front, back, bottom, height, mode) => ({ from: [x, bottom, front], along: ALONG_Z, normal: [side, 0, 0], length: back - front, height, mode });
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台污漬」。
 function campus() {
   const { half, deck, parapet, base, roof, house, depth, seats, rail } = FCU_STAND;
   const top = deck + seats.rows * seats.riser;

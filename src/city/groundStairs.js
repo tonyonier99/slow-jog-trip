@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條：階梯一階一階、入口雕塑的基座與掛點。高度是絕對值，不再被地面抬一次。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CITY } from "./cityConfig.js";
@@ -28,7 +27,6 @@ function treads(run) {
   });
 }
 
-// CITY.stepTint：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。沒設照舊。
 export function buildStairs(runs) {
   const group = new THREE.Group();
   if (runs.length === 0) return group;

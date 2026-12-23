@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 104 條「整群搬動」：城市設了 planMoves 時，中心落在核心範圍內的建物、區域、球場整塊平移，道路（`still` 列的道路類別不動）、牆、點位逐點照離核心的距離漸變（核心內全量、外圍 fade 公尺內線性減到 0）；沒設照舊。
 import { distanceToSegment, insideRing, ringCenter, segmentsOf } from "./planMath.js";
 
 const gapTo = ([x, z], ring) => (insideRing(x, z, ring) ? 0 : Math.min(...segmentsOf([...ring, ring[0]]).map(([a, b]) => distanceToSegment(x, z, a, b))));

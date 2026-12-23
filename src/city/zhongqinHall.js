@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條：忠勤樓北側黑色玻璃小館、地下室車道、燈桿旗；數字在 zhongqinConfig.js。
 import { ZQ_COLORS, ZQ_COURT, ZQ_HALL, ZQ_POLES } from "./zhongqinConfig.js";
 import { ZQ_GROUNDS } from "../venue/zhongqinGroundsConfig.js";
 import { box, faceOf, group, onFace, pair, pane, pick, sloped } from "./zhongqinParts.js";

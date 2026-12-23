@@ -5,7 +5,6 @@ import { QUALITY } from "../quality.js";
 import { metricPlane } from "./chainLink.js";
 import { COAST_GLASS_HALL as HALL } from "./coastGlassHallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 171 條「第三輪：弧形玻璃樓」。
 const LOW = QUALITY.id === "low";
 const { curve } = HALL;
 const angleAt = (t) => curve.heading + curve.bend * t;
@@ -15,7 +14,6 @@ const range = (from, to, step) => {
 };
 const pairs = (list) => list.slice(1).map((next, index) => [list[index], next]);
 
-// 弧面上走 t 公尺、往外（西南與海岸路那一側）離開 out 公尺的平面座標。
 function spot(t, out = 0) {
   const [from, to] = [curve.heading, angleAt(t)];
   const x = -(Math.sin(to) - Math.sin(from)) / curve.bend;
@@ -56,7 +54,6 @@ function backWalls() {
   });
 }
 
-// 沒有照片的東北面：每層一條玻璃帶，跟弧面同高（推測）。
 function sideGlass() {
   const [a, b] = [HALL.back[0], HALL.back[1]];
   const shift = 0.05;
@@ -117,7 +114,6 @@ function basePieces() {
   return [strip(base.cream.material, cream, -base.inset, under), strip(base.material, rest, -base.inset, under), ...opening(base.window), ...opening({ ...base.door })];
 }
 
-// 露台下來的實心斜牆樓梯（H12）與路邊草坡上的白欄杆斜梯（H03）。
 function stairPieces() {
   const { stair, ramp, deck, railing } = HALL;
   const middle = (from, to, share) => from + (to - from) * share;
@@ -184,7 +180,6 @@ function wingStairs() {
   });
 }
 
-// 白牆後那一段開放走廊與折返戶外梯（H12 左段）。
 function wingPieces() {
   const { x, z, floors, slab, rail, column, columnEvery, wall, top, material } = HALL.wing;
   const [wide, deep] = [x[1] - x[0], z[1] - z[0]];

@@ -48,7 +48,6 @@ function pushTrim(buffers, bank, tones, gates, probe, reaches) {
   if (length === 0) return;
   const frame = { origin: bank.a, along: [(bank.b[0] - bank.a[0]) / length, (bank.b[1] - bank.a[1]) / length], out: bank.out };
   if (bank.sand || gated(bank, gates) || probe.onDeck(...shifted(midOf(bank.a, bank.b), bank.out, -WATERSIDE.probes[0]))) return;
-  // 見 docs/技術規範.md 第 9 節第 110 條：BANK.copingSize 蓋過共用的壓頂尺寸（逢甲學思湖壓頂改窄改低）；沒設照舊。
   const { width, shift, lift, lip } = { ...WATERSIDE.coping, ...(BANK.copingSize ?? {}) };
   const promenade = bank.rail && !bank.sea && styledReachOf(reaches, bank);
   if (!promenade) pushSolidBox(buffers, frame, [0, length], [-lip, lift], [shift - width / 2, shift + width / 2], tones.coping);

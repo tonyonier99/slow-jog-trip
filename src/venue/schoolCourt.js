@@ -2,7 +2,6 @@ import { beam, piece, posed, post } from "../city/landmarkParts.js";
 import { metricShape } from "./courtSurface.js";
 import { COURT_FRAMES, COURT_LOOK, courtPoint, SCHOOL_COURTS } from "./schoolCourtConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（中庭：草地、紅磚路緣、碎石樹穴、亂石鋪面、石頭、紅柱玻璃廊）。
 const edgesOf = (ring) => ring.map((point, index) => [point, ring[(index + 1) % ring.length]]);
 
 function lawnPieces(frame, ring) {

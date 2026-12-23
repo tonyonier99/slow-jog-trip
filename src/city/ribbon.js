@@ -47,7 +47,6 @@ export function createStrip(tile = 1, { across = false } = {}) {
         sides.push(...NO_SIDE);
       });
     },
-    // 見 docs/技術規範.md 第 9 節第 214 條「路緣石」（sides.y 為 −1 的是路緣石，sides.x 是沿路公尺數）。
     kerb([ax, az], [bx, bz], [ox, oz], { along, high, width }) {
       const length = Math.hypot(bx - ax, bz - az);
       const profile = [[0, 0, 0], [0, high, high], [width, high, high + width]];

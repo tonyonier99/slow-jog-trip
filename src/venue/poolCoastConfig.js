@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：游泳館臨海岸路面」（棚簷高由 H13 反推約 6.3～7.8 公尺，其餘推測）。
 export const POOL_COAST = Object.freeze({
   front: 14,
   eave: 6.2,

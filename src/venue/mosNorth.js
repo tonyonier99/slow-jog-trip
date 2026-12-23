@@ -7,7 +7,6 @@ import { MOS_SHOPS } from "./mosShopsConfig.js";
 import { shopPieces } from "./mosShops.js";
 import { kioskPieces } from "./mosKiosk.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「第三輪」：北段兩階平台、人行道、波浪形花台；店面見第 224 條「北段店面」。
 const N = MOS_NORTH;
 
 function platform() {

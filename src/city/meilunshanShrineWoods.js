@@ -1,4 +1,3 @@
-// 地點 meilunshan 忠烈祠下停車場四周的林緣、石階旁草叢、葉叢卡片牆。規則見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
 const range = (low, high) => Object.freeze([low, high]);
 const ring = (...points) => Object.freeze(points.map(([x, z]) => Object.freeze([x, z])));
 

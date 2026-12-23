@@ -5,7 +5,6 @@ import { archFill, faceBox, facePipe, facesOf, framedWindow, louverWindow, stati
 import { hexFacePieces } from "./schoolHex.js";
 import { eaveWingAttic, eaveWingFace, eaveWingTins, jarFace } from "./scienceFront.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 88、91、115、143 條。
 const louvers = (face, u, floors = ARCADE_BLOCK.floors, base = 0) => floors.map((floor) => louverWindow(face, [u, floor + ARCADE_BLOCK.window.sill], ARCADE_BLOCK.window, base)).flat();
 
 function baysOf([from, to], every) {
@@ -17,7 +16,6 @@ function baysOf([from, to], every) {
 const segmentsNow = () => (QUALITY.id === "low" ? ARCADE_BLOCK.arch.lowSegments : ARCADE_BLOCK.arch.segments);
 const middle = ([left, right]) => (left + right) / 2;
 
-// 見 docs/技術規範.md 第 9 節第 169 條「科學館立面分段」。
 function gridFloor(face, u, floor) {
   const { window, cooler, infill } = ARCADE_BLOCK.grid;
   return [
@@ -44,13 +42,11 @@ function atticPieces(depth) {
   return [eaveWingAttic(deep), ...(attic.campusFace ? atticBack(facesOf(0, deep).campus, attic.span, [ARCADE_BLOCK.height, ARCADE_BLOCK.height + attic.rise]) : [])];
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「科學館頂樓校內面」：campusFace 為真時頂樓朝校內那面也畫格子；沒設照舊素面。
 function atticBack(face, [left, right], [low, top]) {
   const { coping } = ARCADE_BLOCK.grid.attic;
   return [...gridColumns(face, [left, right], [low, top]), faceBox("arcCoping", face, [left - coping, right + coping], [top, top + coping], [0, ARCADE_BLOCK.out + coping])];
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：科學館」：臨路面兩段各一種（wing 挑簷格子、main 圓角長拱）。
 const SEGMENT_FACES = Object.freeze({ eaves: eaveWingFace, jars: (face, [from, to]) => jarFace(face, to - from, ARCADE_BLOCK.height) });
 
 function roadFace(face, length, parts) {

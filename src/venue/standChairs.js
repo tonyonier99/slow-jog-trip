@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 155 條「主看台座椅」：有頂那段的座位帶上一張張單椅（instanced，每張 10 個三角形），遠處只剩原本的色帶；看台設定沒有 chairs 就不放。
 import * as THREE from "three";
 import { placeInstances } from "../city/instances.js";
 import { STAND_CHAIR, STANDS } from "./venueKitConfig.js";

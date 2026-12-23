@@ -11,11 +11,8 @@ import { PALM_LOD } from "./palmConfig.js";
 import { setSpan } from "../drawSpan.js";
 import { CITY } from "../city/cityConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 const LEVELS = Object.freeze(["near", "far"]);
-// 規則見 docs/技術規範.md 第 9 節第 103 條（CITY.palmShadowReach 沒設就照 PALM_LOD.shadowReach）。
 const SHADOW_REACH = CITY.palmShadowReach ?? PALM_LOD.shadowReach;
-// 規則見 docs/技術規範.md 第 9 節第 117 條（CITY.palmFarRange 沒設就照舊）。
 const FAR_RANGE = CITY.palmFarRange ?? Infinity;
 const FADE = swapFade("vPalmFade", "aPalmRoot", PALM_LOD.near);
 const KEEP = Object.freeze({ near: "if (vPalmFade > plantBayer(gl_FragCoord.xy)) discard;", far: "if (vPalmFade <= plantBayer(gl_FragCoord.xy)) discard;" });
@@ -77,7 +74,6 @@ function drawn(slot) {
   return { ...slot, state };
 }
 
-// 葉與樹幹各一個網格；蒲葵、椰子、大王椰子共用。
 const PARTS = Object.freeze(["trunks", "leaves"]);
 const piecesOf = (fans, coconuts, level) => [...fanPalmPieces(fans, level), ...coconutPieces(coconuts, level)];
 const partOf = (pieces, part) => pieces.map((piece) => ({ root: piece.root, geometry: geometryOf(piece[part]) }));
@@ -87,7 +83,6 @@ function levelMeshes(fans, coconuts, materials, level) {
   return PARTS.map((part) => drawn({ ...lodMesh(partOf(pieces, part), faded(materials[part], level)), roots: pieces.map((piece) => piece.root), level }));
 }
 
-// 流暢版：不分遠近，全部一次畫、沒有影子。
 export function buildPalms(fans, coconuts) {
   const group = new THREE.Group();
   if (fans.length + coconuts.length === 0) return group;

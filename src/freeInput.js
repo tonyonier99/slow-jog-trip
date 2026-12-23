@@ -10,7 +10,6 @@ function watchMouse(stage, wanted, onRelease) {
   let moved = { x: 0, y: 0 };
   const locked = () => document.pointerLockElement === stage;
   stage.addEventListener("mousedown", () => {
-    // Chrome 在按 Esc 解除鎖定後約一秒內再要求鎖定會被拒絕；這時按住拖曳一樣能轉視角
     if (wanted() && !locked()) stage.requestPointerLock()?.catch?.(() => {});
   });
   document.addEventListener("pointerlockchange", () => {

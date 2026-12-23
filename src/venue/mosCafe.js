@@ -6,7 +6,6 @@ import { EMBLEM_CELL, toneCell } from "./mosShopArt.js";
 import { artBox, artMesh, frontFace, range, roomFaces, shelves, toneBox } from "./mosShopKit.js";
 import { MOS_SHOPS } from "./mosShopsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「南段咖啡店」：斜切的門面，每一段在自己的座標（x 沿牆、z 朝外）做好再轉過去。
 const [FLOOR, TOP] = C.y;
 const lengthOf = ({ from, to }) => Math.hypot(to[0] - from[0], to[1] - from[1]);
 

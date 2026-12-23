@@ -4,7 +4,6 @@ const look = (tint, roughness = 0.85, metalness = 0) => Object.freeze({ tint, ro
 const textured = (texture, tint, meters, gain = 1) => Object.freeze({ texture, tint, meters, gain });
 const MEILUN_COURT_BLUE = 0x3e6b9e;
 
-// 見 docs/技術規範.md 第 9 節第 121 條「球場綠」：照 B26 量（a* −32、L* 57），原本 0x0f9c46 出來偏淺偏灰；暗綠 0x00702e 反而更灰（a* −14.5），亮綠 0x00b04a 最綠（a* −26.7）但 b* 偏黃，取中間。
 const FENGCHIA_COURT = Object.freeze({ court: 0x00a349, tennis: 0x009a4e });
 
 export const VENUE_LOOK = Object.freeze({
@@ -47,13 +46,11 @@ export const VENUE_LOOK = Object.freeze({
   towerCream: look(0xc4a468, 0.9),
   columnGrey: look(0xa7a8a4, 0.8),
   roofWhite: look(0xe9e8e2, 0.7),
-  // 見 docs/技術規範.md 第 9 節第 226 條「電箱」。
   boxGrey: look(0x868b8d, 0.75),
   rock: textured("japanese_stone_wall", 0xb4b1aa, 2.2),
   pinkColumn: textured("white_stucco_02", 0xdcc0b8, 2.5),
   facadeTile: textured("rectangular_facade_tiles", 0xfff9ee, 1.6, 4.4),
   facadeCream: textured("rectangular_facade_tiles", 0xfff5e0, 1.2, 5.2),
-  // 見 docs/技術規範.md 第 9 節第 175 條「人言北面」：只有人言大樓用。
   renyanGranite: textured("rectangular_facade_tiles", 0xb8a8ac, 2.4, 4.8),
 });
 
@@ -70,7 +67,6 @@ export const NETTING = Object.freeze({
 export const FENCE_LOOK = Object.freeze({
   0x3f7a55: Object.freeze({ wire: 0x2f4f3c, windscreen: 2.6, cloth: 0x2d5a40, curb: 0 }),
   0x9aa3a8: Object.freeze({ wire: 0x9aa3a8, windscreen: 0, cloth: 0, curb: 0.5 }),
-  // 見 docs/技術規範.md 第 9 節第 179 條「東側步道矮鐵網」。
   [EAST_TRACK_FENCE.color]: EAST_FENCE_LOOK,
   rail: 0.05,
   cloth: 0.03,
@@ -84,14 +80,11 @@ export const STANDS = Object.freeze({
   seatShare: 0.7,
   shade: 0.7,
   title: Object.freeze({ ground: 0xa8342b, ink: 0xf4f0e6, aspect: 6 }),
-  // 規則見 docs/技術規範.md 第 9 節第 125 條（主看台高度）；座位區與台基的比例見第 143 條。
   county: Object.freeze({
     riser: 0.2,
     base: 2.8,
     back: 4.3,
-    // 規則見 docs/技術規範.md 第 9 節第 141 條（主看台座位由外往內黃、粉、紅，照 2026-10 街景）。
     bands: Object.freeze([0xdcc067, 0xd8a0aa, 0xcc4f3e]),
-    // 正面的窗、正中包廂、兩側對稱的灰階梯見第 197 條（wall_wide、wall_close、road_north）。
     windows: Object.freeze({ every: 2.1, size: Object.freeze([0.92, 0.42]), lift: 1.75 }),
     centre: Object.freeze({ body: 4.3, box: 4.2, depth: 12, upperShare: 0.45, seats: Object.freeze({ riser: 0.31, stair: 1.8, stairSteps: 2, material: "blueStep" }) }),
     stairs: Object.freeze({ width: 0.3 }),
@@ -99,7 +92,6 @@ export const STANDS = Object.freeze({
   terrace: Object.freeze({ tread: 0.75, riser: 0.38, gap: 1.5, stepMeters: 2.5 }),
 });
 
-// 見 docs/技術規範.md 第 9 節第 155 條「主看台座椅」（單椅尺寸推測：座寬 0.44、座深 0.36、座高 0.4、椅背頂 0.78）。
 export const STAND_CHAIR = Object.freeze({
   size: Object.freeze({ width: 0.44, depth: 0.36, seat: 0.4, front: 0.1, back: 0.78, thick: 0.04 }),
   roughness: 0.6,
@@ -111,7 +103,6 @@ export const MURAL = Object.freeze({
   height: 1.5,
   pixels: Object.freeze([512, 150]),
   anisotropy: 8,
-  // 淡色細弧線見第 197 條（wall_wide、road_north）。
   ground: 0xdad8d1,
   fill: 0xbcc3da,
   line: 0xcfc3c2,
@@ -141,7 +132,6 @@ export const KIT = Object.freeze({
     upright: Object.freeze({ size: 0.06, foot: Object.freeze([0.6, 0.06, 0.45]), peg: Object.freeze([0.06, 0.06, 0.12]), standoff: 0.3 }),
     crossbar: 0.06,
   }),
-  // 見 docs/技術規範.md 第 9 節第 155 條「撐竿跳」（墊 6×6×0.8、立柱 5.2、橫竿 4.5，推測）。
   poleVault: Object.freeze({
     mat: Object.freeze([6, 0.8, 6]),
     standard: 5.2,
@@ -189,8 +179,6 @@ export const JUMP_PIT = Object.freeze({
 });
 
 export const SURROUNDS = Object.freeze({
-  // 見 docs/技術規範.md 第 9 節第 113 條：逢甲球場照 B26 改成較飽和的綠。
-  // 見 docs/技術規範.md 第 9 節第 198 條「球場外圍色」：網球場外圍紅、排球場外圍藍（B81、B26）。
   courts: Object.freeze({ rims: Object.freeze({ fengchia: Object.freeze({ tennis: Object.freeze({ color: 0x9c4b42, grow: 1.4 }), volleyball: Object.freeze({ color: 0x3667a8, grow: 4.1 }) }) }), lift: 0.026, colors: Object.freeze({ basketball: 0x3f8a66, tennis: 0x3b6ea8, volleyball: 0xb86a50, handball: 0x3f8a66, multi: 0x7d9a68 }), venues: Object.freeze({ fengchia: Object.freeze({ tennis: FENGCHIA_COURT.tennis, basketball: FENGCHIA_COURT.court, handball: FENGCHIA_COURT.court, multi: FENGCHIA_COURT.court }), meilun: Object.freeze({ basketball: MEILUN_COURT_BLUE }) }) }),
   pool: Object.freeze({ lift: 0.03, color: 0x3aa6cf, roughness: 0.12, rim: 0.5 }),
   line: Object.freeze({ width: 0.1, lift: 0.01, color: 0xf2f0ea }),

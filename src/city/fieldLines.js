@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（農地收尾：OpenStreetMap 的排水溝與農路）。
 import * as THREE from "three";
 import { FIELD_LINES as L } from "./qijiaochuanLook.js";
 

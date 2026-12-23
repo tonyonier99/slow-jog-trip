@@ -3,7 +3,6 @@ import { FCU_STAND } from "./fcuStandConfig.js";
 import { spread } from "./standDetailParts.js";
 import { paintKey } from "./venueMaterials.js";
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台」。
 export const SIDES = Object.freeze([-1, 1]);
 export const lookOf = (name) => {
   const look = FCU_STAND.looks[name];

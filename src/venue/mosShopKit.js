@@ -5,7 +5,6 @@ import { slab } from "./mosParts.js";
 import { MOS_SHOP_KIT as K } from "./mosShopsConfig.js";
 import { shopCell, toneCell } from "./mosShopArt.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「零件」。座標：x 沿牆、z 往街道，跟 mosNorthConfig.js 相同。
 const ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
 export const range = (count) => Array.from({ length: count }, (_, index) => index);
 export const chance = (a, b = 0) => {
@@ -21,7 +20,6 @@ function normalOf([a, b, c]) {
   return out.map((value) => value / length);
 }
 
-// 四點順序：左下、右下、右上、左上（從看得到的那一面看）。
 export const face = (points, cell, lit = 1) => ({ points, cell, lit });
 
 export function artMesh(faces) {
@@ -46,7 +44,6 @@ export function artBox([x0, x1], [y0, y1], [z0, z1], cell, side = cell, lit = 1)
 }
 export const toneBox = (x, y, z, key, lit = 1) => artBox(x, y, z, toneCell(key), toneCell(key), lit);
 
-// 店內的盒子：後牆、兩側、天花、地板，開口朝街。
 export function roomFaces({ x, y, z: [back, front], tones }) {
   const { wall, side = wall, ceiling, floor } = tones;
   return [

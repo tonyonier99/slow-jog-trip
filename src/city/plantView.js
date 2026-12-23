@@ -6,7 +6,6 @@ import { setSpan } from "../drawSpan.js";
 import { groundAt } from "./groundHeight.js";
 import { stepPlantSwap } from "./plantSwap.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 const MATRIX_SIZE = 16;
 const COLOR_SIZE = 3;
 const live = new Set();

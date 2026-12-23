@@ -13,7 +13,6 @@ const POND_MIRROR = Object.freeze({
   reach: 160,
   sky: 0.55,
   share: 0.9,
-  // 見 docs/技術規範.md 第 9 節第 154 條「湖水色」：校舍倒影乘 1.7 倍，整片湖面是乳白灰綠；降到 1.2、牆色壓暗（推測，B77 湖面偏深）。
   light: 1.2,
   soft: 0.05,
   blur: Object.freeze({ taps: 5, spread: 0.014, grain: 0.55, drift: 0.12, jitter: 0.02 }),
@@ -33,8 +32,6 @@ const POND_MIRROR = Object.freeze({
   wall: 0xa29e94,
   farShade: 0.6,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
-  // 見 docs/技術規範.md 第 9 節第 159 條「春雨塘水面」：淺水岸色 4.2 公尺寬、八成二蓋過整個小池，池面一片乳白；收窄、改深橄欖綠（推測）。
-  // 見 docs/技術規範.md 第 9 節第 181 條「湖水色」：hard 只作用在學思湖（石岸、不是草坡的水塘），春雨塘不變。
   shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 2.6, color: 0x56654a, share: 0.5 }), hard: Object.freeze({ color: 0x2e3a1c, share: 0.6, sky: 0.6 }) }),
 });
 
@@ -45,8 +42,6 @@ const STYLES = Object.freeze({
   kamogawa: Object.freeze({ water: 0x36402f, texture: "japanese_stone_wall", tile: 2.4, tint: 0xc9c6bd, coping: 0x5a5853, drop: 1.3, streamDrop: 0.8, run: 1.6, rail: null, verge: Object.freeze({ from: 0.5, width: 2.8, color: 0x8fa56a }), bridge: Object.freeze({ guard: 0x6b5a48, solid: false }) }),
   yuigahama: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: Object.freeze({ guard: 0xe4e6e2, solid: false }) }),
   chishang: Object.freeze({ water: 0x2f4034, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE }),
-  // 見 docs/技術規範.md 第 9 節第 139 條「春雨塘水色」：學校照片與 R01、R10 的池水是混濁的橄欖綠，原本 0x2b3128 近黑。
-  // 見 docs/技術規範.md 第 9 節第 181 條「學思湖壓頂」：B20、B49、B76 壓頂是寬約 0.5 公尺、比鋪面亮的淺色花崗石，略高出鋪面（取代第 110 條的窄暗灰石）。
   fengchia: Object.freeze({ water: 0x3b4733, texture: "japanese_stone_wall", tile: 2.2, tint: 0xb3ada2, coping: 0xc2bcb0, copingSize: Object.freeze({ width: 0.5, shift: 0.15, lift: 0.07 }), drop: 0.6, streamDrop: 0.6, run: 0, rail: null, verge: null, bridge: GREY_BRIDGE, mirror: POND_MIRROR }),
   meilun: Object.freeze({ water: 0x1f4a5c, ...CONCRETE, drop: 0.6, streamDrop: 0.6, run: 0, rail: WHITE_RAIL, verge: null, bridge: GREY_BRIDGE }),
   meilunshan: Object.freeze({ water: 0x3a4a3c, ...CONCRETE, drop: 2.2, streamDrop: 1, run: 0, rail: PIPE_RAIL, verge: null, bridge: GREY_BRIDGE }),

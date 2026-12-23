@@ -1,4 +1,3 @@
-// 窗與店面裡的實拍房間：盒狀房間求交點，再到半全景圖集取色。見 docs/技術規範.md 第 9 節第 207 條。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
@@ -68,7 +67,6 @@ vec3 roomPhoto(vec3 from, vec3 lo, vec3 hi, float cell, float turned) {
 const { campus: C } = P;
 const BLIND_TONE = `vec3(${new THREE.Color(C.blindTone).toArray().map(f).join(", ")})`;
 
-// 校舍玻璃：沒有開間資料的玻璃，用沿牆公尺數與高度切成一間一間；blind 是拉下來的窗簾。見第 207 條「校舍玻璃」。
 export const ROOM_PANE = `
 struct RoomPane { vec3 seen; float blind; float awake; float seed; };
 float roomHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

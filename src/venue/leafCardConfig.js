@@ -1,9 +1,7 @@
-// 見 docs/技術規範.md 第 9 節第 182 條「葉叢卡片」：core 是葉子底下實心塊的亮度，0 不畫（爬藤看得到後面欄杆）。
 const pair = (low, high) => Object.freeze([low, high]);
 
-export const LEAF_CARD_ATLAS = Object.freeze({ grid: Object.freeze([3, 3]), // 見第 208 條「綠籬圖集」：前六格是修剪綠籬的小枝，後三格是心形葉的爬藤。
+export const LEAF_CARD_ATLAS = Object.freeze({ grid: Object.freeze([3, 3]),
   cells: Object.freeze([0, 1, 2, 3, 4, 5]), vineCells: Object.freeze([6, 7, 8]) });
-// 見第 208 條「綠籬」：mean 是貼圖的平均色（線性），meters 是貼圖一格的大小，跟 tools/leaf_sprays.json 的 hedge_wall 一致。
 export const HEDGE_WALL = Object.freeze({ folder: "assets/trees/walls", color: "hedge_wall.webp", normal: "hedge_wall_nor.webp", meters: 0.8, mean: Object.freeze([0.08, 0.098, 0.024]), roughness: 0.9, sky: 1, anisotropy: 8 });
 
 const style = (values) => Object.freeze({ ...values, face: Object.freeze(values.face), top: Object.freeze(values.top), hang: Object.freeze(values.hang), patch: Object.freeze(values.patch) });
@@ -21,10 +19,8 @@ const YARD_LEAF = {
   salt: 43,
 };
 
-// 見 docs/技術規範.md 第 9 節第 204 條「綠籬」。
 const EAST_EVEN = { patch: { along: 1.1, up: 0.5, shades: pair(0.78, 1.1), jitter: 0.12 } };
 
-// 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
 const WOODS_LEAF = {
   core: 0,
   top: { step: 0.5, across: 3, size: pair(1.0, 1.7), rise: pair(-0.5, 0.5), turn: 0.8 },
@@ -33,10 +29,8 @@ const WOODS_LEAF = {
   normalLift: 0.9,
 };
 
-// 見第 229 條「流暢的綠籬」：scale 1 的綠籬換成方塊時的寬與高（公尺）。
 export const LITE_HEDGE = Object.freeze({ width: 0.62, height: 0.78 });
 
-// 見第 208 條「綠籬」：沒指定葉叢樣式的修剪綠籬，表面再插一層小葉叢讓邊緣長短不齊；顏色跟著每段的 tint。
 export const TRIM_STYLE = "trimmed";
 
 export const LEAF_CARD_STYLES = Object.freeze({
@@ -52,7 +46,6 @@ export const LEAF_CARD_STYLES = Object.freeze({
   woodsEdge: style({ ...WOODS_LEAF, tint: 0x68844a, face: { step: 0.55, row: 0.5, size: pair(0.8, 1.4), out: pair(-0.3, 0.5), tilt: pair(-0.3, 0.4), turn: 0.7 }, salt: 61 }),
   woodsDeep: style({ ...WOODS_LEAF, tint: 0x48602f, face: { step: 0.95, row: 0.85, size: pair(1.5, 2.4), out: pair(-0.4, 0.6), tilt: pair(-0.3, 0.4), turn: 0.6 }, salt: 67 }),
   laneHedge: style({ ...YARD_LEAF, tint: 0x587234, face: { ...YARD_LEAF.face, step: 0.17, row: 0.17, size: pair(0.32, 0.55) }, top: { ...YARD_LEAF.top, step: 0.17, across: 4, size: pair(0.36, 0.6), tint: 0x7f7f3c }, salt: 71 }),
-  // 見 docs/技術規範.md 第 9 節第 205 條「爬藤牆」「西門南花台」。
   westVineCap: style({
     core: 0,
     cells: LEAF_CARD_ATLAS.vineCells,
@@ -88,14 +81,11 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 1.6,
     salt: 41,
   }),
-  // 見 docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」。
   yard: style({ ...YARD_LEAF, tint: 0x66753a, top: { ...YARD_LEAF.top, tint: 0x9aa84a } }),
-  // 見 docs/技術規範.md 第 9 節第 204 條「綠籬」。
   eastBush: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.3, sink: 0.14, tint: 0x808d48, face: { ...YARD_LEAF.face, step: 0.13, row: 0.13, size: pair(0.24, 0.4) }, top: { ...YARD_LEAF.top, step: 0.12, across: 15, size: pair(0.24, 0.4), rise: pair(-0.08, 0.1), tilt: pair(0.1, 0.95), turn: 3.1, tint: 0xa2ac58, mound: Object.freeze({ along: 0.8, up: 0.6, amount: 0.24 }) }, salt: 73 }),
   eastWalk: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.45, tint: 0x808d48, face: { ...YARD_LEAF.face, step: 0.19, row: 0.19, size: pair(0.3, 0.46) }, top: { ...YARD_LEAF.top, step: 0.15, across: 5, size: pair(0.32, 0.48), rise: pair(-0.08, 0.14), tilt: pair(0.2, 1.2), tint: 0xa2ac58 }, salt: 73 }),
   eastRust: style({ ...YARD_LEAF, ...EAST_EVEN, core: 0.35, tint: 0x7a5238, face: { ...YARD_LEAF.face, step: 0.15, row: 0.15, size: pair(0.2, 0.34) }, top: { ...YARD_LEAF.top, step: 0.1, across: 7, size: pair(0.2, 0.34), tilt: pair(0.2, 1.2), tint: 0x9a5038 }, salt: 79 }),
   eastBloom: style({ ...YARD_LEAF, tint: 0x55702f, top: { ...YARD_LEAF.top, step: 0.14, across: 4, size: pair(0.22, 0.36), rise: pair(-0.05, 0.2), tint: [2.4, 0.05, 0.12] }, salt: 83 }),
-  // 見 docs/技術規範.md 第 9 節第 225 條「西門南花園」：阿勃勒垂下來的黃花串。
   westGold: style({ ...YARD_LEAF, core: 0, face: { ...YARD_LEAF.face, size: pair(0.12, 0.2), step: 0.12, row: 0.12, out: pair(0, 0.06) }, tint: [1.15, 0.62, 0.07], top: { ...YARD_LEAF.top, size: pair(0.14, 0.22), tint: [1.3, 0.72, 0.08] }, patch: { along: 0.3, up: 0.2, shades: pair(0.35, 1.2), jitter: 0.4 }, salt: 103 }),
   yardGold: style({ ...YARD_LEAF, tint: [4.2, 2.1, 0.5] }),
   vine: style({
@@ -109,7 +99,6 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 0.35,
     salt: 47,
   }),
-  // 見 docs/技術規範.md 第 9 節第 171 條「第三輪：藤架與廣場」（H12：頂上濃、往下垂成一條條）。
   pergola: style({
     core: 0,
     cells: LEAF_CARD_ATLAS.vineCells,
@@ -121,7 +110,6 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 0.7,
     salt: 59,
   }),
-  // 見 docs/技術規範.md 第 9 節第 206 條「西安街西段」：A29 葉片小而密、整片蓋住上半道牆。
   vineFine: style({
     core: 0,
     cells: LEAF_CARD_ATLAS.vineCells,
@@ -133,7 +121,6 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 0.5,
     salt: 57,
   }),
-  // 見 docs/技術規範.md 第 9 節第 203 條「爬藤」。
   southVine: style({
     core: 0,
     cells: LEAF_CARD_ATLAS.vineCells,
@@ -145,7 +132,6 @@ export const LEAF_CARD_STYLES = Object.freeze({
     normalLift: 0.5,
     salt: 79,
   }),
-  // 見 docs/技術規範.md 第 9 節第 227 條「科學館臨路面」：一條條往上爬，邊緣疏、露出牆。
   hallVine: style({
     core: 0,
     cells: LEAF_CARD_ATLAS.vineCells,

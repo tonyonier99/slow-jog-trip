@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（日曬、灰、雨痕、鏽、翹角，與夜晚的亮度分布）。
 import { hash } from "../planMath.js";
 import { LIGHT as L, WEAR as W } from "./signArtConfig.js";
 

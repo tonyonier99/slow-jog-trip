@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 60、89 條（逢甲校舍專屬模型：照照片的面貼上玻璃格、墩柱、弧形凸窗、門廊、雨遮、台階、陽台與細線；頂點色方塊，併進原本的建築網格）。
 import * as THREE from "three";
 import { DRESS } from "./dressConfig.js";
 import { frameOf, pushBox, pushFin, pushPanel, pushSolidBox } from "./detailBuffers.js";
@@ -33,7 +32,6 @@ function pushGrid(out, frame, span, [low, high], [t0, t1], { glass, bar, cols, r
   }
 }
 
-// 見 docs/技術規範.md 第 9 節第 164 條「鰭片弧度」（bow：沒設定照舊）。
 function pushBowedPier(out, frame, edges, [low, high], reach, { depth, parts }, paint) {
   for (let part = 0; part < parts; part += 1) {
     const offset = depth * Math.sin((Math.PI * (part + 0.5)) / parts);

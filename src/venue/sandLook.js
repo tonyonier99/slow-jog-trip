@@ -2,7 +2,6 @@ import { glsl, glslVec3 } from "./groundFrame.js";
 import { SAND_BED } from "./fieldWearConfig.js";
 import { KIT } from "./venueKitConfig.js";
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（沙坑）。
 const [LENGTH, WIDTH] = KIT.longJump.pit;
 const { wet, rake, churn, prints, crust, pebbles, spill } = SAND_BED;
 const [CELL_X, CELL_Z] = prints.cell;

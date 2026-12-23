@@ -4,7 +4,6 @@ import { beam, box, grid, piece } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { LANE_EAST, LANE_SLAB, LANE_TILE, LANE_WEST, LANE_WINDOW } from "./laneHomesConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 222 條「民權九街2巷兩棟磁磚樓」。
 const LOW = QUALITY.id === "low";
 const TURNED = Object.freeze(["laneTile", "laneShade", "laneMauve", "laneMauveShade"]);
 const mid = ([a, b]) => (a + b) / 2;
@@ -12,10 +11,8 @@ const size = ([a, b]) => b - a;
 const block = (material, x, y, z) => box(material, [size(x), size(y), size(z)], [mid(x), y[0], mid(z)]);
 const pairs = (items) => items.map((item, index) => [item, items[(index + 1) % items.length]]);
 
-// 磁磚貼圖的長邊是直的，照片是橫貼，貼圖座標對調；soldier 是直貼的收邊磚。
 const uvOf = (material, soldier) => (TURNED.includes(material) && !soldier ? ([s, y]) => [y, s] : ([s, y]) => [s, y]);
 
-// 一面牆：s 沿牆、t 往外；順著外框走，外側在左手邊。
 export function faceOn(from, to) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const along = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
@@ -51,7 +48,6 @@ function lowWindow(face, [a, b], y) {
   return [face.pane(glassLow, [a, b], y, proud), face.pane("laneFrame", [centre - frame.width / 2, centre + frame.width / 2], y, proud * 2)];
 }
 
-// 內凹的窗：四邊是同一種磁磚往裡折，玻璃與鋁框在最裡面。
 function windowIn(face, material, hole, y, deep, seed) {
   if (LOW) return lowWindow(face, hole, y);
   const reach = [-deep, 0];
@@ -81,7 +77,6 @@ function plainHoles(length) {
   return Array.from({ length: count }, (_, index) => start + every * (index + 0.5)).map((s) => [s - width / 2, s + width / 2]);
 }
 
-// 沒有照片的那幾面：同一種磁磚、整排一樣的窗（推測）。
 function plainWalls({ ring, top, tile, plain, recess }) {
   if (!plain) return [];
   const edges = pairs(ring).slice(plain.from);
@@ -141,7 +136,6 @@ function eastDetails() {
   return [...pillars, ...base, ...trims, ...slits, ...mullions, ...boxes.map(({ x, y }) => block("laneBox", x, y, [columns.z[0] - 0.16, columns.z[0]]))];
 }
 
-// 小鐵窗：一排直條加上下兩道橫條。
 function bars(face, [a, b], [low, high]) {
   const count = Math.round((b - a) / 0.14);
   const posts = Array.from({ length: count + 1 }, (_, index) => a + ((b - a) * index) / count);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（招牌面：每塊有自己的褪色與亮不亮，全部共用一張圖集與一個材質）。
 import * as THREE from "three";
 import { injectAfter } from "../../shaderInject.js";
 import { FACADE_NIGHT } from "../facadeNight.js";

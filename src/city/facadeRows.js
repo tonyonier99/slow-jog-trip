@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 43 條。
 import * as THREE from "three";
 import { FACADE } from "./cityConfig.js";
 import { ROOF_PATTERN as P } from "./roofKindConfig.js";

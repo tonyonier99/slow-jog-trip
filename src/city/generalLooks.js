@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 33、43、45、54、88、91、94 條（兩個操場周邊的一般建築逐棟對照街景）。
 import { TRACK_STREET_NAMES } from "./meilunCampusLook.js";
 
 const look = (spec) => Object.freeze(spec);
@@ -24,7 +23,6 @@ const dorm = (at, levels) => look({ at: list(...at), within: 9, levels, clad: "d
 
 const DORM_ZONE = list(list(-60, -150), list(0, -150), list(55, -150));
 
-// 見 docs/技術規範.md 第 9 節第 166 條「民權路對面舊宿舍」（棟中心、牆色、窗寬、窗高，推測）。
 const oldDorm = (spec) => look({ shop: false, clutter: false, grille: false, wall: "white_stucco_02", roofBands: list(), detail: SHED, ...spec });
 const OLD_DORMS = list(
   list(list(62.5, -291.0), 0x7a6650, 0.7, 0.55),
@@ -45,8 +43,6 @@ const MEILUN_TALL_WEST = Object.freeze([
 const HUALIEN_ARTS_PARAPET = 0xc4473b;
 const RIBBON_WINDOW = Object.freeze({ wide: 0.98, tall: 0.5 });
 const HUALIEN_SCHOOL_DETAIL = Object.freeze({ cooler: 0.5, coolerSide: true, cage: 0, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0 });
-// 規則見 docs/技術規範.md 第 9 節第 105 條：忠孝樓、仁愛樓的窗加鐵窗（立面貼圖的窗格欄杆）與水泥色雨遮。
-// 第 119 條：鐵窗改成立體鐵窗籠（房屋套件），約四成五的窗。
 const HUALIEN_BARRED_DETAIL = Object.freeze({ ...HUALIEN_SCHOOL_DETAIL, hood: 1, cage: 0.45, cageBays: 0.5 });
 const HUALIEN_HOODS = list(0xcfccc4, 0xc6c3bb);
 const HUALIEN_SCHOOL = list("科學館", "綜合大樓", "藝能大樓", "圖資大樓", "花蓮高中圖書館", "信義樓", "和平樓", "忠孝樓", "仁愛樓", "花蓮高中學生宿舍", "花蓮高中舊宿舍", "花戀高中舊宿舍");
@@ -60,7 +56,6 @@ const MEILUN_LANE = Object.freeze({
   sheds: Object.freeze({ walls: SHED_WALLS, roofs: SHED_ROOFS }),
   detail: TAIWAN_LANE,
 });
-// 見 docs/技術規範.md 第 9 節第 214 條「第二輪：花中北側」（棟中心、牆面、牆色、窗寬；顏色照 H02 粉紅磁磚、H14 米黃、H01 淺灰粉，哪棟配哪色是推測）。
 const NORTH_DETAIL = Object.freeze({ ...TAIWAN_LANE, cage: 0.5, cageBays: 0.5, cooler: 0.85, hood: 0.6, balcony: 0.35 });
 const [NORTH_TILE, NORTH_PLASTER, NORTH_STRIP] = ["tw_small_tile", "white_stucco_02", "rectangular_facade_tiles"];
 const NORTH_BLOCKS = list(
@@ -103,7 +98,6 @@ export const GENERAL_LOOKS = Object.freeze({
     dorm([8, -185], 3),
     dorm([7, -129], 4),
     look({ names: list("共善樓"), shop: false, clutter: false, grille: false, levels: 4, wall: "brushed_concrete", tone: 0x6b7074, window: Object.freeze({ wide: 0.93, tall: 0.86 }), detail: Object.freeze({ cooler: 0, cage: 0, hood: 0, shed: 0 }) }),
-    // 見 docs/技術規範.md 第 9 節第 154 條「校內一層小屋」：第 33 條寫淺灰牆，但 brushed_concrete 貼圖本身深褐，泳池角小亭、南緣車棚在陰影下近黑；改白粉刷貼圖、色不變。
     look({ uses: list("university"), upTo: 1, unnamed: true, shop: false, roof: "metal", wall: "white_stucco_02", tone: CAMPUS_SHED_GREY, grille: false, clutter: false, window: Object.freeze({ wide: 0.88, tall: 0.6 }), detail: SHED }),
     look({ ...CAMPUS_HALL, uses: list("university", "school", "library") }),
     ...DORM_ZONE.map((at) => look({ ...dorm(at), within: 40, clad: true, lowDetail: false })),
@@ -113,28 +107,21 @@ export const GENERAL_LOOKS = Object.freeze({
     look({ uses: list("house", "terrace", "apartments"), clad: true, walls: HOME_WALLS, tones: HOME_TONES, canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: TAIWAN_LANE }),
   ),
   meilun: list(
-    // 規則見 docs/技術規範.md 第 9 節第 129、131 條（r04 高樓）。
     look({ at: list(200, -368), within: 6, levels: 7, wall: "rectangular_facade_tiles", tone: 0xe4c2b2, shop: false, grille: false, roofBands: list(), detail: TOWER }),
-    // 見 docs/技術規範.md 第 9 節第 214 條「第二輪：花中北側」。
     ...NORTH_BLOCKS.map(([at, wall, tone, wide]) => look({ at: list(...at), within: 3, shop: false, wall, tone, window: Object.freeze({ wide, tall: 0.45 }), roofBands: list(), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: NORTH_DETAIL })),
     look({ uses: list("fringe"), shop: false, ...MEILUN_LANE }),
-    // 見 docs/技術規範.md 第 9 節第 155 條「舊宿舍外牆」（日式木造宿舍深褐牆，推測）。
-    // 各棟深淺與窗大小不同見 docs/技術規範.md 第 9 節第 166 條「民權路對面舊宿舍」。
     ...OLD_DORMS.map(([at, tone, wide, tall]) => oldDorm({ at: list(...at), within: 4, tone, window: Object.freeze({ wide, tall }) })),
     oldDorm({ names: list("花蓮高中舊宿舍", "花戀高中舊宿舍", "郭子究音樂文化館"), tone: 0x5e4c3c, window: Object.freeze({ wide: 0.55, tall: 0.5 }) }),
     look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x9fe6e4, bright: 1, lift: 1.6, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
-    // 見 docs/技術規範.md 第 9 節第 163 條「白樓帶狀窗」「仁愛樓拆棟」（H03、H04、H12：整排橫向帶狀玻璃窗）。
     look({ name: TRACK_STREET_NAMES.coastWhite, shop: false, wall: "white_stucco_02", tone: 0xf1f1ee, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.renaiNorth, shop: false, wall: "white_stucco_02", tone: 0xedede8, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "信義樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_NORTH_BEIGE, grille: false, window: Object.freeze({ wide: 0.7, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
-    // 規則見 docs/技術規範.md 第 9 節第 146 條（brushed_concrete 背面近看幾乎全黑，改白色粉刷牆配同一灰）。
     look({ name: "和平樓", shop: false, wall: "white_stucco_02", tone: HUALIEN_HEPING_GREY, grille: false, window: Object.freeze({ wide: 0.62, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ at: list(-70.6, -161.3), within: 4, levels: 3, wall: "white_stucco_02", tone: 0xeeece6, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     ...MEILUN_TALL_WEST.map(({ at, levels, wall, tone }) => look({ at, within: 5, levels, wall, tone, grille: false, roofBands: list(), detail: TOWER })),
     look({ at: list(-40, -155), within: 22, levels: 2, wall: "white_stucco_02", tone: 0xefede7, grille: false, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ name: "藝能大樓", wall: "white_stucco_02", tones: HUALIEN_SALMON, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(Object.freeze({ color: HUALIEN_ARTS_PARAPET, height: 0.9 })), detail: HUALIEN_SCHOOL_DETAIL }),
-    // 規則見 docs/技術規範.md 第 9 節第 141 條（綜合大樓是粉色磁磚牆，照 campus_1 右棟與 campus_5 入口）。
     look({ name: "綜合大樓", wall: "tw_small_tile", tone: 0xe9c3bc, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.5 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),
     look({ names: list("忠孝樓", "仁愛樓"), wall: "white_stucco_02", tones: HUALIEN_CREAM, canopies: HUALIEN_HOODS, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_BARRED_DETAIL }),
     look({ names: HUALIEN_SCHOOL, wall: "white_stucco_02", tones: HUALIEN_CREAM, grille: false, window: Object.freeze({ wide: 0.8, tall: 0.48 }), roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 189 條：行政大樓四面牆、屋簷、金屬斜屋頂、東側新建量體；數字在 adminHallConfig.js。
 import { ADMIN, ADMIN_COLORS } from "./adminHallConfig.js";
 import { faceOf, fine, pair, placeOf, quad, raised, range, steps, wallQuads, windowQuads } from "./adminHallParts.js";
 

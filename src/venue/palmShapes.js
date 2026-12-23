@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 213 條：棕櫚類共用的向量、圓管與網格收集。
 import * as THREE from "three";
 
 export const TAU = 2 * Math.PI;
@@ -27,7 +26,6 @@ export function createSink() {
   return { position, normal, uv, color, index, vertex, tri, quad: (a, b, c, d) => index.push(a, b, c, a, c, d) };
 }
 
-// 一張格子面：vertexAt(row, column) 回傳頂點編號。
 export function grid(sink, rows, columns, vertexAt) {
   const ids = Array.from({ length: rows + 1 }, (_, row) => Array.from({ length: columns + 1 }, (_, column) => vertexAt(row, column)));
   for (let row = 0; row < rows; row += 1) {
@@ -35,7 +33,6 @@ export function grid(sink, rows, columns, vertexAt) {
   }
 }
 
-// 沿 axis 的圓管；uvAt(繞一圈的比例, 第幾圈) 給貼圖座標，tintAt(第幾圈) 給顏色，upright 是直立樹幹（圈面水平）。
 export function tube(sink, axis, radii, { sides, uvAt, tintAt, turn = 0 }) {
   const frames = axis.map((_, ring) => {
     const along = unit(add(axis[Math.min(ring + 1, axis.length - 1)], axis[Math.max(ring - 1, 0)], -1));

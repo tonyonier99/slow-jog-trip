@@ -3,7 +3,6 @@ import { metricPlane } from "./chainLink.js";
 import { BOUND_GREENS, BOUND_STOPS, BOUND_STYLES } from "./campusBoundsConfig.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 80 條（逢甲外圍：北側黑鐵欄＋水泥柱、南側石柱矮牆＋鐵欄（東段爬藤）、西側高綠籬、東側開放）。
 const segmentsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 const lengthOf = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const yawOf = ([a, b]) => Math.atan2(-(b[1] - a[1]), b[0] - a[0]);

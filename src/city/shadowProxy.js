@@ -5,7 +5,6 @@ import { splitIntoTiles } from "./tileSplit.js";
 import { setSpan } from "../drawSpan.js";
 import { CITY } from "./cityConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條；第 118 條：CITY.shadowTileSize 讓影子替身切得比 tileSize 細，沒設照舊。
 const proxyMaterials = new Map();
 
 const FLIPPED = Object.freeze({ [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide });
@@ -45,8 +44,6 @@ function cellOf(geometry, cell) {
   return `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
 }
 
-// CITY.shadowTileMerge（{ below, cell }）：切塊後不到 below 個三角形的小塊，同一個 cell 公尺大格裡的併成一塊（少送幾次投影）；
-// 沒設照舊。見 docs/技術規範.md 第 9 節第 154 條「通道東側餘裕」。
 function withSmallTilesMerged(split, material) {
   const setting = CITY.shadowTileMerge;
   if (!setting || !split.isGroup) return split;

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 108 條（蒲葵）與第 213 條（掃描葉面的扇葉）。
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { CITY } from "../city/cityConfig.js";
@@ -9,7 +8,6 @@ import { DOWN, GOLDEN, RAD, TAU, add, between, createSink, cross, mix, tube, uni
 
 const levelOf = (level) => (QUALITY.id === "low" ? "low" : level);
 
-// 規則見 docs/技術規範.md 第 9 節第 173 條：FAN_ZONES 框到的扇葉棕櫚改樹幹樣子；沒框到照舊。
 export function fanZoneOf(base) {
   return (FAN_ZONES[CITY.venue] ?? []).find(({ clip: [x0, z0, x1, z1] }) => base[0] >= x0 && base[0] <= x1 && base[1] >= z0 && base[1] <= z1) ?? null;
 }
@@ -47,7 +45,6 @@ function leafFrame(index, count, seed, spec) {
   return { reach, side, normal: unit(cross(reach, side)), share };
 }
 
-// 葉柄：從樹心彎出去的細桿；遠處與流暢版只剩兩面。
 function petiole(sink, from, to, spec, tint, dry) {
   const { u, green, dry: brown } = PALM_ATLAS.stem;
   const v = dry ? brown : green;
@@ -56,7 +53,6 @@ function petiole(sink, from, to, spec, tint, dry) {
   tube(sink, axis, axis.map((_, ring) => (spec.petioleWidth / 2) * (1 - 0.45 * (ring / (axis.length - 1)))), { sides: spec.stalkSides, uvAt: (around, ring) => [between(u, around), between(v, ring / 2)], tintAt: () => tint });
 }
 
-// 裂片沿半徑往外走，越外圈越往下垂：每一圈的方向是「葉面方向」與「正下方」照 hang 混合。
 function rayPoints(frame, centre, size, angle, spec, salt) {
   const ray = add(add([0, 0, 0], frame.reach, Math.cos(angle)), frame.side, Math.sin(angle));
   const pleat = spec.cup * Math.abs(Math.sin(angle));
@@ -107,7 +103,6 @@ function skirt(sink, top, seed, spec) {
   Array.from({ length: leaves }, (_, leafIndex) => leaf(sink, from, leafIndex, seed + leaves, hang));
 }
 
-// 見 docs/技術規範.md 第 9 節第 178 條「第二輪」：FAN_ZONES 設 crown 的那一塊換葉片大小、葉色與片數上限；第 171 條「第三輪：蒲葵」：zone.low 是流暢版的葉片與裙片上限。
 function crownOf(base, level) {
   const zone = fanZoneOf(base);
   const low = QUALITY.id === "low" ? zone?.low : null;

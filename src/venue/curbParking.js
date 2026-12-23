@@ -3,8 +3,6 @@ import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { CURB_PARKING, STREET_PAINT } from "./streetPaintConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 57、86 條。
-// 規則見 docs/技術規範.md 第 9 節第 108 條（"loose"：只停車、不畫格線）。
 const PARKED_KINDS = Object.freeze(["bays", "loose"]);
 const EMPTY = Object.freeze({ cars: Object.freeze([]), scooters: Object.freeze([]) });
 
@@ -16,22 +14,18 @@ function slotsOf({ from, to, pitch }) {
   return Array.from({ length: count }, (_, index) => ({ x: from[0] + dx * pitch * (index + 0.5), z: from[1] + dz * pitch * (index + 0.5), yaw }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 163 條「招呼站混停」（mark.park 指定停哪一種；沒設照舊用格距認）。
 function bayKind(mark) {
   if (mark.park) return CURB_PARKING.kinds[mark.park] ?? null;
   return Object.values(CURB_PARKING.kinds).find((kind) => kind.pitch === mark.pitch) ?? null;
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 109 條（kind 有 tints 就每台挑一色、fixed: false 讓車型照一般車隨機；沒設照舊）。
 const tintOf = (kind, salt) => (kind.tints ? kind.tints[Math.floor(hash(salt, CURB_PARKING.salt + 3) * kind.tints.length)] : kind.tint);
 
-// 見 docs/技術規範.md 第 9 節第 226 條「機車」（kind.tints；沒設照舊用 CLUTTER.tints）。
 function scooterTint(kind, salt) {
   const tints = kind.tints ?? CLUTTER.tints;
   return tints[Math.floor(hash(salt, CURB_PARKING.salt + 2) * tints.length)];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 131 條（saltShift）。
 const carOf = (x, z, yaw, salt, kind) => ({ x, z, yaw, salt, model: kind.model, tint: tintOf(kind, salt), fixed: kind.fixed ?? true });
 
 export function curbParkingOf(venueId) {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 199 條：把草坪與人言磚台組成場地（零件、綠籬、碰撞、樹冠）。
 import { LAWN_PARK } from "../city/lawnParkConfig.js";
 import { parkPieces, plazaBedPieces, potSolids, roseRing, seatLine } from "./lawnParkParts.js";
 import { PARK, PLAZA_BEDS } from "./lawnParkSiteConfig.js";

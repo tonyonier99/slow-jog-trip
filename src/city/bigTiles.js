@@ -1,5 +1,3 @@
-// CITY.bigTiles（{ size, minTriangles, tiers }）：整張圖一塊的大網格（地面、路面、電線）切成每 size 公尺一塊，鏡頭外的塊被視錐剔除；
-// 只在 tiers 列的畫質切，沒設定照舊。見 docs/技術規範.md 第 9 節第 135 條。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CITY } from "./cityConfig.js";
@@ -10,8 +8,6 @@ const trianglesOf = (geometry) => (geometry.index ? geometry.index.count : geome
 
 const plainOwn = (node) => !Object.prototype.hasOwnProperty.call(node, "onBeforeRender") && !Object.prototype.hasOwnProperty.call(node, "onBeforeShadow");
 
-// keepWhole：這些材質種類（例如電線用的 MeshBasicMaterial）整條不切；minPiece：切完不到這麼多三角形的小塊併回一塊。
-// 都是沒設定照舊；見 docs/技術規範.md 第 9 節第 137 條。
 const keptWhole = (node, setting) => (setting.keepWhole ?? []).includes(node.material.type);
 
 function eligible(node, setting) {

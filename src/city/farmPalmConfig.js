@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（檳榔、香蕉的外形；葉片圖見 palmFrondConfig.js）。
 
 export const FARM_PALMS = Object.freeze({
   range: 90,

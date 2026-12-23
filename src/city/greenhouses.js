@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 56 條。
 import * as THREE from "three";
 import { createDetailBuffers, detailMesh, pushPanel } from "./detailBuffers.js";
 import { GREENHOUSE as G } from "./riverDressConfig.js";

@@ -1,6 +1,5 @@
 import { CITY } from "./cityConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 74、85 條。
 const closed = (ring) => [...ring, ring[0]];
 const inRect = ([x, z], [x0, z0, x1, z1]) => x > x0 && z > z0 && x < x1 && z < z1;
 

@@ -20,7 +20,6 @@ function dotsIn(frame) {
 
 const SVG = "http://www.w3.org/2000/svg";
 
-// 見 docs/技術規範.md 第 9 節第 200 條「小地圖」。
 function drawRoute(map, route, side, toMap) {
   if (!route) return [];
   const layer = document.createElementNS(SVG, "svg");

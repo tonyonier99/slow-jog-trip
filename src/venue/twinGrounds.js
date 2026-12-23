@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條「可走」：連接棟入口的平台、台階、坡道、擋邊、鋼架柱與綠籬（尺寸從 city/twinHallsConfig.js 換算，外觀與碰撞同一份數字）。
 import { TWIN_GROUNDS } from "../city/twinGroundsConfig.js";
 import { COMMS_PLACE, HUM_PLACE } from "../city/twinHallFaces.js";
 import { COMMS, HUMANITIES, TWIN_FRAME, TWIN_LINK, TWIN_RAMP } from "../city/twinHallsConfig.js";

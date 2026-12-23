@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪」（土木水利館樓前高台、北側木棧步道、樹與字牌；本體在 city/civilHallFaceConfig.js）。
 import { CIVIL_TERRACE, CIVIL_TOWER } from "../city/civilHallFaceConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);

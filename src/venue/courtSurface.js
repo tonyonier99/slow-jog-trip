@@ -10,10 +10,8 @@ import { courtPoint } from "./courtFrame.js";
 import { courtsIn, SPECS } from "./courtLayout.js";
 import { CITY } from "../city/cityConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 85 條（CITY.courtLook 調舊化程度、CITY.mergeCourts 把各色球場併成一次繪製；沒設就照舊）。
 const LUMA = "vec3(0.2126, 0.7152, 0.0722)";
 const { fade, scuff } = { ...COURT_LOOK, ...(CITY.courtLook ?? {}) };
-// 見 docs/技術規範.md 第 9 節第 123 條「球場綠」：CITY.courtLook.sheen 可調粗糙度與環境反射（沒設照舊）。
 const SHEEN = CITY.courtLook?.sheen ?? Object.freeze({ roughness: COURT_LOOK.roughness });
 
 const DETAIL = `diffuseColor.rgb = diffuse * ${glsl(COURT_LOOK.shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, ${LUMA}) / ${glsl(COURT_LOOK.meanLuma)}, ${glsl(COURT_LOOK.detail)});`;
@@ -58,7 +56,6 @@ function tinted(geometry, color) {
   return geometry;
 }
 
-// 見 docs/技術規範.md 第 9 節第 198 條「球場外圍色」（SURROUNDS.courts.rims：比賽區照原色、往外 grow 公尺以外換成 color；沒設照舊整塊一色）。
 function playRect(court, grow) {
   const [s, t] = SPECS[court.sport].size.map((size) => (size / 2) * court.scale + grow);
   return [[-s, -t], [s, -t], [s, t], [-s, t]].map((point) => courtPoint(court, point));

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（攤位小牌、直招、菜單海報的內容）。
 const list = (...items) => Object.freeze(items);
 const art = (value) => Object.freeze(value);
 const YELLOW = list("#ffd91a", "#fbc80f");

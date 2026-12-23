@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { glsl, glslVec3 } from "./groundFrame.js";
 import { GRASS_WEAR } from "./fieldWearConfig.js";
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（草地：踩出來的小路、跑道邊的雜草、禿處露出真的泥土貼圖）。
 const { maxPaths, pathRagged, weeds, soil, flattened, kerbBald } = GRASS_WEAR;
 const NOWHERE = 1e4;
 

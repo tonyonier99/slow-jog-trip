@@ -1,6 +1,5 @@
 import { quadMesh, slab } from "./mosParts.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 196 條「欄杆」：立桿只畫前後兩面（遠看跟方桿一樣，三角形三分之一），扶手是實體方桿。
 const LOOK = "mosCream";
 const rangeOf = (count) => Array.from({ length: count }, (_, index) => index);
 

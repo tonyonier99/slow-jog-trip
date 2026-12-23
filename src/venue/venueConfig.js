@@ -35,7 +35,6 @@ export const INFIELD = Object.freeze({
   sand: Object.freeze({ texture: "sand_01", tile: 2.4, tint: 0xd8c9a4 }),
 });
 
-// 規則見 docs/技術規範.md 第 9 節第 77 條：擋住視線的那棟最矮處當幾公尺高、網格外框往外放幾公尺才算整個躲住。
 export const SCREEN_CULL = Object.freeze({ height: 12, margin: 1 });
 
 export const ATHLETES = Object.freeze({
@@ -94,7 +93,6 @@ const item = (kind, at, faceDeg = 0, extra = {}) => Object.freeze({ kind, at: Ob
 
 const OUTER = 36.5 + 8 * 1.22;
 
-// 見 docs/技術規範.md 第 9 節第 213 條「193 縣道樹種」：第幾棵是蒲葵、樹高倍率多少，其他是椰子。
 const COAST_FANS = Object.freeze({ 4: 0.7, 6: 0.62, 12: 0.32, 13: 0.32, 15: 0.62, 18: 0.7 });
 const coastRow = (spots) => ({
   palms: Object.freeze(spots.flatMap((spot, index) => (COAST_FANS[index] ? [Object.freeze([...spot, COAST_FANS[index]])] : []))),
@@ -107,7 +105,6 @@ export const VENUES = Object.freeze({
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: -1.2, chute: 18 }),
     colors: Object.freeze({ track: 0xb5543f, dZone: 0xb0503d, apron: 0xb0503d, band: 0x4a8a62 }),
     infield: Object.freeze({ surface: "grass", length: 100, pitch: null }),
-    // 見 docs/技術規範.md 第 9 節第 198 條「跑道外圈」：along 沿跑道公尺數，strips 是 [地面, 從跑道外緣, 到]。
     apron: Object.freeze({
       width: 3.6,
       band: 2,
@@ -124,7 +121,6 @@ export const VENUES = Object.freeze({
     lide: true,
     start: Object.freeze({ lane: 4, along: 6 }),
     stands: Object.freeze([
-      // 見 docs/技術規範.md 第 9 節第 198 條「看台」。
       Object.freeze({ style: "campus", at: Object.freeze([2.1, -(OUTER + 6.7)]), faceDeg: 90, length: FCU_STAND.half * 2, rows: FCU_STAND.seats.rows, title: "Go! 逢甲大學 全校師生運動會" }),
     ]),
     kit: Object.freeze([
@@ -149,15 +145,12 @@ export const VENUES = Object.freeze({
       item("bench", [46, OUTER + 4], -90),
       item("cones", [10, 12], -90, { count: 6, gap: 5 }),
       item("cones", [10, 20], -90, { count: 6, gap: 5 }),
-      // 見 docs/技術規範.md 第 9 節第 198 條「燈柱」。
       item("lightPole", [-36.2, -70.3], -90, SLIM_POLE),
       item("lightPole", [44.6, -70.3], -90, SLIM_POLE),
       item("lightPole", [-34.1, -101.3], 90, SLIM_POLE),
       item("lightPole", [60.4, -103.7], 90, SLIM_POLE),
-      // 見 docs/技術規範.md 第 9 節第 198 條「小看台」：看台前四座鋁梯座、立德前面一座大的。
       ...[35.4, 30.7, -18, -23.6].map((u) => item("bleacher", [u, -52.4], 90, SMALL_BLEACHER)),
       item("bleacher", [-92.9, -5.2], 0, LARGE_BLEACHER),
-      // 見 docs/技術規範.md 第 9 節第 179 條「東側步道矮鐵網」。
       item("fence", EAST_TRACK_FENCE.at, 0, EAST_TRACK_FENCE),
     ]),
     people: Object.freeze({
@@ -194,30 +187,21 @@ export const VENUES = Object.freeze({
       landmarks: Object.freeze({ 人言大樓: "tower", 體育館: "gym", 攀岩場: "climbing" }),
       lawns: Object.freeze(["way/1094423062"]),
     }),
-    // 見 docs/技術規範.md 第 9 節第 154 條「人言雨遮餘裕」：人言大樓（tower）也算擋住。
     screens: Object.freeze(["gym", "tower"]),
-    // 見 docs/技術規範.md 第 9 節第 128 條「效能」：只列四層以上、比 SCREEN_CULL.height 高的校舍。
-    // 第 187 條「效能」：忠勤樓外框拆成幾塊，高的三塊一起列。
-    // 見 docs/技術規範.md 第 9 節第 151 條「人文南效能」：人文社會館（四層、牆頂 18 公尺）也算擋住。
     screenHalls: Object.freeze(["理學大樓", "土木水利館", "學思樓", "建築館", "忠勤樓", "忠勤樓北段", "忠勤樓西塔", "忠勤樓東塔", "工學館", "人文社會館"]),
   }),
   meilun: Object.freeze({
     size: 700,
     track: Object.freeze({ ...lanes(8), centre: Object.freeze([0, 0]), axisDeg: 132.9, chute: 20 }),
-    // 跑道色與線的透明度見 docs/技術規範.md 第 9 節第 157 條「跑道」。
     colors: Object.freeze({ track: 0xd06668, dZone: 0xc05c65, apron: 0x3b7656, band: 0x3b7656 }),
-    // 規則見 docs/技術規範.md 第 9 節第 127 條（D05、D06 跑道線較淡）。
     lineFade: 0.18,
-    // 規則見 docs/技術規範.md 第 9 節第 143 條（D06：內場沒有足球門與球場線）。
     infield: Object.freeze({ surface: "meadow", length: 105 }),
     apron: Object.freeze({ width: 7, band: 0, verge: 15 }),
     start: Object.freeze({ lane: 4, along: 6 }),
     stands: Object.freeze([
       Object.freeze({ style: "county", at: Object.freeze([0.5, -(OUTER + 11.4)]), faceDeg: 90, wing: 28.7, centre: 13, rows: 14, title: "美崙田徑場", chairs: Object.freeze({ span: 42, gap: 0.5, at: 0.4, range: 70 }) }),
     ]),
-    // 規則見 docs/技術規範.md 第 9 節第 143 條（D05：彎道看台 6 階、往跑道靠 1.5 公尺但讓出「田徑場外圈」步道；顏色照 2026 街景留藍）。
     arcs: Object.freeze([
-      // 背牆材質見第 160 條「彎道看台背牆」；東北彎道（193 縣道那頭）階數見第 176 條「D14 灰色量體」。
       Object.freeze({ from: 81, to: 186, rows: 3, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
       Object.freeze({ from: 330, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
     ]),
@@ -228,18 +212,14 @@ export const VENUES = Object.freeze({
       item("blocks", [-57.6, -(36.5 + 8.6)], 0),
       item("bench", [-16, OUTER + 5.5], -90),
       item("bench", [22, OUTER + 5.5], -90),
-      // 見 docs/技術規範.md 第 9 節第 155 條「撐竿跳」「後直道長椅」（位置推測）。
       item("poleVault", [-62, -5], 0),
       item("bench", [-30, OUTER + 5.5], -90),
       item("bench", [-36, OUTER + 5.5], -90),
-      // 見 docs/技術規範.md 第 9 節第 155 條「海岸路公園長椅」（路對面公園草地上、面向馬路，位置推測）。
       ...[-60, -20, 30, 70].map((along) => item("bench", [along, OUTER + 29], -90)),
       item("cones", [-20, 14], -90, { count: 5, gap: 5 }),
       item("cones", [-20, 22], -90, { count: 5, gap: 5 }),
-      // 規則見 docs/技術規範.md 第 9 節第 141 條（旗桿移進椰子樹列，讓出座椅牆）。
       item("flagpole", [-5.1, OUTER + 10.3], 0),
     ]),
-    // 規則見 docs/技術規範.md 第 9 節第 138 條（193 縣道椰子樹靠路緣）。
     ...coastRow(row([-92, OUTER + 10.3], [92, OUTER + 10.3], 19)),
     people: Object.freeze({
       joggers: 7,

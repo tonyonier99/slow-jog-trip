@@ -2,7 +2,6 @@ import { beam } from "../city/landmarkParts.js";
 import { PANES, TOWER } from "./xinyiBackConfig.js";
 import { LOW, block, faceOn, reveal, shadedFlat, striped, stripedAround, sunkWindow } from "./xinyiBackKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 226 條「樓梯塔」。
 const [X0, X1] = TOWER.x;
 const [Z0, Z1] = TOWER.z;
 const WHOLE = [0, X1 - X0];
@@ -42,7 +41,6 @@ function lowFloor(face, floor) {
   return [face.pane("xyStone", WHOLE, floor.y), ...TOWER.holes.map(local).map((hole) => face.pane("glassHotelDark", hole, floor.window, PANES.proud))];
 }
 
-// 一層：左右留牆墩，中間整條往內退，窗在退進去的那面牆上；上緣陰影就是照片裡窗上那道深色。
 function floorPieces(face, floor) {
   if (LOW) return lowFloor(face, floor);
   const inner = [floor.pier, WHOLE[1] - floor.pier];
@@ -69,7 +67,6 @@ function sidePieces() {
   });
 }
 
-// 校內那面被信義樓擋住，只做屋頂以上。
 
 function roofPieces() {
   const { size, material } = TOWER.cope;

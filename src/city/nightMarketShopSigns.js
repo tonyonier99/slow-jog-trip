@@ -7,7 +7,6 @@ import { hash, insideRing } from "./planMath.js";
 import { cropped } from "./signs/signPanels.js";
 import { standoffOf } from "./signs/signStandoff.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60、201 條：每一戶的門頭招牌、樓上招牌、直招、側掛小燈箱、印字遮雨棚、字幕機、門口立牌，尺寸高低各不相同（店名虛構）。
 const tone = (hex) => new THREE.Color(hex);
 const METAL = tone(0xa9adaf);
 const IRON = tone(0x3a3c3f);
@@ -155,7 +154,6 @@ function pushDoorFront(parts, frame, spans, unit, base, look, salt, count, back)
   return 1;
 }
 
-// 見 docs/技術規範.md 第 9 節第 201 條「不被陽台與雨棚擋住」。
 function clearOfSheds({ mid, normal }, sheds, look) {
   const { shedProbe, overShed } = look.fascia;
   const [x, z] = [mid[0] + normal[0] * shedProbe, mid[1] + normal[1] * shedProbe];

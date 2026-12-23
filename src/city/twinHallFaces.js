@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條：人文社會館、電子通訊館的四面牆、南面內凹與鋼架、屋頂；兩棟同一套做法，數字在 twinHallsConfig.js。
 import { boxQuads, faceOf, fine, pair, placeOf, range, wallQuads, windowQuads } from "./adminHallParts.js";
 import { COMMS, HUMANITIES, TWIN, TWIN_COLORS, TWIN_FRAME } from "./twinHallsConfig.js";
 import { brickTopOf, coolers, eaveOf, endWall, halfBrickWall, LIT_TONE, NORTH_TONE, rowOf, slabQuads, slotQuads, storeyBase, stripQuads } from "./twinHallParts.js";
@@ -9,7 +8,6 @@ export const COMMS_PLACE = placeOf(COMMS.place);
 const PLINTH = TWIN.raise + 0.3;
 const marksOf = ({ from, bay, bays }) => range(bays + 1).map((index) => from + index * bay);
 
-// 見第 191 條「北面紅框」：紅磚帶比牆面凸出一點，每條帶上兩道白線。
 function redZone(face, [a, b], rows, tone) {
   const span = pair(a - 0.25, b + 0.15);
   const levels = [PLINTH, ...range(rows).flatMap((row) => rowOf(row)), brickTopOf(rows)];
@@ -41,7 +39,6 @@ function northWall(hall, place) {
   ];
 }
 
-// 南面內凹：下兩層窗下是紅磚帶、上面白牆；兩側是量體的側牆。
 function southBack(hall, place) {
   const face = faceOf(place, "south", [0, hall.back]);
   const marks = marksOf(hall.south);
@@ -79,7 +76,6 @@ function brickBlock(hall, place, [u0, u1], sides) {
   ];
 }
 
-// 電通西南量體（B25）：紅磚框三欄綠玻璃，上面白牆。
 function commsWestBlock() {
   const [u0, u1] = COMMS.blocks.west;
   const top = eaveOf(COMMS.storeys)[0];
@@ -96,7 +92,6 @@ function commsWestBlock() {
   ];
 }
 
-// 見第 191 條「人文南面玻璃量體」：紅磚框、三格三層大玻璃、每層一道金屬遮陽板。
 function glassBlock() {
   const G = HUMANITIES.glassBlock;
   const [u0, u1] = HUMANITIES.blocks.east;
@@ -115,7 +110,6 @@ function glassBlock() {
   return [...wall, ...piers, ...panes, ...fine(shelves), east, west, ...coping, ...aboveGlass(u0, u1)];
 }
 
-// 玻璃量體屋頂以上露出的主樓牆。
 function aboveGlass(u0, u1) {
   const top = eaveOf(HUMANITIES.storeys)[0];
   const face = faceOf(HUM_PLACE, "south", [u0, HUMANITIES.back]);

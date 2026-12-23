@@ -5,7 +5,6 @@ import { hash } from "../city/planMath.js";
 import { fenceSegments, inward } from "./schoolFrontPlan.js";
 import { lowBarsSegment, panelSegment, pipeRailSegment, waveSegment } from "./schoolCoastWall.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54、57 條。
 function postsOn([a, b]) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const count = Math.max(1, Math.round(length / SCHOOL_FENCE.postEvery));
@@ -32,8 +31,6 @@ function wallSegment([a, b], { wall, cap, color, capColor = "concrete" }) {
 
 const lowSegment = (segment) => wallSegment(segment, SCHOOL_FENCE.low);
 
-// 見 docs/技術規範.md 第 9 節第 171 條「海岸路灰牆」。
-// 單段 height 見 docs/技術規範.md 第 9 節第 171 條「第三輪：圍籬」。
 const solidSegment = (segment, _index, { height }) => wallSegment(segment, height ? { ...SCHOOL_FENCE.solid, wall: Object.freeze([SCHOOL_FENCE.solid.wall[0], height]) } : SCHOOL_FENCE.solid);
 
 function planterSegment([a, b]) {
@@ -134,7 +131,6 @@ export function hutPieces({ at, yaw }) {
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（校門旁收起的門照 campus_9 是紅褐色木柵）。
 function picketPieces({ from, to }, { height, width, every, thick, rail, rails, material }) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 75、78、81、87、92、126 條：新興路南側照街景是鐵皮廠房與低矮民宅（沿用七腳川溪、池上的鐵皮屋與街屋零件），沿線看得到的幾棟逐棟指定（SOUTH.picks），其他房子照原本。
 import * as THREE from "three";
 import { hash, insideRing, openRing } from "../planMath.js";
 import { pushTownhouse } from "./chishang_farm.js";
@@ -33,7 +32,6 @@ function define(look, handler) {
   return district;
 }
 
-// SOUTH.yard：見 docs/技術規範.md 第 9 節第 161 條。
 function pushYardItems(buffers, building) {
   if (SOUTH.yard.items) pushHouseYard(buffers, building);
 }
@@ -57,7 +55,6 @@ function pushCottageWindow(buffers, frame, middle, size = WIN) {
   [[sill, sill + bar], [top - bar, top]].forEach((rise) => pushBox(buffers, frame, [left, right], rise, [0, proud], WIN_FRAME));
 }
 
-// WIN.bank：夠長的牆面改放一排相連的大窗（照 E1 臨路那面四扇百葉鋁窗連成一排）；見 docs/技術規範.md 第 9 節第 140 條。
 function pushWindowBank(buffers, frame, edge, bank) {
   const start = edge.length * bank.at - ((bank.count - 1) * bank.pitch) / 2;
   for (let index = 0; index < bank.count; index += 1) pushCottageWindow(buffers, frame, start + index * bank.pitch, bank);
@@ -72,7 +69,6 @@ function pushCottageWindows(buffers, building, win = WIN) {
   });
 }
 
-// 附屬建物的窗比照 C28 民宅的實體鋁窗（推測）：見 docs/技術規範.md 第 9 節第 161 條。
 function annex(buffers, building) {
   pushCottageWindows(buffers, building, ANNEX.cottage);
 }

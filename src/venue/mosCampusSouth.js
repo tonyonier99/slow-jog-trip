@@ -3,11 +3,9 @@ import { MOS_CAMPUS as C } from "./mosCampusConfig.js";
 import { L, rod } from "./mosGateKit.js";
 import { quadMesh, slab, slopeWall } from "./mosParts.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 196 條「南端」：玻璃斜棚下的樓板與鋼柱、白色室外樓梯、地下停車場坡道口、路邊弧形鋼架。
 const S = C.south;
 const rangeOf = (count) => Array.from({ length: count }, (_, index) => index);
 
-// 地面挖不下去：坡道用深色路面、兩側斜矮牆與低矮的黑洞口表示。
 function ramp() {
   const { x, mouth, hood, door, curb, skin, bar } = S.ramp;
   const face = hood.x[1] + 0.01;

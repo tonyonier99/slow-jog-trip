@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（招牌底材：帆布燈箱、鋁板、烤漆鐵皮、木板、布條、紙、玻璃貼字、鐵捲門噴漆）。
 import { hash } from "../planMath.js";
 import { BUILD } from "./signArtConfig.js";
 

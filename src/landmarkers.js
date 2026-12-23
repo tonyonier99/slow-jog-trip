@@ -3,7 +3,6 @@ import { handRegion } from "./handRegion.js";
 
 export const HAND_SIDES = Object.freeze(Object.keys(HANDS.points));
 
-// 在背景程式裡要自己給繪圖畫布：MediaPipe 把 iPhone 版 Chrome（識別字串有 Safari、沒有 Version/）當成舊 Safari，會改用 document.createElement 而失敗（技術規範 §13 第 1b 條）
 const withCanvas = (glCanvas) => (glCanvas ? { canvas: glCanvas() } : {});
 
 export function createPoseLandmarker({ PoseLandmarker }, fileset, modelUrl, delegate = "GPU", glCanvas = null) {

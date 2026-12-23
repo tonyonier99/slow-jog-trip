@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 89 條。
 import { box, lathe, posed, post } from "../city/landmarkParts.js";
 import { pointsAlong } from "../city/planMath.js";
 import { PLAZA_KIT, PLAZA_MODELS } from "./campusPlazaConfig.js";

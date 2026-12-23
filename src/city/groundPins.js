@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條：建築整棟用同一個底高（不跟著坡度歪），坡下那側露出的地基另外補一圈。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { extendShader, injectAfter } from "../shaderInject.js";
@@ -117,7 +116,6 @@ function footingMesh(quads, material) {
 const glsl = (value) => value.toFixed(4);
 const rgb = (hex) => new THREE.Color(hex).toArray().map(glsl).join(", ");
 
-// CITY.footing（{ texture, tile, tint, roughness, cap: { height, tint, line } }）：露出的地基貼材質、頂上 cap.height 公尺塗成壓帶色、帶底一道陰影縫；沒設照舊單色。見 docs/技術規範.md 第 9 節第 150 條。
 function lookedMaterial(look, textures) {
   const plain = new THREE.MeshStandardMaterial({ ...textures.set(look.texture), color: 0xffffff, roughness: look.roughness, side: THREE.DoubleSide });
   const { height, tint, line } = look.cap;

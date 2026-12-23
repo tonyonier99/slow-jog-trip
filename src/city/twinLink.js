@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條「連接棟與入口」：玻璃樓梯間、折板玻璃雨庇、玻璃門、台階、扶手與東側坡道；數字在 twinHallsConfig.js。
 import { faceOf, fine, mix, pair, pickFrom, quad, range, steps, windowQuads } from "./adminHallParts.js";
 import { TWIN_COLORS, TWIN_LINK, TWIN_RAMP } from "./twinHallsConfig.js";
 import { COMMS_PLACE, HUM_PLACE } from "./twinHallFaces.js";
@@ -38,7 +37,6 @@ function entrance() {
 
 const both = (points, normal, color, under = color) => [quad(P, points, normal, color), quad(P, points, normal.map((value) => -value), under)];
 
-// 折板玻璃雨庇：中央一條脊、前緣翹高、兩側往下斜。
 function canopy() {
   const { centre, half, front, back, ridge, side, cols, rows, rib, edge } = L.canopy;
   const spot = (across, along) => {
@@ -80,7 +78,6 @@ function deck() {
   ];
 }
 
-// 一段扶手：from、to 是 [u, 地面高, v]，bars 是離地高，兩面都畫。
 function railRun(place, from, to, { bars, bar, every }) {
   const long = Math.hypot(to[0] - from[0], to[2] - from[2]);
   const side = [-(to[2] - from[2]) / long, 0, (to[0] - from[0]) / long];

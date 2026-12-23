@@ -9,7 +9,6 @@ function makeCanvas(pixels) {
 
 const glCanvas = () => new OffscreenCanvas(1, 1);
 
-// MediaPipe 模組版載入檔只在第一次 import 時設定 ModuleFactory，用過就清掉；第二個模型再 import 拿到的是快取，會丟「ModuleFactory not set.」
 async function keepFactory(loaderUrl) {
   const { default: factory } = await import(loaderUrl);
   Object.defineProperty(self, "ModuleFactory", { get: () => factory, set: () => {}, configurable: true });

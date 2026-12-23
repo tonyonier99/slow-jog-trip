@@ -1,7 +1,6 @@
 import { TOUR } from "../config.js";
 import { followerOf, placeOn, progressed } from "./tourRoute.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 200 條：不轉身就沿著路線跑；轉身就照自己的方向，轉到順著路線又離得近時再接回去。
 const DEG = Math.PI / 180;
 const { rejoin } = TOUR;
 

@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 167 條。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 

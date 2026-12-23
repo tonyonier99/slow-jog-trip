@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（女兒牆內的曬衣架、盆栽、電視天線）。
 import * as THREE from "three";
 import { ROOFTOP as R } from "./houseFrontConfig.js";
 import { hash, insideRing } from "./planMath.js";

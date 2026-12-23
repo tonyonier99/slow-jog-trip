@@ -3,7 +3,6 @@ import { FINE } from "./gymHallConfig.js";
 import { CLIMB_TOWER as T } from "./climbTowerConfig.js";
 import { lerp, range } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「攀岩塔」。
 const paint = (color) => `paint:${color.toString(16)}`;
 const FACES = Object.freeze({ south: [[1, 0], [0, 1]], east: [[0, -1], [1, 0]], north: [[-1, 0], [0, -1]], west: [[0, 1], [-1, 0]] });
 const PREVIOUS = Object.freeze({ south: "west", east: "south", north: "east", west: "north" });

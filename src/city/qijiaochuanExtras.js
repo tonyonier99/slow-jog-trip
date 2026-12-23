@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 46 條（七腳川溪第三輪加的東西集中在這裡接進場景）與第 48 條（第四輪）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { buildBridgeShade } from "./bridgeShade.js";

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72、81 條「沿道路順坡」：路中心線的縱坡做平滑並限制最大縱坡、路面橫向水平、兩側用邊坡接回原地形。不引入 three。
 import { gridHeight } from "./groundField.js";
 import { createBoxIndex } from "./spatialIndex.js";
 
@@ -25,7 +24,6 @@ function linksOf(points, join, accepts) {
   });
 }
 
-// 沿路網擴散平滑（車道只跟車道相通；步道會跟著車道，車道不被步道拉動），不跨過沒有相連的鄰近道路。
 function diffusedHeights(points, ground, links, passes) {
   let heights = Float64Array.from(points, ({ x, z }) => gridHeight(ground, x, z));
   for (let pass = 0; pass < passes; pass += 1) {
@@ -59,7 +57,6 @@ function pushEntry(heap, entry) {
   }
 }
 
-// 「往下削」：每一點的高度不超過任何路網上相連的點加上「最大縱坡×沿路距離」。
 function cutHeights(points, levels, links, maxGrade) {
   const keys = Float64Array.from(levels);
   const done = new Uint8Array(points.length);
@@ -80,14 +77,12 @@ function cutHeights(points, levels, links, maxGrade) {
   return keys;
 }
 
-// 沿車道路網（spec.limit 的道路種類；步道不限、也不牽動車道）限制縱坡：削坡頂與墊谷底各算一次再取平均，兩邊各讓一半。
 function limitedHeights(points, levels, links, maxGrade) {
   const cut = cutHeights(points, levels, links, maxGrade);
   const fill = cutHeights(points, levels.map((level) => -level), links, maxGrade);
   return cut.map((level, at) => (level - fill[at]) / 2);
 }
 
-// 見第 81 條：spec.dips 是幾段「沿路壓低」的折線，每個頂點帶要壓低幾公尺，中間線性內插；只動離折線 dips.reach 公尺內的路面取樣點。沒設定時原樣。
 function dipAt(x, z, dip) {
   let best = { distance: Infinity, lower: 0 };
   dip.line.slice(1).forEach((b, at) => {
@@ -141,13 +136,11 @@ function weightOf({ distance, half, level }, height, spec) {
   return t >= 1 ? 0 : 1 - t * t * (3 - 2 * t);
 }
 
-// 一層一層蓋上去（步道先、車道後；同一種的近的後蓋），每層都是連續的漸變，交會處不會有台階。
 function gradedHeight(height, found, spec, share) {
   const order = [...found].sort((a, b) => Number(a.limited) - Number(b.limited) || b.distance - a.distance);
   return order.reduce((current, entry) => current + (entry.level - current) * weightOf(entry, current, spec) * share, height);
 }
 
-// 只在跑步圈附近整坡（spec.area），框外 spec.areaFade 公尺內漸漸回到原地形。
 function areaShare(x, z, { area, areaFade }) {
   const [x0, z0, x1, z1] = area;
   const outside = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));

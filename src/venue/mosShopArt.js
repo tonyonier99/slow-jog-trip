@@ -6,7 +6,6 @@ import { QUALITY } from "../quality.js";
 import { injectAfter } from "../shaderInject.js";
 import { BLADES, BOARDS, EMBLEM, GOODS, MENUS, POSTERS, SHOP_NIGHT, SHOP_SHEET as S, TONES, TOYS } from "./mosShopArtConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「圖集」：招牌、海報、菜單、包裝與店內的平塗色共用一張圖，一次畫完。
 const TONE_KEYS = Object.keys(TONES);
 const LETTERS = Object.freeze({ stretch: Object.freeze([0.7, 1.1]) });
 const noise = (seed) => {

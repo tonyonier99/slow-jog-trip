@@ -12,7 +12,6 @@ import { NORTH_LOOK } from "./northSideConfig.js";
 import { southLaneMaterials } from "./southLane.js";
 import { mosShopMaterials } from "./mosShopLooks.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const shown = ({ text, rtl }) => (rtl ? [...text].reverse().join("") : text);
 
 function lettering(spec) {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 138 條（花蓮高中校內補件：沒有校內照片，照台灣高中校園常見的長椅、垃圾桶、花缽、花台、布告欄、草地踏石，擺在遊戲地圖的空地；位置推測）。
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const seat = (x, z, yaw) => Object.freeze({ at: at(x, z), yaw });
@@ -11,14 +10,12 @@ const FACING_LAWN = 2.456;
 const FACING_PLAZA = 2.678;
 const BED = Object.freeze({ scale: 0.58, lift: 0.348 });
 
-// 體育館西南面牆前的兩座花台（離牆 1.2～2.4 公尺），牆面方向 (0.614, −0.789)、往外 (−0.789, −0.614)。
 const GYM_FACE = Object.freeze({ from: at(127.8, -154.7), along: at(0.614, -0.789), out: at(-0.789, -0.614), near: 1.2, far: 2.4 });
 const gymPoint = (t, o) => at(GYM_FACE.from[0] + GYM_FACE.along[0] * t + GYM_FACE.out[0] * o, GYM_FACE.from[1] + GYM_FACE.along[1] * t + GYM_FACE.out[1] * o);
 const gymBed = (t0, t1) => ({ look: "concrete", capped: true, ring: line(gymPoint(t0, GYM_FACE.near), gymPoint(t1, GYM_FACE.near), gymPoint(t1, GYM_FACE.far), gymPoint(t0, GYM_FACE.far)) });
 const gymHedge = (t0, t1) => ({ line: line(gymPoint(t0 + 0.4, (GYM_FACE.near + GYM_FACE.far) / 2), gymPoint(t1 - 0.4, (GYM_FACE.near + GYM_FACE.far) / 2)), ...BED });
 const GYM_BEDS = Object.freeze([[8, 20], [30, 42]]);
 
-// 規則見 docs/技術規範.md 第 9 節第 148 條（信義樓前中庭花台：方塊綠籬，位置推測）。
 const XINYI_FACE = Object.freeze({ from: at(179.8, -315.9), along: at(0.775, 0.632), out: at(-0.632, 0.775), near: 6.0, far: 7.6 });
 const xinyiPoint = (t, o) => at(XINYI_FACE.from[0] + XINYI_FACE.along[0] * t + XINYI_FACE.out[0] * o, XINYI_FACE.from[1] + XINYI_FACE.along[1] * t + XINYI_FACE.out[1] * o);
 const XINYI_HEDGE = Object.freeze({ box: Object.freeze({ width: 1.0, height: 0.95 }) });
@@ -27,7 +24,6 @@ const XINYI_BEDS = Object.freeze([[5, 15], [19, 29], [33, 41]]);
 const FACING_COURTYARD = -0.684;
 const XINYI_SEATS = Object.freeze({ out: 8.5, along: Object.freeze([10, 24, 37]), bin: 17 });
 const FACING_COAST = 0.824;
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：藤架與廣場」：H12 反推離路中線 9 公尺、間距 5.1 公尺。
 const COAST_PLAZA_SEATS = Object.freeze([[272.32, -214.69], [268.86, -210.95], [265.4, -207.2], [261.94, -203.46], [258.47, -199.72], [255.01, -195.97], [251.55, -192.23], [248.08, -188.49]]);
 
 export const MEILUN_CAMPUS_SITES = list(
@@ -46,6 +42,5 @@ export const MEILUN_CAMPUS_SITES = list(
     benches: list(...XINYI_SEATS.along.map((t) => seat(...xinyiPoint(t, XINYI_SEATS.out), FACING_COURTYARD))),
     bins: list(xinyiPoint(XINYI_SEATS.bin, XINYI_SEATS.out)),
   },
-  // 見 docs/技術規範.md 第 9 節第 160 條「海岸路廣場長椅」（H12：白牆前一排長椅面向海岸路）。
   { view: 55, benches: list(...COAST_PLAZA_SEATS.map(([x, z]) => seat(x, z, FACING_COAST))) },
 );

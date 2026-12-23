@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 190 條：工學館四周的可走面、擋邊、實體、綠籬（尺寸從 city/engHallConfig.js、engGroundsConfig.js 換算成世界座標）。
 import { ENG_GROUNDS } from "../city/engGroundsConfig.js";
 import { ENG } from "../city/engHallConfig.js";
 import { worldOf } from "../city/engHallParts.js";
@@ -23,7 +22,6 @@ function pads() {
 
 const railStops = () => E.z.map((z) => [worldOf([WALL_X, z]), worldOf([WALL_X + FOOT, z])]);
 
-// 地勢高的兩翼，一樓走廊外緣是矮台基，走不上去。
 function plinthSolids() {
   const { out } = ENG.plinth;
   return ENG.walls.filter(({ base }) => base).flatMap(({ side, x, z, bays, bay, gaps = [] }) => {

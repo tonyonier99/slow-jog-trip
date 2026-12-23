@@ -1,5 +1,3 @@
-// 逢甲外圈圍牆與校門的專屬設定。規則見 docs/技術規範.md 第 9 節第 168 條「逢甲外圈圍牆與校門」。
-// 座標 x 往東、z 往南；每段 line 由西往東（或由北往南）排，out 是牆外（街道那一側）的方向。
 import { SOUTH_TREES, SOUTH_TREE_SWAP } from "./southLaneConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -17,7 +15,6 @@ export const WALL_LOOK = Object.freeze({
   wallIron: look(0x1d1e20, 0.5, { metalness: 0.35 }),
   wallTile: look(0xb35a3e, 0.8, { texture: "clay_roof_tiles_02", meters: 2.4, gain: 1.05 }),
   wallGlass: look(0x4c5a62, 0.15, { metalness: 0.4 }),
-  // 見 docs/技術規範.md 第 9 節第 182 條「塗鴉牆」「西門警衛亭」「北側空地圍網」。
   wallBlock: look(0xe6dac4, 0.9, { texture: "large_sandstone_blocks", meters: 2.0, gain: 2.7, weather: "masonry" }),
   boothStone: look(0xf3d5c4, 0.9),
   boothSlab: look(0xcfcdc8, 0.9),
@@ -32,32 +29,17 @@ const bars = (from, to) => Object.freeze({ from, to, rail: 0.05, look: "wallIron
 const post = (size, height, every, postLook, extra = {}) => Object.freeze({ size, height, every, look: postLook, cap: 0, ...extra });
 const base = (height, thick, baseLook) => Object.freeze({ height, thick, look: baseLook });
 
-// 尺寸都是照片目測（以機車座高約 1.1、人高 1.7 當尺規），推測。
 export const WALL_STYLES = Object.freeze({
-  // A29：灰水泥矮牆約 0.95＋方柱＋黑鐵欄，牆內九重葛類綠籬蓋過鐵欄。
-  // 見 docs/技術規範.md 第 9 節第 182 條「西安街西段爬藤」。
   xianHedge: Object.freeze({ base: base(0.8, 0.32, "wallGrey"), post: post(0.72, 1.95, 3.6, "wallGrey"), bars: bars(0.8, 2.15) }),
-  // A30、A31：深灰方柱約 2.4、柱距約 4、矮牆約 0.5、黑鐵欄到約 2.15。
   xianIron: Object.freeze({ base: base(0.5, 0.3, "wallGrey"), post: post(0.72, 2.05, 3.9, "wallDark"), bars: bars(0.5, 2.18) }),
-  // A32：比較矮：柱約 1.95、柱距約 3.3、欄到約 1.8。
   xianLow: Object.freeze({ base: base(0.28, 0.28, "wallGrey"), post: post(0.62, 1.54, 4.7, "wallGrey"), bars: bars(0.28, 1.7) }),
-  // A33～A35：北門兩側白色矮牆約 1.1，壓頂略寬。
-  // 見 docs/技術規範.md 第 9 節第 206 條「北門」。
   northCurve: Object.freeze({ base: base(1.22, 0.25, "northWall") }),
-  // A55～A58、A64：米黃石材矮牆約 0.72（下有 0.15 踢腳）＋0.56 方柱約 1.95、柱距約 3、欄到約 1.8，柱比牆面凸出。
-  // A59：花崗石方柱約 0.6×2.0、柱距約 3.2、矮牆約 0.42。
-  // A60～A62：每格一塊斜面水泥牆墩（高約 1.3、底深約 0.85、頂深約 0.4，斜面朝街）＋石柱約 2.3、柱上圓牌、欄 1.3～2.2。
-  // 見 docs/技術規範.md 第 9 節第 172 條「文華路東側」、第 182 條「西門南花台」。
   gatePlanter: Object.freeze({ base: base(0.69, 0.3, "westCurb"), coping: Object.freeze({ over: 0.02, height: 0.06 }) }),
-  // 見 docs/技術規範.md 第 9 節第 182 條「塗鴉牆」。
   nightWall: Object.freeze({ base: base(2.28, 0.32, "westWallStone"), coping: Object.freeze({ over: 0.04, height: 0.07 }) }),
-  // 見 docs/技術規範.md 第 9 節第 182 條「北側空地圍網」。
   xianMesh: Object.freeze({ base: base(0.25, 0.25, "meshGrey"), post: post(0.1, 2.6, 2.5, "meshGrey", { cap: 0 }), bars: Object.freeze({ from: 0.25, to: 2.5, rail: 0.06, look: "meshGrey", panel: "greyMesh" }) }),
 });
 
-// 見 docs/技術規範.md 第 9 節第 182 條「爬藤幕」「葉叢卡片」。
 const curtain = (lift, height, tint, cards) => list({ scale: 1, lift: 0, inset: -0.3, tint, cards, box: Object.freeze({ width: 0.3, height, lift }) });
-// 見 docs/技術規範.md 第 9 節第 182 條「西安街西段爬藤」。
 const XIAN_VINES = curtain(0.85, 1.5, 0x55783a, "vineFine");
 
 export const WALL_STOPS = Object.freeze({ every: 0.9, pad: 0.12 });
@@ -86,7 +68,6 @@ export const OUTER_WALL_SITES = Object.freeze({
         { style: "nightWall", out: WEST_SIDE, line: line([-270.0, 272], [-269.3, 286]) },
       ),
     },
-    // 見 docs/技術規範.md 第 9 節第 182 條「北側空地圍網」。
     {
       view: 115,
       walls: list({ style: "xianMesh", out: NORTH, line: line([9.2, -104.6], [29.3, -102.3]) }, { style: "xianMesh", out: NORTH, line: line([43.4, -102], [45.6, -102]) }),
@@ -94,7 +75,6 @@ export const OUTER_WALL_SITES = Object.freeze({
   ),
 });
 
-// 見 docs/技術規範.md 第 9 節第 182 條「西門內的樹」。
 const WALL_TREE_DIM = 0.7;
 const tree = (x, z, kit, scale) => Object.freeze({ at: at(x, z), kit, scale, dim: WALL_TREE_DIM });
 export const WALL_TREES = list(

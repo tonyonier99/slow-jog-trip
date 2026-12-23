@@ -2,7 +2,6 @@ import { QUALITY } from "../quality.js";
 import { beam, box, disc, grid, posed, post } from "../city/landmarkParts.js";
 import { signGrid } from "./cornerSigns.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「街角房子」。一面牆的座標：s 沿牆、y 往上、t 往外（公尺）；從外面看 s 由左往右。
 export const FINE = QUALITY.id !== "low";
 const OUT = Object.freeze([0, 0, 1]);
 const mid = ([low, high]) => (low + high) / 2;
@@ -37,7 +36,6 @@ export function sign(name, [a, b], [low, high], t, { crop, lean = 0 } = {}) {
   return signGrid(name, [[[a, low, t], [b, low, t]], [[a, high, t + lean], [b, high, t + lean]]], OUT, crop);
 }
 
-// 燈箱：箱體、凸出的鋁框、離框面退 1 公分的招牌面。
 export function signBox(name, s, y, [back, front], { rim = "cornerAlu", width = 0.05, crop } = {}) {
   const face = sign(name, s, y, front, { crop });
   const body = solid(rim, s, y, [back, front - 0.012]);
@@ -55,7 +53,6 @@ function gapsOf([a, b], holes) {
   return from.map((start, index) => [start, to[index]]).filter(([start, end]) => end - start > 0.01);
 }
 
-// holes：{ s, y }；依洞的上下緣切成一條條。
 export function wallWith(look, s, y, holes) {
   const cuts = [...new Set([...y, ...holes.flatMap((hole) => hole.y)])].filter((level) => level >= y[0] && level <= y[1]).sort((m, n) => m - n);
   return cuts.slice(1).flatMap((high, index) => {
@@ -77,7 +74,6 @@ function sashOf([a, b], [low, high], { sashes, transom, bar, look }, t) {
   ];
 }
 
-// 內凹的窗：四邊折進去、玻璃一片片（有的拉了窗簾）、鋁框是真的凸出來的條。
 export function windowIn({ s, y, sashes = 4, transom = 0, glass = ["cornerGlass"], frame = "cornerAlu", deep = 0.16, bar = 0.05 }, wall) {
   const step = wide(s) / sashes;
   const panes = Array.from({ length: sashes }, (_, index) => pane(glass[index % glass.length], [s[0] + step * index, s[0] + step * (index + 1)], y, FINE ? -deep : 0.02));
@@ -94,7 +90,6 @@ export function grille({ s, y, every = 0.13, out = 0.32, look = "cornerIron" }) 
   return [...posts, ...rails];
 }
 
-// 冷氣室外機：機殼、圓風扇罩、出風格柵、三角鐵架、管線。
 export function cooler([s, y, t], { size = [0.84, 0.58, 0.34], grey = "cornerPale" } = {}) {
   const [w, h, d] = size;
   const body = solid(grey, [s, s + w], [y, y + h], [t, t + d]);
@@ -107,7 +102,6 @@ export function cooler([s, y, t], { size = [0.84, 0.58, 0.34], grey = "cornerPal
   return [body, ...rings, disc("cornerDark", radius * 0.2, 0.05, centre, 10), ...slats, ...legs, beam("cornerPale", [s + w * 0.9, y + h * 0.3, 0.1], [s + w * 0.94, y + h + 0.5, 0.05], [0.05, 0.05])];
 }
 
-// 開口：往裡挖的店面，牆、地、天花都比外面暗。
 export function niche(s, y, deep, { back = "cornerDim", side = "cornerDim", floor = "cornerFloor", top = "cornerSoffit" } = {}) {
   const reach = [-deep, 0];
   return [pane(back, s, y, -deep), lid(floor, s, y[0], reach, 1), lid(top, s, y[1], reach, -1), cheek(side, s[0], y, reach, 1), cheek(side, s[1], y, reach, -1)];

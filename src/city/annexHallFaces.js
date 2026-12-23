@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 189 條「行政二館」：褐磚窗下牆、淺綠直柱、內退鋁窗、花磚屏風、平板雨庇、室外機；數字在 adminHallConfig.js。
 import { ANNEX, ANNEX_COLORS } from "./adminHallConfig.js";
 import { boxQuads, coolerQuads, faceOf, fine, pair, placeOf, quad, range, steps, windowQuads } from "./adminHallParts.js";
 
@@ -19,7 +18,6 @@ const ROWS = N.floors.map((low, index) => pair(low, N.heads[index]));
 const BANDS = steps([0, ...ROWS.flat(), N.top]).filter((_, index) => index % 2 === 0);
 const glazing = (tone, salt = 0) => [{ ...N.window, tints: C.glass, frame: C.frame, reveal: tone.tile, heavy: [2], heavyBar: N.window.heavy }, salt];
 
-// 窗下牆整條連續，窗在兩柱之間整格內退；柱子從地面直通到屋簷下。
 const bands = (face, [a, b], tone) => BANDS.map((y) => face.pane([a, b], y, 0, tone.tile));
 const bayWindows = (face, [a, b], tone, salt) => ROWS.flatMap((y, row) => windowQuads(face, [a, b], y, ...glazing(tone, salt + row * 5)));
 const pier = (face, s, tone) => face.fin([s - N.pier.width / 2, s + N.pier.width / 2], [0, N.pier.top], [-N.window.depth, N.pier.out], tone.mint);
@@ -72,7 +70,6 @@ function screen() {
   ];
 }
 
-// 每塊白花磚 3×3 個十字孔；孔用一直一橫兩片深色面。
 function screenHoles() {
   const { centre, half, y: [low, high], out, border: [side, top], cols, rows, strip, lip, deep, holes, hole, arm } = N.screen;
   const [s0, y0] = [centre - half + side, low + top];

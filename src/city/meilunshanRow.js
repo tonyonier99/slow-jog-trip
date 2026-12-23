@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 167 條。
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 

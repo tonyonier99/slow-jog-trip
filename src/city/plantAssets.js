@@ -7,7 +7,6 @@ import { CITY_BARK, loadBarkTextures, smoothBark } from "./barkLook.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
 const FAR_FILES = Object.freeze({ impostor: "impostor.webp", impostorNormal: "impostor_nor.webp", shadow: "shadow.webp" });
-// 規則見 docs/技術規範.md 第 9 節第 208 條：葉叢圖可以幾種樹共用（tree.json 的 leaves），帶法線的多載一張。
 const LEAF_NORMAL = "leaves_nor.webp";
 const COLOR_FILES = new Set(["bark", "leaves", "impostor"]);
 const MANIFEST_KEYS = Object.freeze(["impostor", "crown", "reach", "shadow", "height", "triangles"]);
@@ -42,9 +41,7 @@ async function loadMeshes(folder) {
   return found;
 }
 
-// CITY.sharpImpostor：這些樹種在這些畫質改用高解析的貼片圖（同樣的排列，只是每格像素多；見 docs/技術規範.md 第 9 節第 111 條）；沒設定照舊。
 const SHARP = CITY.sharpImpostor?.qualities.includes(QUALITY.id) ? CITY.sharpImpostor : null;
-// 第 218 條「貼片」：自己長的樹（tree.json 有 sharp）精緻版用大圖，流暢版用小圖。
 const sharpFile = (id, manifest) => (SHARP?.kits.includes(id) ? SHARP.file : QUALITY.id !== "low" && manifest.sharp);
 const farFiles = (id, manifest) => (sharpFile(id, manifest) ? { ...FAR_FILES, impostor: sharpFile(id, manifest) } : FAR_FILES);
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（招牌版面：店名靠左加右欄、反白條、分格品項、照片、箭頭、直書、菜單、告示）。
 import { photoOf } from "./signFonts.js";
 import { partOf, writeColumn, writeDots, writeLine } from "./signText.js";
 

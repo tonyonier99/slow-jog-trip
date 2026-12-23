@@ -1,6 +1,5 @@
 import { REC_HALL } from "./recHallConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（座標換算與樹位；不可匯入三維零件，cities.js 載入時就要用）。
 export function worldOf({ at, yaw }) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
   return ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];

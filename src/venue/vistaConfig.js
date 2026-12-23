@@ -63,7 +63,6 @@ export const VISTAS = Object.freeze({
       range({ from: 40, to: 150, radius: 575, depth: 20, height: Object.freeze([0.025, 0.05]), crestMeters: 160, color: 0x6a7f78, haze: 0.72, seed: 5, clouds: false, lite: Object.freeze({ rows: 3, stepDeg: 1 }) }),
     ]),
     city: Object.freeze({
-      // 見第 215 條「天際線」：三圈跟著鏡頭走的方塊換成 vistaTownConfig.js 的街廓。
       rings: Object.freeze([
       ]),
       levelHeight: 3.1,

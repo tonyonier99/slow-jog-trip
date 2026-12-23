@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 104 條「花圃」：花圃範圍內撒葉片與花朵小卡片，合成一個網格；流暢版不畫。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { hash, insideRing } from "../city/planMath.js";
@@ -69,7 +68,6 @@ function bedMaterial(atlas) {
 
 export const hasFlowerBeds = (venueId) => QUALITY.id !== "low" && Boolean(FLOWER_BEDS[venueId]);
 
-// 見 docs/技術規範.md 第 9 節第 182 條「西門南花台」、第 199 條「玫瑰與黃花」（flowers.tint 沒設照舊）。
 export function buildFlowerBeds(venueId) {
   const beds = FLOWER_BEDS[venueId];
   const atlases = [...new Set(beds.map(({ atlas = LOOK.atlas }) => atlas))];

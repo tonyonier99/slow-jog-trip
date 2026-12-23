@@ -1,7 +1,6 @@
 import { box, metricGrid, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 88、91 條。
 export function stations(from, to, every) {
   const count = Math.max(1, Math.round((to - from) / every));
   return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條「入口」：西面雨庇與寬台階、南面兩處、東面與北面內凹入口（數字在 eecsHallConfig.js）。
 import { EECS, EECS_COLORS } from "./eecsHallConfig.js";
 import { faceOf, quads, rangeOf, slope, struts } from "./eecsHallParts.js";
 

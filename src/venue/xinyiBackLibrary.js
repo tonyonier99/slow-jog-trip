@@ -2,7 +2,6 @@ import { metricGrid } from "../city/landmarkParts.js";
 import { LIBRARY } from "./xinyiBackConfig.js";
 import { LOW, block, faceOn, gapsOf, shaded, shadedFlat, sunkWindow } from "./xinyiBackKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 226 條「圖書館背面」。
 const { low, slope, main, end, z, windows, reveal, eave, tank } = LIBRARY;
 const LEFT = end.x[0];
 const RIGHT = low.x[1];
@@ -21,7 +20,6 @@ function wallPieces(x, top) {
   return [...bands, ...between, ...sashes];
 }
 
-// 每排窗上面一道水平板。
 const eaves = () => windows.slice(0, 2).flatMap(({ holes, rows }) => rows.flatMap((y) => {
   const lift = y[1] + eave.lift;
   return block("xySlab", [holes[0][0] - 0.3, holes[holes.length - 1][1] + 0.3], [lift, lift + eave.thick], [Z0 - eave.out, Z0]);

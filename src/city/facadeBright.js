@@ -1,6 +1,5 @@
 import { CITY } from "./cityConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 125、137 條：CITY.brightWalls 為真時，具名外觀或街區外觀的 bright（0～1）讓那一棟牆面少壓亮度；沒設照舊、著色器鍵不變。
 const ON = CITY.brightWalls === true;
 const brightOf = (building) => building.named?.bright ?? building.district?.bright;
 const liftLook = (building) => building.named?.lift ?? building.district?.lift ?? 1;

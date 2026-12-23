@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 184 條（商學大樓專屬建模：外框、逐面窗、南面內凹開間與冷氣、樓梯間凹口、東面開洞牆、北面帶窗與植栽陽台；全部實際公尺）。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
@@ -12,10 +11,8 @@ const floors = (from, to) => Object.freeze(Array.from({ length: to - from + 1 },
 const ROOF = floorOf(12);
 const PARAPET_TOP = ROOF + 0.68;
 
-// 見第 184 條「第二輪：牆面內縮」：開洞牆的厚度＝實牆往內縮的距離。
 const DEPTH = Object.freeze({ south: 0.95, east: 1.2, north: 1.2 });
 
-// 見第 184 條「零件色」「第二輪：牆色」。
 const WALL = 0xdad9d3;
 const BLOCK = 0xb9c4bd;
 const WALL_NORTH = 0xd8dad5;
@@ -39,7 +36,6 @@ const FAR_PAIRS = pairsAt([81.2, 84.8], 1.15);
 const BALCONY_DOOR = pair(79.9, 87.0);
 const RECESS_DOOR = pair(50.2, 59.8);
 
-// 見第 184 條「第二輪：東面前庭」（A50、A52 樹幹位置反推；樹型推測）。
 export const BUSINESS_TREES = frozen([
   { at: at(101.2, 294.4), kit: "canopy", scale: 1.0, dim: 0.5 },
   { at: at(102.6, 288.9), kit: "canopy", scale: 0.95, dim: 0.5 },
@@ -54,7 +50,6 @@ export const BUSINESS_YARD = Object.freeze({
 
 export const BUSINESS_HALL = Object.freeze({
   ring: list(at(29.0, 274.5), at(32.8, 274.5), at(70.8, 272.7), at(74.3, 272.53), at(74.3, 283.5), at(88.0, 283.5), at(92.2, 283.3), at(92.95, 300.0), at(83.7, 300.0), at(83.7, 295.5), at(75.4, 295.5), at(75.4, 300.0), at(29.0, 300.0)),
-  // 見第 184 條「第二輪：東端退縮」。
   annex: Object.freeze({ name: "商學大樓東翼", ring: list(at(74.3, 272.53), at(87.4, 271.9), at(88.0, 283.5), at(74.3, 283.5)) }),
   floors: Object.freeze({ of: floorOf, range: floors, roof: ROOF, parapetTop: PARAPET_TOP }),
   wallSkin: Object.freeze({ base: WALL_BASE, tile: WALL_TILE, lift: WALL_LIFT }),
@@ -63,7 +58,6 @@ export const BUSINESS_HALL = Object.freeze({
     wall: WALL, wallNorth: WALL_NORTH, ledge: 0xa9a59b, ledgeNorth: LEDGE_NORTH, coolerNorth: COOLER_NORTH, railNorth: RAIL_NORTH, balconyNorth: BALCONY_NORTH, rust: 0x68382d, glass: 0x3f494e, frame: 0x5c6063, paleFrame: FRAME_NORTH, recess: 0x4a4f50, deep: 0x23282b, dark: 0x1b1e20,
     blockGlass: BLOCK, blockRing: 0xa9b1a4, rail: 0x86a374, plant: 0x4a6b36, pipe: 0x8e8c86, steel: 0xc8cdd0, balcony: 0x824535, cooler: 0xe6e3d8, fan: 0x4b4c4a, foot: 0x7d7b75,
   }),
-  // 見第 184 條「第二輪：玻璃」：每格從這幾種深淺挑一種。
   tints: Object.freeze({
     south: list(0x2a3134, 0x3c4549, 0x6f7677, 0x535d62, 0x82888a),
     east: list(0x2a343a, 0x3b4a52, 0x4d5d66),
@@ -73,7 +67,6 @@ export const BUSINESS_HALL = Object.freeze({
     ribbon: list(0x6b8896, 0x7f9caa, 0x4d6470, 0x8faab6),
     lobby: list(0x15181a, 0x1f2426, 0x2d3335),
   }),
-  // 見第 184 條「各面錨點」。
   faces: Object.freeze({
     south: Object.freeze({ near: at(52.2, 300.0), axis: 0, sign: 1 }),
     notch: Object.freeze({ near: at(79.55, 295.5), axis: 0, sign: 1 }),
@@ -92,17 +85,14 @@ export const BUSINESS_HALL = Object.freeze({
   ),
   south: Object.freeze({
     span: pair(29.0, 75.4),
-    // 見第 184 條「南面柱距與西南實牆」「第二輪：南面開間」。
     piers: Object.freeze({ span: pair(37.4, 74.95), every: 9.39, width: 0.9, out: 0.12 }),
     bays: list(pair(32.7, 36.8), pair(37.85, 46.35), pair(47.25, 55.75), pair(56.65, 65.1), pair(66.0, 74.5)),
     rustBays: 4,
     ground: Object.freeze({ y: pair(0.35, 3.15), rust: pair(0.35, 1.0) }),
     deep: Object.freeze({ levels: floors(2, 4), sill: 0.95, head: 3.3 }),
-    // 見第 184 條「第二輪：二樓紅磚窗下牆」。
     rust: Object.freeze({ y: pair(3.5, 5.15), t: pair(-0.95, -0.4) }),
     louver: Object.freeze({ low: 2.5, thick: 0.14, out: pair(-0.95, -0.12), fins: 4, fin: 0.12 }),
     pane: Object.freeze({ t: -0.7, every: 1.1 }),
-    // 見第 184 條「第二輪：南面五樓以上」（七樓以上推測）。
     punched: Object.freeze({ levels: floors(5, 11), sill: 0.95, head: 2.95, width: 2.7, gap: 1.7, first: 1.6 }),
     slits: Object.freeze({ span: pair(31.0, 31.9), levels: floors(3, 11), sill: 1.2, head: 1.95 }),
     coolers: Object.freeze({ size: list(1.05, 0.8, 0.45), gable: 0.6, lift: 0.15, t: 0.02, fan: Object.freeze({ radius: 0.27, shift: -0.12, count: 1, proud: 0.01, color: 0x4b4c4a }) }),
@@ -125,7 +115,6 @@ export const BUSINESS_HALL = Object.freeze({
   east: Object.freeze({
     span: pair(283.3, 300.0),
     foot: 0.45,
-    // 見第 184 條「第二輪：東面」：窗與凹陽台同一排高度；九樓以上窗變矮。
     column: Object.freeze({ span: pair(286.3, 288.8), t: -0.3, cols: 3, light: 0.24, louver: Object.freeze({ levels: floors(9, 10), low: 1.35, high: 2.45 }), tiny: Object.freeze({ levels: floors(11, 11), span: pair(287.1, 288.0), low: 1.4, high: 2.2 }) }),
     slot: Object.freeze({ span: pair(292.0, 293.9), rust: floors(9, 11), rustY: pair(-0.35, 0.95), rustOut: pair(-0.1, 0.4), rail: pair(0.35, 1.15), railT: -0.35 }),
     levels: floors(2, 11), sill: 0.35, head: 3.0,
@@ -135,7 +124,6 @@ export const BUSINESS_HALL = Object.freeze({
   }),
   wing: Object.freeze({
     span: pair(271.9, 283.5),
-    // 見第 184 條「第二輪：東翼門廳」。
     lobby: Object.freeze({ span: pair(272.7, 282.6), y: pair(0, 4.0), post: pair(277.4, 278.0) }),
   }),
   north: Object.freeze({
@@ -173,11 +161,9 @@ export const BUSINESS_HALL = Object.freeze({
         rows: frozen([{ levels: floors(11, 11), spans: list(pair(51.0, 56.0), pair(57.5, 62.5), pair(64.0, 66.4), pair(68.0, 73.2)) }]),
       },
     ]),
-    // 見第 184 條「第二輪：北面冷氣」：只掛一部分窗（照 B80 目測的疏密）。
     coolers: Object.freeze({ levels: floors(2, 7), every: 3, size: list(1.0, 0.75, 0.45), drop: 0.85, t: 0.02, fan: Object.freeze({ radius: 0.2, shift: -0.1, count: 1, proud: 0.01, color: 0x8b8c88 }) }),
   }),
   balcony: Object.freeze({ fascia: 0.85, lip: 0.1, out: 1.4, rail: 1.0, railThick: 0.06, plant: 0.55, plantDepth: 0.45 }),
-  // 見第 184 條「第二輪：遮陽橫桿」。
   ribbons: Object.freeze({
     levels: floors(8, 10),
     sill: 0.35, mid: 2.3, head: 3.4, t: -0.3, mullion: 1.3,

@@ -2,7 +2,6 @@ import { ACTIVE_CITY } from "./cityConfig.js";
 import { MARKET } from "./nightMarketConfig.js";
 import { cleanRing, distanceToSegment, hash, ringCenter, segmentsOf } from "./planMath.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60 條。這個檔不引入 three，檢查與平面圖都能用。
 export const MARKET_LOOK = MARKET[ACTIVE_CITY] ?? null;
 
 const JOIN = 1.5;
@@ -59,7 +58,6 @@ function streetFacing(edge, lines, names, market) {
 export function marketEdges(buildings, roads, probe, market = MARKET_LOOK) {
   if (!market) return [];
   const lines = market.streets.map((name) => linesOf(roads, [name]));
-  // 見 docs/技術規範.md 第 9 節第 164 條「夜市招牌」。
   return buildings.filter((building) => building.named?.marketFront !== false).flatMap((building) =>
     building.edges.flatMap((edge, edgeIndex) => {
       if (edge.length < market.facing.minEdge) return [];
@@ -105,7 +103,6 @@ const keptOut = (spot, zones) => zones.some(({ rect: [x0, z0, x1, z1], back }) =
 
 const inAreas = (spot, areas) => areas.some(([x0, z0, x1, z1]) => spot.x > x0 && spot.x < x1 && spot.z > z0 && spot.z < z1);
 
-// 見 docs/技術規範.md 第 9 節第 172 條「攤車」、第 202 條。
 export function stallSpots(roads, probe, walkable, taken, market = MARKET_LOOK) {
   if (!market) return [];
   const { stall } = market;
@@ -133,7 +130,6 @@ export function stallGlows(spots, market = MARKET_LOOK) {
   return spots.filter((_, index) => index % every === 0).map(({ x, z }) => ({ x, y: height, z, share }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 202 條「夜晚」：店面的燈照到路面。
 export function shopGlows(fronts, market = MARKET_LOOK) {
   if (!market) return [];
   const { every, height, out, share } = market.light.shops;

@@ -4,7 +4,6 @@ import { MOS_SOUTH } from "./mosSouthConfig.js";
 import { PLAZA_TOP, rod } from "./mosGateKit.js";
 import { diamond, mullions, prism, quadMesh, railing, slab, slabs, slopeWall } from "./mosParts.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「第三輪」：南段架空圓柱、弧面磚牆房間、弧形清水模量體與陽台、退縮店面、有洞白牆、擋土牆與植栽帶。
 const S = MOS_SOUTH;
 
 function drumWindow([a, b]) {

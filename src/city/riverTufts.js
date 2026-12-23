@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 56 條。草叢圖集取自 Poly Haven grass_medium_01（CC0），見 tools/make_tuft_atlas.py。
+// 草叢圖集取自 Poly Haven grass_medium_01（CC0）。
 import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
 import { placeInstances } from "./instances.js";

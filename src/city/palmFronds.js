@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（棕櫚類的羽狀葉用葉片卡）。
 import * as THREE from "three";
 import { hash } from "./planMath.js";
 import { injectAfter } from "../shaderInject.js";
@@ -6,7 +5,6 @@ import { LEAF_CARDS, LEAF_COVERAGE } from "./palmFrondConfig.js";
 
 const TAU = 2 * Math.PI;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-// 見 docs/技術規範.md 第 9 節第 151 條「大王椰子葉色」：crown.cardTint 只在有設的樹種乘上去，沒設照舊。
 const WHITE = 0xffffff;
 const between = ([low, high], share) => low + (high - low) * share;
 const add = (a, b, scale = 1) => [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale];
@@ -35,7 +33,6 @@ function rachisAt(top, frame, length, droop, share) {
   return add(add(top, along, length * share), [0, -1, 0], droop * length * share * share);
 }
 
-// 見 docs/技術規範.md 第 9 節第 94 條：crown.leaf 讓每片葉的寬度、扭轉、裁切、左右翻面、斷葉、枯葉不同；沒設定照舊。
 function leafShape(leaf, salt, share) {
   if (!leaf) return { width: 1, twist: 0, crop: 0, mirror: false, keep: 1, dead: false };
   const dead = share >= leaf.dead.from && hash(salt, 36) < leaf.dead.share;
@@ -71,7 +68,6 @@ function frondStrip(sink, top, frame, look) {
   }
 }
 
-// 見 docs/技術規範.md 第 9 節第 110 條：crown.cross（度數清單）在同一片葉上多疊幾張繞葉軸轉過的卡，讓羽狀葉有立體感；沒設定照舊只一張。
 function oneFrond(sink, top, frame, { crown, card }, tint) {
   const shape = leafShape(crown.leaf, tint.salt, frame.share);
   const length = between(crown.length, tint.roll) * shape.keep;

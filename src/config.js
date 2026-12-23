@@ -215,7 +215,6 @@ export const PEOPLE = Object.freeze({
   }),
 });
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 export const PEOPLE_FAR = Object.freeze({ tiers: Object.freeze(["high"]), fade: Object.freeze([26, 31]), always: Object.freeze([-3, -2]), margin: 1, cell: 0.035, uvCell: 0.08, alphaTest: 0.35, height: 1.9, bodyRadius: 1.2, seenRadius: 2.4, lift: 0.9 });
 
 export const PEDESTRIANS = Object.freeze({ count: 14, pace: Object.freeze([0.95, 1.45]), spawnNear: 18, spawnFar: 75, despawn: 95, tries: 12, minSegment: 12, edgeInset: 0.7, lookSeconds: 1, shadowWithin: 45, shadowBehind: 8 });

@@ -1,11 +1,9 @@
-// 規則見 docs/技術規範.md 第 9 節第 218 條「換級照時間淡」：近的樹換成遠的樹，只在跨過距離的那一下淡，站著不動不會有網點。
 import * as THREE from "three";
 import { PLANT_SWAP } from "./treeConfig.js";
 
 const MS = 1000;
 const f = (value) => value.toFixed(3);
 
-// 三個值所有樹的材質共用：上一步與這一步的鏡頭位置（x、z），以及從上一步淡到這一步的比例。
 export const SWAP_UNIFORMS = Object.freeze({ uSwapFrom: { value: new THREE.Vector2() }, uSwapTo: { value: new THREE.Vector2() }, uSwapTurn: { value: 1 } });
 
 export const SWAP_HEAD = `
@@ -28,7 +26,6 @@ function begin(from, eye, turn) {
   startedAt = performance.now();
 }
 
-// 每一格呼叫一次：鏡頭走超過 step 就從上一個位置淡到新的位置；瞬間移動直接換，不淡。
 export function stepPlantSwap({ x, z }) {
   const eye = new THREE.Vector2(x, z);
   const { uSwapTo, uSwapTurn } = SWAP_UNIFORMS;

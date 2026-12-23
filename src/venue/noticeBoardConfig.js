@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 141 條（布告欄公告內容是自擬的一般高中校內公告，不寫校名、不放校徽）。
 const FONT = '"PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
 const sheet = (title, lines, paper, ink = 0x22262b) => Object.freeze({ title, lines: Object.freeze(lines), paper, ink });
 

@@ -1,16 +1,12 @@
-// 規則見 docs/技術規範.md 第 9 節第 55 條。
 import * as THREE from "three";
 import { part, placeInstances } from "./instances.js";
 import { TREE_GROUND as G } from "./qijiaochuanBanks.js";
 import { CITY } from "./cityConfig.js";
 import { GUY_WIRES, STAKE_KINDS, stakeKind } from "./stakeConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 treePitLooks 可多加幾種樹穴（各自的邊長、框寬、框高、框色）；沒設照舊。
 const PIT_LOOKS = { ...G.pit.looks, ...(CITY.treePitLooks ?? {}) };
-// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 treePitRoughness 時，土與水泥框用同一個粗糙度，兩種材質合成一組，少一次繪製；沒設照舊（土 1、框 0.9）。
 const FILL_ROUGHNESS = CITY.treePitRoughness ?? G.pit.fillRoughness;
 const RIM_ROUGHNESS = CITY.treePitRoughness ?? G.pit.rimRoughness;
-// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 treeGroundRange 時樹穴與支架只畫到這個距離；沒設照舊。
 const RANGE = CITY.treeGroundRange ?? G.range;
 
 const UP = new THREE.Vector3(0, 1, 0);

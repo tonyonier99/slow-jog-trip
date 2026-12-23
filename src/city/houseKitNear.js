@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 210 條（近看的牆面與鋪面）：零件網格的粉刷、水泥、磁磚格近看換成跟牆面材質同一套分割與顆粒。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { FINISH_HEAD, finishBody } from "./campusFinishes.js";
@@ -13,7 +12,6 @@ const { minerals, tiled } = KIT_LOOK;
 const isTile = (rects, name) => `distance(vKitTile.xy, vec2(${rects[name].map(f).join(", ")})) < 0.001`;
 const anyOf = (rects, names) => names.map((name) => isTile(rects, name)).join(" || ");
 
-// CITY.hallModelLifts 的磁磚分割只拿格子大小，顏色照零件原本的。
 const fromLift = ({ tones, tile }) => Object.freeze({ kind: "tile", colors: tones, streak: 0, ...tile });
 const finishes = Object.freeze([...(CITY.campusFinishes ?? []).filter(({ kind }) => kind !== "plain"), ...(CITY.hallModelLifts ?? []).filter(({ tile }) => tile && !tile.bold).map(fromLift)]);
 

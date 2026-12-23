@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 185 條：學思樓南翼（字牆、內凹陽台、直立粗柱、鋼平台、折線樓板）；數字在 xuesiHallConfig.js。
 import { XUESI_COLORS, XUESI_HALL } from "./xuesiHallConfig.js";
 import { box, faceOf, floorAt, glazing, merge, pair, pane, railing, ribbon } from "./xuesiHallParts.js";
 

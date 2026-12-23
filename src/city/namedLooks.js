@@ -1,4 +1,3 @@
-// 出處：docs/技術規範.md 第 9 節第 25、29、30、32、60、79、80 條（操場周邊建築照實景照片；人文、電通、資電三棟搬到 campusHallLooks.js）。
 import { CAMPUS_LEVELS } from "./campusMassConfig.js";
 import { SCIENCE_NAME, SCIENCE_RING, SCIENCE_TAKES } from "./scienceHallConfig.js";
 import { SCIENCE_MODELS } from "./scienceHallModels.js";
@@ -10,9 +9,7 @@ const SCIENCE_TONE = 0xebe4d0;
 
 export const NAMED_LOOKS = Object.freeze({
   fengchia: Object.freeze([
-    // 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：立面全部由 scienceHallModels.js 畫，關掉畫上去的窗、窗框、陽台、冷氣。
     look({ name: SCIENCE_NAME, shop: false, windows: false, clutter: false, corridor: false, tone: SCIENCE_TONE, wall: "white_stucco_02", detail: Object.freeze({ balcony: 0, cooler: 0 }), models: SCIENCE_MODELS }),
-    // 見 docs/技術規範.md 第 9 節第 198 條「立德中心」：東面由 venue/fieldYard.js 畫，關掉畫上去的窗與紅磚柱廊。
     look({ name: "天主教立德中心", tone: 0xf0efea, shop: false, windows: false, clutter: false, corridor: false, detail: Object.freeze({ balcony: 0, cooler: 0 }) }),
   ]),
   meilun: Object.freeze([
@@ -46,7 +43,6 @@ export const NAMED_LOOKS = Object.freeze({
   ]),
 });
 
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：佔原本那棟的位置（takes 認 OSM 外框第一點）。
 export const NAMED_ADDITIONS = Object.freeze({
   fengchia: Object.freeze([Object.freeze({ name: SCIENCE_NAME, use: "university", levels: CAMPUS_LEVELS[SCIENCE_NAME], inPlace: true, takes: SCIENCE_TAKES, ring: SCIENCE_RING })]),
 });

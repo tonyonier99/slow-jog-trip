@@ -65,8 +65,6 @@ export function createComposer(renderer, scene, camera, { occlusion = POST.occlu
 
   fit();
   return {
-    // three.js r180 的著色程式會照當下的畫布分版本，所以要先指到畫場景用的那張再編譯，畫的時候才用得到。
-    // compileAsync 只要有一個材質沒回報就永遠不結束，所以等待有上限（第 9 節第 195 條）。
     compile(group = scene) {
       renderer.setRenderTarget(sceneTarget);
       const ready = renderer.compileAsync(group, camera, scene);

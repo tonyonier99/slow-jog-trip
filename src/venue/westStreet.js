@@ -5,7 +5,6 @@ import { metricShape } from "./courtSurface.js";
 import { loft, sheet } from "./westParts.js";
 import { SOUTH_BED, WEST_CABINETS, WEST_CLASSIC_LAMP, WEST_LOOP, WEST_POLES, WEST_SIGNAL, WHITE_FRAME } from "./westStreetConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 205 條「號誌」「西門南花台」「建築館白框門架」。
 const FACING_WEST = -Math.PI / 2;
 const mid = ([low, high]) => (low + high) / 2;
 const wide = ([low, high]) => high - low;
@@ -95,7 +94,6 @@ export function westLoopPieces() {
   ], from, to);
 }
 
-// 見第 225 條「西門南花園」：變電箱正面的百葉、門縫、把手與標示牌。
 function boxFront({ front, band, door }, from, { wide: size, high }) {
   const face = (look, z, y, deep) => box(look, [deep, wide(y), wide(z)], [front - deep / 2 + 0.002, y[0], mid(z)]);
   const at = (share) => band + (high - band) * share;

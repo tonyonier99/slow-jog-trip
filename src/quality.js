@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 13 節第 8 條：id 是「內容底子」（只有 low、high，全專案照它判斷），tier 才是四級。
 const LOW = Object.freeze({ id: "low", tier: "low", label: "流暢", pixelRatio: 1, minFrameMs: 0, samples: 0, occlusion: false, bloom: false, shadows: false, shadowMapSize: 1024, shadowRange: 70, sunAway: 1, crowd: 0.3, walkers: 1, blades: false, fingers: false, pose: "lite", far: Object.freeze({ people: 1, allSimple: false, plants: 1, blades: 1, clutter: 1 }), textures: Object.freeze({ folder: "512", compressed: true }), smaller: Object.freeze({ people: "512/", models: "512/", props: "512/", sky: "1k/" }) });
 const HIGH = Object.freeze({ id: "high", tier: "high", label: "精緻", pixelRatio: 1.25, minFrameMs: 0, samples: 4, occlusion: true, bloom: true, shadows: true, shadowMapSize: 2048, shadowRange: 70, sunAway: 1, crowd: 1, walkers: 1, blades: true, fingers: true, pose: "full", far: Object.freeze({ people: 1, allSimple: false, plants: 1, blades: 1, clutter: 1 }), textures: Object.freeze({ folder: "1k", compressed: false }), smaller: Object.freeze({ people: "", models: "", props: "1k/", sky: "" }) });
 
@@ -59,7 +58,6 @@ export const QUALITY_SOURCE = CHOSEN.source;
 export const TOUCH_FIRST = SURROUNDINGS.coarse;
 export const learnedNow = () => learnedFrom(stored(LEARNED_KEY));
 
-// 寫不進去（私密瀏覽、空間滿）回傳 false，由呼叫的人告訴使用者。
 export function keepLearned(learned) {
   try {
     window.localStorage.setItem(LEARNED_KEY, JSON.stringify(learned));

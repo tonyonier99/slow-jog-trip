@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { box, piece } from "../city/landmarkParts.js";
 import { R, SKIN, bars, faceBox, rows, steps } from "./recHallKit.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（北面：架空騎樓、鋸齒邊的梯間牆、上半牆）。
 const N = R.north;
 const n = (look, x, y, t) => faceBox("north", look, x, y, [t[0] - N.back, t[1] - N.back]);
 const FRONT = [SKIN, SKIN + 0.05];

@@ -1,7 +1,6 @@
 import { box, metricGrid } from "../city/landmarkParts.js";
 import { STAND_BACK, STAND_ROOF } from "./standBackConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 197 條：整片懸臂屋頂，靠路那端厚、靠跑道那端薄，底面往場內微微上揚。
 const SIDES = Object.freeze([-1, 1]);
 const { half, back, front, top, under, rib, cross } = STAND_ROOF;
 const share = (z) => (back.z - z) / (back.z - front.z);

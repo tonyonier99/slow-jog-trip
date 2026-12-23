@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 64 條。
 
 const FOLDER = "assets/city/qijiaochuan/shade";
 

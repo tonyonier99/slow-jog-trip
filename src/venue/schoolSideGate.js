@@ -4,7 +4,6 @@ import { beam, box, metricGrid, plate, posed, post } from "../city/landmarkParts
 import { FLAG } from "./venueKitConfig.js";
 import { SIDE_GATE_LOOK as LOOK, SIDE_GATES } from "./schoolSideGateConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（campus_10 側門：白色弧形門牆、門柱深色牌、一排紅旗）。
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const unit = (a, b) => {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);

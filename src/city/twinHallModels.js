@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條：兩棟的零件清單、外框與整面實牆設定。
 import { steps } from "./adminHallParts.js";
 import { COMMS, HUMANITIES, TWIN_LINK } from "./twinHallsConfig.js";
 import { COMMS_PLACE, commsWalls, HUM_PLACE, humanitiesWalls } from "./twinHallFaces.js";
@@ -18,7 +17,6 @@ const HUM_LINE = [...outline(HUMANITIES).slice(0, -1), [HUMANITIES.blocks.east[1
 export const HUMANITIES_RING = HUM_PLACE.ring(HUM_LINE);
 export const COMMS_RING = COMMS_PLACE.ring(outline(COMMS));
 
-// 見第 191 條「外框」：通用牆往內縮、不畫窗，外觀全由專屬零件畫。
 const BLANK = Object.freeze({ within: 0.5, wide: 0, inset: 1.2 });
 const blankEdges = (ring) => Object.freeze(steps([...ring, ring[0]]).map(([a, b]) => Object.freeze({ at: Object.freeze([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), ...BLANK })));
 export const HUMANITIES_EDGES = blankEdges(HUMANITIES_RING);

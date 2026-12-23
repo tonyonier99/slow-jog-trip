@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條「樓前與步道」：綠籬、花缽花叢、擋邊、入口平台可走面（數字在 city/archLangConfig.js、archLangGroundsConfig.js）。
 import { ARCH_LANG } from "../city/archLangConfig.js";
 import { ARCH_LANG_GROUNDS as G } from "../city/archLangGroundsConfig.js";
 

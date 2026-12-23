@@ -1,4 +1,3 @@
-// 西門兩個街角的招牌圖集：格子、內容（店名全是虛構的，電話打不通）。見 docs/技術規範.md 第 9 節第 225 條「招牌」。
 const list = (...items) => Object.freeze(items);
 const art = (value) => Object.freeze(value);
 const cell = (box, fields) => art({ box: list(...box), wear: 0.35, ...fields });

@@ -9,7 +9,6 @@ import { eastGateSolids } from "./eastGate.js";
 import { laneStops } from "./renyanLane.js";
 import { southLaneHedges, southLaneSolids, southLaneStops } from "./southLane.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 37 條。
 const STOP_PAD = 0.1;
 
 export function localToWorld({ at, yaw }, [x, z]) {
@@ -107,7 +106,6 @@ function boardHedge(spot) {
   return { line: [localToWorld(spot, [-half, 0]), localToWorld(spot, [half, 0])], scale: BOARD.hedge.scale, lift: BOARD.hedge.lift };
 }
 
-// 見 docs/技術規範.md 第 9 節第 148 條「信義樓前花台」。
 function planterHedge({ ring, boxHedge }) {
   const [a, b, c, d] = ring;
   const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];

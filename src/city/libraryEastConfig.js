@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：只放數字。s 以 near 為 0、往北為正；t 從圖資東牆往外；y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);

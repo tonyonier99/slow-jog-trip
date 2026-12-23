@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪」（土木水利館本體）：只放數字。x、z 是遊戲座標（往東、往南），y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);
@@ -10,7 +9,6 @@ export const CIVIL_COLORS = f({
   glass: list(0x7f8c85, 0x98a49b, 0x68736f, 0x8b9c84, 0xa9b1a9, 0x737f80), shade: list(0x4a5153, 0x5d6668, 0x8b9596, 0x555c5e), top: list(0x8a9396, 0xa4abad, 0x737b7e, 0xb7bcbc), hall: list(0x8f9464, 0x6d7450, 0x4a4f3c),
 });
 
-// 見第 178 條「第二輪：北面提亮」：北面終年背光，同一種材料分「背光色」與「受光色」兩個頂點色（藍色分量差 SUN_STEP），只有背光色乘 lift。
 export const CIVIL_SUN_STEP = 3;
 const LIFTED = list("column", "band", "lintel", "box", "fascia", "fasciaLine", "soffit", "mullion", "porch", "porchLine", "annex", "annexLine", "pale", "stone", "pipe", "cooler", "slat", "granite", "paving", "roof", "wall");
 export const CIVIL_LIFTS = list(
@@ -57,7 +55,6 @@ export const CIVIL_FACES = f({
   }),
 });
 
-// 第三面「外掛的灰白量體」：B19 三樓那一段（x −236.4～−226.8）、A26 二三樓那一段（x −253～−244）。
 export const CIVIL_ANNEX = list(
   f({ x: pair(-236.7, -226.4), y: pair(6.65, 10.0), out: 0.85, rows: list(pair(8.0, 9.75)), windows: 11 }),
   f({ x: pair(-253.0, -243.9), y: pair(3.3, 10.0), out: 0.9, rows: list(pair(4.85, 6.35), pair(8.1, 9.7)), windows: 9 }),

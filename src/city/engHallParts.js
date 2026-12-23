@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 190 條：工學館零件共用的小工具（館內座標 → 世界座標、四個朝向的立面座標）。
 import { ENG } from "./engHallConfig.js";
 
 const [PX, PZ] = ENG.pivot;
@@ -29,7 +28,6 @@ const FACES = Object.freeze({
   west: Object.freeze({ facing: Object.freeze([-1, 0]), at: ({ x, z }, s, t) => [x - t, z + s] }),
 });
 
-// 一面牆：s 沿牆（往東或往南）、t 往外。ledge 是正面＋上下，fin 是正面＋兩側，只畫看得到的面。
 export function faceOf(side, corner) {
   const { facing, at } = FACES[side];
   const point = (s, y, t) => {
@@ -60,7 +58,6 @@ export const post = ([x, z], y, radius, sides, color) => {
   const [s, t] = local(x, z);
   return spec({ kind: "columns", span: Object.freeze([s, s]), at: Object.freeze([0]), t, y, radius, sides, color });
 };
-// 世界座標換回館內座標（樓前零件的位置由照片機位直接算出世界座標）。
 export const localOf = ([x, z]) => Object.freeze([PX + (x - PX) * COS - (z - PZ) * SIN, PZ + (x - PX) * SIN + (z - PZ) * COS]);
 export const shareOf = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233 + ENG.seed) * 43758.5453) % 1;
 export const pickOf = (tones) => (a, b) => tones[Math.floor(shareOf(a, b) * tones.length)];

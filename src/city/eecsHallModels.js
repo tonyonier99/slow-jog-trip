@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條：資電館全部零件、分塊外框（數字在 eecsHallConfig.js）。
 import { EECS, EECS_COLORS } from "./eecsHallConfig.js";
 import { drumModels, drumRing } from "./eecsHallDrum.js";
 import { entryModels } from "./eecsHallEntries.js";
@@ -25,7 +24,6 @@ function towerFace(side, spec) {
   ];
 }
 
-// 樓梯間量體沒有窗的面（B08、B09、A47 都是素面清水牆）。
 function blankFaces() {
   const { ring, northEnd, box } = EECS;
   const full = [0, CEILING];
@@ -77,7 +75,6 @@ const ALL = Object.freeze([
   ...yardModels(),
 ]);
 
-// 窗框直條、冷氣、頂層窗的橫檔只在玩家走近時才建（facadeDetail.js 的細節格），遠看不送。
 export const EECS_MODELS = Object.freeze(ALL.filter(({ fine }) => !fine));
 export const EECS_FINE = Object.freeze(ALL.filter(({ fine }) => fine));
 

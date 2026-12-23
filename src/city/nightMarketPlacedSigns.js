@@ -5,7 +5,6 @@ import { pushBox, pushFin, pushPanel, pushSlab } from "./detailBuffers.js";
 import { cropped } from "./signs/signPanels.js";
 import { PLACE_LOOK as L, SIGN_PLACES } from "./signs/signPlaces.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 201 條「指定位置」：街景照片拍得到的店面，照片上的位置、形式、底色照做。
 const FULL = QUALITY.id === "high";
 const METAL = new THREE.Color(0xa9adaf);
 const IRON = new THREE.Color(0x3a3c3f);

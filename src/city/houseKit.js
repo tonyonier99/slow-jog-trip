@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 67、69 條。
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CITY } from "./cityConfig.js";
@@ -28,7 +27,6 @@ function modelOf(mesh) {
   const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
   geometry.applyMatrix4(mesh.matrixWorld);
   const uv = Float32Array.from(geometry.getAttribute("uv").array);
-  // glTF 的 UV 原點在左上，Blender 與本專案的貼圖（載入時上下翻）在左下，要翻回來。
   for (let at = 1; at < uv.length; at += 2) uv[at] = 1 - uv[at];
   return Object.freeze({ position: geometry.getAttribute("position").array, normal: geometry.getAttribute("normal").array, uv });
 }

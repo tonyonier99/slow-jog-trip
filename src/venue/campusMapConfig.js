@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 216 條「校區配置圖」：樓的外框取自本遊戲的平面資料（不是照片描的），版面照維基照片目測；不寫校名、不放校徽。
 const block = (number, ring) => Object.freeze({ number, ring: Object.freeze(ring.map((spot) => Object.freeze(spot))) });
 const row = (code, name, english) => Object.freeze({ code, name, english });
 const FONT = '"PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
@@ -11,7 +10,6 @@ export const CAMPUS_MAP = Object.freeze({
   roughness: 0.42,
   paper: 0xdcdade,
   band: Object.freeze({ height: 0.125, color: 0x8d1f78, title: "校區配置圖", english: "Main Campus Map", font: `600 74px ${FONT}`, smallFont: `500 32px ${FONT}` }),
-  // 圖面上南下北、西邊在右（B 看板照片）；rect 是平面圖的世界範圍（西、北、東、南），box 是在牌面上的比例。
   plan: Object.freeze({ rect: Object.freeze([-278, -112, 112, 312]), box: Object.freeze([0.14, 0.2, 0.42, 0.95]), ground: 0xc6b9da, block: 0x4b2a7b, line: 0x7a63a6, lawn: 0x5f93ab, court: 0xa892cc, font: `700 20px ${FONT}` }),
   track: Object.freeze({ at: Object.freeze([0, 0]), size: Object.freeze([176, 92]), line: 14 }),
   lawns: Object.freeze([block(0, [[21, 208], [88, 207], [88, 262], [32, 263]]), block(0, [[-195, 22], [-95, 22], [-95, 106], [-195, 106]]), block(0, [[-201, -80], [-111, -80], [-111, -54], [-201, -54]])]),

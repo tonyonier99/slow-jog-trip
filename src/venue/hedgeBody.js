@@ -11,7 +11,6 @@ import { CITY } from "../city/cityConfig.js";
 import { QUALITY } from "../quality.js";
 
 const { lump, leaves } = HEDGE_LOOK;
-// 見 docs/技術規範.md 第 9 節第 104 條「流暢摩斯門減量」：城市設了 hedgeLite 時，流暢版綠籬切得比較粗；沒設照舊。
 const SHAPE = QUALITY.id === "low" && CITY.hedgeLite ? CITY.hedgeLite : HEDGE_LOOK;
 
 const VERTEX_BODY = `

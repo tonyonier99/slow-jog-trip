@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 196 條「逢甲智慧創新港」（世界座標；B40、B39 反推）。
 const pair = (a, b) => Object.freeze([a, b]);
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
@@ -24,14 +23,12 @@ export const INNO = f({
   lower: f({ y: pair(1.3, 2.75), half: 0.95, cols: 4, rows: list(0.72) }),
   lowUpper: f({ y: pair(4.15, 5.2), half: 0.95, cols: 4, rows: list() }),
   sill: f({ thick: 0.14, wide: 0.14, out: 0.22 }),
-  // 由西往東 12 個開間；照片只看得到東邊 10 個，西邊兩個照同一套（推測）。
   uppers: list(0, 1, 3, 5, 6, 7),
   lows: list(2),
   lowers: list(0, 4, 5),
   units: f({ bay: 4, slits: list(pair(0.55, 0.95), pair(2.55, 2.95)), y: pair(4.65, 6.5), spots: list(0.4, 2.3), size: f({ wide: 0.85, y: pair(3.75, 4.5), out: pair(0.05, 0.4) }) }),
   awnings: list({ bay: 3, from: 0.35, to: 3.1, door: pair(1.3, 2.7) }, { bay: 0, from: 0.35, to: 3.1, door: pair(1.3, 2.7) }),
   awning: f({ low: 2.75, high: 3.35, out: 1.25, lip: 0.13 }),
-  // 見 docs/技術規範.md 第 9 節第 206 條「智慧創新港」：A41 門口往東移一個開間、木格柵只擋一個開間。
   entry: f({ x: pair(bayAt(8), bayAt(10)), y: 3.0, canopy: f({ low: 3.05, high: 4.15, out: 1.9, lip: 0.16, over: 0.35 }), glass: f({ x: pair(bayAt(8) + 0.35, bayAt(10) - 1.75), y: pair(4.25, 6.15), cols: 14, rows: list(0.34, 0.67) }), doors: list(pair(bayAt(8) + 0.4, bayAt(8) + 3.6), pair(bayAt(9) + 0.95, bayAt(10) - 0.45)), pier: pair(bayAt(9) + 0.2, bayAt(9) + 0.8) }),
   east: f({ bays: list(10, 11), high: pair(4.2, 6.2), low: pair(0.9, 2.85), cols: 5, rows: list(0.34, 0.67), inset: 0.4 }),
   screen: f({ x: pair(bayAt(10) + 0.1, bayAt(11) - 0.15), out: 1.15, y: pair(0.15, 2.3), slats: 11, slat: 0.15 }),

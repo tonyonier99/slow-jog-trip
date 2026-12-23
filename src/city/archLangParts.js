@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條：兩棟共用的立面小工具（world 種類：直接用遊戲座標）。
 import { ARCH_LANG, ARCH_LANG_COLORS as C } from "./archLangConfig.js";
 import { faceOf, merge, pane, pickFrom } from "./xuesiHallParts.js";
 
@@ -17,7 +16,6 @@ const cheek = (face, s, [y0, y1], [t0, t1], color, sign) => {
   const at = pointOn(face);
   return { points: [at(s, y0, t0), at(s, y0, t1), at(s, y1, t1), at(s, y1, t0)], normal: sideways(face, sign), color };
 };
-// eave 是正面＋下面（頂面在樓上，街上看不到），ledge 是正面＋上下，fin 是正面＋兩側，block 是正面＋上下＋兩側（貼牆那面不畫）。
 export const eave = (face, span, y, reach, color) => [pane(face, span, y, reach[1], color), flat(face, span, y[0], reach, color, -1)];
 export const ledge = (face, span, y, reach, color) => [pane(face, span, y, reach[1], color), flat(face, span, y[1], reach, color, 1), flat(face, span, y[0], reach, color, -1)];
 export const fin = (face, span, y, reach, color) => [pane(face, span, y, reach[1], color), cheek(face, span[0], y, reach, color, -1), cheek(face, span[1], y, reach, color, 1)];
@@ -33,7 +31,6 @@ export function glassRow(face, [a, b], [y0, y1], cols, tones, salt = 0, proud = 
   return rangeOf(cols).map((index) => pane(face, [a + step * index, a + step * (index + 1)], [y0, y1], proud - recess, pickFrom(tones, a + index + salt, y0)));
 }
 
-// 遠看整格一片玻璃；分片深淺只在走近時由細節格疊上去（見第 188 條「三角形」）。
 const NEAR_PROUD = 0.012;
 export const glassPair = (face, span, y, cols, tones, salt = 0) => ({ coarse: glassRow(face, span, y, 1, tones, salt), fine: glassRow(face, span, y, cols, tones, salt, NEAR_PROUD) });
 
@@ -74,7 +71,6 @@ export function coolerAt(face, s, level) {
 const rolled = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
 const spreadCoolers = (face, [a, b], level, share) => (rolled(a, level) < share ? coolerAt(face, a + (b - a) * (rolled(b, level) < 0.5 ? 0.24 : 0.76), level) : []);
 
-// 一格開間：每層窗下牆、下段玻璃、遮陽橫板、上段氣窗；levels 可挑樓層，cooled 為假時不擺冷氣（另外指定）。
 export function frameBay(face, span, { panel, base = panel, levels = LEVELS, cooled = true, share = cooler.share, cols = bay.cols }) {
   const rows = levels.map((level) => windowRow(face, span, level, cols));
   return {
@@ -99,7 +95,6 @@ export const FACES = Object.freeze({
   north: faceOf("z", slab.z[0], -1), south: faceOf("z", slab.z[1], 1), east: faceOf("x", slab.x[1], 1), west: faceOf("x", slab.x[0], -1), court: faceOf("x", ARCH_LANG.wing.x[1], 1),
 });
 
-// 整塊北面兩端相同的收頭（B33 西端、B18 東端）：白色角柱、深灰實牆、離地的白色樓梯箱；dir 是由端點往中間的方向。
 export function northEnd(corner, dir) {
   const { post: width, blank, box: stair } = ARCH_LANG.north;
   const face = FACES.north;

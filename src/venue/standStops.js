@@ -3,7 +3,6 @@ import { porchFlights, sideStairSpans } from "./standPorchPlan.js";
 
 const rect = (left, right, near, far) => [[left, near], [right, near], [right, far], [left, far]];
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台碰撞」：平台、外樓梯、大廳台階與屋後那一塊。
 function campus() {
   const { balcony, frontStairs, endStairs, house, roof, depth } = FCU_STAND;
   const flights = frontStairs.x.map(([top, foot]) => rect(Math.min(top, foot), Math.max(top, foot), ...frontStairs.z));

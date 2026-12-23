@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：抬高的廣場平台（矩形、四邊可各開台階口）。不引入 three。
 const SIDES = Object.freeze({
   south: Object.freeze({ axis: "x", out: [0, 1], edge: ([, , , south]) => south }),
   north: Object.freeze({ axis: "x", out: [0, -1], edge: ([, north]) => north }),
@@ -27,7 +26,6 @@ export function stairFrame(dais, { side, span: [from, to] }) {
   return { centre, half: (to - from) / 2, depth, out };
 }
 
-// gaps：沒有台階、只留缺口（接斜坡）的一段，沒設照舊。見 docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」。
 function openings(dais, side) {
   return [...dais.stairs, ...(dais.gaps ?? [])].filter((stair) => stair.side === side).map(({ span }) => span).sort((a, b) => a[0] - b[0]);
 }

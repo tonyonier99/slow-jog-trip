@@ -1,5 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條（逢甲圖書館本體與貼身地面）：只放數字，零件在 libraryHallModels.js、libraryEastFace.js。
-// span 以 near 點為 0，正值是「面對這一面時的右手邊」（西面朝南、東面朝北）；out 往外為正；高度一律實際公尺（fixed）。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 

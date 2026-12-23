@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 80 條（平的地點裡局部可走的台階與平台）。不引入 three。
 
 function localOf({ at, yaw }, x, z) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
@@ -13,7 +12,6 @@ function riseShare(t, steps) {
 
 const smooth = (share) => { const t = Math.min(1, Math.max(0, share)); return t * t * (3 - 2 * t); };
 
-// 圓丘（radius、high）與長坡（profile、taper）：見 docs/技術規範.md 第 9 節第 192 條「草坡」。
 const domeHeight = ({ radius, high }, lx, lz) => (Math.hypot(lx, lz) >= radius ? null : high * smooth(1 - Math.hypot(lx, lz) / radius));
 
 function bermHeight({ x: [x0, x1], profile, taper }, lx, lz) {

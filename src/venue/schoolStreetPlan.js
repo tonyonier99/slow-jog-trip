@@ -1,6 +1,5 @@
 import { BOLLARD, CHEVRON, CONE, KEEP_RIGHT, LAMP_LIGHT, LAMP_POST, MEDIAN_LAMP, SCHOOL_STREET, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 86、88 條。
 const circle = ([x, z], radius) => ({ x, z, radius });
 
 export const streetOf = (venueId) => (Object.hasOwn(SCHOOL_STREET, venueId) ? SCHOOL_STREET[venueId] : null);
@@ -13,12 +12,10 @@ export function postsAlong([a, b], every) {
   return Array.from({ length: count + 1 }, (_, index) => index / count).map((share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 166 條「停車場導桿」。
 export const bollardSpots = (street) => (street.bollards ?? []).flatMap(({ from, to }) => postsAlong([from, to], BOLLARD.every));
 
 export const lampsOf =(street) => [...street.lamps, ...(street.lampRows ?? []).flatMap(({ from, to, every, yaw }) => postsAlong([from, to], every).map((at) => ({ at, yaw })))];
 
-// 見 docs/技術規範.md 第 9 節第 155 條「場地自己的路燈也發光」：光源在桿頂，heads 是燈頭底面的位置（雙臂燈兩個）。
 export function schoolLampGlows(venueId) {
   const street = streetOf(venueId);
   if (!street) return [];

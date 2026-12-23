@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 82 條（校舍窗下牆、壁柱的磁磚與洗石子面）。
 import * as THREE from "three";
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { CITY } from "./cityConfig.js";
@@ -53,7 +52,6 @@ void finPane(vec2 at, inout vec3 tone) {
   facadeAwake = pane.awake;
   tone = roomBlind(tone, pane.blind, at.y);
 }`;
-// 見 docs/技術規範.md 第 9 節第 216 條「深色玻璃」。
 const { darkPane: DARK } = CAMPUS_SCAN;
 const DARK_CASE = CAMPUS_SCANNED ? `
     if (${DARK.tones.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ")}) {
@@ -65,7 +63,6 @@ const DARK_CASE = CAMPUS_SCANNED ? `
       facadeMirror = ${f(DARK.mirror)} * (1.0 - darkBar);
       diffuseColor.rgb = mix(diffuse * vColor.rgb * ${f(PANE.level)} * mix(${DARK.tone.map(f).join(", ")}, finHash(floor(darkAt) + 5.3)), ${v3(DARK.barColor)}, darkBar);
     }` : "";
-// 組網格時標成玻璃的面（aFacade.x 是 -1，見 glassTones.js）。
 const PANE_CASE = ROOMS ? `if (vFacade.x < -0.5) {
     diffuseColor.rgb = diffuse * vColor.rgb * ${f(PANE.level)};
     finPlain = true;
@@ -74,7 +71,6 @@ const PANE_CASE = ROOMS ? `if (vFacade.x < -0.5) {
 
 const matchOf = (finish) => finish.colors.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");
 
-// 見 docs/技術規範.md 第 9 節第 149 條「圖書館北面實牆」：offset 是上下排錯開的比例（磚 0.5、清水模板 0 對縫）；沒設 0.5。
 const BOND = 0.5;
 function tileCase(finish) {
   const { size: [w, h], joint, grout, tone, streak, offset = BOND, flat = NEAR.on, face } = finish;
@@ -100,7 +96,6 @@ function stoneCase(finish) {
   }`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 149 條「玻璃近看像粉刷」：plain 把牆面貼圖的顆粒拿掉，只留頂點色乘固定亮度。
 const plainCase = (finish) => `if (${matchOf(finish)}) {
     diffuseColor.rgb = diffuse * vColor.rgb * ${f(finish.level)};
     finPlain = true;${NEAR.on ? "\n    nearShare = 0.0;" : ""}
@@ -110,7 +105,6 @@ const PLAIN_NORMAL = "normal = finPlain ? nonPerturbedNormal : normalize(mix(nor
 const CASES = Object.freeze({ stone: stoneCase, plain: plainCase });
 const caseOf = (finish) => (CASES[finish.kind] ?? tileCase)(finish);
 
-// 牆面材質與零件材質共用：gate 是「這個面要不要套」，at、way 是世界座標的位置與朝向。
 export function finishBody(finishes, { gate, at, way, before = "", rest = "" }) {
   return `
 bool finPlain = false;
@@ -128,7 +122,6 @@ float finCalm = 0.0;
 `;
 }
 
-// 沒指定牆面材質的零件（柱、框、壓條）是油漆面：粗粉刷貼圖的髒點與凹凸收掉大半。
 const { plain: CALM, stucco: STUCCO } = NEAR.rest;
 const REST = NEAR.on ? ` else {
     diffuseColor.rgb = nearAge(mix(diffuseColor.rgb, diffuse * vColor.rgb * ${f(STUCCO)}, ${f(CALM)}), finUv, finUpright ? 1.0 : 0.0);

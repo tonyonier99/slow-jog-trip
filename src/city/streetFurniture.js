@@ -13,7 +13,6 @@ const metal = new THREE.MeshStandardMaterial({ ...FURNITURE_METAL.metal });
 const darkMetal = new THREE.MeshStandardMaterial({ ...FURNITURE_METAL.darkMetal });
 const glow = (color, intensity) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: intensity, roughness: FURNITURE_METAL.glowRoughness });
 
-// 見 docs/技術規範.md 第 9 節第 127 條：CITY.lampHeight 個別城市的路燈高；沒設定照舊。
 function lampParts() {
   const { lampArm: arm } = FURNITURE;
   const height = CITY.lampHeight ?? FURNITURE.lampHeight;
@@ -30,7 +29,6 @@ function armSegment([ax, ay], [bx, by], thick) {
   return part(new THREE.BoxGeometry(length, thick, thick).rotateZ(Math.atan2(by - ay, bx - ax)), metal, [(ax + bx) / 2, (ay + by) / 2, 0]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 176 條「193 縣道路燈」：桿子到彎臂起點，彎臂四分之一圓往外，燈頭在臂尾。
 function curvedLampParts() {
   const height = CITY.lampHeight ?? FURNITURE.lampHeight;
   const { pole, arm: thick, light, lightGlow } = LAMP_SHAPE;
@@ -49,7 +47,6 @@ function curvedLampParts() {
   ];
 }
 
-// 見 docs/技術規範.md 第 9 節第 94 條：CITY.signalTwoSided 讓號誌燈箱前後兩面都有燈（背面不再是空白黑牌）；沒設定照舊。
 function signalParts() {
   const height = FURNITURE.signalHeight;
   const { lens, pole, arm, housing, lamps } = SIGNAL_SHAPE;
@@ -111,10 +108,8 @@ function sunk(parts) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 145 條「樹穴」：城市設 pitLitter 為 false 時，有樹穴的樹不鋪落葉圓盤；沒設照舊。
 const littered = (tree) => CITY.pitLitter !== false || !tree.look?.pit;
 
-// 見 docs/技術規範.md 第 9 節第 154 條「落葉圓盤」：城市設 treeLitter 為 false 時整城不鋪落葉圓盤；沒設照舊。
 function litter(placements, crown) {
   if (CITY.treeLitter === false) return [];
   const parts = litterParts(crown);

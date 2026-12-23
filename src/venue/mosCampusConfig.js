@@ -1,5 +1,3 @@
-// 文華創意中心朝校內那一面與南端；座標同 mosGateConfig.js（x 往南、z 往文華路為正，校內是負的 z）。
-// 規則見 docs/技術規範.md 第 9 節第 196 條。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));

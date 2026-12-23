@@ -6,7 +6,6 @@ import { EDGE, MESH_FENCE } from "./edgeConfig.js";
 import { segmentsOf } from "../city/planMath.js";
 import { nearOnly } from "./lotStains.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 127 條：EDGE[場地].meshFences 的綠色鐵網圍籬；沒設定照舊。
 
 const yawOf = ([a, b]) => Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
 const lengthOf = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);

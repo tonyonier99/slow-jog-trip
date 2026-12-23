@@ -1,4 +1,3 @@
-// 校舍零件哪些顏色是玻璃：組網格時照頂點色標記，兩種材質（牆面、零件）共用同一份。見 docs/技術規範.md 第 9 節第 207 條「校舍玻璃」。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";

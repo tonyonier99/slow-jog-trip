@@ -4,11 +4,8 @@ import { BOX_HEDGE } from "./campusGroundsConfig.js";
 import { hedgeWallMaterial, meteredBox } from "./hedgeWall.js";
 import { LEAF_CARD_STYLES } from "./leafCardConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 133 條「修剪矮籬」：綠籬帶 box（寬、高）時畫成方正平頂的長方塊，表面用掃描葉片拍的綠籬圖（hedgeWall.js，第 208 條），同色併成一次繪製。
-// 見 docs/技術規範.md 第 9 節第 182 條「葉叢卡片」。
 const keyOf = (carded) => ({ tint, cards }) => `${tint ?? ""}|${carded && cards ? cards : ""}`;
 
-// 見 docs/技術規範.md 第 9 節第 182 條「爬藤幕」；第 175 條「第三輪：前廣場」：overlap 是每段兩端多出的長度，補弧形綠籬外側的缺角，沒設照舊。
 function segmentBox([x0, z0], [x1, z1], { width, height, lift = 0, overlap = 0 }) {
   const length = Math.hypot(x1 - x0, z1 - z0) + 2 * overlap;
   const box = meteredBox(length, height, width, x0 + z0);

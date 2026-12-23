@@ -73,7 +73,6 @@ export function volleyballNetUnit(halfWidth) {
   ];
 }
 
-// looks：B22 車道側是黑色鐵網與黑柱（docs/技術規範.md 第 9 節第 175 條「第三輪：北面車道」），沒給照舊。
 const FENCE_LOOKS = Object.freeze({ mesh: "fenceMesh", frame: "steel" });
 
 export function fenceAlong(edge, height = TENNIS.fence.height, looks = FENCE_LOOKS) {

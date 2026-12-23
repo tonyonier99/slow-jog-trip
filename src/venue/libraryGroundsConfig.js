@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條：圖書館西面入口與東面坡道的可走面、擋邊、實體與花台綠籬，尺寸全部從 city/libraryHallConfig.js 換算成世界座標。
 import { LIB_EAST } from "../city/libraryEastConfig.js";
 import { LIBRARY_HALL } from "../city/libraryHallConfig.js";
 

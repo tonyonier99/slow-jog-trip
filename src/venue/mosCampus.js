@@ -7,7 +7,6 @@ import { campusRail } from "./mosCampusRail.js";
 import { stairPieces } from "./mosCampusStair.js";
 import { southEndPieces } from "./mosCampusSouth.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 196 條：文華創意中心朝校內那一面（懸空清水模方盒、鋼構玻璃棚、兩層陽台、二樓平台、緩坡廣場）。
 const EAST = -1;
 const K = C.looks;
 const rangeOf = (count) => Array.from({ length: count }, (_, index) => index);

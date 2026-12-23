@@ -40,7 +40,6 @@ export function footprintBox(building, front) {
   };
 }
 
-// 見 docs/技術規範.md 第 9 節第 174 條。
 function resized(box, fit) {
   if (!fit) return box;
   const shift = fit.shift ?? 0;

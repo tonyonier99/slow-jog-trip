@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 67 條。
 import * as THREE from "three";
 import { HOUSE_KIT } from "./houseKitConfig.js";
 import { isGlassAt } from "./glassTones.js";
@@ -52,7 +51,6 @@ export function pushStretched(kit, points, normal, color, rect) {
   QUAD.forEach((corner) => pushVertex(kit, points[order[corner]], normal, color, STRETCH[order[corner]], rect));
 }
 
-// 格子編號加 ROOM_CODE 代表「這片是看得進去的玻璃」：[格子, 房間寬（負＝左右翻）, 房間高, 有沒有開燈]。見 docs/技術規範.md 第 9 節第 207 條。
 export const ROOM_CODE = 10;
 export const PANE_CODE = 50;
 const GLASS_TILE = Object.freeze({ rect: Object.freeze([PANE_CODE, 0, 1, 1]), meters: 1 });

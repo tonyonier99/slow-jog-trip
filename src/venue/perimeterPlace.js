@@ -95,7 +95,6 @@ function shrubsOf(gates, space) {
   );
 }
 
-// 見 docs/技術規範.md 第 9 節第 179 條（trees.skip：框內不種外圍樹；沒設照舊）。
 const skipped = (rects = [], x, z) => rects.some(([x0, z0, x1, z1]) => x > x0 && z > z0 && x < x1 && z < z1);
 
 function treesOf(track, spec, space) {
@@ -123,7 +122,6 @@ function pinesOf(spots, space) {
     .map(([x, z], index) => ({ x, z, yaw: hash(index, PINE.salt) * Math.PI * 2, scale: between(PINE.scale, hash(index, PINE.salt + 1)), tint: PINE.tint }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 198 條「外圈綠籬」（shown：只畫框內的綠籬與門柱；沒設照舊全畫）。
 const shownIn = (area) => ({ x, z }) => !area || (x > area[0] && z > area[1] && x < area[2] && z < area[3]);
 
 export function perimeterOf(venueId, layout, plan) {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：東面零件共用的小工具。
 import { LIB_EAST } from "./libraryEastConfig.js";
 
 export const pair = (a, b) => Object.freeze([a, b]);

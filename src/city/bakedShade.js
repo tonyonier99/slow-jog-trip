@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 64 條。
 import * as THREE from "three";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { QUALITY } from "../quality.js";

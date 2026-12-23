@@ -3,7 +3,6 @@ import { beam, box, piece, posed } from "../city/landmarkParts.js";
 import { RENYAN } from "./renyanTowerConfig.js";
 import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪」。每個立面都以「正面朝 +z、牆面在 z 0、x 往右」來排，再用 faced 轉到各方位。
 export const SIDES = Object.freeze([-1, 1]);
 export const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, index) => from + index);
 export const spots = (count, wide) => range(0, count).map((index) => ((index + 0.5) / count - 0.5) * wide);
@@ -43,7 +42,6 @@ export function punchedWall([from, to], [low, high], top) {
   ];
 }
 
-// 面朝 +z 的三角形，points 逆時針排。
 export function triangle(material, points, z) {
   const geometry = new THREE.ShapeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)))).translate(0, 0, z);
   return piece(material, geometry);

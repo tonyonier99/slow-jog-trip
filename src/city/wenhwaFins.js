@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 164 條「第三輪」：北段二樓以上的波浪鋁板鰭片（相鄰兩片反向彎，交錯成菱形開口）、後面的深色窗帶與橫桿。
 import { QUALITY } from "../quality.js";
 
 const pair = (a, b) => Object.freeze([a, b]);

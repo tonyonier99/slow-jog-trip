@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪」：土木水利館樓梯塔（兩片外撇高鰭牆夾中間一片、兩道深色直縫）、入口雨遮、門前高台；數字在 civilHallFaceConfig.js。
 import { CIVIL_COLORS as C, CIVIL_FACES, CIVIL_PIPES, CIVIL_PORCH, CIVIL_TERRACE, CIVIL_TOWER } from "./civilHallFaceConfig.js";
 import { box, faceOf, glazing, merge, onFace, pair, pane } from "./xuesiHallParts.js";
 
@@ -7,7 +6,6 @@ const north = (z) => faceOf("z", z, -1);
 const centred = (half) => pair(T.centre - half, T.centre + half);
 const unit = (a) => a.map((value) => value / Math.hypot(...a));
 
-// plan 是凸多邊形的角（x, z, 頂高），拉成頂面傾斜的牆。
 function slanted(plan, color, cap) {
   const mid = [0, 1].map((axis) => plan.reduce((sum, point) => sum + point[axis], 0) / plan.length);
   const sides = plan.map((a, index) => {

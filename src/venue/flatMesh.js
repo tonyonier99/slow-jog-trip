@@ -15,7 +15,6 @@ export function createFlat(tile = 1) {
   const plain = (at) => ({ at, across: NO_WIDTH });
   const triangle = (a, b, c, lift) => (cross(a.at, b.at, c.at) < 0 ? [a, b, c] : [a, c, b]).forEach((point) => corner(point, lift));
   const flat = {
-    // spots：四個角的鋪面座標（公尺），見 docs/技術規範.md 第 9 節第 220 條「順著路的鋪面」；沒給用世界座標。
     quad(corners, lift, spots = corners) {
       const across = acrossOf(corners);
       const [a, b, c, d] = corners.map((at, index) => ({ at, across: across[index], spot: spots[index] }));

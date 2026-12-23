@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條「圓筒」：北面兩層退縮的圓筒量體，一個折面一扇窗（數字在 eecsHallConfig.js 的 drum）。
 import { EECS, EECS_COLORS } from "./eecsHallConfig.js";
 import { inside, pickOf, quads, rangeOf, slope } from "./eecsHallParts.js";
 
@@ -7,7 +6,6 @@ const D = EECS.drum;
 const RAD = Math.PI / 180;
 const STEP = 360 / D.facets;
 const tone = pickOf(C.high);
-// 圓筒整面背光，折面之間靠牆色深淺分出弧度：東北側亮、往西暗（B07）。
 const wallTone = (centre) => C.drum[Math.min(C.drum.length - 1, Math.floor(((D.reach - centre) / (2 * D.reach)) * C.drum.length))];
 
 const spot = (angle, radius, y) => inside(D.at[0] + Math.sin(angle * RAD) * radius, y, D.at[1] - Math.cos(angle * RAD) * radius);
@@ -18,7 +16,6 @@ function strip([a0, a1], [y0, y1], radius, color) {
   return { points: [spot(a0, radius, y0), spot(a1, radius, y0), spot(a1, radius, y1), spot(a0, radius, y1)], color, facing: [Math.sin(mid), -Math.cos(mid)] };
 }
 
-// 弦比弧往內縮，窗格與橫線照折面的弦走才不會浮在牆外。
 function windowSet(centre, [y0, y1], radius, seed) {
   const half = (STEP * D.wide) / 2;
   const [from, to] = [centre - half, centre + half];

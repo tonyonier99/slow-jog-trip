@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（一樓真實開口：近處挖空露出細節網格裡的凹進去的門窗，遠處畫簡化版）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { metalPatch } from "./metalScan.js";

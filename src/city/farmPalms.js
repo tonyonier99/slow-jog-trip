@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（路外農地的檳榔與香蕉）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { placeInstances } from "./instances.js";

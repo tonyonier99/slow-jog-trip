@@ -5,7 +5,6 @@ import { CITY, INSTANCES } from "./cityConfig.js";
 import { QUALITY } from "../quality.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
-// 擺放可帶 pitch／roll（順著坡傾斜），見 docs/技術規範.md 第 9 節第 96 條。
 const TILT = new THREE.Euler(0, 0, 0, "YZX");
 const WHITE = 0xffffff;
 const MATRIX_SIZE = 16;
@@ -14,7 +13,6 @@ const FULL_TURN = Math.PI * 2;
 const NEAR_ZONE = 0;
 const OUT_OF_REACH = -1;
 const LAYER = "instanceLayer";
-// 見 docs/技術規範.md 第 9 節第 134 條（CITY.instanceSectors、CITY.propFarRange）；instanceSectors 也可以依畫質分開給（第 153 條）。
 const OWN_SECTORS = CITY.instanceSectors;
 const SECTORS = (typeof OWN_SECTORS === "object" ? OWN_SECTORS?.[QUALITY.id] : OWN_SECTORS) ?? INSTANCES.sectors;
 export const PROP_FAR_RANGE = CITY.propFarRange ?? INSTANCES.farRange;
@@ -67,7 +65,6 @@ export function spotsOf(placements) {
   return { matrices, colors, layers, tinted: placements.some(({ tint }) => tint !== undefined) };
 }
 
-// lean（見第 218 條「每棵不一樣」）：樹頂往 x、z 偏多少（每公尺高），樹腳不動；沒設照舊。
 function leanRow(matrices, index, [x, z], scale) {
   matrices[index * MATRIX_SIZE + 4] += x * scale;
   matrices[index * MATRIX_SIZE + 6] += z * scale;
@@ -139,7 +136,6 @@ function roomy(group, slot, needed, spots) {
   return { ...slot, mesh };
 }
 
-// sectors：這一組自己的分區數，三角形很少的卡片用 1 區省繪製次數；見 docs/技術規範.md 第 9 節第 217 條，沒給照舊。
 export function placeInstances(parts, placements, { castShadow = false, range = PROP_FAR_RANGE, from = 0, shadowReach = SKY.shadowRange, sectors = SECTORS } = {}) {
   const group = new THREE.Group();
   if (placements.length === 0) return group;
@@ -152,7 +148,6 @@ export function placeInstances(parts, placements, { castShadow = false, range = 
   );
   slots.forEach((slot) => group.add(slot.mesh));
   group.userData.source = Object.freeze({ parts: merged, placements, from });
-  // 第 220 條「腳踩在鋪面上」：鋪面高度要等整個場景蓋好才知道，擺放高度在那之後補。
   group.userData.settle = (heightAt) => placements.forEach(({ x, y = 0, z }, index) => (spots.matrices[index * MATRIX_SIZE + 13] = Math.max(y, heightAt(x, z))));
   group.userData.rebuild = (center) => {
     const zones = sortIntoZones(placements, center, reach, sectors);
@@ -162,7 +157,6 @@ export function placeInstances(parts, placements, { castShadow = false, range = 
   return group;
 }
 
-// 一組自己決定要畫哪幾筆的實例（近處的車用，見 docs/技術規範.md 第 9 節第 209 條）：set(rows) 換成 spots 裡的那幾列。
 export function instanceSlot(piece, spots, castShadow = false) {
   const group = new THREE.Group();
   let slot = { piece, mesh: zoneMesh(piece, INSTANCES.startCapacity, castShadow, spots) };

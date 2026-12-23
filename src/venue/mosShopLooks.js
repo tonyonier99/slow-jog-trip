@@ -4,7 +4,6 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { shopArtMaterial } from "./mosShopArt.js";
 import { MOS_GLASS_PANE, MOS_TILES } from "./mosShopLooksConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「磚與玻璃」。
 const f = (value) => value.toFixed(4);
 
 function tileMaterial(base, { look, size: [wide, long], joint, stagger, tones, joints, far, band, seed }, key) {

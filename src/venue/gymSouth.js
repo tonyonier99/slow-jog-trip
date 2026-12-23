@@ -3,7 +3,6 @@ import { FINE, GYM_LOOKS, GYM_ROOF, GYM_SOUTH as S } from "./gymHallConfig.js";
 import { roofHeight } from "./gymRoof.js";
 import { band, bar, lerp, lines, rail, range, ribbon, slab, stripes } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「南面」。
 const front = ([from, to], z) => [[from, z], [to, z]];
 const under = (x) => roofHeight(x) - GYM_ROOF.thick;
 

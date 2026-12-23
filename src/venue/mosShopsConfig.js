@@ -1,4 +1,3 @@
-// 摩斯門北段店面的尺寸（座標同 mosNorthConfig.js；A21、A17 反推，見 docs/技術規範.md 第 9 節第 224 條）。
 import { QUALITY } from "../quality.js";
 
 const pair = (a, b) => Object.freeze([a, b]);

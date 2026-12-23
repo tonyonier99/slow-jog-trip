@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（髒污與歲月：每棟程度不同，只在有房子零件組的地圖）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { WEAR as W } from "./houseFrontConfig.js";
@@ -40,7 +39,6 @@ const REPAINT = `
 }
 `;
 
-// 見 docs/技術規範.md 第 9 節第 145 條「白牆像素斑」：城市設 houseAge.tilesGone 為 false 就不畫掉磚；沒設照舊。
 const TILES_GONE = CITY.houseAge?.tilesGone ?? true;
 const [COLUMNS, ROWS] = W.tiles.grid;
 const MISSING = `

@@ -1,6 +1,5 @@
 import { XUESI_STAIRS } from "./xuesiStairsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 181 條（學思樓東面大台階：南段看台座位、北端斜邊細階、頂端平台）。
 const S = XUESI_STAIRS;
 const ACROSS_X = Math.PI / 2;
 const at = (x, z) => Object.freeze([x, z]);

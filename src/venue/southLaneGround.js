@@ -5,7 +5,6 @@ import { glsl } from "./groundFrame.js";
 import { LANE_COVER, LANE_GRATE, LANE_LAMP, LANE_LIFT, LANE_PAINT, LANE_PAVER, STRIP } from "./southLaneConfig.js";
 import { lengthOf, segmentsOf, yawOf } from "./southLaneWall.js";
 
-// 巷道鋪面、水溝蓋、紅線、路燈、巷子對面的矮綠帶。規則見 docs/技術規範.md 第 9 節第 203 條「地面」。
 export function lanePaverMaterial(base) {
   const { base: look, size: [wide, long], joint, shade, tone, far } = LANE_PAVER;
   return extendShader(base, "lane-paver", (shader) => {

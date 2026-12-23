@@ -5,8 +5,6 @@ import { plaqueMap } from "../city/landmarkText.js";
 import { faceBox } from "./schoolFaces.js";
 import { hallFrame } from "./schoolFrontPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（科學館校內面蜂巢六角框：整面一塊有厚度的框板，六角洞裡露出後面的磚紅牆，兩格一窗）。
-// 規則見 docs/技術規範.md 第 9 節第 146 條（peak）。
 function hexPoints([cx, cy], { width, height, tip, peak }) {
   const [half, low, high] = [width / 2, cy - height / 2, cy + height / 2];
   const corners = peak
@@ -15,7 +13,6 @@ function hexPoints([cx, cy], { width, height, tip, peak }) {
   return corners.map(([x, y]) => new THREE.Vector2(x, y));
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「科學館六角窗板接縫」：hex.edge 設了就從那一端半格起排、panel 照 phase 接續；沒設照舊置中。
 function edgeCells(length, hex) {
   const count = Math.floor((length - hex.margin - hex.every / 2) / hex.every) + 1;
   const columnAt = (index) => (hex.edge === "end" ? length - hex.every / 2 - index * hex.every : hex.every / 2 + index * hex.every);

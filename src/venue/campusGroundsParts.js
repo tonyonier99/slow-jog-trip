@@ -9,7 +9,6 @@ import { BOARD, ENTRANCE, FLOOD_LAMP, NAME_WALL, PLANTER, POND, PORCH, ROUTE, SC
 import { entranceSpan, screenFrame } from "./campusGroundsPlan.js";
 import { NOTICE_BOARD } from "./noticeBoardConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 37、43 條。
 const spread = (count, half) => Array.from({ length: count }, (_, index) => (count > 1 ? -half + (2 * half * index) / (count - 1) : 0));
 
 export function letterPlate(key, face, tilt = 0) {
@@ -125,10 +124,8 @@ export function nameWallPieces() {
   return [box("redTile", plinth, [0, 0, 0]), box("darkStone", stone, [0, plinth[1], back]), cladding, letterPlate("wallName", back + stone[2] / 2)];
 }
 
-// 見 docs/技術規範.md 第 9 節第 148 條「布告欄背面」：有公告的那面，背面也是絨布板。
 function boardFace(notice) {
   const { width, height, bottom, depth } = BOARD;
-  // 見 docs/技術規範.md 第 9 節第 216 條「校區配置圖」。
   if (!notice && CAMPUS_LINES) return [plate(CAMPUS_MAP.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012])];
   if (!notice) return [box("boardFace", [width, height, 0.01], [0, bottom, depth / 2 + 0.005])];
   return [plate(NOTICE_BOARD.material, [width, height], [0, bottom + height / 2, depth / 2 + 0.012]), box("noticeBack", [width, height, 0.01], [0, bottom, -depth / 2 - 0.005])];

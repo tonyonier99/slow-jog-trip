@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { NOTICE_BOARD } from "./noticeBoardConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（花蓮高中布告欄：排版出來的校內公告，只有文字，不放校徽商標）。
 const css = (hex) => `#${hex.toString(16).padStart(6, "0")}`;
 
 function sheetBox(index) {

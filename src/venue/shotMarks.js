@@ -8,10 +8,8 @@ import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 import { shotLevels } from "./shotRing.js";
 import { CITY } from "../city/cityConfig.js";
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（鉛球區：圈內鞋底磨痕、落地區的球坑）。
 const DEG = Math.PI / 180;
 const { marks, lines, arcs } = SHOT_RING;
-// 規則見 docs/技術規範.md 第 9 節第 146 條（落地區在紅色 D 區的場地另給一組粉塵，沒設照舊）。
 const { dents, scuffs } = marks;
 const dust = marks.dustByVenue?.[CITY.venue] ?? marks.dust;
 const RADIUS = KIT.shotCircle.radius;

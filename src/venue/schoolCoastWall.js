@@ -4,7 +4,6 @@ import { SEAT_MOSAIC_ROWS } from "./seatMosaic.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { SCHOOL_FENCE } from "./schoolFrontConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 160 條（海岸路波浪頂白牆、灰色伸縮門、民權路低欄杆、藤架）。
 const TURN = Math.PI * 2;
 
 function segmentFrame([a, b]) {
@@ -66,7 +65,6 @@ export function panelSegment([a, b]) {
   return [posed(box(color, [length, height, thick], [0, 0, 0]), { yaw, at: [middle[0], lift, middle[1]] }), ...[rim / 2, height * 0.42, height - rim / 2].map((y) => rail(lift + y)), ...[0.01, 0.5, 0.99].map(stile)];
 }
 
-// 見 docs/技術規範.md 第 9 節第 227 條「科學館臨路面」（H10：欄杆之間的水泥柱，柱腳較寬）。
 function barPiers(frame) {
   const { every, size, foot, cap, material } = SCHOOL_FENCE.lowBars.pier;
   return steps(frame.length, every).map((along) => frame.at(along, 0, 0)).flatMap((at) => [
@@ -91,7 +89,6 @@ export function lowBarsSegment([a, b], _index, { piers = false } = {}) {
   ];
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「白色玻璃樓前草坡」。
 export function bermPieces({ from, to, offset: [near, far], rise: [low, high], color }) {
   const frame = segmentFrame([from, to]);
   const out = [-frame.inside[0], 0, -frame.inside[1]];
@@ -104,7 +101,6 @@ export function bermPieces({ from, to, offset: [near, far], rise: [low, high], c
   ];
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：圍籬」（H03：立柱加三道橫管的灰白圍籬）。
 export function pipeRailSegment([a, b]) {
   const { height, post: size, postEvery, shares, pipe, color } = SCHOOL_FENCE.pipeRail;
   const frame = segmentFrame([a, b]);
@@ -112,7 +108,6 @@ export function pipeRailSegment([a, b]) {
   return [...posts, ...shares.map((share) => beam(color, frame.at(0, 0, height * share), frame.at(frame.length, 0, height * share), [pipe, pipe]))];
 }
 
-// 伸縮門與側門的水泥門柱。
 export function gatePierPieces({ at, yaw, size = SCHOOL_FENCE.gatePier.size }) {
   const { material, cap } = SCHOOL_FENCE.gatePier;
   const local = [box(material, size, [0, 0, 0]), box("concrete", [size[0] + cap[0], cap[1], size[2] + cap[0]], [0, size[1], 0])];

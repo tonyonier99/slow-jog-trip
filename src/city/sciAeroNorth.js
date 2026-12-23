@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：科學與航太館北側——西北玻璃塔、內凹的外廊與斜撐牆、字牆、門廳、空橋。
 import { SCI, SCI_COLORS as C } from "./sciAeroConfig.js";
 import { boxQuads, faceOf, fine, pair, quad, range, wallQuads } from "./adminHallParts.js";
 import { glassGrid, strutQuads } from "./sciAeroParts.js";

@@ -83,7 +83,6 @@ ${ROW_HEAD}
 ${GROUND_FRAGMENT_HEAD}
 `;
 
-// 見 docs/技術規範.md 第 9 節第 145 條「白牆直條紋」。
 export const WALL_STREAK = "0.2 * smoothstep(0.58, 0.9, streak)";
 const FRAGMENT_COLOR = `${VARY_BASE}
 ${CLAD_TRIM}
@@ -213,7 +212,6 @@ ${TRIM_WEATHER}
 const WARM = "vec3(1.0, 0.8, 0.52)";
 const FRAGMENT_GLOW = `${roomGlow(WARM, FACADE.windowGlow.toFixed(2))}\n${recessGlow(WARM)}\n${ROW_GLOW}`;
 
-// CITY.facadeTile／facadePlinth／facadeTurn：個別地點改某種牆材的每格公尺數、牆腳深色帶（高度、顏色）、貼圖轉 90 度；沒設定照舊。見 docs/技術規範.md 第 9 節第 135 條。
 function plinthOf(name) {
   const plinth = CITY.facadePlinth?.[name];
   if (!plinth) return { glsl: "", key: "" };
@@ -224,7 +222,6 @@ function plinthOf(name) {
 const TURN = "vMapUv = vMapUv.yx;\nvNormalMapUv = vNormalMapUv.yx;\nvRoughnessMapUv = vRoughnessMapUv.yx;\n";
 const turnOf = (name) => (CITY.facadeTurn?.includes(name) ? { glsl: TURN, key: "-turn" } : { glsl: "", key: "" });
 
-// 見 docs/技術規範.md 第 9 節第 211 條：磁磚縫的凹凸與釉面反光。
 const NEAR_PLACED = "nearUv = vWall;\nnearShare = 1.0 - max(facadeGlass, facadeOpening);" + METAL_NEAR;
 const nearWall = (fragment) => (NEAR_WALLS ? nearFinished(nearHeaded(before(fragment, "#include <roughnessmap_fragment>", NEAR_PLACED))) : fragment);
 

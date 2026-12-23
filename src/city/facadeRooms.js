@@ -3,7 +3,6 @@ import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
 import { ROOM_PHOTO, ROOM_RAY_BODY, ROOM_RAY_HEAD } from "./roomPhoto.js";
 
-// 見 docs/技術規範.md 第 9 節第 104 條「遠看立面凹凸」：城市設了 facadeLook 時，用它蓋過共用的值；沒設照舊。
 const { room: ROOM, photo: PHOTO } = FACADE_LOOK;
 const GLASS = { ...FACADE_LOOK.glass, ...(CITY.facadeLook?.glass ?? {}) };
 const f = (value) => value.toFixed(3);
@@ -57,7 +56,6 @@ facadeMirror = pane * homeWindow * (1.0 - frosted) * (1.0 - cover * 0.9) * (1.0 
 #endif
 `;
 
-// 見 docs/技術規範.md 第 9 節第 148 條「走廊玻璃」：城市設了 glassMirror 才改；沒設時兩段字串跟原本一字不差。
 const TUNE = CITY.glassMirror;
 export const GLASS_MIRROR = TUNE ? `facadeMirror *= ${f(TUNE.mirror)};` : "";
 export const GLASS_MIRROR_KEY = TUNE ? `-mirror${f(TUNE.mirror)}-${f(TUNE.metal)}` : "";

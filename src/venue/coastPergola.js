@@ -3,7 +3,6 @@ import { QUALITY } from "../quality.js";
 import { archFill, faceBox } from "./schoolFaces.js";
 import { CORRIDOR, PERGOLA, PLAZA_LAMP } from "./coastPergolaConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 171 條「第三輪：藤架與廣場」。
 const LOW = QUALITY.id === "low";
 
 function frameOf({ from, to }) {
@@ -34,7 +33,6 @@ function woodPieces(frame, spots) {
   ];
 }
 
-// 藤蔓用既有的葉叢卡片（leafCards.js），頂上一層、兩側往下垂。
 export function pergolaVineRun({ from, to }) {
   const { depth, vines } = PERGOLA;
   const frame = frameOf({ from, to });
@@ -42,7 +40,6 @@ export function pergolaVineRun({ from, to }) {
   return { cards: vines.style, line: [end(0), end(frame.length)].map(([x, , z]) => [x, z]), box: vines.box };
 }
 
-// 流暢版沒有葉叢卡片，改一條綠色薄墊加垂邊。
 function lowVines(frame) {
   const { depth, vines } = PERGOLA;
   const { lift, height, width } = vines.box;
@@ -65,7 +62,6 @@ export function plazaLampPieces([x, z]) {
   ];
 }
 
-// 藤架後方的白色拱廊：前排拱、平頂、實心後牆。
 export function corridorPieces(spec) {
   const frame = frameOf(spec);
   const { depth, height, bay, pier, thick, crown, segments, lowSegments, roof, back, material } = CORRIDOR;

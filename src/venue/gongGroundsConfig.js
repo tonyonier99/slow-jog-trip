@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 194 條「廣場、草坡與樹」（範圍從空拍照反推到地面；不可匯入三維零件，cities.js 載入時就要用）。
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const spot = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => spot(x, z)));
@@ -8,18 +7,14 @@ const HEDGE_LEAF = 0x4d6b2c;
 const hedge = (width, height, ...points) => Object.freeze({ line: line(...points), box: Object.freeze({ width, height, overlap: width * 0.3 }), tint: HEDGE_LEAF, scale: 1, lift: 0 });
 
 const NORTH_HEDGES = Object.freeze([
-  // 中央草島：東北弧形矮籬、沿北步道、沿南步道。
   hedge(2.4, 0.6, [173.5, 76.8], [182.4, 76.2], [190.6, 79.6], [195.4, 83.6], [198.8, 88], [200, 92.6], [198.4, 97]),
   hedge(1.8, 0.55, [173.5, 76.8], [151.8, 83.4], [140, 88.4], [124, 93.4], [108.2, 97.2]),
   hedge(1.4, 0.5, [109, 99.6], [139.5, 100.2], [156, 101.6]),
-  // 北大草坪南緣、東北草坪邊。
   hedge(1.4, 0.4, [113.2, 78.8], [118.4, 78.4], [131.2, 75.6], [155.4, 69.8]),
   hedge(1.8, 0.55, [203.4, 69.8], [211, 81.6], [216, 85.2], [229.5, 86.2], [250, 87]),
-  // 北側屋頂低端前的弧形帶。
   hedge(1.6, 0.5, [207.4, 104.6], [216.4, 102.2], [231.4, 102.6], [245.6, 105.4], [250.6, 108.6]),
 ]);
 const EAST_HEDGES = Object.freeze([
-  // 東面屋簷前、東側步道帶、南端玻璃前、路口花帶。
   hedge(1.1, 0.55, [248.9, 113.6], [246.4, 131], [245, 141]),
   hedge(1.2, 0.5, [252.9, 126], [252.9, 158]),
   hedge(1.2, 0.5, [229, 159.6], [239.6, 154.6]),

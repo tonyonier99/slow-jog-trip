@@ -2,7 +2,6 @@ import { beam, box, metricGrid, post } from "../city/landmarkParts.js";
 import { FINE, GYM_LOOKS, GYM_STAIRS as S } from "./gymHallConfig.js";
 import { bar, lerp, range, slab } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「戶外樓梯」。
 const at = (from, to, share) => from.map((value, axis) => lerp(value, to[axis], share));
 
 function railPieces(from, to, facing) {

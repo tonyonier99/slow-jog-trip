@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 214 條「矮牆與短柱」。
 import { beam, box, posed } from "../city/landmarkParts.js";
 import { pointsAlong, segmentsOf } from "../city/planMath.js";
 import { YARD_WALLS } from "./meilunStreetside.js";
@@ -23,7 +22,6 @@ function postPieces(line, spec) {
 
 const doorEdges = (width, doors) => Array.from({ length: doors + 1 }, (_, index) => -width / 2 + (width * index) / doors);
 
-// 門縫、散熱孔、把手，畫在前後兩面。
 function cabinetFace(spec, side) {
   const { box: [width, height, depth], doors, body, dark, plinth, seam, inset, vents, handle, proud } = spec;
   const z = side * (depth / 2 + proud / 2);
@@ -37,7 +35,6 @@ function cabinetFace(spec, side) {
   return [...seams, ...rims, ...slats, ...handles, box(body, [width + 0.02, seam, depth + 0.02], [0, high + seam, 0])];
 }
 
-// 見 docs/技術規範.md 第 9 節第 214 條「第二輪：電箱」。
 function cabinetPieces([a, b], spec) {
   const { box: [width, height, depth], body, base, plinth, lid } = spec;
   const local = [

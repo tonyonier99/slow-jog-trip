@@ -1,6 +1,5 @@
 import { CIVIL_HALL } from "./civilHallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪」（土木水利館樓前場地：字牌、可走面、擋邊、植栽）。
 const H = CIVIL_HALL;
 const NORTH = Math.PI;
 const middle = ([a, b]) => (a + b) / 2;
@@ -19,7 +18,6 @@ export function civilGroundSite() {
   });
 }
 
-// 花台綠籬自己一個場地：離遠了（bedView）就不畫。
 export const civilBedSite = () => Object.freeze({ view: H.bedView, hedges: Object.freeze([...Object.values(H.hedges), H.terraceHedge]) });
 
 export const civilTrees = () => H.trees;

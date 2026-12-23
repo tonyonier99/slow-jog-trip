@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：外框、樓層線、各面零件的位置與尺寸（照片像素反推，屋頂 17.6 公尺）。
 const pt = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
@@ -13,7 +12,6 @@ const C = Object.freeze({
 export const SCIENCE_RING = list(C.northWest, C.knee, C.wingNorth, C.wingSouth, C.notch, C.southWest, C.southEast, C.inner, C.eastSouth, C.northEast);
 export const SCIENCE_TAKES = list(pt(-191.6, -21.3), pt(-190.6, -21.3), pt(-190.6, -20.3), pt(-191.6, -20.3));
 
-// 每一面由左到右（站在外面看）的兩個端點。
 export const SCIENCE_EDGES = Object.freeze({
   north: pair(C.northEast, C.northWest),
   diagonal: pair(C.northWest, C.knee),
@@ -34,7 +32,6 @@ export const SCIENCE_COLORS = Object.freeze({
   podium: 0x9d9c97, step: 0xb5b3ad, ramp: 0xb9b8b2, steel: 0xc8cdd0, tank: 0xc3c7c9, tankLeg: 0x6d7072, roofBox: 0xdcdad3, pipe: 0xb9bdbf,
 });
 
-// 樓層線：地下半層＋四個整層，每層 3.5。head 是每層窗頂那道細白水平板的高度。
 export const SCIENCE_LEVELS = Object.freeze({
   roof: 17.6,
   heads: list(5.05, 8.55, 12.05, 15.55),
@@ -90,10 +87,8 @@ export const SCIENCE_PARTS = Object.freeze({
   roofBox: Object.freeze({ span: pair(24.8, 30.8), height: 2.0, depth: pair(-9, -2.5) }),
 });
 
-// 每一面零件最外緣離牆多遠：走路擋在這條線上，不會走進壁柱與騎樓肋柱裡。
 export const SCIENCE_FRONTS = Object.freeze({ north: 0.5, diagonal: 0.7, endWall: 0.2, west: 0.8, south: 0.6, setback: 0.5, inner: 0.5, corridor: 1.2 });
 
 export const SCIENCE_TANKS = Object.freeze({ near: pt(-134.7, -32.2), at: list(4, -20), t: -6 });
 
-// 見 docs/技術規範.md 第 9 節第 183 條「理學零件提亮」。
 export const SCIENCE_LIFT = Object.freeze({ tones: list(SCIENCE_COLORS.white, SCIENCE_COLORS.rib, SCIENCE_COLORS.cream, SCIENCE_COLORS.creamShade), lift: 1.6 });

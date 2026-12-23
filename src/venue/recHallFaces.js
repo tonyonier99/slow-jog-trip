@@ -1,6 +1,5 @@
 import { R, SKIN, bars, faceBox, prism, rows, spans, steps } from "./recHallKit.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（三面共用的外廊、屋簷與西面一樓）。
 const shifted = (t, back) => [back + t[0], back + t[1]];
 
 function galleryPieces({ face, span, y: [y0, y1], lean, joints, look }) {

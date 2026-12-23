@@ -1,7 +1,6 @@
 import { MOS_CAMPUS as C } from "./mosCampusConfig.js";
 import { INNER_TOP, worldOf } from "./mosGateKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 196 條「可走」：校內緩坡廣場、斜梯與二樓平台的高度，矮牆、花台、坡道口與梯邊的擋人範圍。
 const QUARTER = Math.PI / 2;
 const NUDGE = 0.22;
 const sorted = ([a, b]) => Object.freeze([Math.min(a, b), Math.max(a, b)]);

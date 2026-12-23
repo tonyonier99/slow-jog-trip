@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 46 條（出海口礫石灘與河床的大圓石）。
 import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";

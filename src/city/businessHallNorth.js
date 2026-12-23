@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 184 條「第二輪」（商學大樓北面開洞牆、帶窗與遮陽橫桿、植栽陽台、東翼門廳；數字在 businessHallConfig.js）。
 import { BUSINESS_HALL } from "./businessHallConfig.js";
 import { balconyOf, cooler, cutWall, ledgeOf, ledges, pair, panel, panes, railOf, wallOf } from "./businessHallParts.js";
 

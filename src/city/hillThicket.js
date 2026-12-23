@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 217 條：一張圖集、一份網格畫完所有路邊野生植物（每株選一格）；落葉同一套，貼著地形鋪。
 import * as THREE from "three";
 import { extendShader, injectInstead } from "../shaderInject.js";
 import { smallerPath } from "../quality.js";

@@ -6,7 +6,6 @@ import { LINE_PAINT } from "./fieldWearConfig.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CITY } from "../city/cityConfig.js";
 
-// 出處：docs/技術規範.md 第 1.2 節「地上的線」。
 const viewport = { value: new THREE.Vector2(1, 1) };
 const glsl = (value) => value.toFixed(4);
 const TINY = "0.000001";
@@ -36,7 +35,6 @@ const VERTEX_BODY = `
   transformed = lineCentre - lineHalf * lineReach;
   vLineWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;
 }`;
-// CITY.lineWear 見 docs/技術規範.md 第 9 節第 119 條（蓋過線的磨損大小與強度；沒設照舊）。
 const wear = { ...THIN_LINE.wear, ...(CITY.lineWear ?? {}) };
 
 export function paintChips(world) {
@@ -89,7 +87,6 @@ function measureViewport(renderer) {
   else renderer.getDrawingBufferSize(viewport.value);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 109 條（opacity：整組線一起變淡，沒給照舊 1）。
 export function lineMesh(flat, color, { roughness = THIN_LINE.roughness, order = THIN_LINE.order.base, opacity = 1 } = {}) {
   const material = thinLineMaterial(color, roughness);
   material.opacity = opacity;
@@ -109,7 +106,6 @@ function painted(flat, color) {
   return geometry;
 }
 
-// 見 docs/技術規範.md 第 9 節第 85 條：CITY.mergeLines 設了就把同一組、只差顏色的線併成一次繪製；沒設就照舊一色一個網格。
 export function lineMeshes(parts, options = {}) {
   if (!CITY.mergeLines) return parts.map(({ flat, color }) => lineMesh(flat, color, options));
   const filled = parts.filter(({ flat }) => flat.geometry().getAttribute("position").count > 0);

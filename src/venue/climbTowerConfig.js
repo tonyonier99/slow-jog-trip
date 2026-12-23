@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 192 條「攀岩塔」：B74 反推的底座位置、高度與往東外傾的岩面。
 const f = Object.freeze;
 const paint = (color) => `paint:${color.toString(16)}`;
 

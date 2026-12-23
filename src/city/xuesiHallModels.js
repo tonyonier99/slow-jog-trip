@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 185 條（學思樓本體專屬建模）。
 import { XUESI_HALL } from "./xuesiHallConfig.js";
 import { barExtras, barMass } from "./xuesiHallBar.js";
 import { wingExtras, wingMass } from "./xuesiHallWing.js";

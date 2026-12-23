@@ -6,7 +6,6 @@ import { QUALITY } from "../quality.js";
 import { faceBox, facePipe, louverWindow } from "./schoolFaces.js";
 import { EAVE_WING, JAR_ARCHES } from "./scienceFrontConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 171 條「第三輪：科學館」、第 227 條「科學館臨路面」。
 const LOW = QUALITY.id === "low";
 const between = ([low, high], share) => low + (high - low) * share;
 const middle = ([a, b]) => (a + b) / 2;
@@ -32,7 +31,6 @@ function jarBays(length) {
   return Array.from({ length: bays }, (_, index) => [half + pier + step * index, half + step * (index + 1)]);
 }
 
-// 整面牆一片，開一排上下都是圓角的長洞；西南端最後一洞只剩半邊（H10）。
 function jarWall(face, length, height) {
   const { low, top, half, depth } = JAR_ARCHES;
   const point = (x, y) => new THREE.Vector2(x, y);
@@ -55,7 +53,6 @@ function streaks(face, length, height) {
   });
 }
 
-// 拱內牆板從上往下的水漬。
 function panelStreaks(face, bays) {
   const { panel, top, topRadius } = JAR_ARCHES;
   if (LOW) return [];
@@ -106,7 +103,6 @@ function cooler(face, [left], floor) {
   return [body, faceBox(vent.material, face, [u0 + vent.inset, u0 + size[0] * 0.68], [y0 + vent.inset, y0 + size[1] - vent.inset], [front, front + vent.proud])];
 }
 
-// 每道挑簷下緣往下掛的水漬。
 function eaveDrips(face, [from, to]) {
   const { drips, ledges, infill } = EAVE_WING;
   if (LOW) return [];
@@ -117,7 +113,6 @@ function eaveDrips(face, [from, to]) {
   }));
 }
 
-// 頂樓兩側加蓋的薄鐵皮斜頂（區域座標：z 往校內）。
 function tinRoof({ from, to, y, z }) {
   const { tin, height } = EAVE_WING;
   const middleZ = (z[0] + z[1]) / 2;
@@ -134,7 +129,6 @@ function tinRoof({ from, to, y, z }) {
 
 export const eaveWingTins = () => EAVE_WING.tins.flatMap(tinRoof);
 
-// 爬牆的藤用葉叢卡片，貼在樓面上；frame 是這棟樓的區域座標（schoolFrontPlan.js 的 hallFrame）。
 export function eaveVineRuns(toWorld) {
   const { vines, vine } = EAVE_WING;
   const [near, far] = [toWorld([0, 0]), toWorld([0, -1])];
@@ -164,7 +158,6 @@ function atticFront(face) {
   ];
 }
 
-// H11：三層樓、樓板薄挑簷、窗跨與實牆跨交錯、中段再高一層。
 export function eaveWingFace(face, [from, to]) {
   const { height, piers, open, wall, infill, storeys, ledges, ledge, downpipes, downpipe } = EAVE_WING;
   return [

@@ -1,8 +1,6 @@
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」。位置由 B73 的像素打到地面換算（公尺）。
 const at = (x, z) => Object.freeze([x, z]);
 const spec = (values) => Object.freeze(values);
 
-// 平台高、南緣、台階口：campusPlazaConfig.js 的 RENYAN_DAIS 與本檔共用。
 export const YARD_EDGE = 202.8;
 export const DAIS_RISE = 0.9;
 export const STAIR_SPAN = at(-60.2, -45);
@@ -35,7 +33,6 @@ const line = (...points) => Object.freeze(points.map((point) => Object.freeze(po
 const hedge = (points, box, tint, cards = "yard") => spec({ line: line(...points), box: spec(box), tint, cards, scale: 1, lift: 0 });
 const tierBase = T.top - 0.05;
 
-// 圖書館北面兩個既有花台上的綠籬（第一輪就有，搬來跟前廣場同一個場地、少兩次繪製）。
 const LIB_BEDS = Object.freeze([at(-46, -37.5), at(-14.5, -6)]);
 const LIB_BED_Z = 209.25;
 

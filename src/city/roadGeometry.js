@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.centreLines：指定路名的中線改黃色；沒設定的地點照舊）。
 import * as THREE from "three";
 import { CITY, CROSSWALK, ROAD_DETAIL, ROADS } from "./cityConfig.js";
 import { tintedCopy } from "./paving.js";
@@ -18,10 +17,8 @@ const SIDES = Object.freeze([-1, 1]);
 const lineY = (profile) => profile.lift + ROAD_DETAIL.lineLift;
 const setts = (road) => CITY.settLanes && road.class === "lane";
 const calmAt = ([x, z]) => Boolean(CITY.calmLanes) && x > CITY.calmLanes.rect[0] && z > CITY.calmLanes.rect[1] && x < CITY.calmLanes.rect[2] && z < CITY.calmLanes.rect[3];
-// 見 docs/技術規範.md 第 9 節第 172 條（CITY.ownCrossings）。
 const OWN_CROSSING_SNAP = 0.5;
 const ownCrossing = ([x, z]) => (CITY.ownCrossings ?? []).some(([ox, oz]) => Math.hypot(x - ox, z - oz) < OWN_CROSSING_SNAP);
-// 見 docs/技術規範.md 第 9 節第 179 條（CITY.paintSkip：框內不畫車道線；沒設照舊）。
 const paintSkipped = ([x, z]) => (CITY.paintSkip ?? []).some(([x0, z0, x1, z1]) => x > x0 && z > z0 && x < x1 && z < z1);
 
 function footStrip(roads, roadClass, spec, tile, probe) {
@@ -34,7 +31,6 @@ function footStrip(roads, roadClass, spec, tile, probe) {
   return strip;
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 115 條。
 const OPEN_QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
 const turning = (ring) => ring.reduce((sum, [x, z], index) => sum + x * ring[(index + 1) % ring.length][1] - ring[(index + 1) % ring.length][0] * z, 0);
 const facingUp = (ring) => (turning(ring) < 0 ? ring : [...ring].reverse());
@@ -66,10 +62,8 @@ function surfaces(roads, mats, probe, opening, manholes) {
   return group;
 }
 
-// 見 docs/技術規範.md 第 9 節第 176 條「193 縣道公園側」（CITY.sidewalkSkip：這條路在框內那段不鋪人行道；沒設照舊）。
 const sidewalkSkipped = (road, [x, z]) => (CITY.sidewalkSkip ?? []).some(({ name, ring }) => road.name === name && insideRing(x, z, ring));
 
-// 見 docs/技術規範.md 第 9 節第 214 條「路緣石」（CITY.curbStone；沒設照舊）。
 function curbAlong(strip, inner, outer, height) {
   if (!CITY.curbStone) return strip.wall(inner.a, inner.b, 0, height);
   const [ox, oz] = [outer.mid[0] - inner.mid[0], outer.mid[1] - inner.mid[1]];
@@ -79,9 +73,7 @@ function curbAlong(strip, inner, outer, height) {
   return strip.kerb(inner.a, inner.b, [ox / reach, oz / reach], { along: inner.order * ROAD_DETAIL.sidewalkStep, high: height + proud, width });
 }
 
-// 見 docs/技術規範.md 第 9 節第 215 條「第二輪」（CITY.sidewalkTrim：碰到別條車道的那一塊切細再判斷，人行道不會橫過路口；沒設照舊）。
 const TRIM_PARTS = 6;
-// CITY.joinStraight：直的人行道與標線接成長條；沒設照舊。
 const joined = (pieces) => (CITY.joinStraight ? joinedRuns(pieces) : pieces);
 const between = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
 function sliced(piece) {
@@ -94,7 +86,6 @@ const crossing = (probe, { a, b, mid }) => [a, between(a, mid, 0.5), mid, betwee
 const trimmed = (pieces, outer, probe) => (CITY.sidewalkTrim ? pieces.flatMap((piece, index) => (crossing(probe, outer[index]) ? sliced(piece) : [piece])) : pieces);
 
 function sidewalks(roads, probe, mats) {
-  // 見 docs/技術規範.md 第 9 節第 215 條「第二輪」（CITY.sidewalkPaved：人行道換鋪面磚、指定顏色；沒設照舊）。
   const base = CITY.sidewalkPaved ? mats.paving : mats.concrete;
   const strip = createStrip(base.userData.tile, { across: Boolean(CITY.curbStone) });
   const height = ROAD_DETAIL.sidewalkHeight;
@@ -132,7 +123,6 @@ function lineOffsets(profile) {
 
 const CENTRE_SNAP = 0.01;
 const centreRuleOf = (road) => (CITY.centreLines ?? []).find((rule) => rule.name === road.name) ?? null;
-// 見 docs/技術規範.md 第 9 節第 214 條「標線」（CITY.medianYellow：分隔路靠分隔島那條邊線改黃色；沒設照舊）。
 const medianSide = (road) => Boolean(CITY.medianYellow) && road.name === CITY.medianYellow.name && road.line.every(([x]) => x > CITY.medianYellow.east);
 const centreOffsets = (rule) => (rule.gap ? [-rule.gap / 2, rule.gap / 2] : [0]).map((offset) => ({ offset, dashed: rule.dashed }));
 
@@ -148,7 +138,6 @@ function paintLines(entry, lines, strip, probe, hole) {
 function markings(roads, probe, yellow, hole) {
   const strip = createStrip();
   roads.forEach((entry) => {
-    // 見 docs/技術規範.md 第 9 節第 164 條「對面騎樓」（road.noPaint：不畫線；沒設照舊）。
     if (!entry.profile.drivable || setts(entry.road) || entry.road.noPaint) return;
     const rule = centreRuleOf(entry.road);
     const inner = medianSide(entry.road) ? Math.min(...lineOffsets(entry.profile).map(({ offset }) => offset)) : null;

@@ -6,14 +6,12 @@ import { GONG_GROUNDS } from "./gongGroundsConfig.js";
 import { concretePieces, glassPieces } from "./gongGlass.js";
 import { roofPieces } from "./gongRoof.js";
 
-// 見 docs/技術規範.md 第 9 節第 194 條「共善樓專屬建模」。
 const pairs = (line) => line.slice(1).map((to, index) => [line[index], to]);
 
 function wallBeam(look, [a, b], high, thick) {
   return beam(look, [a[0], high / 2, a[1]], [b[0], high / 2, b[1]], [thick, high]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 194 條「效能」。
 const hedgePieces = () => GONG_GROUNDS.eastHedges.flatMap(({ line, box }) => pairs(line).map((run) => wallBeam("gongHedge", run, box.height, box.width)));
 
 function yardPieces() {

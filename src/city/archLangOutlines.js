@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條「外框」：建築館拆成穿堂南北兩塊、一樓穿堂可走；語文外框對齊同一塊北段。
 import { ARCH_LANG } from "./archLangConfig.js";
 
 const { slab, wing, inset } = ARCH_LANG;

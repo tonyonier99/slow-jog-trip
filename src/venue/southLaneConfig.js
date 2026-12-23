@@ -1,4 +1,3 @@
-// 文華路96巷與校園西南角。規則見 docs/技術規範.md 第 9 節第 203 條；x 往東、z 往南，尺寸是公尺。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -18,7 +17,6 @@ export const SOUTH_LOOK = f({
   laneKerb: look(0xa9a69e, 0.9),
   lanePole: look(0x9aa0a2, 0.6),
   laneLamp: look(0xe9e8e0, 0.6),
-  // 見第 225 條「西南角草地」。
   laneLawn: look(0x544c1e, 0.95, { texture: "grass_006", meters: 2.4, gain: 2.0, flat: true }),
   laneGrass: look(0xa294cc, 0.95, { texture: "grass_006", meters: 2.4, gain: 3.0, flat: true }),
   shedSteel: look(0x868d91, 0.6),
@@ -60,7 +58,6 @@ export const SOUTH_LOOK = f({
 
 export const SOUTH_SHADELESS = list("laneIron", "laneDisc", "laneRed", "laneGrate", "laneGrateBar", "laneCover", "laneGrass", "laneLawn", "lanePaver", "laneAsphalt", "shedGreen", "shedFloor", "annexSash", "annexPane", "annexPaneDark", "towerPane", "towerPaneLit", "towerCooler", "towerTrim", "towerSlot");
 
-// 見第 203 條「地面」：長條磚沿巷道橫向錯縫；joint 是縫寬、far 是遠處淡掉的範圍（每像素幾格）。
 export const LANE_PAVER = f({
   base: look(0xeceae8, 0.95, { texture: "concrete_wall_008", meters: 3.2, gain: 2.6, flat: true }),
   size: pair(0.42, 0.86), joint: 0.014, shade: 0.64, tone: 0.09, far: pair(0.25, 0.7),
@@ -68,7 +65,6 @@ export const LANE_PAVER = f({
 export const LANE_ASPHALT = look(0xa09e99, 0.95, { texture: "asphalt_02", meters: 3, gain: 1.5, flat: true });
 export const LANE_LIFT = 0.052;
 
-// 見第 203 條「圍牆」：每種樣式沿用 outerWallParts.js 的柱、牆墩、鐵欄，加柱腳、欄頂外翻、圓牌。
 const POST = 0.66;
 const bars = (from, to) => f({ from, to, rail: 0.06, look: "laneIron", panel: "laneBars" });
 const post = (height, every) => f({ size: POST, height, every, look: "laneStone", cap: 0 });
@@ -77,13 +73,11 @@ export const LANE_WALLS = f({
   plain: f({ base: f({ height: 0.16, thick: 0.5, look: "laneStone" }), post: post(1.82, 3.05), bars: bars(0.16, 2.02), ledge: null }),
   east: f({ batter: f({ height: 1.0, foot: 0.76, top: 0.62, gap: 0.035, look: "laneFoot" }), post: post(2.24, 2.68), bars: bars(1.0, 2.4), ledge: f({ height: 0.72, out: 0.03 }) }),
 });
-// 直條扁鐵：間距與寬度照 A60 量，材質沿用 chainLink.js。
 export const LANE_BARS = f({ color: 0x141517, pitch: 0.145, wire: 0.42, far: pair(0.3, 0.8), opacity: 1, roughness: 0.7, metalness: 0, diagonal: false, bars: true });
 export const LANE_TIPS = f({ reach: 0.3, tilt: 0.95 });
 export const LANE_DISC = f({ every: 3, radius: 0.15, thick: 0.03, drop: 0.42, sides: 14 });
 export const LANE_STOP = f({ every: 0.8, radius: 0.48 });
 
-// 見第 203 條「爬藤」：上緣高過鐵欄約 0.6，整面披到牆墩頂，再挑幾段垂到牆墩上。
 const vine = (points, lift, height, width) => f({ line: line(...points), box: f({ width, height, lift }), scale: 1, lift: 0, tint: 0x4f6b2c, cards: "southVine", out: at(0, 1) });
 const VINE_OUT = 0.3;
 const VINES = list(
@@ -106,10 +100,8 @@ export const LANE_GRATE = f({ size: pair(0.5, 0.95), thick: 0.02, bars: 9, bar: 
 export const LANE_PAINT = f({ width: 0.12, thick: 0.03, lift: 0.025 });
 export const LANE_COVER = f({ round: 0.5, square: pair(0.95, 0.7), thick: 0.025, sides: 24 });
 
-// 建物自己的座標（u 沿正面往東、v 往北進深）換成地圖座標。
 export const laneFrame = ({ origin: [x, z], yaw }) => (u, v) => at(x + u * Math.cos(yaw) - v * Math.sin(yaw), z - u * Math.sin(yaw) - v * Math.cos(yaw));
 
-// 見第 203 條「立體停車棚」：u 由西往東、v 由南往北（往校內）。
 export const SHED = f({
   origin: at(-201.4, 310.3), yaw: 0.0372,
   length: 67.2, depth: 9.6, bay: 8.4, rows: list(0.15, 4.8, 9.45),
@@ -121,7 +113,6 @@ export const SHED = f({
   bikes: f({ every: 0.92, rows: list(1.7, 7.9), wheel: 0.27, looks: list("bikeDark", "bikeGrey", "bikeDark", "bikeWhite", "bikeDark", "bikeRed", "bikeDark", "bikeBlue"), salt: 77 }),
 });
 
-// 見第 203 條「西段樓背面」：u 由西往東（0 在 x −239），高度照 A62、A63 換算。
 export const ANNEX = f({
   origin: at(-239.2, 312.3), yaw: 0.03,
   low: list(31, 6.0, 14.2), high: f({ from: 2.6, to: 31, y: pair(6.0, 9.5), depth: 13.6 }),
@@ -140,7 +131,6 @@ export const ANNEX_STAIR = f({ x: -240.5, z: pair(299.2, 311.6), top: 6.0, width
 export const ANNEX_FENCE = f({ line: line([-241.6, 298.8], [-241.6, 312.6]), height: 1.75, slat: 0.1, gap: 0.07 });
 export const STEEL_STAIR = f({ origin: at(-207.7, 310.9), size: pair(5.2, 9.0), top: 11.4, floors: list(4.4, 7.6), post: 0.2, panel: pair(5.4, 10.8) });
 
-// 見第 203 條「住宅大樓」：外框照臺中市建物圖資；窗、陽台、線腳的排法照 A51、A52 看到的北面與東面。
 export const TOWER = f({
   bar: 9.6, core: list(11, 10), floor: 3.15, base: 3, baseGrow: 0.35,
   belt: f({ out: 0.12, thick: 0.18 }), cornice: f({ out: 0.55, thick: 0.5 }), crown: f({ inset: 2.2, high: 3.4, cap: 0.3, capOut: 0.5 }),
@@ -204,7 +194,6 @@ export const SOUTH_SITES = Object.freeze([
   site(330, { towers: list(tower(-180.6, 322.6, 14), tower(-217, 324.4, 14)) }, { lowView: 330 }),
 ]);
 
-// 見第 203 條「西南角」。
 const plant = (x, z, half, lift, height, width) => f({ line: line([x - half, z], [x + half, z]), box: f({ width, height, lift }), scale: 1, lift: 0, tint: 0x44622b, cards: "laneShrub" });
 export const CORNER = f({
   tubs: f({ line: line([-265.4, 309.6], [-265.4, 295.4]), every: 1.06, radius: 0.5, high: 0.68, sides: 14, hedge: f({ width: 1.0, height: 0.62, lift: 0.62 }) }),
@@ -218,7 +207,6 @@ export const CORNER = f({
 
 export const BARRIER = f({ posts: list(at(99.6, 299.4), at(99.6, 292.6)), box: list(0.4, 1.05, 0.45), arm: f({ y: 0.95, length: 2.9, size: 0.09 }) });
 
-// 見第 203 條「樹」。
 const tree = (x, z, kit, scale, dim, extra = {}) => f({ at: at(x, z), kit, scale, dim, free: true, ...extra });
 export const SOUTH_TREES = list(
   tree(-22.4, 301.9, "spread", 1.15, 0.95), tree(-9.3, 300.6, "spread", 0.9, 0.95), tree(4.6, 300.7, "spread", 0.92, 0.95), tree(16.4, 300.8, "spread", 0.86, 0.9), tree(-139.0, 325.0, "canopy", 1.35, 0.6),
@@ -227,17 +215,13 @@ export const SOUTH_TREES = list(
   tree(-114.6, 326.4, "banyan", 1.5, 0.45), tree(-101.0, 323.4, "banyan", 1.2, 0.55), tree(-86.0, 322.6, "round", 1.6, 0.6), tree(-71.0, 321.8, "banyan", 1.1, 0.6), tree(-57.0, 320.4, "round", 1.55, 0.6), tree(-43.0, 319.6, "banyan", 1.0, 0.6),
   tree(98.6, 314.0, "canopy", 0.85, 0.6),
 );
-// 原本 outerWallConfig.js 的六棵由前六棵原位取代，後面各棵樹的方向才不會跟著變。
 export const SOUTH_TREE_SWAP = 6;
 
-// cities.js 的 walkBeyond。
 export const LANE_WALK = Object.freeze([
   [-268, 300, -148, 322], [-148, 300, -121, 331], [-121, 300, -31, 332], [-31, 300, 32, 312.8], [32, 285, 96, 312.4], [96, 285, 118, 321],
 ].map((rect) => Object.freeze(rect)));
 
-// 被取代的平面圖建築（cities.js 的 absent）：兩棟一層的停車棚與已拆掉的西南角平房。
 export const SOUTH_ABSENT = Object.freeze([at(-170, 308), at(-220, 309), at(-250, 311), at(-266, 315.7)]);
 
-// A58、A61 牆腳停的三台機車（scooterRowConfig.js 的 lines）；每段線只放得下一台，車身順著牆。
 const parked = (x, z) => f({ line: line([x - 0.8, z], [x + 0.8, z]), turn: 0, model: "scooter" });
 export const LANE_SCOOTERS = list(parked(-187.8, 314.75), parked(-183.5, 314.6), parked(-30.8, 305.5));

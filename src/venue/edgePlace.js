@@ -52,7 +52,6 @@ function palisadeOf(track, spec) {
   return { from, to, length, posts, yaw: Math.atan2(-(to[1] - from[1]), to[0] - from[0]), height: spec.height ?? PALISADE.height, roadWall: Boolean(spec.roadWall), out: outwardOf(track, from, to, length) };
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（座椅牆前緣的擋點、椰子樹穴）。
 function roadWallStops(palisade) {
   if (!palisade?.roadWall) return [];
   const { back, depth, stop } = ROAD_WALL.seat;
@@ -80,7 +79,6 @@ export function standFrame(stand) {
 
 const localBox = (frame, [x0, x1], [z0, z1]) => [frame.spot(x0, z0), frame.spot(x1, z0), frame.spot(x1, z1), frame.spot(x0, z1)];
 
-// 規則見 docs/技術規範.md 第 9 節第 197 條（平台、斜坡、西南翼門前台階、東北翼鐵欄都擋得住）。
 function standBackSolids(frame) {
   const { face, wingFace, steps, ramp, wing: { door }, fence, planters, planter } = STAND_BACK;
   const reach = steps.deck + ramp.reach;
@@ -136,7 +134,6 @@ function rowPoints(row, space, clear, plan) {
 const keptRows = (rows) => rows.filter((row) => (QUALITY.id === "low" ? !row.fullOnly : !row.lowOnly));
 const rowTrees = (plantings, space, plan) => keptRows(plantings?.trees ?? []).flatMap((row) => rowPoints(row, space, plantings.treeClear, plan).map(([x, z]) => [x, z, row.scale ?? null, row.kit ?? null, null, row.pit ?? null]));
 
-// 規則見 docs/技術規範.md 第 9 節第 173 條（row.scatter：每株前後左右錯開、大小不一；沒設照舊排成一直線同大小）。
 function scattered(row, index, [x, z], at) {
   if (!row.scatter) return [x, z, row.scale];
   const { shift, scale } = row.scatter;
@@ -154,7 +151,6 @@ function rowShrubs(plantings, space, plan) {
   );
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 108 條（EDGE.walks 的 grates：沿人行道緣石外側、每隔幾公尺一個溝蓋；沒設就不放）。
 function gratesAlong(line, every) {
   if (line.length < 2) return [];
   const [a, b] = [line[0], line[line.length - 1]];
@@ -164,13 +160,11 @@ function gratesAlong(line, every) {
 
 const inClip = (clip, holes = []) => ([x, z]) => x >= clip[0] && x <= clip[1] && z >= clip[2] && z <= clip[3] && holes.every(([hx, hz, radius]) => Math.hypot(x - hx, z - hz) > radius);
 
-// 見 docs/技術規範.md 第 9 節第 220 條「順著路的鋪面」：[沿路走幾公尺, 離路中線幾公尺]。
 function roadSpots(run, from, to) {
   const alongs = run.reduce((sums, point, index) => [...sums, index === 0 ? 0 : sums[index - 1] + Math.hypot(point[0] - run[index - 1][0], point[1] - run[index - 1][1])], []);
   return alongs.map((along) => [[along, from], [along, to]]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 220 條「順著路的鋪面」：meets 的那一段多走一格，跟下一段鋪面接起來；沒設照舊。
 function walkRuns(stations, inside, meets) {
   const runs = splitRuns(stations, inside);
   if (!meets) return runs;
@@ -282,7 +276,6 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   const ends = [-1, 1].map((sign) => frame.spot((sign * stand.length) / 2, STAND_BACK.wingFace));
   const endMarks = ends.map((point) => project(near.line, sums, point));
   const marks = [...endMarks].sort((a, b) => a - b);
-  // 見 docs/技術規範.md 第 9 節第 155 條（lane.stretch：人行道兩頭各自延伸幾公尺；lane.capBack：起頭那端緣石轉過去收邊；沒設照舊）。
   const [back, ahead] = laneSpec.stretch ?? [laneSpec.beyond, laneSpec.beyond];
   const [from, to] = [Math.max(0, marks[0] - back), Math.min(sums[sums.length - 1], marks[1] + ahead)];
   const probe = pointAt(near.line, sums, (marks[0] + marks[1]) / 2);
@@ -305,7 +298,6 @@ function walkOf(plan, laneSpec, stand, frame, space) {
   return { strip, shoulder: verge, plaza, kerb, trees, median: median.rings, medianKind: look?.kind ?? WALK.median.kind, medianTree: look?.tree ?? null, opening: median.opening, medianKerbs, verges };
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 115 條。
 function kerbsAround(rings) {
   const key = ([x, z]) => `${x.toFixed(2)},${z.toFixed(2)}`;
   const [starts, ends] = [new Set(rings.map((ring) => key(ring[0]))), new Set(rings.map((ring) => key(ring[1])))];
@@ -317,7 +309,6 @@ function kerbsAround(rings) {
   ]);
 }
 
-// 第 119 條：跨過開口邊界的分隔島段切成 open.slice 公尺一小段再判斷（沒設 slice 照舊整段）。
 function sliceRing(ring, size) {
   const count = Math.max(1, Math.ceil(Math.hypot(ring[1][0] - ring[0][0], ring[1][1] - ring[0][1]) / size));
   return Array.from({ length: count }, (_, k) => [lerp(ring[0], ring[1], k / count), lerp(ring[0], ring[1], (k + 1) / count), lerp(ring[3], ring[2], (k + 1) / count), lerp(ring[3], ring[2], k / count)]);
@@ -329,14 +320,11 @@ function slicedAcross(rings, open) {
   return rings.flatMap((ring) => (straddles(ring) ? sliceRing(ring, open.slice) : [ring]));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 115 條。
 const centre = (ring) => ring.reduce(([x, z], [px, pz]) => [x + px / ring.length, z + pz / ring.length], [0, 0]);
 
-// 見 docs/技術規範.md 第 9 節第 152 條（lane.cuts：側街穿過分隔島的地方整段拿掉，不鋪開口；沒設定照舊）。
 function cutOnce(kept, cut) {
   const rings = slicedAcross(kept.rings, cut);
   const gone = (ring) => insideRing(...centre(ring), cut.ring);
-  // 見 docs/技術規範.md 第 9 節第 214 條「路口」（cut.pave：拿掉的那段鋪柏油；沒設照舊不鋪）。
   const opening = cut.pave && kept.opening ? { ...kept.opening, rings: [...kept.opening.rings, ...rings.filter(gone)] } : kept.opening;
   return { ...kept, opening, rings: rings.filter((ring) => !gone(ring)), trees: kept.trees.filter(([x, z]) => !insideRing(x, z, cut.ring)) };
 }
@@ -350,7 +338,6 @@ function openedMedian({ rings: whole, trees }, open) {
   return { rings: rings.filter((ring) => !opened(ring)), trees: trees.filter(([x, z]) => !insideRing(x, z, open.ring)), opening: { rings: rings.filter(opened), hole: open.ring } };
 }
 
-// planting 見 docs/技術規範.md 第 9 節第 214 條「第二輪：分隔島」（樹的株距；沒設照 WALK.median.trees）。
 function medianOf(near, far, space, planting, [from, to]) {
   const { edge, every, minWidth } = WALK.median;
   const trees = planting ?? WALK.median.trees;
@@ -372,7 +359,6 @@ function medianOf(near, far, space, planting, [from, to]) {
   return { rings, trees: spots };
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 134 條（分隔島灌木帶；lane.median.dress.shrubs 沒設就不放）。
 function medianShrubs(rings, row, tints) {
   if (!row) return [];
   const inClip = ([x, z]) => x >= row.clip[0] && x <= row.clip[1] && z >= row.clip[2] && z <= row.clip[3];
@@ -386,13 +372,11 @@ function medianShrubs(rings, row, tints) {
   }).filter(inClip).map(([x, z], index) => ({ x, z, yaw: (index * 2.39) % (Math.PI * 2), scale: row.scale, tint: tints[index % tints.length] }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 214 條「第二輪：分隔島」（tree.scale 給一對數字時每棵大小不同；給單一數字照舊）。
 function medianScale({ scale }, [x, z]) {
   if (!Array.isArray(scale)) return scale;
   return scale[0] + (scale[1] - scale[0]) * hash(Math.round(x * 10) + Math.round(z * 10) * 0.37, MEDIAN_SALT);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 129 條（分隔島路樹）。
 function medianDressed(points, walk) {
   const look = walk?.medianTree;
   if (!look) return points;
@@ -404,8 +388,6 @@ export const withEdgeTrees = (plan, edge) => (edge ? { ...plan, points: [...medi
 
 const withEdgeCourts = (plan, venueId) => (EDGE[venueId]?.courts ? { ...plan, courts: [...plan.courts, ...EDGE[venueId].courts] } : plan);
 
-// 見 docs/技術規範.md 第 9 節第 94 條：EDGE[場地].courts 補上地圖資料沒有的球場；沒設定的場地照舊。
-// 見 docs/技術規範.md 第 9 節第 214 條「流暢」（area.fullOnly：流暢畫質不畫這塊；沒設照舊）。
 export const withEdgeAreas = (plan, venueId) => withEdgeCourts(EDGE[venueId]?.areas ? { ...plan, areas: [...plan.areas, ...keptRows(EDGE[venueId].areas)] } : plan, venueId);
 
 export const withEdgeGreens = (plan, edge) => (edge?.walk ? { ...plan, areas: [...plan.areas, ...edge.walk.median.map((ring) => ({ kind: edge.walk.medianKind, ring }))] } : plan);

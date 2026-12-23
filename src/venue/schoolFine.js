@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（花中校舍小零件分格、遠處收起）。
 function sphereOf(item) {
   return new THREE.Box3().setFromBufferAttribute(item.geometry.getAttribute("position")).getBoundingSphere(new THREE.Sphere());
 }

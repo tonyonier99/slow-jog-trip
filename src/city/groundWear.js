@@ -24,7 +24,6 @@ const VERTEX_BODY = "vWearPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWe
 
 const calmZone = (rect) => (rect ? `float calmZone = step(${f(rect[0])}, wp.x) * step(${f(rect[1])}, wp.y) * step(wp.x, ${f(rect[2])}) * step(wp.y, ${f(rect[3])});\n  ` : "");
 const calm = (rect) => (rect ? " * (1.0 - calmZone)" : "");
-// CITY.asphaltWear.patchRag：補丁邊緣用雜訊咬成不規則（見 docs/技術規範.md 第 9 節第 96 條）；沒設定時著色程式不變。
 const RAG = A.patchRag ? `\n  edge += (vec2(wearNoise(wp * ${f(A.patchRag.scale)}), wearNoise(wp * ${f(A.patchRag.scale)} + 17.0)) - 0.5) * ${f(A.patchRag.width)} + (vec2(wearNoise(wp * ${f(A.patchRag.scale * 4.3)} + 5.0), wearNoise(wp * ${f(A.patchRag.scale * 4.3)} + 9.0)) - 0.5) * ${f(A.patchRag.width * 0.35)};` : "";
 const FLATTEN = A.flatten ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${f(A.flattenTo)}), ${f(A.flatten)});` : "";
 
@@ -88,7 +87,6 @@ function wear(material, key, body, rough = "") {
   });
 }
 
-// CITY.roadJunctions：路口附近不畫路緣的砂土帶（兩條路的網格疊在一起時，一條路的路緣會橫過另一條路面，看起來像接縫或台階）；沒設定時著色程式不變（見 docs/技術規範.md 第 9 節第 96 條）。
 export function junctionGlsl(junctions, at) {
   if (!junctions?.length) return "";
   const terms = junctions.map(({ at: [x, z], radius }) => `junctionCalm *= smoothstep(${f(radius * 0.5)}, ${f(radius * 1.2)}, length(${at} - vec2(${f(x)}, ${f(z)})));`);
@@ -122,14 +120,12 @@ export function withRoadTracks(material) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 74 條（CITY.calmLanes）。
 const calmRect = CITY.calmLanes?.rect ?? null;
 export const withAsphaltWear = (material) => wear(material, calmRect ? "asphalt-wear-calm" : "asphalt-wear", asphaltBody(calmRect), `roughnessFactor = mix(roughnessFactor, roughnessFactor * ${f(A.oilRough)}, wearOil);`);
 export const withSlabJoints = (material) => wear(material, "slab-joints", SLAB);
 export const withPaintWear = (material) => wear(material, "paint-wear", PAINT);
 export const withCurbFace = (material) => wear(material, "curb-face", CURB);
 
-// 見 docs/技術規範.md 第 9 節第 214 條「路緣石」（ribbon.js 的 kerb 把 aAcross.y 標成 −1）。
 export function withCurbStone(material, { tint, every, joint, depth }) {
   const stone = new Color(tint).toArray().map(f).join(", ");
   return extendShader(material, "curb-stone", (shader) => {

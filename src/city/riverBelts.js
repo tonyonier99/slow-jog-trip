@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 56 條。
 import { hash, insideRing, openRing } from "./planMath.js";
 import { promenadeSpot as spot } from "./promenadePlan.js";
 import { BELTS, WOODS } from "./riverDressConfig.js";

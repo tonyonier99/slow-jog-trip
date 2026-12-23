@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、72、84、87、92 條：擋土牆（馬賽克色塊拼貼、亂石、壁畫色塊）與牆頂欄杆。高度是絕對值，不再被地面抬一次。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GROUND } from "./groundConfig.js";
@@ -60,7 +59,6 @@ function flatStrip(run, inward, [from, to], lift) {
 function mosaicMaterial(look, textures) {
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: look.roughness, side: THREE.DoubleSide });
   material.defines = { GROUND_FIXED: "" };
-  // WALL_SKIN.masonry.texture：亂石砌改用自己的石材貼圖（沒設照舊用 wallStone）：見 docs/技術規範.md 第 9 節第 150 條。
   const cobble = WALL_SKIN.masonry?.texture ? { wallMasonry: { texture: WALL_SKIN.masonry.texture } } : {};
   const maps = { wallPlaster: WALL_SKIN.plaster, wallPebble: WALL_SKIN.pebble, wallStone: WALL_SKIN.stone, ...cobble };
   const art = WALL_SKIN.art ? wallArtTexture(WALL_SKIN.art) : null;
@@ -83,14 +81,11 @@ function fixedMaterial(color, roughness = 0.6, map = null) {
   return material;
 }
 
-// three.js 的 MeshStandardMaterial 複製時把 defines 重設成只有 STANDARD，要再補 GROUND_FIXED（見 docs/技術規範.md 第 9 節第 87 條）。
 function refixed(material) {
   material.defines = { ...material.defines, GROUND_FIXED: "" };
   return material;
 }
 
-// RAIL_SKIN.post.grime：欄杆柱加雨痕、青苔與髒污（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照舊素面。
-// RAIL_SKIN.coping：牆頂壓頂也一樣（邊緣髒污、頂面青苔）。
 const grimed = (plain, grime, textures) => (grime ? refixed(withSurfaceGrime(plain, grime, textures.set(grime.grain.texture).map)) : plain);
 const postMaterial = (map, textures) => grimed(fixedMaterial(RAIL_SKIN.post.tint, 0.6, map), RAIL_SKIN.post.grime, textures);
 
@@ -104,7 +99,6 @@ function railGeometries(edges, rail, coping) {
     const yaw = Math.atan2(inward[0], inward[1]);
     const spots = run.filter((_, index) => index % every === 0 || index === run.length - 1);
     const base = (sample) => shifted(sample, inward, rail.post.size, top(sample) + coping);
-    // 牆角兩段欄杆的端柱靠太近只留一根（原本角上兩根柱子疊在一起）：見 docs/技術規範.md 第 9 節第 144 條。
     const fresh = spots.map(base).filter(([x, , z]) => !placed.some(([px, , pz]) => Math.hypot(x - px, z - pz) < rail.post.size * rail.post.merge));
     placed.push(...fresh);
     fresh.forEach((spot) => posts.push(new THREE.BoxGeometry(rail.post.size, rail.post.height, rail.post.size).rotateY(yaw).translate(...spot.map((v, k) => (k === 1 ? v + rail.post.height / 2 : v)))));

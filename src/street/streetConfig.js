@@ -53,10 +53,10 @@ export const POST = Object.freeze({
   bloomStrength: 0.22,
   bloomRadius: 0.5,
   bloomThreshold: 0.92,
-  grade: Object.freeze({ vignette: 0.24, vignetteStart: 0.45, brightFrom: 0.55, brightTo: 0.9 }),
+  grade: Object.freeze({ vignette: 0.08, vignetteStart: 0.45, brightFrom: 0.55, brightTo: 0.9 }),
   looks: Object.freeze({
     soft: Object.freeze({ contrast: 1.1, saturation: 1.06, brightSaturation: 0, bloom: 1 }),
-    clearDay: Object.freeze({ contrast: 1.2, saturation: 0.95, brightSaturation: 0.5, bloom: 0.3 }),
+    clearDay: Object.freeze({ contrast: 1.17, saturation: 1, brightSaturation: 0.4, bloom: 0.3 }),
   }),
   adaptive: Object.freeze({
     scales: Object.freeze([1, 0.88, 0.8, 0.7, 0.6]),

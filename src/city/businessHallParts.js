@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 184 條「第二輪：開洞牆」（商學大樓零件的共用寫法：世界座標換成沿牆距離）。
 import { BUSINESS_HALL } from "./businessHallConfig.js";
 
 const H = BUSINESS_HALL;

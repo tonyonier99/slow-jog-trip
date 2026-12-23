@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { beam, box, metricGrid, piece } from "../city/landmarkParts.js";
 import { GYM_LOOKS } from "./gymHallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「體育館」：外牆共用零件，座標一律世界座標；沿牆的線走向的右手邊是外側。
 export const range = (count) => Array.from({ length: Math.max(0, count) }, (_, index) => index);
 export const lerp = (a, b, share) => a + (b - a) * share;
 const look = (name) => GYM_LOOKS[name] ?? name;

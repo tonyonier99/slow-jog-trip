@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條「樓前」：兩棟四周的樹、綠籬、草帶、鋪面（世界座標；樹的位置由 B23～B26、B28、A47 的像素方向換算）。
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));

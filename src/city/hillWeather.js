@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 84 條：山上（只有 CITY.ground 的地點）牆面、矮牆、欄杆、石椅共用的風化著色片段：雨痕、牆腳濺污、青苔、大塊髒污、貼圖起伏（螢幕空間凹凸）。
 import * as THREE from "three";
 
 const f = (value) => value.toFixed(4);
@@ -19,7 +18,6 @@ vec3 hwBump(vec3 pos, vec3 n, float h, float facing) {
 float hwRelief = 0.0;
 `;
 
-// along：沿牆距離（公尺）；up：離牆腳高度（決定濺污與青苔帶）；height：雜訊用的高度座標（預設同 up）；fromTop：離牆頂距離。改的是名為 target 的 vec3。
 export function grimeGlsl(spec, { along, up, fromTop, target, height = up }) {
   const { streak: S, splash: P, moss: M, blot: B } = spec;
   return `
@@ -36,14 +34,12 @@ export function grimeGlsl(spec, { along, up, fromTop, target, height = up }) {
 }`;
 }
 
-// 凹凸只在近處（fade 公尺內）作用，遠處不閃。
 export const bumpGlsl = (spec) => `
 normal = hwBump(-vViewPosition, normal, hwRelief * ${f(spec.depth)} * (1.0 - smoothstep(${f(spec.fade[0])}, ${f(spec.fade[1])}, length(vViewPosition))), faceDirection);`;
 
 const SURFACE_VERTEX = "vec4 hwWorld = modelMatrix * vec4(transformed, 1.0);\nvHwPos = hwWorld.xyz;\nvHwNormal = normalize(mat3(modelMatrix) * objectNormal);";
 const UPRIGHT = Object.freeze({ attribute: "hwUp", vertexHead: "attribute float hwUp;\nvarying float vHwUp;", vertex: "vHwUp = hwUp;", fragmentHead: "varying float vHwUp;" });
 
-// 直立零件的紋路方向（hwUp 屬性）：見 docs/技術規範.md 第 9 節第 87 條。
 export function withUpright(geometry, upright) {
   const count = geometry.getAttribute("position").count;
   geometry.setAttribute(UPRIGHT.attribute, new THREE.BufferAttribute(new Float32Array(count).fill(upright ? 1 : 0), 1));
@@ -69,7 +65,6 @@ function surfaceBody(spec) {
 }`;
 }
 
-// 一般零件（矮牆、花台、欄杆、石椅、台基）：三向投影的細紋＋直向雨痕、大塊髒污、側面青苔、頂面青苔。著色器裡不知道離地高度，所以牆腳濺污與牆頂雨痕帶關掉（up、fromTop 給一個很大的 zoneless）。
 export function withSurfaceGrime(material, spec, grainMap) {
   const copy = material.clone();
   copy.onBeforeCompile = (shader) => {

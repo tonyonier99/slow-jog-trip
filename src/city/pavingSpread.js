@@ -2,7 +2,6 @@ import { CITY, ROAD_DETAIL } from "./cityConfig.js";
 import { insideRing } from "./planMath.js";
 import { offsetPieces } from "./roadProfile.js";
 
-// 見 docs/技術規範.md 第 9 節第 189 條「步道不蓋草地」：CITY.spreadStops 是草地外框，步道往房子鋪滿時碰到就停；沒設照舊。
 const onLawn = (x, z) => (CITY.spreadStops ?? []).some((ring) => insideRing(x, z, ring));
 
 function clearance(probe, [mx, mz], [nx, nz], half) {

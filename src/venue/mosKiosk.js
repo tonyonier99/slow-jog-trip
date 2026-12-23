@@ -3,7 +3,6 @@ import { sidingWall, slab } from "./mosParts.js";
 import { artMesh, lampStrips, roomFaces, shelves, toneBox } from "./mosShopKit.js";
 import { MOS_SHOPS } from "./mosShopsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「門旁第一間」：橫條面磚牆、敞開的矮窗洞、暗的店內與層架。
 export function kioskPieces() {
   const { x: [x0, x1], z, skin, depth, hole, shelf, ledge, beam } = MOS_NORTH.kiosk;
   const { top, back } = MOS_NORTH;

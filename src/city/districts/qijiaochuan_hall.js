@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（移民史館：深色花崗石牆、白色百葉、寬屋簷）。
 import * as THREE from "three";
 import { frameOf, pushBox } from "../detailBuffers.js";
 import { MUSEUM } from "../qijiaochuanLook.js";

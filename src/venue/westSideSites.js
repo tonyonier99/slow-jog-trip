@@ -1,4 +1,3 @@
-// 文華路東側各段的零件組。見 docs/技術規範.md 第 9 節第 205 條「西側零件」。
 import { FOOD_SOLIDS } from "./cornerFoodConfig.js";
 import { CORNER_SOLIDS } from "./cornerShopConfig.js";
 import { CORNER_STREET_SOLIDS } from "./cornerStreetConfig.js";

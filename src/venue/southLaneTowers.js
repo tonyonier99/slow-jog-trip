@@ -3,7 +3,6 @@ import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { TOWER } from "./southLaneConfig.js";
 
-// 巷子南邊那排十幾層住宅：前後兩條長方體夾一個樓電梯間，窗、陽台、線腳、屋頂樓冠。規則見 docs/技術規範.md 第 9 節第 203 條「住宅大樓」。
 const range = (count, from = 0) => Array.from({ length: count }, (_, index) => from + index);
 const HALF_TURN = Math.PI;
 

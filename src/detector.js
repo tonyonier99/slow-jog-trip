@@ -23,7 +23,6 @@ function mainDetector(landmarker) {
   };
 }
 
-// import.meta.resolve 在 iOS Safari 16.4 以前沒有，改從首頁的模組對照表讀網址
 function moduleUrl(name) {
   const found = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports[name];
   if (!found) throw new Error(`首頁的模組對照表沒有 ${name}`);
@@ -47,7 +46,6 @@ function bootWorker(fingers, delegate) {
   });
 }
 
-// iOS 的 WebKit 有些版本不能直接從 <video> 做 ImageBitmap；失敗一次就改成先畫到畫布再轉（技術規範 §13 第 1b 條）
 function frameGrabber() {
   const canvas = document.createElement("canvas");
   let direct = true;

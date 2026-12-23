@@ -5,7 +5,6 @@ import { pushBox } from "./detailBuffers.js";
 import { hash } from "./planMath.js";
 import { postsAlong, shedEdges } from "./nightMarketPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60、201 條：政府資料裡貼著文華路的一層鐵架外框畫成騎樓外的鐵皮雨棚（推測）。
 const tone = (hex) => new THREE.Color(hex);
 const TUBE = Object.freeze({ half: 0.6, drop: 0.07, lift: 0.04, casing: 0xa9adaf, from: -1.2, to: -1.1, color: 0xf4f6ff, inside: 1.4 });
 

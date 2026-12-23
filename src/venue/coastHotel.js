@@ -3,7 +3,6 @@ import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { COAST_HOTEL } from "./coastHotelConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 171 條「第三輪：旅館主樓」。z＝0 是臨路牆面，往校內為正。
 const LOW = QUALITY.id === "low";
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
@@ -17,7 +16,6 @@ function paneMaterial(x, y) {
 
 const pane = (material, x, y, z) => metricGrid(material, [[[x[0], y[0], z], [x[1], y[0], z]], [[x[0], y[1], z], [x[1], y[1], z]]], [0, 0, -1]);
 
-// 一扇窗：玻璃分片（每片深淺不同）、深色窗框直櫺、上氣窗與下橫檔。
 function windowPieces(x, y, z, { curtain = false } = {}) {
   const { sash } = COAST_HOTEL;
   const count = Math.max(1, Math.round(size(x) / sash.pane));
@@ -30,7 +28,6 @@ function windowPieces(x, y, z, { curtain = false } = {}) {
   return [...panes, ...bars, ...rails];
 }
 
-// 牆面前一層：窗洞以外的地方填滿，窗洞自然內凹 recess 公尺。
 function spandrels(x, top, rows, front = 0) {
   const { wall, recess } = COAST_HOTEL;
   const edges = [0, ...rows.flat(), top];
@@ -107,7 +104,6 @@ function westWing() {
   ];
 }
 
-// 藍綠色斜雨棚、三支藍色吊柱與白色拉桿（H05）。
 function canopyPieces() {
   const { x, lift, rise, reach, thick, fascia, material, beams } = COAST_HOTEL.canopy;
   const along = mid(x);
@@ -128,7 +124,6 @@ function portalPieces() {
   ];
 }
 
-// 端面與校內面沒有近照：窗列照臨路面做成一致（推測）。
 function plainFace(length, rows, yaw, at) {
   const { back } = COAST_HOTEL;
   const count = Math.max(1, Math.round(length / back.every));

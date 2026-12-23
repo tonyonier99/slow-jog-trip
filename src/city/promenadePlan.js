@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 53 條。不引入 three：碰撞與畫面共用。
 import { distanceToSegment } from "./planMath.js";
 import { PROMENADE as P } from "./qijiaochuanBanks.js";
 import { bankSide, styledReachOf } from "./riverReaches.js";

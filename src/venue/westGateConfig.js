@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 172 條、第 205 條「路口鋪面」。
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const look = (tint, roughness, extra = {}) => Object.freeze({ tint, roughness, metalness: 0, weather: null, ...extra });
@@ -17,7 +16,6 @@ export const WEST_LOOK = Object.freeze({
   westGreen: paint(0x3f9c78),
   westLine: paint(0xe4e2d8),
   westLane: paint(0xe2b62c),
-  // 見第 225 條「材質」：跟街角的抹灰牆同一張貼圖，才會併成一次繪製。
   westCurb: look(0xd2cec2, 0.9, { texture: "white_stucco_02", meters: 2.6, gain: 1.15, weather: "masonry" }),
   ...Object.fromEntries(Object.entries({
     westWhite: 0xe9e7de, westYellow: 0xe2b62c, westKerb: 0x99968e,
@@ -31,13 +29,11 @@ export const WEST_LOOK = Object.freeze({
   }).map(([key, tint]) => [key, plain(tint)])),
 });
 
-// 貼地的面不投影。
 export const WEST_SHADELESS = Object.freeze(["westBrick", "westTile", "westSett", "westRed", "westGreen", "westLine", "westLane", "westForecourt", "westKerb", "westSoil", "westGroove"]);
 
 const SOUTH_RED = line([-300, 235.65], [-290.7, 235.6], [-288.3, 235.7], [-286.1, 235.55], [-284.5, 235.8], [-283.2, 236.7], [-282.1, 238.5], [-281.95, 239.65], [-281.6, 244], [-280.9, 250.9], [-277.9, 292.3]);
 const NORTH_RED = line([-281.5, 204], [-282.7, 216], [-282.9, 220.4], [-282.9, 222.6], [-283.3, 224.2], [-284.45, 226.0], [-285.2, 226.7], [-287, 227.15], [-290, 227.45], [-300, 227.8]);
 
-// 見 docs/技術規範.md 第 9 節第 221 條：西門前路口到紀念碑是一整片柏油，跟馬路同一條柏油帶，看不到各條路的邊。
 export const WEST_YARD = Object.freeze([Object.freeze({
   lift: 0.057,
   open: 30,
@@ -45,10 +41,8 @@ export const WEST_YARD = Object.freeze([Object.freeze({
 })]);
 
 export const WEST_GATE = Object.freeze({
-  // 紅線漆在柏油上，後面是一條淺色緣石，再往裡是人行道；行進方向左手邊是車道。
   red: Object.freeze({ width: 0.13, y: 0.062, thick: 0.012, lines: Object.freeze([SOUTH_RED, NORTH_RED, line([-272.6, 292.3], [-273.2, 251.5], [-272.4, 246.2]), line([-273.7, 217.2], [-274.6, 204])]) }),
   kerb: Object.freeze({ look: "westKerb", back: 0.22, width: 0.55, height: 0.1, lines: Object.freeze([SOUTH_RED, NORTH_RED]) }),
-  // 見 docs/技術規範.md 第 9 節第 221 條：紀念碑以東到校內車道是淺色鋪面（A01、A03），前面的柏油跟馬路同一種（WEST_YARD）。
   forecourt: Object.freeze({ lift: 0.058, rings: Object.freeze([line([-271.9, 218.4], [-265.3, 218.4], [-265.3, 228.6], [-258.0, 228.6], [-257.2, 236.9], [-271.9, 236.9])]) }),
   sidewalks: Object.freeze([
     Object.freeze({ look: "westTile", ring: line([-281.9, 200], [-283.0, 214], [-283.3, 222.8], [-284.0, 224.6], [-285.4, 226.1], [-287.2, 226.75], [-290, 227.05], [-300, 227.4], [-300, 221], [-283.6, 221], [-283.8, 200]) }),
@@ -57,7 +51,6 @@ export const WEST_GATE = Object.freeze({
     Object.freeze({ look: "westBrick", ring: line([-264.2, 238.3], [-271.4, 238.3], [-272.1, 246.2], [-272.9, 251.5], [-272.3, 290], [-268.6, 290], [-270.6, 251], [-264.2, 247.2]) }),
   ]),
   paving: Object.freeze({ lift: 0.066 }),
-  // 人行道上的紅磚帶與轉角的淺色小方磚。
   inlays: Object.freeze([
     Object.freeze({ look: "westBrick", lift: 0.072, ring: line([-300, 237.1], [-287.3, 237.1], [-286.5, 238.0], [-286.5, 238.9], [-300, 238.9]) }),
     Object.freeze({ look: "westBrick", lift: 0.072, ring: line([-300, 226.3], [-289.0, 225.9], [-288.6, 224.6], [-300, 224.9]) }),
@@ -65,7 +58,6 @@ export const WEST_GATE = Object.freeze({
   ]),
   setts: Object.freeze({ look: "westSett", lift: 0.046, ring: line([-299.5, 228.6], [-287.2, 228.2], [-287.2, 234.8], [-299.5, 234.9]) }),
   paint: Object.freeze({ y: 0.062, thick: 0.012 }),
-  // 斑馬線四角：先沿著行人走的方向（a 到 b），條紋跟車行方向平行。
   crossings: Object.freeze([
     Object.freeze({ corners: line([-287.0, 227.3], [-287.0, 235.3], [-283.5, 235.0], [-283.5, 226.6]) }),
     Object.freeze({ corners: line([-282.4, 217.5], [-273.9, 217.5], [-273.9, 221.6], [-282.5, 221.6]) }),
@@ -90,7 +82,6 @@ export const WEST_STALL_KEEP_OUT = Object.freeze([keepOut(-283, 110, -276, 207),
 const SIGNAL_NODE = at(-277.1, 232.4);
 export const WEST_OWN_CROSSINGS = Object.freeze([at(-284.9, 232.2), at(-278.6, 220.3), at(-277.2, 247.2)]);
 
-// 見第 205 條「號誌」：柱子改由 westStreet.js 畫，圖資的號誌點不再放通用燈柱。
 export const WEST_SIGNALS = Object.freeze([Object.freeze({ point: SIGNAL_NODE, posts: Object.freeze([]) })]);
 
 export const WEST_LAMP_SKIP = Object.freeze([Object.freeze({ name: null, rect: Object.freeze([-280, 222, -255, 246]) }), Object.freeze({ name: "逢甲路", rect: Object.freeze([-300, 222, -262, 246]) }), Object.freeze({ name: "文華路", rect: Object.freeze([-286, 214, -266, 250]) })]);

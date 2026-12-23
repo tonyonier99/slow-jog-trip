@@ -3,7 +3,6 @@ import { frameOf, pushBox } from "../detailBuffers.js";
 import { hash } from "../planMath.js";
 import { KYOTO } from "./kamogawa_parts.js";
 
-// 出處見 docs/data-sources.md#kamogawa-misosogi-west-bank
 const MISOSOGI_WEST_BANK = Object.freeze([
   [-40.1, -293], [-37.1, -265.4], [-36.4, -243.5], [-35.7, -231.1], [-35.9, -187.2], [-36.4, -167.8], [-37.5, -146.4],
   [-38.3, -119.6], [-38.8, -63.2], [-39.6, -5], [-39.7, 44.2], [-40.9, 78.9], [-42.9, 118.4], [-44, 127.5], [-47, 141.1],

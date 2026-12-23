@@ -4,7 +4,6 @@ import { SIDES, flank, flat, front, lookOf, slab } from "./fcuStandParts.js";
 import { spread } from "./standDetailParts.js";
 import { TITLE } from "./venueMaterials.js";
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台屋頂」。
 const { roof, house, deck, lamps } = FCU_STAND;
 const topAt = (z) => roof.top[0] + ((roof.top[1] - roof.top[0]) * (z - roof.front)) / (roof.wall - roof.front);
 const WIDE = Object.freeze([-roof.half, roof.half]);

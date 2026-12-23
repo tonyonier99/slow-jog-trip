@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、81 條：中國宮殿式祠堂與石牌樓，零件沿用 landmarkTimber／landmarkRoof，只換材質。
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, frustum, piece, posed } from "./landmarkParts.js";
 import { mound, moundOpening } from "./landmarkPalaceMound.js";
@@ -13,7 +12,6 @@ import { LANDMARK_SHAPES as SHAPES } from "./landmarkConfig.js";
 const T = SHAPES.timber;
 const repaint = (pieces, paint) => pieces.map((item) => (paint[item.material] ? piece(paint[item.material], item.geometry) : item));
 
-// porch：正面牆退進去成前廊、門扇凸出牆面 doorProud（見 docs/技術規範.md 第 9 節第 137 條）；沒設定照舊。
 function walls([hx, hz], bays, floor, top) {
   const high = top - friezeDepth();
   const back = hz - P.column / 2;
@@ -37,8 +35,6 @@ function approach(platform, floor) {
   return [tilted, ...[-1, 1].flatMap((sign) => flight.map((item) => posed(item, { at: [sign * side, 0, 0] })))];
 }
 
-// base.tiers：柱腳夾杆石分三階往上收；lintels：每開間梁下一道白石額枋＋額枋上的白石板（見 docs/技術規範.md 第 9 節第 120 條）；沒設定照舊一塊方座。
-// base.slope：柱腳夾杆石改成一塊前後平滑斜面（見 docs/技術規範.md 第 9 節第 126 條）。
 function slopedFoot(x, height, z) {
   const B = G.base;
   const [grow, plinth] = B.plinth;
@@ -69,7 +65,6 @@ function lintel({ from, to, top }, index, z) {
 
 const gateRoof = (half, soffit, spec = G.roof) => tiledRoof({ ...spec, half, base: soffit - T.eave.drop, body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit, steps: G.roofSteps });
 
-// bracketBand：屋頂下深色斗栱帶；skirt：指定開間重簷，上層屋頂抬高 gap、原位置放一圈短簷（見 docs/技術規範.md 第 9 節第 137 條）；沒設定照舊。
 function bayTop({ from, to, top }, index, z) {
   const soffit = top + G.beam.height + (G.bracketBand?.height ?? 0);
   const centre = (from + to) / 2;
@@ -89,7 +84,6 @@ function gate(front) {
   return G.turn ? parts.map((item) => posed(item, { yaw: G.turn })) : parts;
 }
 
-// 見 docs/技術規範.md 第 9 節第 170 條。
 function hallRoof(fit, body, wallTop) {
   const turn = Boolean(P.roof.turn);
   const half = turn ? [fit.depth / 2, fit.width / 2] : [fit.width / 2, fit.depth / 2];
@@ -110,7 +104,6 @@ export function palace(fit) {
   const floor = P.platform.height;
   const top = floor + P.columnHeight;
   const wallTop = top + P.bracket;
-  // columnShares、entry、bracketSets、lintelPaint：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。沒設照舊。
   const xs = P.columnShares ? columnLines(body[0]) : steps(P.bays, -body[0], body[0]);
   const bays = xs.slice(1).map((to, index) => ({ from: xs[index], to }));
   const roof = hallRoof(fit, body, wallTop);

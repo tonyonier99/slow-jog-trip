@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 202 條「文華路照街景」。
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items);
 const run = (wall, from, to, out = 1) => list(at(wall + out, from), at(wall + out, to));

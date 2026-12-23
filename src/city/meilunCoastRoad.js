@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 163 條「193 縣道車道寬」。
 const point = (x, z) => Object.freeze([x, z]);
 
 const LINE = Object.freeze([point(350, -289.1), point(334.4, -273.1), point(313.7, -248.4), point(230.3, -158.2), point(-33.7, 125.6)]);

@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 198 條「看台」：座標是看台自己的（x 沿看台往東、y 高、z 往看台裡面，正面牆在 z 0），單位公尺，由 r33、r34、B72 三張照片聯合反推。
 const f = Object.freeze;
 const span = (from, to) => f([from, to]);
 
@@ -50,7 +49,6 @@ export const bays = () => between(FCU_STAND.base.pillars).map(([left, right], in
 export const rowTop = (row) => FCU_STAND.deck + (row + 1) * FCU_STAND.seats.riser;
 export const rowDepth = (row) => FCU_STAND.seats.front + row * FCU_STAND.seats.tread;
 
-// 觀眾只坐兩翼，讓開出入口與兩端（正中央那區階高不同）。
 export function seatSpans() {
   const { seats, half, vomitories, people } = FCU_STAND;
   return vomitories.at.flatMap((x) => {

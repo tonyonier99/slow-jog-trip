@@ -1,4 +1,3 @@
-// 單純的玻璃材質（場地建物的窗、門）也看得到實拍房間。見 docs/技術規範.md 第 9 節第 207、210 條。
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
 import { FACADE_NIGHT } from "./facadeNight.js";

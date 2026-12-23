@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條：四面的開間（橘磚窗下牆、窗、冷氣平台、外凸柱）與頂層外挑量體（數字在 eecsHallConfig.js）。
 import { QUALITY } from "../quality.js";
 import { EECS, EECS_COLORS } from "./eecsHallConfig.js";
 import { block, faceOf, pickOf, quads, rangeOf, shareOf } from "./eecsHallParts.js";
@@ -8,7 +7,6 @@ const S = EECS.storey;
 const B = EECS.box;
 const W = EECS.window;
 const PANES = QUALITY.id === "low" ? 1 : W.panes;
-// 東、西入口面離細節格中心太遠，走到門口也不會建，所以跟大樓一起畫（精緻版）。
 const ALWAYS = Object.freeze({ fullOnly: true });
 const FINE = Object.freeze({ fullOnly: true, fine: true });
 const BACK = -EECS.back;
@@ -17,10 +15,8 @@ const lowTone = pickOf(C.low);
 const highTone = pickOf(C.high);
 const sillOf = (storey) => S.sill + S.rise * storey;
 
-// 從一整排扣掉實牆與入口占的範圍。
 const cutRuns = (runs, [g0, g1]) => runs.flatMap(([a, b]) => [[a, Math.min(b, g0)], [Math.max(a, g1), b]].filter(([p, q]) => q - p > 0.05));
 
-// 每扇窗分幾片，相鄰兩片同色併一塊；窗框直條與下框只在精緻版畫。
 function paneSet(face, [s0, s1], [y0, y1], tone, seed) {
   if (y1 - y0 < W.least) return [];
   const count = Math.max(1, Math.round(((s1 - s0) * PANES) / EECS.south.bay));
@@ -84,7 +80,6 @@ export function bayWall(side, spec, { top, storeys = S.count, gaps = () => [], .
   return [...rows, ...foot, quads(columns(face, spec, top, options))];
 }
 
-// 頂層外挑量體的一面：上下實牆、窗縫、白色直鰭。
 function boxFace(side, corner, length, [y0, y1]) {
   const face = faceOf(side, corner);
   const [w0, w1] = B.window;

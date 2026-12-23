@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：丘逢甲紀念館南、北兩面的窗列（兩面共用同一種組成，尺寸在 qiuHallConfig.js）。
 import { QIU_COLORS as C, QIU_HALL as Q } from "./qiuHallConfig.js";
 import { coolerQuads, faceOf, fine, pair, pickFrom, placeOf, quad, range } from "./adminHallParts.js";
 
@@ -22,7 +21,6 @@ function glazing(face, span, [y0, y1], tints, salt) {
   return fine([...lights, ...uprights]);
 }
 
-// 一層裡連續幾個開間：玻璃、氣窗、窗下牆各一整條，直柱另外壓在上面。
 export function windowRow(face, run, sill, { tone, slab, tints }) {
   const span = spanOf(run);
   const { window: high, shade, transom, head, sill: lip } = Q.row;

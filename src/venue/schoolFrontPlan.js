@@ -7,7 +7,6 @@ import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FR
 import { corridorSolid, pergolaPosts } from "./coastPergola.js";
 import { PERGOLA, PLAZA_LAMP } from "./coastPergolaConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54 條。
 const circle = ([x, z], radius) => ({ x, z, radius });
 
 export function hallFrame({ at, toward }) {
@@ -22,7 +21,6 @@ const rectRing = (frame, [x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [
 
 export function hallSolids(hall) {
   const frame = hallFrame(hall);
-  // 見 docs/技術規範.md 第 9 節第 171 條「第三輪」：外框不是長方形的樓自己列碰撞圈（區域座標）。
   if (hall.solids) return hall.solids.map((ring) => ring.map((point) => toWorld(frame, point)));
   if (hall.kind !== "pool") return [rectRing(frame, [-(hall.front ?? 0), frame.length], [0, hall.depth])];
   return [hall.hall, hall.annex, hall.shed].map(({ x, z }) => rectRing(frame, x, z));
@@ -55,7 +53,6 @@ export const fenceStops = (fence) => fenceSegments(fence).flatMap((segment) => [
 export function hedgeRuns(venueId) {
   const school = schoolOf(venueId);
   if (!school) return [];
-  // 見 docs/技術規範.md 第 9 節第 171 條：單段圍牆設 hedge: false 就不種綠籬；沒設照種類決定。
   return school.fences.filter((fence) => !SCHOOL_FENCE.bare.includes(fence.kind) && fence.hedge !== false).map((fence) => {
     const inset = fenceDepth(fence) > 0 ? fenceDepth(fence) / 2 : SCHOOL_FENCE.hedge.inset;
     return fenceSegments(fence).map((segment) => shifted(segment, inset)).flatMap(([a, b], index) => (index === 0 ? [a, b] : [b]));
@@ -79,7 +76,6 @@ export function schoolSolids(venueId) {
   return school ? [...school.halls.flatMap(hallSolids), ...school.huts.map(hutRing), ...(school.corridors ?? []).map(corridorSolid)] : [];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（側門、入口雨遮圓柱、中庭大樹等補件的碰撞圓）。
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 function sideGateStops(venueId) {

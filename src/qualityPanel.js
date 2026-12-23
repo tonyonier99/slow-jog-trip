@@ -6,7 +6,6 @@ const CHOICES = Object.freeze([Object.freeze({ id: AUTO, label: "自動" }), ...
 
 const chosenNow = () => (AUTO_SOURCES.includes(QUALITY_SOURCE) ? AUTO : QUALITY.tier);
 
-// 網址上的畫質優先於存的選擇，所以換畫質時要一起拿掉，不然重新載入後沒有變。
 function reload() {
   const next = new URL(window.location.href);
   next.searchParams.delete(QUALITY_KEY);

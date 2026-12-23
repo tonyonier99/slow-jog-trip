@@ -2,7 +2,6 @@ import { beam, box, metricGrid } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { POOL_COAST } from "./poolCoastConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 171 條「第三輪：游泳館臨海岸路面」（H13：綠白長棚、棚下深色、拉網）。
 const mid = ([a, b]) => (a + b) / 2;
 
 function stations([from, to], every) {

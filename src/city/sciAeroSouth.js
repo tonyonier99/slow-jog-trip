@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：科學與航太館南面（清水框架、每層內退窗與欄板、鋼斜撐）與東南角、東西兩端。
 import { SCI, SCI_COLORS as C } from "./sciAeroConfig.js";
 import { faceOf, fine, pair, pickFrom, placeOf, range, steps, wallQuads } from "./adminHallParts.js";
 import { strutQuads } from "./sciAeroParts.js";
@@ -109,7 +108,6 @@ function corner() {
   ];
 }
 
-// 素面牆的每層水平施工縫與幾道直縫。
 export function jointQuads(face, [a, b], color = C.joint) {
   const { every, first, thick, uprights } = SCI.joints;
   const count = Math.floor((SCI.top - first) / every) + 1;

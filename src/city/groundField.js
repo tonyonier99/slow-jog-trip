@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72、78、92 條（地面高低；載入加速）。不引入 three，檢查與工具也能用。
 import { GROUND } from "./groundConfig.js";
 import { distanceToSegment, insideRing, openRing, ringCenter } from "./planMath.js";
 import { withGrades } from "./groundGrade.js";
@@ -63,7 +62,6 @@ function naturalHeights(grid, frame) {
   return heights;
 }
 
-// faces 寫 "none" 的邊（兩塊墊高地相接、不立牆）不算牆邊，那裡的格子照樣墊高，不留一道溝（見 docs/技術規範.md 第 9 節第 111 條）；沒給 faces 照舊。
 function ringDistance(x, z, ring, faces = []) {
   const edge = ring.reduce((best, point, index) => (faces[index] === "none" ? best : Math.min(best, distanceToSegment(x, z, point, ring[(index + 1) % ring.length]))), Infinity);
   return insideRing(x, z, ring) ? -edge : edge;
@@ -108,7 +106,6 @@ const fade = (distance, apron, blend) => {
   return 1 - t * t * (3 - 2 * t);
 };
 
-// pad.along（單位向量）：整平成沿這個方向的斜面（最小平方），橫向水平；沒設照舊整成一個高度。見 docs/技術規範.md 第 9 節第 150 條。
 function alongFit(pad, natural, frame) {
   const [ax, az] = pad.along;
   const within = ringTester(pad.ring);
@@ -124,7 +121,6 @@ function alongFit(pad, natural, frame) {
   return { at: (x, z) => h0 + tilt * (x * ax + z * az - p0), span };
 }
 
-// pad.inward：只在範圍內往邊緣淡出、範圍外完全不動（不吃進旁邊的路面）；沒設照舊往外淡出。見 docs/技術規範.md 第 9 節第 161 條。
 const inwardWeight = (depth, blend) => (depth >= blend ? 1 : fade(blend - depth, 0, blend));
 
 function settledPad(pad, natural, frame) {
@@ -176,7 +172,6 @@ function closestOnLine(x, z, line) {
   return { ...best, length: walked };
 }
 
-// ledge.ends（沿牆變高度）：見 docs/技術規範.md 第 9 節第 144 條。
 const riseNear = (rise, ends, x, z) => (ends ?? []).reduce((lift, end) => lift + (end.rise - lift) * fade(Math.hypot(x - end.at[0], z - end.at[1]), end.flat ?? 0, end.reach), rise);
 export const insetNear = (ends, x, z) => (ends ?? []).reduce((inset, end) => (end.inset !== undefined && Math.hypot(x - end.at[0], z - end.at[1]) < end.flat ? Math.min(inset, end.inset) : inset), GROUND.terraceWall.inset);
 
@@ -196,7 +191,6 @@ function pointAlong(line, along) {
 
 const lineLength = (line) => line.slice(1).reduce((sum, b, index) => sum + Math.hypot(b[0] - line[index][0], b[1] - line[index][1]), 0);
 
-// ledge.smooth（window 公尺、from 起算沿線距離、ramp 漸入公尺）：base 線上的地面高改用前後 window 公尺平均，牆頂成平順斜線；見 docs/技術規範.md 第 9 節第 165 條。沒設照舊。
 function baseHeight(ground, base, smooth) {
   const raw = (point) => gridHeight(ground, ...point);
   if (!smooth) return raw;

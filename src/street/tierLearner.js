@@ -2,7 +2,6 @@ import { LEARNING } from "../config.js";
 import { judgeTier, strained } from "../qualityJudge.js";
 import { keepLearned, learnedNow, QUALITY, QUALITY_SOURCE, QUALITY_TIERS, TOUCH_FIRST } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 13 節第 9 條：量到的結果只記住，下次開啟才換級。
 const AUTOMATIC = Object.freeze(["learned", "guess"]);
 const SOURCES = Object.freeze({ address: "網址指定", manual: "手動", learned: "自動", guess: "自動・還沒量過" });
 const labelOf = (id) => QUALITY_TIERS.find(({ tier }) => tier === id).label;

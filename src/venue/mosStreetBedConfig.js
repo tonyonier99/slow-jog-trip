@@ -1,4 +1,3 @@
-// 摩斯門門柱前的高花台、電桿、路燈桿（座標同 mosGateConfig.js；A17、A23 反推，見 docs/技術規範.md 第 9 節第 224 條「門柱前花台」）。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const spec = (value) => Object.freeze(value);

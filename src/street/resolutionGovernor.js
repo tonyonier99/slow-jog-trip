@@ -1,7 +1,6 @@
 import { POST } from "./streetConfig.js";
 import { easeStrain, STRAIN_STEPS } from "./strain.js";
 
-// 規則見 docs/技術規範.md 第 13 節第 10 條：先降解析度（level），再一階一階減負擔（load）；升回來順序相反。
 const RULES = POST.adaptive;
 const LAST_LEVEL = RULES.scales.length - 1;
 const MS_PER_SECOND = 1000;
@@ -67,7 +66,6 @@ function raised(state, nowMs) {
   return settled({ ...state, ...step, raisedAt: nowMs, why: "有餘裕，往回升" }, nowMs);
 }
 
-// 張數低但每張很快就畫完，是系統鎖住張數（例如低耗電模式），不是太慢。
 const locked = (fps, costMs) => costMs !== null && costMs < (RULES.idleShare * MS_PER_SECOND) / fps;
 
 function decided(before, nowMs, fps, costMs) {

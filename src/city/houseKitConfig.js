@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 67 條。
 const list = (...items) => Object.freeze(items);
 
 export const HOUSE_KIT = Object.freeze({
@@ -45,7 +44,6 @@ export const HOUSE_KIT = Object.freeze({
   salts: Object.freeze({ cageTone: 1201, hoodTone: 1202, coolerTone: 1203, solid: 1204, door: 1205, doorTone: 1206, canopy: 1207, canopyTone: 1208, meter: 1209, pipeTone: 1210, rust: 1211, raise: 1212 }),
 });
 
-// 見 docs/技術規範.md 第 9 節第 210 條：minerals 是粉刷、水泥類的格子；tiled 近看改用算出來的磁磚分割（圖集一格只有 128 像素）。
 export const KIT_LOOK = Object.freeze({
   minerals: list("paint", "concrete", "terrazzo", "stain"),
   tiled: Object.freeze({

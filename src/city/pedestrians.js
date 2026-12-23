@@ -24,7 +24,6 @@ function walkways(plan) {
   });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 115 條（CITY.pedestrianCrowd 沒設照 PEDESTRIANS）。
 const CROWD = Object.freeze({ ...PEDESTRIANS, ...(CITY.pedestrianCrowd ?? {}) });
 const waysAround = (ways, player) => ways.filter(({ a, b }) => distanceToSegment(player.x, player.z, a, b) <= CROWD.spawnFar);
 
@@ -62,8 +61,6 @@ function createWalker(character, group) {
   return { model, look, mixer, pace, route: null, owed: 0 };
 }
 
-// CITY.pedestrianShadow：這張圖路人投影只到多近（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEDESTRIANS。
-// CITY.pedestrianCount：這張圖各畫質的路人數（見 docs/技術規範.md 第 9 節第 111 條）；沒設定照 CROWD.count（第 115 條）。
 const WALKER_COUNT = Math.ceil((CITY.pedestrianCount?.[QUALITY.id] ?? CROWD.count) * QUALITY.walkers);
 const SHADOW = Object.freeze({ within: CITY.pedestrianShadow?.within ?? PEDESTRIANS.shadowWithin, behind: CITY.pedestrianShadow?.behind ?? PEDESTRIANS.shadowBehind });
 

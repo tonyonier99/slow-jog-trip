@@ -3,7 +3,6 @@ import { metricPlane } from "./chainLink.js";
 import { LANE_DISC, LANE_STOP, LANE_TIPS, LANE_WALLS } from "./southLaneConfig.js";
 import { barParts, baseParts, batterParts, outwardOf, postParts, postSpots } from "./outerWallParts.js";
 
-// 文華路96巷圍牆：柱、牆墩、鐵欄沿用外圈圍牆零件，加柱腳、欄頂外翻、圓牌。規則見 docs/技術規範.md 第 9 節第 203 條「圍牆」。
 export const segmentsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 export const lengthOf = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 export const yawOf = ([a, b]) => Math.atan2(-(b[1] - a[1]), b[0] - a[0]);

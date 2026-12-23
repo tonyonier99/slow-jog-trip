@@ -1,4 +1,3 @@
-// 擋土牆彩繪貼圖（上半張新興路北側大彩繪、下半張美崙山公園字牆）。使用者 2026-12-21 裁決「彩繪給你去畫」，是圖像不用程式畫的例外：見 docs/技術規範.md 第 9 節第 140 條。
 import * as THREE from "three";
 
 const TURN = Math.PI * 2;
@@ -64,7 +63,6 @@ function paintBlotches(context, f, blotch, random) {
   }
 }
 
-// 人物側影：長髮、及地長袍、一條飄帶；在牆高比例座標（橫向已換成同比例）裡畫。
 function paintFigure(context, f, figure) {
   const unit = figure.height * f.perH;
   context.save();

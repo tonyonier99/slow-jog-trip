@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條：忠勤樓北側長條樓（西棟、中段、圓弧、東棟、東側兩層）；數字在 zhongqinConfig.js。
 import { ZQ, ZQ_COLORS, ZQ_ROWS } from "./zhongqinConfig.js";
 import { box, chance, cooler, coolerFan, cross, darkWindow, faceOf, group, lid, officeWindow, onFace, pair, pane, parapet, pick, sloped, wallWith } from "./zhongqinParts.js";
 

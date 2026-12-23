@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 190 條「開間」：四面牆的直柱、窗下牆、窗、細遮陽板、氣窗、五樓板帶與退縮的一樓（數字在 engHallConfig.js）。
 import { QUALITY } from "../quality.js";
 import { ENG, ENG_COLORS } from "./engHallConfig.js";
 import { faceOf, pickOf, quads, rangeOf, shareOf } from "./engHallParts.js";
@@ -15,7 +14,6 @@ const SOLID = Object.freeze({ slats: C.slatBack, plain: C.spandrel });
 
 const raise = (base, [a, b]) => [a + base, b + base];
 
-// 把相連、沒有特殊做法的開間併成一長條，水平構件整條畫。
 function runsOf(count, skip) {
   return rangeOf(count).reduce((runs, bay) => {
     if (skip(bay)) return runs;

@@ -5,7 +5,6 @@ import { ribbon } from "./westParts.js";
 import { FINE, cheek, cooler, grille, lengthOf, lid, niche, onWall, pane, rod, sign, signBox, solid, tube, wallWith, wide, windowIn } from "./cornerKit.js";
 import * as C from "./cornerShopConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「北側街角」。
 const TILE = "cornerTile";
 const { west, bend, east, north, back } = C.CORNER_RING;
 const SIDE = lengthOf(bend, east);
@@ -62,7 +61,6 @@ function roofPieces() {
   ];
 }
 
-// 沿轉角繞一圈的帶子（簷板、條紋燈箱）；由東往西，凸出的方向朝馬路。
 function bandAround(look, { from, y, out }, { lip = 0 } = {}) {
   const path = [east, bend, [west[0] + from, west[1]]];
   return [

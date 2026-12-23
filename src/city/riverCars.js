@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 56 條。
 import { CARS, CITY } from "./cityConfig.js";
 import { bumpers } from "./parkedCars.js";
 import { hash } from "./planMath.js";

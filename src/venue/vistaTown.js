@@ -7,7 +7,6 @@ import { createTownBuffers, pushApron, pushBays, pushFence, pushGround, pushLot,
 import { townPlan } from "./vistaTownPlan.js";
 import { glsl } from "./vistaGlsl.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 215 條「天際線」。
 const f = glsl;
 const v3 = (values) => `vec3(${values.map(f).join(", ")})`;
 const LAYER_COUNT = Object.keys(TOWN_LAYERS).length;
@@ -15,7 +14,6 @@ const { fold, haze, night, leaves: crown, weeds } = TOWN;
 
 const VERTEX_HEAD = "attribute vec4 aTile;\nattribute float aCard;\nvarying vec4 vTown;\nvarying vec3 vTownAt;";
 
-// 樹片永遠面向鏡頭；fold.from 以外的東西往鏡頭方向收，畫面位置不變。
 const VERTEX_PLACE = `
 {
   vec3 townWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -68,7 +66,6 @@ const FRAGMENT_COLOR = `
   diffuseColor.rgb = seen.rgb * vColor * ${f(TOWN.tint.scale)};
 }`;
 
-// 樹冠當成一顆朝鏡頭鼓起來的球來受光，葉叢深淺再拉開一點。
 const FRAGMENT_CROWN = `
 if (townTree > 0.5) {
   vec2 ball = (fract(vTown.xy * 2.0) - vec2(0.5, 0.6)) * vec2(1.7, 1.9);
@@ -79,7 +76,6 @@ if (townTree > 0.5) {
   normal = normalize(vec3(ball.x * vTown.w, ball.y + ${f(crown.lift)}, ${f(crown.face)}));
 }`;
 
-// 粗糙的牆面、地面、樹葉不反天空的白光。
 const FRAGMENT_MATTE = `
 material.specularColor *= 0.15;
 material.specularF90 *= 0.15;`;

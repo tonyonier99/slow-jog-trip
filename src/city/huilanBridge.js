@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 46 條（洄瀾橋：吊橋、白色門架、紅色主纜與吊索、白欄杆紅底、船身側板）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createDetailBuffers, detailMesh, pushPanel, pushSolidBox } from "./detailBuffers.js";

@@ -9,7 +9,6 @@ import { QUALITY } from "../quality.js";
 const FINE = QUALITY.id !== "low";
 const fine = (pieces) => (FINE ? pieces : []);
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（欄架、垃圾桶、水龍頭、圍網）。
 const SIDES = Object.freeze([-1, 1]);
 const spread = (count, length) => Array.from({ length: count }, (_, index) => -length / 2 + (length * index) / (count - 1));
 

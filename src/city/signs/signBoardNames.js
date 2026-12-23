@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（招牌內容：店名全是虛構的，電話不可能打得通）。
 const list = (...items) => Object.freeze(items);
 const art = (value) => Object.freeze(value);
 const TEL = "TEL 0123-4567";

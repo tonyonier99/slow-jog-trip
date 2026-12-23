@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 57 條（位置與樹形）與第 213 條（掃描葉面的羽葉）。
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { COCONUT_PALM, PALM_ROWS } from "./palmConfig.js";
@@ -7,13 +6,11 @@ import { PALM_ATLAS } from "./palmLeafConfig.js";
 import { bootInto, trunkInto, trunkRadius, trunkShares } from "./fanBark.js";
 import { DOWN, GOLDEN, RAD, TAU, add, between, createSink, grid, mix, tube, unit } from "./palmShapes.js";
 
-// 貼圖座標離格邊留一點，才不會取到隔壁。
 const ROOT_INSET = 0.0006;
 const EDGE = 0.002;
 const styleOf = (base) => COCONUT_PALM.styles[base[3]] ?? null;
 const inZone = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 
-// 規則見 docs/技術規範.md 第 9 節第 109 條（PALM_ROWS 該場地有 trunk 就改椰子樹幹高度與傾斜，沒設照舊）；trunkZones 見第 173 條。
 function trunkSpec(base) {
   const style = styleOf(base);
   if (style) return { ...COCONUT_PALM.trunk, ...style.trunk };
@@ -37,7 +34,6 @@ function axisOf(base, seed, spec) {
 
 const stemUv = (dry, length) => (around, ring) => [between(PALM_ATLAS.stem.u, around), between(PALM_ATLAS.stem[dry ? "dry" : "green"], ring / length)];
 
-// 冠莖：大王椰子樹幹頂端那段光滑的綠色葉鞘，往上收細。
 function shaftInto(sink, top, { length, radius, tint }, topRadius, sides) {
   const shares = [0, 0.18, 0.6, 1];
   const axis = shares.map((share) => add(top, [0, length, 0], share));
@@ -76,16 +72,13 @@ function frondFrame(index, count, seed, crown) {
   return { along, share, side: [-Math.sin(azimuth), 0, Math.cos(azimuth)] };
 }
 
-// 見 docs/技術規範.md 第 9 節第 94 條：crown.leaf 讓每片葉的寬度、扭轉、枯葉不同；沒設定照舊。
 function leafShape(leaf, salt, share) {
   if (!leaf) return { width: 1, twist: 0, dead: false };
   return { width: between(leaf.width, hash(salt, 31)), twist: between(leaf.twistDeg, hash(salt, 32)) * RAD, dead: share >= leaf.dead.from && hash(salt, 36) < leaf.dead.share };
 }
 
-// 葉軸：往外伸、尖端越來越垂。
 const spineOf = (top, frame, length, droop) => (share) => add(add(top, frame.along, length * share), DOWN, droop * length * share * share);
 
-// 半邊小葉：貼著葉軸微微上揚、往外彎下去；planes 有幾個角度就疊幾層（大王椰子的小葉朝好幾個方向長）。
 function halfBlade(sink, spine, look) {
   const { sign, frame, half, raise, crown, tint, dead } = look;
   const { green, dry } = PALM_ATLAS.frond;
@@ -116,7 +109,6 @@ function oneFrond(sink, top, frame, crown, salt) {
   tube(sink, axis, axis.map((_, ring) => crown.rachis * (1 - 0.88 * (ring / crown.rachisRings))), { sides: 3, uvAt: stemUv(shape.dead, crown.rachisRings), tintAt: () => tint.map((channel, at) => channel * crown.rachisTint[at]) });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 91、94 條（PALM_ROWS 該場地有 crownVary 才讓每棵樹冠不同、leaf 才讓每片葉不同，沒設定照舊）。
 function variedCrown(crown, seed) {
   const vary = PALM_ROWS[CITY.venue]?.crownVary;
   if (!vary) return crown;

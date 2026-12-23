@@ -1,7 +1,6 @@
 import { beam, box, post, posed } from "../city/landmarkParts.js";
 import { EAST_KIOSK } from "./eastRingConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 204 條「警衛亭」：八角攢尖頂。
 const FULL_TURN = Math.PI * 2;
 const { sides } = EAST_KIOSK;
 const HALF_SIDE = Math.PI / sides;

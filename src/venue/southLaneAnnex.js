@@ -1,7 +1,6 @@
 import { beam, box, disc, posed } from "../city/landmarkParts.js";
 import { ANNEX, ANNEX_FENCE, ANNEX_STAIR, STEEL_STAIR, laneFrame } from "./southLaneConfig.js";
 
-// 停車棚西邊那棟兩層樓的背面、西側外掛鋼梯與黑色直條圍欄。規則見 docs/技術規範.md 第 9 節第 203 條「西段樓背面」。
 const range = (count) => Array.from({ length: count }, (_, index) => index);
 
 function windowParts([u, wide], [low, high], pane) {

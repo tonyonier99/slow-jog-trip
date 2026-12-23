@@ -3,10 +3,8 @@ import { QUALITY } from "../quality.js";
 import { LIBRARY_BLOCK } from "./schoolBlocksConfig.js";
 import { faceBox, facesOf, framedWindow, stations } from "./schoolFaces.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 88、99 條。
 const storeyLows = (from = 0) => Array.from({ length: LIBRARY_BLOCK.storeys - from }, (_, index) => (index + from) * LIBRARY_BLOCK.storey + LIBRARY_BLOCK.window.sill);
 
-// 見 docs/技術規範.md 第 9 節第 169 條「圖資大樓」：設了 shade 就在每扇窗上方加一片水平遮陽板，沒設照舊。
 function shadeOver(face, [u, low], base) {
   const { window, shade } = LIBRARY_BLOCK;
   if (!shade) return [];
@@ -26,7 +24,6 @@ function longColumns(length, skip) {
   return stations(longInset, length - longInset, longEvery).filter((u) => !skip || u + window.width / 2 < skip[0] || u - window.width / 2 > skip[1]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：圖資大樓」：緩坡四坡頂加薄出簷。
 function roofPieces(length, depth) {
   const { wall, roof } = LIBRARY_BLOCK;
   const { out, fascia, rise, soffit } = roof;
@@ -57,7 +54,6 @@ function stairPieces() {
   ];
 }
 
-// 臨路面樓梯間東北那段：每層一條玻璃帶，前面一排直立遮陽板與樓板線。
 function finPieces(face, length) {
   const { fins, storeys, storey, wall } = LIBRARY_BLOCK;
   const to = length - 0.6;
@@ -71,7 +67,6 @@ function finPieces(face, length) {
 
 const jointPieces = (face, spans) => spans.flatMap((span) => LIBRARY_BLOCK.joints.levels.map((y) => faceBox(LIBRARY_BLOCK.joints.material, face, span, [y, y + LIBRARY_BLOCK.joints.height], [0, LIBRARY_BLOCK.joints.out])));
 
-// 一樓入口（原本一片深色板）見 docs/技術規範.md 第 9 節第 99 條。
 function entrancePieces(face) {
   const { pilotis, entrance } = LIBRARY_BLOCK;
   const { wall, doors, lites, transom } = entrance;
@@ -96,8 +91,6 @@ function bayPieces(face) {
   ];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（長向立面每兩列窗之間一道紅磚壁柱）。
-// 第 169 條「圖資大樓」：piers 設 null 就不加壁柱。
 function brickPiers(face, columns) {
   if (!LIBRARY_BLOCK.piers) return [];
   const { everyOther, width, out } = LIBRARY_BLOCK.piers;

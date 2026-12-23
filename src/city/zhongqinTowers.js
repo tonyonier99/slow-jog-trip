@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條：忠勤樓西側樓梯塔、兩座高塔、南端兩座七層角塔；數字在 zhongqinConfig.js。
 import { ZQ, ZQ_COLORS } from "./zhongqinConfig.js";
 import { box, cross, darkWindow, faceOf, group, lid, officeWindow, onFace, pair, pane, parapet, wallWith } from "./zhongqinParts.js";
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 104 條「立面分面與場地陰影分塊」：城市設了 kitSplit 時，含 names 列的棟、三角形數超過門檻的立面網格依朝向（再依水平位置每 chunk 公尺一格）拆成幾塊，讓背對鏡頭的那幾面能被視錐剔除；沒設照舊一整塊。
 import * as THREE from "three";
 
 function facingOf(normal, index) {

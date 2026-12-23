@@ -5,7 +5,6 @@ import { groundAt } from "./groundHeight.js";
 import { HILL_LAMP_LIGHT } from "./hillLampConfig.js";
 import { part, placeInstances } from "./instances.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 219 條。
 const { arm, head, within, pole: POLE, garden: GARDEN } = HILL_LAMP_LIGHT;
 
 function footOn([ax, az], [bx, bz], x, z) {
@@ -29,7 +28,6 @@ const poleGlow = ({ x, z, yaw, share }) => {
   const y = arm.height + arm.rise - head.drop + groundAt(x, z) - groundAt(hx, hz);
   return { x: hx, z: hz, y, share, heads: [{ x: hx, y, z: hz, yaw }] };
 };
-// 夜晚亮的燈罩比平常的燈罩略小一圈，四角露出來。
 const lensOf = ({ radius, height }) => [radius * 2, height, radius * 2].map((length, axis) => (length * GARDEN.lens) / CITY_LIGHTS.lens.size[axis]);
 const gardenGlow = ({ at: [x, z], height, head: shade }) => {
   const y = height - shade.capHeight - shade.height / 2;

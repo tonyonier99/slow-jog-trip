@@ -1,4 +1,3 @@
-// 西門方尖碑、警衛亭與碑北側柵門的尺寸。見 docs/技術規範.md 第 9 節第 205 條「方尖碑」「警衛亭」。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (low, high) => Object.freeze([low, high]);
 const ring = (...points) => Object.freeze(points.map(([s, t]) => at(s, t)));
@@ -16,7 +15,6 @@ export const stadium = ([x0, x1], [z0, z1]) => {
 
 export const WEST_PYLON = Object.freeze({
   look: "westGranite",
-  // 西面外框 [z, y]：照 A01、A02、A08 三張反推。
   outline: ring([226.9, 0], [226.6, 19.15], [225.16, 19.2], [223.45, 6.0], [222.4, 5.2], [220.4, 4.55], [220.4, 0]),
   high: 19.2,
   west: pair(-270.6, -270.05),

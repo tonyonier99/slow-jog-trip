@@ -2,7 +2,6 @@ import { box } from "../city/landmarkParts.js";
 import { letterPlate } from "./campusGroundsParts.js";
 import { PARKING_GATE } from "./campusGroundsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 76 條（體育館地下停車場入口）。
 function sideWalls() {
   const { width, length, wall, opening } = PARKING_GATE;
   return [-1, 1].map((side) => box("concrete", [wall.thick, wall.height, length], [side * (width / 2 + wall.thick / 2), 0, opening.proud + length / 2]));

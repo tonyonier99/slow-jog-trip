@@ -107,7 +107,6 @@ function pillarCorners({ mid, normal, a, b, length }, levels, slide) {
 const FLAT = Object.freeze({ lit: 0.7 });
 const covered = (building, edge) => generalHouse(building) || Boolean(MARKET_LOOK?.streets.includes(edge.street));
 
-// 見 docs/技術規範.md 第 9 節第 201 條：有零件組的城市，一般房子與夜市街由各自的招牌負責，這裡只補剩下的店面。
 function buildSheetSigns(buildings) {
   const { texture, cells } = signSheet();
   const panels = createSignPanels();

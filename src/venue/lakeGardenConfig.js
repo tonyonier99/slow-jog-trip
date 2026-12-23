@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 192 條「草坡」「日式庭園」：位置由 B75、B76 反推；地面高度與畫出來的坡面同一份數字。
 const f = Object.freeze;
 const list = (...items) => f(items.map((item) => f(item)));
 const at = (x, z) => f([x, z]);

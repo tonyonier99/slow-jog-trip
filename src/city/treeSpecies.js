@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 218 條「哪裡種哪一種」：照照片把某幾段的樹換成另一種樹形，位置與株數不動；size、squash 是換過去要乘的倍率，樹高冠幅才跟原本差不多。
 import { ACTIVE_CITY } from "./cityConfig.js";
 import { hash } from "./planMath.js";
 

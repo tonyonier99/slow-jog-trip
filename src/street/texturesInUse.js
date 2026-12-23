@@ -1,4 +1,3 @@
-// 場景裡的材質真的用到哪些貼圖（含著色程式自己加的）：規則見 docs/技術規範.md 第 9 節第 223 條。
 const valuesOf = (uniforms) => Object.values(uniforms ?? {}).map((uniform) => uniform?.value);
 
 function valuesIn(material, renderer) {

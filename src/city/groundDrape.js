@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條：平面網格要跟著地面起伏，三角形太大處切細（只切需要切的地方）。
 import * as THREE from "three";
 import { GROUND } from "./groundConfig.js";
 import { surfaceAt } from "./groundHeight.js";

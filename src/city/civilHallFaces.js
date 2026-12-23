@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪」：土木水利館各面（壁柱、窗下牆、窗帶、頂樓外挑量體、平屋簷）；數字在 civilHallFaceConfig.js。
 import { CIVIL_ANNEX, CIVIL_ANNEX_WINDOW, CIVIL_COLORS, CIVIL_FACES, CIVIL_SUN_STEP } from "./civilHallFaceConfig.js";
 import { box, colsFor, faceOf, merge, onFace, pair, pane, pickFrom } from "./xuesiHallParts.js";
 
@@ -19,7 +18,6 @@ function baysOf({ span, columns }) {
 
 const tonesAt = (storey) => (storey === F.storeys.length - 1 ? CIVIL_COLORS.shade : CIVIL_COLORS.glass);
 
-// 一格窗：每片玻璃一塊、中間直框、一道橫框；四周由窗下牆、過梁、壁柱收邊，不另外畫。
 function sash(face, [a, b], [y0, y1], { pitch, tones, frame, salt, plain }) {
   const { bar, transom } = F.window;
   const cols = colsFor([a, b], pitch);
@@ -40,7 +38,6 @@ function windows(spec, face) {
 
 const pointOn = (face) => (s, y, depth) => (face.axis === "x" ? [face.at + face.sign * depth, y, s] : [s, y, face.at + face.sign * depth]);
 
-// 橫帶只畫從地面看得到的面：正面，加上底面（lip −1）或頂面（lip 1）。
 function strip(face, [a, b], [y0, y1], [d0, d1], color, lip) {
   const at = pointOn(face);
   const y = lip > 0 ? y1 : y0;
@@ -59,7 +56,6 @@ function bands(spec, face) {
   ];
 }
 
-// 壁柱只畫正面與兩個側面。
 function columnsOf(spec, face) {
   const half = F.column / 2;
   const at = pointOn(face);

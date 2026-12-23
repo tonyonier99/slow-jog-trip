@@ -2,7 +2,6 @@ import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
 import { BLEACHER, LIDE } from "./fieldYardConfig.js";
 import { paintKey } from "./venueMaterials.js";
 
-// 見 docs/技術規範.md 第 9 節第 198 條「立德中心」「小看台」。
 const mid = ([a, b]) => (a + b) / 2;
 const lookOf = (name) => {
   const look = LIDE.looks[name];
@@ -80,7 +79,6 @@ function bleacherBack({ length, rows, tread, riser, railed }) {
   ];
 }
 
-// 座位面向 +z，越後面越高。
 export function bleacherPieces(item) {
   const { plank, foot, look } = BLEACHER;
   const planks = Array.from({ length: item.rows }, (_, row) => [(row + 1) * item.riser, -row * item.tread]).flatMap(([y, z]) => [

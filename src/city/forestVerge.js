@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 75、87 條：山上小路的路肩鋪一條落葉與青苔（路面邊緣稀、往外漸密），只有設定了 CITY.verge 的地點。高度是絕對值（GROUND_FIXED）。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { ROADS } from "./cityConfig.js";
@@ -13,19 +12,15 @@ function skipped(x, z, config) {
   return !insideRing(x, z, config.area) || config.skipNear.some(({ at, radius }) => Math.hypot(x - at[0], z - at[1]) < radius);
 }
 
-// three.js 影子的法線偏移照頂點法線走，三角形朝下會往地底取樣而整片變黑；彎道內側折回的四邊形不畫（見 docs/技術規範.md 第 9 節第 87 條）。
 const upward = ([a, b, c]) => (b.at[2] - a.at[2]) * (c.at[0] - a.at[0]) - (b.at[0] - a.at[0]) * (c.at[2] - a.at[2]) > 0;
 const folded = (piece, far) => (piece.b[0] - piece.a[0]) * (far.b[0] - far.a[0]) + (piece.b[1] - piece.a[1]) * (far.b[1] - far.a[1]) <= 0;
 
-// config.overRoads：路肩片落在別條路面上就不畫；config.taper：一段路肩的頭尾那片外緣收成 0，讓雜訊把端點咬碎、不留直角（見 docs/技術規範.md 第 9 節第 96 條）。
 function onOtherRoad([x, z], others) {
   return others.some((other) => other.line.some((point, index) => index > 0 && distanceToSegment(x, z, other.line[index - 1], point) < other.half));
 }
 
-// config.selfCross：急彎內側那片的中點落在同一條路另一段的路面上就不畫（見 docs/技術規範.md 第 9 節第 106 條）。
 const centreOf = (piece, far) => [(piece.mid[0] + far.mid[0]) / 2, (piece.mid[1] + far.mid[1]) / 2];
 
-// config.fixtures：護欄、花台跟路之間不鋪路肩片（會從牆面穿出來）；見 docs/技術規範.md 第 9 節第 217 條，沒設照舊。
 function keptPieces(road, side, config, others) {
   const half = (road.width ?? ROADS[road.class].width) / 2;
   const inner = offsetPieces(road.line, side * (half - config.inner), config.step);
@@ -57,7 +52,6 @@ function sideBand(road, side, config, out, others) {
   });
 }
 
-// config.gravel：路肩靠路面那一側撒碎石（另一張貼圖），一段一段不連續（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照舊。
 function gravelGlsl(config) {
   const G = config.gravel;
   if (!G) return "";
@@ -65,7 +59,6 @@ function gravelGlsl(config) {
   return `\nfloat vergeGrit = (1.0 - smoothstep(${f(G.reach[0])}, ${f(G.reach[1])}, vVerge + (vergeNoise(vVergeAt * ${f(G.rag)}) - 0.5) * 0.3)) * smoothstep(${f(G.from)}, ${f(G.from + 0.2)}, vergeNoise(vVergeAt * ${f(G.patch)} + 31.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, texture2D(vergeGravel, vVergeAt / ${f(G.tile)}).rgb * vec3(${tint}), vergeGrit * ${f(G.share)});`;
 }
 
-// config.feather：外緣也用雜訊咬碎，不留筆直的硬邊（見 docs/技術規範.md 第 9 節第 217 條）；沒設照舊只有內緣。
 function vergeMaterial(maps, config, gravel) {
   const n = config.noise;
   const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, color: config.tint, roughness: config.roughness, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });

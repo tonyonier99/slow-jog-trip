@@ -1,7 +1,6 @@
 import { beam, box, post } from "../city/landmarkParts.js";
 import { EAST_RING } from "./eastRingConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 204 條。
 const segmentsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 const lengthOf = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const along = ([a, b], share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];

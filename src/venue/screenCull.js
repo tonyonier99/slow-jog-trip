@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { SCREEN_CULL } from "./venueConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 77 條（場地裡固定不動的網格整個躲在體育館後面就不畫）。
 const box = new THREE.Box3();
 
 function outlineOf(mesh) {

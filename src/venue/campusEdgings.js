@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 145 條「地面收邊」：草地緣石、方形樹穴、排水溝蓋、伸縮縫（都是場地零件，跟著場地合併網格）。
 import { beam, box, piece, posed } from "../city/landmarkParts.js";
 import { metricShape } from "./courtSurface.js";
 import { EDGING } from "./campusEdgingConfig.js";

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 181 條（學思樓東面大台階專屬建模：位置照 OpenStreetMap「學思樓室外梯」外框，級數與高度照 B19 反推）。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 

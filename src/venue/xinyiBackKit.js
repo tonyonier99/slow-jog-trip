@@ -5,14 +5,12 @@ import { QUALITY } from "../quality.js";
 import { faceOn, gapsOf } from "./laneHomes.js";
 import { PANES, STRIPES } from "./xinyiBackConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 226 條「民權八街校園側」。
 export const LOW = QUALITY.id === "low";
 export const mid = ([a, b]) => (a + b) / 2;
 export const size = ([a, b]) => b - a;
 export const block = (material, x, y, z) => box(material, [size(x), size(y), size(z)], [mid(x), y[0], mid(z)]);
 export { faceOn, gapsOf };
 
-// 頂點明暗：依高度從 low 漸變到 high，給 schoolPaint.js 的 shade 用。
 export function shaded(item, low, high) {
   const geometry = item.geometry.clone();
   const position = geometry.getAttribute("position");
@@ -25,7 +23,6 @@ export function shaded(item, low, high) {
 
 const toneAt = (seed) => STRIPES.tone[0] + size(STRIPES.tone) * hash(Math.round(seed * 31), STRIPES.salt);
 
-// 直條洗石子牆：一條一片，條與條之間一道深縫。
 export function striped(face, [a, b], y, { t = 0, material = "xyStone", dirty = true } = {}) {
   const { pitch, groove, proud, dirt, foot } = STRIPES;
   if (LOW) return [face.pane(material, [a, b], y, t)];
@@ -41,7 +38,6 @@ export function striped(face, [a, b], y, { t = 0, material = "xyStone", dirty = 
   }).flat();
 }
 
-// 有洞的直條牆：洞以外照常一條一條，洞上下分開鋪。
 export function stripedAround(face, whole, y, holes, windowY, options) {
   const bands = gapsOf(y, [windowY]).flatMap((part) => striped(face, whole, part, options));
   return [...bands, ...gapsOf(whole, holes).flatMap((part) => striped(face, part, windowY, options))];
@@ -63,7 +59,6 @@ export function reveal(face, material, [a, b], y, [deep, front]) {
 
 export const shadedFlat = (item, tone) => shaded(item, tone, tone);
 
-// 內凹窗：玻璃在最裡面，四邊往裡折。
 export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0 }) {
   const back = t - deep;
   if (LOW) return [face.pane("glassHotelDark", hole, y, t + PANES.proud)];

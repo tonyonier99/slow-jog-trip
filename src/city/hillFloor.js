@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 84、87 條：山上林下與路邊地表（有 CITY.groundCover 或區域設了 floor 的地點；目前只有 meilunshan）不是一片平綠：落葉土為底，用世界座標雜訊混進裸土、雜草叢與暗色草根，近處加一點凹凸。只改著色，不加三角形。
 import * as THREE from "three";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { bumpGlsl, v3, WEATHER_PARS } from "./hillWeather.js";
@@ -9,7 +8,6 @@ const sampler = (name) => `floor${name[0].toUpperCase()}${name.slice(1)}`;
 
 const mixed = (layer, spec) => `texture2D(${sampler(layer)}, p / ${f(spec.tile)}).rgb * 0.6 + texture2D(${sampler(layer)}, p / ${f(spec.tile * spec.far)} + 0.37).rgb * 0.4`;
 
-// spec.patchy：見 docs/技術規範.md 第 9 節第 87 條。
 function patchy(F) {
   const P = F.patchy;
   if (!P) return "";
@@ -46,7 +44,6 @@ function body(F) {
 }`;
 }
 
-// spec.own：見 docs/技術規範.md 第 9 節第 214 條「第二輪：地面著色共用」（數字寫死在著色程式裡，同一張地圖有兩種 floor 時快取鍵要帶設定；沒設照舊共用）。
 const floorKey = (spec) => (spec.own ? `hill-floor:${JSON.stringify(spec)}` : "hill-floor");
 
 export function withHillFloor(material, spec, textures) {
@@ -67,7 +64,6 @@ export function hillFloorCover(spec, textures) {
   return { material, tile: spec.leaves.tile };
 }
 
-// spec.checker：兩色方格，沿 angle 轉正（見 docs/技術規範.md 第 9 節第 120 條）；沒設定不加這段。
 function checker(S) {
   const C = S.checker;
   if (!C) return "";
@@ -101,7 +97,6 @@ function slabBody(S) {
 }`;
 }
 
-// 水泥廣場、停車場：切割縫、每塊深淺、水漬油污、縫裡長草。數字寫死在著色程式裡，所以快取鍵要帶上設定，兩種石板才不會共用同一份程式（見 docs/技術規範.md 第 9 節第 98 條）。
 export function withHillSlab(material, spec) {
   return extendShader(material, `hill-slab:${JSON.stringify(spec)}`, (shader) => {
     shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "varying vec2 vFloorXZ;"), "#include <begin_vertex>", "vFloorXZ = (modelMatrix * vec4(transformed, 1.0)).xz;");

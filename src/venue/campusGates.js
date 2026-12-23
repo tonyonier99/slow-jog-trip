@@ -40,13 +40,11 @@ import { southLanePieces, southLanePoints } from "./southLane.js";
 import { SOUTH_SHADELESS } from "./southLaneConfig.js";
 import { drainPieces, edgingPieces, edgingPoints, jointPieces, pitPieces } from "./campusEdgings.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 35、37、43 條。
 const set = (pieces, { at, yaw }) => pieces.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 const SHADELESS = Object.freeze([...GATE_SHADELESS, ...GROUND_SHADELESS, ...WALL_SHADELESS, ...WEST_SHADELESS, ...CORNER_SHADELESS, ...EAST_SHADELESS, ...NORTH_SHADELESS, ...SOUTH_SHADELESS]);
 
 const pylonShift = () => (((PYLON.base[0] - PYLON.top[0]) / 2) * (PYLON.lean ?? 0));
 
-// 見 docs/技術規範.md 第 9 節第 172 條「方尖碑」。
 function leaned(item, from, height, shift) {
   if (!shift) return item;
   const geometry = item.geometry.clone();
@@ -122,7 +120,6 @@ export function drumPieces() {
 
 function boothFrames(width, depth, style) {
   const { base, glass, frame, pane, transom } = style;
-  // 見 docs/技術規範.md 第 9 節第 182 條「西門警衛亭」。
   const look = style.frameLook ?? "metal";
   const run = (length) => {
     const count = Math.max(1, Math.round(length / pane));

@@ -1,4 +1,3 @@
-// 灌木上的花：在指定線旁的灌木外表撒一簇簇小花卡（兩片交叉），整張圖併成一次繪製、高度是絕對值（GROUND_FIXED）；只有設定了 CITY.flowerSpray 的地點（見 docs/技術規範.md 第 9 節第 106 條）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";
@@ -55,7 +54,6 @@ export function buildFlowerSpray(spec, shrubs, report) {
   return group;
 }
 
-// spec.hideBeyond：鏡頭離花叢中心超過這麼多公尺就整片不畫（見 docs/技術規範.md 第 9 節第 116 條）；沒設定一律畫。
 function fadedOut(mesh, beyond) {
   if (!beyond) return mesh;
   mesh.geometry.computeBoundingSphere();

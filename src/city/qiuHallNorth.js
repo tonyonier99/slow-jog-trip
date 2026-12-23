@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：丘逢甲紀念館北面（直柱托住懸挑的頂層、三開間門廊、台階斜欄）。
 import { QIU_COLORS as C, QIU_HALL as Q } from "./qiuHallConfig.js";
 import { boxQuads, fine, pair, pickFrom, quad, range, steps } from "./adminHallParts.js";
 import { coolerSet, finAt, finQuads, pipeQuads, QIU_FACES, QIU_PLACE as P, windowRow } from "./qiuHallFaces.js";
@@ -16,7 +15,6 @@ function rows() {
   return Q.sills.flatMap((sill, row) => (row < 2 ? [[0, first - 1], [last + 1, Q.bays - 1]] : [[0, Q.bays - 1]]).flatMap((run) => windowRow(FACE, run, sill, spec)));
 }
 
-// 直柱上端往外彎，接住懸挑的頂層。
 function brackets() {
   const { width } = Q.north.fin;
   return range(Q.bays + 1).map(finAt).flatMap((s) => steps(K.curve).flatMap(([[y0, t0], [y1, t1]]) => {
@@ -57,7 +55,6 @@ function porch() {
   ];
 }
 
-// 上段台階兩側跟著坡度往下的淺色斜欄。
 function stairRails() {
   const { at, from: [t0, y0], to: [t1, y1], high, thick } = Q.stairRail;
   return at.map((offset) => CENTRE + offset).flatMap((s) => {

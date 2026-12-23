@@ -3,7 +3,6 @@ import { FINE, GYM_BULGE as B, GYM_LOOKS, GYM_ROOF, GYM_WEST as V } from "./gymH
 import { roofHeight } from "./gymRoof.js";
 import { band, bar, cuts, fan, lerp, lines, offset, rail, range, ribbon, stripes } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「西面」「西南弧形格柵」。
 const front = ([north, south], x) => [[x, north], [x, south]];
 
 function cornerGlass() {
@@ -30,7 +29,6 @@ function undercroft(path) {
   ];
 }
 
-// 一格格的鋼欄杆：立柱、四道橫桿、頂上扶手。
 function balustrade(path, [low, high]) {
   const { every, post: size, bars, bar: thick } = V.railing;
   const tall = high - low;

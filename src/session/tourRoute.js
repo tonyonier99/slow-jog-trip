@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 62 條。
 const wrapAngle = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const yawToward = (from, to) => Math.atan2(-(to[0] - from.x), -(to[1] - from.z));
 

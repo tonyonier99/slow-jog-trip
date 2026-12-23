@@ -3,7 +3,6 @@ import { profileOf } from "../city/roadProfile.js";
 import { QUALITY } from "../quality.js";
 import { TOWN, TOWNS } from "./vistaTownConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 215 條「天際線」：照設定的街廓排樓與樹，撞到平面圖上的樓、路、可走範圍就不放。
 const between = ([low, high], share) => low + (high - low) * share;
 const whole = (range, share) => Math.round(between(range, share));
 const pick = (items, share) => items[Math.min(items.length - 1, Math.floor(share * items.length))];
@@ -14,7 +13,6 @@ const pieces = (line) => line.slice(1).map((point, index) => [line[index], point
 
 const CLEAR = Object.freeze({ building: 3, road: 0.6, step: 12 });
 
-// 樓離人行道外緣、樹離車道邊緣至少 CLEAR.road 公尺。
 function roadBoxes(road, { walks }) {
   const profile = profileOf(road);
   if (!profile) return [];
@@ -30,7 +28,6 @@ function blockersOf(plan, walkable, rule) {
   return [...(plan?.buildings ?? []).map(({ ring }) => grown(boxOf(ring), CLEAR.building)), ...(plan?.roads ?? []).flatMap((road) => roadBoxes(road, rule)), ...walkable];
 }
 
-// 流暢與省電：遠的街廓（far）與自己有設 lite 的街廓排稀一點。
 const liteShare = (zone, lite) => (lite ? (zone.lite ?? 1) * (zone.far ? TOWN.lite.far : 1) : 1);
 
 const footprint = ({ x, z, w, d }) => [x - w / 2, z - d / 2, x + w / 2, z + d / 2];
@@ -82,7 +79,6 @@ function towerLots(zone, seed, lite) {
   }).filter(Boolean);
 }
 
-// 順序就是貼圖疊 trees 那一格由左到右、由上到下的四種。
 export const TREE_KITS = Object.freeze(["round", "spread", "banyan", "canopy"]);
 
 function treeSpots(zone, seed, lite) {
@@ -116,7 +112,6 @@ export function townPlan(venueId, plan, { lite = false, walkable = [] } = {}) {
   return Object.freeze({ lots, trees, grounds: ofKind("lawn").map((ground) => (lite ? { ...ground, rim: false } : ground)), aprons: lite ? [] : ofKind("aprons").flatMap((zone) => apronStrips(zone, plan)), streets: ofKind("street"), fences: ofKind("fence"), bays: ofKind("bays") });
 }
 
-// 平面圖上的樓牆腳外一圈水泥：每條邊往兩側各 reach 公尺，裡面那半在樓底下。
 const EDGE_MIN = 2;
 function apronStrips({ rect, reach, layer, tone }, plan) {
   const inside = (ring) => hits(boxOf(ring), rect);
@@ -128,7 +123,6 @@ function apronStrips({ rect, reach, layer, tone }, plan) {
   });
 }
 
-// 在地圖範圍內走得到的樓與樹要擋人。
 const TRUNK = 0.4;
 export function townBlocks(venueId, plan, walkable) {
   const town = townPlan(venueId, plan, { lite: QUALITY.id === "low", walkable });
@@ -139,7 +133,6 @@ export function townBlocks(venueId, plan, walkable) {
   return Object.freeze({ rings, stops });
 }
 
-// 走得到的範圍附近的樹不用平面樹片，交給一般行道樹（cityPlan.js 的 withTownTrees）；高度照樹種原本的高度換算。
 export function nearTownTrees(venueId, plan, walkable) {
   const town = townPlan(venueId, plan, { lite: QUALITY.id === "low", walkable });
   return (town?.trees ?? []).filter(({ near }) => near).map(({ x, z, size, kit, pit }) => ({ kind: "tree", at: [x, z], kit, scale: size / TOWN.kitHeights[kit], ...(pit ? { pit } : {}) }));

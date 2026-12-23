@@ -29,7 +29,6 @@ export const leafGlow = (share) => `
 #endif
 `;
 
-// 規則見 docs/技術規範.md 第 9 節第 208 條「樹冠底面透光」：太陽照進樹冠後在葉子之間散開的光，不看影子，所以站在樹下抬頭看葉子是透亮的黃綠、不是全黑；跟著太陽亮度走；晚上的下限見第 218 條「貼片」。
 export const crownScatterFor = (share) => `
 #if NUM_DIR_LIGHTS > 0
 {

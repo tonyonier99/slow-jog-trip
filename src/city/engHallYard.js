@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 190 條「樓前」：弧形花台、花缽、磚圍牆、草坪紅磚收邊、旗燈桿（併進大樓網格，不多一次繪製）。
 import { ENG_GROUNDS } from "./engGroundsConfig.js";
 import { ENG_COLORS } from "./engHallConfig.js";
 import { block, inside, localOf, post, quads, rangeOf, slope } from "./engHallParts.js";
@@ -9,7 +8,6 @@ const UP = Object.freeze([0, 0, 1]);
 
 const centreOf = (points) => [0, 1].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
 
-// 往中心縮 by 公尺的內圈（花台牆厚用）。
 function shrink(points, by) {
   const [cx, cz] = centreOf(points);
   return points.map(([x, z]) => {
@@ -52,7 +50,6 @@ function brickYard() {
   return [...wall([x, x + thick], [z0, z1]), ...wall([x + thick, back], [z0, z0 + thick]), ...wall([x + thick, back], [z1 - thick, z1]), ...humps.flatMap(hump)];
 }
 
-// 四邊形朝上那一側的法線（[沿牆, 往外, 往上]）；尖端退化成一條線時直接朝上。
 function upwardOf([a, b, , d]) {
   const [u, v] = [b, d].map((point) => point.map((value, axis) => value - a[axis]));
   const [x, y, z] = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -60,7 +57,6 @@ function upwardOf([a, b, , d]) {
   return length === 0 ? UP : [x / length, z / length, y / length];
 }
 
-// 彎月形修剪綠籬：沿角度一格一格，橫斷面照 profile 做成圓背。
 function crescent({ at, outer, shift, bite, toward, from, to, height, tone }) {
   const { steps, profile } = G.crescents;
   const [cx, cz] = at;
@@ -84,7 +80,6 @@ function crescent({ at, outer, shift, bite, toward, from, to, height, tone }) {
   }));
 }
 
-// 沿折線的窄長方塊（草坪紅磚收邊）：頂面加兩側，世界座標。
 function curbLine(line) {
   const { width, height } = G.curb;
   return line.slice(1).flatMap((to, index) => {

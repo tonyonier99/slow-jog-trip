@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 89 條（逢甲 8 棟教學大樓的立體細節）。
 import { RAMP_RAIL_BARS } from "./campusMassConfig.js";
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" && !Array.isArray(item) ? Object.freeze(item) : item)));
 const pair = (a, b) => Object.freeze([a, b]);
@@ -18,18 +17,14 @@ const tank = (near, s, t, y, size = pair(2.4, 1.5)) => ({ kind: "tank", near, sp
 const steps = (near, span, count, from, run = 0.34) => ({ kind: "steps", near, span, count, rise: 0.15, run, from, color: C.step });
 const ramp = (near, span, rise, reach) => ({ kind: "ramp", near, span, rise, out: reach, color: C.ramp, rail: RAMP_RAIL });
 const panel = (near, span, y, reach, color, extra = {}) => ({ kind: "panel", near, span, y, out: reach, color, ...extra });
-// 見 docs/技術規範.md 第 9 節第 93 條「入口雨遮」：入口雨遮與柱照實際公尺（一層高），不跟樓高換算。
 const canopy = (near, span, y, reach, color) => panel(near, span, y, reach, color, { fixed: true });
 
-// 理學大樓的零件搬到 scienceHallModels.js（docs/技術規範.md 第 9 節第 183 條）。
 
 
-// 見 docs/技術規範.md 第 9 節第 101 條「立面元素」：照片有、遊戲原本沒有的凸出物（位置推測的在規範表裡註明）。
 const F = Object.freeze({ plant: 0xd6d5cf, roseTile: 0x9a4a3a, porchPost: 0x3a3330 });
 const plantRoom = (near, span, reach, roof, height = 2.8) => panel(near, span, pair(roof, roof + height), reach, F.plant, { fullOnly: true });
 const slabLines = (near, span, count, color, reach = pair(0, 0.5)) => ({ kind: "ledges", near, span, levels: storeyTops(count, 1, -0.3), thick: 0.16, out: reach, color });
 
-// 見 docs/技術規範.md 第 9 節第 104 條「立面元素補完」：頂層半圓拱窗用階梯方塊拼出拱頂（牆色底塊蓋住原本的方窗、外圈淺色框、內圈深色玻璃）；位置對齊立面著色器的窗格（邊長 41.7 公尺切 16 格，見 facadeLayout.js baysOf）。
 const ARCH_WINDOW = Object.freeze({ sill: 7.36, top: 9.02, radius: 0.72, frame: 0.1, steps: 5, glass: 0x34393d, trim: 0xe7e4dd, patch: 0x8a6253, patchHalf: 0.9, patchOut: pair(0, 0.03), trimOut: pair(0, 0.05), out: pair(0, 0.07) });
 const archShape = (near, centre, radius, spring, out, color) => [
   panel(near, pair(centre - radius, centre + radius), pair(ARCH_WINDOW.sill - (ARCH_WINDOW.radius + ARCH_WINDOW.frame - radius), spring), out, color),

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：平台的擋土牆、壓頂、台階、台階兩側矮牆與牆頂欄杆（平台頂面在 city/cityGeometry.js 的 daisTops）。
 import { beam, box, post } from "../city/landmarkParts.js";
 import { pointsAlong } from "../city/planMath.js";
 import { daisRing, runLine, sideOf, stairFrame, wallRuns } from "./daisPlan.js";

@@ -7,7 +7,6 @@ import { pondRingsOf } from "../city/pondConfig.js";
 import { WATERSIDE } from "../city/watersideConfig.js";
 import { LAKE_DRESS } from "./campusGroundsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 76 條（學思湖的迴廊、木平台、池中石塊與荷葉；位置與尺寸照照片推測）。
 const WATER_Y = -WATERSIDE.pondDrop;
 const between = ([low, high], share) => low + (high - low) * share;
 
@@ -25,7 +24,6 @@ function corridorPieces({ from, to, width }) {
   return [...posts, slab("timber", [width + beam, beam, length + beam], height - beam), slab("roofTile", [width + roof.out * 2, roof.thick, length + roof.out * 2], height)];
 }
 
-// 見 docs/技術規範.md 第 9 節第 136 條「春雨塘棚架」：學校新聞照片池子右後方的紅褐色木棚架（柱、雙梁、平頂木條），底下一塊矮木平台。
 function pergolaPieces({ from, to, width }) {
   const { post, height, every, beam, slat, slatEvery, deck, look, deckLook } = LAKE_DRESS.pergola;
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -124,7 +122,6 @@ function lotusPieces(rings) {
   }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 110 條：貼著岸線長在淺水裡的一叢叢細長水草（照片 R01／B76 岸邊有植栽；放水裡才不會長到鋪面上）。
 function tuftPieces(at, seed, spec) {
   const height = between(spec.height, hash(seed, 21));
   return Array.from({ length: spec.blades }, (_, blade) => {
@@ -137,7 +134,6 @@ function tuftPieces(at, seed, spec) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 181 條「岸邊水草」：skips（[x0, z0, x1, z1] 矩形）內不長水草；沒設照舊。
 const skipped = (skips, [x, z]) => skips.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
 
 const tuftsAlong = (spec, skips = []) => (ring, ringIndex) => ring.flatMap((a, index) => {
@@ -155,7 +151,6 @@ const tuftsAlong = (spec, skips = []) => (ring, ringIndex) => ring.flatMap((a, i
     });
 });
 
-// 見 docs/技術規範.md 第 9 節第 95 條「理學北草坪」：草地上的景石，坐在地面上（不在水面）。
 export function lawnRockPieces(rocks) {
   const spec = LAKE_DRESS.lawnRocks;
   return rocks.map(({ at: [x, z], size }, index) => {
@@ -165,16 +160,13 @@ export function lawnRockPieces(rocks) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 110 條：spec.rings（水塘序號）只裝飾這幾個水塘，各自一個場地才會在靠近時顯示；沒設照舊全部。
 export function lakeDressPieces(spec) {
   const all = pondRingsOf(spec.venue).map((ring, index) => ({ ring, index }));
   const rings = spec.rings ? all.filter(({ index }) => spec.rings.includes(index)) : all;
   const soft = CITY.pondWater?.soft ?? [];
   const along = (list, stones) => list.flatMap(({ ring, index }) => stonesAlong(stones, stones.salt ?? 0)(ring, index));
-  // 見 docs/技術規範.md 第 9 節第 181 條「湖中扁石」：spec.scatter 指定池中石的設定名，沒設照舊用 stones。
   const scattered = along(rings, LAKE_DRESS[spec.scatter ?? "stones"]);
   const edge = along(rings.filter(({ index }) => !soft.includes(index)), LAKE_DRESS.edgeStones);
-  // 見 docs/技術規範.md 第 9 節第 110 條：草坡水塘（春雨塘）水線上也零星放幾顆石頭，草坡不再像一塊浮起來的綠板。
   const softEdge = along(rings.filter(({ index }) => soft.includes(index)), LAKE_DRESS.softStones);
   const tufts = rings.flatMap(({ ring, index }) => tuftsAlong(LAKE_DRESS.shoreTufts, spec.tuftSkips ?? [])(ring, index));
   const built = [...(spec.corridor ? [...corridorPieces(spec.corridor), ...deckPieces(spec.deck)] : []), ...(spec.pergola ? pergolaPieces(spec.pergola) : [])];

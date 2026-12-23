@@ -1,7 +1,6 @@
 import { box } from "../city/landmarkParts.js";
 import { HALF, INNER_TOP, L, M, PLAZA_TOP } from "./mosGateKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：通道內台階與平台、捲起的鐵捲門（只剩上緣箱體、兩側軌道與下緣一截）、兩側牆面。鐵捲門後的緩坡廣場與斜梯見第 196 條（mosCampus.js）。
 function innerSteps() {
   const { count, rise, run, front, back } = M.inner;
   const steps = Array.from({ length: count }, (_, step) => box(L.step, [M.gap, PLAZA_TOP + rise * (step + 1), run], [0, 0, front - run * (step + 0.5)]));

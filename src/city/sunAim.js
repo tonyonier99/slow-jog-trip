@@ -2,8 +2,6 @@ import * as THREE from "three";
 import { SKY } from "../street/streetConfig.js";
 import { groundAt } from "./groundHeight.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 195 條「影子底圖」：影子範圍的中心（重排點）走超過 SKY.shadowStep 才換，
-// 而且對齊影子貼圖的格子，換位置時固定東西的影子邊緣不會跳。
 const UP = new THREE.Vector3(0, 1, 0);
 
 export const shadowReach = SKY.shadowRange + SKY.shadowStep;

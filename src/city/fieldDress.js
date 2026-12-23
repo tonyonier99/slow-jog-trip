@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 46 條（菜畦上的低矮作物、田埂）。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { TREE_LOOK } from "./cityConfig.js";

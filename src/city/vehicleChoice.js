@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 66、68 條。
 import { hash } from "./planMath.js";
 import { VEHICLES } from "./vehicleConfig.js";
 

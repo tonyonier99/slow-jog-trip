@@ -1,4 +1,3 @@
-// CITY.roadJunctions 的 patch：路口把疊在一起的幾條路面換成一整塊（形狀＝那幾條路在 radius 公尺內的聯集），路緣與磨損讀同一套 aAcross，不再看到一條路的路緣橫過另一條路面。規則見 docs/技術規範.md 第 9 節第 98 條；沒設定 patch 的地點不會呼叫。
 import { segmentsOf } from "./planMath.js";
 
 export function reading(road, [x, z]) {
@@ -18,7 +17,6 @@ export function reading(road, [x, z]) {
   }, { distance: Infinity, across: 0, beyond: false });
 }
 
-// 量到路面邊緣的點差一點點就算不在上面，抬高時要放寬（公尺）。
 const COVER_SLACK = 0.12;
 
 function sideAt(arms, point) {
@@ -39,7 +37,6 @@ function reachAlong(arms, [x, z], angle, spec) {
 
 const ringRadii = (arms, at, spec) => Array.from({ length: spec.sides }, (_, index) => reachAlong(arms, at, (index / spec.sides) * Math.PI * 2, spec));
 
-// spec.follow：每個角落照蓋到它的路面最高的那條抬高，窄路那一段的邊線才不會被蓋住；見第 215 條「路口」。
 function vertex(arms, [x, z], spec) {
   const { side, liftHere } = sideAt(arms, [x, z]);
   return { x, z, side, ...(spec.follow ? { lift: liftHere + spec.lift } : {}) };
@@ -74,7 +71,6 @@ function meetings(lanes, { touch }) {
   return boxed.flatMap((lane, index) => lane.road.line.filter((point) => boxed.some((other, at) => at !== index && inBox(point, other.box) && reading(other.road, point).distance <= touch)));
 }
 
-// spec.auto：設定的路口以外，自動把兩條可行車道路共用（或相距 touch 公尺內）的節點當路口；規則見第 102 條。
 function autoJunctions(lanes, junctions, auto) {
   const taken = junctions.map(({ at, radius }) => ({ at, radius }));
   return meetings(lanes, auto).reduce((found, point) => {

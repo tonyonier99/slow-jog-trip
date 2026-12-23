@@ -2,7 +2,6 @@ import { hash } from "./planMath.js";
 
 const between = ([low, high], share) => low + (high - low) * share;
 
-// 出處：docs/技術規範.md 第 9 節「地圖沒有資料的方向補一排一般樓房」。
 export function blockRow({ from, to, depth, width, gap, levels, seed }) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const along = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];

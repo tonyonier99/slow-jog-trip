@@ -2,7 +2,6 @@ import { box, frustum, metricGrid, posed, post } from "../city/landmarkParts.js"
 import { QUALITY } from "../quality.js";
 import { GREY_HALL as HALL } from "./greyHallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 214 條「第二輪：深灰樓」。
 const LOW = QUALITY.id === "low";
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
@@ -27,7 +26,6 @@ function battens(x, y, z, holes) {
   return inner(x, every).filter((at) => holes.every(([a, b]) => at < a || at > b)).map((at) => block(material, [at - width / 2, at + width / 2], y, [z - out, z]));
 }
 
-// 斜屋簷：斜面、底面與前緣，外低內高。
 function skirtPieces({ x, low, high, out, back }) {
   const { material, soffit, lip } = HALL.skirt;
   const slope = metricGrid(material, [[[x[0], low + lip, -out], [x[1], low + lip, -out]], [[x[0], high, back], [x[1], high, back]]], [0, 1, -1]);

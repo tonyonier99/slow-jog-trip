@@ -3,7 +3,6 @@ import { box, lathe, piece, posed } from "../city/landmarkParts.js";
 import { SHOT_RING } from "./fieldWearConfig.js";
 import { KIT } from "./venueKitConfig.js";
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（鉛球區）。
 const { band, pad, board } = SHOT_RING;
 const SEGMENTS = KIT.shotCircle.sides;
 

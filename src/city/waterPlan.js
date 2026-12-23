@@ -27,7 +27,6 @@ const holds = ({ box, bands }, x, z) =>
 const midOf = ([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 const POND_LOOK = Object.freeze({ drop: WATERSIDE.pondDrop, run: 0, rail: false, verge: false });
-// 見 docs/技術規範.md 第 9 節第 101 條「草坡池岸」：區域設 soft 的水塘，岸邊是草坡直接下水（沿用沙岸的斜坡做法），沒設照舊。
 const SOFT_LOOK = Object.freeze({ drop: WATERSIDE.pondDrop, run: WATERSIDE.softBank.run, rail: false, verge: false, sand: true, slope: WATERSIDE.softBank.kind });
 const CANAL_LOOK = Object.freeze({ drop: BANK.drop, run: 0, rail: true, verge: false });
 const RIVER_LOOK = Object.freeze({ drop: BANK.drop, run: BANK.run, rail: true, verge: true });

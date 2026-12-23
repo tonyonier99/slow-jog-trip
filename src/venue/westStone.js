@@ -5,7 +5,6 @@ import { SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { WEST_BOOTH, WEST_FENCE, WEST_PYLON } from "./westStoneConfig.js";
 import { loft, spanOf } from "./westParts.js";
 
-// 見 docs/技術規範.md 第 9 節第 205 條「方尖碑」「警衛亭」。
 const FACING_WEST = -Math.PI / 2;
 const mid = ([low, high]) => (low + high) / 2;
 const wide = ([low, high]) => high - low;

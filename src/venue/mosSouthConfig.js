@@ -1,5 +1,3 @@
-// 摩斯門南段（咖啡店那側）的架空層、弧形量體、二樓陽台、擋土牆與植栽帶；座標同 mosGateConfig.js（x 往南、z 往文華路）。
-// 規則見 docs/技術規範.md 第 9 節第 164 條「第三輪」。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -42,7 +40,6 @@ export const MOS_SOUTH = Object.freeze({
   upper: list({ x: pair(20.0, 23.6), y: pair(5.4, 7.9), z: -1.78, cols: 4 }, { x: pair(26.5, 30.1), y: pair(5.4, 7.9), z: -1.78, cols: 4 }, { x: pair(32.5, 35.6), y: pair(5.4, 7.9), z: -1.78, cols: 3 }, { x: pair(39.5, 49.5), y: pair(5.6, 7.9), z: -0.58, cols: 8 }),
   cafe: Object.freeze({ x: pair(19.8, 25.7), z: pair(-6.5, 1.0) }),
   rear: Object.freeze({ x: pair(13.5, 19.8), y: pair(0.7, 4.3), z: -6.42, window: Object.freeze({ x: pair(14.1, 19.3), y: pair(1.5, 3.6), cols: 6 }) }),
-  // 見 docs/技術規範.md 第 9 節第 224 條「有洞白牆」。
   holes: Object.freeze({ z: 1.02, size: 0.1, at: list(at(27.14, 3.72), at(29.54, 3.8), at(28.77, 3.13), at(29.06, 3.13), at(30.17, 3.14), at(27.91, 2.71), at(28.5, 2.44), at(27.48, 2.04), at(26.44, 1.84), at(32.41, 3.43), at(32.84, 2.77), at(33.04, 1.88), at(31.03, 3.37), at(30.85, 1.8)) }),
   south: Object.freeze({ floor: Object.freeze({ x: pair(37, 51.5), z: pair(-6.5, 4.3) }), glass: Object.freeze({ x: pair(37.4, 51.1), y: pair(0.8, 3.9), z: -1.9, cols: 9 }), posts: list(at(37.6, 2.2), at(44.3, 2.2), at(51.0, 2.2)), fence: Object.freeze({ x: pair(37, 51.4), z: 4.42, y: 1.5, height: 0.75, every: 0.36, bar: 0.05 }), parasol: list(at(41, 1.6), at(47.6, 1.6)) }),
   parasol: Object.freeze({ radius: 1.35, rise: 0.5, low: 2.6, pole: 0.03, sides: 8 }),

@@ -2,7 +2,6 @@ import { beam, box, disc, piece, post, posed } from "../city/landmarkParts.js";
 import { metricShape } from "./courtSurface.js";
 import { NORTH_KIT as K } from "./northSideConfig.js";
 
-// 文華路西安街口（A27、A29）。規則見 docs/技術規範.md 第 9 節第 206 條「西北角」。
 const span = ([a, b]) => ({ size: Math.abs(b - a), mid: (a + b) / 2 });
 const steps = (from, to, every) => {
   const count = Math.max(1, Math.round((to - from) / every));

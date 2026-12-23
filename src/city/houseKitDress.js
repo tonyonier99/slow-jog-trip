@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 67 條。
 import * as THREE from "three";
 import { CITY, DETAIL } from "./cityConfig.js";
 import { METAL_SCANNED } from "./metalScanConfig.js";
@@ -12,7 +11,6 @@ import { pushModel, pushTiledBox, pushTiledPanel, pushTwoSided, tileOf } from ".
 import { WEAR } from "./houseFrontConfig.js";
 
 const FULL = QUALITY.id === "high";
-// 見 docs/技術規範.md 第 9 節第 113 條：CITY.kitAc 指定冷氣室外機用哪個模型（逢甲精緻版用 acLow，15 公尺外看不出差別、省三角形）；沒設照舊。
 const AC = CITY.kitAc ?? (FULL ? "ac" : "acLow");
 const tone = (hex) => new THREE.Color(hex);
 const WHITE = tone(0xffffff);
@@ -70,8 +68,6 @@ export function kitCage(kit, frame, rect, seed) {
   pushSlope(kit, frame, [l - margin, r + margin], [t + hoodRise, hoodRise, depth + hoodReach], pickTone(hoodTints, seed, K.salts.hoodTone), tileOf(kit, K.hood.tile));
 }
 
-// high：第 119 條，掛在窗上方（校舍走廊側）；沒設照舊掛窗下。
-// side：第 122 條，掛在窗右側、窗下緣上方（照片 r06）；沒設照舊。
 function coolerSpot(rect, { width, height }, place) {
   if (place === "side") return [rect.right + K.cooler.side.gap + width / 2, rect.low + K.cooler.side.lift];
   const top = place === "high" ? rect.high + K.cooler.drop + height : rect.low - K.cooler.drop;
@@ -86,7 +82,6 @@ export function kitCooler(kit, frame, rect, seed, place = "low") {
   if (CITY.houseKit) pushDrip(kit, frame, middle, bottom, size.width, seed);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 125 條：CITY.coolerDrip 換掉冷氣下水痕長度範圍，沒設照舊；第 154 條「冷氣滴水」：CITY.coolerStain 蓋過寬度與深淺，沒設照舊。
 function pushDrip(kit, frame, middle, top, width, seed) {
   const { tile: name, widen, proud, shade, edge } = { ...WEAR.stain, ...(CITY.coolerStain ?? {}) };
   const length = CITY.coolerDrip ?? WEAR.stain.length;
@@ -187,7 +182,6 @@ function unitsOf(edge) {
   return { units, width: edge.length / units };
 }
 
-// 見 docs/技術規範.md 第 9 節第 215 條「鐵捲門」：門中間的拉手。
 function pushPull(kit, frame, middle, proud) {
   const { size, lift, deep } = K.door.pull;
   pushTiledBox(kit, frame, [middle - size[0] / 2, middle + size[0] / 2], [lift, lift + size[1]], [proud, proud + deep], WHITE, tileOf(kit, "darkFrame"));

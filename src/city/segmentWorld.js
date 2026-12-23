@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 52、53 條。
 import * as THREE from "three";
 import { buildGround } from "./cityGeometry.js";
 import { createPitMask, cutMeshes } from "./pitMask.js";

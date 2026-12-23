@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 214 條（美崙田徑場與花蓮高中外圈的路邊：停車場、草地、矮牆、綠籬、路樹、車道口）。
 import { QUALITY } from "../quality.js";
 import { XINYI_BOXES, XINYI_MARKS, XINYI_SHRUBS, XINYI_WALKS } from "./xinyiBackConfig.js";
 
@@ -6,11 +5,9 @@ const FULL = QUALITY.id !== "low";
 const points = (...list) => Object.freeze(list.map((point) => Object.freeze(point)));
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const area = (kind, ring, extra = {}) => ({ kind, ring: points(...ring, ring[0]), ...extra });
-// 流暢畫質不加樹、灌木、矮牆與鋪面，繪製次數不能比改前多（見第 214 條「流暢」）。
 const row = (from, to, every, scale, extra = {}) => ({ from: Object.freeze(from), to: Object.freeze(to), every, scale, fullOnly: true, ...extra });
 const wall = (from, to, kind = "yard") => ({ line: points(from, to), kind, fullOnly: true });
 
-// 見第 214 條「第二輪：分隔島」、「第二輪：流暢」。
 const LOW_MEDIAN = Object.freeze({ tree: Object.freeze({ kit: "spread", scale: 1.85, squash: 0.78 }) });
 const FULL_MEDIAN = Object.freeze({ tree: Object.freeze({ kit: "canopy", scale: Object.freeze([1.15, 1.5]), squash: 0.9 }), planting: Object.freeze({ step: 1, clear: 1.6 }) });
 export const MEDIAN_ROW = FULL ? FULL_MEDIAN : LOW_MEDIAN;
@@ -23,13 +20,11 @@ export const YARD_WALLS = Object.freeze({
   yard: Object.freeze({ size: Object.freeze([0.16, 0.95]), cap: Object.freeze([0.24, 0.07]), body: "wallGrey", top: "concrete", radius: 0.3, stopEvery: 0.6 }),
   cabinet: Object.freeze({ box: Object.freeze([0.75, 1.65, 0.62]), doors: 2, radius: 0.4, stopEvery: 0.4, ...CABINET }),
   cabinetLow: Object.freeze({ box: Object.freeze([0.85, 0.9, 0.55]), doors: 1, radius: 0.4, stopEvery: 0.4, ...CABINET }),
-  // 見第 226 條「電箱」。
   greyBox: Object.freeze({ ...CABINET, box: Object.freeze([1.3, 1.3, 0.95]), doors: 2, radius: 0.55, stopEvery: 0.6, body: "boxGrey", plinth: 0.2 }),
   greyBoxTall: Object.freeze({ ...CABINET, box: Object.freeze([1.15, 1.6, 0.95]), doors: 2, radius: 0.55, stopEvery: 0.6, body: "boxGrey", plinth: 0.2 }),
   posts: Object.freeze({ post: Object.freeze([0.2, 1.15, 0.2]), every: 1.5, rails: Object.freeze([0.45, 0.85]), pipe: 0.05, body: "concrete", rail: "steel", radius: 0.25, stopEvery: 0.6 }),
 });
 
-// 科學館前（H10、H11）：路邊多一條車道寬的柏油，人行道退到圍籬前約 3.8 公尺寬。
 const SCIENCE_ROW = Object.freeze({ road: [54.74, -210.44], reach: 12.5 });
 export const SCIENCE_HOLES = list([56, -237, 6], [...SCIENCE_ROW.road, SCIENCE_ROW.reach]);
 export const SCIENCE_APRON = Object.freeze({ walk: points([53.20, -195.04], [69.42, -215.37]), width: 3.8 });
@@ -55,7 +50,6 @@ export const STREETSIDE_AREAS = list(
   area("lawn", [[197, -346.8], [238, -315.5], [246, -321], [238, -327], [248, -340], [240, -353], [205, -353]]),
 );
 
-// 花中北側圖邊（M00）：民權路兩線與民權八街往北接到圖外第一排房子，路口與綠帶位置是推測。
 const FULL_MOVES = list(
   { by: Object.freeze([18.2, -17.8]), at: Object.freeze([140.8, -350]) },
   { by: Object.freeze([6.9, -8.9]), at: Object.freeze([163.8, -350]) },

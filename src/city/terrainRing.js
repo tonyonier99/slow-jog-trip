@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（立體遠山）。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { TERRAIN } from "./terrainConfig.js";

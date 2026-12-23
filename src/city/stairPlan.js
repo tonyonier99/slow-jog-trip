@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條（階梯一階一階）。不引入 three。
 import { GROUND } from "./groundConfig.js";
 import { segmentsOf } from "./planMath.js";
 

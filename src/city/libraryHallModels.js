@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條：圖書館西面入口與屋頂量體的零件（數字在 libraryHallConfig.js），東面在 libraryEastFace.js。
 import { LIBRARY_HALL } from "./libraryHallConfig.js";
 import { libraryEastModels } from "./libraryEastFace.js";
 

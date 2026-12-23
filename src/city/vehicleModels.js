@@ -1,4 +1,3 @@
-// 車輛模型檔與掃描貼圖的載入：把壓成整數的頂點還原。規則見 docs/技術規範.md 第 9 節第 209 條。
 import * as THREE from "three";
 import { loadPacked } from "../packedFile.js";
 import { VEHICLES } from "./vehicleConfig.js";

@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { pushBox } from "./detailBuffers.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 201 條「路名牌」。
 const STEEL = new THREE.Color(0x9a9ea1);
 const GREEN = new THREE.Color(0x0f6237);
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 46 條（洄瀾橋）與第 48 條（橋頭廣場與移民廊道的欄杆）。
 import { CITY } from "./cityConfig.js";
 import { siteStops } from "./huilanSite.js";
 import { HUILAN as H } from "./qijiaochuanLook.js";

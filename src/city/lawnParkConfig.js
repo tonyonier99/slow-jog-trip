@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 199 條：商學北側大草坪與春雨塘、圖書館東西兩側、人言廣場草台、丘逢甲前草坪、第一招待所草坪的外框、步道取捨與樹（世界座標，由 B02、B09、B30、B31、B35、B64、B66、B67、B78、B83、r15 的像素方向換算）。
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const ring = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
@@ -6,7 +5,6 @@ const tree = (x, z, kit, scale, dim, extra = {}) => Object.freeze({ free: true, 
 
 const conifer = (x, z, high) => tree(x, z, "araucaria", high / 15, 0.56);
 
-// B66 玫瑰花圃靠步道那一側的弧形紅磚收邊。
 export const ROSE_CURVE = ring([20.8, 238.6], [22.4, 243], [24.3, 250], [25.1, 254], [25.3, 257.8], [24.9, 261], [23.9, 263.8]);
 
 const LAWNS = Object.freeze({
@@ -40,7 +38,6 @@ const HOSTEL_CROWNS = list(
   { at: at(-104.6, 122.4), scale: 1.6, high: 11.6, base: 4, radius: 7 },
 );
 
-// B02、B09、B35 的榕樹是墨綠色，比忠勤樓的雨豆樹深。
 const CROWN_TINT = 0x647d50;
 const banyanOf = ({ at: [x, z], scale }) => tree(x, z, "banyan", scale, 0.56);
 const crownOf = ({ at: spot, high, base, radius }) => ({ at: spot, y: at(base, high), radius, tint: CROWN_TINT });
@@ -54,9 +51,7 @@ export const LAWN_PARK = Object.freeze({
     { name: "丘逢甲西側草坪", ring: LAWNS.westQiu },
     { name: "第一招待所草坪", ring: LAWNS.hostel },
   ),
-  // 圖資春雨塘草地整塊換成上面的外框；留 0.2 公尺見方在新草坪裡佔住區域順位，別的草地自動種的樹才不會換位置。
   lawnCuts: list({ name: "春雨塘", keep: Object.freeze([Object.freeze([54, 246, 54.2, 246.2])]) }),
-  // 步道取捨：B09、B78、r15 是整片草地，切過草地的寬步道拿掉（skip），只留草地外的動線。
   roads: list(
     { start: at(48.5, 209.7), next: at(51.4, 229.2), skip: true },
     { start: at(52.4, 233.1), next: at(53.3, 237), skip: true },
@@ -75,23 +70,18 @@ export const LAWN_PARK = Object.freeze({
     ...[...BANYANS, ...HOSTEL_CROWNS].map(banyanOf),
     ...RENYAN_CROWNS.map((spec) => Object.freeze({ ...banyanOf(spec), boxed: true })),
     ...WEST_CROWNS.map(({ at: [x, z], scale }) => tree(x, z, "round", scale, 0.55)),
-    // B09 前景剛種、三腳竹架撐著的小樹。
     tree(42.2, 232.2, "canopy", 0.6, 0.5, { stake: true, squash: 0.7 }),
-    // B30 步道南側五棵高樹。
     tree(-131.4, 115.4, "round", 1.55, 0.55, { squash: 0.85 }),
     tree(-136.2, 116.6, "round", 1.75, 0.55, { squash: 0.85 }),
     tree(-140.6, 118.8, "round", 1.6, 0.55, { squash: 0.85 }),
     tree(-145.4, 121.4, "round", 1.5, 0.55, { squash: 0.85 }),
-    // B83 大草坪南緣：墨綠針葉樹、右邊兩棵（最右邊是原有的大樹）。
     conifer(-131.7, 100.6, 16.5),
     tree(-125.6, 97.2, "round", 1.8, 0.58, { squash: 0.8 }),
     tree(-121.8, 96.2, "round", 1.9, 0.58, { squash: 0.8 }),
   ),
-  // 圖資與公園自動種的樹裡，跟照片空草坪或新位置打架的。
   treeSkip: list(
     ...[[26.9, 222.5], [21.1, 243.8], [24.7, 242.4], [46.2, 252], [-67.6, 259.3], [-101.4, 233.6], [-80.7, 234.3]].map((spot) => ({ at: at(...spot), radius: 1.2 })),
   ),
-  // 自動種的樹少了 12 棵、中央草坪多了 2 棵，序號補回來。
   treeSeedShifts: list({ from: 33, add: -1 }, { from: 36, add: -1 }, { from: 58, add: 14 }),
   treeDims: list(
     { rect: Object.freeze([-62, 150, 19, 236]), dim: 0.5 },

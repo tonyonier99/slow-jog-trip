@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 189 條「樓前」：花缽與大葉植栽（併進大樓網格，不多一次繪製）。
 import { ADMIN_GROUNDS } from "./adminGroundsConfig.js";
 import { ANNEX_COLORS } from "./adminHallConfig.js";
 import { boxQuads, faceOf, pickFrom, postQuads, quad, range } from "./adminHallParts.js";
@@ -13,7 +12,6 @@ const pot = ({ at, radius, height, leaf }) => [
   ...postQuads(ANNEX_PLACE, at, [height, height + 0.28], radius * RIM, SIDES, leaf),
 ];
 
-// 一片葉：由根部往外斜伸、末端下垂的兩段四邊形，朝上的法線。
 function blade({ at: [x, z], radius, height }, index, count) {
   const turn = (index / count) * Math.PI * 2 + (index % 3) * 0.2;
   const [c, s] = [Math.cos(turn), Math.sin(turn)];
@@ -31,7 +29,6 @@ function blade({ at: [x, z], radius, height }, index, count) {
 }
 const fern = (spec) => range(spec.blades).flatMap((index) => blade(spec, index, spec.blades));
 
-// 藍框停車格、格間白斜紋、身障牌（牌面只畫藍底白框，不畫圖案）。
 function stalls() {
   const { u: [u0, u1], marks, hatch, line, lift, blue, white, stripes, signs, post, plate } = ADMIN_GROUNDS.stalls;
   const paint = ([a, b], [c, d], color) => quad(ANNEX_PLACE, [[a, lift, c], [b, lift, c], [b, lift, d], [a, lift, d]], [0, 1, 0], color);

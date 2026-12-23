@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 190 條：只放數字。x、z 是「館內座標」：以 pivot 為軸轉 tilt 後才是遊戲世界座標（engHallParts.js 的 worldOf）；y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);
@@ -13,7 +12,6 @@ export const ENG_COLORS = f({
   clipGreen: 0x64713a, clipPurple: 0x46303b, pole: 0x33302f, shade: 0xcfc4a4, banner: 0x2b246c, bannerLight: 0x5a55a0,
 });
 
-// 米色牆面照 B35、B73 的受光面提亮。
 export const ENG_LIFTS = list(f({ tones: list(ENG_COLORS.rib, ENG_COLORS.band, ENG_COLORS.slab, ENG_COLORS.spandrel, ENG_COLORS.core, ENG_COLORS.rail), lift: 1.35 }), f({ tones: list(ENG_COLORS.blank, ENG_COLORS.pier), lift: 1.2 }));
 
 const M = 1.35;
@@ -21,7 +19,6 @@ export const ENG = f({
   tilt: 0.0454,
   pivot: pair(-89.8, 201.6),
   anchor: pair(-94.9, 190.5),
-  // 一層樓由下往上：一樓退縮走廊、連續水平板帶、窗下牆、窗、細遮陽板、氣窗。
   y: f({ canopy: pair(3.1, 3.95), floors: list(3.95, 7.0, 10.4), sill: 1.3, slabs: list(6.35, 9.75, 13.17), slab: 0.16, tops: list(7.0, 10.4, 14.39), band: pair(14.39, 15.25), rail: 15.75, head: 17.75, top: 18.55 }),
   out: f({ rib: 0.42, spandrel: -0.1, slab: 0.3, band: 0.5, glass: -0.36, core: -0.42, ground: -1.05, ring: -1.12, topRib: 0.3, fascia: 0.55 }),
   rib: 0.42,
@@ -44,7 +41,6 @@ export const ENG = f({
     f({ side: "south", x: -170.6, z: 201.2, bays: 3, bay: 3.53, base: 0, top: true, grow: pair(1, 0) }),
     f({ side: "west", x: -170.6, z: 161, bays: 10, bay: 4.02, base: 0, top: true, grow: pair(1, 1) }),
   ),
-  // 實心內芯：從一樓板帶底到屋頂，牆面零件貼在它外面，轉角、階差與屋頂邊一次封住。
   cores: list(
     f({ x: pair(-164.4, -148.8), z: pair(151, 161), base: 0, top: false }),
     f({ x: pair(-148.8, -98.5), z: pair(150.7, 162), base: M, top: true }),
@@ -64,7 +60,6 @@ export const ENG = f({
   takes: list(pair(-174, 153.5), pair(-172, 153.5), pair(-172, 155.6), pair(-174, 155.6)),
   eastEntry: f({ z: pair(174.91, 178.88), floor: M, landing: 0.9, stairs: f({ count: 8, run: 0.3 }), head: 3.8, rails: pair(0.55, 0.95) }),
   southEntry: f({ x: pair(-132.7, -124.9), out: 2.6, fascia: pair(3.1, 4.05), head: 2.7, post: 0.4 }),
-  // 南面西端退縮的轉角：一樓側牆。
   returnWall: f({ x: pair(-161.3, -160.95), z: pair(200.0, 201.6) }),
   plinth: f({ out: 0.12, thick: 0.1 }),
   tanks: list(f({ at: pair(-120, 157), y: 20 }), f({ at: pair(-126, 157), y: 20 }), f({ at: pair(-160, 157), y: 15.3 }), f({ at: pair(-139, 199), y: 18.6 })),

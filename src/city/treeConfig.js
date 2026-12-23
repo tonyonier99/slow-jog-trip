@@ -49,14 +49,11 @@ export const TREE_BARK = Object.freeze({
   normalScale: 1.4,
 });
 
-// 見 docs/技術規範.md 第 9 節第 99 條：列在這裡的城市，植物套件的樹幹改用可重複樹皮貼圖（三向投影）、樹幹碎片換成圓管（`tubes`，少於 minPiece 個三角形的碎枝片丟掉）；沒列的城市照舊用套件自帶的樹皮。
 const MEILUN_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 1.15, tubes: Object.freeze({ minPiece: 24, bins: 5, rings: 8, sides: 7, radiusShare: 0.6, minRadius: 0.035, tipShare: 0.45, groundTo: 0.3, flare: 0.35, flareSpan: 4, reach: 1.5, childShare: 0.85, trunkMin: 0.15 }) });
 const BARK_RELIEF = Object.freeze({ relief: 0.9, gray: 0.3, foot: Object.freeze({ shade: 0.6, from: -0.05, to: 0.7 }) });
-// 見 docs/技術規範.md 第 9 節第 208 條「樹幹」：沒列在 BARK_BY_CITY 的城市，焊成一整塊的樹幹用這組。
 export const SOLID_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.56, ...BARK_RELIEF });
 export const BARK_BY_CITY = Object.freeze({
   meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF }),
-  // 見 docs/技術規範.md 第 9 節第 154 條「榕樹皮」：逢甲樹幹原本是套件自帶樹皮、榕樹上拉成直條紋，改用跟美崙同一套三向投影樹皮。
   fengchia: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, gain: 0.56, tubes: Object.freeze({ ...MEILUN_BARK.tubes, radiusShare: 0.95 }) }),
 });
 
@@ -80,7 +77,6 @@ const PLANT_TIERS = Object.freeze({
   low: Object.freeze({ treeMesh: 0, shrubMesh: 0, fade: 0, decals: true, alphaToCoverage: false, hedgeShadow: false }),
 });
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 export const PLANT_VIEW = Object.freeze({ radiusShare: 0.75, margin: 2 });
 
 const NEAR_PLANTS = Object.freeze({ ...(PLANT_TIERS[QUALITY.id] ?? PLANT_TIERS.low), ...(CITY.plantMesh?.[QUALITY.id] ?? {}) });
@@ -95,10 +91,8 @@ export const PLANT_LOD = Object.freeze({
   decalRange: INSTANCES.groundRange,
 });
 
-// 規則見 docs/技術規範.md 第 9 節第 218 條「換級照時間淡」：seconds 淡多久、step 鏡頭走多遠才算下一步、lag 走超過這段就不等淡完、jump 視為瞬間移動、slack 兩級清單重疊幾公尺、from 貼片從換級距離往內幾公尺開始備好。
 export const PLANT_SWAP = Object.freeze({ seconds: 0.4, step: 0.6, lag: 3, jump: 12, slack: 4, from: 8 });
 
-// 規則見 docs/技術規範.md 第 9 節第 218 條「三級」「每棵不一樣」。
 export const IMPOSTOR_KITS = 6;
 
 export const PLANT_TIER = Object.freeze({ near: 22, solidFrom: 1.5, woodShift: 2, lean: 0.07, leanSalts: Object.freeze([61, 67]) });

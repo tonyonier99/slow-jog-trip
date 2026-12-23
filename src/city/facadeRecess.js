@@ -1,17 +1,13 @@
-// 規則見 docs/技術規範.md 第 4 節第 17 條。
 import { CITY } from "./cityConfig.js";
 import { FACADE_LOOK } from "./facadeLookConfig.js";
 import { HOUSE_CLAD } from "./houseCladConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 104 條「遠看立面凹凸」：城市設了 facadeLook 時，用它蓋過共用的值；沒設照舊。
 const BASE = FACADE_LOOK.recess;
 const MINE = CITY.facadeLook?.recess ?? {};
 const R = { ...BASE, ...MINE, slab: { ...BASE.slab, ...(MINE.slab ?? {}) }, spill: { ...BASE.spill, ...(MINE.spill ?? {}) } };
 const f = (value) => value.toFixed(3);
 const LEVEL = f(CITY.levelHeight);
-// 見 docs/技術規範.md 第 9 節第 149 條「近看灰白格」：設了 recess.near 時，凹窗視差與壁柱明暗在這段距離內淡掉；沒設照舊。
 const NEAR = R.near ? `float recessNear = smoothstep(${f(R.near[0])}, ${f(R.near[1])}, length(vRoomRay));\nrecessDepth *= recessNear;` : "";
-// 磁磚立面的窗只退進牆面十幾公分，也沒有算出來的壁柱線（第 211 條）。
 const PLAIN = `(1.0 - ${f(1 - HOUSE_CLAD.relief)} * cladOn)`;
 const nearOf = (term) => (R.near ? `${term} * recessNear * ${PLAIN}` : `${term} * ${PLAIN}`);
 

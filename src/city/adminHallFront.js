@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 189 條「中央量體與門廊」：凸出的實牆、七扇窗的圓弧凸窗、平頂門廊、門廳；數字在 adminHallConfig.js。
 import { ADMIN, ADMIN_COLORS } from "./adminHallConfig.js";
 import { ADMIN_PLACE } from "./adminHallWalls.js";
 import { boxQuads, faceOf, fine, mix, pair, pickFrom, quad, range, steps, wallQuads, windowQuads } from "./adminHallParts.js";
@@ -28,7 +27,6 @@ function block() {
   ];
 }
 
-// 圓弧：angle 由 -spread 到 spread；窗佔每一格的 share，其餘是窗間牆。
 function arcOf({ centre, half, bulge }) {
   const radius = (half * half) / (2 * bulge) + bulge / 2;
   const spread = Math.asin(half / radius);

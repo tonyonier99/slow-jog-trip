@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（立體遠山：真實地形做山體）。
 
 export const TERRAIN = Object.freeze({
   ring: Object.freeze({ near: 300, far: 575, from: 450, to: 60000 }),

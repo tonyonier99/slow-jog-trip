@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 178 條「第二輪：木棧步道」：兩側弧形矮牆花台、白矮牆、紅褐木格柵、紅花；併進土木水利館的網格。
 import { CIVIL_COLORS as C } from "../city/civilHallFaceConfig.js";
 import { CIVIL_WALK as W } from "./civilHallConfig.js";
 
@@ -6,7 +5,6 @@ const pair = (a, b) => Object.freeze([a, b]);
 const box = (x, y, z, color) => ({ x, y, z, color });
 const between = ([low, high], share) => low + (high - low) * share;
 
-// line 是 [x, 牆頂高] 的折線，沿 x 方向拉成一道頂面有弧度的薄牆。
 function ridgeWall(line, [z0, z1], color) {
   return line.slice(1).flatMap(([xb, hb], index) => {
     const [xa, ha] = line[index];
@@ -42,7 +40,6 @@ function beds() {
   return [box(north.x, pair(0, north.soil), north.z, C.soil), box(south.x, pair(0, south.soil), south.z, C.soil), box(wall.x, pair(0, wall.soil), back, C.soil)];
 }
 
-// 格柵只看得到朝步道那一面，每條畫正面與底面。
 function fenceSlats() {
   const { x, z, y, slats, slat, thick } = W.fence;
   const step = (y[1] - y[0] - slat) / (slats - 1);
@@ -53,7 +50,6 @@ function fenceSlats() {
   ]);
 }
 
-// 格柵後面的立柱，只看得到朝外那一面。
 function fencePosts() {
   const { x, z, y, post, every } = W.fence;
   const count = Math.round((x[1] - x[0]) / every);

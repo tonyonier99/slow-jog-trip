@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 66、68、132、133、209 條。
 import * as THREE from "three";
 import { afterScene } from "../afterScene.js";
 import { QUALITY } from "../quality.js";
@@ -13,10 +12,8 @@ import { nearVehicles } from "./vehicleNear.js";
 
 const kits = new WeakMap();
 
-// 第 209 條：精緻、極致才有近看用的材質。
 const NEAR = VEHICLES.near[QUALITY.id] ?? null;
 const withCaster = (kit) => (CITY.vehicleLevels?.shadowProxy || NEAR ? { ...kit, caster: Object.assign(kit.body.clone(), { colorWrite: false, depthWrite: false }) } : kit);
-// 第 223 條：最細的模型等場景建好才下載，到之前近處先用中等模型。
 const closeMeshes = () => afterScene().then(() => loadVehicleMeshes(VEHICLES.files.close));
 const withFine = (kit, maps) => (NEAR ? { ...kit, close: closeMeshes(), fine: vehicleMaterial(maps, { fine: true }), fineGlass: vehicleMaterial(maps, { fine: true, glass: true }) } : kit);
 
@@ -37,7 +34,6 @@ function loadKit(textures) {
 
 export const warmVehicles = (textures) => { loadKit(textures); };
 
-// 見 docs/技術規範.md 第 9 節第 133 條「車的細緻度」：CITY.vehicleLevels 可換某種車的遠近分級，shadow 讓較粗的那一級在 reach 公尺內也投影；沒設照舊。
 const levelsOf = (kind) => CITY.vehicleLevels?.[kind]?.[QUALITY.id] ?? VEHICLES.levels[kind][QUALITY.id];
 const LEVEL_SHADOW = CITY.vehicleLevels?.shadow ?? null;
 const castsAt = (level) => level === 0 || (LEVEL_SHADOW !== null && level <= LEVEL_SHADOW.level);
@@ -57,7 +53,6 @@ function standIn(kind, item, mesh) {
   return { ...item, scale: sizes[item.model].length / sizes[mesh].length };
 }
 
-// shadowProxy（{ level }）：比這一級細的車改用這一級的模型投影（這份在主畫面不寫顏色也不寫深度），省影子的三角形；沒設照舊（第 147 條）。
 const PROXY = CITY.vehicleLevels?.shadowProxy ?? null;
 const proxied = (level) => PROXY !== null && level < PROXY.level;
 
@@ -87,14 +82,12 @@ function shadowPiece(kit, list, kind) {
   return placeInstances([{ geometry: kit.meshes[`${kind}_shadow`], material: kit.shadow, tinted: false, loaded: true }], spots, { range: VEHICLES.shadow.reach[QUALITY.id] });
 }
 
-// 見 docs/技術規範.md 第 9 節第 206 條「機車」：標 coarse 的車每一段距離都改用粗幾級的模型，最粗到最後一級；沒標照舊。
 function steppedPieces(kit, list, kind, band, coarsest, options) {
   const levelFor = ({ coarse = 0 }) => Math.min(band.level + coarse, coarsest);
   const levels = [...new Set(list.map(levelFor))];
   return levels.flatMap((level) => bandPieces(kit, list.filter((item) => levelFor(item) === level), kind, { ...band, level }, options));
 }
 
-// 第 220 條「腳踩在鋪面上」：車輪跟人一樣停在路面、人行道的上表面。
 const standing = (item) => ({ ...item, y: Math.max(item.y ?? 0, pavedAt(item.x, item.z)) });
 
 function fill(group, kit, list, kind, options) {

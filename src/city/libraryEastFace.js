@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：亮面玻璃帷幕、階梯狀紅磚、內凹玻璃縫、屋頂機房（數字在 libraryEastConfig.js）；門廊與門前在 libraryEastPorch.js。
 import { LIB_EAST, LIB_EAST_COLORS } from "./libraryEastConfig.js";
 import { libraryPorchModels } from "./libraryEastPorch.js";
 import { box, colsFor, flatQuads, pair, quads } from "./libraryEastParts.js";

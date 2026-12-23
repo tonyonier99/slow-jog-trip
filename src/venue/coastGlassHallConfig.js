@@ -1,8 +1,6 @@
 const span = (from, to) => Object.freeze([from, to]);
 const at = (x, z) => Object.freeze([x, z]);
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：弧形玻璃樓」（H03、H12 聯立反推）。
-// 區域座標：原點是玻璃面西南端的白色側牆，x 往西南、z 往校內（公尺）；弧面往海岸路方向走 length 公尺。
 export const COAST_GLASS_HALL = Object.freeze({
   curve: Object.freeze({ heading: -1.29, bend: 0.0127, length: 15.6, step: 0.975 }),
   back: Object.freeze([at(-11.6, -14.5), at(-10.6, 3), at(0.3, 3)]),

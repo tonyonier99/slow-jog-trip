@@ -3,7 +3,6 @@ import { FINE, GYM_CORE, GYM_LOOKS, GYM_NORTH as N, GYM_ROOF } from "./gymHallCo
 import { roofHeight } from "./gymRoof.js";
 import { band, bar, cuts, lerp, lines, offset, range, ribbon, slab, stripes } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「北面」。牆線由東往西走，外側朝北。
 const front = ([west, east], z) => [[east, z], [west, z]];
 const WALLS = Object.freeze([front(N.span, N.face), [[N.span[0], N.face], [N.span[0], GYM_CORE.z[0]]], [[N.east.x, N.east.z[1]], [N.east.x, N.east.z[0]]], [[GYM_CORE.x[1] - 1, N.east.z[1]], [N.east.x, N.east.z[1]]]]);
 

@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 179、204 條。
 import { EAST_CROWNS, EAST_HEDGES, EAST_KIOSK, EAST_RING } from "./eastRingConfig.js";
 const at = (x, z) => Object.freeze([x, z]);
 const look = (tint, roughness, extra = {}) => Object.freeze({ tint, roughness, metalness: 0, weather: null, ...extra });

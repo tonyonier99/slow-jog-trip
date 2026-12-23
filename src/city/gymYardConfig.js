@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 192 條「樹」「草坡」：體育館前、庭園東緣與學思湖北岸的樹（位置由 B74、B75、B76 反推，樹種推測）。
 const f = Object.freeze;
 const TAWNY = 0xffd592;
 const OCHRE = 0xffd294;

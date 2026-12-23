@@ -7,7 +7,6 @@ import { shedPieces, shedSolids } from "./southLaneShed.js";
 import { towerPieces, towerSolid } from "./southLaneTowers.js";
 import { laneWallPieces, laneWallStops } from "./southLaneWall.js";
 
-// 文華路96巷與校園西南角：各零件收集、碰撞、綠籬與材質。規則見 docs/技術規範.md 第 9 節第 203 條。
 export function southLanePieces(lane) {
   return [
     ...lane.walls.flatMap(laneWallPieces), ...laneGroundPieces(lane), ...lane.towers.flatMap(towerPieces),

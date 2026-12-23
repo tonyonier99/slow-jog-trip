@@ -81,7 +81,6 @@ export function withObstacles(collision, obstacles, live = NO_LIVE) {
   return Object.freeze({ ...collision, isWalkable, resolveMove, ...trunkProbe(collision, obstacles) });
 }
 
-// 見 docs/技術規範.md 第 9 節第 156 條「鏡頭避樹幹」：CITY.cameraTrunks 為真時 probe 多一個 inTrunk（樹幹碰撞半徑內）給第三人稱鏡頭用；沒設照舊。
 function trunkProbe(collision, obstacles) {
   if (CITY.cameraTrunks !== true) return {};
   const trunks = obstacleGrid(obstacles.filter((obstacle) => obstacle.trunk));
@@ -98,7 +97,6 @@ export function withSolids(collision, rings) {
   return Object.freeze({ ...collision, isWalkable, resolveMove, probe });
 }
 
-// 見 docs/技術規範.md 第 9 節第 164 條「文華路可站」：CITY.walkBeyond 列出的矩形 [x0, z0, x1, z1] 雖在地圖邊緣外也算可走；沒設照舊。
 const WALK_BEYOND = CITY.walkBeyond ?? Object.freeze([]);
 const inWalkBeyond = (x, z) => WALK_BEYOND.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 66、68、209 條。
 import * as THREE from "three";
 import { VEHICLES } from "./vehicleConfig.js";
 
@@ -90,7 +89,6 @@ function withFragment(source, { fine, glass }) {
 
 const GLASS_LOOK = Object.freeze({ transparent: true, premultipliedAlpha: true, depthWrite: false });
 
-// fine：近看用的材質（車漆多一層清漆、下緣有灰）；glass：半透明的玻璃與燈殼。都不給就是原本遠近共用的那一種。
 export function vehicleMaterial({ map, roughnessMap, scanMap, scanMask, dustMap }, { fine = false, glass = false } = {}) {
   const shared = { map, roughnessMap, metalnessMap: roughnessMap, roughness: 1, metalness: 1, vertexColors: true, ...(glass ? GLASS_LOOK : {}) };
   const material = fine ? new THREE.MeshPhysicalMaterial({ ...shared, clearcoat: 1, clearcoatRoughness: coat.roughness }) : new THREE.MeshStandardMaterial(shared);

@@ -5,13 +5,10 @@ import { ACTIVE_CITY } from "./cityConfig.js";
 import { BARK_BY_CITY, PLANT_LOOK, SOLID_BARK } from "./treeConfig.js";
 import { tubeBark } from "./barkMesh.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 99 條：BARK_BY_CITY 沒列這個城市就什麼都不做，樹幹照舊。
 export const CITY_BARK = BARK_BY_CITY[ACTIVE_CITY] ?? null;
 
-// 見第 208 條：焊成一整塊的樹幹（tree.json 的 solidBark）沒有貼圖座標，每個城市都用三向投影樹皮；城市沒列就用 SOLID_BARK。
 export const BARK_LOOK = CITY_BARK ?? SOLID_BARK;
 
-// 見第 229 條：tree.json 有 barkLook 的樹種用自己的樹皮深淺與灰度。
 export const barkLookOf = ({ manifest }) => ({ ...BARK_LOOK, ...(manifest.barkLook ?? {}) });
 export const barkKeyOf = ({ manifest }) => (manifest.barkLook ? `-${manifest.id}` : "");
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 189 條「可走」：行政大樓門廊、行政二館入口的可走面、擋邊、柱子與綠籬（尺寸從 city/adminHallConfig.js 換算，外觀與碰撞同一份數字）。
 import { ADMIN_GROUNDS } from "../city/adminGroundsConfig.js";
 import { ADMIN, ANNEX } from "../city/adminHallConfig.js";
 import { ANNEX_PLACE } from "../city/annexHallFaces.js";

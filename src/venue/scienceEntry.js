@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：台基、台階、坡道可走，花台與扶手擋人；與 city/scienceHallModels.js 同一組尺寸。
 import { SCIENCE_CANOPY as K, SCIENCE_FRONTS, SCIENCE_PARTS as P, SCIENCE_PLANTER } from "../city/scienceHallConfig.js";
 import { pointOn } from "../city/scienceHallFaces.js";
 import { SCIENCE_ENTRY as E, SCIENCE_FACE as FACE } from "../city/scienceHallModels.js";

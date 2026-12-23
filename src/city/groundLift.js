@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條：只有設定了高程的地點才呼叫 installGroundLift，其他地點的著色程式一個字都不變。
 import * as THREE from "three";
 import { GROUND } from "./groundConfig.js";
 import { surfaceAt } from "./groundHeight.js";
@@ -9,14 +8,13 @@ const LIFTED_SHADERS = Object.freeze(["basic", "lambert", "phong", "standard", "
 const NORMAL_STEP = 1.5;
 const PARS_ANCHOR = "clipping_planes_pars_vertex";
 
-// three.js 會替每個材質複製一份貼圖類的 uniform（UniformsUtils.clone），每份都會重新上傳到顯示晶片；高度圖只有一張，複製時回傳自己。
 class SharedHeightMap extends THREE.DataTexture {
   clone() {
     return this;
   }
 }
 
-const HEIGHT_AT = /* glsl */ `
+const HEIGHT_AT = `
 uniform sampler2D groundHeightMap;
 uniform vec4 groundFrame;
 float groundTexel( ivec2 spot ) {
@@ -33,7 +31,7 @@ float groundHeightAt( vec2 xz ) {
 }
 `;
 
-const PARS = /* glsl */ `
+const PARS = `
 #define GROUND_LIFT
 ${HEIGHT_AT}
 #if !defined( USE_SKINNING ) && !defined( USE_INSTANCING )
@@ -41,7 +39,7 @@ attribute vec2 groundPin;
 #endif
 `;
 
-const LIFT = /* glsl */ `
+const LIFT = `
 #if defined( GROUND_LIFT ) && !defined( USE_SKINNING ) && !defined( GROUND_FIXED )
 {
   mat4 groundPlace = modelMatrix;
@@ -60,7 +58,7 @@ const LIFT = /* glsl */ `
 #endif
 `;
 
-const TILT = /* glsl */ `
+const TILT = `
 #if defined( GROUND_LIFT ) && !defined( USE_SKINNING ) && !defined( GROUND_FIXED ) && !defined( USE_INSTANCING )
 {
   vec3 groundNormal = normalize( mat3( modelMatrix ) * objectNormal );
@@ -102,8 +100,6 @@ function addUniforms(texture, field) {
   });
 }
 
-// CITY.ground.cull（{ cell, most }）：用物件周圍粗格的地面最低／最高來包球（同時涵蓋被抬高與高度已是絕對值的物件），不再用整張圖的最陡坡度；
-// 涵蓋超過 most 格的大物件與沒設定的地點照舊（見 docs/技術規範.md 第 9 節第 116 條）。
 const materialsOf = (object) => [object.material].flat().filter(Boolean);
 const fixedOnly = (object) => materialsOf(object).every((material) => material.defines && "GROUND_FIXED" in material.defines);
 const liftedOnly = (object) => materialsOf(object).every((material) => !material.isShaderMaterial && !(material.defines && "GROUND_FIXED" in material.defines));

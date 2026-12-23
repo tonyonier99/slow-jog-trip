@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 76、77 條；高度、下垂長度、一叢的寬度與深淺是推測值（照片 r03、r04 目測）。
 export const GYM_TERRACE_GREEN = Object.freeze({
   color: 0x5f8a3a,
   shadow: false,

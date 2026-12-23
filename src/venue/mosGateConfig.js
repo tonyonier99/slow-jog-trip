@@ -1,5 +1,3 @@
-// 摩斯門：在文華創意中心中段開出的通道。座標系：x 沿大樓往南、z 往文華路（外）為正，原點在缺口中心的臨街牆面上；y 是離校內地面（0）的高度。
-// 規則見 docs/技術規範.md 第 9 節第 80、121、123、149、151 條；本檔的外觀與尺寸以第 164 條「摩斯門專屬建模」為準。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -54,7 +52,6 @@ export const MOS_GATE = Object.freeze({
   stop: 0.15,
 });
 
-// 見 docs/技術規範.md 第 9 節第 164 條「對面騎樓」。
 export const WENHWA_ARCADE_PROBE = Object.freeze({
   class: "lane",
   name: "文華路",

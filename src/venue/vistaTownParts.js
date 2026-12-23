@@ -4,7 +4,6 @@ import { stallLines } from "../city/lotStalls.js";
 import { TOWN, TOWN_LAYERS as L } from "./vistaTownConfig.js";
 import { TREE_KITS } from "./vistaTownPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 215 條「天際線」。
 const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
 const UP = Object.freeze([0, 1, 0]);
 const pick = (items, share) => items[Math.min(items.length - 1, Math.floor(share * items.length))];
@@ -15,7 +14,6 @@ function toned(hex, gain) {
   return linear.get(hex).map((channel) => Math.min(255, Math.round((channel * gain * 255) / TOWN.tint.scale)));
 }
 
-// 鏡頭只會在地圖範圍（正負 reach）裡，背對這個範圍的面永遠看不到，不排。
 const unseen = (reach, [nx, , nz], [x, , z]) => (nx !== 0 || nz !== 0) && reach * (Math.abs(nx) + Math.abs(nz)) - (nx * x + nz * z) <= 0;
 
 export function createTownBuffers(reach) {
@@ -52,7 +50,6 @@ const FACES = Object.freeze([
   Object.freeze({ facing: Object.freeze([-1, 0, 0]), at: (x0, z0, x1, z1) => [[x0, z0], [x0, z1]], alongX: false }),
 ]);
 
-// 四面牆；paint(face, 寬) 回傳這面用哪一層、貼圖起訖。
 function walls(buffers, { x, z, w, d }, [low, high], paint, tone, seed) {
   const [x0, z0, x1, z1] = [x - w / 2, z - d / 2, x + w / 2, z + d / 2];
   FACES.forEach((face) => {
@@ -118,7 +115,6 @@ function crown(buffers, lot, top, tone, seed) {
   } else if (lot.detail > 1 && roll(42) < TOWN.shares.tank) tank(buffers, lot.x + spot(43, 2, lot.w), top, lot.z + spot(44, 2, lot.d), seed, toned(TOWN.tankTone, 1.25));
 }
 
-// 大樓：前後各凸出一塊、頂上縮一層，輪廓才有高低。
 function wings(buffers, lot, tone, seed) {
   const bays = Math.max(2, Math.round(lot.bays * 0.4));
   const wide = (lot.bays ? bays / lot.bays : 0.4) * (lot.alongX ? lot.w : lot.d);
@@ -159,7 +155,6 @@ export function pushTree(buffers, { x, z, size, key, kit }) {
   buffers.quad([[x, -0.1, z], [x, -0.1, z], [x, size, z], [x, size, z]], UP, [[left, v0], [right, v0], [right, v1], [left, v1]], L.trees, flip ? -1 : 1, tone, [-half, half, half, -half]);
 }
 
-// 緣石：地塊四周一圈，靠路的面看得到厚度。
 function pushRim(buffers, [x0, z0, x1, z1], { width, high, tone }) {
   const paint = flat(L.plain);
   [[x0, z0, x1, z0 + width], [x0, z1 - width, x1, z1], [x0, z0, x0 + width, z1], [x1 - width, z0, x1, z1]].forEach(([a, b, c, d]) => {
@@ -174,10 +169,8 @@ const cuts = (from, to) => {
   return Array.from({ length: count }, (_, at) => [from + ((to - from) * at) / count, from + ((to - from) * (at + 1)) / count]);
 };
 
-// 太大的地面切開：頂點超過 fold.from 會往鏡頭收，一整片拉過去貼圖會歪。
 const slabs = ([x0, z0, x1, z1]) => cuts(x0, x1).flatMap(([a, b]) => cuts(z0, z1).map(([c, d]) => ({ x: (a + b) / 2, z: (c + d) / 2, w: b - a, d: d - c })));
 
-// cover 是雜草缺多少（0＝鋪滿；負的＝缺的地方是泥土，不露出底下）；rim 為真就圍一圈緣石、地面抬到緣石裡。
 export function pushGround(buffers, { rect: [x0, z0, x1, z1], layer, tone, cover = 0, rim = false, lift: own = null }, lift = TOWN.lift) {
   const high = own ?? (rim ? TOWN.rim.high * TOWN.rim.fill : lift);
   slabs([x0, z0, x1, z1]).forEach((slab) => roof(buffers, slab, high, L[layer], toned(tone, 1), cover, TOWN.meters[layer] ?? TOWN.tile));
@@ -189,7 +182,6 @@ export function pushApron(buffers, { corners, layer, tone }) {
   buffers.quad(corners.map(([x, z]) => [x, TOWN.lift, z]), UP, corners.map(([x, z]) => [x / meters, z / meters]), L[layer], 0, toned(tone, 1));
 }
 
-// 綠籬、矮牆、鐵皮圍籬：一個長方塊，貼圖照公尺數鋪。
 export function pushFence(buffers, { rect: [x0, z0, x1, z1], layer, tone, high }) {
   const meters = TOWN.meters[layer] ?? TOWN.tile;
   const box = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 };
@@ -197,7 +189,6 @@ export function pushFence(buffers, { rect: [x0, z0, x1, z1], layer, tone, high }
   roof(buffers, box, high, L[layer], toned(tone, 1.1), 0, meters);
 }
 
-// 停車格白線：照 lotStalls.js 同一份設定，車停在格子裡。
 export function pushBays(buffers, { stalls }) {
   const { lineWidth, line, lift } = TOWN.street;
   stallLines(stalls).forEach(([[ax, az], [bx, bz]]) => {
@@ -207,7 +198,6 @@ export function pushBays(buffers, { stalls }) {
   });
 }
 
-// 車道：柏油一塊、兩側白邊線、中間虛線（照台灣一般市區道路）。
 export function pushStreet(buffers, { rect }, lite) {
   const S = TOWN.street;
   const [x0, z0, x1, z1] = rect;

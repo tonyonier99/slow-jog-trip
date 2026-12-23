@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
 import { GRASS_PATCH } from "./grassPatchConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 220 條「椰子樹腳的草」：草邊參差、外圍露一圈土，沒有框。
 const f = (value) => value.toFixed(3);
 const CORNERS = Object.freeze([[-1, -1], [1, -1], [1, 1], [-1, 1]]);
 const FACES = Object.freeze([0, 2, 1, 0, 3, 2]);

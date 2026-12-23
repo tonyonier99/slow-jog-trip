@@ -1,11 +1,9 @@
-// 規則見 docs/技術規範.md 第 9 節第 213 條「樹幹」：蒲葵與椰子的樹幹都用掃描棕櫚樹皮，合在同一張圖、同一個網格。
 import { hash } from "../city/planMath.js";
 import { PALM_BARKS } from "./palmLeafConfig.js";
 import { TAU, add, tube } from "./palmShapes.js";
 
 const PLAIN = Object.freeze([1, 1, 1]);
 
-// 沿樹高的取樣點：基部多兩圈，膨大處才圓。
 export const trunkShares = (rings, foot) => [0, foot / 2, ...Array.from({ length: rings }, (_, ring) => foot + ((1 - foot) * ring) / (rings - 1))];
 
 export const trunkRadius = ({ base, foot, mid, top }) => (share) => {
@@ -35,7 +33,6 @@ export function trunkInto(sink, { axis, radii, shares, kind, look = {}, sides, s
   });
 }
 
-// 葉鞘：樹幹頂端包著棕色纖維的一段。
 export function bootInto(sink, top, { length, radius, tint }, topRadius, { sides, seed }) {
   const shares = [0, 0.35, 1];
   const axis = shares.map((share) => add(top, [0, length, 0], share));

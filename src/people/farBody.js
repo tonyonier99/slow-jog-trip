@@ -11,13 +11,9 @@ import { STRAIN } from "../street/streetConfig.js";
 import { attend, waits } from "./crowdStrain.js";
 import { isRecolored, tintMath, tintUniforms, TINT_DECLARE } from "./tint.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 const MAP_ANCHOR = "#include <map_fragment>";
-// CITY.peopleFarFade：這張圖路人換簡化身體的距離（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照 PEOPLE_FAR.fade。
-// 省電整個人一律用簡化身體、極致把距離拉遠（見 docs/技術規範.md 第 13 節第 8 條）。
 const FADE = Object.freeze(QUALITY.far.allSimple ? PEOPLE_FAR.always : (CITY.peopleFarFade ?? PEOPLE_FAR.fade).map((metres) => metres * QUALITY.far.people));
 const fadeUniform = { value: new THREE.Vector2(...FADE) };
-// CITY.peopleFarCoarse：這張圖更遠處換更粗的簡化身體（見 docs/技術規範.md 第 9 節第 138 條）；沒設定就不換。
 const COARSE = CITY.peopleFarCoarse ?? null;
 const FADE_VERTEX = "vFarFade = smoothstep(uFarFade.x, uFarFade.y, distance(modelMatrix[3].xyz, cameraPosition));";
 const NEAR_KEEP = "if (vFarFade > plantBayer(gl_FragCoord.xy)) discard;";
@@ -27,7 +23,6 @@ const nearCopies = new WeakMap();
 const casting = new WeakMap();
 const NO_FAR = Object.freeze({ near: Object.freeze([]), far: null });
 
-// CITY.peopleFarTiers：這張圖哪些畫質建遠處簡化身體（見 docs/技術規範.md 第 9 節第 116 條）；沒設定照 PEOPLE_FAR.tiers。
 export const farBodiesOn = () => QUALITY.far.allSimple || (CITY.peopleFarTiers ?? PEOPLE_FAR.tiers).includes(QUALITY.id);
 
 function withFade(shader, keep) {
@@ -102,7 +97,6 @@ function shapeOf(character) {
   return shape;
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 195 條「看不到的人」：藏起來的人不更新骨架。
 function restWhenHidden(model) {
   model.updateMatrixWorld = (force) => {
     if (model.visible) THREE.Object3D.prototype.updateMatrixWorld.call(model, force);
@@ -156,7 +150,6 @@ function castAs(model, shadowed) {
   });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 195 條「看不到的人」。
 export function placeBody(body, model, sight, shadowWanted) {
   const distance = sight.distanceTo(model.position);
   const { shadowReach } = strainNow();

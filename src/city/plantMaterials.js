@@ -22,7 +22,6 @@ mat4 plantPlace = modelMatrix * instanceMatrix;
 mat4 plantPlace = modelMatrix;
 #endif`;
 
-// 有高程的地點，實例矩陣還沒加上地面高度，量距離要先補；見 docs/技術規範.md 第 9 節第 217 條。沒有高程的地點這段不編譯。
 export const PLANT_ROOT = `
 vec3 plantRoot = plantPlace[3].xyz;
 #if defined( GROUND_LIFT ) && !defined( GROUND_FIXED )
@@ -32,7 +31,6 @@ plantRoot.y += groundHeightAt(plantRoot.xz);
 const NEVER = 1e6;
 export const MESH_ONLY = Object.freeze([NEVER, NEVER + 1]);
 
-// fade 沒給就用 PLANT_LOD.fade（見 docs/技術規範.md 第 9 節第 92 條：山林近處的樹範圍短，過渡帶要跟著縮）。
 export function fadeBand(meshRange, fade = PLANT_LOD.fade) {
   return meshRange > 0 ? [meshRange - fade, meshRange] : [-2, -1];
 }
@@ -42,7 +40,6 @@ ${PLANT_ORIGIN}
 ${PLANT_ROOT}
 vPlantFade = smoothstep(${f(from)}, ${f(to)}, distance(plantRoot, cameraPosition));`;
 
-// 遠近兩級互換的植物用這種帶子（第 218 條「換級照時間淡」）；只是遠了就消失的（草叢、落葉）用上面照距離淡的。
 export const swapBand = (range) => Object.freeze(range > 0 ? { swap: true, range, id: `swap${range}` } : { swap: true, range: 0, id: "swap0" });
 
 const bandVertex = (band) => (band.swap ? `${PLANT_ORIGIN}\n${swapFade("vPlantFade", "plantPlace[3].xz", band.range)}` : fadeVertex(band));
@@ -91,7 +88,6 @@ vec3 plantLeafColor(vec3 color) {
   return color * ${v3(PLANT_LOOK.leafGrade)};
 }`;
 
-// 規則見 docs/技術規範.md 第 9 節第 218 條「樹下」。
 const LITTER_TOUCH = PLANT_LOOK.litterCities.includes(ACTIVE_CITY) ? `diffuseColor.rgb *= ${v3(PLANT_LOOK.litterTint)}` : "discard";
 
 const LEAF_SHADE = `
@@ -100,7 +96,6 @@ ${LEAF_TINT}
 diffuseColor.rgb *= mix(${f(PLANT_LOOK.underside)}, 1.0, smoothstep(-0.9, 0.5, vPlantUp));
 if (vPlantUp >= ${f(PLANT_LOOK.litterUp)}) ${LITTER_TOUCH};`;
 
-// 見第 229 條「落葉」：放得很大的樹，落葉也會跟著變大片，不畫。
 const LITTER_SMALL = `
 #ifdef USE_INSTANCING
 if (normal.y >= ${f(PLANT_LOOK.litterUp)} && length(instanceMatrix[0].xyz) > ${f(PLANT_LOOK.litterMaxScale)}) transformed = vec3(0.0);
@@ -116,7 +111,6 @@ export const leafSheen = (share) => `
 material.specularColor *= mix(1.0, ${f(PLANT_LOOK.leafSpecular)}, ${share});
 material.specularF90 *= mix(1.0, ${f(PLANT_LOOK.leafSpecular)}, ${share});`;
 
-// 規則見 docs/技術規範.md 第 9 節第 208 條「葉片不糊掉」：縮圖層級越高，透明度補回一些，遠一點的葉叢才不會越來越稀。
 const LEAF_COVER = `
 {
   vec2 leafTexel = vMapUv * vec2(textureSize(map, 0));
@@ -139,7 +133,6 @@ const leafFragment = (relief, edgeOn) => (source) => {
   return relief ? injectAfter(lit, "#include <normal_fragment_maps>", LEAF_RELIEF) : injectAfter(lit, "#include <normal_fragment_begin>", LEAF_NORMAL);
 };
 
-// edgeOn：側看的葉卡淡掉（平面葉叢用）；棕櫚的葉片是彎的面，側看要留著，見第 213 條「材質」。
 export function leafMaterial(kit, band, { edgeOn = true } = {}) {
   const relief = kit.textures.leavesNormal ?? null;
   const material = new THREE.MeshStandardMaterial({

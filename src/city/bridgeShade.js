@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（193 吉安溪橋：橋下水面的遮蔭）。
 import * as THREE from "three";
 import { BRIDGE_SHADE as S } from "./qijiaochuanLook.js";
 import { BANK } from "./watersideConfig.js";

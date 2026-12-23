@@ -18,8 +18,6 @@ function lampBank() {
   return [...cells.flat(), box("steel", [spanX + frame, spanY + frame, frame], [0, -spanY / 2 - frame / 2, -lamps.housing - frame / 2])];
 }
 
-// 見 docs/技術規範.md 第 9 節第 198 條「燈柱」：girth 是桿子粗細的倍數，沒給照舊。
-// 燈桿高度可由場地的 kit 項目自己給（height），沒給照 KIT.lightPole.height（規則見 docs/技術規範.md 第 9 節第 103 條）。
 export function floodTowerPieces(item = {}) {
   const height = item.height ?? KIT.lightPole.height;
   const { pole, arm, lamps, tipDeg } = FLOOD_TOWER;

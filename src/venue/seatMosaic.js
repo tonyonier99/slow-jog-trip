@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { SEAT_MOSAIC } from "./roadWallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 9 條例外與第 141 條（使用者特准用程式畫的碎石馬賽克）。
 const TURN = Math.PI * 2;
 const css = (hex) => `#${hex.toString(16).padStart(6, "0")}`;
 

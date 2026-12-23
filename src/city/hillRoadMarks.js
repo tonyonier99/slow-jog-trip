@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 75、87 條：有 CITY.roadMarks 的地點照街景畫標線（小路只有指定路段有細白邊線、主線雙黃線、路口黃色網格、路名字樣）。
 import * as THREE from "three";
 import { ROAD_DETAIL } from "./cityConfig.js";
 import { plaqueMap } from "./landmarkText.js";
@@ -30,7 +29,6 @@ function streetOffsets(profile, rule) {
   return [...edges, ...centre];
 }
 
-// marks.quiet：這些範圍內不畫黃色中線（單行道分岔；見 docs/技術規範.md 第 9 節第 140 條），沒設定照舊。
 const quietAt = (marks, mid) => (marks.quiet ?? []).some((ring) => insideRing(...mid, ring));
 
 function paintRoad(entry, marks, probe, strips) {
@@ -70,7 +68,6 @@ function gridBox(grid, rule, probe, strip, liftOf) {
   }
 }
 
-// 斜紋槽化區（marks.hatches）：外框一圈白線，裡面沿 across 方向每 spacing 公尺一道斜線，裁在外框內；見 docs/技術規範.md 第 9 節第 140 條。
 function crossings(ring, origin, along, normal, c) {
   const side = ([x, z]) => (x - origin[0]) * normal[0] + (z - origin[1]) * normal[1] - c;
   const hits = ring.flatMap((a, index) => {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 73、92 條：把 forestPlan 排好的山林做成網格。只有設定了 CITY.forest 的地點會呼叫。
 import * as THREE from "three";
 import { placeInstances } from "./instances.js";
 import { placeViewedPlants } from "./plantView.js";
@@ -21,7 +20,6 @@ function overheadCrowns(kits, crowns, range) {
   return ids.map((id) => crownTier(kits[id], crowns.filter((item) => item.look.kit === id), range));
 }
 
-// config.deep.solid、forest.wild：見 docs/技術規範.md 第 9 節第 217 條；沒設照舊。
 function solidTrees(kits, forest, { edge, deep }) {
   const [near, far] = [forest.deep.filter(({ solid }) => solid), forest.deep.filter(({ solid }) => !solid)];
   const range = (metres) => Math.min(PLANT_LOD.treeMesh, metres);

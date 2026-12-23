@@ -1,8 +1,6 @@
-// 規則見 docs/技術規範.md 第 9 節第 220 條「腳踩在鋪面上」：把路面與人行道的上表面記成細格，人站在上面時腳跟著墊高。不引入 three，檢查與工具也能用。
 const CELL = 0.25;
 const SPAN = 64;
 const STEPS_PER_METER = 500;
-// 高於這個值的不是鋪面（公尺）。
 const TOP = 0.3;
 const OFFSET = 2048;
 const WIDE = OFFSET * 2;
@@ -10,7 +8,6 @@ const WIDE = OFFSET * 2;
 const keyOf = (column, row) => (Math.floor(column / SPAN) + OFFSET) * WIDE + Math.floor(row / SPAN) + OFFSET;
 const slotOf = (column, row) => (((row % SPAN) + SPAN) % SPAN) * SPAN + (((column % SPAN) + SPAN) % SPAN);
 
-// 一列裡從 from 填到 to，一次處理一整格區塊。
 function raiseRow(chunks, row, from, to, steps) {
   for (let column = from; column <= to; ) {
     const key = keyOf(column, row);
@@ -23,7 +20,6 @@ function raiseRow(chunks, row, from, to, steps) {
   }
 }
 
-// 一列一列找三角形的左右界，只走到碰得到的格子。
 function rowSpan(corners, z) {
   let [low, high] = [Infinity, -Infinity];
   for (let index = 0; index < 3; index += 1) {

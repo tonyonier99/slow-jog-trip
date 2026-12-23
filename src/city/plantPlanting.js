@@ -12,8 +12,6 @@ import { QUALITY } from "../quality.js";
 
 const WHITE = new THREE.Color(0xffffff);
 
-// 見 docs/技術規範.md 第 9 節第 139 條「南洋杉」：dim 讓單棵樹的葉色整體壓暗（沒設照舊 1）。
-// leaf 再乘一個葉色（例如冬天黃褐的葉），沒設照舊；見第 192 條「樹」。
 function softTint(hex, dim = 1, leaf = 0xffffff) {
   if (hex === undefined) return undefined;
   const color = new THREE.Color(hex);
@@ -23,7 +21,6 @@ function softTint(hex, dim = 1, leaf = 0xffffff) {
 
 const resized = (placements, factor) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * factor, tint: softTint(item.tint, item.dim, item.leaf) }));
 
-// 第 218 條「每棵不一樣」：照位置算出固定的微斜，同一種樹站一排也不會一模一樣；有支架的小樹不斜。
 const leanAt = (value, salt) => (hash(Math.round(value), salt) * 2 - 1) * PLANT_TIER.lean;
 const leaned = (item) => (item.look?.stake || item.lean ? item : { ...item, lean: PLANT_TIER.leanSalts.map((salt, axis) => leanAt(item.x * 7 + item.z * 13 + axis * 101, salt)) });
 
@@ -35,7 +32,6 @@ function meshParts(kit, band) {
   ];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 229 條「貼片分組」：一種樹佔兩張貼圖，一次繪製最多 16 張，種類多就分批。
 const batches = (groups) => Array.from({ length: Math.ceil(groups.length / IMPOSTOR_KITS) }, (_, index) => groups.slice(index * IMPOSTOR_KITS, (index + 1) * IMPOSTOR_KITS));
 
 function impostors(kits, groups, { meshRange, far }, band) {
@@ -68,7 +64,6 @@ function decals(kits, groups) {
   return [placeInstances([piece], spots, { range: PLANT_LOD.decalRange })];
 }
 
-// CITY.treeMeshRange 只會把近處實體樹的範圍縮小，沒設就照 PLANT_LOD.treeMesh（規則見 docs/技術規範.md 第 9 節第 103 條）。
 const treeMeshRange = () => (CITY.treeMeshRange && PLANT_LOD.treeMesh > 0 ? Math.min(PLANT_LOD.treeMesh, CITY.treeMeshRange * QUALITY.far.plants) : PLANT_LOD.treeMesh);
 const TREE_RANGES = () => ({ meshRange: treeMeshRange(), far: PLANT_LOD.treeFar });
 const SHRUB_RANGES = () => ({ meshRange: PLANT_LOD.shrubMesh, far: PLANT_LOD.shrubFar });

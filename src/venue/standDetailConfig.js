@@ -3,7 +3,6 @@ export const STAND_DETAIL = Object.freeze({
   handrail: Object.freeze({ height: 0.95, bar: 0.05, postEvery: 2.4 }),
   frontFace: -0.3,
   county: Object.freeze({
-    // 規則見 docs/技術規範.md 第 9 節第 148 條（看台最上排護欄 1.1、走道扶手 0.9）。
     handrail: Object.freeze({ height: 0.9, bar: 0.05, postEvery: 2.4 }),
   }),
 });

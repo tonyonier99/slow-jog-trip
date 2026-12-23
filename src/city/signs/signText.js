@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（招牌上的字：壓扁拉長、描邊、陰影、立體側面、直書、點矩陣）。
 import { BUILD } from "./signArtConfig.js";
 import { fontOf } from "./signFonts.js";
 

@@ -3,7 +3,6 @@ import { metricShape } from "./courtSurface.js";
 import { cornerPieces } from "./northCorner.js";
 import { NORTH_KIT as K } from "./northSideConfig.js";
 
-// 北門與西安街的專屬零件。規則見 docs/技術規範.md 第 9 節第 206 條。
 const pairsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 const none = Object.freeze([]);
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 73 條：林下蕨類與大葉植物的交叉葉片卡（圖集由 tools/bake_understory.py、compose_understory.py 算出）。
 import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
 import { placeInstances } from "./instances.js";

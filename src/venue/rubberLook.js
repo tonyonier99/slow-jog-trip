@@ -78,7 +78,6 @@ ${SPIKES}${PUDDLES}
 
 const grainOf = (shade, detail) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(detail)});`;
 
-// 規則見 docs/技術規範.md 第 9 節第 122 條：場地可以換掉貼圖明暗的強度（detail），沒設照舊、著色器鍵不變。
 const lookKey = (shade, detail, aging) => `venue-rubber-look-${shade.join(",")}${detail === RUBBER_LOOK.detail ? "" : `-detail${detail}`}${agingKey(aging)}`;
 
 const FLOOD_GLARE = `reflectedLight.directSpecular *= mix(1.0, ${glsl(RUBBER_LOOK.floodSpecular)}, uFloodNight) * ${glsl(RUBBER_LOOK.sheen.direct)};

@@ -1,4 +1,3 @@
-// 摩斯門南段轉角咖啡店（座標同 mosGateConfig.js；A18、A13 反推，見 docs/技術規範.md 第 9 節第 224 條「南段咖啡店」）。
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const spec = (value) => Object.freeze(value);

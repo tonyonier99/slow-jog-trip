@@ -6,7 +6,6 @@ import { endFront, endNorth, endSouth } from "./renyanEnds.js";
 import { renyanNorth } from "./renyanNorth.js";
 import { coreOf, renyanSouth } from "./renyanSouth.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪」。
 const HALF_TURN = Math.PI;
 
 function endTower(fit, reach, side) {

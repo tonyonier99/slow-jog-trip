@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 196 條「逢甲智慧創新港」：三樓外挑、窗上弧拱，一二樓白方柱分格，兩處瓦頂小雨庇與大門瓦頂，木格柵。
 import { INNO, INNO_COLORS as C } from "./innoHallConfig.js";
 import { box, faceOf, rangeOf, slopeQuad, windowOf, worldModel } from "./smallHallParts.js";
 
@@ -26,7 +25,6 @@ function body() {
   ] };
 }
 
-// 窗頂的弧拱：兩個上角各補幾片三角形的磚牆。
 function archCorners(face, centre, half, t) {
   const parts = 3;
   const base = Y.head - J.arch;
@@ -38,7 +36,6 @@ function archCorners(face, centre, half, t) {
   }));
 }
 
-// 三樓外挑的一整面：窗台牆、窗間牆、窗頂牆是實體，窗洞深 reveal。
 function jettyFace(face, [s0, s1], centres, out, color) {
   const half = J.window / 2;
   const depth = [out - J.reveal, out];
@@ -100,7 +97,6 @@ function northWindows() {
   ];
 }
 
-// 瓦頂雨庇：斜瓦面、白色收邊、兩側三角。
 function tiledRoof([s0, s1], { low, high, out, lip }) {
   const p = NORTH.point;
   const rows = 5;

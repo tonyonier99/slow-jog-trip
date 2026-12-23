@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 196 條「第一招待所」：白牆、褐色窗框、灰瓦四坡頂的平房（主屋東西向＋南側小翼）。
 import { GUEST_COLORS as C, GUEST_HOUSE as G } from "./guestHouseConfig.js";
 import { box, faceOf, hipRoof, windowOf, worldModel } from "./smallHallParts.js";
 
@@ -23,7 +22,6 @@ function door() {
   return { boxes: [box(G.step.x, [0, G.step.height], G.step.z, C.step)], quads: [face.pane(G.northDoor, [G.step.height, 2.2], PROUD + 0.01, C.frame)] };
 }
 
-// 北側草坪東邊的小棚屋（B30 左側，用途看不出來，推測）。
 function shed() {
   const { x, z, height, roof, over, panel } = G.shed;
   return {

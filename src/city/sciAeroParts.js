@@ -1,7 +1,5 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：斜撐（沿牆面的斜樑，正面＋上下兩側）與格子玻璃。
 import { fine, pickFrom, quad, range } from "./adminHallParts.js";
 
-// from、to 是 [沿牆, 高]；reach 是 [裡, 外] 離牆距離。
 export function strutQuads(place, face, { from: [s0, y0], to: [s1, y1], size, reach: [back, front] }, color, side) {
   const length = Math.hypot(s1 - s0, y1 - y0);
   const [ns, ny] = [(-(y1 - y0) / length) * (size / 2), ((s1 - s0) / length) * (size / 2)];
@@ -14,7 +12,6 @@ export function strutQuads(place, face, { from: [s0, y0], to: [s1, y1], size, re
 
 const subtract = (a, b) => a.map((value, index) => value - b[index]);
 
-// 一整片玻璃（遠看一色）＋近看的分片與框。
 export function glassGrid(face, [a, b], [y0, y1], t, { cols, rows, tints, bar, frame, salt = 0 }) {
   const shares = Array.isArray(rows) ? rows : range(rows + 1).map((index) => index / rows);
   const wide = (b - a) / cols;

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條：人文社會館、電子通訊館共用的帶窗、磚牆、簷口、陽台零件（館內座標與四邊形工具見 adminHallParts.js）。
 import { boxQuads, coolerQuads, fine, mix, pair, pickFrom, range, steps, wallQuads } from "./adminHallParts.js";
 import { TWIN, TWIN_COLORS } from "./twinHallsConfig.js";
 
@@ -21,7 +20,6 @@ const outside = ([a, b], holes) => {
   return [a, ...sorted.map(([, end]) => end)].map((from, index) => pair(from, sorted[index]?.[0] ?? b)).filter(([from, to]) => to - from > 0.02);
 };
 
-// 紅磚牆上的白色細線：每層三道，碰到窗洞就斷開。
 export function lineQuads(face, span, rows, holesAt, color) {
   return range(rows).flatMap((row) => T.lines.flatMap((share) => {
     const y = storeyBase(row) + share;
@@ -41,7 +39,6 @@ function stripDetail(face, marks, y, tone, salt, thick) {
   return fine([...glass, ...uprights, ...rails, face.lid(span, y[0], [-depth, 0], tone.wall, 1), face.lid(span, y[1], [-depth, 0], tone.wall, -1)]);
 }
 
-// 一整排帶窗：遠看是一片玻璃加每開間一根柱，走近才有分片、橫檔與窗台。
 export function stripQuads(face, marks, y, tone, { salt = 0, thick = false } = {}) {
   const { depth, bay } = T.window;
   const span = pair(marks[0], marks[marks.length - 1]);
@@ -49,7 +46,6 @@ export function stripQuads(face, marks, y, tone, { salt = 0, thick = false } = {
   return [face.pane(span, y, -depth, C.glass[0][0]), ...posts, ...stripDetail(face, marks, y, tone, salt, thick)];
 }
 
-// 小方窗（磚牆上的單窗）：一片玻璃加外框。
 export function slotQuads(face, span, y, tone, depth = T.slot.depth, tints = C.small) {
   const { bar } = T.window;
   const mid = (span[0] + span[1]) / 2;
@@ -64,7 +60,6 @@ export function slotQuads(face, span, y, tone, depth = T.slot.depth, tints = C.s
   ];
 }
 
-// 上白下磚的牆，holes 是每列的窗洞 [{ y, spans }]。
 export function halfBrickWall(face, span, { rows, top, tone, windows }) {
   const brick = brickTopOf(rows);
   const parts = [{ y: pair(0, brick), color: tone.brick }, { y: pair(brick, top), color: tone.wall }];
@@ -77,7 +72,6 @@ export function halfBrickWall(face, span, { rows, top, tone, windows }) {
   ];
 }
 
-// 室外機：遠看只留正面一片，走近才有箱體側面與圓扇。
 export function coolers(place, face, spots, marks) {
   const { size, gap, fan, drop } = T.cooler;
   return spots.flatMap(([row, bay]) => {
@@ -87,7 +81,6 @@ export function coolers(place, face, spots, marks) {
   });
 }
 
-// 外挑簷板：四邊、底面、頂面。
 export function slabQuads(place, [u0, u1], [v0, v1], [low, high]) {
   const [a, b, c, d] = [u0 - T.eave.out, u1 + T.eave.out, v0 - T.eave.out, v1 + T.eave.out];
   const box = boxQuads(place, [a, b], [low, high], [c, d], C.eave);
@@ -95,7 +88,6 @@ export function slabQuads(place, [u0, u1], [v0, v1], [low, high]) {
   return [...box.filter((item) => item !== top && item !== under && item !== north), { ...top, color: C.roof }, { ...under, color: C.soffit }, { ...north, color: C.eaveNorth }];
 }
 
-// 見第 191 條「端牆」：外挑陽台一疊、陽台後面的暗門洞、兩側的樓梯間窗。
 export function endWall(face, { storeys, brickRows, depth, tone }) {
   const { span, out, y, groove, door, pole, count } = T.balcony;
   const top = eaveOf(storeys)[0];

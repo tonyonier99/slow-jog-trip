@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 174 條「第四輪」：主殿正面開間不等寬、右間內凹門廊、橫窗、彩繪額枋、密排彩色斗栱、右側白色斜欄。沒設定的項目不畫。
 import { PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, post, posed } from "./landmarkParts.js";
 import { steps } from "./landmarkRoof.js";

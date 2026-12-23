@@ -1,7 +1,6 @@
 import { WALL_STOPS, WALL_STYLES } from "./outerWallConfig.js";
 import { barParts, baseParts, batterParts, outwardOf, postParts, postSpots } from "./outerWallParts.js";
 
-// 逢甲外圈圍牆的專屬建模。規則見 docs/技術規範.md 第 9 節第 168 條「逢甲外圈圍牆與校門」。
 const segmentsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 
 function styleOf(wall) {

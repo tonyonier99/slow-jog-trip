@@ -1,11 +1,9 @@
-// 規則見 docs/技術規範.md 第 9 節第 215 條「鐵捲門」「屋瓦與鐵皮」。
 import * as THREE from "three";
 import { METAL as M, METAL_SCANNED } from "./metalScanConfig.js";
 
 const f = (value) => Number(value).toFixed(4);
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 
-// metalBump：xy 是凹凸斜率、z 是粗糙度、w 大於零代表這一點換成了掃描的鐵件（2 是整塊、1 是牆面）。
 export const METAL_HEAD = METAL_SCANNED ? `
 precision highp sampler2DArray;
 uniform sampler2DArray uMetal;
@@ -76,7 +74,6 @@ const AGED = Object.freeze({
 });
 export const agedGlsl = (age, tone, at) => AGED[age](tone, at);
 
-// 排在 nearUv 已經是公尺、顆粒計算之前：凹凸與粗糙度改用掃描的。
 export const METAL_NEAR = METAL_SCANNED ? `
 if (metalBump.w > 0.5) {
   nearShare = metalBump.w > 1.5 ? 1.0 : nearShare;
@@ -86,7 +83,6 @@ if (metalBump.w > 0.5) {
   nearSheenShare = 1.0;
 }` : "";
 
-// 牆面材質用：對著公尺座標 at 換掉一塊；whole 為真是整塊（鐵捲門、屋面），假是牆（門窗玻璃照舊）。
 export const metalPatch = (target, tone, sheet, age, at, whole = true) => `
   ${target} = ${agedGlsl(age, `${tone} * ${sheetGlsl(sheet, at)}`, at)};${whole ? "\n  metalBump.w = 2.0;" : ""}`;
 

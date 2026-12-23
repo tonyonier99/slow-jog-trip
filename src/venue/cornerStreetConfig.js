@@ -1,4 +1,3 @@
-// 西門北側街角人行道上的東西。見 docs/技術規範.md 第 9 節第 225 條「街角小物」。
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
 const spec = (fields) => Object.freeze(fields);
@@ -7,7 +6,6 @@ export const WALK_LEVEL = 0.068;
 
 export const BIKE = spec({
   at: at(-291.95, 225.75), yaw: 0.35, lean: 0.12, wheel: 0.33, tyre: 0.022, base: 1.06, sides: 18,
-  // 車架：座標是車身平面上的 [前後, 高]。
   frame: list([[-0.53, 0.33], [-0.08, 0.32]], [[-0.08, 0.32], [-0.2, 0.86]], [[-0.53, 0.33], [-0.18, 0.72]], [[-0.18, 0.74], [0.38, 0.8]], [[-0.08, 0.32], [0.38, 0.7]], [[0.36, 0.95], [0.53, 0.33]]),
   tube: 0.032, seat: list(-0.22, 0.88), bar: list(0.36, 1.0, 0.5), basket: list(0.56, 0.72, 0.3, 0.24, 0.36),
 });
@@ -15,7 +13,6 @@ export const BIKE = spec({
 export const CONES = list(at(-297.1, 222.5));
 export const CONE = spec({ foot: 0.38, high: 0.68, radius: 0.15 });
 
-// 空心塑膠磚：兩層疊著，深藍與米白。
 export const BLOCKS = spec({
   from: at(-296.2, 222.0), size: list(0.4, 0.17, 0.2),
   rows: list(list("cornerCream", "cornerCream", "cornerNavy", "cornerCream", "cornerNavy"), list(null, "cornerCream", "cornerNavy", "cornerNavy", null)),

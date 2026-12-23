@@ -4,7 +4,6 @@ import { STAND_BACK } from "./standBackConfig.js";
 import { standBackWingPieces } from "./standBackWings.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 36、41、54、57、197 條。
 const SIDES = Object.freeze([-1, 1]);
 const FACE_GAP = 0.01;
 const FACE = STAND_BACK.face;
@@ -35,7 +34,6 @@ function stepPieces() {
   ];
 }
 
-// 平台兩側的車道斜坡，沿著看台往下降到廣場；靠路那側有一道矮緣石（D04 照片 x 150～210）。
 function rampPieces() {
   const { deck, podium } = STAND_BACK.steps;
   const { reach, width, kerb } = STAND_BACK.ramp;

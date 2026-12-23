@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 190 條：工學館全部零件、分塊外框（數字在 engHallConfig.js）。
 import { ENG, ENG_COLORS } from "./engHallConfig.js";
 import { block, faceOf, inside, quads, rangeOf, struts, tank, worldRing } from "./engHallParts.js";
 import { hallWalls } from "./engHallWalls.js";
@@ -38,7 +37,6 @@ function blankWing() {
   ];
 }
 
-// 地勢高的那幾翼（北翼東段、東翼）一樓地板高 1.35 公尺：樓前是一道矮台基。
 function plinths() {
   const { out, thick } = ENG.plinth;
   return ENG.walls.filter(({ base }) => base).flatMap((wall) => {

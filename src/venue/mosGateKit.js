@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { piece } from "../city/landmarkParts.js";
 import { MOS_GATE } from "./mosGateConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」（摩斯門各檔共用的尺寸與小工具）。
 export const M = MOS_GATE;
 export const L = M.looks;
 export const HALF = M.gap / 2;

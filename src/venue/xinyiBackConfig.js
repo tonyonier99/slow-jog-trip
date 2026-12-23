@@ -1,6 +1,5 @@
 import { QUALITY } from "../quality.js";
 
-// 見 docs/技術規範.md 第 9 節第 226 條「民權八街校園側」（H14、H01 反推；區域座標：x 沿民權八街往東南、z 往校內、公尺）。
 const FULL = QUALITY.id !== "low";
 const span = (from, to) => Object.freeze([from, to]);
 const spans = (...items) => Object.freeze(items.map(([from, to]) => span(from, to)));
@@ -42,7 +41,6 @@ export const XINYI_SKINS = f({
   xyStone: f({ texture: "concrete_wall_007", meters: 3.4, gain: 2.5, roughness: 0.9, shadow: false, also: list("xyStoneShade", "xyGroove", "xyGrey", "xyGreyShade", "xyMoss", "xyBeam", "xySlab") }),
 });
 
-// 直條洗石子：每條寬 pitch，深淺各差一點；牆頂與窗台下較髒。
 export const STRIPES = f({ pitch: 0.33, groove: 0.016, proud: 0.004, tone: span(0.93, 1.05), dirt: 0.8, foot: 0.8, salt: 83 });
 export const PANES = f({ dark: list("glassHotelDark", "glassHotelDark", "glassHotel"), bar: 0.05, proud: 0.03, salt: 29 });
 
@@ -121,7 +119,6 @@ export const LIBRARY = f({
   tank: f({ x: span(1.6, 2.6), y: span(12.95, 13.7), z: span(-0.6, 0.6) }),
 });
 
-// 殘留矮牆：水泥墩之間是往下凹的弧形矮牆，弧上插鐵條。
 export const SCALLOP = f({ pier: list(0.42, 1.0, 0.3), every: 2.3, wall: 0.16, high: 0.92, low: 0.42, steps: 8, bar: f({ top: 1.04, every: 0.19, size: 0.02, rail: 0.03 }) });
 export const YARD_LINES = f({
   scallop: spans([5.4, -9.85], [13.5, -10.35], [24, -11.0], [34.5, -11.7], [38.2, -14.0]),
@@ -149,10 +146,8 @@ export const XINYI_SOLIDS = list(
 );
 export const XINYI_HALL = f({ kind: "xinyiBack", at: backPoint(0, 0), toward: backPoint(WING.x[1], 0), solids: XINYI_SOLIDS });
 
-// 信義樓西端臨街那一角讓給圖書館接過來的矮棟（校內那面不動）。
 export const XINYI_RING = line([0, 4.6], [0, 8.71], [55.4, 8.52], [56.55, 0], [6.2, 0], [6.2, 4.6], [0, 4.6]);
 
-// 街邊的樹：信義樓背面一排照 H14、轉角濃蔭照 H01。
 const tree = (x, z, kit, scale, dim, squash = null) => f({ at: backPoint(x, z), kit, scale, dim, free: true, ...(squash ? { squash } : {}) });
 export const XINYI_TREES = list(
   tree(17.6, -11.2, "round", 1.62, 0.42),
@@ -188,7 +183,6 @@ const LITTER = f({ texture: "scattered_leaves_009", tint: 0x8a8272, tile: 1.6 })
 const TAR = f({ texture: "asphalt_02", tint: 0xb4b2a8, tile: 2.6 });
 const EVERY = list(100, 320, -400, -240);
 const walk = (path, from, to, extra) => f({ path, from, to, clip: EVERY, kerb: false, ...extra });
-// 往校內是正的偏移。
 const LIFT = f({ tar: 0.085, stone: 0.085, litter: 0.095 });
 export const XINYI_WALKS = list(
   walk(line([-15.2, -17.3], [7.4, -17.3]), 0, 8.1, { paving: STONES, kerb: true, grates: 11, lift: LIFT.stone }),

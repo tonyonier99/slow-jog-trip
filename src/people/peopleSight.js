@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { PEOPLE_FAR } from "../config.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 export function createPeopleSight(camera) {
   const frustum = new THREE.Frustum();
   const matrix = new THREE.Matrix4();

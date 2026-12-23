@@ -32,7 +32,6 @@ import { initialTracking, modeOf, relearnFacing, stepsPerMinute, trackBody, turn
 const MAX_FRAME_SECONDS = 0.1;
 const ON_THE_FIELD = Object.freeze(["countdown", "running", "paused"]);
 const NO_ONE = Object.freeze([]);
-// 第 9 節第 223 條：場景的程式用到才下載；地區樣式要先到，街景程式載入時就會讀它。
 const SCENE_BUILDERS = {
   modeled: (...asked) => import("./scene.js").then(({ createStreet }) => createStreet(...asked)),
   city: (...asked) => loadStyle().then(() => import("./city/cityScene.js")).then(({ createCity }) => createCity(...asked)),

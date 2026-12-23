@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 82、85 條（校內地面分區鋪面、磚面裂縫、無障礙車位）。
 import * as THREE from "three";
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { CITY } from "./cityConfig.js";
@@ -82,7 +81,6 @@ function cellOf(spec) {
   return `cfGrid(wp, vec2(${f(w)}, ${f(h)}))`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 187 條「廣場」：band 可另設 everyZ（南北向間距）與 cross（交叉點的顏色）；沒設照舊。
 function bandCode({ band }) {
   if (!band) return "";
   const [ax, az] = band.axes;
@@ -117,12 +115,10 @@ function crackCode({ cracks }) {
   }`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 216 條「地磚」：cluster 是整塊換過的方塊補丁（邊長、占比、顏色）；沒設照舊。
 const clusterCode = ({ cluster }) => (cluster ? `col = mix(col, ${v3(cluster.color)} * mix(0.86, 1.1, cfHash(cell.xy + 3.3)), step(cfHash(floor(wp / ${f(cluster.meters)}) + 9.1), ${f(cluster.share)}));` : "");
 
 const fieldCode = ({ field }) => (field ? `col *= mod(floor(wp.x / ${f(field.cell)}) + floor(wp.y / ${f(field.cell)}), 2.0) < 0.5 ? ${f(field.dark)} : 1.0;` : "");
 
-// 見 docs/技術規範.md 第 9 節第 210 條：磚縫凹下去、每塊微微歪、邊緣積灰、每塊的顆粒不同。
 function nearPaver(spec) {
   if (!NEAR.on) return "";
   const { bevel, groove, tilt, soot, reach, rough, tone, depth } = NEAR.paver;
@@ -133,7 +129,6 @@ function nearPaver(spec) {
   col *= mix(1.0, mix(${f(1 - soot)}, 1.0, smoothstep(${f(spec.joint.width)}, ${f(spec.joint.width + reach)}, cell.z + ${f(reach * 0.5)} * (cfNoise(wp * 60.0) - 0.5))), nearSeen(cfPixel, ${f(reach)}));`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 216 條「縫」「地磚」。
 const P = CAMPUS_SCAN.paver;
 const SPREAD = CAMPUS_SCANNED ? P.spread : [0.93, 1.06];
 
@@ -167,8 +162,6 @@ function scannedPaver({ size, joint, axis, face }) {
   col *= mix(1.0, mix(${f(1 - P.soot)}, 1.0, smoothstep(${f(joint.width)}, ${f(joint.width + P.reach)}, cell.z + ${f(P.reach * 0.6)} * (cfNoise(wp * 60.0) - 0.5))), nearSeen(cfPixel, ${f(P.reach)}));`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 199 條「鋪面」：joint.sharp 小於 1 時磚縫看得到更遠；沒設照舊。
-// 見 docs/技術規範.md 第 9 節第 204 條「廣場」：gain 把整種鋪面再調亮，沒設照舊。
 function kindFunction(name, index, spec) {
   const [w, h] = spec.size;
   return `
@@ -190,7 +183,6 @@ vec3 cfKind${index}(vec2 wp, float nearFade, float aa) {
 }`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 190 條「北側廣場」：zone 設 turn（軸心、轉角）時 rect 是轉過的座標，給跟大樓一起斜的鋪面帶用；沒設照舊。
 function turnedSpot({ pivot: [x, z], tilt }) {
   const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)].map(f);
   const spot = `(wp - vec2(${f(x)}, ${f(z)}))`;
@@ -236,7 +228,6 @@ function paintCode(paints) {
   }`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 121 條「鋪面中遠距離」：用既有的牆面細紋貼圖（grainTexture）放大到幾十公尺取樣，做大尺度明暗；沒設 mottle 照舊。
 function mottleCode(mottle) {
   if (!mottle) return "";
   const layer = ({ meters, depth }) => `(1.0 + ${f(depth)} * (dot(texture2D(cfGrain, wp / ${f(meters)} + ${f(meters * 0.013)}).rgb, vec3(0.3333)) / cfGrainMean - 1.0))`;
@@ -277,7 +268,6 @@ function floorsShader(floors) {
 const SAME = (material) => material;
 const OWN_ONLY = Object.freeze(["lot", "road"]);
 
-// 沒分區的地面只有「ground」這層疊細顆粒；車道有自己的柏油貼圖。
 const nearPlaced = (layer) => (NEAR.on ? `nearUv = vCfPos.xz;\nnearShare = max(cfFlat, ${layer === "ground" ? "step(0.5, vCfUp)" : "0.0"});` : "");
 
 function wrapWith(floors, grain, near, layer) {
@@ -298,8 +288,6 @@ function wrapWith(floors, grain, near, layer) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 130 條：floors.pavingOffset 有設時步道材質多一級深度偏移；沒設照舊。
-// 見 docs/技術規範.md 第 9 節第 113 條：floors.roughness 有設時，鋪面區的粗糙度統一成這個值（原本人字磚貼圖的粗糙度圖在新鋪面上留下一格格深色方塊）；沒設照舊。
 export function campusFloors(textures, layer) {
   const floors = CITY.campusFloors;
   if (!floors) return SAME;

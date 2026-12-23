@@ -1,7 +1,6 @@
 import { box, disc, post } from "../city/landmarkParts.js";
 import { FRAME_GATE, KIOSK, MIRROR } from "./campusBoundsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 80 條（東門紅瓦小警衛亭、文華路白色方框門架、西北角凸面鏡）。
 export function kioskPieces() {
   const { radius, sides, base, glass, band, roof, wall, glassLook, cap } = KIOSK;
   const top = base + glass + band;

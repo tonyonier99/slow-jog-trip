@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-// 規則見 docs/技術規範.md 第 9 節第 70 條。
 const SKIN_SIZE = 4;
 
 function copyOf(attribute, size, ArrayType) {

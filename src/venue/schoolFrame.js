@@ -1,4 +1,3 @@
-// 立面座標框（不碰 three，碰撞規劃也能用）：規則見 docs/技術規範.md 第 9 節第 103、143 條。
 export function frameOf({ from, to, toward }) {
   const along = [to[0] - from[0], to[1] - from[1]];
   const length = Math.hypot(...along);

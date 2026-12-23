@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 93 條（每棟自己的樓高：照全城樓高畫，畫完把高度換算成這棟的一樓與標準層）。
 const SAME = (y) => y;
 
 export const groundKnots = ({ drawn, ground }) => [[0, 0], ...ground.map(([share, real]) => [share * drawn, real])];

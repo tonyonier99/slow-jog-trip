@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：丘逢甲紀念館的全部零件、外框與整面實牆設定。
 import { QIU_HALL } from "./qiuHallConfig.js";
 import { steps } from "./adminHallParts.js";
 import { QIU_PLACE } from "./qiuHallFaces.js";

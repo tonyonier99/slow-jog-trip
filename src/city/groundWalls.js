@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（一樓切段：開口那幾段帶 aGround，著色器近處挖空、遠處畫簡化版）。
 import { GROUND } from "./houseFrontConfig.js";
 
 const PLAIN = Object.freeze([GROUND.kinds.plain, 0, 0, 0]);

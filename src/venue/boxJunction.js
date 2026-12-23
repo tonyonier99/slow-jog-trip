@@ -1,7 +1,6 @@
 import { beam } from "../city/landmarkParts.js";
 import { BOX_JUNCTION } from "./campusGroundsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 74 條（北門黃色禁停網格）。
 function diagonal(offset, sign, [halfW, halfD], style) {
   const from = Math.max(-halfW, offset - halfD);
   const to = Math.min(halfW, offset + halfD);

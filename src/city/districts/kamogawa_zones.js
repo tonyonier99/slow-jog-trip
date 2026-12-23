@@ -1,6 +1,5 @@
 import { insideRing, openRing, ringCenter } from "../planMath.js";
 
-// 出處見 docs/data-sources.md#kamogawa-zones
 const freeze = (ring) => Object.freeze(ring.map((point) => Object.freeze(point)));
 
 export const ZONES = Object.freeze({

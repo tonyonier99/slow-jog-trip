@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 60、201 條（逢甲夜市街景：攤位、招牌、燈、人潮）。
 import { WEST_STALL_KEEP_OUT } from "../venue/westGateConfig.js";
 import { WENHWA } from "./wenhwaStreetConfig.js";
 const list = (...items) => Object.freeze(items);

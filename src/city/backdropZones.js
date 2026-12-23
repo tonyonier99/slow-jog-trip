@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 53、55 條；立體遠山（terrain）見第 59 條。
 import * as THREE from "three";
 import { buildBackdrop } from "./backdrop.js";
 import { buildTerrainRing } from "./terrainRing.js";

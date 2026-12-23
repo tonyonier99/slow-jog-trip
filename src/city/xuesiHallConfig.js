@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 185 條（學思樓本體專屬建模）：只放數字。x、z 是遊戲座標（往東、往南），y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);

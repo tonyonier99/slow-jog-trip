@@ -57,7 +57,6 @@ function picker(name, uniform, count) {
   return `vec4 ${name}(vec2 uv) {\n  ${branches}\n  return texture2D(${uniform}${count - 1}, uv);\n}`;
 }
 
-// 近處放大時顏色在幾個貼圖格內平均、法線改讀較粗的一層，蓋掉壓縮方塊；只有設了 PLANT_LOD.impostorSoft 才用（見 docs/技術規範.md 第 9 節第 92 條）。
 const magnifyOf = ({ from, to }) => `1.0 - smoothstep(${f(from)}, ${f(to)}, max(fwidth(uv).x, fwidth(uv).y) * float(textureSize(uPlantColor0, 0).x))`;
 
 const softColor = (soft) => `
@@ -78,7 +77,6 @@ vec4 plantSoftColorAt(vec2 uv) {
   return soft;
 }`;
 
-// impostorSoft.detail：近處放大時疊一層葉片尺度的細碎明暗，邊緣跟著碎開，不再是一片放大的糊圖（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照舊。
 const detailGrain = (D) => `
   vec2 grainAt = uv * vec2(textureSize(uPlantColor0, 0)) * ${f(D.scale)};
   vec2 cell = floor(grainAt);
@@ -110,7 +108,6 @@ const NORMAL_AT = SOFT ? "plantSoftNormalAt" : "plantNormalAt";
 const BARK = SOFT?.bark ?? null;
 const softHead = (count) => (SOFT ? `${softColor(SOFT)}\n${softNormal(SOFT, count)}` : "");
 
-// impostorSoft.bark（{ texture, meters, strength }）：放大時貼片的樹幹部分（法線 a＝0）疊樹皮貼圖，除以貼圖平均色保持原本明暗；沒設照舊（第 147 條）。
 const BARK_HEAD = BARK ? `varying vec2 vPlantCard;\nuniform sampler2D uPlantBark;\nfloat plantMagnify(vec2 uv) { return ${magnifyOf(SOFT)}; }` : "";
 const BARK_SAMPLE = BARK ? `
 {

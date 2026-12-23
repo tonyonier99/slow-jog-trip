@@ -45,14 +45,11 @@ function stripQuads(flat, strip, lift, spots = strip) {
 
 const sideQuads = (flat, { strip, lift, spots }) => stripQuads(flat, strip, lift, spots);
 
-// 規則見 docs/技術規範.md 第 9 節第 105 條（EDGE.walks 的 tint：那幾段人行道另用一種磚色，沒設就照舊同一色）。
 function tintedWalks(sideWalks, textures) {
   const tints = [...new Set(sideWalks.map((side) => side.tint).filter((tint) => tint !== null))];
   return tints.map((tint) => sideWalks.filter((side) => side.tint === tint).reduce(sideQuads, createFlat(WALK.pavers.tile)).mesh(paverMaterial(textures, tint)));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（EDGE.walks 的 paving：那幾段換一種磚；沒設照舊）。
-// paving.ground：見 docs/技術規範.md 第 9 節第 214 條「第二輪：公園草坪」（那段直接用該區域的地面材質；沒設照舊鋪磚）。
 const pavedMaterial = (textures, { ground, tint, texture }) => (ground ? createAreaLook(textures).strip(ground) : paverMaterial(textures, tint, texture));
 
 function pavedWalks(sideWalks, textures) {
@@ -96,7 +93,6 @@ function bikePathLines(paths) {
   return paths.flatMap((line) => [-1, 1].flatMap((side) => segmentsOf(offsetLine(line, side * (width / 2 - lineInset))).filter(([from, to]) => !inGap(from, to)).map(([from, to]) => ({ kind: "line", from, to, width: lineWidth, pitch: 0 }))));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 173 條：193 縣道牆的直條跟著牆頂高低走。
 function barsGeometry(palisade) {
   const { from, to, length, yaw, height } = palisade;
   if (palisade.roadWall) return metricGrid("bars", fenceRows(palisade), [palisade.out[0], 0, palisade.out[1]]).geometry;
@@ -123,12 +119,10 @@ function behind(line, by) {
   return line.map(([x, z], index) => [x + nx * by + ux * along(index), z + nz * by + uz * along(index)]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 220 條「腳踩在鋪面上」。
 const trodden = (mesh) => Object.assign(mesh, { userData: { ...mesh.userData, footing: true } });
 
 export function buildEdgeGround(edge, textures, plants) {
   const group = new THREE.Group();
-  // 見 docs/技術規範.md 第 9 節第 206 條「路面」：沒有街邊設定的場地（逢甲）也要畫路面漆線。
   if (!edge) {
     const lines = buildStreetPaint(CITY.venue);
     return lines ? group.add(lines) : group;

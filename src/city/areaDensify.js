@@ -1,4 +1,3 @@
-// 平面區塊的三角形切細：最長邊對半切，直到每邊不超過 cell 公尺（見 docs/技術規範.md 第 9 節第 106 條）。
 import * as THREE from "three";
 
 const MAX_DEPTH = 10;

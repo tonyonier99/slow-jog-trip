@@ -12,7 +12,7 @@ const CITY_GLOW = Object.freeze({ color: Object.freeze([0.9, 0.72, 0.52]), stren
 
 export const TIMES = Object.freeze({
   morning: Object.freeze({ sky: DAWN_SKY, background: 0.6, environment: 1.25, exposure: 1.02, sunColor: 0xffb48c, sunIntensity: 2.5, sunShadow: true, sunOffset: Object.freeze([21, 6, 34]), fogColor: 0xcdb7c4, haze: 0.6, emissive: 1.6, look: POST.looks.soft, lamps: 20, lampLook: "round", windows: 0.25, windowSpill: 0.25 }),
-  day: Object.freeze({ sky: DAY_SKY, background: 1.6, environment: 1.3, exposure: 0.8, sunColor: 0xfff0d6, sunIntensity: 10, sunShadow: true, sunOffset: Object.freeze([31, 40, 21]), fogColor: 0xc9d6e2, haze: 1, emissive: 1, look: POST.looks.clearDay, lamps: 0, lampLook: "round", windows: 0, windowSpill: 0 }),
+  day: Object.freeze({ sky: DAY_SKY, background: 2.2, vivid: 1.8, environment: 2.1, fill: 0.79, exposure: 0.82, sunColor: 0xfff0d6, sunIntensity: 9.7, sunShadow: true, sunOffset: Object.freeze([31, 40, 21]), fogColor: 0xc9d6e2, haze: 1, emissive: 1, look: POST.looks.clearDay, lamps: 0, lampLook: "round", windows: 0, windowSpill: 0 }),
   night: Object.freeze({ sky: LOW_SUN_SKY, cityGlow: CITY_GLOW, background: 0.02, environment: 0.08, exposure: 1.3, sunColor: 0x8fa6d6, sunIntensity: 0.6, sunShadow: false, sunOffset: Object.freeze([-18, 42, 26]), fogColor: 0x0b0d14, haze: 1, emissive: 7, look: POST.looks.soft, lamps: 260, lampLook: "aimed", windows: 1, windowSpill: 0.12 }),
 });
 
@@ -67,6 +67,67 @@ function preparedSky(halfFloats, width, height, ground, glow) {
     return THREE.DataUtils.toHalfFloat(sky + (ground[channel] - sky) * share);
   });
 }
+const LUMA = Object.freeze([0.2126, 0.7152, 0.0722]);
+const FILL_STEP = 2;
+
+const greyOf = (red, green, blue) => red * LUMA[0] + green * LUMA[1] + blue * LUMA[2];
+
+function vividRows(halfFloats, width, height, vivid) {
+  const { fromHalfFloat, toHalfFloat } = THREE.DataUtils;
+  const out = halfFloats.slice();
+  const last = Math.ceil(height * GROUND_FADE[1]) * width * CHANNELS;
+  for (let from = 0; from < last; from += CHANNELS) {
+    const red = fromHalfFloat(halfFloats[from]);
+    const green = fromHalfFloat(halfFloats[from + 1]);
+    const blue = fromHalfFloat(halfFloats[from + 2]);
+    const grey = greyOf(red, green, blue);
+    out[from] = toHalfFloat(Math.max(0, grey + (red - grey) * vivid));
+    out[from + 1] = toHalfFloat(Math.max(0, grey + (green - grey) * vivid));
+    out[from + 2] = toHalfFloat(Math.max(0, grey + (blue - grey) * vivid));
+  }
+  return out;
+}
+
+function fillPixels(halfFloats, width, height, fill) {
+  const { fromHalfFloat, toHalfFloat } = THREE.DataUtils;
+  const across = width / FILL_STEP;
+  const down = height / FILL_STEP;
+  const out = new Uint16Array(across * down * CHANNELS);
+  for (let index = 0; index < across * down; index += 1) {
+    const from = (Math.floor(index / across) * FILL_STEP * width + (index % across) * FILL_STEP) * CHANNELS;
+    const to = index * CHANNELS;
+    const red = fromHalfFloat(halfFloats[from]);
+    const green = fromHalfFloat(halfFloats[from + 1]);
+    const blue = fromHalfFloat(halfFloats[from + 2]);
+    const grey = greyOf(red, green, blue);
+    out[to] = toHalfFloat(red + (grey - red) * fill);
+    out[to + 1] = toHalfFloat(green + (grey - green) * fill);
+    out[to + 2] = toHalfFloat(blue + (grey - blue) * fill);
+    out[to + ALPHA] = halfFloats[from + ALPHA];
+  }
+  return { data: out, width: across, height: down };
+}
+
+function fillTexture(sky, fill) {
+  const texture = sky.clone();
+  texture.source = new THREE.Source(fillPixels(sky.image.data, sky.image.width, sky.image.height, fill));
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const fills = new Map();
+
+function fillOf(sky, fill) {
+  if (!fill) return sky;
+  const key = `${sky.uuid}#${fill}`;
+  if (!fills.has(key)) fills.set(key, fillTexture(sky, fill));
+  return fills.get(key);
+}
+
+function skyPixels({ data, width, height }, ground, glow, vivid) {
+  return preparedSky(vivid ? vividRows(data, width, height, vivid) : data, width, height, ground, glow);
+}
+
 const skies = new Map();
 const clearFog = new WeakMap();
 
@@ -78,15 +139,15 @@ function setHaze(fog, haze) {
 }
 let latestRequest = 0;
 
-function loadSky(url, glow) {
-  const key = glow ? `${url}#glow` : url;
+function loadSky({ sky: url, cityGlow: glow, vivid }) {
+  const key = [url, glow ? "glow" : "", vivid ?? ""].join("#");
   if (!skies.has(key)) {
     skies.set(
       key,
       loadPacked(loader, url).then(
         (texture) => {
           texture.mapping = THREE.EquirectangularReflectionMapping;
-          texture.image = { ...texture.image, data: preparedSky(texture.image.data, texture.image.width, texture.image.height, GROUNDS[url], glow) };
+          texture.image = { ...texture.image, data: skyPixels(texture.image, GROUNDS[url], glow, vivid) };
           return texture;
         },
         (error) => {
@@ -112,18 +173,17 @@ function scaleEmissive(scene, factor, lampLook) {
 const timeFor = (timeId, tune) => ({ ...TIMES[timeId], ...(tune?.[timeId] ?? {}) });
 
 export function skyOf(timeId, tune) {
-  const { sky, cityGlow } = timeFor(timeId, tune);
-  return loadSky(sky, cityGlow);
+  return loadSky(timeFor(timeId, tune));
 }
 
 export async function applyTime({ scene, renderer, sun, lamps, tune, composer }, timeId) {
   const time = timeFor(timeId, tune);
   latestRequest += 1;
   const request = latestRequest;
-  const sky = await loadSky(time.sky, time.cityGlow);
+  const sky = await loadSky(time);
   if (request !== latestRequest) return null;
   scene.background = sky;
-  scene.environment = sky;
+  scene.environment = fillOf(sky, time.fill);
   scene.backgroundIntensity = time.background;
   scene.environmentIntensity = time.environment;
   scene.fog.color.setHex(time.fogColor);

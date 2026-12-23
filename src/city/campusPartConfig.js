@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 93 條「分塊量體」：外框取自政府建物圖資（授權見 footprintConfig.js 的 credit），整棟平移對齊 OSM 外框；層數在 campusMassConfig.js。
 import { CAMPUS_LEVELS, recNorth } from "./campusMassConfig.js";
 import { EECS_RINGS } from "./eecsHallModels.js";
 import { ENG_RINGS } from "./engHallModels.js";
@@ -9,7 +8,6 @@ const recPart = (name, points) => part(name, "育樂館", points.map(recNorth));
 
 export const CAMPUS_PARTS = Object.freeze([
   part("資訊電機館西北翼", "資訊電機館", EECS_RINGS.wing),
-  // 見 docs/技術規範.md 第 9 節第 187 條「外框」：都縮在專屬模型的牆面裡，只管碰撞、影子範圍與倒影。
   part("忠勤樓北段", "忠勤樓", [[-257.3, 169.2], [-240.5, 169.2], [-240.5, 171], [-217.3, 171], [-217.3, 167.7], [-200.3, 167.7], [-200.3, 188.2], [-257.3, 188.2]]),
   part("忠勤樓東側", "忠勤樓", [[-200, 167.7], [-194.4, 167.7], [-194.4, 182.6], [-200, 182.6]]),
   part("忠勤樓西塔", "忠勤樓", [[-254, 188.2], [-246.2, 188.2], [-246.2, 199.2], [-257.8, 199.2], [-257.8, 195.8], [-256.8, 195.8], [-256.8, 191.2], [-254, 191.2]]),

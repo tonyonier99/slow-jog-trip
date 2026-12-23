@@ -9,7 +9,6 @@ import { cornerStreetPieces } from "./cornerStreet.js";
 import { westBoothPieces, westFencePieces, westPylonPieces } from "./westStone.js";
 import { southBedPieces, westCabinetPieces, westBannerPieces, gatePolePieces, westLampPieces, westLoopPieces, westSignalPieces, whiteFramePieces } from "./westStreet.js";
 
-// 見 docs/技術規範.md 第 9 節第 172 條、第 205 條「路口鋪面」。
 const pairsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);
 
 function redPieces() {

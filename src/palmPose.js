@@ -4,8 +4,6 @@ import { across, add, angleBetween, cross, dot, scale, sub, unit } from "./vec3.
 const DEG = Math.PI / 180;
 const FINGERS = Object.freeze(Object.keys(ARM_POSE.hand.fingers));
 
-// MediaPipe 的手部世界座標跟人體的同一套：x 往畫面右、y 往下、z 遠離鏡頭。
-// 手掌很小或側對鏡頭時，它會把手掌正反面看反，回報的是「以畫面為鏡面」的鏡像，所以兩種都算、挑手腕轉得動的那一個。
 const toModel = ({ x, y, z }) => [x, -y, -z];
 const mirrored = ([x, y, z]) => [x, y, -z];
 const middle = (one, other) => scale(add(one, other), 0.5);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條「巷道」：植栽帶、綠籬、門廳台階的可走面與擋邊（尺寸讀 city/sciAlleyConfig.js 與 city/sciAeroConfig.js）。
 import { SCI } from "../city/sciAeroConfig.js";
 import { QIU_HALL } from "../city/qiuHallConfig.js";
 import { QIU_PLACE } from "../city/qiuHallFaces.js";

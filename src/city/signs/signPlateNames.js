@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（門牌與路名牌：路名用真的公共名稱，門牌號碼是隨便排的）。
 import { ACTIVE_CITY } from "../cityConfig.js";
 
 const list = (...items) => Object.freeze(items);

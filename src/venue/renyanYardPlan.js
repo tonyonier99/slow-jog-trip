@@ -1,6 +1,5 @@
 import { DAIS_RISE, YARD, YARD_EDGE, bedRing } from "./renyanYardConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」：斜坡可走的高度、擋邊、花台外框。不引入 three。
 const ACROSS_X = Math.PI / 2;
 const { ramp: R, hedgeBed: W, greyBed: G, tier: T } = YARD;
 const RAMP_SOUTH = YARD_EDGE + R.width;

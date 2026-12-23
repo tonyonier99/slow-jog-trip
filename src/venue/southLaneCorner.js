@@ -1,7 +1,6 @@
 import { box, posed, post } from "../city/landmarkParts.js";
 import { BARRIER, CORNER } from "./southLaneConfig.js";
 
-// 西南角的水泥盆綠籬、圓盆栽、輪架花台，與商學大樓東側車道口的柵欄機。規則見 docs/技術規範.md 第 9 節第 203 條「西南角」。
 function tubSpots() {
   const { line: [a, b], every } = CORNER.tubs;
   const count = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / every);

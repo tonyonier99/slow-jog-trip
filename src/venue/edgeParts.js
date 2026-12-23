@@ -53,7 +53,6 @@ function wallPiers(line) {
   ]);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條：palisade 設了 roadWall 就照 193 縣道牆的構造砌牆、欄杆是一片片鍍鋅管活動欄杆；沒設照舊（矮緣石＋柱與橫桿）。
 export const palisadeFoot = (palisade) => (palisade.roadWall ? ROAD_WALL.height : PALISADE.curb[1]);
 
 function plainPalisade(palisade) {
@@ -77,7 +76,6 @@ function kerbPieces(line) {
 }
 
 const KERB_STEP = 0.5;
-// 見 docs/技術規範.md 第 9 節第 214 條「車道口」（edge.kerbGaps：框內的路緣石斷開；沒設照舊）。
 function gappedKerb(line, gaps) {
   if (gaps.length === 0) return kerbPieces(line);
   const open = ([x, z]) => gaps.some(({ ring }) => insideRing(x, z, ring));
@@ -87,7 +85,6 @@ function gappedKerb(line, gaps) {
 
 const FLAT = -Math.PI / 2;
 
-// 規則見 docs/技術規範.md 第 9 節第 148 條（溝蓋近看）。
 function grateBars({ size, thick, lift, bars }) {
   if (!bars) return [];
   const top = lift + thick + bars.rise;

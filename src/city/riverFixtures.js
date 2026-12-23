@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 55 條。
 import * as THREE from "three";
 import { insideConvex } from "./convexClip.js";
 import { createDetailBuffers, detailMesh, pushSolidBox } from "./detailBuffers.js";

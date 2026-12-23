@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 216 條「校區配置圖」。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { CAMPUS_MAP as M } from "./campusMapConfig.js";
@@ -9,7 +8,6 @@ const [WEST, NORTH, EAST, SOUTH] = M.plan.rect;
 const [LEFT, TOP, RIGHT, BASE] = M.plan.box;
 const SCALE = Math.min(((RIGHT - LEFT) * WIDE) / (EAST - WEST), ((BASE - TOP) * HIGH) / (SOUTH - NORTH));
 
-// 南在上、西在右。
 const placed = ([x, z]) => [LEFT * WIDE + (EAST - x) * SCALE, TOP * HIGH + (SOUTH - z) * SCALE];
 const middleOf = (ring) => [0, 1].map((axis) => (Math.min(...ring.map((spot) => spot[axis])) + Math.max(...ring.map((spot) => spot[axis]))) / 2);
 

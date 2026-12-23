@@ -4,16 +4,13 @@ import { withGrain } from "../city/nearSurface.js";
 import { NEAR } from "../city/nearSurfaceConfig.js";
 import { withRoomPane } from "../city/roomGlass.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、86、91 條。
 function tone(palette, name) {
   if (palette[name] === undefined) throw new Error(`花蓮高中的零件用了沒有定義的顏色「${name}」`);
   return new THREE.Color(palette[name]).toArray();
 }
 
-// 「上色>下色」見 docs/技術規範.md 第 9 節第 227 條「水漬漸淡」：由上往下漸變；只寫一個顏色照舊整塊同色。
 function painted(palette, { material, geometry }) {
   const [top, low = top] = material.split(">").map((name) => tone(palette, name));
-  // 見 docs/技術規範.md 第 9 節第 226 條「明暗」：零件帶 shade 就逐點乘上去；沒帶照舊。
   const shade = geometry.getAttribute("shade");
   const copy = geometry.clone();
   if (shade) copy.deleteAttribute("shade");
@@ -31,7 +28,6 @@ function painted(palette, { material, geometry }) {
 
 const STUCCO = "white_stucco_02";
 
-// 見 docs/技術規範.md 第 9 節第 210 條：pane 是看得到房間的玻璃，其餘疊近看細顆粒。
 const nearLook = (material, textures, { pane, painted }) => {
   if (!NEAR.on) return material;
   return pane ? withRoomPane(material, textures) : withGrain(material, textures, painted);

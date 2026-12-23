@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條：建築館（北段西端、西面、中庭側懸挑走廊、穿堂、文華路側門架；數字在 archLangConfig.js）。
 import { ARCH_LANG, ARCH_LANG_COLORS as C } from "./archLangConfig.js";
 import { block, box, crown, FACES, fin, frameBay, gather, glassPair, ledge, northEnd, pair, pane, post, quadsOf, spansOf, world } from "./archLangParts.js";
 import { archYard } from "./archLangYard.js";
@@ -15,7 +14,6 @@ function northFace() {
 }
 
 const WEST_COLUMNS = Object.freeze([119.35, 123.7, 128.1, 132.5, 136.9, 141.4]);
-// 門架後那一格三層高是紅褐實牆（B32），只有頂層開窗；穿堂與它北邊一格一樓另外畫。
 function westLevels(span, [red, entry]) {
   if (same(span, red)) return { levels: [storey.count - 1] };
   return same(span, entry) || same(span, wing.passage) ? { levels: UPPER } : {};
@@ -50,7 +48,6 @@ function courtBay(face, [a, b], level) {
   return { coarse, fine: glass.fine };
 }
 
-// 樓板邊：白色粗帶，上面隔一道縫是同寬的實心欄杆；屋頂那道跟女兒牆合成一條。
 function galleryBand(level) {
   const { out, slab: thick, gap, rail, thick: railThick } = gallery;
   const face = FACES.court;

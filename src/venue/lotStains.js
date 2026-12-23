@@ -48,7 +48,6 @@ export function buildLotStains(plan) {
   return mesh;
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 127 條：標 gravel 的停車場另用碎石地面（gravel 是數字時只在這麼多公尺內畫）；沒標照舊。
 function gravelLotMesh(lot, material) {
   const mesh = new THREE.Mesh(metricShape(lot.ring, LOT_SURFACE.lift, LOT_GRAVEL.tile), material);
   mesh.receiveShadow = true;

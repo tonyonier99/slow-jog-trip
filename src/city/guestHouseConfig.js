@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 196 條「第一招待所」（世界座標；B29、B30 反推）。
 const pair = (a, b) => Object.freeze([a, b]);
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));

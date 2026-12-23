@@ -1,5 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 143 條（忠孝樓與仁愛樓之間兩個中庭：北中庭照 campus_4、campus_5 做老榕樹、草地、紅磚路緣、碎石樹穴、亂石鋪面、紅柱玻璃廊；南中庭兩塊草地；哪個中庭是照片那個是推測）。
-// 座標用中庭自己的框：origin 是一個角、along 沿長邊、inward 往中庭裡面；u、v 單位公尺。
 const f = Object.freeze;
 const frame = (origin, along, inward) => f({ origin: f(origin), along: f(along), inward: f(inward) });
 const uv = (...points) => f(points.map((point) => f(point)));
@@ -45,7 +43,6 @@ export function courtPoint({ origin, along, inward }, [u, v]) {
   return [origin[0] + u * along[0] + v * inward[0], origin[1] + u * along[1] + v * inward[1]];
 }
 
-// 中庭樹幹、玻璃廊前緣的碰撞圓（遊戲座標）。
 export const WALK_STOP = f({ every: 0.8, radius: 0.45 });
 
 function walkStops(frame, { from, to }) {

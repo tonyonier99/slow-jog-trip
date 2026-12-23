@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條（忠勤樓本體、廣場、北側小館專屬建模）：只放數字。x、z 是遊戲座標（往東、往南），y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);
@@ -20,20 +19,17 @@ export const ZQ = f({
   near: pair(-228, 205.4),
   roof: 34.9,
   reveal: 0.32,
-  // 西棟：四開間；x 是外牆面。
   west: f({
     x: pair(-257.8, -240), z: pair(168.7, 188.7), bays: list(pair(169.8, 173.5), pair(174.4, 178.1), pair(179.0, 182.9), pair(183.7, 187.5)),
     split: f({ gap: 0.55, count: 2 }), conduits: list(6.55, 22.05),
     north: f({ slits: pair(-251.4, -249.8) }),
   }),
   slab: f({ x: pair(-240, -217.8), z: pair(177.5, 188.7), bays: list(pair(-238.6, -234.4), pair(-233.2, -229), pair(-227.8, -223.6), pair(-222.4, -218.6)) }),
-  // 北面圓弧：外框折線（政府建物圖資，授權見 footprintConfig.js）。
   arc: f({ line: list(pair(-240.2, 167.9), pair(-236.8, 166.7), pair(-233.4, 165.9), pair(-228.5, 165.3), pair(-223.9, 165.7), pair(-220.1, 166.5), pair(-217.8, 167.4)), top: 28.6, base: 4.4, depth: 0.35, back: 170.6 }),
   east: f({
     x: pair(-217.8, -199.8), z: pair(167.2, 189.0), bays: list(pair(-217.0, -212.2), pair(-211.3, -206.8)), panel: pair(-206.0, -203.8), single: pair(-202.8, -200.6),
   }),
   annex: f({ x: pair(-199.8, -193.9), z: pair(167.2, 183.0), roof: 9.9, north: pair(-196.9, -195.1), bays: list(pair(168.6, 172.0), pair(172.8, 176.2), pair(177.4, 181.8)), rows: list(row(4.9, 2.7), row(8.7, 2.2)), brick: f({ x: pair(-195.4, -195.0), z: pair(183.0, 189.2), top: 3.4 }) }),
-  // 西側樓梯塔與兩座高塔。
   stair: f({
     outer: f({ x: pair(-257.2, -251.7), z: pair(190.8, 195.4) }),
     proud: f({ x: pair(-258.2, -251.7), z: pair(195.4, 199.7) }),
@@ -44,7 +40,6 @@ export const ZQ = f({
   }),
   towerWest: f({ x: pair(-251.7, -245.7), z: pair(188.7, 199.7), roof: 37.2, house: f({ x: pair(-251.5, -246.0), z: pair(191.5, 199.65), top: 40.6 }) }),
   towerEast: f({ x: pair(-211.9, -197.4), z: pair(189.0, 198.3), roof: 37.2, house: f({ x: pair(-211.6, -204.0), z: pair(190.0, 198.25), top: 40.6 }), bays: list(pair(-210.9, -208.4), pair(-207.4, -205.9), pair(-205.0, -203.4)) }),
-  // 南端兩座七層角塔：u 從外側往內量，dir 是往內的方向。
   corners: list(
     f({ from: -256.3, dir: 1, z: pair(199.7, 207.1), open: true }),
     f({ from: -202.3, dir: -1, z: pair(198.3, 205.6), open: false }),

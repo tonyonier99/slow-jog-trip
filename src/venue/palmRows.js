@@ -2,7 +2,6 @@ import { hash } from "../city/planMath.js";
 import { PALM_ROWS } from "./palmConfig.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 57 條。
 const EMPTY = Object.freeze({ coconut: Object.freeze([]), fan: Object.freeze([]) });
 
 function rowSpots({ from, to, count, scale, style }, jitter, salt) {

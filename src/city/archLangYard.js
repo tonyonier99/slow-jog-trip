@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條「樓前與步道」：花缽、樹圍、矮柱、矮棕櫚（併進兩棟的網格，不多一次繪製）。
 import { ARCH_LANG_COLORS as C } from "./archLangConfig.js";
 import { ARCH_LANG_GROUNDS as G } from "./archLangGroundsConfig.js";
 import { box, pair, rangeOf } from "./archLangParts.js";
@@ -35,7 +34,6 @@ function palmTrunk([x, z], top) {
   return sides.map(([x0, z0, x1, z1, nx, nz]) => ({ points: [[x + x0, 0, z + z0], [x + x1, 0, z + z1], [x + x1, top, z + z1], [x + x0, top, z + z0]], normal: [nx, 0, nz], color: C.palmTrunk }));
 }
 
-// 一片葉：沿弧線分幾節，每節左右各一片往下折的四邊形，正反兩面都畫。
 function frondQuads([x, z], top, angle, lift) {
   const { length, width, rise, droop, fold, joints } = G.palms.frond;
   const [dx, dz] = [Math.cos(angle), Math.sin(angle)];

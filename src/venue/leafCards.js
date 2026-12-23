@@ -6,7 +6,6 @@ import { overMean } from "./hedgeWall.js";
 import { HEDGE_WALL, LEAF_CARD_ATLAS, LEAF_CARD_STYLES } from "./leafCardConfig.js";
 import { PLANT_LOOK } from "../city/treeConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 182 條「葉叢卡片」。
 const between = ([low, high], t) => low + (high - low) * t;
 
 function cellUv(cell) {
@@ -54,7 +53,6 @@ function colorOf(look, s, y, seed) {
 
 const cellOf = ({ cells = LEAF_CARD_ATLAS.cells }, seed, salt) => cells[Math.floor(hash(seed, salt) * cells.length)];
 
-// bare：[頂端, 底端] 露出後面欄杆的比例，沒設不露。
 function isBare(frame, look, index, { columns, rows }, seed0) {
   const { bare } = look.face;
   if (!bare) return false;
@@ -79,9 +77,6 @@ function faceCards(frame, look, side, seed0) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 204 條「綠籬」：top.tilt 讓頂面的葉子往外躺，沒設照舊直立。
-// top.tint：頂面另一種顏色，沒設跟側面一樣（docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」）。
-// top.mound：沒修剪的灌木頂面高高低低（docs/技術規範.md 第 9 節第 229 條「灌木叢」），沒設是平的。
 const moundAt = ({ top: { mound }, salt }, s, across) => (mound ? (noise(mound, s, across, salt + 17) - 0.5) * mound.amount : 0);
 
 function topCards(frame, look, sides, seed0) {
@@ -128,7 +123,6 @@ function sidesOf(frame, out) {
   return [frame.normal[0] * out[0] + frame.normal[1] * out[1] >= 0 ? 1 : -1];
 }
 
-// ownTint：樣式沒有自己的顏色，照那段綠籬的 tint（除掉葉叢圖的平均色與葉色校正，跟底下的綠籬面同色）。
 function ownTinted(look, { tint = BOX_HEDGE.tint }) {
   const [r, g, b] = PLANT_LOOK.leafGrade;
   const base = overMean(new THREE.Color(tint), HEDGE_WALL.mean);
@@ -169,7 +163,6 @@ export function leafCardMesh(runs, kit, receiveShadow = false) {
   return mesh;
 }
 
-// 見第 208 條「綠籬」：貼在修剪綠籬面上的小葉叢要跟底下的面一起進影子，不然背光面會一塊塊發亮；其他樣式照舊不吃影子。
 export function leafCardMeshes(runs, kit) {
   const trimmed = ({ cards }) => Boolean(LEAF_CARD_STYLES[cards]?.ownTint);
   return [[runs.filter((run) => !trimmed(run)), false], [runs.filter(trimmed), true]].filter(([some]) => some.length > 0).map(([some, shaded]) => leafCardMesh(some, kit, shaded));

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 193 條：丘逢甲紀念館南面（白色直翼、橫遮陽板、粉橘窗下牆、中央樓梯間）、東西兩端與屋簷。
 import { QIU_COLORS as C, QIU_HALL as Q } from "./qiuHallConfig.js";
 import { fine, pair, range } from "./adminHallParts.js";
 import { coolerSet, finAt, finQuads, pipeQuads, QIU_FACES, windowRow } from "./qiuHallFaces.js";
@@ -25,7 +24,6 @@ const lastRow = ([from, to], sill) => {
     ...fine(range((to - from + 1) * 4 + 1).map((index) => span[0] + (index * Q.bay) / 4).map((s) => FACE.pane([s - 0.03, s + 0.03], [sill, sill + 1.5], 0, TONE.frame)))];
 };
 
-// 中央三格：兩側白牆與直翼齊平，中間一條樓梯間窗；東側白牆每層一扇小窗。
 function core() {
   const front = S.fin.out - 0.12;
   const [west, east] = S.blank.map((bay) => pair(finAt(bay), finAt(bay + 1)));
@@ -85,7 +83,6 @@ function endWall(face) {
   ];
 }
 
-// 頂層玻璃帶轉過來到翼牆為止。
 function crownSide(face) {
   const { band, glass, parapet, coping, east } = Q.north.crown;
   const v = [0, E.recess.v[1]];

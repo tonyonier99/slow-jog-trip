@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 4 節第 14 條；CITY.asphaltWear 見第 9 節第 75 條；CITY.paintWear 見第 84 條。
 import { CITY } from "./cityConfig.js";
 import { ROAD_SCAN } from "./roadScanConfig.js";
 export const GROUND_WEAR = Object.freeze({

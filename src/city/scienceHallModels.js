@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：理學大樓各面組成（四邊形用遊戲座標，坡道、台階、水塔沿用共用零件）。
 import { SCIENCE_COLORS as C, SCIENCE_EDGES as E, SCIENCE_FACES as F, SCIENCE_LEVELS as L, SCIENCE_PARTS as P, SCIENCE_TANKS as T } from "./scienceHallConfig.js";
 import { diagonalQuads, eastQuads, endWallQuads } from "./scienceHallEntry.js";
 import { bandFace, block, faceOf, pane, pointOn, range } from "./scienceHallFaces.js";

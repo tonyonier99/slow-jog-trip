@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪：斜面入口與山牆」：內凹窗格、玻璃門、深褐雨庇、米白山牆與內凹直縫。
 import { SCIENCE_BAND as B, SCIENCE_CANOPY as K, SCIENCE_COLORS as C, SCIENCE_DIAGONAL as D, SCIENCE_LEVELS as L, SCIENCE_PARTS as P, SCIENCE_SLOT as S } from "./scienceHallConfig.js";
 import { block, coolerBox, pane, quad, range } from "./scienceHallFaces.js";
 

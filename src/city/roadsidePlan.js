@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條。
 import { ACTIVE_CITY } from "./cityConfig.js";
 import { hash } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
@@ -63,7 +62,6 @@ function besideRoad(road, spot, out, seed) {
   return [spot.at[0] - spot.dir[1] * offset * side, spot.at[1] + spot.dir[0] * offset * side, side];
 }
 
-// 見 docs/技術規範.md 第 9 節第 155 條「停車格裡的電箱」：site.boxSkip（[x0, x1, z0, z1] 清單）範圍內不放電箱；沒設照舊。
 const boxSkipped = (site, x, z) => (site.boxSkip ?? []).some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
 
 function boxesOf(roads, probe, site) {

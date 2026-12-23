@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 184 條（商學大樓專屬建模：零件是頂點色方塊，併進大樓本身的網格，照實際公尺不換算；數字在 businessHallConfig.js，北面與東翼在 businessHallNorth.js）。
 import { BUSINESS_HALL } from "./businessHallConfig.js";
 import { businessNorthModels } from "./businessHallNorth.js";
 import { cooler, cutWall, fixed, pair, panel, panes, part } from "./businessHallParts.js";

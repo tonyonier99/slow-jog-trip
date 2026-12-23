@@ -1,5 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 147 條：CITY.shadowFar（{ reach, biggest, keep }）讓離玩家水平距離（扣掉包圍半徑）超過 reach 的靜態網格不投影；
-// 包圍半徑超過 biggest 的大網格與 keep 列名的網格不動；沒設定回傳 null、什麼都不改。
 import * as THREE from "three";
 
 function eligible(node, setting) {

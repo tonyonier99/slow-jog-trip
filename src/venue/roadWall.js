@@ -3,7 +3,6 @@ import { ROAD_WALL } from "./roadWallConfig.js";
 import { SEAT_MOSAIC_ROWS } from "./seatMosaic.js";
 import { hash } from "../city/planMath.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（193 縣道牆的構造由外到內）。
 const TURN = Math.PI * 2;
 const MOSAIC_SALT = 19;
 
@@ -22,7 +21,6 @@ export function seatRuns(length) {
   return grow([], inset, 0);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 197 條：每段從波谷開始，波峰在每個週期正中。
 const seatTop = (start, along) => ROAD_WALL.seat.wave.mid - ROAD_WALL.seat.wave.swing * Math.cos((TURN * (along - start)) / ROAD_WALL.seat.wave.period);
 
 function samples([start, end]) {
@@ -72,7 +70,6 @@ function mosaicPieces(frame, runs) {
     .map(({ start, middle }, index) => mosaicPiece(frame, start, middle, index));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 173 條：牆高、亂石高沿牆變化（折線，[離東北端公尺, 高]）。
 export function profileAt(points, along) {
   const next = points.findIndex(([at]) => at > along);
   if (next === -1) return points[points.length - 1][1];
@@ -123,7 +120,6 @@ function rubblePieces(frame, stations) {
   return [metricGrid(rubble.material, [foot, head], [frame.out[0], 1, frame.out[1]])];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 173 條：場內那一面是草坡（場地比人行道高，牆是擋土牆）；沒設 berm 不畫。
 function bermPieces(frame, stations) {
   const { depth, berm } = ROAD_WALL;
   if (!berm) return [];
@@ -132,7 +128,6 @@ function bermPieces(frame, stations) {
   return [metricGrid(berm.material, [toe, crest], [-frame.out[0], 1, -frame.out[1]])];
 }
 
-// 見 docs/技術規範.md 第 9 節第 176 條「水泥帶暗縫」：亂石頂到壓頂下的水泥帶，每隔一段一道深色直縫；沒設 joints 不畫。
 function jointPieces(frame) {
   const { depth, cap, joints, rubble } = ROAD_WALL;
   if (!joints) return [];

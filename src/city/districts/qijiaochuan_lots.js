@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 44 條（逐棟對照空照的類別）與第 48 條（移民史館）。
 const LOTS = [
   [152, 170, "house"], [165, 146, "tinGreyGreen"], [-344, 350, "house"], [-226, 251, "factoryGrey"],
   [-212, 261, "factoryGrey"], [-240, 290, "factoryGrey"], [-354, 45, "tinGreyGreen"], [-330, 46, "tinRust"],

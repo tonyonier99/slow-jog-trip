@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 210 條（近看的牆面與鋪面）。
 import * as THREE from "three";
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { NEAR } from "./nearSurfaceConfig.js";
@@ -9,7 +8,6 @@ const f = (value) => Number(value).toFixed(5);
 const { fade, meters, age } = NEAR;
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 
-// 磚縫照橫、直兩個方向各自的像素寬度取平均：斜著看時，跟視線平行的縫照樣清楚。見 docs/技術規範.md 第 9 節第 216 條「縫」。
 export const LINE_GLSL = CAMPUS_LINES ? `
 #ifndef NEAR_LINES
 #define NEAR_LINES
@@ -51,7 +49,6 @@ float nearGrain(vec2 dx, vec2 dy) {
 }`;
 
 const { wall: WORN } = SCAN;
-// 雨痕：掃描的水漬從每道樓層線往下流，濃淡分區；high 是離地高度、fall 是離上面那道線多遠。
 const WEAR = CAMPUS_SCANNED ? `
 float nearAged = 0.0;
 vec2 nearFace = ${facePick(SCAN.faces.grain)};
@@ -143,7 +140,6 @@ export const NEAR_TINT = "diffuseColor.rgb *= nearGrain(dFdx(nearUv), dFdy(nearU
 export const NEAR_ROUGH = "roughnessFactor = mix(roughnessFactor, nearSheen, nearSheenShare * nearShare);";
 export const NEAR_NORMAL = "normal = nearBend(normalize(mix(normal, nonPerturbedNormal, nearSheenShare)));";
 
-// 函式宣告要排在用到它的程式前面：同一個材質可能被兩層包裝各加一次，所以先拿掉再放回最前面。
 export const nearHeaded = (fragment) => injectAfter(fragment.replace(HEAD, ""), "#include <common>", HEAD);
 
 export function nearFinished(fragment) {
@@ -156,14 +152,12 @@ const WORLD_PLACED = "nearUv = nearPlane(nearWorld(), nearFacing(vNormal));";
 
 export const nearUniform = (textures) => ({ value: CAMPUS_SCANNED ? textures.stack({ ...SCAN.art, colorSpace: THREE.NoColorSpace }) : textures.tiled(NEAR.url) });
 
-// 粗粉刷貼圖當油漆面用時，把髒點與凹凸收掉。
 const CALM_TONE = `{
   vec3 calmWay = nearFacing(vNormal);
   diffuseColor.rgb = nearAge(mix(diffuseColor.rgb, diffuse * vColor.rgb * ${f(NEAR.rest.stucco)}, ${f(NEAR.rest.plain)}), nearPlane(nearWorld(), calmWay), step(abs(calmWay.y), 0.5));
 }`;
 const CALM_NORMAL = `normal = normalize(mix(normal, nonPerturbedNormal, ${f(NEAR.rest.plain)}));`;
 
-// 沒有自己分割的水泥、粉刷、磚面：只疊細顆粒。
 export function withGrain(material, textures, calm = false) {
   const grain = nearUniform(textures);
   return extendShader(material, `near-grain${calm ? "-calm" : ""}${CAMPUS_SCANNED ? "-scan" : ""}`, (shader) => {
@@ -173,7 +167,6 @@ export function withGrain(material, textures, calm = false) {
   });
 }
 
-// 磁磚面：off 是離磚心多遠，小磚當上釉磁磚，大塊分割只留縫。
 export function glazed([w, h], joint, offset, uv, face = "wash") {
   if (!NEAR.on) return "";
   const { bevel, groove, tilt, rough, jointRough, tone, depth } = NEAR.glaze;

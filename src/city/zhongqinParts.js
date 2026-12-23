@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條：忠勤樓零件共用的小工具（world 種類的方塊與四邊形）。
 import { box, onFace, pair, pane } from "./xuesiHallParts.js";
 import { ZQ_COLORS } from "./zhongqinConfig.js";
 
@@ -20,7 +19,6 @@ const level = (face, y, sign, [a, b], depth, color) => ({ points: [point(face, a
 
 export const jambs = (face, [a, b], [y0, y1], depth, color = C.reveal) => [side(face, a, 1, [y0, y1], depth, color), side(face, b, -1, [y0, y1], depth, color), level(face, y0, 1, [a, b], depth, color), level(face, y1, -1, [a, b], depth, color)];
 
-// openings：[{ span, y }]，同一欄的窗要排在一起（span 相同）；牆面畫成柱帶＋窗間牆，窗洞往內退 depth。
 export function pierced(face, span, y, openings, depth, color) {
   const columns = [...new Map(openings.map((item) => [item.span.join(), item.span])).values()].sort((a, b) => a[0] - b[0]);
   const piers = gapsOf(span, columns).map((gap) => pane(face, gap, y, 0, color));
@@ -33,7 +31,6 @@ export function pierced(face, span, y, openings, depth, color) {
 
 const bars = (face, [a, b], y, reach, cols, wide, color) => Array.from({ length: cols + 1 }, (_, index) => a + ((b - a) * index) / cols).map((s) => pane(face, [Math.max(a, s - wide / 2), Math.min(b, s + wide / 2)], y, reach, color));
 
-// 上排深色氣窗＋下排淺色玻璃（照片 B43、A10 的窗）。
 export function officeWindow(face, { span, y }, depth, tones = C.pale) {
   const [a, b] = span;
   const [y0, y1] = y;
@@ -55,7 +52,6 @@ export const darkWindow = (face, { span, y }, depth) => ({
 export const cooler = (face, s, y) => [onFace(face, [s - 0.42, s + 0.42], [y, y + 0.58], [-0.1, 0.34], C.cooler)];
 export const coolerFan = (face, s, y) => pane(face, [s - 0.3, s + 0.12], [y + 0.08, y + 0.5], 0.35, C.fan);
 
-// 把一面牆做完：牆面（窗洞）＋每扇窗；回傳 { quads, fine }。
 export function wallWith(face, span, y, openings, { depth, color, window = officeWindow }) {
   const made = openings.map((item) => (item.window ?? window)(face, item, depth));
   return { quads: [...pierced(face, span, y, openings, depth, color), ...made.flatMap(({ quads }) => quads)], fine: made.flatMap(({ fine }) => fine) };

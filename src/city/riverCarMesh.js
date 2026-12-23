@@ -1,4 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 56 條。車輛模型：Kenney Car Kit（CC0，https://kenney.nl/assets/car-kit）。
+// 車輛模型：Kenney Car Kit（CC0，https://kenney.nl/assets/car-kit）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { QUALITY } from "../quality.js";

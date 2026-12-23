@@ -26,7 +26,6 @@ function rowsAcross(width) {
   ]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 162 條「平行停車格」。
 const parallelSpec = (ring) => (CITY.lotParallel ?? []).find(({ at }) => insideRing(at[0], at[1], ring)) ?? null;
 
 function rowsOf(box, ring) {
@@ -86,13 +85,11 @@ function benchYaw(at, plan) {
   return yawOf([dx, dz]);
 }
 
-// 見 docs/技術規範.md 第 9 節第 189 條「入口前的長椅」：CITY.benchSkip 列出的圖資長椅不放；沒設照舊。
 const benchKept = ({ at: [x, z] }) => !(CITY.benchSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
 const benches = (plan) => plan.points.filter((point) => point.kind === "bench" && benchKept(point)).map(({ at }) => ({ at, yaw: benchYaw(at, plan) }));
 
 export function buildLotDetail(plan) {
   const group = new THREE.Group();
-  // 規則見 docs/技術規範.md 第 9 節第 129 條。
   const lines = plan.areas.filter((area) => area.kind === "lot" && !area.gravel).flatMap(lotLines);
   if (lines.length > 0) {
     const flat = createFlat();

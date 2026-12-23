@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（一張招牌圖集：顏色在 RGB；A 小於四分之一＝鏤空，二分之一～1＝夜晚亮度 0～1）。
 import * as THREE from "three";
 import { QUALITY } from "../../quality.js";
 import { hash } from "../planMath.js";
@@ -52,7 +51,6 @@ function applyLight(ctx, mask, art, box, seed, scale) {
   ctx.restore();
 }
 
-// 見 docs/技術規範.md 第 9 節第 225 條「招牌」：art.draw 是自帶的版面，沒設照舊用 LAYS。
 const layerOf = (art) => art.draw ?? LAYS[art.lay ?? "banner"];
 
 export function paint(ctx, mask, art, box, seed, scale) {

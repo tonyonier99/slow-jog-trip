@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 105 條（CITY.lowFarCull：流暢版把場館裡又小又矮的東西在遠處收起來；沒設就照舊）；第 110 條：CITY.highFarCull 同一套給精緻版用，沒設就照舊；第 128 條：有設 shadow 時，場地 LOD 裡又小又矮的東西離跑者超過這個距離就不投影。
 import * as THREE from "three";
 import { CITY } from "../city/cityConfig.js";
 import { QUALITY } from "../quality.js";

@@ -12,11 +12,9 @@ import { withWeathering } from "./weathering.js";
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { SURFACES, WEATHER, WEATHER_PROFILES } from "./weatherConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const SCREEN_DITHER = "fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))";
 const FLAT_OFFSET =Object.freeze({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
-// 見 docs/技術規範.md 第 9 節第 178 條「塔身亮度」：glow 是不貼圖材質的自發光強度，沒設照舊。
 const glowOf = (tint, glow) => (glow > 0 ? { emissive: tint, emissiveIntensity: glow } : {});
 
 function baseOf(textures, { texture, tint, roughness, metalness, meters, gain = 1, flat = false, glow = 0 }) {
@@ -42,7 +40,6 @@ function nearFaded(material, near) {
   });
 }
 
-// corner：場館有第 225 條的街角店面才給，沒給就不畫那張招牌圖集。
 export function createGateMaterials(textures, notices = false, corner = false) {
   const makeLook = (look) => nearFaded(weathered(textures, baseOf(textures, look), look.weather), look.near);
   const looks = Object.entries(GATE_LOOK).map(([key, look]) => [key, makeLook(look)]);

@@ -1,4 +1,3 @@
-// 讀壓成 .gz 的素材：規則見 docs/技術規範.md 第 9 節第 223 條。
 const CAN_UNPACK = typeof DecompressionStream !== "undefined";
 
 async function unpacked(url) {

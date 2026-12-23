@@ -3,7 +3,6 @@ import * as THREE from "three";
 const FACE_COUNT = 6;
 const VERTICES_PER_FACE = 4;
 
-// BoxGeometry 的面順序固定為 +x、-x、+y、-y、+z、-z（three.js 文件所述）。
 const faceSizes = (w, h, d) => [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
 
 function tileUvs(geometry, [w, h, d], tile) {
@@ -48,7 +47,6 @@ export function tube(material, from, to, radius, segments = 8) {
   return mesh;
 }
 
-// mulberry32：小型可重現的亂數產生器，同一個種子每次都排出同一條街。
 export function createRandom(seed) {
   let state = seed >>> 0;
   const next = () => {

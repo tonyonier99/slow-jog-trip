@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 184 條「第二輪：東面前庭」（商學大樓東面樓前矮牆與雕像基座；數字在 city/businessHallConfig.js）。
 import { BUSINESS_YARD } from "../city/businessHallConfig.js";
 
 const { wall, statue, view } = BUSINESS_YARD;

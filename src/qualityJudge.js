@@ -1,6 +1,5 @@
 import { LEARNING } from "./config.js";
 
-// 規則見 docs/技術規範.md 第 13 節第 9 條。沒有瀏覽器依賴，檢查可以直接算。
 const ORDER = Object.freeze(["eco", "low", "high", "max"]);
 const MS_PER_SECOND = 1000;
 

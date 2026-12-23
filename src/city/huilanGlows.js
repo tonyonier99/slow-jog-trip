@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（夜間：步道路燈、移民史館投光燈、洄瀾橋門架被照亮）。
 import { corridorFrame, corridorLamps, corridorSpot, museumOf } from "./huilanSite.js";
 import { huilanFrame, portalSpots, spotOf } from "./huilanPlan.js";
 import { CORRIDOR, MUSEUM, SITE_GLOWS } from "./qijiaochuanLook.js";

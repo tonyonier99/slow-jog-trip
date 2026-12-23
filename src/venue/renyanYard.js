@@ -3,7 +3,6 @@ import { pointsAlong } from "../city/planMath.js";
 import { metricShape } from "./courtSurface.js";
 import { DAIS_RISE, YARD, YARD_EDGE, bedRing } from "./renyanYardConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：前廣場」：台階西側的斜坡與欄杆、圓頭綠籬花台、台階東側的圓角灰矮牆與平台上的紅磚高花台。
 const { ramp: R, hedgeBed: W, greyBed: G, tier: T } = YARD;
 const RAMP_SOUTH = YARD_EDGE + R.width;
 const edgesOf = (ring) => ring.map((point, index) => [point, ring[(index + 1) % ring.length]]);

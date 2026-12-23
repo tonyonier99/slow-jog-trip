@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 217 條：路邊野生植物、野生灌木、落葉的位置。不引入 three。
 import { distanceToSegment, hash, insideRing } from "./planMath.js";
 
 const FULL_TURN = Math.PI * 2;
@@ -34,7 +33,6 @@ export function thicketSpots(spec, rowPoints, grovePoints) {
   return [...along, ...grovePoints.flatMap((point) => plantAt(spec, point, inGroves))];
 }
 
-// 成排種的蕨類與大葉（花台、石階旁）改用同一張圖集，少一次繪製。
 export function rowsAsThicket(spec, herbs, broads) {
   return herbs.map((item, index) => {
     const cells = broads.includes(item.layer) ? spec.rowCells.broad : spec.rowCells.fern;
@@ -48,7 +46,6 @@ export function wildShrubs(spec, thicket, points, weightedPick) {
     .map(({ x, z, key }) => ({ x, z, scale: between(spec.scale, hash(key, 2)), squash: between(spec.squash, hash(key, 3)), yaw: hash(key, 4) * FULL_TURN, look: { kit: weightedPick(spec.kits, hash(key, 5)) } }));
 }
 
-// spill 那排可以撒到路面上，其他排只在路外。
 export function litterSpots(spec, rowPoints, onRoad) {
   return spec.rows.flatMap((row, index) =>
     rowPoints({ ...row, jitter: spec.jitter }, spec.salt + index * 7)
@@ -57,7 +54,6 @@ export function litterSpots(spec, rowPoints, onRoad) {
   );
 }
 
-// 路邊設施（花台、護欄、路緣）與擋土牆腳：設施跟路之間、設施本身的位置不長草。
 function withinRun({ line, side, offset }, x, z, margin) {
   return line.slice(1).some((to, index) => {
     const from = line[index];
@@ -71,7 +67,6 @@ function withinRun({ line, side, offset }, x, z, margin) {
 
 const nearWall = (wall, x, z, margin) => wall.slice(1).some((to, index) => distanceToSegment(x, z, wall[index], to) < margin);
 
-// 落葉可以積在護欄、路緣跟路之間，只避開設施本身。
 const onRun = (run, x, z, margin) => withinRun(run, x, z, margin) && !withinRun({ ...run, offset: run.offset - margin * 2 }, x, z, margin);
 
 export const litterClear = ({ runs, walls, litterMargin, wallMargin }) => (x, z) => !runs.some((run) => onRun(run, x, z, litterMargin)) && !walls.some((wall) => nearWall(wall, x, z, wallMargin));

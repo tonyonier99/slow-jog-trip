@@ -10,7 +10,6 @@ const ratioOf = (from, to) => {
   return [tone.r / base.r, tone.g / base.g, tone.b / base.b].map(glsl).join(", ");
 };
 
-// 規則見 docs/技術規範.md 第 9 節第 77 條：只有 rect 範圍內換校園色與分區帶，範圍外跟原本的顏色一樣。
 function withCampus(material, tint, { rect, tint: campusTint, bands }) {
   const [west, north, east, south] = rect.map(glsl);
   const { every, width, color, share } = bands;

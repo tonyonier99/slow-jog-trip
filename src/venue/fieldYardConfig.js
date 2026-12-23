@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 198 條「立德中心」「小看台」：立德座標是東面牆自己的（s 沿牆往北、y 高、v 往操場），由 B53 反推。
 const f = Object.freeze;
 const pair = (a, b) => f([a, b]);
 const list = (...items) => f(items.map((item) => f(item)));

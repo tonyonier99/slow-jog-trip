@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條：每種字型要收哪些字（下載字型的工具與畫招牌的程式共用同一份內容）。
 import { LONG_BOARDS, STRIPS, WIDE_BOARDS } from "./signBoardNames.js";
 import { PLATE_WORDS } from "./signPlateNames.js";
 import { BLADES, POSTERS, SMALL_BOARDS } from "./signSmallNames.js";

@@ -4,7 +4,6 @@ import { EAST_GATE } from "./eastGateConfig.js";
 import { islandPieces, islandSolids, northPieces, northSolids, pillarPieces, pillarSolids, planterPieces, planterSolids } from "./eastRing.js";
 import { kioskPieces, kioskSolids } from "./eastKiosk.js";
 
-// 見 docs/技術規範.md 第 9 節第 179、204 條。
 function leafPieces([hx, hz], angle, direction) {
   const { width, height, kick, frame } = EAST_GATE.southLeaves;
   const [dx, dz] = [Math.cos(angle) * direction, Math.sin(angle) * direction];

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（屋頂鐵皮加蓋、樓梯間、逐戶高低差、曬衣架與盆栽）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { ROOFTOP as R } from "./houseFrontConfig.js";

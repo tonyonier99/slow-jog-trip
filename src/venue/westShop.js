@@ -5,7 +5,6 @@ import { westNextPieces } from "./westShopNext.js";
 import { WEST_SHOP } from "./westShopConfig.js";
 import { lengthOfPath, offsetPath, pointOn, ribbon } from "./westParts.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「南側街角」。
 const mid = ([low, high]) => (low + high) / 2;
 const { front, board, awning } = WEST_SHOP;
 const FRONT_LENGTH = lengthOfPath(front);
@@ -20,7 +19,6 @@ function pathAt(out, count, from = 0, to = FRONT_LENGTH) {
   return Array.from({ length: count + 1 }, (_, index) => pointOn(path, (from + ((to - from) * index) / count) * scale));
 }
 
-// 看的人左邊是東（路徑尾端），所以整列倒過來排。
 const facingRow = (points, y) => points.map(([x, z], index) => [x, typeof y === "function" ? y(index / (points.length - 1)) : y, z]).reverse();
 
 function boardPieces() {
@@ -57,7 +55,6 @@ function boardDetails() {
   ];
 }
 
-// 遮陽棚：一段段骨架之間布會往下垂，下緣再接一圈波浪垂片與白色滾邊。
 function awningPieces() {
   const { high, low, sag, every, steps, trim } = awning;
   const count = Math.round(FRONT_LENGTH / every);

@@ -3,7 +3,6 @@ import { metricGrid, piece } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { GONG } from "./gongHallConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 194 條「共善樓專屬建模」（折面屋頂：草帶與白鋼板條、邊框、格柵帶、斜板、封邊）。
 const FULL = QUALITY.id !== "low";
 const UP = Object.freeze([0, 1, 0]);
 const DOWN = Object.freeze([0, -1, 0]);
@@ -18,7 +17,6 @@ function weights([x, z], [a, b, c]) {
   return [u, v, 1 - u - v];
 }
 
-// 落在哪個折面就用那個折面的平面；都不在就取最靠近的一面往外延伸。
 export function roofHeight(roof, point) {
   const found = GONG.roofs[roof].faces.map((face) => ({ face, share: weights(point, face) })).reduce((best, item) => (Math.min(...item.share) > Math.min(...best.share) ? item : best));
   return found.face.reduce((sum, corner, index) => sum + corner[1] * found.share[index], 0);

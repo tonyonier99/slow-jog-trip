@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 75、81、84、87 條：照街景補的牌子、反光鏡、電箱、號誌、坡頂小屋與雨量計、石椅、動物雕像、限高架、橫條木框看板。零件照材質併成四個網格（水泥、木頭、石材、漆面金屬），牌面一個；高度是絕對值（GROUND_FIXED）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { groundAt } from "./groundHeight.js";
@@ -32,7 +31,6 @@ function post(at, top, look, colors) {
   return painted(new THREE.CylinderGeometry(look.radius, look.radius, top - base, look.sides).translate(at[0], (top + base) / 2, at[1]), colors.pole);
 }
 
-// 三角牌（triangle）用三邊的圓柱與圓，尖朝上，見 docs/技術規範.md 第 9 節第 137 條。
 function signBack(sign, width, height, faces) {
   if (sign.triangle) return new THREE.CylinderGeometry(width / 2, width / 2, faces.thick, 3).rotateX(-Math.PI / 2);
   if (sign.round) return new THREE.CylinderGeometry(width / 2, width / 2, faces.thick, faces.roundSides).rotateX(Math.PI / 2);
@@ -65,7 +63,6 @@ function signFace(sign, rect, look) {
   return placed(face, front, groundAt(...sign.at) + sign.bottom + height / 2, sign.facing);
 }
 
-// look.mirror.bulge：凸面鏡鏡面改成往外鼓的球面（弧度，見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊平圓片。
 function mirrorFace(radius, look) {
   const { bulge, sides, depth } = look.mirror;
   if (!bulge) return new THREE.CircleGeometry(radius, sides).translate(0, 0, depth / 2 + 0.004);
@@ -90,7 +87,6 @@ function boxAt(item, size, color, lift = 0) {
   return painted(placed(new THREE.BoxGeometry(...size), item.at, groundAt(...item.at) + lift + size[1] / 2, item.yaw ?? [0, 1]), color);
 }
 
-// hut.door：小屋正面（朝 yaw）一扇門板（見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊素牆。
 function hutDoor(hut, ground) {
   const { width, height, depth, color } = hut.door;
   const front = offsetAlong(hut.at, hut.yaw, hut.size[2] / 2 + depth / 2);
@@ -105,7 +101,6 @@ function hutParts(hut, colors) {
   return [boxAt({ at: hut.at, yaw: hut.yaw }, [width, height + 0.3, depth], colors.hutWall, -0.3), painted(placed(roof, hut.at, ground + height + hut.roof / 2, hut.yaw), colors.hutRoof), ...door];
 }
 
-// bench.slab：石椅改成椅面板＋兩塊椅腳（見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊整塊方石。
 function stoneBench(bench, colors) {
   if (!bench.slab) return [boxAt(bench, bench.size, colors.bench)];
   const [width, height, length] = bench.size;
@@ -131,7 +126,6 @@ function signalParts(signal, look, colors) {
   return [painted(placed(new THREE.BoxGeometry(w, h, d), head, top, signal.facing), colors.signal), ...lamps];
 }
 
-// 庭園燈：細桿＋燈罩＋頂蓋，見 docs/技術規範.md 第 9 節第 137 條。
 function gardenLampParts(lamp) {
   const [x, z] = lamp.at;
   const ground = groundAt(x, z);
@@ -145,7 +139,6 @@ function gardenLampParts(lamp) {
   ];
 }
 
-// rock.detail：石頭表面細分次數（沒設定照舊 1）；rock.bend：長條石雕兩端往上翹的高度（公尺，沒設定不彎）。見 docs/技術規範.md 第 9 節第 140 條。
 function bent(geometry, size, bend) {
   if (!bend) return geometry;
   const position = geometry.getAttribute("position");
@@ -188,8 +181,6 @@ function slatParts(board, colors) {
   return [...slats.map(woody(false)), ...legs.map(woody(true))];
 }
 
-// 路口中線的橘色車阻（C28），見 docs/技術規範.md 第 9 節第 116 條。
-// row.via：見 docs/技術規範.md 第 9 節第 167 條。
 const bollardSpot = (row, t) => {
   const via = row.via ?? [(row.from[0] + row.to[0]) / 2, (row.from[1] + row.to[1]) / 2];
   const mix = (i) => (1 - t) * (1 - t) * row.from[i] + 2 * (1 - t) * t * via[i] + t * t * row.to[i];
@@ -207,11 +198,9 @@ function bollardParts(row, colors) {
   }).flat();
 }
 
-// 第 140 條：木造涼亭（C19、C20：長條雙坡頂、細木柱、裡面一張石桌）、條狀公園長椅（E8）、輪胎座黃色立柱（C17、C18）、深色金屬欄杆（C13）。
 const sideOf = ([fx, fz]) => [fz, -fx];
 const along = (at, facing, u, v) => [at[0] + sideOf(facing)[0] * u + facing[0] * v, at[1] + sideOf(facing)[1] * u + facing[1] * v];
 
-// 第 153 條（見 docs/技術規範.md 第 9 節）：pav.tableTop 石桌改桌面＋桌腳、pav.stools 石凳、pav.footings 柱腳水泥墩、pav.ties 兩端與中間橫樑、pav.roofSkin 屋面材質；沒設照舊。
 function pavilionTable(pav, colors) {
   const yawed = { at: pav.at, yaw: pav.facing };
   if (!pav.tableTop) return [boxAt(yawed, pav.table, colors.bench)];
@@ -240,7 +229,6 @@ function pavilionFrame(pav, spots, ground, colors) {
   return { wood: [...beams, ...ties], feet };
 }
 
-// pav.shed：單斜鐵皮頂（前高後低）、正面兩道橫木、深色背板、後排長椅；見 docs/技術規範.md 第 9 節第 174 條「第四輪」；沒設照舊雙坡。
 function shedParts(pav, ground, colors) {
   const [length, depth] = pav.size;
   const { back, rails, panel, bench } = pav.shed;
@@ -278,7 +266,6 @@ function benchParts(bench, colors) {
   return [...seats, ...backs, ...legs];
 }
 
-// post.block：見 docs/技術規範.md 第 9 節第 170 條；沒設照舊輪胎座。
 function postFoot(post, ground, colors) {
   if (post.block) return painted(new THREE.BoxGeometry(...post.block).translate(post.at[0], ground + post.block[1] / 2, post.at[1]), colors.lotPost);
   return painted(new THREE.TorusGeometry(post.tire, post.tube, 6, 14).rotateX(Math.PI / 2).translate(post.at[0], ground + post.tube, post.at[1]), colors.tire);
@@ -292,7 +279,6 @@ function tirePostParts(post, colors) {
   return [postFoot(post, ground, colors), pole];
 }
 
-// 見 docs/技術規範.md 第 9 節第 174 條。
 function railCurb(rail) {
   if (!rail.curb) return [];
   const { height, thick, sink, piece, color } = rail.curb;
@@ -302,7 +288,6 @@ function railCurb(rail) {
   });
 }
 
-// rail.color：見 docs/技術規範.md 第 9 節第 170 條；沒設照舊 colors.railing。
 function railingParts(rail, colors) {
   const tone = colors[rail.color ?? "railing"];
   const [a, b] = [rail.from, rail.to];
@@ -316,7 +301,6 @@ function railingParts(rail, colors) {
   return [...Array.from({ length: count(rail.post) + 1 }, (_, k) => upright(k / count(rail.post), rail.postSize)), ...Array.from({ length: count(rail.picket) }, (_, k) => upright((k + 0.5) / count(rail.picket), rail.bar)), ...bars];
 }
 
-// C28 左前民宅院子擋土牆頂的水泥矮牆與短柱欄杆，見 docs/技術規範.md 第 9 節第 126、132 條；facing 朝院子那側。baluster.sides 有設定時短柱是圓柱（第 135 條）。
 function wallSlices(wall) {
   const [a, b] = [wall.from, wall.to];
   const span = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -325,7 +309,6 @@ function wallSlices(wall) {
   return Array.from({ length: count }, (_, k) => ({ at: [a[0] + (b[0] - a[0]) * ((k + 0.5) / count), a[1] + (b[1] - a[1]) * ((k + 0.5) / count)], length: span / count, along, facing: [-along[1], along[0]], from: a, walked: (span * (k + 0.5)) / count, span }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 132 條（矮牆高度取院子地面的位置）。
 function yardTop(slice, perch) {
   const s = Math.min(Math.max(slice.walked, perch), slice.span - perch);
   return groundAt(...offsetAlong(offsetAlong(slice.from, slice.along, s), slice.facing, perch));
@@ -343,7 +326,6 @@ function courseEdges(length, width, shifted) {
   return [0, ...inner, length];
 }
 
-// wall.blocks：見 docs/技術規範.md 第 9 節第 153 條；沒設照舊整條水泥矮牆。
 function blockCourses(slice, wall, colors, { top, box, at }) {
   const B = wall.blocks;
   const courses = Math.max(1, Math.round(wall.parapet.height / B.size[1]));
@@ -409,7 +391,6 @@ function propPieces(signs, props, look) {
     ...(props.tirePosts ?? []).flatMap((post) => tirePostParts(post, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap((rail) => railingParts(rail, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap(railCurb).map(as("concrete")),
-    // 見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
     ...(props.stumps ?? []).map((stump) => as("concrete")(painted(new THREE.CylinderGeometry(stump.radius, stump.radius, stump.height, stump.sides).translate(stump.at[0], groundAt(...stump.at) + stump.height / 2, stump.at[1]), colors.stump))),
   ];
 }
@@ -432,7 +413,6 @@ export function buildHillProps(signs, props, faces, textures) {
   const faceMesh = new THREE.Mesh(mergeGeometries(signs.map((sign, index) => signFace(sign, atlas.rects[index], look))), fixed(new THREE.MeshStandardMaterial({ map: atlas.map, roughness: faces.roughness })));
   Object.assign(faceMesh, { receiveShadow: true });
   group.add(...skinMeshes(propPieces(signs, props, look), textures), faceMesh);
-  // 見 docs/技術規範.md 第 9 節第 167 條。
   if (props.rowHouses) group.add(buildRowHouses(props.rowHouses, textures, faces));
   return group;
 }

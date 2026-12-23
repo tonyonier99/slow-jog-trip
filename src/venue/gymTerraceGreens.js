@@ -4,10 +4,8 @@ import { hash } from "../city/planMath.js";
 import { GYM_TERRACE_GREEN } from "./campusLookConfig.js";
 import { GYM_PLANTERS } from "./gymHallConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 76、77 條（主量體每層花台的植物：花台上一條葉片帶＋一叢叢往下垂的植物，全部併成一次繪製）。
 const between = ([low, high], share) => low + (high - low) * share;
 
-// 見 docs/技術規範.md 第 9 節第 192 條「花台」：每條花台自己的走向與外側，座標一律世界座標。
 function stripOf({ line: [[ax, az], [bx, bz]], out: [ox, oz], y, seed }) {
   const length = Math.hypot(bx - ax, bz - az);
   const [dx, dz] = [(bx - ax) / length, (bz - az) / length];

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 49 條（逢甲校舍逐棟照照片：凸出量體、窗、外伸屋簷）。
 import * as THREE from "three";
 import { DRESS } from "./dressConfig.js";
 import { frameOf, pushBox, pushSlab, pushSolidBox } from "./detailBuffers.js";
@@ -45,7 +44,6 @@ export function pushBlocks(out, building, blocks) {
   blocks.forEach((block) => pushBlock(out, building, block));
 }
 
-// 見 docs/技術規範.md 第 9 節第 151 條「圖書館東面飛簷」：trim 每筆把離 near 最近的長邊出挑改成 out，相鄰邊在那個角只伸到同樣長；沒設照舊。
 function trimmedReach(building, reach, trim) {
   const edges = longEdges(building);
   const cut = new Map(trim.map(({ near, out }) => [edges.reduce((best, item) => (gapTo(item, near) < gapTo(best, near) ? item : best)), out]));

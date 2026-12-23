@@ -4,12 +4,10 @@ import { FINE, cooler, lid, onWall, pane, rod, sign, solid, wide } from "./corne
 import { signGrid } from "./cornerSigns.js";
 import { ALLEY, FOOD_ROW as R, FOOD_UPPER, FRY, NOODLE } from "./cornerFoodConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「文華路小吃攤」。
 const fine = (make) => (FINE ? make() : []);
 const part = ({ look, s, y, t }) => solid(look, s, y, t);
 const UP = Object.freeze([0, 1, 0]);
 const sheet = (look, rows, facing) => grid(look, rows, rows.map((row) => row.map(([x, y, z]) => [x, y + z])), facing);
-// 斜面：由高處（靠牆）往低處（靠街）；high、low 是 [離地, t]。
 const slope = (look, [a, b], high, low, lift = 0) => sheet(look, [[[a, low[0] + lift, low[1]], [b, low[0] + lift, low[1]]], [[a, high[0] + lift, high[1]], [b, high[0] + lift, high[1]]]], UP);
 const under = (look, [a, b], high, low) => sheet(look, [[[a, low[0] - 0.02, low[1]], [b, low[0] - 0.02, low[1]]], [[a, high[0] - 0.02, high[1]], [b, high[0] - 0.02, high[1]]]], [0, -1, 0]);
 

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 78 條（載入加速）：結果跟 planMath 的 insideRing／逐邊 distanceToSegment 完全相同，只是先用索引跳過不可能有關的邊。不引入 three。
 import { distanceToSegment } from "./planMath.js";
 
 const BAND = 2;

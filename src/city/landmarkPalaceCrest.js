@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 137 條：忠烈祠屋脊脊飾（兩端捲尾、脊上尖飾、脊線）與牌樓斗栱帶、花板短柱，全部用方塊與柱體組成，不畫圖案。
 import { PALACE_GATE as G, PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { box, post, posed } from "./landmarkParts.js";
 import { roofHeightAt, steps } from "./landmarkRoof.js";

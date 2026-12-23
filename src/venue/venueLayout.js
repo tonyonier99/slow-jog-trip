@@ -63,7 +63,6 @@ const pair = (half, radius) => [[-half, 0, radius], [half, 0, radius]];
 
 const FOOTPRINTS = Object.freeze({
   goal: () => [...pair(KIT.goal.width / 2, NET_RADIUS), [-KIT.goal.width / 2, -KIT.goal.depth, NET_RADIUS], [0, -KIT.goal.depth, NET_RADIUS], [KIT.goal.width / 2, -KIT.goal.depth, NET_RADIUS]],
-  // 見 docs/技術規範.md 第 9 節第 136 條「走得穿的物件」：小球門整個框（前、中、後三排）都擋，原本只有兩根門柱與後面一點，走得進網子裡。
   smallGoal: () => KIT.smallGoal.rows.flatMap((share) => along(KIT.smallGoal.width, KIT.smallGoal.fill, KIT.smallGoal.radius).map(([lx, , radius]) => [lx, -KIT.smallGoal.depth * share, radius])),
   rugbyPosts: () => pair(KIT.rugbyPosts.gap / 2, KIT.rugbyPosts.radius),
   hurdle: () => pair(KIT.hurdle.width / 2 - 0.15, KIT.hurdle.radius),
@@ -113,7 +112,6 @@ function rowShape(stand) {
   return { tread: STANDS.tread, riser: STANDS[stand.style].riser, base: STANDS[stand.style].base };
 }
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台上的人」：逢甲看台只坐兩翼，沿幾段座位排開；其他看台照舊整條。
 function seatAcross(stand, share) {
   if (stand.style !== "campus") return (share - 0.5) * (stand.length - 2 * ATHLETES.seat.margin);
   const spans = seatSpans();

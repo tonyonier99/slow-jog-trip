@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條「樓前」：北面格柵、斑馬線、石盆花缽、木桌椅（併進大樓網格，不多一次繪製）。
 import { EECS_GROUNDS } from "./eecsGroundsConfig.js";
 import { EECS, EECS_COLORS } from "./eecsHallConfig.js";
 import { block, drumPost, inside, localOf, rangeOf, slope } from "./eecsHallParts.js";

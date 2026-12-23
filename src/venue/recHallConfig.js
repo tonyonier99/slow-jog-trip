@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（尺寸來自第三輪的反推機位）。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const numbers = (...items) => Object.freeze(items);

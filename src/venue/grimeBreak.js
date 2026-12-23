@@ -3,7 +3,6 @@ import { glsl } from "./groundFrame.js";
 import { GRIME_BREAK } from "./fieldWearConfig.js";
 import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（看台水痕：把平滑的漸層拆成一條條垂流）。
 const VERTEX_HEAD = "varying vec3 vGrimeWorld;\nvarying vec3 vGrimeNormal;";
 const VERTEX_BODY = "vGrimeWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvGrimeNormal = mat3(modelMatrix) * objectNormal;";
 const { columns, length, from, to, keep } = GRIME_BREAK;

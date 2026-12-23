@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { PAINT_KINDS, STREET_PAINT, STREET_PAINT_LOOK } from "./streetPaintConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 57 條。
 const PAINT_GLSL = `
 varying vec2 vPaintUv;
 varying vec4 vPaintSpec;

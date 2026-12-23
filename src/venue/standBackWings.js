@@ -3,7 +3,6 @@ import { letteringKey, paintKey } from "./venueMaterials.js";
 import { STAND_BACK } from "./standBackConfig.js";
 import { spread } from "./standDetailParts.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 108、138、143、197 條（兩翼的看板、西南翼的門窗、東北翼的灰板與鐵欄）。
 const FACE = STAND_BACK.wingFace;
 const OUT = Object.freeze([0, 0, 1]);
 

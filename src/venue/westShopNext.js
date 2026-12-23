@@ -2,7 +2,6 @@ import { beam, box } from "../city/landmarkParts.js";
 import { FINE, grille, lid, niche, onWall, sign, signBox, solid, wallWith, wide, windowIn } from "./cornerKit.js";
 import { WEST_NEXT as N, WEST_SHOP_AFRAME } from "./westShopConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「紅色鐵皮樓」。
 const TIN = "cornerTin";
 const fine = (make) => (FINE ? make() : []);
 const part = ({ look, s, y, t }) => solid(look, s, y, t);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（凸面鏡、電箱）。
 import * as THREE from "three";
 import { part, placeInstances } from "./instances.js";
 import { ROADSIDE } from "./roadsideConfig.js";

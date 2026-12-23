@@ -138,7 +138,6 @@ function pushCanopies(out, building, tone, skip) {
 
 const emptyOut = () => ({ position: [], normal: [], color: [] });
 
-// 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟，照層畫的部分換算高度，照實際公尺寫的模型（real）原樣併上。
 function joined(out, real, building) {
   if (out === real) return out;
   liftFrom(out.position, 0, storeyLift(building));
@@ -158,7 +157,6 @@ export function dressOf(building, toneHex, { top, flat }) {
   if (!sloped) pushCanopies(out, building, tone, corridor);
   pushNamedDress(out, building, top, corridor, { out: real, top: storeyLift(building)(top) });
   if (!flat) return joined(out, real, building);
-  // 見 docs/技術規範.md 第 9 節第 185 條：drawnLevels 的棟，外框頂在專屬模型裡面，不畫壓頂。
   if (top > roof && !building.named?.drawnLevels) pushCoping(out, building, tone, top);
   pushRoofHouse(out, building, tone, roof);
   if (QUALITY.id === "high") pushCondensers(out, building, roof);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 198 條（田徑場南邊球場配置、操場邊的樹；座標照 B22、B26、B53、B72 反推）。
 const f = Object.freeze;
 const list = (items) => f(items.map((item) => f(item)));
 const ring = (...points) => list(points);
@@ -7,7 +6,6 @@ const tree = (x, z, kit, scale, dim) => f({ at: f([x, z]), kit, scale, dim, free
 
 export const FIELD_GROUNDS = f({
   courtEdits: f({
-    // 以外框中心找到那一塊球場；ring 是新外框，null 是整塊拿掉；sport 換種類（multi＝同色、不畫場地線）。
     within: 1,
     items: list([
       { at: f([12.1, 86.55]), ring: ring([-33.6, 71.6], [29, 70.7], [29.5, 104], [-33.2, 104.8]) },

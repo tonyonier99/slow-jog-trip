@@ -12,7 +12,6 @@ import { POOL_COAST } from "./poolCoastConfig.js";
 import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
 import { xinyiBackPieces } from "./xinyiBack.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 41、54、88 條。
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
 
@@ -33,7 +32,6 @@ function pitchedRoof(material, [x0, x1], [z0, z1], low, rise, { eave, thick }) {
   return [z0 - eave, z1 + eave].map((z) => beam(material, [ridge[0], low - eave * run, z], ridge, [width, thick]));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 146 條（設了 frame 就加窗框、中櫺與突出窗台；沒設照舊只有玻璃）。
 function openingFrame(x, z, sign, { low, high, width, frame }) {
   const { bar, depth, sill } = frame;
   const face = z + sign * depth / 2;
@@ -53,7 +51,6 @@ function sideOpenings(length, depth, spec) {
   return xs.flatMap((x) => [box("glass", [width, high - low, out], [x, low, -out / 2]), box("glass", [width, high - low, out], [x, low, depth + out / 2]), ...frames(x)]);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（體育館長向上段直條窗、出簷斜撐）。
 function gymSlits(length, depth) {
   const { low, high, width, perBay, out, sill, material = "glass" } = GYM_HALL.slits;
   const posts = stations(0, length, GYM_HALL.pilaster.every);
@@ -76,7 +73,6 @@ function gymPilasters(length, depth) {
   return stations(0, length, every).flatMap((x) => [box("concrete", [width, GYM_HALL.wall, out], [x, 0, -out / 2]), box("concrete", [width, GYM_HALL.wall, out], [x, 0, depth + out / 2])]);
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 138 條（體育館兩端山牆開窗、門窗加框）。
 const endStations = (depth, { every, doorClear }) => stations(every / 2, depth - every / 2, every).filter((z) => Math.abs(z - depth / 2) > doorClear);
 
 function pane(centre, [low, high], width, face, axis) {
@@ -162,7 +158,6 @@ function poolWalls([x0, x1], [z0, z1]) {
   return [...along(z0, -1), ...along(z1, 1), ...across(x0), ...across(x1), ...poolEnds([x0, x1], [z0, z1])];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 134 條（游泳館兩端山牆開窗）。
 function poolEnds([x0, x1], [z0, z1]) {
   const { panel, rows, ends } = POOL_HALL;
   const row = (from, to) => rows.lifts.flatMap((lift) => windowRow(from, to, lift, 0, rows.out, ends.curtain));

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 185 條：學思樓零件共用的小工具（world 種類：直接用遊戲座標的方塊與四邊形）。
 import { XUESI_HALL } from "./xuesiHallConfig.js";
 
 export const pair = (a, b) => Object.freeze([a, b]);
@@ -8,7 +7,6 @@ export const floorAt = (level) => XUESI_HALL.floor.first + XUESI_HALL.floor.stor
 export const colsFor = ([a, b], every) => Math.max(1, Math.round((b - a) / every));
 export const pickFrom = (tones, a, b) => tones[Math.floor((Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1) * tones.length)];
 
-// face：axis 是牆面朝向的軸（x 或 z），at 是牆面座標，sign 是朝外方向。
 export const faceOf = (axis, at, sign) => Object.freeze({ axis, at, sign });
 const across = ({ at, sign }, [d0, d1]) => (sign > 0 ? pair(at + d0, at + d1) : pair(at - d1, at - d0));
 
@@ -41,7 +39,6 @@ function sideQuad([x0, z0], [x1, z1], [y0, y1], away, color) {
   return { points: [[x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0]], normal: raw.map((value) => value * sign), color };
 }
 
-// outer、inner 是點數相同的兩條折線（外緣、貼牆那側），拉成一條有頂面、底面與外側面的板。
 export function ribbon(outer, inner, [y0, y1], color, soffit = color) {
   return steps(outer).flatMap(([a, b], index) => {
     const [c, d] = [inner[index], inner[index + 1]];

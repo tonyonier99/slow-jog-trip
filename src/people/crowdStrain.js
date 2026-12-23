@@ -1,7 +1,6 @@
 import { strainNow } from "../street/strain.js";
 import { STRAIN } from "../street/streetConfig.js";
 
-// 規則見 docs/技術規範.md 第 13 節第 10 條「人數」：只在畫面外收人、放人；沒有登記的人（玩家、連線的真人、影子跑者）不收。
 const SPREAD = 0.618034;
 const people = new WeakMap();
 let enrolled = 0;

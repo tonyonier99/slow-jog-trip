@@ -25,7 +25,6 @@ const MIN_RING_POINTS = 3;
 
 const shapeOf = (ring) => new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
 
-// holes 見 docs/技術規範.md 第 9 節第 198 條「球場外圍色」（沒給照舊整片）。
 function pierced(ring, holes) {
   const shape = shapeOf(openRing(ring));
   shape.holes.push(...holes.map((hole) => shapeOf(openRing(hole))));
@@ -39,7 +38,6 @@ export function flatShape(ring, lift, holes = []) {
   return geometry;
 }
 
-// AREAS[kind].dense：把三角形切到邊長不超過這麼多公尺，讓貼地的草坡跟著地形起伏、不被地面穿出（見 docs/技術規範.md 第 9 節第 106 條）；沒設定照舊。
 const densified = (geometry, dense) => (dense ? densifyFlat(geometry, dense) : geometry);
 
 function colouredShape(ring, lift, colorHex, tile = 1, dense = 0) {
@@ -59,7 +57,6 @@ function colouredShape(ring, lift, colorHex, tile = 1, dense = 0) {
 }
 
 const shownRing = (ring, ground) => keptRing(openRing(ring), ground);
-// 見 docs/技術規範.md 第 9 節第 174 條。
 const slabKey = (kind) => (AREAS[kind].slab ? JSON.stringify(AREAS[kind].slab) : "");
 
 function areaMeshes(plan, look, pits, ground) {
@@ -172,7 +169,6 @@ function waterMeshes({ water }, waterMaterial, frame) {
   ];
 }
 
-// 見 docs/技術規範.md 第 9 節第 136 條「人言下沉廣場」：CITY.daises 每塊平台畫一片抬高的底層地面（同一個材質），平台範圍內的區塊（草地等）也切出來跟著抬高；沒設照舊。
 function daisAreas(plan, dais, look) {
   const ring = daisRing(dais);
   return plan.areas.filter((area) => AREAS[area.kind] && usable(area)).map((area) => [area.kind, clipRing(openRing(area.ring), ring)]).filter(([, clipped]) => clipped.length >= MIN_RING_POINTS)

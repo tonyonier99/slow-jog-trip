@@ -1,7 +1,6 @@
 import { QUALITY } from "../quality.js";
 import { TREE_GROUND } from "./qijiaochuanBanks.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 229 條「支架與拉索」。
 export const STAKE_KINDS = Object.freeze({
   plain: TREE_GROUND.stake,
   guyed: Object.freeze({ count: 4, foot: 0.95, grip: 0.12, height: 2.05, radius: 0.045, sides: 7, tie: 0.2, color: 0x3a332d, roughness: 0.9 }),

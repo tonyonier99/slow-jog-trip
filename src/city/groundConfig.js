@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72、87 條（地面高低）。
 import { QUALITY } from "../quality.js";
 
 const DRAPE_TIERS = Object.freeze({

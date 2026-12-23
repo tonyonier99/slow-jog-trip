@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 63、85 條（同樣光照、只差顏色的材質併成一次繪製；CITY.batchRoughness 設了就把粗糙度相近的也併）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CITY } from "./cityConfig.js";

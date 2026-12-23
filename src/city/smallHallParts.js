@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 196 條（第一招待所、逢甲智慧創新港共用的小工具：直接用世界座標的方塊與四邊形，零件種類 world）。
 const SIDES = Object.freeze({
   north: Object.freeze({ normal: Object.freeze([0, 0, -1]), at: (line, s, t) => [s, line - t] }),
   south: Object.freeze({ normal: Object.freeze([0, 0, 1]), at: (line, s, t) => [s, line + t] }),
@@ -10,7 +9,6 @@ const ordered = (a, b) => Object.freeze([Math.min(a, b), Math.max(a, b)]);
 export const rangeOf = (count) => Array.from({ length: count }, (_, index) => index);
 export const box = (x, y, z, color) => ({ x, y, z, color });
 
-// 一面牆：s 沿牆（x 或 z 的世界座標）、t 往外。
 export function faceOf(side, line) {
   const { normal, at } = SIDES[side];
   const point = (s, y, t) => {
@@ -25,7 +23,6 @@ export function faceOf(side, line) {
   return Object.freeze({ point, slab, pane, normal });
 }
 
-// 窗：外框凸出、玻璃平貼、直橫框條；sill 有設就加一道外凸窗台與窗頂。
 export function windowOf(face, span, y, { cols, rows = [], bar = 0.07, out = 0.05, glass, frame, sill = null }) {
   const [s0, s1] = span;
   const uprights = rangeOf(cols + 1).map((index) => s0 + ((s1 - s0) * index) / cols);
@@ -50,7 +47,6 @@ export function slopeQuad(points, color) {
   return { points, normal: raw.map((value) => value / size), color };
 }
 
-// 四坡頂：屋脊沿長邊（x 方向），兩端各收進 run。
 export function hipRoof({ x: [x0, x1], z: [z0, z1], eave, ridge, over, run, fascia }, { tile, edge, soffit }) {
   const [a, b, c, d] = [x0 - over, x1 + over, z0 - over, z1 + over];
   const mid = (c + d) / 2;

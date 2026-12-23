@@ -3,7 +3,6 @@ import { beam, box, disc, piece, posed, post } from "../city/landmarkParts.js";
 import { BOLLARD, NO_U_TURN, TACTILE } from "./schoolStreetConfig.js";
 import { bollardSpots, segmentsOf } from "./schoolStreetPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 166 條（禁止迴轉牌、停車場導桿、導盲磚）。
 function uTurnShape() {
   const { outer, inner, leg, head, headLength } = NO_U_TURN.arrow;
   const middle = (outer + inner) / 2;

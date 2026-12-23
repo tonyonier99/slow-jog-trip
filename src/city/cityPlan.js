@@ -33,8 +33,6 @@ import { planRoadside, withRoadsideScooters } from "./roadsidePlan.js";
 import { parkedTwoWheelers, planScooterRows, withScooterRows } from "./scooterRows.js";
 import { marketEdges, shedObstacles, stallObstacles, stallSpots, withoutMarketSheds } from "./nightMarketPlan.js";
 
-// 見 docs/技術規範.md 第 9 節第 90、93 條（CITY.levelsByName：指定名稱的建築層數；CITY.storeysByName：這些棟自己的樓高；沒設定的地點原樣）。
-// 第 128 條：CITY.storeysFor 可以讓個別幾棟用自己的樓高（例：一樓特別高），沒列的照 storeysByName。
 const storeysOf = (name, storeys) => CITY.storeysFor?.[name] ?? storeys;
 const named = (table, storeys) => (building) => (Object.hasOwn(table, building.name ?? "") ? { ...building, levels: table[building.name], ...(storeysOf(building.name, storeys) ? { storeys: storeysOf(building.name, storeys) } : {}) } : building);
 const withLevelsByName = (plan, table, storeys) => (table ? { ...plan, buildings: plan.buildings.map(named(table, storeys)) } : plan);
@@ -53,14 +51,11 @@ function withoutAbsent(plan, spots, lots) {
   return { ...plan, buildings: plan.buildings.map((building, order) => ({ ...building, order: building.order ?? order })).filter((building) => !absent(building)) };
 }
 
-// 見 docs/技術規範.md 第 9 節第 78 條（CITY.extraAreas，沒設定的地點原樣）。
 const withExtraAreas = (plan) => (CITY.extraAreas ? { ...plan, areas: [...plan.areas, ...CITY.extraAreas] } : plan);
 
-// 見 docs/技術規範.md 第 9 節第 124 條（CITY.areaEdits：區域外框裡離 at 很近的那個頂點換成 with 這幾點；沒設定的地點原樣）。
 const editedRing = (ring, edits) => ring.flatMap((point) => edits.find(({ at }) => near(point, at))?.with ?? [point]);
 const withAreaEdits = (plan) => (CITY.areaEdits ? { ...plan, areas: plan.areas.map((area) => ({ ...area, ring: editedRing(area.ring, CITY.areaEdits) })) } : plan);
 
-// 見 docs/技術規範.md 第 9 節第 198 條「球場配置」（CITY.courtEdits：外框中心離 at 很近的球場換外框或拿掉；沒設定的地點原樣）。
 function editedCourt(court, { items, within }) {
   const [x, z] = boundsCenter(court.ring);
   const edit = items.find(({ at }) => Math.hypot(at[0] - x, at[1] - z) < within);
@@ -72,16 +67,12 @@ const boundsCenter = (ring) => [middle(ring.map(([x]) => x)), middle(ring.map(([
 const withCourtEdits = (plan) => (CITY.courtEdits ? { ...plan, courts: plan.courts.flatMap((court) => editedCourt(court, CITY.courtEdits)) } : plan);
 
 const near = (point, at) => Math.hypot(point[0] - at[0], point[1] - at[1]) < 0.5;
-// 見 docs/技術規範.md 第 9 節第 81、163 條；第 169 條「小地圖」：搬到 roadWidths.js 跟小地圖工具共用。
 const withCityRoadWidths = (plan) => withRoadWidths(plan, CITY.roadWidths);
 
-// 見 docs/技術規範.md 第 9 節第 121 條「鋪面缺口」（CITY.extraRoads：整群搬動之後補的短步道，不跟著搬；沒設定的地點原樣）。
 const withExtraRoads = (plan) => (CITY.extraRoads ? { ...plan, roads: [...plan.roads, ...CITY.extraRoads] } : plan);
-// 見 docs/技術規範.md 第 9 節第 215 條「第二輪」（CITY.extraPoints、CITY.roadReach；沒設定的地點原樣）。
 const withExtraPoints = (plan) => (CITY.extraPoints ? { ...plan, points: [...plan.points, ...CITY.extraPoints] } : plan);
 const withRoadReach = (plan) => (CITY.roadReach ? { ...plan, roads: [...plan.roads, ...roadsBeyond(plan, CITY.roadReach)] } : plan);
 
-// 見第 215 條「第二輪」：走得到的範圍附近，遠景的樹改種一般行道樹。
 const withTownTrees = (shown, plan) => {
   const trees = nearTownTrees(CITY.venue, plan, CITY.walkBeyond ?? []);
   return trees.length > 0 ? { ...shown, points: [...shown.points, ...trees] } : shown;

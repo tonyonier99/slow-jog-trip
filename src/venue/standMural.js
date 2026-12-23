@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { MURAL } from "./venueKitConfig.js";
 
-// 出處：使用者 2026-12-14 同意這一項用程式畫（「1你用程式畫」），其餘圖像仍照 docs/技術規範.md 第 9 節走素材或生圖。
 const TURN = Math.PI * 2;
 const STEP_PIXELS = 2;
 const css = (hex) => `#${hex.toString(16).padStart(6, "0")}`;

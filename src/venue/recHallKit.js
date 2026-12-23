@@ -1,7 +1,6 @@
 import { box, metricGrid } from "../city/landmarkParts.js";
 import { REC_HALL } from "./recHallConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
 export const R = REC_HALL;
 export const SKIN = 0.03;
 const [WIDE, DEEP] = R.size;
@@ -25,7 +24,6 @@ export function faceBox(face, look, [s0, s1], [y0, y1], [t0, t1]) {
   return box(look, size, [x, y0, z]);
 }
 
-// 四邊形斷面（[t, y] 四點）沿牆面方向拉長：斜欄板、斜屋簷。
 export function prism(face, look, [s0, s1], profile) {
   const at = (s, [t, y]) => {
     const [x, z] = facePoint(face, s, t);

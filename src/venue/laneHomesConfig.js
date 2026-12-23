@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 222 條「民權九街2巷兩棟磁磚樓」（H02 反推；區域座標：x 沿臨巷牆面、z 往樓裡、公尺）。
 const span = (from, to) => Object.freeze([from, to]);
 const spans = (...items) => Object.freeze(items.map(([from, to]) => span(from, to)));
 const at = (x, z) => Object.freeze([x, z]);
@@ -28,7 +27,6 @@ export const LANE_SKINS = Object.freeze({
   laneGranite: Object.freeze({ texture: "asphalt_02", meters: 1, gain: 1.7, roughness: 0.45, normal: 0.1 }),
 });
 
-// 花崗石柱：每塊石板只取柏油掃描圖中間沒有裂縫的那一塊（origin 起、每 meters 公尺一張），顆粒約 1 公分。
 export const LANE_SLAB = Object.freeze({ origin: list(0.16, 0.19), meters: 2.95, shift: 0.1 });
 
 export const LANE_WINDOW = Object.freeze({
@@ -67,7 +65,6 @@ export const LANE_EAST = Object.freeze({
     wall("laneShade", [0, 2.6], [32.8, 2.6], [0, 3.25], list(row([0.6, 3], [[11.6, 13.3], [21.2, 22.6]], 0.12))),
     wall("laneShade", [32.8, 2.6], [32.8, 0], [0, 3.25]),
   ),
-  // 磁磚下緣一排直貼收邊磚。
   soldiers: list(Object.freeze({ from: at(0, 0), to: at(32.8, 0), y: span(3.25, 3.47) }), Object.freeze({ from: at(0.08, 2.6), to: at(0, 0), y: span(3.25, 3.47) })),
   piers: Object.freeze({ width: 0.6, holes: list(Object.freeze({ x: span(9.75, 10.35), row: 0 }), Object.freeze({ x: span(18.85, 19.45), row: 0 }), Object.freeze({ x: span(18.85, 19.45), row: 1 }), Object.freeze({ x: span(9.75, 10.35), row: 2 }), Object.freeze({ x: span(18.85, 19.45), row: 2 })), deep: 0.35 }),
   columns: Object.freeze({ xs: spans([0, 1], [5.7, 6.7], [14.55, 15.45], [24.2, 25.2], [31.79, 32.79]), z: span(0.05, 1.2), seam: 1.55 }),
@@ -128,7 +125,6 @@ export const LANE_WEST = Object.freeze({
   hut: Object.freeze({ x: span(6, 11), z: span(4, 8.5), high: 3 }),
 });
 
-// 碰撞圈：東棟騎樓可以走進去，只擋後牆與石柱；西棟整塊擋。
 const ringOf = ([x0, x1], [z0, z1]) => list(at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1));
 export const LANE_EAST_SOLIDS = list(list(at(0.08, LANE_EAST.recess), at(32.8, LANE_EAST.recess), ...EAST_RING.slice(2)), ...LANE_EAST.columns.xs.map((x) => ringOf(x, LANE_EAST.columns.z)));
 export const LANE_WEST_SOLIDS = list(LANE_WEST.ring);

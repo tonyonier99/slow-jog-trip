@@ -1,6 +1,5 @@
 import { ACTIVE_CITY, CITY } from "../cityConfig.js";
 
-// 第 223 條：只下載這個地點自己的樣式；loadStyle 完成之後 STYLE 才是這個地點的。
 const LOADERS = Object.freeze({
   asakusa: () => import("./asakusa.js"),
   chishang: () => import("./chishang.js"),

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條：資電館四周的可走面、擋邊、實體、綠籬（尺寸從 city/eecsHallConfig.js 換算成世界座標）。
 import { EECS_GROUNDS } from "../city/eecsGroundsConfig.js";
 import { EECS } from "../city/eecsHallConfig.js";
 import { worldOf } from "../city/eecsHallParts.js";

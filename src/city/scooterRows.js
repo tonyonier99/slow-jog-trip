@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 68 條（成排停放的機車）。
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { hash } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
@@ -97,7 +96,6 @@ function placeable(probe, onSidewalkCentre, taken, keepClear) {
   return (scooter) => scooterEnds(scooter).every(clear);
 }
 
-// 見 docs/技術規範.md 第 9 節第 168 條「西安街」：site.lines 指定一條線，沿線每 R.pitch 停一台（車身轉 turn），沒設照舊；第 202 條：tight 時同一排的車可以貼著停（間距只看 R.pitch），沒設照舊；第 194 條「東側路口」：model 指定整排同一種車型，沒設照舊；第 206 條「機車」：pitch 指定這一排的車距、fineEvery 是每幾台才有一台用最細的模型（0 是整排都不用）、coarse 是其他車粗幾級，沒設照舊。
 function lineCandidates(lines) {
   return lines.flatMap(({ line, turn, model, tight, pitch, fineEvery, coarse = 1 }, lineIndex) =>
     line.slice(1).flatMap((to, index) => {

@@ -5,7 +5,6 @@ import { hash } from "./planMath.js";
 
 const FULL = QUALITY.id === "high";
 
-// 規則見 docs/技術規範.md 第 9 節第 60、201 條（攤車、帆布棚、桌椅、衣架、瓦斯桶都是頂點色方塊，併成一個網格）。
 const tone = (hex) => new THREE.Color(hex);
 const pickTone = (list, salt, key) => tone(list[Math.floor(hash(salt, key) * list.length)]);
 

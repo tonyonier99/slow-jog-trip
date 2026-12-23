@@ -3,7 +3,6 @@ import { box, piece, posed, post } from "../city/landmarkParts.js";
 import { LAWN_DRESS } from "./campusGroundsConfig.js";
 import { lawnRockPieces } from "./lakeDress.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 76 條（草坪圓形石板、踏石、踩出來的小徑）。
 const lerp = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
 
 function noise(seed) {
@@ -42,7 +41,6 @@ function blob(material, [x, z], radius, { sides, rough, lift }, key) {
   return piece(material, geometry);
 }
 
-// 見 docs/技術規範.md 第 9 節第 159 條「草坪土徑硬邊」：小徑可帶 look 蓋掉 LAWN_DRESS.path 的欄位；沒帶照舊。
 const pathLook = (spec) => ({ ...LAWN_DRESS.path, ...(spec.look ?? {}) });
 
 function pathStops({ line, width, seed }, { step, wiggle }) {

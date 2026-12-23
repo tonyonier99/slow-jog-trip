@@ -10,7 +10,6 @@ const f = (value) => value.toFixed(3);
 const linear = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 const { night: NIGHT, glassTrim: TRIM } = LANDMARK_SKINS;
 
-// 見 docs/技術規範.md 第 9 節第 110 條「人言大樓遠看」：城市設了 landmarkGlass 時窗格的反光與明暗每格不同、遠處多數格反光收掉；沒設不產生程式碼。
 const GV = CITY.landmarkGlass;
 const glassVary = () => (GV ? `
   float skinVary = skinHash(cellId + 41.0);
@@ -67,7 +66,6 @@ function paneFrame({ frame }) {
 `;
 }
 
-// 見 docs/技術規範.md 第 9 節第 175 條「第三輪：北面」：bands 沒設不產生程式碼。
 const bandsOf = ({ bands = [] }) => bands.map(({ from, to, color, metal }) => `
   {
     float banded = step(${f(from)}, inCell.y) * step(inCell.y, ${f(to)});
@@ -136,7 +134,6 @@ function weatherOf(W) {
 ${[W.drips ?? []].flat().map(dripsOf).join("")}`;
 }
 
-// 見 docs/技術規範.md 第 9 節第 216 條「人言大樓」：tile 是牆面磁磚、every 是樓層高，seams 是每隔幾公尺一道分割縫。
 function scannedWall({ tile: { size, joint, grout, tone, offset }, every, seams }) {
   return `
 if (abs(normalize(vSkinNormal).y) < 0.5) {
@@ -159,7 +156,6 @@ function stripesOf({ red, light, every, lightShare, soft }) {
 `;
 }
 
-// 流暢版的人言牆面：沒有掃描貼圖，只畫磚縫、分割縫、牆腳髒污。
 function plainWall({ tile: { size, joint, grout }, every, seams, lite }) {
   return `
 if (abs(normalize(vSkinNormal).y) < 0.5) {

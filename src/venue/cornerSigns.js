@@ -7,7 +7,6 @@ import { maskSurface, paint } from "../city/signs/signSheet.js";
 import { CORNER_ARTS, CORNER_GLOW, CORNER_SHEET as S } from "./cornerSignConfig.js";
 import { CORNER_LAYS } from "./cornerSignLays.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「招牌」：兩個街角共用一張圖集、一個材質；A 的用法同第 201 條的圖集。
 export const CORNER_SIGN = "cornerSign";
 const CUT = 0.25;
 const SEED = 4100;
@@ -39,14 +38,12 @@ export function cornerSignMaterial() {
   return material;
 }
 
-// crop 是格子裡取哪一塊（左、下、右、上，0～1）。
 function uvOf(name, [left, low, right, high] = [0, 0, 1, 1]) {
   const [x, y, w, h] = CORNER_ARTS[name].box;
   const [u0, u1, v0, v1] = [(x + S.bleed) / S.base, (x + w - S.bleed) / S.base, 1 - (y + h - S.bleed) / S.base, 1 - (y + S.bleed) / S.base];
   return (u, v) => [u0 + (u1 - u0) * (left + (right - left) * u), v0 + (v1 - v0) * (low + (high - low) * v)];
 }
 
-// rows 由下往上，每列由看的人的左邊往右邊。
 export function signGrid(name, rows, facing, crop) {
   const at = uvOf(name, crop);
   const [tall, wide] = [rows.length - 1, rows[0].length - 1];

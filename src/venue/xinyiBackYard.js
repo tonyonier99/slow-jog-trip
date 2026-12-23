@@ -3,13 +3,11 @@ import { beam, box, metricGrid, posed, post } from "../city/landmarkParts.js";
 import { DRUMS, POLE, ROOTS, SCALLOP, SHED, SHEET, YARD_LINES } from "./xinyiBackConfig.js";
 import { LOW, block, shaded } from "./xinyiBackKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 226 條「矮牆與雜物」。
 const segments = (points) => points.slice(1).map((to, index) => [points[index], to]);
 
 function frameOf([a, b]) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-  // t 往街上（區域座標 z 變小那側）是正的。
   const at = (s, y, t = 0) => [a[0] + ux * s + uz * t, y, a[1] + uz * s - ux * t];
   return { length, at, out: [uz, 0, -ux], yaw: Math.atan2(-uz, ux) };
 }
@@ -19,7 +17,6 @@ const evenly = (length, every) => {
   return Array.from({ length: count + 1 }, (_, index) => (length * index) / count);
 };
 
-// 兩墩之間往下凹的弧。
 function arcSpan(frame, [from, to]) {
   const { wall, high, low, steps, bar } = SCALLOP;
   const share = Array.from({ length: steps + 1 }, (_, index) => index / steps);
@@ -69,7 +66,6 @@ function shedPieces() {
 
 const drumPieces = ([x, z]) => [post("xyRust", DRUMS.radius, DRUMS.height, [x, 0, z], DRUMS.sides), post("xyShed", DRUMS.radius + 0.02, 0.05, [x, DRUMS.height, z], DRUMS.sides)];
 
-// 榕樹氣根：從枝下垂到地面的細條。
 function rootPieces() {
   const { at, count, reach, high, size, salt } = ROOTS;
   return Array.from({ length: count }, (_, index) => {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69、201 條（橫式店招、直式側招、騎樓吊牌、帆布、鐵捲門上的單子；夜晚亮的用零件材質的發光旗標）。
 import * as THREE from "three";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { SIGN_PLACE as P } from "./signConfig.js";

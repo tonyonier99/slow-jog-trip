@@ -16,7 +16,6 @@ function surface([width, height], ground) {
   return { canvas, context };
 }
 
-// 見 docs/技術規範.md 第 9 節第 104 條「棟名加深」：stroke 是字描邊的粗細（占字高的比例），0 就不描，與原本一樣。
 function inked(context, letter, x, y, size, stroke) {
   context.fillText(letter, x, y);
   if (stroke <= 0) return;
@@ -24,7 +23,6 @@ function inked(context, letter, x, y, size, stroke) {
   context.strokeText(letter, x, y);
 }
 
-// 見 docs/技術規範.md 第 9 節第 169 條「校名柱」：letterFill 沒設照舊用 TEXT.fill。
 function drawColumn(context, text, [centre, top, bottom], width, { ink, font, stroke = 0, letterFill = TEXT.fill }) {
   const letters = [...text];
   const size = Math.min(width, ((bottom - top) / letters.length) * letterFill);

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（街道小物：凸面鏡、電箱、住宅前的機車）。
 
 const area = (x, z) => Object.freeze({ x: Object.freeze(x), z: Object.freeze(z) });
 

@@ -1,4 +1,3 @@
-// 近處的車：鏡頭旁最近、看得到的幾台換成最細的模型，其餘用中等模型；影子由另一份簡化外形投。規則見 docs/技術規範.md 第 9 節第 209 條。
 import * as THREE from "three";
 import { INSTANCES } from "./cityConfig.js";
 import { instanceSlot, spotsOf } from "./instances.js";
@@ -8,7 +7,6 @@ import { VEHICLES } from "./vehicleConfig.js";
 const eye = new THREE.Vector3();
 const ahead = new THREE.Vector3();
 
-// 這一幀畫面用的鏡頭位置與方向，下一幀挑車時用；不送出繪製。
 function eyeProbe(onSee) {
   const speck = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
   const probe = new THREE.Mesh(speck, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
@@ -41,7 +39,6 @@ function modelSlots(kit, model, members, { castShadow, layered }) {
 const keyOf = (picks) => picks.map(({ hero, middle }) => `${hero.join(",")}|${middle.join(",")}`).join(";");
 
 function chooser(models, { heroes, reach, behind, margin }) {
-  // 回傳每個車種 { hero: 列號, middle: 列號 }；near 是 rebuild 時留下來的候選，ready 是最細的模型到了沒。
   return (near, view, ready) => {
     const seen = near.map((rows, index) => rows.map((row) => {
       const { x, z } = models[index].members[row];

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 134 條（分隔島邊緣與樹下雜草、分隔島灌木帶；EDGE[場地].lane.median.dress 沒設就不放）。
 import * as THREE from "three";
 import { placeInstances } from "../city/instances.js";
 import { hash } from "../city/planMath.js";

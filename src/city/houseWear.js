@@ -1,9 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（房屋：鐵皮浪板接縫、鏽斑、補丁；透天厝雨漬、補漆、牆腳濺污）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { HOUSE_WEAR } from "./qijiaochuanLook.js";
 
-// CITY.houseWearLook 見 docs/技術規範.md 第 9 節第 84 條（只有設定的地點會蓋掉同名欄位）。
 const W = Object.freeze({ ...HOUSE_WEAR, ...(CITY.houseWearLook ?? {}) });
 
 const f = (value) => value.toFixed(4);

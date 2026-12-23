@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 56 條。數字照街景截圖目測（推測），依據列在規範。
 import { QUALITY } from "../quality.js";
 
 const HIGH = QUALITY.id === "high";

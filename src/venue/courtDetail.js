@@ -51,7 +51,6 @@ function drawLines(plan, courts) {
   return lineMesh(flat, LINE.color, { roughness: LINE.roughness });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 146 條（擋風布分幅）。
 function screenPanels(edge, screen, shift) {
   const { height, lift, thick, panels } = screen;
   const count = Math.max(1, Math.round(edge.length / panels.every));
@@ -79,7 +78,6 @@ function screenAlong(edge, screen) {
   return [beam("screen", shift(edge.from), shift(edge.to), [thick, height])];
 }
 
-// 圍網門口見 docs/技術規範.md 第 9 節第 99 條：COURT_FENCES[場地].gates 在圍網上留缺口；沒設定照舊整圈封閉。
 const gatesOf = () => COURT_FENCES[CITY.venue]?.gates ?? [];
 const nearGate = ([x, z]) => gatesOf().some(({ at, width }) => Math.hypot(x - at[0], z - at[1]) < width / 2);
 const along = (edge, share) => [edge.from[0] + (edge.to[0] - edge.from[0]) * share, edge.from[1] + (edge.to[1] - edge.from[1]) * share];
@@ -98,19 +96,16 @@ function withGaps(edge) {
   return gaps.map((_, index) => cuts.slice(index * 2, index * 2 + 2)).concat([cuts.slice(-2)]).filter(([a, b]) => b > a).map(([a, b]) => piece(edge, a, b));
 }
 
-// 見 docs/技術規範.md 第 9 節第 175 條「人言北面圍網」：TENNIS_SCREEN 的 bare 範圍內的邊只留鐵網、不掛擋風布（沒設照舊每邊都掛）。
 const inArea = (edge, [x0, z0, x1, z1]) => {
   const [x, z] = along(edge, 0.5);
   return x >= x0 && x <= x1 && z >= z0 && z <= z1;
 };
 const bareEdge = (spec, edge) => (spec.bare ?? []).some((area) => inArea(edge, area));
 
-// 見 docs/技術規範.md 第 9 節第 198 條「圍網」（COURT_FENCES 的 open、heights、looks：敞開的邊、各球場高度、圍網外觀；沒設照舊）。
 const openEdge = (edge) => (COURT_FENCES[CITY.venue]?.open ?? []).some((area) => inArea(edge, area));
 const fencedEdges = (ring) => edgesOf(ring).filter((edge) => !openEdge(edge));
 
 function tennisSides({ ring, sport }) {
-  // 規則見 docs/技術規範.md 第 9 節第 109 條（TENNIS_SCREEN 的 sports：哪些球場掛擋風網，沒設只掛網球場）。
   const spec = TENNIS_SCREEN[CITY.venue] ?? null;
   const screen = spec && (spec.sports ?? ["tennis"]).includes(sport) ? spec : null;
   const { heights = {}, height: usual = TENNIS.fence.height, looks } = COURT_FENCES[CITY.venue] ?? {};

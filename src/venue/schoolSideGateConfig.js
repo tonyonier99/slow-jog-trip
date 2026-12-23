@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 143 條（campus_10 白色弧形門牆、門柱深色牌、一排旗桿紅旗；位置判斷不了，推測是海岸路側游泳館與鐵欄之間的缺口）。
 const f = Object.freeze;
 const at = (x, z) => f([x, z]);
 
@@ -14,7 +13,6 @@ export const SIDE_GATES = f({
   ]),
 });
 
-// 碰撞圓：門柱半徑、門牆沿線幾點、花台沿線幾點（花台半寬再加 pad）。
 export const SIDE_GATE_STOPS = f({ pier: 0.7, wing: 0.35, wingShares: f([0, 0.33, 0.66, 1]), planterShares: f([0, 0.25, 0.5, 0.75, 1]), planterPad: 0.2 });
 
 export const SIDE_GATE_LOOK =f({ wall: "white", plaque: "plaqueDark", column: "white", planter: "wallGrey", soil: "soil", pole: "white" });

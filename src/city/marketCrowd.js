@@ -7,7 +7,6 @@ import { randomWear } from "../people/tint.js";
 import { QUALITY } from "../quality.js";
 import { distanceToSegment } from "./planMath.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60 條：夜晚夜市街上多一批路人（逛街、站在攤位前），只在玩家靠近夜市時出現；流暢版不加人（第 13 節的 10% 上限），只把原本的路人集中到夜市街上。
 const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
 const STEP = 1;
 const NO_ROUTE = Object.freeze({ route: null });

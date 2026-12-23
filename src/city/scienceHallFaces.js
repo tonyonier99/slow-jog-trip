@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 183 條「第二輪」：把每一面的（沿牆、高度、離牆）換成遊戲座標的四邊形，以及窗帶立面。
 import { SCIENCE_BAND as B, SCIENCE_COLORS as C, SCIENCE_LEVELS as L } from "./scienceHallConfig.js";
 
 export const range = (count) => Array.from({ length: count }, (_, index) => index);

@@ -3,7 +3,6 @@ import { createSignMaterial, createSignPanels, writerOf } from "./signs/signPane
 import { PLACED_ONLY } from "./signs/signPlaces.js";
 import { signSheet } from "./signs/signSheet.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60、201 條：店名全是虛構的；一種圖集一個材質，輪流取用讓同一塊不會連著出現。
 const lerp = ([low, high], share) => low + (high - low) * share;
 
 export function createMarketSigns({ fade, lit }) {

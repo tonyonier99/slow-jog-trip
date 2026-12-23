@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 167 條。
 const POT_SIDES = 10;
 
 export function doorParts(door, frame, look, kit) {

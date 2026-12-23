@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 52、53、56 條。
 import { prepareCity } from "./cityPlan.js";
 import { withObstacles } from "./cityCollision.js";
 import { planPromenade } from "./promenadePlan.js";

@@ -3,7 +3,6 @@ import { FCU_STAND, bays } from "./fcuStandConfig.js";
 import { SIDES, flank, flat, front, lookOf, slab, slopingRail, straightRail } from "./fcuStandParts.js";
 import { spread } from "./standDetailParts.js";
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台正面」。
 const { base, deck, half, depth, rail, balcony, frontStairs, endStairs, hall } = FCU_STAND;
 const WHOLE = Object.freeze([-half, half]);
 

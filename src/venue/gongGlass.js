@@ -2,7 +2,6 @@ import { metricGrid } from "../city/landmarkParts.js";
 import { GONG } from "./gongHallConfig.js";
 import { mix, outward, roofHeight, wallTop } from "./gongRoof.js";
 
-// 見 docs/技術規範.md 第 9 節第 194 條「共善樓專屬建模」（玻璃牆：分片玻璃、橫料、金色與灰色垂直鰭片）。
 const { wall: W } = GONG;
 const lift = ([x, z], y) => [x, y, z];
 const pick = (items, index) => items[index % items.length];
@@ -37,7 +36,6 @@ function finPieces([x, z], along, out, foot, top, order) {
   return [face(corner(-1, deep), corner(1, deep), out), ...sides];
 }
 
-// 見 docs/技術規範.md 第 9 節第 194 條「玻璃頂」。
 const tucked = (roof, point, base) => Math.min(wallTop(roof, point, base) + W.tuck, roofHeight(roof, point) - GONG.under - W.transom);
 
 function runPieces({ roof, base, every = W.every, tone = "deep" }, a, b, first) {

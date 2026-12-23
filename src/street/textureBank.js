@@ -9,10 +9,8 @@ const SLOTS = Object.freeze({
   roughnessMap: Object.freeze(["rough", THREE.NoColorSpace]),
 });
 
-// 流暢版的粗糙度圖用 256 的（第 9 節第 223 條）。
 const COMPRESSED_FILES = Object.freeze({ diff: "diff.ktx2", nor: "nor.ktx2", rough: "rough_256.ktx2" });
 
-// 這些法線圖太細碎，轉 WebP 會糊掉，讀色度不減半的 jpg；由 tools/make_web_textures.py 核對（第 9 節第 223 條）。
 const JPG_NORMALS = Object.freeze(["grass_004", "grass_006", "ground_102", "house_kit", "painted_concrete", "rubber_004", "tw_small_tile"]);
 const plainFile = (id, kind) => (kind === "nor" && JPG_NORMALS.includes(id) ? "nor_444.jpg" : `${kind}.webp`);
 const fileOf = (compressed, id, kind) => (compressed ? COMPRESSED_FILES[kind] : plainFile(id, kind));
@@ -76,7 +74,6 @@ async function pixelsOf(url, width, height) {
   return context.getImageData(0, 0, width, height).data;
 }
 
-// 直條圖集（由上往下 layers 格）讀成貼圖疊；每格上下翻轉，讓 v 往上。color 可為 null（資料圖），mask 進第四個通道。
 function stackSource({ color, mask, size, layers, colorSpace = THREE.SRGBColorSpace }, anisotropy) {
   const data = new Uint8Array(size * size * layers * CHANNELS).fill(GREY);
   const texture = new THREE.DataArrayTexture(data, size, size, layers);
@@ -95,7 +92,6 @@ function stackSource({ color, mask, size, layers, colorSpace = THREE.SRGBColorSp
   return { texture, fetchNow };
 }
 
-// 每張貼圖先登記、開始下載的時機分開管：waits 為真時要等 start 點名（場景用得到的）或 startAll（其餘的）。
 function createQueue(waits) {
   const waiting = new Map();
   const started = [];
@@ -122,7 +118,6 @@ function createQueue(waits) {
   });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 223 條；waits：等場景蓋好才知道要先抓哪些。
 export function createTextureBank(anisotropy, renderer = null, { waits = false } = {}) {
   const compressed = QUALITY.textures.compressed && renderer !== null;
   const plain = plainSource(anisotropy);
@@ -136,11 +131,8 @@ export function createTextureBank(anisotropy, renderer = null, { waits = false }
   const load = (id, [kind, colorSpace]) => queue.add(source(`${TEXTURE_DIR}/${id}_${fileOf(compressed, id, kind)}`, colorSpace));
   return Object.freeze({
     set: (id) => keep(id, () => Object.freeze(Object.fromEntries(Object.entries(SLOTS).map(([slot, kind]) => [slot, load(id, kind)])))),
-    // 指定網址的一組（map、normalMap、roughnessMap）；副檔名跟著畫質：精緻 jpg／webp，流暢 ktx2。
     files: (urls) => Object.fromEntries(Object.entries(urls).map(([slot, url]) => [slot, keep(`${slot === "map" ? "map" : "data"}:${url}`, () => queue.add(source(url, SLOTS[slot][1])))])),
-    // 單張圖（圖集）：不重複鋪、照原圖方向。
     single: (url) => keep(url, () => Object.assign(queue.add(plain(url, THREE.SRGBColorSpace)), { wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping })),
-    // 資料圖（不是顏色）、重複鋪。
     tiled: (url) => keep(url, () => queue.add(plain(url, THREE.NoColorSpace))),
     stack: (spec) => keep(spec.color, () => queue.add(stackSource(spec, anisotropy))),
     start: (textures) => queue.start(new Set(textures.map(({ source: held }) => held))),

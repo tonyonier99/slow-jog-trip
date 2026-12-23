@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條「指定位置」：哪一面牆照街景掛什麼形式、什麼底色的招牌（店名虛構；s 沿牆、y 離地、t 離牆，公尺）。
 const list = (...items) => Object.freeze(items);
 const spec = (value) => Object.freeze(value);
 const span = (from, to) => list(from, to);

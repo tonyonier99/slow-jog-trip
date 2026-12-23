@@ -1,4 +1,3 @@
-// 摩斯門兩側店面的圖集內容：店名全部虛構。見 docs/技術規範.md 第 9 節第 224 條「圖集」。
 const list = (...items) => Object.freeze(items);
 const art = (value) => Object.freeze(value);
 const group = (columns, cell, top) => art({ columns, cell: list(...cell), top });
@@ -20,7 +19,6 @@ export const SHOP_SHEET = art({
   }),
 });
 
-// 夜晚亮度寫在圖集的透明度：0 不亮、1 全亮。
 const tone = (color, night) => art({ color, night });
 export const TONES = art({
   wall: tone("#cfc5b2", 0.42),

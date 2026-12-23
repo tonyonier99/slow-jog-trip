@@ -1,4 +1,3 @@
-// 見 docs/技術規範.md 第 9 節第 204 條（逢甲東側照街景重做；座標由照片地面攤平後量出）。不可匯入三維零件，cities.js 載入時就要用。
 const at = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const rect = (west, north, east, south) => Object.freeze([west, north, east, south]);
@@ -85,9 +84,7 @@ export const EAST_HEDGES = Object.freeze({
   grove: list(hedge(2.4, 0.42, "eastBush", [93.4, 212.5], [95.6, 221], [94.6, 229]), raised(0.62, hedge(0.6, 0.2, "eastBloom", [96.8, 229.1], [99.3, 235.9]))),
 });
 
-// 第三個數是種類、接著大小、水平比例、葉色亮度；leaf 是再乘一個葉色。
 const tree = (x, z, kit, scale, squash, dim, extra) => Object.freeze({ at: at(x, z), kit, scale, squash, dim, free: true, boxed: true, ...extra });
-// 見第 229 條「剛移植的樹」：GUYED 有四根木樁與拉索。
 const GUYED = Object.freeze({ stake: "guyed", leaf: 0xe6dca0 });
 const RUSSET = Object.freeze({ stake: "guyed", leaf: 0xf0b078 });
 const PALE = Object.freeze({ stake: "guyed", leaf: 0xf2d49a });
@@ -152,10 +149,8 @@ export const EAST_MORE_TREES = Object.freeze([
 const skip = (x, z) => Object.freeze({ at: at(x, z), radius: 1 });
 export const EAST_TREE_SKIP = Object.freeze([skip(120.6, 76), skip(112.9, 77.6), skip(123, 93.4), skip(91.6, 33), skip(91.6, 39.9), skip(87.4, -38.3), skip(89.7, -42.7), skip(97.4, 158.4), skip(97.4, 167), skip(97.4, 182.6), skip(97.4, 191)]);
 export const EAST_TREE_DIMS = list({ rect: rect(72, -66, 90, -46), dim: 0.55 });
-// A42、A43、A47 都拍不到的兩間圖資白色小屋。
 export const EAST_ABSENT = Object.freeze([at(86.3, -61.4), at(86, 155)]);
 
-// 樹冠：既有樹模型湊不出的密實樹形，用葉叢卡片包一顆圓頂（樹幹沿用同位置的樹）。
 const crown = (x, z, low, high, radius, look) => Object.freeze({ at: at(x, z), y: at(low, high), radius, look: Object.freeze(look) });
 const INNER = Object.freeze({ sides: 20, tiers: 6, shrink: 0.7, color: 0x060d03 });
 const NEEDLES = { core: INNER, depth: at(0.72, 1.05), density: 190, size: at(0.45, 0.95), flat: 0.5, lump: 0.12, bump: 0.05, lowBias: 1, turn: 1.4, tint: 0x5d7355, shades: at(0.45, 1), jitter: 0.5 };

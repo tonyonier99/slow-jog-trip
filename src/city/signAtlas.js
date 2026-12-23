@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69、201 條（一般房子的招牌跟夜市共用同一張圖集）。
 import { signSheet } from "./signs/signSheet.js";
 
 const only = (cells, makes) => Object.freeze(cells.filter(({ make }) => makes.includes(make)));

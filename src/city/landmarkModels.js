@@ -21,7 +21,6 @@ export function buildLandmarks(found, textures) {
   const group = new THREE.Group();
   built.forEach(({ fit, pieces, level }) => {
     const model = assemble(pieces, materials);
-    // 整棟（含不落地的屋頂）用同一個底高：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
     if (level) model.children.forEach((mesh) => Object.assign(mesh.userData, { level }));
     model.position.set(fit.center[0], 0, fit.center[1]);
     model.rotation.y = fit.yaw;

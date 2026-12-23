@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（一樓凹進去的店面、住家大門、窗、騎樓地坪；併進房子零件網格）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { GROUND as G } from "./houseFrontConfig.js";
@@ -48,7 +47,6 @@ function panesOf([from, to], most) {
   return Array.from({ length: count }, (_, index) => [from + ((to - from) * index) / count, from + ((to - from) * (index + 1)) / count]);
 }
 
-// 看得進去的玻璃：同一間店的每片玻璃共用一個房間，座標以店面中線、地坪為原點。見 docs/技術規範.md 第 9 節第 207 條。
 function roomPane(kit, frame, { s, low, high, seed }, cells, lit) {
   const at = pointOf(frame);
   const middle = (s[0] + s[1]) / 2;
@@ -118,7 +116,6 @@ function pushHalfShutter(kit, frame, item) {
   pushTiledBox(kit, frame, s, [high - drop, high], G.shop.halfFace, color, tileOf(kit, "shutter"));
 }
 
-// 見 docs/技術規範.md 第 9 節第 201 條「門牌」。
 function pushDoorPlate(kit, frame, from, seed) {
   const { size, lift, proud } = G.plate;
   const at = pointOf(frame);

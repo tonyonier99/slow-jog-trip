@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { MOSAIC, STAND_BACK } from "./edgeConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 54、57 條。
 const glslType = (value) => (value instanceof THREE.Color ? "vec3" : value instanceof THREE.Vector2 ? "vec2" : value instanceof THREE.Vector4 ? "vec4" : "float");
 
 const MOSAIC_GLSL = `

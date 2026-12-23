@@ -1,6 +1,4 @@
-// 規則見 docs/技術規範.md 第 9 節第 220 條「椰子樹腳的草」（H05、H13、D09～D14：沒有框，路緣旁一塊塊長條草地，邊緣參差、外圍露土；尺寸推測）。
 export const GRASS_PATCH = Object.freeze({
-  // half 沿路、wide 橫向（公尺，含參差的邊）。
   plaza: Object.freeze({ half: 2.0, wide: 0.85, lift: 0.07 }),
   road: Object.freeze({ half: 1.7, wide: 0.8, lift: 0.07 }),
   grass: Object.freeze({ texture: "grass_004", tint: 0x8a9c56, meters: 1.3, roughness: 0.95 }),

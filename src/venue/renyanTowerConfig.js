@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪」：每個數字都由 B73、B72、B22、B81 的像素換算（公尺；高度從地面量起，share 是佔樓寬的比例）。
 const span = (from, to) => Object.freeze([from, to]);
 const spec = (values) => Object.freeze(values);
 

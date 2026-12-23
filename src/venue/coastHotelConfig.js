@@ -1,7 +1,6 @@
 const span = (from, to) => Object.freeze([from, to]);
 const spans = (...items) => Object.freeze(items.map(([from, to]) => span(from, to)));
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：旅館主樓」（H04、H05 聯立反推；x 從東北端往西南量，公尺）。
 export const COAST_HOTEL = Object.freeze({
   recess: 0.4,
   depth: 16,
@@ -14,7 +13,6 @@ export const COAST_HOTEL = Object.freeze({
     piers: Object.freeze([0.28, 5.56, 12.02, 18.48, 24.94, 31.02]),
     pier: 0.76,
     rows: spans([3.11, 5.71], [6.48, 9.01], [9.78, 12.31]),
-    // 最東北一跨下兩層是樓梯間：窄窗與寬窗上下錯開。
     split: Object.freeze({ at: 0.62, bar: 0.22, wide: spans([3.11, 3.75], [4.75, 7.25], [7.95, 9.01]), narrow: spans([3.11, 3.75], [4.35, 5.75], [6.48, 9.01]) }),
   }),
   tower: Object.freeze({

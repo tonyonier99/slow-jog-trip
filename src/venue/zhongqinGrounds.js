@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條「能走與擋得住」：平台、台階、柱、小館、車道牆（尺寸從 city/zhongqinConfig.js 換算，外觀與碰撞同一份數字）。
 import { ZQ, ZQ_COURT, ZQ_HALL, ZQ_POLES } from "../city/zhongqinConfig.js";
 import { ZQ_GROUNDS } from "./zhongqinGroundsConfig.js";
 
@@ -70,5 +69,4 @@ export function zhongqinGroundSite() {
   });
 }
 
-// 樹冠葉叢自成一個場地：只在廣場附近畫，遠處由樹自己的遠景卡片代替。
 export const zhongqinCrownSite = () => Object.freeze({ view: ZQ_GROUNDS.crownView, crowns: ZQ_GROUNDS.crowns, stops: Object.freeze(ZQ_GROUNDS.crowns.map(({ at }) => at)) });

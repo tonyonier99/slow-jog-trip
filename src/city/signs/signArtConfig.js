@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 201 條（招牌圖集的格子、做舊與夜晚亮度）。
 const list = (...items) => Object.freeze(items);
 const spec = (value) => Object.freeze(value);
 const group = (columns, rows, cell, top) => spec({ columns, rows, cell: list(...cell), top });

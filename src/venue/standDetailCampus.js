@@ -4,7 +4,6 @@ import { FCU_STAND, rowDepth, rowTop } from "./fcuStandConfig.js";
 import { SIDES, flank, flat, front, lookOf, slab, slopingRail } from "./fcuStandParts.js";
 import { spread } from "./standDetailParts.js";
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台座位」。
 const { seats, deck, half, depth, parapet, centre, vomitories, rail } = FCU_STAND;
 const TOP = rowTop(seats.rows - 1);
 const landing = rowTop(seats.low - 1);

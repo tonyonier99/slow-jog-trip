@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 72 條：有高程的地點（CITY.ground）才走這裡；其他地點 loadGround 回傳 null，後面每一步都原樣跳過。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { withObstacles } from "./cityCollision.js";
@@ -35,14 +34,12 @@ function statueStops(statue) {
   return statue ? [{ x: statue.at[0], z: statue.at[1], radius: statue.obstacle }] : [];
 }
 
-// CITY.landmarkSkirt === false：地標（自己有台基或土丘）不補坡下露出的地基；見 docs/技術規範.md 第 9 節第 153 條。沒設照舊。
 const withoutSkirt = (site) => ({ ...site, skirt: false });
 
 export function prepareGround(grid, prepared) {
   if (!grid) return prepared;
   const field = shapeGround(grid, prepared.plan.size, groundFeatures(prepared.plan, CITY.ground));
   const surface = (x, z) => gridHeight(field, x, z);
-  // CITY.stepPaths、landmarkDecks：見 docs/技術規範.md 第 9 節第 174 條「第四輪」。
   const runs = stairRuns([...prepared.plan.roads, ...(CITY.stepPaths ?? [])], stairWidth, surface);
   useGround(field, runs);
   installGroundLift(field);

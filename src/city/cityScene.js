@@ -342,7 +342,6 @@ function createStage(container) {
   return { scene, camera, renderer, sun, composer };
 }
 
-// 規則見 docs/技術規範.md 第 13 節第 9、10 條。
 function createPace(renderer, composer) {
   const governor = createResolutionGovernor(renderer, composer);
   const meter = createPaceMeter(renderer);
@@ -392,7 +391,6 @@ function segmentHooks(lamps) {
 
 const startPoint = () => (CITY.start ? { x: CITY.start[0], z: CITY.start[1] } : null);
 
-// 第 223 條：蓋場景時主執行緒忙著算，先把一定會用到的送出去下載，網路才不會閒著。
 async function askFirst(textures) {
   const ids = [TEXTURES.asphalt.id, TEXTURES.concrete.id, ...CITY.wallTextures];
   textures.start(ids.flatMap((id) => Object.values(textures.set(id))));

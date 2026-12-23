@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：弧頂門廊、往外走下來的扇形台階、獨立斜牆與坡道、花台（數字在 libraryEastConfig.js）。
 import { LIB_EAST, LIB_EAST_COLORS } from "./libraryEastConfig.js";
 import { box, pair, quads } from "./libraryEastParts.js";
 

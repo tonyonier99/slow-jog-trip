@@ -4,7 +4,6 @@ import { MOS_SHOPS as S } from "./mosShopsConfig.js";
 import { shopCell, toneCell } from "./mosShopArt.js";
 import { aFrame, artBox, artMesh, boardSign, capsuleWall, floorFan, frontFace, lampStrips, range, roomFaces, shelves, spotlights, toneBox, totemPieces, face } from "./mosShopKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 224 條「北段店面」：扭蛋店、飲料店、藥局與更北三間的門面與淺店內。
 const { floor: FLOOR, face: FACE, back: BACK, top: TOP, skin: SKIN } = S;
 const wall = (look, x, y) => slab(look, x, y, [FACE - SKIN, FACE]);
 const posterFaces = (posters, z = FACE + 0.012) => posters.map(({ x, y, poster }) => frontFace(x, y, z, shopCell("poster", poster)));

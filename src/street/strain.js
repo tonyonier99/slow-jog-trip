@@ -1,7 +1,6 @@
 import { QUALITY } from "../quality.js";
 import { STRAIN } from "./streetConfig.js";
 
-// 規則見 docs/技術規範.md 第 13 節第 10 條：跑步中太慢時一階一階減的東西；人物與影子每格讀 strainNow()。
 export const STRAIN_STEPS = Object.freeze(STRAIN.steps.filter(({ shadowsOnly }) => QUALITY.shadows || !shadowsOnly));
 
 const GRADUAL = Object.freeze(["shadowReach", "farDetail"]);

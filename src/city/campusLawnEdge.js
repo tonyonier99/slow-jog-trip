@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 216 條「草地邊緣」。
 import * as THREE from "three";
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { CAMPUS_LAWN as L } from "./campusLawnConfig.js";
@@ -30,7 +29,6 @@ function trace(context, { corner }, points) {
   });
 }
 
-// 步道會往旁邊鋪滿到房子為止，蓋住的草地不算草地。
 function bandRing({ a, b, minus, plus }) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const [nx, nz] = [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
@@ -67,7 +65,6 @@ function inkedLawns(sheet, { rings, roads, probe }) {
   return context.getImageData(0, 0, columns, rows).data;
 }
 
-// 兩趟掃過去，每格記到最近一格非草地的距離（格）。
 function distances(pixels, columns) {
   const far = Float32Array.from({ length: pixels.length / CHANNELS }, (_, index) => (pixels[index * CHANNELS] > HALF_INK ? Infinity : 0));
   const relax = (index, steps) => steps.forEach(([shift, cost]) => {
@@ -129,7 +126,6 @@ const boundsOf = (rings) => {
   return [Math.floor(reach(0, Math.min)) - MARGIN, Math.floor(reach(1, Math.min)) - MARGIN, Math.ceil(reach(0, Math.max)) + MARGIN, Math.ceil(reach(1, Math.max)) + MARGIN];
 };
 
-// gate 是「這個像素要不要套」的著色程式條件（同一個材質還有別塊草地時用）。
 export function turfEdged(material, textures, { rings, roads = [], probe = null, rect = boundsOf(rings), gate = "true" }) {
   if (!CAMPUS_SCANNED || rings.length === 0) return material;
   const sheet = sheetOf(rect);
@@ -149,7 +145,6 @@ function probeOf(plan, near) {
   return { inBuilding: (x, z) => houses.some((house) => holds(house, x, z)), inWater: (x, z) => pools.some((pool) => holds(pool, x, z)) };
 }
 
-// 校內草地：邊緣參差、露土積葉、沒割到的長草、雜草與落葉；沒開 CITY.campusScan 或不是精緻以上時照舊。
 export function lawnEdged(material, kind, plan, textures) {
   if (!CAMPUS_SCANNED || !L.kinds.includes(kind)) return material;
   const rings = plan.areas.filter((area) => L.kinds.includes(area.kind)).map(({ ring }) => ring);

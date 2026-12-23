@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 53 條。位置與尺寸是推測（照街景截圖的方向估的）。
 import * as THREE from "three";
 import { insideConvex } from "./convexClip.js";
 import { createDetailBuffers, detailMesh, pushPanel, pushSolidBox } from "./detailBuffers.js";

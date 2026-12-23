@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 215 條「第二輪：地圖外圍的街道」：被平面圖邊緣切斷的路，順著最後一段的方向再往外接；跟別條路接在一起的端點不接，往回指的也不接。
 const JOINED = 1;
 const outward = ([x, z]) => Math.max(Math.abs(x), Math.abs(z));
 const beyondOf = ([ax, az], [bx, bz], length) => {

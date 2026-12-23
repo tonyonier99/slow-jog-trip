@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 199 條：草坪上的弧形石椅、白石板、踏石、玫瑰花圃、黃花灌木、人言磚台與方花缽（世界座標；位置由照片像素打到地面換算，尺寸單位公尺）。
 import { LAWN_PARK, ROSE_CURVE } from "../city/lawnParkConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -14,7 +13,6 @@ const BUSH_GREEN = 0xb0ab4a;
 
 export const PARK = Object.freeze({
   view: 95,
-  // 弧形石椅：角度 0 朝東、90 朝南；缺口朝南（樹與步道那一側）。
   seat: Object.freeze({ look: "concrete", width: 0.42, height: 0.46, courses: 3, groove: 0.025, step: turn(15) }),
   seats: list(
     { at: at(57.9, 218.2), radius: 2.5, from: turn(172), to: turn(352) },
@@ -23,11 +21,9 @@ export const PARK = Object.freeze({
     { at: at(73.6, 219), radius: 2.7, from: turn(180), to: turn(345) },
   ),
   slab: Object.freeze({ look: "parkSlab", thick: 0.07, jitter: 0.02 }),
-  // 白色方石板斜路（B02）與接過去的弧形踏石（B09）。
   slabs: list(
     { line: ring([44.4, 208.4], [45.7, 211.4], [47.4, 214.9], [48.4, 217.4], [50.2, 226], [51.6, 236], [53.6, 246], [57.4, 262.4]), size: at(1.5, 0.66), every: 0.88 },
     { line: ring([46.2, 234.4], [47.3, 232.9], [48.7, 231.9], [50.2, 231.2], [51.0, 230.9]), size: at(1.15, 0.3), every: 0.46 },
-    // r15 圓石板兩側的踏石。
     { line: ring([-95.4, 222], [-94.9, 226], [-94.2, 233.9]), size: at(1.25, 0.6), every: 0.95, look: "concrete" },
     { line: ring([-90.6, 237], [-84, 237.6], [-77.2, 238.6]), size: at(0.5, 0.9), every: 1.3, look: "concrete" },
   ),
@@ -55,7 +51,6 @@ export const PARK = Object.freeze({
   bench: Object.freeze({ size: Object.freeze([1.7, 0.12, 0.45]), top: 0.44, foot: Object.freeze([0.3, 0.34]), inset: 0.45, look: "concrete" }),
 });
 
-// 人言紅磚廣場西側的磚台（B35）：高台面種草與灌木，中間缺口通往西側台階；離平台面的高度。
 const NORTH_BED = ring([-79, 147], [-54.8, 147], [-54.8, 181.6], [-66, 180], [-79, 171.6]);
 const SOUTH_BED = ring([-79, 187.6], [-66, 190.4], [-54.6, 192], [-54.6, 199.4], [-61.4, 201.6], [-79, 201.6]);
 export const PLAZA_BEDS = Object.freeze({

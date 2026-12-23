@@ -4,7 +4,6 @@ import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 import { RENYAN_FRONT } from "./renyanFrontConfig.js";
 import { SIDES, pane, range, slab, spots } from "./renyanKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：北面」。
 const N = RENYAN_FRONT.north;
 
 function glassBay([from, to]) {

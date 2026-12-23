@@ -1,4 +1,3 @@
-// 出處：docs/技術規範.md 第 9 節（操場周邊建築）。
 export const DRESS = Object.freeze({
   wall: "white_stucco_02",
   band: Object.freeze({ height: 0.24, above: 0.02, out: 0.12, minEdge: 4, shade: 0.9 }),

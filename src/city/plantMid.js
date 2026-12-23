@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 218 條「三級」：中距離的樹，枝幹與葉卡併成一塊、一次畫完；影子也用這一塊。
 import * as THREE from "three";
 import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
 import { barkKeyOf, barkLookOf } from "./barkLook.js";
@@ -47,7 +46,6 @@ export function midMaterial(kit, farBand, nearBand) {
   return extendShader(leafMaterial(kit, farBand), `wood-${nearBand.id}${barkKeyOf(kit)}`, woodPatch(kit, nearBand));
 }
 
-// 影子用同一塊網格；影子的著色只讀葉叢圖的透明度，枝幹就指到圖上不透明的一點。
 export function shadeGeometry(kit) {
   const { mid } = kit.meshes;
   const [u, v] = kit.manifest.solidTexel;

@@ -1,7 +1,6 @@
 import { beam, box, metricGrid, posed, post } from "../city/landmarkParts.js";
 import { SHED, laneFrame } from "./southLaneConfig.js";
 
-// 立體停車棚：H 型鋼柱、兩層樓板、綠欄杆、弧形浪板屋頂、棚內機車。規則見 docs/技術規範.md 第 9 節第 203 條「立體停車棚」。
 const range = (count) => Array.from({ length: count }, (_, index) => index);
 const spread = (every) => range(Math.floor(SHED.length / every + 1e-6) + 1).map((index) => index * every);
 const roofAt = (share) => SHED.roof.eave + SHED.roof.rise * Math.sin(Math.PI * share);

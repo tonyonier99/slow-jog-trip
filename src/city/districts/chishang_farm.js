@@ -93,7 +93,6 @@ function sideOf(building, front) {
   return building.edges[(index + 1) % building.edges.length];
 }
 
-// yard、life、sideYard：門前水泥地、門前機車椅子盆栽、側邊農具箱子，沒設照舊都放；見 docs/技術規範.md 第 9 節第 161 條。
 export function pushTownhouse(buffers, building, { arcade = true, board = true, windows = true, yard = true, life = true, sideYard = true } = {}) {
   const left = meter(buffers);
   const roof = wallTopOf(building);

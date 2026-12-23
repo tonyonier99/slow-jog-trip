@@ -1,4 +1,3 @@
-// CITY.roadAprons：牆前柏油路肩、路口旁柏油空地，跟路面寫進同一條柏油帶、用同一個材質畫，接縫消失；規則見 docs/技術規範.md 第 9 節第 126 條。沒設定的地點不呼叫。
 import * as THREE from "three";
 import { densifyFlat } from "./areaDensify.js";
 import { reading } from "./roadJunction.js";

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 188 條（建築館與語文大樓本體）：只放數字。x、z 是遊戲座標（往東、往南），y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);
@@ -24,7 +23,6 @@ export const ARCH_LANG = f({
   cooler: f({ size: list(0.9, 0.72, 0.38), foot: 0.12, fan: 0.44, share: 0.42, northShare: 0.85 }),
   slab: f({ x: pair(-260.8, -193.0), z: pair(119.1, 141.4), split: -241.3 }),
   wing: f({ x: pair(-260.8, -241.3), south: 165.4, posts: list(141.4, 145.5, 149.6, 154.1, 158.5, 162.9, 165.2), passage: pair(149.6, 154.1), ceiling: 3.1 }),
-  // 南面柱列（B17、B34 同一組像素反推）：正常柱距 4.4，入口三格各 2.2。
   south: f({ columns: list(-239.4, -235.0, -230.6, -226.2, -221.8, -219.6, -217.4, -215.2, -210.8, -206.4, -202.0, -197.6, -193.25), thin: list(-219.6, -217.4), entry: pair(-221.8, -215.2) }),
   east: f({ columns: list(119.35, 123.7, 128.1, 132.5, 136.9, 141.15) }),
   north: f({
@@ -33,10 +31,8 @@ export const ARCH_LANG = f({
     canopy: f({ x: pair(-233.4, -221.4), out: 4.4, y: pair(3.45, 4.15), posts: list(-232.6, -227.4, -222.2), post: 0.32 }),
     entry: pair(-230.0, -224.1),
   }),
-  // 南入口拱形雨庇（B34）：五個半圓拱，往外翹。
   vault: f({ edges: list(-223.9, -221.8, -219.6, -217.4, -215.2, -213.6), spring: pair(4.05, 4.5), rise: pair(0.9, 1.0), out: 3.9, sides: 12, thick: 0.16, foot: 0.05, door: f({ head: 2.55, top: 3.55 }), plate: f({ x: pair(-219.9, -217.1), y: pair(3.45, 4.25), out: 0.62 }) }),
   apron: f({ x: pair(-222.0, -215.0), out: 2.2, high: 0.12, tile: pair(0.4, 1.1), cheeks: list(f({ x: pair(-215.0, -214.2), high: 0.6 }), f({ x: pair(-222.7, -222.0), high: 0.3 })) }),
-  // 東面中庭側的懸挑走廊（B34、B44）：樓板邊與欄杆各一道白色粗帶。
   gallery: f({ out: 1.5, slab: 0.98, gap: 0.2, rail: 0.66, thick: 0.16, column: 0.46, brick: 1.5, upper: 1.4 }),
   gate: f({ x: pair(-263.6, -262.8), z: pair(144.4, 151.8), post: 0.8, height: 5.0, beam: 0.78, roof: f({ x: pair(-262.8, -260.8), z: pair(143.8, 154.8), y: pair(3.3, 3.62) }) }),
   gateEnd: f({ x: pair(-263.4, -263), z: pair(156.2, 156.5), high: 2.4 }),

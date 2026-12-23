@@ -48,7 +48,6 @@ function rested(gain, state, now, length) {
   return now < state.stopAt ? state : halted(state, now, length);
 }
 
-// iOS 的 WebKit：<audio> 接進 Web Audio 再改播放速度會斷斷續續、幾乎沒聲音；節拍器走的 AudioBufferSourceNode 正常（技術規範第 12 節）。
 export function createBufferMusic(context, out, report) {
   const gain = context.createGain();
   let buffer = null;

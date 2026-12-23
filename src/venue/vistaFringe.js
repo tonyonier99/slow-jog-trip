@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { hash } from "../city/planMath.js";
 import { blockOf, eachFringeBlock } from "./vistaBlocks.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 86、91 條。
 
 function boxAt(origin, side, out, [width, depth], [base, height]) {
   const corner = (s, d, y) => [origin[0] + side[0] * s + out[0] * d, y, origin[1] + side[1] * s + out[1] * d];

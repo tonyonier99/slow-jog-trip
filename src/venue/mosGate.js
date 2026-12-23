@@ -15,7 +15,6 @@ import { HALF, INNER_TOP, M, PLAZA_TOP, STEPS_END, STEP_SPAN, STREET_SPAN, world
 
 const CAMPUS_STOPS = MOS_CAMPUS.stops;
 
-// 規則見 docs/技術規範.md 第 9 節第 80 條（摩斯門：從文華創意中心底下穿過的通道；台階與平台可走，高度由 mosGatePads 給）；外觀見第 164 條「摩斯門專屬建模」。
 export function mosGatePieces(spot) {
   const local = [...groundPieces(), ...framePieces(), ...innerPieces(), ...southPieces(), ...northPieces(), ...campusPieces()];
   return local.map((item) => posed(item, { yaw: spot.yaw, at: [spot.at[0], 0, spot.at[1]] }));

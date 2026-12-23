@@ -2,7 +2,6 @@ import { CITY, ROAD_DETAIL, ROADS } from "./cityConfig.js";
 
 export const profileOf = (road) => profileWith(road, ROADS, CITY);
 
-// 第 169 條「小地圖」：小地圖工具用同一套算法、傳入該地點的道路設定。
 export function profileWith(road, roads, city) {
   const spec = roads[road.class];
   if (!spec) return null;
@@ -11,7 +10,6 @@ export function profileWith(road, roads, city) {
   const fallback = road.oneway ? Math.ceil(spec.lanes / 2) : spec.lanes;
   const lanes = Math.min(ROAD_DETAIL.maxLanes, road.lanes ?? fallback);
   const sidewalk = city.sidewalk ?? spec.sidewalk;
-  // 見 docs/技術規範.md 第 9 節第 163 條「193 縣道車道寬」。
   if (road.laneWidth) return { ...spec, sidewalk, lanes, laneWidth: road.laneWidth, carriage: lanes * road.laneWidth, width: Math.max(spec.width, lanes * road.laneWidth + 2 * sidewalk) };
   return { ...spec, sidewalk, lanes, carriage: lanes * spec.laneWidth };
 }
@@ -43,7 +41,6 @@ export function runsOf(items, test) {
   return runs.filter((run) => run.length > 0);
 }
 
-// 見 docs/技術規範.md 第 9 節第 215 條「第二輪」：同一直線上首尾相接的小段接成一段，樣子不變、三角形少。
 const JOIN_GAP = 0.001;
 const touching = (last, next) => last.dir[0] === next.dir[0] && last.dir[1] === next.dir[1] && Math.hypot(last.b[0] - next.a[0], last.b[1] - next.a[1]) < JOIN_GAP;
 export const joinedRuns = (pieces) =>

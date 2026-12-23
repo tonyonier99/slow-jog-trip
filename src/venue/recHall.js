@@ -7,7 +7,6 @@ import { rootPieces } from "./recHallRoots.js";
 import { extruded, northPieces } from "./recHallNorth.js";
 import { eastPieces, southPieces, stairPieces } from "./recHallEast.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」。
 const [WIDE, DEEP] = R.size;
 const span = ([a, b]) => [Math.abs(b - a), (a + b) / 2];
 

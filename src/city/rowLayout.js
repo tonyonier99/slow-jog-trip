@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 43 條。
 import { CITY, FACADE } from "./cityConfig.js";
 import { ROW_LOOK } from "./rowConfig.js";
 import { ROOF_KINDS, ROOF_LOOKS, ROOF_PATTERN } from "./roofKindConfig.js";

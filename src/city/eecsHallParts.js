@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條：資電館零件共用的小工具（館內座標 → 世界座標、四個朝向的立面座標）。
 import { EECS } from "./eecsHallConfig.js";
 
 const [PX, PZ] = EECS.pivot;
@@ -24,7 +23,6 @@ const FACES = Object.freeze({
   west: Object.freeze({ facing: Object.freeze([-1, 0]), at: ({ x, z }, s, t) => [x - t, z + s] }),
 });
 
-// 一面牆：s 沿牆（往東或往南）、t 往外。ledge（正面＋上下）與 fin（正面＋兩側）只畫看得到的面，比 box 省一半三角形。
 export function faceOf(side, corner) {
   const { facing, at } = FACES[side];
   const point = (s, y, t) => {
@@ -59,7 +57,6 @@ export const inside = (x, y, z) => {
   const [a, c] = local(x, z);
   return [a, y, c];
 };
-// 世界座標換回館內座標（樓前零件的位置寫在世界座標）。
 export const localOf = ([x, z]) => Object.freeze([PX + (x - PX) * COS - (z - PZ) * SIN, PZ + (x - PX) * SIN + (z - PZ) * COS]);
 export const drumPost = ([x, z], y, radius, sides, color) => {
   const [s, t] = local(x, z);

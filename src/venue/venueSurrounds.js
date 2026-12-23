@@ -27,7 +27,6 @@ function flats(items, lift, material) {
 }
 
 const paint = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-// 見 docs/技術規範.md 第 9 節第 142 條「泳池水面」：城市設定 poolWater 覆寫水色、粗糙度、金屬感；沒設照舊。
 const poolLook = (pool) => ({ ...pool, ...(CITY.poolWater ?? {}) });
 
 function fenceRun(from, to) {

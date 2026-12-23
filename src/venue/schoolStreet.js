@@ -11,7 +11,6 @@ import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js
 import { paintMesh } from "./schoolPaint.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 86、91、115 條。
 
 function conePieces([x, z]) {
   const { foot, height, base, top, band, bandGrow, sides } = CONE;
@@ -46,7 +45,6 @@ function arrowShape() {
   return new THREE.ShapeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)))).rotateZ(turn);
 }
 
-// 見 docs/技術規範.md 第 9 節第 163 條「分隔島靠右標誌」。
 function keepRightPieces({ at, yaw }) {
   const { pole, sign, arrow, back, board } = KEEP_RIGHT;
   const front = sign.out + sign.thick / 2;
@@ -60,7 +58,6 @@ function keepRightPieces({ at, yaw }) {
   return local.map((item) => posed(item, { yaw, at: [at[0], 0, at[1]] }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 166 條「號誌柱導標」。
 function poleBoardPieces({ at, yaw }) {
   const { size, lift, out } = POLE_BOARD;
   const local = [box("chevronYellow", size, [0, 0, 0]), ...chevronStripes(size)].map((item) => posed(item, { at: [0, lift, out] }));
@@ -84,7 +81,6 @@ function armPieces(armColor, height) {
   return [...bends, posed(box("lampHead", head, [head[0] * LAMP_POST.headShift, -head[1], 0]), { tilt: headTilt, at: [tipX, tipY, 0] })];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 125 條：median 為真時是分隔島上的高桿雙臂路燈，沒設照舊。
 function lampPieces({ at, yaw, plain = false, median = false }) {
   const { yellow, radius, sides } = LAMP_POST;
   const height = median ? MEDIAN_LAMP.height : LAMP_POST.height;
@@ -98,7 +94,6 @@ function lampPieces({ at, yaw, plain = false, median = false }) {
 
 const boxPiece = ({ at, yaw }) => posed(box("utilityBox", UTILITY_BOX.size, [0, 0, 0]), { yaw, at: [at[0], 0, at[1]] });
 
-// 見 docs/技術規範.md 第 9 節第 222 條「米色浪板圍籬」：烤漆浪板表面是平的，把灰泥貼圖拉大到看不出顆粒。
 function smoothed(item, share) {
   const geometry = item.geometry.clone();
   const uv = geometry.getAttribute("uv");
@@ -106,7 +101,6 @@ function smoothed(item, share) {
   return piece(item.material, geometry);
 }
 
-// 見 docs/技術規範.md 第 9 節第 222 條「米色浪板圍籬」：走向 a→b 的左手邊是看得到的那面。
 function ribbedSegment([a, b]) {
   const { sheet, height, pitch, profile, rows, dent, lift, stones, smooth } = RIB_FENCE;
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -127,7 +121,6 @@ function ribbedSegment([a, b]) {
   return { sheet: [], frame: [smoothed(skin, smooth), back, ...kerb] };
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 125 條：tinSheets 依序指定每條圍籬的顏色鍵，沒列照舊 tin。
 function tinSegment([a, b], sheetKey = "tin") {
   if (sheetKey === RIB_FENCE.sheet) return ribbedSegment([a, b]);
   const { height, thick, curb, post: size } = TIN_FENCE;
@@ -144,7 +137,6 @@ function streetParts(venueId, street) {
   return { tins, pits, props };
 }
 
-// 見 docs/技術規範.md 第 9 節第 155 條「起點繪製」：路邊零件併進校舍零件那一塊網格（同一種材質）。
 export function schoolStreetProps(venueId) {
   const street = streetOf(venueId);
   return street ? streetParts(venueId, street).props : [];

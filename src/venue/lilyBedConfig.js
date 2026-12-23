@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 197 條「民權路花台」（D01～D04）、第 227 條「科學館臨路面」（H11）。
 import { SCIENCE_LILY } from "./meilunStreetside.js";
 
 const list = (...items) => Object.freeze(items);
@@ -22,9 +21,7 @@ export const LILY = Object.freeze({
     profile: list(step(0, 0.7), step(0.45, 1), step(0.8, 0.75), step(1, 0)),
     shades: list(list(0.01, 0.018, 0.004), list(0.028, 0.05, 0.005), list(0.055, 0.082, 0.008), list(0.135, 0.128, 0.013)),
   }),
-  // 車道口東北邊那一段（D02 左半），貼著路緣，見第 214 條「車道口」。
   extra: list(list(list(-33.0, -88.14), list(-21.9, -102.83), list(-20.07, -101.44), list(-31.16, -86.76))),
-  // 科學館前那台葉色深綠、開白花，見第 227 條「科學館臨路面」（H11）。
   blooming: Object.freeze({
     rings: list(SCIENCE_LILY),
     tints: list(0xffffff, 0xe2f0d0, 0xf2f6d8),

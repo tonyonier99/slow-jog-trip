@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條：只放數字。x、z 是「館內座標」：以東南屋角為軸轉 tilt 後才是遊戲世界座標（eecsHallParts.js 的 worldOf）；y 是實際公尺。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);

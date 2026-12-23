@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 66、68、209 條。
 const tiers = (...list) => Object.freeze(list.map(([level, upTo = Infinity]) => Object.freeze({ level, upTo })));
 const dims = (length, width, weight) => Object.freeze({ length, width, weight });
 
@@ -10,7 +9,6 @@ export const VEHICLES = Object.freeze({
   cars: Object.freeze({ sedan: dims(4.6, 1.78, 0.36), hatch: dims(4.0, 1.72, 0.22), suv: dims(4.55, 1.84, 0.27), truck: dims(4.7, 1.69, 0.15) }),
   scooters: Object.freeze({ scooter: dims(1.86, 0.74, 0.55), scooter_sport: dims(1.93, 0.74, 0.2), scooter_retro: dims(1.78, 0.74, 0.25) }),
   accessories: Object.freeze({ box: 0.32, helmetA: 0.14, helmetB: 0.1, screen: 0 }),
-  // 見第 209 條「近看」：heroes 台最近、reach 公尺內、鏡頭看得到的車換成最細的模型；margin 是看不看得到的寬容（餘弦），behind 公尺內一律當作看得到。
   near: Object.freeze({
     high: Object.freeze({
       level: 0,

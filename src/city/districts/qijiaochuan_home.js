@@ -47,7 +47,6 @@ function pushPots(buffers, frame, index, length) {
   }
 }
 
-// pots、mailColors：見 docs/技術規範.md 第 9 節第 161 條；沒設照舊。
 export function pushHouseDress(buffers, building, { pots = true, mailColors = D.mailbox.colors } = {}) {
   const [front] = frontEdges(building);
   if (!front || front.length < D.mailbox.at + 1) return;

@@ -1,7 +1,5 @@
-// 祠堂台基與草坡的平面尺寸，不引入 three，碰撞外框與模型共用（見 docs/技術規範.md 第 9 節第 102、106 條）。
 import { PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 174 條。
 export function palacePlatform(fit) {
   const body = [fit.width / 2 - P.overhang, fit.depth / 2 - P.overhang];
   return [body[0] + P.platform.margin + (P.platform.wide ?? 0), body[1] + P.platform.margin];
@@ -18,7 +16,6 @@ export function moundBase(platform, floor) {
   return { top, base: { left: platform[0] + out(M.runs.left), right: platform[0] + out(M.runs.right), back: platform[1] + out(M.runs.back), front: platform[1] + out(moundReach(M)), foot: M.foot } };
 }
 
-// plinth.onSlope：見 docs/技術規範.md 第 9 節第 153 條。
 export function moundToe(platform, floor) {
   const { top, base } = moundBase(platform, floor);
   const W = P.mound.plinth;
@@ -28,7 +25,6 @@ export function moundToe(platform, floor) {
   return { top, base: { left: pull(0, base.left), right: pull(0, base.right), back: pull(1, base.back), front: pull(1, base.front), foot: base.foot } };
 }
 
-// P.walk：見 docs/技術規範.md 第 9 節第 174 條「第四輪」；留出正面與側面石階、台基頂可走，回傳幾塊擋人的外框。
 export function walkRings(fit) {
   const [hx, hz] = palacePlatform(fit);
   const { stairs, side } = P.mound;
@@ -46,7 +42,6 @@ export function walkRings(fit) {
   ];
 }
 
-// 坡面與地面（y = 0）交線圍成的四邊形，局部座標。
 export function moundRing(fit) {
   const platform = palacePlatform(fit);
   const { top, base } = moundBase(platform, P.platform.height);

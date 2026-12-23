@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 197 條「民權路花台」：長條葉的草本（照片是整排文殊蘭類的長葉），一叢一叢擺；流暢版照舊用灌木。
 import * as THREE from "three";
 import { placeInstances } from "../city/instances.js";
 import { hash, insideRing } from "../city/planMath.js";
@@ -46,7 +45,6 @@ function plantGeometry(shades) {
   return flatGeometry(corners.map(([point]) => point), corners.map(([, shade]) => shade));
 }
 
-// 一枝花：細莖頂端一圈往外開的白色花瓣。
 function bloomGeometry({ stalk, thick, petals, length, width, green, white }) {
   const stem = [[-thick, 0, 0], [thick, 0, 0], [0, stalk, 0], [0, 0, -thick], [0, 0, thick], [0, stalk, 0]];
   const heads = Array.from({ length: petals }, (_, index) => {

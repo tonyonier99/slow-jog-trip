@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 184 條「第二輪：開洞牆」（campusModels.js 的零件種類：有厚度的開洞牆、分片玻璃、冷氣室外機、素面貼片）。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { pushBox, pushFin, pushPanel } from "./detailBuffers.js";

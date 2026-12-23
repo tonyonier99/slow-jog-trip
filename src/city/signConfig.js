@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69、201 條（一般房子的招牌放在哪裡、多大）。
 import { SHEET } from "./signs/signArtConfig.js";
 
 const list = (...items) => Object.freeze(items);

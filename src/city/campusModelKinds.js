@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 89 條。
 import * as THREE from "three";
 import { pushBox, pushPanel, pushSolidBox } from "./detailBuffers.js";
 import { FACADE_KINDS } from "./campusFacadeKinds.js";
@@ -51,8 +50,6 @@ function pushRampDeck(out, world, frame, span, [y0, y1], [t0, t1], paint) {
   pushPanel(out, [world(high, 0, t0), world(high, 0, t1), world(high, Math.max(y0, y1), t1), world(high, Math.max(y0, y1), t0)], [frame.along[0] * end, 0, frame.along[1] * end], paint);
 }
 
-// 見 docs/技術規範.md 第 9 節第 133 條「坡道」：rail.both 為真時坡道內外兩側都有扶手；沒設照舊只有外側。
-// 見 docs/技術規範.md 第 9 節第 139 條「坡道扶手」：橫桿高度照 rail.bars（雙道 0.85／0.65），立柱高到最高那道。
 function pushRampRail(out, frame, span, rise, rail, t) {
   const world = worldOf(frame);
   const yAt = (s) => rise[0] + ((rise[1] - rise[0]) * (s - span[0])) / (span[1] - span[0]);
@@ -82,7 +79,6 @@ function pushStruts(out, frame, span, { struts, size, color }) {
   struts.forEach(({ from, to }) => pushBeam(out, world(span[0] + from[0], from[1], from[2]), world(span[0] + to[0], to[1], to[2]), size, paint));
 }
 
-// 見 docs/技術規範.md 第 9 節第 101 條「半圓筒雨庇」：沿 out 方向伸出的半圓筒殼，內外兩面都畫。
 function pushVault(out, frame, span, { y, out: reach, sides, color }) {
   const world = worldOf(frame);
   const paint = tone(color);
@@ -97,7 +93,6 @@ function pushVault(out, frame, span, { y, out: reach, sides, color }) {
   }
 }
 
-// 見 docs/技術規範.md 第 9 節第 180 條「東面坡道」：頂面沿 span 傾斜的實心矮牆（top 是 span 兩端的牆頂高）。
 function pushSlopeWall(out, frame, span, { top: [y0, y1], out: [t0, t1], color }) {
   const world = worldOf(frame);
   const paint = tone(color);
@@ -112,7 +107,6 @@ function pushSlopeWall(out, frame, span, { top: [y0, y1], out: [t0, t1], color }
   pushPanel(out, [world(s1, 0, t0), world(s1, 0, t1), world(s1, y1, t1), world(s1, y1, t0)], along, paint);
 }
 
-// 見 docs/技術規範.md 第 9 節第 149 條「圖書館東面」：山牆門廊頂上的三角形山牆＋兩片斜屋面（前後兩面都有三角形）。
 function pushGable(out, frame, span, { base, apex, out: [t0, t1], roof, color, roofColor = color }) {
   const world = worldOf(frame);
   const paint = tone(color);
@@ -130,7 +124,6 @@ function pushGable(out, frame, span, { base, apex, out: [t0, t1], roof, color, r
   slope(s1, 1);
 }
 
-// 見 docs/技術規範.md 第 9 節第 180 條「東面第三輪」：任意四邊形（頂點是 [s, y, t]），給弧線與斜面用；預設正反兩面都畫，flat 只畫朝外那面；第 186 條：四邊形自己帶 facing（[沿牆, 往外, 往上] 的法線）時照它的方向，沒設照舊朝外。
 function pushQuads(out, frame, span, { quads, flat = false }) {
   const world = worldOf(frame);
   quads.forEach(({ points, color, facing }) => {
@@ -146,7 +139,6 @@ function pushQuads(out, frame, span, { quads, flat = false }) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 185 條：直接用遊戲座標（x 往東、z 往南）的方塊與四邊形，不跟著外框某一條邊。
 const WORLD_FRAME = Object.freeze({ origin: Object.freeze([0, 0]), along: Object.freeze([1, 0]), out: Object.freeze([0, 1]) });
 
 function pushWorld(out, { boxes, quads }) {

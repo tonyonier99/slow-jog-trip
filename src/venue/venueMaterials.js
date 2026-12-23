@@ -72,7 +72,6 @@ export const rubberKey = (color) => `${RUBBERY}${color.toString(COLOR_BASE)}`;
 export const meshKey = (color) => `${MESH}${color.toString(COLOR_BASE)}`;
 export const wireKey = (color) => `${WIRE}${color.toString(COLOR_BASE)}`;
 
-// 見 docs/技術規範.md 第 9 節第 154 條「球門網」：CITY.netLooks 逐種蓋過網的樣子，沒設照舊。
 const netted = (name) => chainLinkMaterial(NETTING[name].color, { ...NETTING[name], ...(NET_WEAR[name] ?? {}), ...(CITY.netLooks?.[name] ?? {}) }, `venue-net-${name}`);
 const NETTED = Object.freeze({ net: "goal", cageNet: "cage", railBars: "rail", ladderRungs: "rungs", gridRail: "grid" });
 
@@ -119,20 +118,17 @@ function weatheredWith(textures) {
   };
 }
 
-// 見 docs/技術規範.md 第 9 節第 210 條：水泥、粉刷、磚疊近看細顆粒；玻璃看得到實拍房間。
 const nearLook = (textures) => ([key, material]) => {
   if (!NEAR.on || material.transparent) return [key, material];
   if (NEAR.venue.glazed.includes(key)) return [key, withRoomPane(material, textures)];
   return [key, NEAR.venue.grained.includes(key) ? withGrain(material, textures) : material];
 };
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條：193 縣道牆的材質只在零件用到時才建（其他場地不載入這些貼圖）。
 function roadWallMaterials(textures, used) {
   const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }, look.flat ? { normalMap: null, roughnessMap: null } : {}) : plain(look)]);
   return used.has(ROAD_WALL.mosaic.material) ? [...looks, [ROAD_WALL.mosaic.material, seatMosaicMaterial(ROAD_MOSAIC)]] : looks;
 }
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台材質」：只在零件用到時才建。
 function fcuStandMaterials(textures, used, weathered) {
   if (!used.has(FCU_STAND.looks.balusters)) return [];
   const steps = Object.entries(FCU_STAND_LOOKS).map(([key, look]) => weathered([key, textured(textures, look)]));

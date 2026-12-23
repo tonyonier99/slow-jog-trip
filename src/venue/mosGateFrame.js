@@ -2,7 +2,6 @@ import { beam, box, posed, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { L, M, PLAZA_TOP, STREET_SPAN, canopyUnder, canopyY, rod } from "./mosGateKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：二樓空橋（清水模上下樑夾藍色反光玻璃）、三層樓高的鋼構玻璃雨遮與斜百葉、圓柱與柱頂斜撐、北側轉角方柱、北段二樓退縮花台。
 const ROOF_LOOK = QUALITY.id === "low" ? L.glass : L.roof;
 
 function bridgeMullions(width, glassLow) {

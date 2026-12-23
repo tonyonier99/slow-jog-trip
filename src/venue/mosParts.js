@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { box, piece, plate } from "../city/landmarkParts.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「第三輪」（摩斯門兩側臨街面共用的零件：任意四邊形、弧面牆、欄杆、碎石拼花）。
 const FLAT = -Math.PI / 2;
 const CORNERS = Object.freeze([0, 1, 2, 0, 2, 3]);
 
@@ -70,7 +69,6 @@ export const mat = (look, [w, d], [x, y, z]) => plate(look, [w, d], [x, y, z], 0
 export const tileFloor = (look, [x0, x1], [z0, z1], y) => quadMesh(look, [{ points: [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], toward: [0, 1, 0] }]);
 export const tileRiser = (look, [x0, x1], [y0, y1], z) => quadMesh(look, [{ points: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], toward: [0, 0, 1] }]);
 
-// 橫條面磚：一塊實牆加一道道深色橫縫。見 docs/技術規範.md 第 9 節第 224 條「橫條面磚」。
 const RIB = Object.freeze({ every: 0.105, tall: 0.013, out: 0.004 });
 export function sidingWall(x, [y0, y1], [z0, z1]) {
   const count = Math.floor((y1 - y0) / RIB.every);

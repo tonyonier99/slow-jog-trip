@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { metricGrid, piece } from "../city/landmarkParts.js";
 import { metricShape } from "./courtSurface.js";
 
-// 西門一帶共用的零件形狀。見 docs/技術規範.md 第 9 節第 205 條「西側零件」。
 const vec = (point) => new THREE.Vector3(...point);
 
 const metricOf = ([x, y, z], normal) => {
@@ -52,7 +51,6 @@ function sideFacets(ring, near, far) {
   });
 }
 
-// ring 是平面上的外框 [s, t]；near、far 把它放到前後兩個面的世界座標。
 export function loft(look, ring, near, far) {
   const want = vec(near(ring[0])).sub(vec(far(ring[0])));
   return solidOf(look, [...capFacets(ring, near, want), ...capFacets(ring, far, want.clone().negate()), ...sideFacets(ring, near, far)]);
@@ -77,7 +75,6 @@ export function offsetPath(path, by) {
   });
 }
 
-// 沿路徑鋪一條帶子；from、to 是離路徑的距離（往行進方向左手邊為正）。
 export function groundBand(look, path, [from, to], lift) {
   return path.slice(1).map((_, index) => {
     const [near, far] = [offsetPath(path, from), offsetPath(path, to)];
@@ -97,7 +94,6 @@ export function pointOn(path, distance) {
   return [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
 }
 
-// 立面帶子：low、high 是下緣與上緣（out 離路徑的距離、y 高度）；face 是 -1 時正面朝裡。
 export function ribbon(look, path, low, high, face = 1) {
   const row = (spec) => offsetPath(path, spec.out).map(([x, z], index, all) => [x, typeof spec.y === "function" ? spec.y(index / (all.length - 1), index) : spec.y, z]);
   const [nx, nz] = leftOf(path[0], path[1]);

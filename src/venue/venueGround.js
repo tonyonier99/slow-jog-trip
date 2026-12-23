@@ -85,7 +85,6 @@ const rubber = (textures, venue, surfaceName, track, lanes = false) =>
 const turfOf = (venue) => ({ ...INFIELD[venue.infield.surface], ...GROUND_LOOK[venueIdOf(venue)].turf });
 const grass = (textures, look, venue, track) => withGrassLook(surface(textures, look, { roughness: GRASS_LOOK.roughness, roughnessMap: null }), { ...grassUniforms(venueIdOf(venue), venue, track), ...soilUniforms(textures, venueIdOf(venue)) });
 
-// 見 docs/技術規範.md 第 9 節第 216 條「草地邊緣」：只套跑道外圈那幾段草地，場內草皮不動。
 const OUTSIDE = "venueRim(venueLocal(vGround)) > 1.0";
 function lawnRings(venue, track) {
   const strips = (venue.apron.segments ?? []).flatMap(({ along, strips: list }) => list.filter(([name]) => name === "lawn").map(([, from, to]) => ({ along, from, to })));
@@ -108,7 +107,6 @@ function infieldMeshes(venue, track, textures) {
   return [...meshes, zones.mesh(rubber(textures, venue, "dZone", track))];
 }
 
-// 見 docs/技術規範.md 第 9 節第 198 條「跑道外圈」（apron.segments：沿跑道分段換地面，沒列到的段不鋪；沒設照舊整圈）。
 const SEGMENT_SURFACES = Object.freeze(["apron", "band"]);
 function segmentStations([from, to]) {
   const count = Math.max(1, Math.ceil((to - from) / TRACK.stepMeters));

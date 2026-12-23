@@ -27,7 +27,6 @@ function remember(settings, report) {
 const varied = (spread) => 1 + (Math.random() * 2 - 1) * spread;
 const QUIET = Object.freeze({ beat: initialBeat, flashes: Object.freeze([]), counted: null, phaseBefore: "home" });
 
-// iOS Safari：網頁聲音預設歸成環境音，側邊靜音鍵一開就全部沒聲音（技術規範第 12 節第 2a 條）。
 function claimSession({ backdrop }) {
   if (navigator.audioSession) navigator.audioSession.type = backdrop !== "none" ? AUDIO.session.music : AUDIO.session.quiet;
 }

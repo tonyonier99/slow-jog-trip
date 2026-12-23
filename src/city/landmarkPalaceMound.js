@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 102、106 條：台基做成草坡（四面斜坡、頂上一圈白色壓邊、坡面有起伏），正面一道白色石階、兩側白色立柱欄杆。
 import { PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { moundReach, moundToe } from "./landmarkPalaceFootprint.js";
 import { box, metricGrid, posed } from "./landmarkParts.js";
@@ -22,13 +21,11 @@ function valueNoise(x, z, seed) {
   return (top + (bottom - top) * v) * 2 - 1;
 }
 
-// relief.noise：不規則起伏（幾層雜訊疊加）；沒設定照舊用 waves 的正弦乘積（見 docs/技術規範.md 第 9 節第 111 條）。
 function swell([x, z], R) {
   if (!R.noise) return R.waves.reduce((sum, [kx, kz, phase]) => sum * Math.sin(x * kx + z * kz + phase), R.height);
   return R.noise.layers.reduce((sum, [size, weight], index) => sum + weight * valueNoise(x / size, z / size, R.noise.seed + index), 0) * R.height;
 }
 
-// skirt：坡底多一圈藏在矮牆後面、往下到牆腳的邊，整片坡才會跟台基用同一個底高（見 docs/技術規範.md 第 9 節第 116 條）。
 function tucked(points, low) {
   const tuck = P.mound.plinth.tuck;
   const skirt = points[0].map((point, col) => {
@@ -52,7 +49,6 @@ function rolling(material, bottom, top, facing, skirt) {
   return metricGrid(material, skirt === undefined ? points : tucked(points, skirt), facing);
 }
 
-// mound.plinth：坡腳先立一道矮擋土牆，坡從牆頂開始（見 docs/技術規範.md 第 9 節第 111 條）；沒設定照舊整面草坡落地。
 function footWall(bottom, low, facing) {
   const W = P.mound.plinth;
   if (!W) return { from: low, parts: [] };
@@ -60,7 +56,6 @@ function footWall(bottom, low, facing) {
   return { from: W.height, parts: [wall], skirt: low };
 }
 
-// stairs.at：石階離正中多遠（見 docs/技術規範.md 第 9 節第 174 條「第四輪」）；沒設照舊在正中。
 function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, high], [from, to]) {
   const face = (bottom, top, facing) => {
     const { from, parts, skirt } = footWall(bottom, low, facing);
@@ -75,7 +70,6 @@ function slopes(material, [hx, hz], { left, right, back, front, foot }, [low, hi
   ].flat();
 }
 
-// balustrade.panel：柱間加一片斜的實心欄板（見 docs/技術規範.md 第 9 節第 135 條）；沒設定照舊只有柱與扶手。
 function balustrade(M, floor, front, reach) {
   const B = M.balustrade;
   const count = Math.max(1, Math.round(reach / B.spacing));
@@ -86,7 +80,6 @@ function balustrade(M, floor, front, reach) {
   return [-1, 1].flatMap((sign) => [...posts, ...B.rails.map(rail), ...panel].map((item) => posed(item, { at: [sign * side, 0, 0] })));
 }
 
-// mound.ramp：中央御路＋左右白色矮牆，兩側各一道石階（見 docs/技術規範.md 第 9 節第 120 條）；沒設定照舊只有一道石階。
 const rampSpan = (M) => (M.ramp ? M.ramp.width + 2 * M.ramp.parapet[0] : 0);
 
 export function moundOpening(M) {
@@ -98,7 +91,6 @@ function sloped(material, [width, height, x], floor, front, reach) {
   return posed(box(material, [width, height, length], [0, -height / 2, 0]), { tip: Math.atan2(floor, reach), at: [x, floor / 2, front + reach / 2] });
 }
 
-// mound.landing：台階分上下兩段，中間一塊平台；上段整個開口寬、兩側欄杆，下段是御路＋兩道石階、外側實心白牆 mound.cheek（見 docs/技術規範.md 第 9 節第 126 條）。
 function cheekWall(M, x, high, from, reach) {
   const { thick, rise } = M.cheek;
   const [length, tall] = [Math.hypot(reach, high), high + rise];
@@ -150,7 +142,6 @@ function flights(M, floor, front) {
   ];
 }
 
-// mound.side：台基側面一道窄石階（見 docs/技術規範.md 第 9 節第 174 條）；沒設定不畫。
 function sideFlight(M, [hx], floor) {
   const S = M.side;
   if (!S) return [];

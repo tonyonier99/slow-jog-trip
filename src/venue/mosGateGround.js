@@ -4,7 +4,6 @@ import { tileFloor, tileRiser } from "./mosParts.js";
 import { MOS_SOUTH as S } from "./mosSouthConfig.js";
 import { streetBedPieces } from "./mosStreetBed.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 164 條「摩斯門專屬建模」：臨街台階、拼花廣場、花台與盆栽、路緣、斑馬線、路面字、電桿拉線。
 
 function streetSteps() {
   const { count, rise, run, from, nose, riser, lip } = M.steps;

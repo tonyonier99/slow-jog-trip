@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 71、78、84、87、92 條：擋土牆表面的色塊（抽象海浪馬賽克、端頭橫帶、亂石、白底藍色圓塊壁畫、素面）＋灰泥／卵石／石砌貼圖與風化，不畫任何圖案或標誌。
 import * as THREE from "three";
 import { grimeGlsl } from "./hillWeather.js";
 
@@ -17,7 +16,6 @@ float mosaicCells( vec2 p ) { vec2 i = floor( p ); vec2 u = fract( p ); float ne
     if ( d < near ) { next = near; near = d; } else if ( d < next ) next = d; }
   return sqrt( next ) - sqrt( near ); }`;
 
-// 色帶：見 docs/技術規範.md 第 9 節第 87 條。
 function bandTone(B, plaster, blue = B.blue) {
   return `
     float sweep = abs( fract( s / ${f(B.period)} + 0.35 * mosaicNoise( vec2( s / ${f(B.period * 2.0)}, 2.0 ) ) ) * 2.0 - 1.0 );
@@ -34,7 +32,6 @@ function bandTone(B, plaster, blue = B.blue) {
     tone = mix( tone, ${rgb(B.colors.blue)} * ${plaster} * chip, step( foot, h ) * step( h, blueTop ) * ${f(B.paint)} );`;
 }
 
-// deep：牆腳深色卵石段較高、上面的藍帶較細（街景新興路號誌西側那幾段；見 docs/技術規範.md 第 9 節第 92 條）。
 function waveTone({ colors: C, wave: W }, K, deep = null) {
   return `
     float s = vMosaic.x;
@@ -65,7 +62,6 @@ function stoneTone(look, K) {
     plain = 1.0;`;
 }
 
-// 亂石坡：石砌貼圖壓暗，加上一片片的攀爬植物；R.calm：斜看或遠看（貼圖被壓縮）時改讀放大的石紋、凹凸收掉（見 docs/技術規範.md 第 9 節第 92、96 條）。
 function rubbleTone(K) {
   const R = K.rubble;
   const G = R.growth;
@@ -83,8 +79,6 @@ function rubbleTone(K) {
     plain = 1.0;`;
 }
 
-// 亂石砌擋土牆（C28 民宅院子）：每一層石塊高度不同、各層石紋放大倍數與位移不同（大小有變化、不會一格一格重複），層間一道灰縫；
-// 牆腳一排排水孔（孔下一條水痕）、牆腳雜草與青苔。見 docs/技術規範.md 第 9 節第 132 條。
 function masonryCourse(M) {
   return `
     float up = vMosaic.y;
@@ -119,7 +113,6 @@ function masonryFoot(M, sink) {
 
 const masonryTone = (K, sink) => `${masonryCourse(K.masonry)}${masonryFoot(K.masonry, sink)}`;
 
-// 程式畫的彩繪貼圖（K.art，wallArt.js）：上半張是大彩繪（painted，沿牆重複、有方磚縫），下半張是字牆（named，一面牆一張）；高度用露出地面那段。見 docs/技術規範.md 第 9 節第 140 條。
 function artTone(A, sink, half, period) {
   return `
     float seen = clamp( ( vMosaic.y - ${f(sink)} ) / max( vMosaic.z - ${f(sink)}, 0.3 ), 0.004, 0.996 );
@@ -144,8 +137,6 @@ function muralTone({ colors: C, mural: M }) {
     tone = mix( tone, ${rgb(C.sand)}, step( h, ${f(M.band)} + 0.05 * sin( vMosaic.x * 1.3 ) ) );`;
 }
 
-// K.aged（第二輪材質，見 docs/技術規範.md 第 9 節第 116 條）：施工縫（每 joint.every 公尺一道直縫，縫下雨痕較深）、牆頂邊緣崩角露出灰色水泥、牆腳濕痕、素面牆雨痕加深；
-// 亂石與石砌（plain = 1）不畫施工縫與崩角。沒設定時不產生任何程式碼。
 function agedTone(A, sink) {
   if (!A) return "";
   const J = A.joint;

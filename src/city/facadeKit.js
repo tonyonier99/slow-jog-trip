@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 33 條。
 import * as THREE from "three";
 import { CITY, DETAIL } from "./cityConfig.js";
 import { frameOf, pushBox, pushPanel, pushSolidBox } from "./detailBuffers.js";

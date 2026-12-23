@@ -1,6 +1,5 @@
 const span = (from, to) => Object.freeze([from, to]);
 
-// 見 docs/技術規範.md 第 9 節第 171 條「第三輪：科學館」（H06、H08、H10、H11；u 從西南端往東北量）。
 export const JAR_ARCHES = Object.freeze({
   depth: 0.75,
   bays: 9,
@@ -35,7 +34,6 @@ export const EAVE_WING = Object.freeze({
   ribs: Object.freeze({ levels: Object.freeze([1.0, 2.9, 3.55]), thick: 0.12, out: 0.07, material: "arcRib" }),
   window: Object.freeze({ sill: 1.35, height: 1.75, inset: 0.3, frame: 0.09, lights: 4, rail: 0.62 }),
   cooler: Object.freeze({ size: Object.freeze([0.82, 0.58, 0.42]), lift: 0.72, every: 2, material: "white", vent: Object.freeze({ material: "sciVent", inset: 0.09, proud: 0.015 }) }),
-  // 見 docs/技術規範.md 第 9 節第 227 條「科學館臨路面」（H11：挑簷下垂直水漬、薄鐵皮斜頂、落水管、爬藤）。
   drips: Object.freeze({ every: 0.42, width: span(0.05, 0.26), drop: span(0.3, 1.5), proud: 0.012, material: "sciStain>sciPink" }),
   tins: Object.freeze([
     Object.freeze({ from: -0.9, to: 14.7, y: span(0.72, 1.18), z: span(-1.0, 5.6) }),

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 90 條（廣場長椅、垃圾桶、花缽改用模型檔；同一場地同一模型同一材質一次繪製，場地的 LOD 一起收）；第 128 條：同一模型裡同材質的網格先併成一個。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { loadProp } from "../city/propModel.js";

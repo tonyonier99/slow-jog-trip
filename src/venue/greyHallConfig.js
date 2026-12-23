@@ -1,7 +1,6 @@
 const span = (from, to) => Object.freeze([from, to]);
 const spans = (...items) => Object.freeze(items.map(([from, to]) => span(from, to)));
 
-// 見 docs/技術規範.md 第 9 節第 214 條「第二輪：深灰樓」（D01 目測；x 從東北端往西南量，z＝0 是臨路牆面、往裡為正，公尺）。
 export const GREY_HALL = Object.freeze({
   length: 62,
   depth: 14,

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條。
 const list = (...items) => Object.freeze(items);
 const spec = (value) => Object.freeze(value);
 

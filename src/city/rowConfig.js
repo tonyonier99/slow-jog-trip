@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 43、201 條。
 const list = (...items) => Object.freeze(items);
 
 const SIGN_BAND = Object.freeze({ share: 0.3, low: 0.03, high: 0.24, inset: 0.04, rim: 0.05, glow: 0, colors: list(0x8f8d86, 0xa39c8c, 0x6e7276, 0xb7b2a4, 0x7c6a58, 0x9aa3a6, 0x5d6166, 0xc4bfb2) });

@@ -53,7 +53,6 @@ const HOOD_ROLL = DETAIL.hood.skip;
 
 function traitsOf(building) {
   const share = { ...CITY.detail, ...(building.district?.detail ?? {}), ...(building.named?.detail ?? {}) };
-  // 街區樣式也可指定雨遮顏色（district.canopies，沒設照舊）：見 docs/技術規範.md 第 9 節第 150 條。
   const canopies = (building.named?.canopies ?? building.district?.canopies)?.map(tone);
   return {
     share,
@@ -252,8 +251,6 @@ const dressed = (edge, building) => edge.faces || (FULL && CITY.openSides === tr
 
 const positionsOf = (buffers) => [buffers, buffers.glow, buffers.shopGlow, buffers.kit, ...buffers.tiled.values()].filter(Boolean).map((part) => part.position);
 
-// 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟照全城樓高畫完，再把這棟新加的頂點高度換算。
-// 見 docs/技術規範.md 第 9 節第 186 條「近看才有的細部」：look.ownFaces 的棟立面全是專屬零件，不套通用窗框、冷氣、水管與屋頂小物，只加 look.fine；沒設照舊。
 function pushBuilding(buffers, building) {
   if (building.named?.ownFaces) {
     pushCampusModels(buffers, building, building.named.fine ?? []);
@@ -268,7 +265,6 @@ function pushBuilding(buffers, building) {
   liftMarked(positionsOf(buffers), marks, storeyLift(building));
 }
 
-// 見 docs/技術規範.md 第 9 節第 185 條：具名外觀設 cladOver（外牆整棟被專屬模型包住）時不加近看細節；沒設照舊。
 function pushPlainBuilding(buffers, building) {
   if (building.named?.cladOver) return;
   if ((!FULL && building.named?.lowDetail === false) || rampOf(building)) return;
@@ -281,7 +277,6 @@ function pushPlainBuilding(buffers, building) {
   pushRoofKit(buffers, building, traits.share);
 }
 
-// kitSplit 沒有 names 時每一格都拆（見 docs/技術規範.md 第 9 節第 135 條）；within 見第 157 條「D08 三角形」。
 const inside = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const named = (buildings, split) => !split.names || buildings.some((building) => split.names.includes(building.name));
 const placed = (buildings, split) => !split.within || buildings.some((building) => split.within.some((box) => inside(building.center, box)));

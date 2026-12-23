@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 85 條（CITY.mergeLines：場上各組地面細線依繪製順序併成一次繪製；在 LOD 底下或有位移的不併）。
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CITY } from "../city/cityConfig.js";
@@ -44,7 +43,6 @@ export function mergeSceneLines(scene) {
   scene.traverse((node) => {
     if (isLine(node) && ATTRIBUTES.every((name) => node.geometry.getAttribute(name))) found.push(node);
   });
-  // 規則見 docs/技術規範.md 第 9 節第 109 條：透明度不同的線（lineFade）分開併，各自保留透明度。
   const keyOf = (mesh) => `${mesh.renderOrder}|${mesh.material.opacity}`;
   const byOrder = found.reduce((map, mesh) => map.set(keyOf(mesh), [...(map.get(keyOf(mesh)) ?? []), mesh]), new Map());
   byOrder.forEach((meshes) => {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 185 條：學思樓主樓（南面帶窗、東端樓梯塔、北面陽台、西北梯塔）；數字在 xuesiHallConfig.js。
 import { XUESI_COLORS, XUESI_HALL } from "./xuesiHallConfig.js";
 import { box, colsFor, faceOf, floorAt, glazing, merge, onFace, pair, pane, railing, ribbon } from "./xuesiHallParts.js";
 
@@ -128,7 +127,6 @@ function stairTower() {
   };
 }
 
-// 見 docs/技術規範.md 第 9 節第 185 條「北面」。
 const northWalls = () => {
   const { x, z, top } = H.stairTower;
   const back = faceOf("z", H.north.wall + 0.22, -1);

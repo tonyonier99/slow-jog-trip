@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 199 條：草坪零件的形體（外觀與碰撞讀同一份 lawnParkSiteConfig.js）。
 import { beam, box, metricGrid, piece, posed, post } from "../city/landmarkParts.js";
 import { pointsAlong, segmentsOf } from "../city/planMath.js";
 import { metricShape } from "./courtSurface.js";

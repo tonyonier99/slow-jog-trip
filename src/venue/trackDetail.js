@@ -43,7 +43,6 @@ function sectorLines(layout, flat) {
     });
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 122 條：城市設 hurdleMarks: false 就不畫跨欄點；沒設照舊。
 const hurdleRaces = () => (CITY.hurdleMarks === false ? [] : MARKS.hurdles);
 
 function eventLines(track, flats) {

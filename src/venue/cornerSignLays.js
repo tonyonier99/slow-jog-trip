@@ -3,7 +3,6 @@ import { photoOf } from "../city/signs/signFonts.js";
 import { partOf, writeColumn, writeLine } from "../city/signs/signText.js";
 import { CORNER_INK as K } from "./cornerSignConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「招牌」。
 const WIDE = Object.freeze({ stretch: Object.freeze([0.6, 1.5]) });
 const pen = (art) => ({ ink: art.ink, rim: art.rim });
 const spanBox = (box, x0, y0, x1, y1) => partOf(box, [x0, y0, x1, y1]);

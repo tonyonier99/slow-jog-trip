@@ -1,6 +1,5 @@
 import { glsl, glslVec3 } from "./groundFrame.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 197 條「跑道舊化」：大片深淺、積水乾掉的暗斑與淺邊、沿跑道方向的拖痕；場地沒設 aging 就不加，著色器鍵也不變。
 export function agingGlsl(aging) {
   if (!aging) return "";
   const { tone, pool, drag, rim } = aging;

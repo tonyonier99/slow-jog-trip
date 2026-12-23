@@ -3,14 +3,12 @@ import { beam, disc } from "../city/landmarkParts.js";
 import { WING } from "./xinyiBackConfig.js";
 import { LOW, block, faceOn, gapsOf, shaded, striped, sunkWindow } from "./xinyiBackKit.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 226 條「信義樓背面」。
 const [X0, X1] = WING.x;
 const FRONT = WING.z[0];
 const marks = Array.from({ length: Math.floor((X1 - WING.first) / WING.bay) + 1 }, (_, index) => WING.first + WING.bay * index);
 const EDGES = [X0, ...marks, X1];
 const BAYS = EDGES.slice(1).map((end, index) => [EDGES[index], end]);
 
-// 一格兩扇窗，中間細柱。
 function holesOf([a, b]) {
   const [from, to] = [a + WING.pier.width / 2 + WING.inset, b - WING.pier.width / 2 - WING.inset];
   const centre = (from + to) / 2;

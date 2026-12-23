@@ -1,7 +1,6 @@
 import { beam, box, frustum, metricGrid, post } from "../city/landmarkParts.js";
 import { PAVILION } from "./campusGroundsConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 74、77 條。
 const SIDES = Object.freeze([-1, 1]);
 
 function columns() {
@@ -43,7 +42,6 @@ function tileRows(w, d, low) {
   ];
 }
 
-// 見 docs/技術規範.md 第 9 節第 95 條「涼亭歇山」：有 gable 才在屋脊兩端加白色山牆三角與短坡，沒設照舊。
 const gableEnd = (w, r) => (w * r.ridgeShare) / 2 + r.gable.share * (w / 2 - (w * r.ridgeShare) / 2);
 
 function gablePieces(w, d, low, r) {

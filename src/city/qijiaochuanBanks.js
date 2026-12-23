@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 53 條。數字都是照街景截圖目測（推測），依據列在規範。
 
 const SILVER = 0xb9bfc3;
 const BLACK = 0x2a2c2e;

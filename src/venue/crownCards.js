@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條「雨豆樹」：底平頂圓、很密的樹冠——圓頂面上鋪葉叢卡片，裡面墊一顆深色的芯（只在精緻版）。
 import * as THREE from "three";
 import { hash } from "../city/planMath.js";
 import { MESH_ONLY, leafMaterial } from "../city/plantMaterials.js";
@@ -8,11 +7,9 @@ import { CROWN } from "./zhongqinGroundsConfig.js";
 
 const FULL_TURN = Math.PI * 2;
 const between = ([low, high], t) => low + (high - low) * t;
-// 見 docs/技術規範.md 第 9 節第 204 條「樹冠」：crown.look 只蓋掉這一棵的密度、葉子大小、顏色、外形，沒設照舊用 CROWN。
 const lookOf = (crown) => (crown.look ? { ...CROWN, ...crown.look } : CROWN);
 const lumpAt = (angle, seed) => 1 + CROWN.lump * (Math.sin(angle * 3 + seed) + 0.6 * Math.sin(angle * 5 + seed * 2.3));
 
-// up：0 是底緣、1 是頂；回傳圓頂面上的點與朝外的法線。
 function onDome(crown, angle, up, shrink = 1) {
   const { at: [cx, cz], y: [low, high], radius } = crown;
   const share = Math.cos((up * Math.PI) / 2) ** lookOf(crown).flat;
@@ -73,7 +70,6 @@ function coreTriangles(crown) {
   ]);
 }
 
-// 每個三角形照它最正對的那個方向貼，圖才不會在陡的面上被拉長。
 function faceUv(corners, corner) {
   const [a, b, c] = corners.map(({ spot }) => new THREE.Vector3(...spot));
   const facing = b.clone().sub(a).cross(c.clone().sub(a)).toArray().map(Math.abs);
@@ -85,7 +81,6 @@ function faceUv(corners, corner) {
 
 function coreOf(crowns) {
   const points = crowns.flatMap(coreTriangles);
-  // 見第 208 條「雨豆樹」：芯貼同一張葉面圖，從葉叢縫隙或樹下看進去也是葉子，不是一顆素色的球。
   const material = hedgeWallMaterial(new THREE.Color(lookOf(crowns[0]).core.color));
   material.side = THREE.DoubleSide;
   material.roughness = 1;

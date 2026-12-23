@@ -1,8 +1,6 @@
 import * as THREE from "three";
 import { strainNow } from "../street/strain.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 195 條：靜態東西的影子存成一張底圖，平常每格只補畫會動的東西；
-// 太陽的影子範圍跟著「重排點」（sunAim.js）走，換位置才重畫底圖。
 const REDRAW_AFTER_FRAMES = 60;
 const TARGET_LOOK = Object.freeze({ minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 
@@ -51,7 +49,6 @@ export function createShadowCache(renderer, scene, stillParts) {
     stored.set(light, Object.freeze({ base, round, frame, place: placeOf(light) }));
   }
 
-  // three.js r180 的影子那一遍一定先呼叫 renderer.clear()，沒有別的接點可以保留底圖，所以這一次把清空換成複製底圖。
   function drawMoving(light, camera) {
     const { shadow } = light;
     const clear = renderer.clear;

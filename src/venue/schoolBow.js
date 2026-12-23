@@ -7,8 +7,6 @@ import { frameOf, LETTER_FONT, spot } from "./schoolFacade.js";
 import { SCHOOL_FACADES } from "./schoolFacadeConfig.js";
 import { porchColumnSpots, porchCurve, towerSpot } from "./schoolBowStops.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 143 條（綜合大樓弧形外凸陽台、圓柱玻璃樓梯間、入口弧形雨遮；照 campus_7、campus_8）。
-// curve：back＝靠牆那條直線離牆距離，base＝弧線兩端離牆距離，bulge＝弧線中間再外凸多少。
 const SEGMENTS = 12;
 const shares = () => Array.from({ length: SEGMENTS + 1 }, (_, index) => index / SEGMENTS);
 const bulgeAt = (t, bulge) => bulge * 4 * t * (1 - t);

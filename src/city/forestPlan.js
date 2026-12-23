@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 73、81、92 條：沿路兩側排山林（路邊立體樹、後排樹牆、林下灌木與葉片卡、路面上方樹冠）。不引入 three。
 import { ROADS } from "./cityConfig.js";
 import { hash, insideRing, openRing } from "./planMath.js";
 import { ringTester } from "./ringIndex.js";
@@ -171,7 +170,6 @@ function groveFill(forest, spacing, salt) {
   return out;
 }
 
-// forest.rows：沿一條線（離線 offset 公尺）種一排灌木，例如花台裡的灌木；segment 是花台的有／無格（見 docs/技術規範.md 第 9 節第 96 條）。
 const inSegment = (segment, along) => !segment || Math.floor(along / segment.step) % (segment.on + segment.off) < segment.on;
 
 function rowSpots(row, rowIndex) {
@@ -190,7 +188,6 @@ function rowSpots(row, rowIndex) {
   return out;
 }
 
-// row.mix：同一排混種灌木（shrub）、蕨類（fern）、大葉（broad），沒設定全是灌木；row.tints 讓灌木深淺不一（見 docs/技術規範.md 第 9 節第 98 條）。
 const rowSpotsAll = (rows, salt) => (rows ?? []).flatMap((row, index) => rowSpots(row, index).map((spot) => ({ ...spot, row, kind: weightedPick(row.mix ?? { shrub: 1 }, hash(spot.key, salt + 9)) })));
 
 function rowShrubs(rows, salt) {
@@ -209,7 +206,6 @@ function rowHerbs(rows, forest, salt) {
     });
 }
 
-// forest.deepShrub：林子深處（離路 bands 公尺）也種灌木，遠看不會只剩一片落葉地；只種在 zones 列的林區（擋土牆上方的貼片會穿出牆面）。見 docs/技術規範.md 第 9 節第 98 條；沒設定照舊。
 function deepShrubs(roads, forest, keep) {
   const row = forest.deepShrub;
   if (!row) return [];
@@ -218,7 +214,6 @@ function deepShrubs(roads, forest, keep) {
   return shrubs(keep(row.bands.flatMap((band, index) => sideRow(roads, forest, row, band, salt + index)), row.spacing * 0.5).filter(inZone), row, salt);
 }
 
-// forest.sightlines：視線兩側 trees 公尺內不種樹、shrubs 公尺內的灌木壓到 shrubScale 以下（雕塑視線；見 docs/技術規範.md 第 9 節第 135 條）；沒設定照舊。
 function sightOf(line, x, z) {
   const [dx, dz] = [line.to[0] - line.from[0], line.to[1] - line.from[1]];
   const span = dx * dx + dz * dz;
@@ -229,22 +224,18 @@ function sightOf(line, x, z) {
 
 const sightHit = (forest, x, z, reach) => (forest.sightlines ?? []).find((line) => sightOf(line, x, z) < line[reach]) ?? null;
 const clearSight = (forest, list) => list.filter(({ x, z }) => !sightHit(forest, x, z, "trees"));
-// 見 docs/技術規範.md 第 9 節第 174 條。
 const lowSight = (forest, list) =>
   list.map((item) => {
     const line = sightHit(forest, item.x, item.z, "shrubs");
     return line ? { ...item, scale: Math.min(item.scale, line.shrubScale) } : item;
   });
 
-// forest.specimens：指定位置、種類、大小的單棵樹（路口高島的大榕樹；見 docs/技術規範.md 第 9 節第 140 條），不受林區、空地與視線規則影響；沒設定照舊。
 const specimens = (forest) => (forest.specimens ?? []).map(({ at, kit, scale, yaw, dim, squash }) => ({ x: at[0], z: at[1], scale, yaw, look: { kit }, ...(squash ? { squash } : {}), ...(dim ? { tint: 0xffffff, dim } : {}) }));
 
-// forest.shade：見 docs/技術規範.md 第 9 節第 174 條「第四輪」；圈內的樹、灌木、草葉色乘 dim，沒設照舊。
 const WHITE = 0xffffff;
 const channels = (hex) => [16, 8, 0].map((shift) => (hex >> shift) & 255);
 const dimmed = (hex, dim) => channels(hex).reduce((sum, value) => sum * 256 + Math.round(value * dim), 0);
 
-// zone.dims：某區某種樹的葉色壓暗（見 docs/技術規範.md 第 9 節第 217 條）；沒設照舊。
 function toned(forest, list) {
   return list.map((item) => {
     const dim = zoneOf(forest, item.x, item.z)?.dims?.[item.look.kit];
@@ -261,7 +252,6 @@ function shaded(forest, list, tree = false) {
   });
 }
 
-// 路邊一排加林子深處幾排（wild.deep）；深處只種在 zones 列的林區，同第 98 條。
 function wildPoints(roads, forest, keep) {
   const { wild } = forest;
   const { deep } = wild;
@@ -269,7 +259,6 @@ function wildPoints(roads, forest, keep) {
   return [...keep(sideRow(roads, forest, wild, wild.gap, wild.salt), wild.spacing * 0.5), ...keep(inner, deep.spacing * 0.5)];
 }
 
-// forest.thicket、wild、litter：見 docs/技術規範.md 第 9 節第 217 條；沒設照舊。
 function wildGrowth(roads, forest, { keep, near, spill, onRoad }) {
   const { thicket, wild, litter } = forest;
   if (!thicket) return { thicket: [], wild: [], litter: [] };
@@ -284,7 +273,6 @@ function wildGrowth(roads, forest, { keep, near, spill, onRoad }) {
   };
 }
 
-// 見 docs/技術規範.md 第 9 節第 217 條：草與落葉可以貼到路邊，落葉再往路面撒出去一點。
 function edgeTests(plan, probe, forest) {
   const open = { ...forest, roadClear: 0, buildingClear: forest.thicket?.buildingClear ?? forest.buildingClear };
   return { near: groundTest(plan, probe, open), spill: groundTest(plan, { ...probe, onRoadSurface: () => false }, open), onRoad: probe.onRoadSurface };
@@ -306,7 +294,6 @@ export function planForest(plan, probe, forest) {
   const hedge = forest.hedge ? keep(sideRow(roads, forest, forest.hedge, forest.hedge.gap, salt.hedge), forest.hedge.spacing * 0.5).filter(({ x, z }) => zoneOf(forest, x, z)?.hedge) : [];
   const roadShrubs = forest.thicket ? [] : [...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)];
   const roadHerbs = forest.thicket ? [] : [...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)];
-  // deepShrub.clear：離任何一條路都要這麼遠（彎道內側會離另一段很近）；見 docs/技術規範.md 第 9 節第 217 條，沒設照舊。
   const far = forest.deepShrub?.clear ? groundTest(plan, probe, { ...forest, roadClear: forest.deepShrub.clear }) : ok;
   const keepDeep = (points, gap) => thinned(points.filter(({ x, z }) => far(x, z)), gap);
   return Object.freeze({

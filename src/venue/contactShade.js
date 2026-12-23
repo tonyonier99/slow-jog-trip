@@ -3,7 +3,6 @@ import { injectAfter } from "../shaderInject.js";
 import { glsl } from "./groundFrame.js";
 import { CONTACT_SHADE } from "./groundLookConfig.js";
 
-// 出處：docs/技術規範.md 第 9 節第 34 條「接地陰影」。
 const { touch, minHeight, maxSpan, skip, skipPrefixes, margin, lift, strength, fade, order } = CONTACT_SHADE;
 const CORNERS = Object.freeze([[-1, -1], [1, -1], [1, 1], [-1, 1]]);
 

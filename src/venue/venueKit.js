@@ -54,7 +54,6 @@ function jumpMat({ mat, standard, bar, gap, cover, seams, upright, crossbar }) {
 
 const highJump = () => jumpMat(KIT.highJump);
 
-// 見 docs/技術規範.md 第 9 節第 155 條「撐竿跳」：海綿墊加兩側立柱，墊前一個插竿穴。
 function poleVault() {
   const { plantBox } = KIT.poleVault;
   return [...jumpMat(KIT.poleVault), box("steel", plantBox.size, [0, 0, plantBox.at])];

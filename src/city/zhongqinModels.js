@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條（忠勤樓專屬建模）。
 import { ZQ } from "./zhongqinConfig.js";
 import { cornerTowers, highTowers, stairTower } from "./zhongqinTowers.js";
 import { eastAnnex, eastWing, middleSlab, northArc, westWing } from "./zhongqinWings.js";

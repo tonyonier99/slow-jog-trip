@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 52 條。
 import { CITY } from "./cityConfig.js";
 import { insideConvex } from "./convexClip.js";
 

@@ -4,7 +4,6 @@ import { FLAG_STAND, LAWN_KERB } from "./schoolFrontConfig.js";
 import { EDGE } from "./edgeConfig.js";
 import { FLAG } from "./venueKitConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 94、99 條（校內升旗台）。
 function stepPieces([width, height, depth]) {
   const { count, tread } = FLAG_STAND.steps;
   const rise = height / count;

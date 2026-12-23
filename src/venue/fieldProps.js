@@ -94,7 +94,6 @@ function finishPost() {
   return [post("white", radius, height, [0, 0, 0], 12), ...bands.map((y) => post("hurdleBlack", radius * bandGrow, band, [0, y - band / 2, 0], 12))];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 138 條（障礙賽水池：水面、三邊池緣、池前橫木）。
 function waterJump() {
   const { size, rim, lift, water, bar, height, leg, stripes, stripe } = PROPS.waterJump;
   const half = size / 2;

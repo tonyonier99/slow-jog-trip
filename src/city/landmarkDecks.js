@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 174 條「第四輪」：忠烈祠台基、正面石階、側階可以走上去。不引入 three。
 import { PALACE_HALL as P } from "./landmarkPalaceConfig.js";
 import { palacePlatform } from "./landmarkPalaceFootprint.js";
 

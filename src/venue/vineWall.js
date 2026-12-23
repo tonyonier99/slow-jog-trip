@@ -5,7 +5,6 @@ import { LEAF_CARD_ATLAS } from "./leafCardConfig.js";
 import { VINE_SKIN } from "./westStreetConfig.js";
 import { spanOf } from "./westParts.js";
 
-// 爬藤牆：整面細葉的牆身，貼圖用既有綠籬葉片在畫布上疊出來。見 docs/技術規範.md 第 9 節第 205 條「爬藤牆」。
 function washed(image, wash) {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [image.width, image.height];

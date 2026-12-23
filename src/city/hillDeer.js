@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 78、81 條：路邊的動物雕像（鹿、忠烈祠銅馬；站姿、身體與背頸兩色、座台），零件併進路邊小物網格。
 import * as THREE from "three";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -23,7 +22,6 @@ function deerPieces(shape) {
   };
 }
 
-// deer.plinth：座台加一圈座腳與頂緣（見 docs/技術規範.md 第 9 節第 153 條）；沒設照舊整塊方台。
 function plinthParts(deer, ground, lift, slab) {
   const P = deer.plinth;
   if (!P) return [];

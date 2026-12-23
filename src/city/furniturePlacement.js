@@ -10,7 +10,6 @@ const QUARTER = Math.PI / 2;
 const { seed: SEED, salt: SALT } = PLACING;
 export const yawOf = ([dx, dz]) => Math.atan2(-dz, dx);
 
-// 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.lampSkip：這些路段改由場地自己的路燈，沒設定照舊）。
 const lampSkipped = (road, [x, z]) => (CITY.lampSkip ?? []).some(({ name, rect }) => road.name === name && x > rect[0] && z > rect[1] && x < rect[2] && z < rect[3]);
 
 function lampPlacements(plan, probe) {
@@ -38,11 +37,9 @@ function glowPlacements(plan, probe) {
     .map(([x, z]) => ({ x, z, y: height, share }));
 }
 
-// 見 docs/技術規範.md 第 9 節第 94 條：CITY.signalPosts 把某個號誌點換成指定的幾支（位置與朝向）；沒設定照舊。
 const SIGNAL_MATCH = 1;
 const postsAt = ([x, z]) => (CITY.signalPosts ?? []).find(({ point, added }) => !added && Math.hypot(point[0] - x, point[1] - z) < SIGNAL_MATCH)?.posts ?? null;
 
-// 見 docs/技術規範.md 第 9 節第 160 條：signalPosts 標 added 的是圖資沒有號誌點、照照片補的柱子；沒設照舊。
 const addedPosts = () => (CITY.signalPosts ?? []).filter(({ added }) => added).flatMap(({ posts }) => posts);
 
 function signalPlacements(plan, probe) {
@@ -58,7 +55,6 @@ function signalPlacements(plan, probe) {
     })];
 }
 
-// 見 docs/技術規範.md 第 9 節第 74 條（CITY.openLawns）。
 const OPEN = CITY.openLawns ?? null;
 const isOpen = (area, ring) => Boolean(OPEN) && (OPEN.names.includes(area.name) || OPEN.spots.some(([x, z]) => insideRing(x, z, ring)));
 const nearEdge = (ring, [x, z]) => segmentsOf([...ring, ring[0]]).some(([a, b]) => distanceToSegment(x, z, a, b) <= OPEN.edge);
@@ -94,14 +90,11 @@ function parkSpots(plan, spacing, salt, kinds = PARKS.kinds, kind = "tree") {
 
 const inPond = (x, z) => pondRingsOf(CITY.venue).some((ring) => insideRing(x, z, ring));
 
-// 見 docs/技術規範.md 第 9 節第 78 條：CITY.extraAreas 裡標 bare 的範圍不種公園樹與灌木（沒設定的地點原樣）。
 const BARE = (CITY.extraAreas ?? []).filter((area) => area.bare).map((area) => area.ring);
 const inBare = (x, z) => BARE.some((ring) => insideRing(x, z, ring));
 
-// 規則見 docs/技術規範.md 第 9 節第 91 條（CITY.treeSkip：踩在鋪面上的圖資樹不種，沒設定照舊）。
 const treeSkipped = (x, z) => (CITY.treeSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
 
-// 規則見 docs/技術規範.md 第 9 節第 129 條。
 const THIN_SALT = 0.61;
 const thinnedOut = (x, z) => (CITY.plantThin ?? []).some(({ ring, keep }) => insideRing(x, z, ring) && hash(Math.round(x * 10) + Math.round(z * 10) * 0.37, THIN_SALT) >= keep);
 
@@ -115,12 +108,9 @@ function bushPlacements(plan, probe) {
     .filter(clearGround(probe));
 }
 
-// CITY.treeDims：範圍 [x0, z0, x1, z1] 內的樹葉色壓暗到 dim，沒設照舊（docs/技術規範.md 第 9 節第 175 條「第三輪：樹」）。
 const regionDim = (x, z) => (CITY.treeDims ?? []).find(({ rect: [x0, z0, x1, z1] }) => x > x0 && x < x1 && z > z0 && z < z1)?.dim;
 const shadeOf = (dim) => (dim ? { dim } : {});
 
-// 見 docs/技術規範.md 第 9 節第 186 條「樓前的樹」：campusTrees 標 free 的樹是照照片指定位置，可以種在步道、車道圖層與 bare 草地上；沒標照舊濾掉。
-// 見 docs/技術規範.md 第 9 節第 164 條「第三輪」：campusTrees 設 boxed 的樹種在擋人的花台裡，不做「在建物內」的排除；沒設照舊。
 function treePlacements(plan, probe) {
   const [small, large] = FURNITURE.treeScale;
   const famous = CITY.featureTrees ?? [];
@@ -135,7 +125,6 @@ function treePlacements(plan, probe) {
     .filter(({ x, z, free, boxed }) => (boxed || !probe.inBuilding(x, z)) && (free || (!probe.inCarriageway(x, z) && !inBare(x, z))) && !probe.inWater(x, z) && !inPond(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
 
-// 見 docs/技術規範.md 第 9 節第 199 條「樹的方向」：CITY.treeSeedShifts 從第 from 棵起把序號加上 add，圖資樹增減時後面每棵樹的大小與方向不變；沒設照舊。
 const seedOf = (order) => (CITY.treeSeedShifts ?? []).reduce((sum, { from, add }) => (order >= from ? sum + add : sum), order);
 
 const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });
@@ -171,11 +160,8 @@ function polesAlong(road, index, probe) {
 
 const poleFree = (x, z) => (CITY.poleFree ?? []).some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 
-// CITY.poleShoulder：沒有人行道的路，電桿立在車道邊線外這麼多公尺（山路的電桿在路肩上，不在白線上；見 docs/技術規範.md 第 9 節第 106 條）；沒設定照舊往路內縮 POLES.inset。
-// CITY.poleRoads：只在這些路名立電桿；CITY.poleSides：指定某條路的電桿在哪一側（見 docs/技術規範.md 第 9 節第 103 條）；沒設定就照舊。
 const poleRoad = (road) => POLES.classes.includes(road.class) && (!CITY.poleRoads || CITY.poleRoads.includes(road.name));
 
-// CITY.poleLines：見 docs/技術規範.md 第 9 節第 222 條「電線桿」：這條路的電桿一根一根列（照片看得到位置），slots 是這一排多掛的電線；沒設定照舊。
 function linePoles({ points, slots }) {
   return points.map(([x, z], index) => {
     const [from, to] = index > 0 ? [points[index - 1], points[index]] : [points[0], points[1]];
@@ -192,9 +178,7 @@ function polePlacements(plan, probe) {
   return { poles: runs.flat(), wires };
 }
 
-// CITY.manholeShare：山上車道人孔蓋比市區稀，只留這個比例（見 docs/技術規範.md 第 9 節第 96 條）；沒設定全留。
 const keepManhole = (key) => CITY.manholeShare === undefined || hash(key, 13) < CITY.manholeShare;
-// CITY.manholeSkip：這些範圍（例如墊高的石板廣場）裡不放人孔蓋，免得被蓋住（見 docs/技術規範.md 第 9 節第 98 條）；沒設定照舊。
 const manholeSkipped = (x, z) => (CITY.manholeSkip ?? []).some((ring) => insideRing(x, z, ring));
 
 function manholePlacements(plan, probe) {
@@ -220,7 +204,6 @@ function offFootways(placements, radius, probe) {
     .filter((item) => item && !probe.inBuilding(item.x, item.z) && !probe.inCarriageway(item.x, item.z) && !probe.inWater(item.x, item.z));
 }
 
-// 見 docs/技術規範.md 第 9 節第 156 條「鏡頭避樹幹」：樹幹障礙物多標 trunk，給 CITY.cameraTrunks 的鏡頭避讓用；碰撞不變。
 const TRUNK_KINDS = Object.freeze(["trees", "grandTrees"]);
 const asObstacles = (placements, radius, kind) => placements.map(({ x, z, scale = 1, look }) => ({ x, z, radius: (CITY.trunkReach?.[look?.kit] ?? radius) * scale, ...(TRUNK_KINDS.includes(kind) ? { trunk: true } : {}) }));
 

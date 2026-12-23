@@ -28,7 +28,6 @@ const shaded = (color) => paintKey(((((color >> 16) & 255) * STANDS.shade) << 16
 const sideWall = (material, x, [frontHeight, backHeight], depth) =>
   metricGrid(material, [[[x, 0, 0], [x, 0, depth]], [[x, frontHeight, 0], [x, backHeight, depth]]], [Math.sign(x), 0, 0]);
 
-// 見 docs/技術規範.md 第 9 節第 198 條「看台」。
 const campus = (spec) => [...standFront(), ...standSeats(), ...standRoof(spec.title)];
 
 function countyWing(spec, style, side) {
@@ -99,13 +98,11 @@ function terrace(spec) {
   return steps(paintKey(spec.color), { length: spec.length, rows: spec.rows, riser, base: 0, tread }, 0);
 }
 
-// 彎道看台背牆與兩端封板：規則見 docs/技術規範.md 第 9 節第 143 條。
 function arcShell(arc, at) {
   const { tread, riser } = STANDS.terrace;
   const outer = arc.inner + arc.rows * tread;
   const height = arc.rows * riser;
   const color = shaded(arc.color);
-  // 見 docs/技術規範.md 第 9 節第 160 條：arc.back 指定背牆材質（D14、D15 從路上看到的是水泥背牆）；沒設照舊用座位色。
   const wall = arc.back ?? color;
   const back = arc.stations.slice(1).map((to, index) => {
     const from = arc.stations[index];

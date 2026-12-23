@@ -126,7 +126,6 @@ function gableRidge(building) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 142 條「第一招待所」：pitch.hip 為真時屋脊沿長軸、兩端各收進半個進深（四坡頂）；沒設照舊。
 function hipRidge(building) {
   const axis = ridgeAxis(building);
   const [cx, cz] = building.center;
@@ -156,7 +155,6 @@ function wallQuad(buffers, { a, b, length, normal, from = 0 }, [low, high, highB
 }
 
 
-// 見 docs/技術規範.md 第 9 節第 93 條：有自己樓高的棟，牆在一樓的換算折點切開，換算後貼圖座標仍是直線。
 function wallBands(building, from, top) {
   const cuts = building.storeys ? groundKnots(building.storeys).map(([at]) => at).filter((at) => at > from && at < top) : [];
   const marks = [from, ...cuts, top];
@@ -220,7 +218,6 @@ function faceNormal([a, b, , d], outward) {
   return cross.map((value) => (value * sign) / length);
 }
 
-// pitchedRoof.overhang：屋面順著坡度往外伸出屋簷（上面屋面、下面簷底），沒設定照舊；見 docs/技術規範.md 第 9 節第 135 條。
 function pushEave(puts, [a, b, innerB, innerA], normal, facing, overhang) {
   const run = Math.abs((innerA[0] - a[0]) * normal[0] + (innerA[2] - a[2]) * normal[1]);
   if (run === 0) return;
@@ -368,7 +365,6 @@ export function buildBuildings(buildings, materials, roofs) {
   });
   const group = new THREE.Group();
   const wallTiles = CITY.wallTileTiers.includes(QUALITY.id);
-  // 見 docs/技術規範.md 第 9 節第 70 條「8.」、第 155 條「起點繪製」（CITY.wallTileSize）。
   const wallTile = QUALITY.id === "low" ? CITY.lowWallTileSize : (CITY.wallTileSize ?? CITY.tileSize);
   byWall.forEach((buffers, wall) => group.add(wallTiles ? splitIntoTiles(toMesh(buffers, materials[wall]), wallTile) : toMesh(buffers, materials[wall])));
   tiledMeshes(tiled, roofs).forEach((mesh) => group.add(mesh));

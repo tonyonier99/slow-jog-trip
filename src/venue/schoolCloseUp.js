@@ -4,7 +4,6 @@ import { SCHOOL_FACADES } from "./schoolFacadeConfig.js";
 import { columnStations, frameOf, spot } from "./schoolFacade.js";
 import { paintMesh } from "./schoolPaint.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 119、122 條：校舍走廊近看材質（洗石子柱腳與地坪、台階、油漆牆裙、樓板水痕），每條走廊一組、近處才畫。
 
 const along = (frame, o, y, size, material) => beam(material, spot(frame, 0, o, y), spot(frame, frame.length, o, y), size);
 
@@ -47,7 +46,6 @@ function fasciaPieces(frame, spec, c, { fascia }, storey) {
   return Array.from({ length: spec.levels }, (_, level) => along(frame, c.depth + fascia.proud, (level + 1) * storey - fascia.lip / 2, [fascia.thick, c.slab + fascia.lip], "stain"));
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 127、129 條（樓梯間）。
 const hasStairs = (frame, c, stair) => Boolean(stair) && frame.length >= c.every * 2;
 const stairEnd = (frame, mirror) => (u) => (mirror ? frame.length - u : u);
 

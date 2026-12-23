@@ -18,7 +18,6 @@ export function namedLookOf(building, center) {
   return (CITY.looks ?? []).find((look) => byName(look, building.name) || byUse(look, building) || byPlace(look, center)) ?? null;
 }
 
-// 見 docs/技術規範.md 第 9 節第 185 條：具名外觀設 drawnLevels 時，外框的牆與近看細節只畫到這幾層（上面由專屬模型畫），倒影照舊讀 levels；沒設照舊。
 export const asDrawn = (building) => (building.named?.drawnLevels ? { ...building, levels: building.named.drawnLevels } : building);
 
 const longEdges = (building) => building.edges.filter((edge) => edge.length >= DRESS.band.minEdge);

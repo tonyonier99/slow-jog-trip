@@ -12,7 +12,6 @@ import { QUALITY, thinned } from "../quality.js";
 import { ATHLETES, HITS } from "./venueConfig.js";
 import { CITY } from "../city/cityConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 134 條（CITY.athleteThinKeep：遠處每幾位留一位；沒設照 ATHLETES.cull.thinKeep）。
 const THIN_KEEP = CITY.athleteThinKeep ?? ATHLETES.cull.thinKeep;
 
 const between = ([low, high], roll) => low + (high - low) * roll;

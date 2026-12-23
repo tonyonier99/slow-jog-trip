@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 75 條：牌面只寫字（直書由右到左、橫書由上到下），底色與框線照街景；不畫徽章與商標。
 import * as THREE from "three";
 
 const css = (hex) => `#${hex.toString(16).padStart(6, "0")}`;
@@ -38,7 +37,6 @@ function drawColumns(context, columns, rect, look) {
   });
 }
 
-// 三角牌：牌面幾何是外接圓內的正三角形（尖朝上），這裡照同一個外接圓畫，見 docs/技術規範.md 第 9 節第 137 條。
 function triangle(context, cell, radius) {
   const [cx, cy] = [cell.x + cell.w / 2, cell.y + cell.h / 2];
   [0, 1, 2].forEach((k) => context.lineTo(cx + radius * Math.cos(-Math.PI / 2 + (k * Math.PI * 2) / 3), cy + radius * Math.sin(-Math.PI / 2 + (k * Math.PI * 2) / 3)));

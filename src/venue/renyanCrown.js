@@ -4,7 +4,6 @@ import { SKIN_KEYS as SKIN } from "./landmarkSkinConfig.js";
 import { SIDES, gable, gableRoof, pane, range, slab, spots } from "./renyanKit.js";
 import { southCrownFace } from "./renyanSouth.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 175 條「第三輪：屋頂兩座小屋」：B81 南北各一座紅色兩坡頂小屋，南邊那座高（B73 看到的鐘樓）。
 const C = RENYAN.crown;
 
 function house({ width, front, deep, eave, ridge }, from) {

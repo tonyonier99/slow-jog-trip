@@ -1,6 +1,5 @@
 import * as THREE from "three";
 
-// 規則見 docs/技術規範.md 第 9 節第 103 條：植物套件的樹幹是一片片扁平的減面碎片，這裡把每一大塊換成沿主軸走的圓管，碎枝片丟掉。
 function rootOf(parent, start) {
   let node = start;
   while (parent[node] !== node) node = parent[node];
@@ -58,7 +57,6 @@ function nearestOn(paths, point) {
   }, { distance: Infinity });
 }
 
-// 見 docs/技術規範.md 第 9 節第 103 條「樹腳落地」：主幹起點壓到這塊碎片最低的頂點，不停在第一段的平均高度。
 function footed({ mids, low }) {
   const [foot, ...rest] = mids;
   return [new THREE.Vector3(foot.x, Math.min(foot.y, low), foot.z), ...rest];

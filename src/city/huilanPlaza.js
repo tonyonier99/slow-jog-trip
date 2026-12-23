@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（洄瀾橋東端：紅磚廣場、橘色仿木欄杆、移民史館看板、移民廊道欄杆與路燈）。
 import * as THREE from "three";
 import { injectAfter } from "../shaderInject.js";
 import { createDetailBuffers, detailMesh, pushSolidBox } from "./detailBuffers.js";

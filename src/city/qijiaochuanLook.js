@@ -1,6 +1,5 @@
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 44 條（七腳川溪第二輪：護岸、步道、草地、農地、植物、夜晚）、第 46 條（第三輪：礫石灘、農地、草叢、護岸、橋、遠景、房屋近看）、第 48 條（第四輪：洄瀾橋東端、房屋、農路水溝、遠景聚落、夜間）與第 52 條（整條溪分段載入）。
 
 export const BANK_WEAR = Object.freeze({
   panel: 6,

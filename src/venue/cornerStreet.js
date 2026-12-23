@@ -3,7 +3,6 @@ import { beam, box, disc, piece, posed, post } from "../city/landmarkParts.js";
 import { FINE } from "./cornerKit.js";
 import { BIKE, BLOCKS, CONE, CONES, COVERS, RAIL, SIGN_STAND, STREET_LAMP, WALK_LEVEL } from "./cornerStreetConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 225 條「街角小物」。
 
 function hoop(look, radius, thick, [x, y, z], sides) {
   return piece(look, new THREE.TorusGeometry(radius, thick, 5, sides).translate(x, y, z));

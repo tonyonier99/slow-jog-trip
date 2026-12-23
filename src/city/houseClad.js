@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 211 條（一般街屋外牆：磁磚立面與側背牆）。
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 import { HOUSE_CLAD as C } from "./houseCladConfig.js";
@@ -8,7 +7,6 @@ import { NEAR } from "./nearSurfaceConfig.js";
 import { hash } from "./planMath.js";
 
 const f = (value) => Number(value).toFixed(4);
-// 見 docs/技術規範.md 第 9 節第 214 條「房子外牆色」（CITY.houseClad.deepen：外牆色乘上這個倍率，強日光下才看得出米、褐、灰的差別；沒設照舊）。
 const DEEPEN = CITY.houseClad?.deepen ?? 1;
 const deep = (hex) => (DEEPEN === 1 ? hex : [16, 8, 0].reduce((sum, shift) => sum + (Math.round(((hex >> shift) & 255) * DEEPEN) << shift), 0));
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
@@ -16,7 +14,6 @@ const array = (type, name, items) => `const ${type} ${name}[${items.length}] = $
 const TOTAL = C.fronts.reduce((sum, { share }) => sum + share, 0);
 const ON = Boolean(CITY.houseClad);
 
-// 每面牆的外牆代碼：0 照舊、1 起是 C.fronts 的第幾種、最後一碼是側背牆。
 export const CLAD_CODE = 256;
 const SIDE = C.fronts.length + 1;
 const DRAWN = C.fronts.filter(({ share }) => share > 0).length;
@@ -108,7 +105,6 @@ const TIN = METAL_SCANNED ? `
 const SOILED = `diffuseColor.rgb = cladTone * mix(1.0, clamp(cladSoil, 0.5, 1.4), ${f(C.soil.share)});`;
 const SOIL = `float cladSoil = dot(diffuseColor.rgb / max(vColor.rgb * diffuse, vec3(0.001)), vec3(0.3333)) / ${f(C.soil.mean)};`;
 
-// 騎樓的柱子與頂板：柱子貼跟正面同一種磚，頂板是抹平的水泥漆。
 export const CLAD_TRIM = ON
   ? `
 if (vFacade.x <= 0.0 && vFacade.y > -0.5 && vWindow.z > ${f(CLAD_CODE - 0.5)}) {
@@ -125,7 +121,6 @@ if (vFacade.x <= 0.0 && vFacade.y > -0.5 && vWindow.z > ${f(CLAD_CODE - 0.5)}) {
 `
   : "";
 
-// 排在 ROW_UNIT 後面：整面換成磁磚或抹水泥的底色，後面的雨痕、髒污照常疊上去。
 export const CLAD_WALL = ON
   ? `
 float cladCode = floor(vWindow.z / ${f(CLAD_CODE)} + 0.001);

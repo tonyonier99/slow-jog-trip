@@ -1,4 +1,3 @@
-// 摩斯門的方磚與店面玻璃；尺寸從 A21、A17、A18 反推，見 docs/技術規範.md 第 9 節第 224 條「磚與玻璃」。
 const spec = (value) => Object.freeze(value);
 const pair = (a, b) => Object.freeze([a, b]);
 const tones = (...items) => Object.freeze(items.map(Object.freeze));

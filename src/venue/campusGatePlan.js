@@ -3,7 +3,6 @@ import { BOLLARD, BOOTH_STYLES, CAMPUS_GATES, GATE_STOPS, GUARD_DRUM, PYLON, SIT
 import { groundGlows, groundObstacles, groundPads, groundSolids, hedgeRuns } from "./campusGroundsPlan.js";
 import { schoolObstacles, schoolSolids } from "./schoolFrontPlan.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 35、37 條。
 const NONE = Object.freeze({ replaces: Object.freeze([]), noInfill: Object.freeze([]), palms: null, sites: Object.freeze([]) });
 const INFILL_USE = "infill";
 

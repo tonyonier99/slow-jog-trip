@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 77 條（被整棟擋住就不畫）；第 128 條：場地設定 screenHalls 列的校舍也算擋住，沒設照舊。
 const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
 
 function crossingAt(a, b, c, d) {
@@ -18,7 +17,6 @@ const boundsOf = (ring) => {
   return Object.freeze({ minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) });
 };
 
-// 視線的包圍框碰不到樓的包圍框，就不可能穿過這棟樓，不必逐邊算（第 195 條）。
 const apart = ([ax, az], [bx, bz], { minX, maxX, minZ, maxZ }) =>
   Math.max(ax, bx) < minX || Math.min(ax, bx) > maxX || Math.max(az, bz) < minZ || Math.min(az, bz) > maxZ;
 

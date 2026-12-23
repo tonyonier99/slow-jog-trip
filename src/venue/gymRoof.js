@@ -2,7 +2,6 @@ import { metricGrid } from "../city/landmarkParts.js";
 import { GYM_LOOKS, GYM_ROOF } from "./gymHallConfig.js";
 import { bar, lerp, range } from "./gymSkin.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 192 條「屋頂」。
 export function roofHeight(x) {
   const { x: middle, y, drop, half } = GYM_ROOF.crown;
   return y - drop * ((x - middle) / half) ** 2;

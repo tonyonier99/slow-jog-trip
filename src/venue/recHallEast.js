@@ -2,7 +2,6 @@ import { beam, box } from "../city/landmarkParts.js";
 import { R, SKIN, bars, facePoint, faceBox, rows, spans, steps } from "./recHallKit.js";
 import { upperWall } from "./recHallFaces.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「育樂館專屬建模」（東面、三層南段、西側戶外梯）。
 const [WIDE] = R.size;
 const shifted = (t, back) => [back + t[0], back + t[1]];
 

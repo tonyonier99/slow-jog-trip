@@ -1,24 +1,17 @@
-// 規則見 docs/技術規範.md 第 9 節第 141 條（193 縣道牆：波浪座椅牆＋碎石馬賽克、斜亂石、素水泥牆、牆頂草帶、鍍鋅管活動欄杆、椰子樹穴）。
 import { QUALITY } from "../quality.js";
 
-// 見 docs/技術規範.md 第 9 節第 214 條「草地、矮牆、路樹」（東北端多接 25 公尺，流暢畫質不接）。
 export const ROAD_WALL_GROWN = QUALITY.id === "low" ? 0 : 25;
 const look = (tint, roughness, metalness = 0) => Object.freeze({ tint, roughness, metalness });
 const textured = (texture, tint, meters, roughness = 0.9) => Object.freeze({ texture, tint, meters, roughness });
 
-// 見 docs/技術規範.md 第 9 節第 157 條「193 縣道外牆」。
 export const ROAD_WALL_LOOKS = Object.freeze({
-  // 亂石色與鐵管欄色見第 173 條（wall_close、D10、D13：石塊偏深、鐵管欄是舊的鍍鋅灰褐，不是亮白）。
-  // 卵石帶與座椅牆見第 197 條：石塊直徑約 0.15～0.3 公尺；座椅牆是另外抹的淺灰水泥，不用牆身會長青苔的那組材質（下緣會黑成一條）。
   riverRubble: textured("cobblestone_floor_08", 0xb9a47f, 2.3),
   seatPlaster: Object.freeze({ ...textured("brushed_concrete", 0xf2ebe0, 3.2, 0.92), gain: 3.5 }),
   wallPlaster: Object.freeze({ ...textured("brushed_concrete", 0xd3cdbb, 4.1, 0.95), gain: 2.4 }),
-  // 第 173 條：場內草坡斜面用凹凸貼圖會在逆光面亮成一片碎點，所以這組草不用凹凸。
   wallGrass: Object.freeze({ ...textured("grass_004", 0x7f9559, 1.6, 1), flat: true }),
   galv: look(0x8f8b80, 0.55, 0.45),
 });
 
-// 見 docs/技術規範.md 第 9 節第 173 條「193 縣道外牆沿線變化」：[離東北端公尺, 高]；東北段（D13、D14）只比座椅高一點、沒有亂石，中段（D11、D12）往西南升高，wall_wide 以西是全高亂石牆。
 const WALL_PROFILE = Object.freeze([[0, 0.85], [68 + ROAD_WALL_GROWN, 0.95], [88 + ROAD_WALL_GROWN, 1.5]].map((point) => Object.freeze(point)));
 const RUBBLE_PROFILE = Object.freeze([[0, 0], [76 + ROAD_WALL_GROWN, 0], [90 + ROAD_WALL_GROWN, 1.08]].map((point) => Object.freeze(point)));
 
@@ -32,10 +25,8 @@ export const ROAD_WALL = Object.freeze({
   grass: Object.freeze({ width: 0.42, thick: 0.02, material: "wallGrass" }),
   rubble: Object.freeze({ profile: RUBBLE_PROFILE, batter: 0.45, material: "riverRubble" }),
   berm: Object.freeze({ width: 1.2, below: 0.04, material: "wallGrass", stop: 0.35 }),
-  // 見 docs/技術規範.md 第 9 節第 176 條「水泥帶暗縫」（wall_close：水泥帶約每 3.6 公尺一道深色直縫，間距推測）。
   joints: Object.freeze({ every: 3.6, width: 0.035, proud: 0.004, material: "archDark" }),
   seat: Object.freeze({
-    // 尺寸見 docs/技術規範.md 第 9 節第 197 條「193 縣道座椅牆」：每 4.6 公尺一個緩波、波峰正對一片馬賽克，五個波一段。
     material: "seatPlaster",
     back: 1.0,
     depth: 0.35,
@@ -52,7 +43,6 @@ export const ROAD_WALL = Object.freeze({
   pit: Object.freeze({ reach: 4 }),
 });
 
-// 規則見 docs/技術規範.md 第 9 節第 9 條例外與第 141 條（碎石馬賽克花朵圖）；第 157 條「193 縣道外牆」。
 export const SEAT_MOSAIC = Object.freeze({
   pixels: Object.freeze([1024, 128]),
   margin: 5,
@@ -85,7 +75,6 @@ export const SEAT_MOSAIC = Object.freeze({
   anisotropy: 8,
 });
 
-// 見 docs/技術規範.md 第 9 節第 197 條：193 縣道這一段的馬賽克比校舍段寬扁比不同（2.3×0.42 公尺），白底兩端是圓角不是尖橢圓、花比較小而分開。
 export const ROAD_MOSAIC = Object.freeze({
   ...SEAT_MOSAIC,
   pixels: Object.freeze([1024, 188]),

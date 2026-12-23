@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 187 條：忠勤樓南面主體、柱廊、平台台階；數字在 zhongqinConfig.js。
 import { ZQ, ZQ_COLORS } from "./zhongqinConfig.js";
 import { box, cross, faceOf, group, officeWindow, onFace, pair, pane, parapet, sloped, wallWith } from "./zhongqinParts.js";
 

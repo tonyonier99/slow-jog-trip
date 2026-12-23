@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 48 條（洄瀾橋東端：紅磚廣場、橘色仿木欄杆、移民廊道步道欄杆與路燈）。
 import { CITY } from "./cityConfig.js";
 import { distanceToSegment, insideRing, openRing } from "./planMath.js";
 import { CORRIDOR, MUSEUM, PLAZA } from "./qijiaochuanLook.js";

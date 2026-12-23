@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 215 條「柏油路面」。
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
@@ -77,7 +76,6 @@ const TAR = `
     diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(R.tar.color)}, scanTar * ${f(R.tar.depth)} * near);
   }`;
 
-// CITY.calmLanes 的範圍（校內路面平整）不畫裂縫與灌縫膠。
 const calmRect = CITY.calmLanes?.rect;
 const CALM = calmRect ? `near *= 1.0 - step(${f(calmRect[0])}, wp.x) * step(${f(calmRect[1])}, wp.y) * step(wp.x, ${f(calmRect[2])}) * step(wp.y, ${f(calmRect[3])});` : "";
 
@@ -92,7 +90,6 @@ const BODY = `
 
 const M = R.manhole;
 const T = R.trench;
-// aAcross.y 為負是人孔蓋四周那塊：x 與 -(y + 10) 是離中心的公尺數。
 const ALONG = `
 if (vAcross.y > 0.5) {
   vec2 id = floor(vWearPos.xz / ${f(T.cell)});
@@ -123,7 +120,6 @@ function patched(shader, wear) {
 
 const files = (textures) => textures.files(R.files[QUALITY.id]);
 
-// 換掉柏油的貼圖；沒設 CITY.roadScan 的地點原樣回傳。要接在 wornGround 裡（用它的 vWearPos 與雜訊）。
 export function withRoadScan(material, textures) {
   if (!CITY.roadScan) return material;
   const scanned = ROAD_SCANNED ? extendShader(material, "road-scan", (shader) => patched(shader, textures.tiled(R.wear))) : extendShader(material, "road-scan-lite", () => {});
@@ -136,13 +132,11 @@ const withRoadDigs = (material) => extendShader(material, "road-digs", (shader) 
   shader.fragmentShader = injectAfter(shader.fragmentShader, "#include <color_fragment>", ALONG);
 });
 
-// 車道用：柏油加上順著路走的補丁（要有 CITY.roadTracks 給的 aAcross）。
 export const scannedRoad = (material, textures) => {
   const scanned = withRoadScan(material, textures);
   return ROAD_SCANNED && CITY.roadTracks ? withRoadDigs(scanned) : scanned;
 };
 
-// 人孔蓋四周的方塊，跟車道排在同一個網格裡。
 export function manholePads(strip, spots) {
   const { half, lift } = M;
   spots.forEach(({ x, z, yaw }) => {

@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 218 條「三級」：近（完整枝幹＋彎葉卡）、中（併成一塊的簡化版）、影子（同一塊簡化版）；更遠是貼片。
 import * as THREE from "three";
 import { spotsOf } from "./instances.js";
 import { INSTANCES } from "./cityConfig.js";

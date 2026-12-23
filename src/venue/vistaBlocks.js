@@ -1,7 +1,6 @@
 import { hash } from "../city/planMath.js";
 import { VISTAS } from "./vistaConfig.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 86、91 條。
 const between = ([low, high], share) => low + (high - low) * share;
 const DEFAULT_LEAN = 1.6;
 const FRINGE_USE = "fringe";
@@ -15,7 +14,6 @@ export function blockOf(ring, city, index, width) {
   return [...boxes, { size: [width * shrink, ring.depth * shrink], span: [levels * city.levelHeight, rise], inset: (ring.depth * (1 - shrink)) / 2 }];
 }
 
-// 缺口可以寫成 [位置, 每往外一公尺偏幾公尺]，斜的路穿過去才不會撞進房子。
 const gapOf = (cut, { cut: half, offset, depth }) => {
   const [at, slant] = Array.isArray(cut) ? cut : [cut, 0];
   const [middle, reach] = [at + slant * (offset + depth / 2), half + (Math.abs(slant) * depth) / 2];

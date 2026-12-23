@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { CITY } from "./cityConfig.js";
 
-// 見 docs/技術規範.md 第 9 節第 107 條「立面逐窗變化」：城市設了 facadeLook.vary 才產生下面的片段；沒設全部是空字串，著色器跟原本一字不差。
 const V = CITY.facadeLook?.vary;
 const f = (value) => value.toFixed(3);
 const vec3Of = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
@@ -11,7 +10,6 @@ const FAR = V ? `smoothstep(${f(V.far[0])}, ${f(V.far[1])}, length(vRoomRay))` :
 
 export const VARY_KEY = V ? `-vary${V.keepShade ? "-keep" : ""}` : "";
 
-// 見 docs/技術規範.md 第 9 節第 110 條「遠看立面糊成灰格的原因」：壓亮度（albedoKnee／albedoCap）原本拿「已經畫上陰影的顏色」算，陰影被壓掉；keepShade 改拿畫陰影之前的底色算壓縮比例，整面乘同一個比例，陰影、窗與牆的明暗差留下來。albedo 換掉這個城市的壓縮門檻。沒設照舊。
 export const VARY_BASE = V?.keepShade ? "vec3 facadeBase = diffuseColor.rgb;" : "";
 export const VARY_LUMA_OF = V?.keepShade ? "facadeBase" : "diffuseColor.rgb";
 export const VARY_ALBEDO = V?.albedo ?? null;

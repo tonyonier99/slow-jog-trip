@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 84、87 條：有 CITY.hillAsphalt 的地點（目前只有 meilunshan），窄路（山上小路）比寬路（新興路）更舊：灰化、龜裂、路緣崩邊、落葉、青苔、樹下水漬。要先有 CITY.roadTracks（讀 vAcross）。
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { v3 } from "./hillWeather.js";
 import { QUALITY } from "../quality.js";
@@ -7,7 +6,6 @@ import { CITY } from "./cityConfig.js";
 
 const f = (value) => value.toFixed(4);
 
-// spec.dark：見 docs/技術規範.md 第 9 節第 174 條「第四輪」；沒設不產生程式碼。
 function darkGlsl(D) {
   if (!D) return "";
   const zones = D.zones.map(({ at, radius }) => `darkZone = max(darkZone, 1.0 - smoothstep(${f(radius - D.blend)}, ${f(radius)}, length(vWearPos.xz - vec2(${f(at[0])}, ${f(at[1])}))));`).join("\n  ");
@@ -30,10 +28,8 @@ float hillCells(vec2 p) { vec2 i = floor(p); vec2 u = fract(p); float near = 9.0
   return sqrt(next) - sqrt(near); }
 `;
 
-// spec.clear：見 docs/技術規範.md 第 9 節第 87 條。
 const clearGlsl = (H) => (H.clear ?? []).map(({ at, radius }) => `clearOut *= smoothstep(${f(radius - 2)}, ${f(radius)}, length(hp - vec2(${f(at[0])}, ${f(at[1])})));`).join("\n  ");
 
-// H.sealed：灌了瀝青的裂縫（黑亮細線，網狀一片一片＋沿路縱向一道），H.patches：補過的長方形補丁（顏色較新、邊緣一圈接縫）；見 docs/技術規範.md 第 9 節第 116 條。沒設定不產生程式碼。
 function sealedGlsl(S) {
   if (!S) return "";
   return `

@@ -1,4 +1,3 @@
-// 地面高低的粗格範圍（每格存最低、最高），給畫面裁切估「這個物件周圍地面抬多少」用；見 docs/技術規範.md 第 9 節第 116 條。
 export function coarseSpan(field, size) {
   const per = Math.max(1, Math.round(size / field.cell));
   const columns = Math.ceil(field.columns / per);
@@ -19,7 +18,6 @@ export function coarseSpan(field, size) {
 
 const clampIndex = (value, count) => Math.min(count - 1, Math.max(0, value));
 
-// 圓心 (x, z)、半徑 radius 涵蓋的粗格裡地面的最低與最高；涵蓋超過 most 格時回傳 null（大物件照舊用保守估法）。
 export function spanAround(span, x, z, radius, most) {
   const cells = (from, to, origin, count) => [clampIndex(Math.floor((from - origin) / span.size), count), clampIndex(Math.floor((to - origin) / span.size), count)];
   const [c0, c1] = cells(x - radius, x + radius, span.west, span.columns);

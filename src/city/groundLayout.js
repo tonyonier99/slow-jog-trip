@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 69 條（一般房子一樓的真實開口：牆面切段與細節網格用同一份配置）。
 import { CITY } from "./cityConfig.js";
 import { GROUND as G } from "./houseFrontConfig.js";
 import { HOUSE_KIT } from "./houseKitConfig.js";
@@ -22,7 +21,6 @@ function frontOf(building) {
   return (fronts.length ? fronts : building.edges).reduce((best, edge) => (edge.length > best.length ? edge : best));
 }
 
-// 流暢畫質不畫這棟的近看細節時，一樓也不開洞，不然門窗會變成看得穿的空洞。
 const drawnPlain = (building) => QUALITY.id !== "high" && building.named?.lowDetail === false;
 
 function eligible(building, edge) {

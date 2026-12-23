@@ -5,7 +5,6 @@ import { SCHOOL_FACADES } from "./schoolFacadeConfig.js";
 import { frameOf, spot } from "./schoolFrame.js";
 import { QUALITY } from "../quality.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 103 條：SCHOOL_FACADES 沒列這個場地就什麼都不畫。
 export const LETTER_FONT ='"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif';
 
 export { frameOf, spot };
@@ -21,7 +20,6 @@ function floorPieces(frame, y, c, topFloor) {
   return [slab, wall, rail, bars];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 141 條（走廊設了 parapet 就換成那個矮牆高，上面是欄杆；沒設照舊）。
 function corridorPieces(spec, facades) {
   const c = spec.parapet === undefined ? facades.corridor : { ...facades.corridor, parapet: spec.parapet };
   const frame = frameOf(spec);
@@ -41,7 +39,6 @@ export const columnStations = (frame, c) => {
   return Array.from({ length: count }, (_, k) => (frame.length * k) / (count - 1));
 };
 
-// 規則見 docs/技術規範.md 第 9 節第 119 條（走廊柱旁的落水管）。
 function pipePieces(spec, facades) {
   const { corridor: c, pipes, storey } = facades;
   const frame = frameOf(spec);
@@ -52,7 +49,6 @@ function pipePieces(spec, facades) {
   });
 }
 
-// 見 docs/技術規範.md 第 9 節第 152 條（open：貼著較高鄰棟牆面的那幾邊不立欄杆；沒設定照舊整圈）。
 function roofRailPieces({ ring, levels, height, every, post: thick, open = [] }, storey) {
   const y = levels * storey;
   return ring.flatMap((a, k) => {
@@ -77,7 +73,6 @@ function stairHousePieces({ at, size, yaw, levels }, storey) {
   return [piece("wallGrey", geometry)];
 }
 
-// 規則見 docs/技術規範.md 第 9 節第 146 條（綜合大樓頂樓退縮：屋頂上再一層往內退的量體、兩長面一排小方窗、頂上深色壓簷）。
 function penthousePieces({ at, size, yaw, levels, paint, coping, windows }, storey) {
   const [wide, tall, deep] = size;
   const columns = Math.max(1, Math.floor(wide / windows.every));

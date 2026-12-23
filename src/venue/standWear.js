@@ -2,7 +2,6 @@ import { glsl, glslVec3 } from "./groundFrame.js";
 import { CAST_CONCRETE, SEAT_MARKS } from "./fieldWearConfig.js";
 import { WEATHER } from "./weatherConfig.js";
 
-// 出處：docs/技術規範.md 第 9 節第 38 條（看台與司令台）。
 const { panel, ties, damp, moss, tide } = CAST_CONCRETE;
 const [PANEL_X, PANEL_Y] = panel.size;
 

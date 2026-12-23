@@ -12,7 +12,6 @@ import { pushStall } from "./nightMarketStalls.js";
 import { createSignGlowMaterial } from "./signGlow.js";
 import { distanceToSegment } from "./planMath.js";
 
-// 規則見 docs/技術規範.md 第 9 節第 60、201 條（逢甲夜市街景）。
 const OPEN_FROM = 0.5;
 
 const createParts = (signs) => ({ body: createDetailBuffers(), glow: createDetailBuffers(), ...createSignParts(signs) });

@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { metricGrid, piece } from "../city/landmarkParts.js";
 import { R } from "./recHallKit.js";
 
-// 見 docs/技術規範.md 第 9 節第 177 條「第三輪」：東側氣根榕粗壯、一條條的樹幹。
 const { profile, sides, folds, turn, limb } = R.roots;
 const CIRCLE = Math.PI * 2;
 

@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { beam, box, disc, piece, posed } from "../city/landmarkParts.js";
 import { metricPlane } from "./chainLink.js";
 
-// 逢甲外圈圍牆的單段零件（牆身、柱、鐵欄、斜面牆墩）。規則見 docs/技術規範.md 第 9 節第 168 條。
 const lengthOf = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const yawOf = ([a, b]) => Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
 const lerp = ([a, b], share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
@@ -63,7 +62,6 @@ export function postParts(segment, style, normal) {
   return postSpots(segment, style.post.every).flatMap((spot) => postAt(spot, yaw, normal, style.post));
 }
 
-// 斜面牆墩：每格一塊，街道那一面從底深 foot 斜到頂深 top，靠校內那面是直的。
 function batterGeometry({ height, foot, top }, width) {
   const outline = new THREE.Shape([new THREE.Vector2(-top / 2, 0), new THREE.Vector2(foot - top / 2, 0), new THREE.Vector2(top / 2, height), new THREE.Vector2(-top / 2, height)]);
   return new THREE.ExtrudeGeometry(outline, { depth: width, bevelEnabled: false }).translate(0, 0, -width / 2);

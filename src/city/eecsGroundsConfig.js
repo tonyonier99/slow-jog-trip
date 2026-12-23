@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 186 條「樓前」：資電館四周的樹、綠籬、草地、斑馬線（世界座標，位置由 B07、B08、B09、A48 的像素方向換算）。
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
@@ -29,7 +28,6 @@ export const EECS_GROUNDS = Object.freeze({
     { free: true, at: at(86.4, 214.5), kit: "banyan", scale: 1.9, dim: 0.62 },
     { free: true, at: at(23.2, 215.6), kit: "banyan", scale: 1.8, dim: 0.62 },
   ),
-  // 圖資公園自動種的與第 113 條補的榕樹，B09（2025）、B78（2026）這一段是空草坪。
   treeSkip: list(...[[33.9, 217.9], [38.4, 213.4], [45.5, 215], [57.5, 215.5], [60.5, 216.3], [69.6, 220.7], [72, 213.6], [78.1, 220.7]].map((spot) => ({ at: Object.freeze(spot), radius: 1 }))),
   lawns: list(
     { name: "資電南面草帶", ring: ring([-4, 196.4], [20.2, 196.1], [20.2, 201.2], [-4, 201.6]) },

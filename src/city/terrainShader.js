@@ -1,4 +1,3 @@
-// 規則見 docs/技術規範.md 第 9 節第 59 條（立體遠山的林相、空氣透視、山腰雲帶）。
 import * as THREE from "three";
 import { injectAfter as after, injectInstead as instead } from "../shaderInject.js";
 import { TERRAIN } from "./terrainConfig.js";
@@ -6,7 +5,6 @@ import { CITY } from "./cityConfig.js";
 
 const f = (value) => value.toFixed(4);
 const { ring, look, canopy, clouds } = TERRAIN;
-// 規則見 docs/技術規範.md 第 9 節第 109 條（CITY.terrainHaze 蓋過遠山的空氣色與濃度，沒設照舊）。
 const haze = { ...TERRAIN.haze, ...(CITY.terrainHaze ?? {}) };
 const linear = (hex) => new THREE.Color(hex);
 

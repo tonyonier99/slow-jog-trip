@@ -1,9 +1,7 @@
-// 規則見 docs/技術規範.md 第 9 節第 191 條：人文社會館、電子通訊館與兩棟之間的玻璃連接棟，只放數字。u、v 是館內座標（adminHallParts.js 的 placeOf），y 是實際公尺，t 是離牆面往外的距離。
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
 const f = (spec) => Object.freeze(spec);
 
-// 見第 191 條「牆色」：背光（北、西）與受光（東、南）各一組，campusSkinConfig.js 認色後換底色、磚縫與提亮。
 export const TWIN_COLORS = f({
   white: 0xdedcd7, whiteNorth: 0xe2e0db, brick: 0x8c4a40, brickNorth: 0x93504a, band: 0xb0644c, bandNorth: 0xb86a72, line: 0xe9e5dd, lineNorth: 0xece8e1,
   eave: 0xd4d5d4, eaveNorth: 0xd7d5cf, soffit: 0x9b9994, roof: 0x8d8b86, frame: 0xe6e3da, frameNorth: 0xefece3, plinth: 0x6f3733, plinthNorth: 0x773c39,
@@ -17,7 +15,6 @@ export const TWIN_COLORS = f({
   door: list(0x59656a, 0x7a8486, 0x9aa09c, 0x4b5659),
 });
 const C = TWIN_COLORS;
-// 見第 191 條「玻璃」：不套牆面顆粒的平滑面。
 export const TWIN_GLASS = Object.freeze([...new Set([...C.glass.flat(), ...C.green.flat(), ...C.small, ...C.vision, ...C.spandrel, ...C.door, C.canopy, C.canopyUnder, C.dark])]);
 const TILE = f({ size: pair(0.24, 0.07), joint: 0.004, grout: 0.84, tone: 0.05, offset: 0.5 });
 const MOSAIC = f({ size: pair(0.11, 0.11), joint: 0.003, grout: 0.92, tone: 0.025, offset: 0 });
@@ -32,7 +29,6 @@ export const TWIN_SKINS = list(
   f({ tones: list(C.eaveNorth, C.frameNorth, C.lineNorth), lift: 1.7 }),
 );
 
-// 見第 191 條「樓高」：每層 3.45，四扇窗列的窗台與窗頂相對樓層；raise 是室內地坪比廣場高出的量（真實地形北低東高，遊戲地面是平的）。
 export const TWIN = f({
   storey: 3.45, raise: 0.4, sill: 0.85, head: 2.6, lines: list(0.72, 1.55, 2.68), line: 0.07,
   eave: f({ out: 0.9, high: 1.25, gap: 0.1 }),
@@ -57,7 +53,6 @@ export const COMMS = f({
   brickRows: 3,
   slots: list(0.35, 3.8, 5.8, 9.4),
   end: "east",
-  // 每筆：[窗列（0 是一樓）, 開間]
   coolers: list(...[0, 1, 2, 4, 6, 7, 9].map((bay) => pair(3, bay)), ...[0, 1, 2, 5, 8].map((bay) => pair(2, bay)), ...[0, 1, 3, 4, 7].map((bay) => pair(4, bay)), ...[0, 2, 5, 6].map((bay) => pair(1, bay))),
   roofBox: f({ u: pair(38.6, 48.9), v: pair(9.4, 19.9), high: 1.55 }),
 });
@@ -76,14 +71,11 @@ export const HUMANITIES = f({
   end: "west",
   coolers: list(...[1, 4, 6, 7].map((bay) => pair(0, bay)), ...[0, 2, 3, 5, 8].map((bay) => pair(1, bay)), ...[1, 3, 4, 6, 7].map((bay) => pair(2, bay)), ...[0, 2, 5, 8].map((bay) => pair(3, bay))),
   roofBox: f({ u: pair(24, 37), v: pair(4.5, 9), high: 2.2 }),
-  // 見第 191 條「人文南面玻璃量體」。
   glassBlock: f({ bays: 3, pier: 0.5, rows: list(pair(0.9, 3.35), pair(4.25, 6.75), pair(7.65, 10.1)), top: 10.85, coping: 0.12, depth: 0.28, cols: list(0, 0.25, 0.75, 1), split: list(0, 0.36, 0.72, 1), bar: 0.08, shelf: 0.16 }),
 });
 
-// 見第 191 條「南面白色鋼架」：立在內凹牆前、跟兩端量體齊平。
 export const TWIN_FRAME = f({ size: 0.24, beam: pair(6.75, 7.05), inset: 0.2 });
 
-// 見第 191 條「連接棟與入口」（人文館內座標）。
 export const TWIN_LINK = f({
   u: pair(46.6, 54.45), v: pair(3.75, 17.65), top: 15.0,
   tower: f({ y: pair(4.6, 15.6), cols: 6, rows: 10, bar: 0.07 }),
@@ -97,5 +89,4 @@ export const TWIN_LINK = f({
   portal: f({ u: pair(49.6, 54.2), y: pair(0, 4.3), frame: 0.35, out: 0.5 }),
 });
 
-// 見第 191 條「坡道」（電通館內座標）：沿電通北牆往東下，1:12。
 export const TWIN_RAMP = f({ u: pair(0.6, 15.0), v: pair(-1.8, -0.18), edge: 0.35, high: 1.2, rail: f({ high: 0.9, bars: list(0.9, 0.65, 0.4, 0.18), bar: 0.045, every: 1.55 }) });
