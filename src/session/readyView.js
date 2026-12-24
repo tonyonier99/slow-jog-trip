@@ -21,7 +21,6 @@ export function createReadyView({ onRetry, onSkip, onCancel }) {
     const words = failed ? trouble.title : WORDS[camera === "on" ? stance : camera];
     if (words === shown) return;
     shown = words;
-    byId("ready").dataset.near = String(camera !== "on");
     byId("ready-title").textContent = words;
     byId("ready-hint").textContent = failed ? trouble.hint : "";
     byId("ready-retry-button").hidden = !failed;
