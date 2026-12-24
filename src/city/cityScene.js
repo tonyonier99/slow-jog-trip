@@ -55,6 +55,7 @@ import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
 import { createTrafficScene } from "../traffic/trafficScene.js";
+import { drawOneByOne } from "../traffic/oneByOne.js";
 import { buildBeach } from "./beach.js";
 import { buildSiteExtras, extraGlows } from "./qijiaochuanExtras.js";
 import { buildCanals } from "./canals.js";
@@ -153,7 +154,7 @@ async function loadPlan() {
 }
 
 function createRenderer(container) {
-  const renderer = new THREE.WebGLRenderer({ antialias: false });
+  const renderer = drawOneByOne(new THREE.WebGLRenderer({ antialias: false }));
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, SCENE.maxPixelRatio));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = SKY.shadows;

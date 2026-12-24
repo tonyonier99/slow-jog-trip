@@ -34,16 +34,20 @@ export const DRIVE = spec({
   behind: 4,
   headway: 1.1,
   stopDecel: 5.5,
-  person: spec({ radius: 0.3, wait: 2.6, side: 0.75, tight: 0.32, held: 6, kerb: 10, least: 0.22, lean: 0.2, passed: 0.3, pass: 1.7, creep: 1, near: 1.7, easy: 4 }),
+  person: spec({ radius: 0.3, wait: 2.6, side: 0.75, tight: 0.32, held: 3.5, kerb: 5, reach: 6, least: 0.22, lean: 0.2, passed: 0.3, pass: 1.7, creep: 1, near: 1.7, easy: 4 }),
   vehicle: spec({ side: 0.3, tight: 0.1, oncoming: 5, clear: 3 }),
   lateral: spec({ rate: 0.24, crawl: 0.65, slow: 2.4, least: 0.35, most: 1.1, ease: 2.2 }),
+  still: spec({ apart: 0.5, after: 1, seen: 24 }),
   back: spec({ after: 4, near: 3, tight: 1.6, room: 17, slack: 0.5, speed: 0.9, most: 11 }),
+  jam: spec({ after: 1.2, aim: 0.2, aside: 0.4 }),
   freeze: 0.2,
   creep: 0.05,
 });
 
-export const JUNCTION = spec({ ask: 14, stopShort: 0.8, clear: 0.55, room: 2.5, patience: 9, slowest: 2.2, through: 0.8, chain: 7, small: 0.6 });
+export const JUNCTION = spec({ ask: 14, stopShort: 0.8, clear: 0.55, room: 2.5, patience: 9, slowest: 2.2, through: 0.8, chain: 7, spill: 16, reroute: 8, small: 0.6 });
 
-export const STAGE = spec({ from: 38, out: 122, to: 150, gone: 172, tries: 5, every: 0.35, sight: 4, stuck: 20, wide: 2.6, beside: 5, walker: 0.35, close: spec({ within: 35, enter: 3, turn: 2.5 }), keepOff: spec({ along: 2, ends: 6 }) });
+export const BLINKER = spec({ least: 0.5, seconds: 2.6, near: 7, period: 0.75, lit: 0.55, apart: 0.37 });
+
+export const STAGE = spec({ from: 38, out: 122, to: 150, gone: 172, tries: 9, every: 0.35, sight: 4, stuck: 20, wide: 2.6, beside: 5, walker: 0.35, close: spec({ within: 35, enter: 3, turn: 2.5 }), keepOff: spec({ along: 2, ends: 6 }) });
 
 export const WALKER = spec({ reach: 7, square: 0.25, stuck: 0.2 });

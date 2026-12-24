@@ -56,20 +56,13 @@ function bandSide(side) {
   return [strip, lip];
 }
 
-function boardPieces() {
-  const { z, thick, material } = HALL.board;
-  return HALL.boards.map(({ x, size: [wide, high], low }) => block(material, [x - wide / 2, x + wide / 2], [low, low + high], [z - thick, z]));
-}
-
 export function tealHallPieces() {
-  const { length, depth, wall, glass, roof, roofHouse } = HALL;
+  const { length, depth, wall, glass, roof } = HALL;
   const inside = [[glass.core, length - glass.core], [glass.core, depth - glass.core / 2]];
   return [
     block(wall.material, [0, length], [0, wall.top], [0, depth]),
     block("concrete", inside[0], [wall.top, glass.y[1]], inside[1]),
     block("concrete", [0, length], [glass.y[1], roof], [0, depth]),
     ...SIDES.flatMap((side) => [...wallSide(side), ...glassSide(side), ...bandSide(side)]),
-    block(roofHouse.material, roofHouse.x, roofHouse.y, roofHouse.z),
-    ...(LOW ? [] : boardPieces()),
   ];
 }

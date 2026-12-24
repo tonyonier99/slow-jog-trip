@@ -8,6 +8,7 @@ import { litterParts } from "./treeKit.js";
 import { plantGrandTrees, plantShrubs, plantStreetTrees } from "./plantPlanting.js";
 import { createStrip } from "./ribbon.js";
 import { offsetPieces } from "./roadProfile.js";
+import { LIVE_SIGNALS } from "../traffic/liveSignals.js";
 
 const metal = new THREE.MeshStandardMaterial({ ...FURNITURE_METAL.metal });
 const darkMetal = new THREE.MeshStandardMaterial({ ...FURNITURE_METAL.darkMetal });
@@ -49,14 +50,14 @@ function curvedLampParts() {
 
 function signalParts() {
   const height = FURNITURE.signalHeight;
-  const { lens, pole, arm, housing, lamps } = SIGNAL_SHAPE;
-  const faces = CITY.signalTwoSided ? [lens.front, -lens.front] : [lens.front];
+  const { lens, pole, arm, housing, lamps, dark } = SIGNAL_SHAPE;
+  const faces = CITY.signalTwoSided || LIVE_SIGNALS ? [lens.front, -lens.front] : [lens.front];
   const lamp = ({ color, glow: intensity, at }) => faces.map((front) => part(new THREE.CylinderGeometry(lens.radius, lens.radius, lens.depth, lens.sides).rotateX(Math.PI / 2), glow(color, intensity), [at, height, front]));
   return [
     part(new THREE.CylinderGeometry(pole.top, pole.base, height + pole.extra, pole.sides), metal, [0, (height + pole.extra) / 2, 0]),
     part(new THREE.BoxGeometry(arm.length, arm.thick, arm.thick), metal, [arm.length / 2, height + arm.rise, 0]),
     part(new THREE.BoxGeometry(...housing.size), darkMetal, [housing.at, height, 0]),
-    ...lamps.flatMap(lamp),
+    ...lamps.map((spec) => (LIVE_SIGNALS ? { ...spec, ...dark } : spec)).flatMap(lamp),
   ];
 }
 

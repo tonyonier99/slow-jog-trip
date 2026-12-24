@@ -1,0 +1,49 @@
+{
+ "id": "tiered",
+ "source": "grow_trees",
+ "height": 7.613,
+ "triangles": {
+  "bark": 1200,
+  "leaves": 2040,
+  "mid": 800
+ },
+ "impostor": {
+  "size": 12.984124753483334,
+  "bottom": -0.2596824950696667,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.06090022972847642,
+  4.565227623155803,
+  -0.027579323198589595
+ ],
+ "reach": 6.3029731813025895,
+ "shadow": {
+  "span": 15.757432953256474
+ },
+ "bytes": {
+  "impostor.webp": 83820,
+  "impostor_mid.webp": 227104,
+  "impostor_nor.webp": 63114,
+  "shadow.webp": 2284,
+  "mesh.glb": 241164
+ },
+ "leaves": "tiered",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "leafFine": {
+  "bias": -1.0,
+  "cover": 0.06
+ },
+ "flatLeaves": true,
+ "solidTexel": [
+  0.1667,
+  0.6687
+ ],
+ "barkLook": {
+  "gain": 0.8,
+  "gray": 0.5
+ }
+}

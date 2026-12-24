@@ -47,10 +47,10 @@ export const SIGNAL_POLE = Object.freeze({
 });
 
 export const GATE_SIGNALS = list(
-  { at: at(97.1, -280.9), arms: list({ reach: 6.3, face: 1, lit: 2, noTurn: 4.1 }, { reach: -5.2, face: -1, lit: 0 }), heads: list({ side: -1, lit: 0 }, { side: 1, lit: 2 }), signs: -0.4 },
-  { at: at(84.5, -265.6), arms: list({ reach: 6.9, face: 1, lit: 2 }, { reach: -5.6, face: -1, lit: 0 }), heads: list({ side: -1, lit: 0 }, { side: 1, lit: 2 }), signs: -2.6 },
-  { at: at(65.9, -237.1), arms: list({ reach: -5.6, face: -1, lit: 0 }), heads: list({ side: 1, lit: 0, height: 3.4, close: true, turn: -1.15 }), walkers: list(-1.2), sleeve: true, signs: 0.15 },
-  { at: at(58.2, -221.8), arms: list({ reach: 9.6, face: 1, lit: 2 }), heads: list({ side: -1, lit: 2 }), signs: 0.2 },
+  { at: at(99.24, -278.91), arms: list({ reach: 6.3, face: 1, lit: 2, noTurn: 4.1 }, { reach: -5.2, face: -1, lit: 2 }), heads: list({ side: -1, lit: 0 }, { side: 1, lit: 2 }), signs: -0.4 },
+  { at: at(87.19, -263.45), arms: list({ reach: 6.9, face: 1, lit: 2 }, { reach: -5.6, face: -1, lit: 2, noTurn: -3.9 }), heads: list({ side: -1, lit: 0 }, { side: 1, lit: 2 }), signs: -2.6 },
+  { at: at(70.59, -242.15), arms: list({ reach: 5.6, face: 1, lit: 2 }, { reach: -5.5, face: -1, lit: 2 }), heads: list({ side: 1, lit: 0, height: 3.4, close: true, turn: -1.15 }), walkers: list(-1.2), sleeve: true, signs: 0.15 },
+  { at: at(54.67, -221.73), paint: "poleSun", arms: list({ reach: 4.4, face: 1, lit: 2 }, { reach: -4.9, face: -1, lit: 2 }), heads: list({ side: -1, lit: 0 }), signs: 0.2 },
 );
 
 export const GATE_BOLLARDS = list({ from: at(64.25, -209.3), to: at(64.35, -207.3) });
@@ -62,35 +62,25 @@ export const GATE_WIRES = Object.freeze({
   sides: 4,
   steps: 14,
   runs: list(
-    { from: Object.freeze([97.1, 6.1, -280.9]), to: Object.freeze([84.5, 6.3, -265.6]), sag: 0.35 },
-    { from: Object.freeze([97.1, 5.95, -280.9]), to: Object.freeze([84.5, 5.95, -265.6]), sag: 0.95 },
-    { from: Object.freeze([84.5, 6.1, -265.6]), to: Object.freeze([65.9, 6.1, -237.1]), sag: 0.8 },
-    { from: Object.freeze([65.9, 6.1, -237.1]), to: Object.freeze([58.2, 6.1, -221.8]), sag: 0.5 },
-    { from: Object.freeze([65.9, 5.9, -237.1]), to: Object.freeze([58.2, 5.9, -221.8]), sag: 0.9 },
-    { from: Object.freeze([97.1, 6.1, -280.9]), to: Object.freeze([95.0, 8.0, -253.9]), sag: 0.5 },
+    { from: Object.freeze([99.24, 6.1, -278.91]), to: Object.freeze([87.19, 6.3, -263.45]), sag: 0.35 },
+    { from: Object.freeze([99.24, 5.95, -278.91]), to: Object.freeze([87.19, 5.95, -263.45]), sag: 0.95 },
+    { from: Object.freeze([87.19, 6.1, -263.45]), to: Object.freeze([70.59, 6.1, -242.15]), sag: 0.8 },
+    { from: Object.freeze([70.59, 6.1, -242.15]), to: Object.freeze([54.67, 6.1, -221.73]), sag: 0.5 },
+    { from: Object.freeze([70.59, 5.9, -242.15]), to: Object.freeze([54.67, 5.9, -221.73]), sag: 0.9 },
+    { from: Object.freeze([99.24, 6.1, -278.91]), to: Object.freeze([95.0, 8.0, -253.9]), sag: 0.5 },
   ),
 });
-
-export const LAMP_FEET = Object.freeze({ spots: list([98.6, -282.4], [77.02, -249.9]), radius: 0.115, height: 2.3, sides: 12, pad: Object.freeze([0.8, 0.14, 0.8]) });
 
 export const GATE_SIDE = Object.freeze({
   walls: list(
-    { from: at(105.7, -255.7), to: at(101.1, -252.0), size: Object.freeze([0.2, 1.15]) },
-    { from: at(114.6, -264.0), to: at(116.9, -266.9), size: Object.freeze([0.2, 1.3]) },
+    { from: at(103.68, -257.45), to: at(99.93, -255.55), size: Object.freeze([0.2, 1.15]) },
+    { from: at(109.52, -263.8), to: at(110.08, -266.15), size: Object.freeze([0.2, 1.3]) },
   ),
   cap: Object.freeze([0.28, 0.07]),
-  posts: list({ at: at(105.9, -255.9), size: Object.freeze([0.55, 1.95, 0.4]) }, { at: at(114.4, -263.6), size: Object.freeze([0.5, 1.75, 0.35]) }, { at: at(101.0, -251.7), size: Object.freeze([0.3, 2.35, 0.3]) }),
-  hut: Object.freeze({ at: at(107.6, -248.9), size: Object.freeze([5.2, 2.75, 3.4]), roof: Object.freeze([0.5, 0.12, 0.9]), shutter: Object.freeze({ width: 2.3, height: 2.05, at: 0.6, slats: 11 }), door: Object.freeze({ width: 0.95, height: 2.05, at: -1.6 }) }),
-  canopy: Object.freeze({ at: at(101.8, -251.0), size: Object.freeze([2.6, 0.12, 1.5]), height: 2.35 }),
+  posts: list({ at: at(104.01, -257.7), size: Object.freeze([0.55, 1.95, 0.4]) }, { at: at(108.56, -264.04), size: Object.freeze([0.5, 1.75, 0.35]) }, { at: at(99.74, -255.32), size: Object.freeze([0.3, 2.35, 0.3]) }),
+  hut: Object.freeze({ at: at(106.12, -250.98), size: Object.freeze([5.2, 2.75, 3.4]), roof: Object.freeze([0.5, 0.12, 0.9]), shutter: Object.freeze({ width: 2.3, height: 2.05, at: 0.6, slats: 11 }), door: Object.freeze({ width: 0.95, height: 2.05, at: -1.6 }) }),
+  canopy: Object.freeze({ at: at(100.51, -254.84), size: Object.freeze([2.6, 0.12, 1.5]), height: 2.35 }),
   stopEvery: 0.7,
   stop: 0.3,
   hutStop: 1.7,
-});
-
-export const NOSE_KERBS = Object.freeze({
-  size: Object.freeze([0.24, 0.19]),
-  lines: Object.freeze([
-    Object.freeze([[111.34, -301.49], [102.78, -290.41], [95.8, -281.26], [95.4, -280.45], [95.56, -279.68], [96.07, -278.82], [96.86, -277.91], [97.83, -277.03], [98.89, -276.25], [99.94, -275.66], [100.89, -275.34], [101.67, -275.35], [102.39, -275.9], [109.49, -284.95], [118.09, -296.0]]),
-    Object.freeze([[62.93, -239.02], [69.68, -247.71], [78.32, -258.73], [84.24, -266.42], [84.96, -266.97], [85.74, -266.98], [86.69, -266.65], [87.74, -266.06], [88.8, -265.29], [89.78, -264.41], [90.57, -263.5], [91.08, -262.64], [91.23, -261.87], [90.84, -261.05], [84.87, -253.4], [76.27, -242.35], [69.52, -233.65]]),
-  ]),
 });

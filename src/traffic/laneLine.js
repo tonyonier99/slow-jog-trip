@@ -4,19 +4,20 @@ import { clamp, rightOf } from "./routeMath.js";
 const EDGE = 0.65;
 
 function baseShift({ road }, kind, inner) {
-  const { carriage, lanes } = road.profile;
+  const { carriage, lanes, travel } = road.profile;
   const most = carriage / 2 - EDGE;
   const { side } = KINDS[kind];
+  if (road.laneShift) return road.laneShift[kind] ?? road.laneShift.car;
   if (road.oneway) return kind === "bike" ? most : Math.min(most, side);
   const perSide = Math.max(1, Math.floor(lanes / 2));
   const width = carriage / 2 / perSide;
   const slot = perSide > 1 && kind === "car" && inner ? 0 : perSide - 1;
   if (kind === "bike") return most;
-  return Math.min(kind === "car" ? Infinity : most, width * (slot + 0.5) + side);
+  return Math.min(kind === "car" ? Infinity : most, (travel ?? width * (slot + 0.5)) + side);
 }
 
 function offLine({ road }, kind, wide, shift) {
-  if (kind !== "car" || road.oneway) return shift;
+  if (kind !== "car" || road.oneway || road.profile.travel) return shift;
   return Math.min(shift, Math.max(wide + ROOM.beside, road.profile.carriage / 2 - ROOM.line - wide));
 }
 

@@ -71,7 +71,7 @@ const PHOTO_TREES = Object.freeze([
   ...civilTrees().map(pitted),
 ]);
 
-export const TRUNK_REACH = Object.freeze({ banyan: 0.65, round: 0.35 });
+export const TRUNK_REACH = Object.freeze({ banyan: 0.65, round: 0.35, broadfork: 0.25, broadbend: 0.25, tiered: 0.2 });
 
 const OUTER_TREES = Object.freeze([NORTH_RAIN_TREE, ...EAST_WALK_TREES, ...WALL_TREES]);
 

@@ -8,10 +8,15 @@ import { coastGlassHallPieces } from "./coastGlassHall.js";
 import { coastHotelPieces } from "./coastHotel.js";
 import { greyHallPieces } from "./greyHall.js";
 import { tealHallPieces } from "./tealHall.js";
-import { poolCoastPieces } from "./poolCoast.js";
-import { POOL_COAST } from "./poolCoastConfig.js";
+import { poolRoofPieces } from "./poolCoast.js";
+import { POOL_WALL } from "./poolCoastConfig.js";
+import { poolDeckPieces } from "./poolDeck.js";
 import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
+import { eighthFlatsPieces, eighthTowerPieces } from "./eighthHomes.js";
+import { eighthSchoolPieces } from "./eighthSchool.js";
 import { xinyiBackPieces } from "./xinyiBack.js";
+import { cornerHallPieces } from "./cornerHall.js";
+import { coastHomePieces } from "./coastHomes.js";
 
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
@@ -180,28 +185,8 @@ function poolRoof([x0, x1], [z0, z1]) {
   ];
 }
 
-function annexPieces([x0, x1], [z0, z1]) {
-  const { height, bands, out, cap } = POOL_HALL.annex;
-  return [
-    box("salmon", [size([x0, x1]), height, size([z0, z1])], [mid([x0, x1]), 0, mid([z0, z1])]),
-    ...bands.map((band) => box("glass", [size([x0, x1]) + out * 2, size(band), size([z0, z1]) + out * 2], [mid([x0, x1]), band[0], mid([z0, z1])])),
-    box("concrete", [size([x0, x1]) + cap, cap, size([z0, z1]) + cap], [mid([x0, x1]), height, mid([z0, z1])]),
-  ];
-}
-
-function shedPieces([x0, x1], [z0, z1]) {
-  const { height, fall, out, thick, windows } = POOL_HALL.shed;
-  return [
-    box("concrete", [size([x0, x1]), height - fall, size([z0, z1])], [mid([x0, x1]), 0, mid([z0, z1])]),
-    ...sideOpenings(size([x0, x1]), size([z0, z1]), windows).map((item) => posed(item, { at: [x0, 0, z0] })),
-    beam("metal", [mid([x0, x1]), height - fall, z0 - out], [mid([x0, x1]), height, z1 + out], [size([x0, x1]) + out * 2, thick]),
-  ];
-}
-
-function poolPieces(hall) {
-  const { x, z: site } = hall.hall;
-  const z = [site[0] + POOL_COAST.front, site[1]];
-  return [...poolCoastPieces(x, site[0]), ...poolWalls(x, z), ...poolRoof(x, z), ...annexPieces(hall.annex.x, hall.annex.z), ...shedPieces(hall.shed.x, hall.shed.z)];
+function poolPieces({ hall: { x, z } }) {
+  return [...poolRoofPieces(POOL_WALL.deck), ...poolDeckPieces(), ...poolWalls(x, z), ...poolRoof(x, z)];
 }
 
 const BUILDERS = Object.freeze({
@@ -216,6 +201,11 @@ const BUILDERS = Object.freeze({
   laneEast: () => laneEastPieces(),
   laneWest: () => laneWestPieces(),
   xinyiBack: () => xinyiBackPieces(),
+  eighthTower: () => eighthTowerPieces(),
+  eighthFlats: () => eighthFlatsPieces(),
+  eighthSchool: () => eighthSchoolPieces(),
+  cornerHall: () => cornerHallPieces(),
+  coastHomes: () => coastHomePieces(),
 });
 
 export function hallPieces(hall) {

@@ -5,7 +5,7 @@ function widened(road, rules) {
   const rule = rules.find(({ start, next }) => near(road.line[0], start) && near(road.line[1], next));
   if (!rule) return [road];
   if (rule.skip) return [];
-  return [{ ...road, ...(rule.width ? { width: rule.width } : {}), ...(rule.laneWidth ? { laneWidth: rule.laneWidth } : {}), ...(rule.line ? { line: rule.line } : {}) }];
+  return [{ ...road, ...(rule.width ? { width: rule.width } : {}), ...(rule.laneWidth ? { laneWidth: rule.laneWidth } : {}), ...(rule.travel ? { travel: rule.travel } : {}), ...(rule.line ? { line: rule.line } : {}), ...(rule.noPaint ? { noPaint: true } : {}), ...(rule.laneShift ? { laneShift: rule.laneShift } : {}) }];
 }
 
 export const withRoadWidths = (plan, rules) => (rules ? { ...plan, roads: plan.roads.flatMap((road) => widened(road, rules)) } : plan);

@@ -1,10 +1,14 @@
-import { CITY } from "./cityConfig.js";
+import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { ROAD_SCAN } from "./roadScanConfig.js";
+
+const ASPHALT_TINTS = Object.freeze({ meilun: 0xbcc6cc });
+const PATCH_SHARES = Object.freeze({ meilun: 0.1 });
+
 export const GROUND_WEAR = Object.freeze({
-  asphaltTint: 0xd2d2d2,
+  asphaltTint: ASPHALT_TINTS[ACTIVE_CITY] ?? 0xd2d2d2,
   asphalt: Object.freeze({
     patchCell: 7.5,
-    patchShare: 0.3,
+    patchShare: PATCH_SHARES[ACTIVE_CITY] ?? 0.3,
     patchSize: Object.freeze([0.3, 0.85]),
     patchTone: 0.68,
     seamWidth: 0.05,

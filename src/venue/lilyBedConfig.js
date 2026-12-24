@@ -1,3 +1,4 @@
+import { FAR_BEDS, SCHOOL_BEDS } from "./minquanConfig.js";
 import { SCIENCE_LILY } from "./meilunStreetside.js";
 
 const list = (...items) => Object.freeze(items);
@@ -21,7 +22,7 @@ export const LILY = Object.freeze({
     profile: list(step(0, 0.7), step(0.45, 1), step(0.8, 0.75), step(1, 0)),
     shades: list(list(0.01, 0.018, 0.004), list(0.028, 0.05, 0.005), list(0.055, 0.082, 0.008), list(0.135, 0.128, 0.013)),
   }),
-  extra: list(list(list(112.65, -275.28), list(126.22, -291.97), list(127.0, -291.34), list(113.43, -274.65)), list(list(90.69, -291.86), list(110.57, -316.31), list(111.65, -315.42), list(91.78, -290.98)), list(list(70.6, -212.1), list(77.8, -220.9), list(79.0, -219.9), list(71.8, -211.1)), list(list(-33.0, -88.14), list(-21.9, -102.83), list(-20.07, -101.44), list(-31.16, -86.76))),
+  extra: list(...FAR_BEDS, ...SCHOOL_BEDS),
   blooming: Object.freeze({
     rings: list(SCIENCE_LILY),
     tints: list(0xffffff, 0xe2f0d0, 0xf2f6d8),

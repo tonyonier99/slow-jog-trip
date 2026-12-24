@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { extendShader, injectAfter, injectInstead } from "../shaderInject.js";
-import { CITY } from "./cityConfig.js";
-import { ROAD_SCAN as R } from "./roadScanConfig.js";
+import { ACTIVE_CITY, CITY } from "./cityConfig.js";
+import { patchFree } from "./patchFree.js";
+import { CITY_CRACKS, ROAD_SCAN as R } from "./roadScanConfig.js";
+import { ZONE_TONE } from "./roadZones.js";
 
 const f = (value) => Number(value).toFixed(4);
 const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
 const RICH = QUALITY.id === "high";
+const CRACKED = (kind) => ({ ...R[kind], share: CITY_CRACKS[ACTIVE_CITY]?.[kind] ?? R[kind].share });
 export const ROAD_SCANNED = Boolean(CITY.roadScan) && RICH;
 
 const HEAD = `
@@ -83,9 +86,9 @@ const BODY = `
 {
   vec2 wp = vWearPos.xz;
   float near = 1.0 - smoothstep(${f(R.fade[0])}, ${f(R.fade[1])}, length(vViewPosition));
-  ${CALM}
+  ${CALM}${ZONE_TONE}
   float broad = texture2D(uRoadWear, wp / ${f(R.broad.wide)}).b + texture2D(uRoadWear, scanTurn(${f(R.broad.turn)}) * wp / ${f(R.broad.wider)}).b - 1.0;
-  diffuseColor.rgb *= 1.0 + ${f(R.broad.depth)} * broad;${crack(R.line, 11, "r")}${crack(R.net, 29, "g")}${TAR}
+  diffuseColor.rgb *= 1.0 + ${f(R.broad.depth)} * broad;${crack(CRACKED("line"), 11, "r")}${crack(CRACKED("net"), 29, "g")}${TAR}
 }`;
 
 const M = R.manhole;
@@ -95,7 +98,7 @@ if (vAcross.y > 0.5) {
   vec2 id = floor(vWearPos.xz / ${f(T.cell)});
   vec2 roll = scanHash(id + 5.0);
   float lane = abs(vAcross.x - (roll.x - 0.5) * 2.0 * ${f(T.from)} * vAcross.y);
-  float dug = step(lane, ${f(T.width / 2)}) * step(${f(1 - T.share)}, roll.y);
+  float dug = step(lane, ${f(T.width / 2)}) * step(${f(1 - T.share)}, roll.y)${patchFree("vWearPos.xz")};
   float seam = dug * (1.0 - smoothstep(0.0, ${f(T.seam)}, ${f(T.width / 2)} - lane));
   diffuseColor.rgb *= mix(1.0, ${f(T.tone)}, dug) * (1.0 - 0.35 * seam);
 } else if (vAcross.y < -5.0) {

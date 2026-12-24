@@ -21,6 +21,8 @@ function carAt(piece, index, side) {
 
 function alongRoad(road, index, probe) {
   const profile = profileOf(road);
+  if (CITY.parkedOff?.includes(road.name)) return [];
+  if ((CITY.parkedSkip ?? []).includes(road.name)) return [];
   if (!profile?.drivable || !CARS.classes.includes(road.class) || profile.carriage < CARS.minCarriage) return [];
   const side = index % 2 === 0 ? 1 : -1;
   const [first, last] = [road.line[0], road.line[road.line.length - 1]];

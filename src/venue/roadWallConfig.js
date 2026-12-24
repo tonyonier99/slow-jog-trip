@@ -1,45 +1,47 @@
 import { QUALITY } from "../quality.js";
 
-export const ROAD_WALL_GROWN = QUALITY.id === "low" ? 0 : 25;
+export const ROAD_WALL_SPAN = Object.freeze({ north: 100.5, south: 97, out: 52.95 });
 const look = (tint, roughness, metalness = 0) => Object.freeze({ tint, roughness, metalness });
 const textured = (texture, tint, meters, roughness = 0.9) => Object.freeze({ texture, tint, meters, roughness });
 
 export const ROAD_WALL_LOOKS = Object.freeze({
-  riverRubble: textured("cobblestone_floor_08", 0xb9a47f, 2.3),
+  riverRubble: Object.freeze({ ...textured("cobblestone_floor_08", 0xe0d4bc, 2.3), flat: true, cells: Object.freeze({ perMeter: 6.2, joint: Object.freeze([0.05, 0.2]), mortar: 0x5c5140, shade: 0.35, blur: 5, gain: Object.freeze([0.85, 1.9]) }) }),
   seatPlaster: Object.freeze({ ...textured("brushed_concrete", 0xf2ebe0, 3.2, 0.92), gain: 3.5 }),
   wallPlaster: Object.freeze({ ...textured("brushed_concrete", 0xd3cdbb, 4.1, 0.95), gain: 2.4 }),
   wallGrass: Object.freeze({ ...textured("grass_004", 0x7f9559, 1.6, 1), flat: true }),
   galv: look(0x8f8b80, 0.55, 0.45),
 });
 
-const WALL_PROFILE = Object.freeze([[0, 0.85], [68 + ROAD_WALL_GROWN, 0.95], [88 + ROAD_WALL_GROWN, 1.5]].map((point) => Object.freeze(point)));
-const RUBBLE_PROFILE = Object.freeze([[0, 0], [76 + ROAD_WALL_GROWN, 0], [90 + ROAD_WALL_GROWN, 1.08]].map((point) => Object.freeze(point)));
+const line = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
+const WALL_PROFILE = line([0, 0.77], [57, 0.96], [129, 1.8], [181, 2.46], [198, 2.65]);
+const RUBBLE_PROFILE = line([0, 0], [70, 0], [74, 0.52], [129, 1.2], [181, 1.8], [198, 1.98]);
+const BERM_WIDTHS = line([0, 1.1], [57, 1.3], [129, 2.3], [146, 2.6], [181, 4.6], [198, 5]);
 
 export const ROAD_WALL = Object.freeze({
   shell: "wallPlaster",
-  height: 1.5,
+  height: 1.8,
   profile: WALL_PROFILE,
   step: 1.5,
   depth: 0.5,
-  cap: Object.freeze([0.55, 0.06]),
+  cap: Object.freeze([0.52, 0.05]),
   grass: Object.freeze({ width: 0.42, thick: 0.02, material: "wallGrass" }),
-  rubble: Object.freeze({ profile: RUBBLE_PROFILE, batter: 0.45, material: "riverRubble" }),
-  berm: Object.freeze({ width: 1.2, below: 0.04, material: "wallGrass", stop: 0.35 }),
+  rubble: Object.freeze({ profile: RUBBLE_PROFILE, batter: 0.12, material: "riverRubble" }),
+  berm: Object.freeze({ widths: BERM_WIDTHS, below: 0.04, material: "wallGrass", stop: 0.35 }),
   joints: Object.freeze({ every: 3.6, width: 0.012, proud: 0.004, color: 0x55524c, alpha: 0.75, fade: Object.freeze([9, 26]) }),
   seat: Object.freeze({
     material: "seatPlaster",
-    back: 1.0,
-    depth: 0.35,
-    inset: 0.6,
-    lengths: Object.freeze([23, 23, 18.4, 23, 27.6]),
+    back: 0.52,
+    depth: 0.23,
+    inset: 0.1,
+    lengths: Object.freeze([25.5, 25.5, 20.4, 25.5, 30.6, 25.5, 20.4, 20.4]),
     gap: 0.14,
-    step: 0.575,
+    step: 0.6375,
     fill: Object.freeze({ height: 0.4, material: "riverRubble" }),
-    wave: Object.freeze({ mid: 0.57, swing: 0.075, period: 4.6 }),
+    wave: Object.freeze({ mid: 0.64, swing: 0.085, period: 5.1 }),
     stop: Object.freeze({ every: 1, radius: 0.35 }),
   }),
-  mosaic: Object.freeze({ width: Object.freeze([2.0, 2.5]), height: 0.42, lift: 0.29, follow: 0.75, columns: 6, proud: 0.012, material: "seatMosaic" }),
-  fence: Object.freeze({ height: 1.1, panel: 2.2, gap: 0.12, tube: 0.045, sides: 6, corner: 0.16, cornerSteps: 3, foot: 0.08, material: "galv", bars: 0x8d897f, wire: 0.12 }),
+  mosaic: Object.freeze({ width: Object.freeze([2.3, 2.7]), height: 0.36, lift: 0.36, follow: 0.75, columns: 6, proud: 0.012, material: "seatMosaic" }),
+  fence: Object.freeze({ height: 1.25, panel: 1.9, gap: 0.09, tube: 0.042, sides: 6, corner: 0.16, cornerSteps: 3, foot: 0.08, material: "galv", bars: 0x8d897f, wire: 0.12 }),
   pit: Object.freeze({ reach: 4 }),
 });
 
@@ -81,5 +83,5 @@ export const ROAD_MOSAIC = Object.freeze({
   corner: 0.46,
   chip: 17,
   petalChip: 10,
-  flower: Object.freeze({ ...SEAT_MOSAIC.flower, radius: Object.freeze([0.22, 0.3]) }),
+  flower: Object.freeze({ ...SEAT_MOSAIC.flower, radius: Object.freeze([0.12, 0.27]) }),
 });

@@ -1,7 +1,7 @@
 import { hash } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { CITY } from "../city/cityConfig.js";
-import { FAN_PALM, FAN_SKIRT, FAN_ZONES } from "./palmConfig.js";
+import { FAN_PALM, FAN_SKIRT, FAN_ZONES, PALM_ROWS } from "./palmConfig.js";
 import { PALM_ATLAS } from "./palmLeafConfig.js";
 import { bootInto, trunkInto, trunkRadius, trunkShares } from "./fanBark.js";
 import { DOWN, GOLDEN, RAD, TAU, add, between, createSink, cross, mix, tube, unit } from "./palmShapes.js";
@@ -111,7 +111,8 @@ function crownOf(base, level) {
 }
 
 export function fanPalmPieces(spots, level = "near") {
-  const seeded = spots.map((base, index) => ({ base, seed: index + 1 }));
+  const { from, add } = (QUALITY.id === "low" ? null : PALM_ROWS[CITY.venue]?.fanSeedShift) ?? { from: Infinity, add: 0 };
+  const seeded = spots.map((base, index) => ({ base, seed: index + 1 + (index >= from ? add : 0) }));
   const shown = level === "far" ? seeded.filter(({ base }) => !fanZoneOf(base)?.nearOnly) : seeded;
   return shown.map(({ base, seed }) => {
     const spec = crownOf(base, level);

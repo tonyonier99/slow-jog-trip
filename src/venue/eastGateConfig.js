@@ -48,10 +48,10 @@ export const EAST_GATE = Object.freeze({
   }),
 });
 
-export const EAST_NET = Object.freeze({ color: 0x747a77, pitch: 0.055, wire: 0.13, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.55, metalness: 0.3 });
+export const EAST_NET = Object.freeze({ color: 0x565c59, pitch: 0.055, wire: 0.13, far: Object.freeze([0.25, 0.6]), opacity: 0.95, roughness: 0.55, metalness: 0.3 });
 export const EAST_WIRES = Object.freeze({ trunk: at(100.6, -42.2), height: 1.75, foot: 1.9, turns: Object.freeze([0.5, 2.6, 3.4, 5.4]), radius: 0.007 });
 export const EAST_STICKS = Object.freeze({ spots: Object.freeze([at(98, -76), at(97.3, -78), at(97.4, -73.9)]), height: 1.05, size: 0.026 });
-export const EAST_MESH = Object.freeze({ line: Object.freeze([at(98.75, -30), at(99.4, -46.7), at(99.7, -56.5)]), height: 1.35, low: 0.08, every: 1.9, tube: 0.045, post: 0.055, stop: 0.1 });
+export const EAST_MESH = Object.freeze({ line: Object.freeze([at(98.75, -30), at(99.4, -46.7), at(99.7, -56.5)]), height: 1.55, low: 0.08, every: 1.9, tube: 0.045, post: 0.055, stop: 0.1 });
 
 const BOX_SHELL = 0.04;
 const pairsOf = (points) => points.slice(1).map((point, index) => [points[index], point]);

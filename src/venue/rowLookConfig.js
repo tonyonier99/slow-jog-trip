@@ -7,6 +7,7 @@ const tar = (tint) => look(tint, { roughness: 0.95, texture: "asphalt_02", meter
 export const ROW_LOOK = Object.freeze({
   rowLavender: tile(0xb9a3ad, 1.75),
   rowSand: tile(0xb8a98e, 1.6),
+  rowPaver: tile(0x8c8880, 1.5),
   rowOrange: stucco(0xd97a1e, 1.3),
   rowOrangeDeep: stucco(0xb8621a, 1.2),
   rowCream: stucco(0xd9cdb0),

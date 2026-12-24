@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { beam, box, disc, piece, posed, post } from "../city/landmarkParts.js";
 import { BOLLARD, NO_U_TURN, TACTILE } from "./schoolStreetConfig.js";
+import { minwuPieces } from "./minwuStreetKit.js";
 import { bollardSpots, segmentsOf } from "./schoolStreetPlan.js";
 
 function uTurnShape() {
@@ -51,5 +52,5 @@ function tactilePieces(lines) {
 }
 
 export function streetExtras(street) {
-  return [...(street.noUturn ?? []).flatMap(noUturnPieces), ...bollardSpots(street).flatMap(bollardPieces), ...tactilePieces(street.tactile ?? [])];
+  return [...(street.noUturn ?? []).flatMap(noUturnPieces), ...bollardSpots(street).flatMap(bollardPieces), ...tactilePieces(street.tactile ?? []), ...minwuPieces(street.minwu)];
 }

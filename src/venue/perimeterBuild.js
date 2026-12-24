@@ -23,7 +23,8 @@ export function perimeterPieces(perimeter) {
 export function buildPerimeterPlants(perimeter, plants) {
   const group = new THREE.Group();
   if (!perimeter) return group;
-  group.add(...plantShrubs(plants, perimeter.shrubs, PLANT_SIZES.gateShrubScale), ...plantHedges(plants, perimeter.hedges));
+  const planted = [...plantShrubs(plants, perimeter.shrubs, PLANT_SIZES.gateShrubScale), ...plantHedges(plants, perimeter.hedges)];
+  if (planted.length > 0) group.add(...planted);
   const bodies = hedgeBodies(perimeter.hedges);
   if (bodies) group.add(bodies);
   if (perimeter.bikes.length > 0) group.add(buildClutter({ bicycle: perimeter.bikes }, {}));

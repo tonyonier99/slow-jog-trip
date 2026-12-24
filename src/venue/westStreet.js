@@ -20,6 +20,11 @@ function headPieces() {
   return [box(looks.body, size, [x, y, z]), ...eyes];
 }
 
+export function westLenses() {
+  const { at: [x, y, z], size, lens } = WEST_SIGNAL.head;
+  return [-1, 0, 1].map((side, index) => ({ at: [x - size[0] / 2 - 0.01 - lens.deep / 2, y + size[1] / 2, z + side * lens.step], normal: [-1, 0], index, radius: lens.radius }));
+}
+
 function roundSign([x, y, z], radius, inner, [rim, face, mark]) {
   return [
     westDisc(rim, radius, 0.04, [x, y, z]),

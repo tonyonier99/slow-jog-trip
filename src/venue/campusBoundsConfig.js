@@ -38,6 +38,6 @@ export const BOUND_SITES = Object.freeze({
       hedges: list({ line: line([-289.71, -96.8], [-287.46, -53.0]), scale: 0.6, lift: 0.4716, tint: 0xc4d0a0 }),
     },
     { view: 115, bounds: list({ kind: "stone", line: line([-279.9, 20.4], [-279.9, 28.4]) }) },
-    { view: 115, pavings: list({ ring: line([-281.5, 28.6], [-263, 28.6], [-263, 31.4], [-281.5, 31.4]) }) },
+    { view: 115, pavings: list({ ring: line([-281.5, 28.6], [-274.9, 28.6], [-274.9, 31.4], [-281.5, 31.4]) }) },
   ),
 });

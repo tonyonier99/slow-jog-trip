@@ -3,6 +3,8 @@ import { extendShader, injectAfter } from "../shaderInject.js";
 import { GROUND_WEAR } from "./groundWearConfig.js";
 import { CITY } from "./cityConfig.js";
 import { ROAD_SCANNED } from "./roadScan.js";
+import { zoneWear } from "./roadZones.js";
+import { patchFree } from "./patchFree.js";
 
 const f = (value) => value.toFixed(4);
 const { asphalt: A, slab: S, paint: P, curb: C, tracks: T } = GROUND_WEAR;
@@ -25,27 +27,35 @@ const VERTEX_BODY = "vWearPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWe
 const calmZone = (rect) => (rect ? `float calmZone = step(${f(rect[0])}, wp.x) * step(${f(rect[1])}, wp.y) * step(wp.x, ${f(rect[2])}) * step(wp.y, ${f(rect[3])});\n  ` : "");
 const calm = (rect) => (rect ? " * (1.0 - calmZone)" : "");
 const RAG = A.patchRag ? `\n  edge += (vec2(wearNoise(wp * ${f(A.patchRag.scale)}), wearNoise(wp * ${f(A.patchRag.scale)} + 17.0)) - 0.5) * ${f(A.patchRag.width)} + (vec2(wearNoise(wp * ${f(A.patchRag.scale * 4.3)} + 5.0), wearNoise(wp * ${f(A.patchRag.scale * 4.3)} + 9.0)) - 0.5) * ${f(A.patchRag.width * 0.35)};` : "";
+const B = CITY.asphaltBand ?? null;
+const bandZone = B ? `vec2 fromBand = wp - vec2(${f(B.origin[0])}, ${f(B.origin[1])});
+  float bandAcross = dot(fromBand, vec2(${f(B.heading[1])}, ${f(B.heading[0])}));
+  float bandAlong = dot(fromBand, vec2(${f(B.heading[0])}, ${f(-B.heading[1])}));
+  float bandZone = step(abs(bandAcross), ${f(B.half)}) * step(${f(B.along[0])}, bandAlong) * step(bandAlong, ${f(B.along[1])});
+  ` : "";
+const bandCalm = B ? " * (1.0 - bandZone)" : "";
+const BAND_TONE = B ? `\n  diffuseColor.rgb *= mix(vec3(1.0), ${hex(B.tint)} * ${f(B.tone)}, bandZone);` : "";
 const FLATTEN = A.flatten ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${f(A.flattenTo)}), ${f(A.flatten)});` : "";
 
 const asphaltBody = (rect = null) => `
 {
   vec2 wp = vWearPos.xz;
   ${FLATTEN}
-  ${calmZone(rect)}float near = 1.0 - smoothstep(${f(A.crackFade[0])}, ${f(A.crackFade[1])}, length(vViewPosition));
+  ${calmZone(rect)}${bandZone}float near = 1.0 - smoothstep(${f(A.crackFade[0])}, ${f(A.crackFade[1])}, length(vViewPosition));
   vec2 cell = floor(wp / ${f(A.patchCell)});
   vec2 local = fract(wp / ${f(A.patchCell)});
-  vec2 size = mix(vec2(${f(A.patchSize[0])}), vec2(${f(A.patchSize[1])}), vec2(wearHash(cell + 7.7), wearHash(cell + 9.2)));
+  vec2 size = mix(vec2(${f(A.patchSize[0])}), vec2(${f(A.patchSize[1])}), vec2(wearHash(cell + 7.7), wearHash(cell + 9.2)));${zoneWear(ROAD_SCANNED)}
   vec2 corner = (1.0 - size) * vec2(wearHash(cell + 1.3), wearHash(cell + 5.9));
   vec2 edge = min(local - corner, corner + size - local) * ${f(A.patchCell)};${RAG}
-  float mend = step(0.0, min(edge.x, edge.y)) * step(${f(1 - A.patchShare)}, wearHash(cell + 3.1))${calm(rect)};
+  float mend = step(0.0, min(edge.x, edge.y)) * step(${f(1 - A.patchShare)}, wearHash(cell + 3.1))${calm(rect)}${bandCalm}${patchFree("wp")};
   float seam = mend * (1.0 - smoothstep(0.0, ${f(A.seamWidth)}, min(edge.x, edge.y)));
   diffuseColor.rgb *= mix(1.0, ${f(A.patchTone)}, mend) * (1.0 - ${f(A.seamDepth)} * seam * near);
-  wearOil = smoothstep(0.7, 0.86, wearNoise(wp * ${f(A.oilScale)} + 13.0)) * smoothstep(0.6, 0.8, wearNoise(wp * 0.12 + 4.0))${calm(rect)};
+  wearOil = smoothstep(0.7, 0.86, wearNoise(wp * ${f(A.oilScale)} + 13.0)) * smoothstep(0.6, 0.8, wearNoise(wp * 0.12 + 4.0))${calm(rect)}${bandCalm};
   diffuseColor.rgb *= 1.0 - ${f(A.oilDepth)} * wearOil;
   float ridge = abs(wearNoise(wp * ${f(A.crackScale)}) + 0.5 * wearNoise(wp * ${f(A.crackScale * 2.7)} + 5.0) - 0.75);
-  float crack = (1.0 - smoothstep(0.0, ${f(A.crackWidth)}, ridge)) * smoothstep(0.5, 0.72, wearNoise(wp * 0.07 + 21.0)) * near${calm(rect)};
+  float crack = (1.0 - smoothstep(0.0, ${f(A.crackWidth)}, ridge)) * smoothstep(0.5, 0.72, wearNoise(wp * 0.07 + 21.0)) * near${calm(rect)}${bandCalm};
   diffuseColor.rgb *= 1.0 - ${f(ROAD_SCANNED ? 0 : A.crackDepth)} * crack * (1.0 - mend);
-  diffuseColor.rgb *= mix(${f(A.age[0])}, ${f(A.age[1])}, wearNoise(wp * ${f(A.ageScale)} + 40.0));
+  diffuseColor.rgb *= mix(${f(A.age[0])}, ${f(A.age[1])}, wearNoise(wp * ${f(A.ageScale)} + 40.0));${BAND_TONE}
 }
 `;
 

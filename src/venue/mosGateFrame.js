@@ -1,5 +1,7 @@
 import { beam, box, posed, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
+import { CAMPUS_LINES } from "../city/campusScanConfig.js";
+import { asColumn } from "./mosFairFace.js";
 import { L, M, PLAZA_TOP, STREET_SPAN, canopyUnder, canopyY, rod } from "./mosGateKit.js";
 
 const ROOF_LOOK = QUALITY.id === "low" ? L.glass : L.roof;
@@ -59,7 +61,7 @@ function braces({ at: [x, z] }) {
 function supports() {
   const { radius, sides } = M.column;
   const base = (x) => (x >= STREET_SPAN[0] && x <= STREET_SPAN[1] ? PLAZA_TOP : 0);
-  const columns = M.columns.map(({ at: [x, z] }) => post(L.concrete, radius, canopyUnder(z) - base(x), [x, base(x), z], sides));
+  const columns = M.columns.map(({ at: [x, z] }) => asColumn(post(L.concrete, radius, canopyUnder(z) - base(x), [x, base(x), z], sides)));
   return [...columns, ...M.columns.flatMap(braces)];
 }
 
@@ -69,7 +71,7 @@ function pier() {
   const seams = Array.from({ length: Math.floor(height / joints) }, (_, index) => PLAZA_TOP + joints * (index + 1));
   return [
     box(L.concrete, [sx, height, sz], [x, PLAZA_TOP, z]),
-    ...seams.map((y) => box(L.joint, [sx + joint / 2, joint, sz + joint / 2], [x, y, z])),
+    ...(CAMPUS_LINES ? [] : seams).map((y) => box(L.joint, [sx + joint / 2, joint, sz + joint / 2], [x, y, z])),
   ];
 }
 

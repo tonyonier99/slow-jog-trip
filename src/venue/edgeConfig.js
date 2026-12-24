@@ -1,11 +1,14 @@
 import { STAND_BACK } from "./standBackConfig.js";
-import { ROAD_WALL_GROWN } from "./roadWallConfig.js";
-import { MEDIAN_ROW, SCIENCE_APRON, SCIENCE_HOLES, STREETSIDE_AREAS, STREETSIDE_CUT, STREETSIDE_DRIVES, STREETSIDE_FENCES, STREETSIDE_KERB_GAPS, STREETSIDE_SHRUBS, STREETSIDE_TREES, STREETSIDE_WALKS, STREETSIDE_WALLS } from "./meilunStreetside.js";
-import { COAST_FILL, COAST_GROUND, COAST_KERB } from "./coastRoadConfig.js";
+import { ROAD_WALL_SPAN } from "./roadWallConfig.js";
+import { SCIENCE_APRON, SCIENCE_HOLES, STREETSIDE_AREAS, STREETSIDE_DRIVES, STREETSIDE_FENCES, STREETSIDE_KERB_GAPS, STREETSIDE_SHRUBS, STREETSIDE_TREES, STREETSIDE_WALKS, STREETSIDE_WALLS } from "./meilunStreetside.js";
+import { LEAF_RINGS, TALL_RINGS, THIN_LEAF_RINGS, LAMP_FOOT, BEDS, ISLANDS, MEDIAN_SPOTS, OPENINGS, SECTION, WALK_REACH } from "./minquanConfig.js";
+import { coastRoadPoint } from "./coastLine.js";
+import { COAST_KERB, COAST_GRATES, COAST_GROUND, COAST_SECTION } from "./coastRoadConfig.js";
+import { EIGHTH_SIDES } from "./eighthStreetConfig.js";
+import { MINWU_BEDS, MINWU_GHOSTS } from "./minwuStreetConfig.js";
 
 export { STAND_BACK };
 
-const MINQUAN_WALL_END = Object.freeze([-60, -17, -140, -118]);
 
 const MINQUAN_SCIENCE_BAND = 0xb9bcbc;
 const MINQUAN_BLOCKS = Object.freeze({ texture: "granite_tile_04", tint: 0xb2bec6, tile: 1.4 });
@@ -23,25 +26,26 @@ export const RAILING = Object.freeze({
 });
 
 const MEDIAN_DRESS = Object.freeze({
+  tall: Object.freeze({ rings: TALL_RINGS, density: 13, height: Object.freeze([0.4, 0.68]), gain: Object.freeze([1.9, 2.5, 1.15]), tints: Object.freeze([0xffffff, 0xf0ffd8, 0xfffff0, 0xe0f0c0]) }),
+  leaves: Object.freeze({ rings: LEAF_RINGS, density: 1.5, cells: Object.freeze([0, 1, 2]), size: Object.freeze([1.5, 2.3]), lift: 0.085, tints: Object.freeze([0xe8c8a4, 0xd8b088, 0xf0dcb8, 0xc89c78]), salt: 173, thin: Object.freeze({ rings: THIN_LEAF_RINGS, density: 0.25, lift: 0.2, salt: 191 }), look: Object.freeze({ atlas: "assets/trees/hill_litter/atlas.webp", relief: "assets/trees/hill_litter/atlas_nor.webp", grid: Object.freeze([2, 2]), range: 42, fade: 16, steps: 1 }) }),
   range: 46,
   lift: 0.02,
-  edge: Object.freeze({ band: Object.freeze([0.1, 1.0]), density: 3.6, height: Object.freeze([0.2, 0.55]) }),
-  under: Object.freeze({ radius: 2.0, density: 2.2, height: Object.freeze([0.25, 0.6]) }),
-  shrubs: Object.freeze({ clip: Object.freeze([-60, -20, -110, -70]), side: "near", inset: 0.6, every: 1.0, scale: 0.6 }),
+  edge: Object.freeze({ band: Object.freeze([0.1, 1.0]), density: 2.4, height: Object.freeze([0.1, 0.24]) }),
+  under: Object.freeze({ radius: 2.0, density: 1.4, height: Object.freeze([0.1, 0.22]) }),
 });
 
 const MINWU_SCRUB = Object.freeze({ shift: 0.7, scale: Object.freeze([0.6, 1.35]) });
 
-const SQUARE_PAVING = Object.freeze({ texture: "concrete_pavement", tint: 0xdcdedd, tile: 2.4 });
+const COAST_PAVING = Object.freeze({ texture: "concrete_pavement", tint: 0xd2d6d8, tile: 2.2, across: 0.5, strips: Object.freeze({ long: 1.2, wide: 0.3, joint: 0.014, depth: 0.62, tone: Object.freeze([0.88, 1.06]) }) });
 
 const PARK_VERGE = Object.freeze({ ground: "park", tile: 2.4, lift: 0.06 });
 
-const COAST_SLABS = Object.freeze({ texture: "granite_tile_04", tint: 0xb6bbbd, tile: 3.4 });
-const COAST_WALK = Object.freeze({ kerb: 4.55, outer: 8.45, plaza: 10.4, coastPlaza: 14.2, park: -4.55, parkFar: -10.5, parkCorner: -13 });
+const COAST_SLABS = Object.freeze({ texture: "concrete_pavement", tint: 0x979da3, tile: 2.2, across: 0.5, strips: Object.freeze({ long: 0.62, wide: 0.31, joint: 0.012, depth: 0.5, tone: Object.freeze([0.8, 1.06]) }) });
+const COAST_WALK = Object.freeze({ kerb: COAST_SECTION.kerb, outer: COAST_SECTION.walk, coastPlaza: 19.6, park: COAST_SECTION.parkKerb, parkFar: -9.05, parkCorner: -11.55 });
 
 const CORNER_LOT = Object.freeze({ kind: "lot", ring: Object.freeze([[316, -273.5], [329, -278.5], [344.5, -294.3], [340.5, -301], [326, -311], [314, -301], [303.5, -288.5], [316, -273.5]].map((point) => Object.freeze(point))), lowCars: false, gravel: 60 });
 
-export const STONE_WALL =Object.freeze({ material: "rock", cap: Object.freeze([0.55, 0.08]), radius: 0.35, stopEvery: 1, pier: Object.freeze({ size: Object.freeze([0.75, 1.45]), cap: Object.freeze([0.9, 0.12]) }), hedgeTrim: 1.4 });
+export const STONE_WALL =Object.freeze({ material: "cobbleWall", cap: Object.freeze([0.55, 0.08]), radius: 0.35, stopEvery: 1, pier: Object.freeze({ size: Object.freeze([0.75, 1.45]), cap: Object.freeze([0.9, 0.12]) }), hedgeTrim: 1.4 });
 
 export const MESH_FENCE = Object.freeze({ height: 1.8, color: 0x3f7a4c, frame: 0x41684a, post: 0.06, postEvery: 2.5, rail: 0.045, roughness: 0.6, stopEvery: 0.5, radius: 0.15 });
 
@@ -61,17 +65,13 @@ export const PALISADE = Object.freeze({
 export const WALK = Object.freeze({
   pavers: Object.freeze({ texture: "concrete_pavers", tint: 0xdcdcd8, tile: 1.8, roughness: 0.9 }),
   lift: 0.055,
-  shoulderLift: 0.041,
   driveLift: 0.062,
-  edgeFromLane: 2.5,
-  shoulder: 2.1,
   width: 4.2,
   kerb: Object.freeze({ width: 0.18, height: 0.14 }),
-  grate: Object.freeze({ size: Object.freeze([1.0, 0.45]), thick: 0.03, lift: 0.025, inset: 0.32, bars: Object.freeze({ count: 16, width: 0.026, rim: 0.05, rise: 0.004, metal: "steel" }) }),
+  grate: Object.freeze({ size: Object.freeze([1.0, 0.45]), thick: 0.03, lift: 0.025, inset: 0.32, bars: Object.freeze({ count: 16, width: 0.026, rim: 0.05, rise: 0.004, metal: "steel", wideMetal: "rubber" }) }),
   plazaReach: 2.5,
   sideStep: 4,
-  median: Object.freeze({ kind: "green", edge: 2.9, every: 6, minWidth: 1.5, trees: Object.freeze({ step: 2, clear: 1.6 }) }),
-  verge: Object.freeze({ reach: 4.85, depth: 1.5, clear: 0, shrubEvery: 0.85, shrubScale: 1.05, tints: Object.freeze([0x56763c, 0x6b8a45, 0x4f6b35]) }),
+  verge: Object.freeze({ shrubEvery: 0.85, shrubScale: 1.05, tints: Object.freeze([0x56763c, 0x6b8a45, 0x4f6b35]) }),
 });
 
 export const LOW_MATERIALS = Object.freeze({ facadeTile: "wallWhite", facadeCream: "wallWhite", pinkColumn: "column", shutterWarm: "shutter" });
@@ -96,43 +96,39 @@ export const MOSAIC = Object.freeze({
 export const EDGE = Object.freeze({
   meilun: Object.freeze({
     railings: Object.freeze([
-      Object.freeze({ from: 84, to: 186, offset: 32.4, lift: 1.2, wall: Object.freeze([0.3, 1.2]) }),
-      Object.freeze({ from: 306, to: 320, offset: 32.4, lift: 0 }),
+      Object.freeze({ from: 313, to: 320, offset: 32.4, lift: 0 }),
       Object.freeze({ from: 323.5, to: 398.2, offset: 32.4, lift: 0 }),
     ]),
     terraceRails: true,
     walks: Object.freeze([
-      Object.freeze({ road: "民權路", from: 3.5, to: 3.95, clip: Object.freeze([-60, 175, -345, -269]), tint: 0xd8a597, grates: 11 }),
-      Object.freeze({ road: "民權路", from: 3.95, to: 4.8, clip: Object.freeze([-60, 175, -345, -269]), kerb: false }),
-      Object.freeze({ road: "民權路", from: 4.8, to: 5.25, clip: Object.freeze([-60, 175, -345, -269]), tint: 0xd8a597, kerb: false }),
-      Object.freeze({ road: "民權路", from: 3.5, to: 3.95, clip: Object.freeze([-60, 175, -260, -140]), holes: SCIENCE_HOLES, tint: MINQUAN_SCIENCE_BAND, paving: MINQUAN_BLOCKS, grates: 11 }),
-      Object.freeze({ road: "民權路", from: 3.95, to: 4.8, clip: Object.freeze([-60, 175, -260, -140]), holes: SCIENCE_HOLES, paving: MINQUAN_BLOCKS, kerb: false }),
-      Object.freeze({ road: "民權路", from: 4.8, to: 5.25, clip: Object.freeze([-60, 175, -260, -140]), holes: SCIENCE_HOLES, tint: MINQUAN_SCIENCE_BAND, paving: MINQUAN_BLOCKS, kerb: false }),
+      Object.freeze({ road: "民權路", from: 4.55, to: 5, clip: Object.freeze([-60, 175, -345, -269]), paving: MINQUAN_BLOCKS, grates: 11 }),
+      Object.freeze({ road: "民權路", from: 5, to: 5.85, clip: Object.freeze([-60, 175, -345, -269]), kerb: false }),
+      Object.freeze({ road: "民權路", from: 5.85, to: 6.3, clip: Object.freeze([-60, 175, -345, -269]), paving: MINQUAN_BLOCKS, kerb: false }),
+      Object.freeze({ road: "民權路", from: 4.55, to: 5, clip: Object.freeze([-60, 175, -260, -140]), holes: SCIENCE_HOLES, tint: MINQUAN_SCIENCE_BAND, paving: MINQUAN_BLOCKS, grates: 11 }),
+      Object.freeze({ road: "民權路", from: 5, to: 5.85, clip: Object.freeze([-60, 175, -260, -140]), holes: SCIENCE_HOLES, paving: MINQUAN_BLOCKS, kerb: false }),
+      Object.freeze({ road: "民權路", from: 5.85, to: 6.3, clip: Object.freeze([-60, 175, -260, -140]), holes: SCIENCE_HOLES, tint: MINQUAN_SCIENCE_BAND, paving: MINQUAN_BLOCKS, kerb: false }),
       Object.freeze({ path: SCIENCE_APRON.walk, from: 0, to: SCIENCE_APRON.width, clip: Object.freeze([0, 120, -260, -140]), paving: MINQUAN_BLOCKS }),
-      Object.freeze({ road: "民權路", from: 3.5, to: 3.95, clip: MINQUAN_WALL_END, tint: 0xd8a597, grates: 11 }),
-      Object.freeze({ road: "民權路", from: 3.95, to: 4.8, clip: MINQUAN_WALL_END, kerb: false }),
-      Object.freeze({ road: "民權路", from: 4.8, to: 5.25, clip: MINQUAN_WALL_END, tint: 0xd8a597, kerb: false }),
-      Object.freeze({ road: "民權八街", from: 2.7, to: 5.75, clip: Object.freeze([224.5, 304, -345, -240]), grates: 11 }),
-      Object.freeze({ road: "海岸路", from: COAST_KERB, to: COAST_WALK.coastPlaza, clip: Object.freeze([190, 320, -260, -30]), holes: Object.freeze([Object.freeze([308.8, -251.9, 5])]), paving: COAST_SLABS, grates: 11, meets: true }),
-      Object.freeze({ road: "海岸路", from: COAST_KERB, to: COAST_WALK.plaza, clip: Object.freeze([100, 190, -260, -10]), paving: COAST_SLABS, grates: 11, meets: true }),
-      Object.freeze({ road: "海岸路", from: COAST_WALK.kerb, to: COAST_WALK.outer, clip: Object.freeze([-70, 100, -60, 125]), paving: SQUARE_PAVING, grates: 11 }),
-      Object.freeze({ road: "民權八街", from: -2.7, to: -5.2, clip: Object.freeze([238, 312, -312, -250]) }),
-      Object.freeze({ road: "民權八街", from: -2.7, to: -5.2, clip: Object.freeze([182, 238, -352, -300]) }),
-      Object.freeze({ road: "海岸路", from: COAST_WALK.kerb, to: COAST_WALK.outer, clip: Object.freeze([311, 350, -295, -253]) }),
-      Object.freeze({ road: "海岸路", from: COAST_WALK.park, to: COAST_WALK.parkCorner, clip: Object.freeze([-34, 30, 60, 126]), paving: PARK_VERGE, lift: PARK_VERGE.lift }),
-      Object.freeze({ road: "海岸路", from: COAST_WALK.park, to: COAST_WALK.parkFar, clip: Object.freeze([30, 300, -240, 60]), paving: PARK_VERGE, lift: PARK_VERGE.lift }),
+      EIGHTH_SIDES.school,
+      Object.freeze({ road: "海岸路", stone: COAST_KERB.campus, from: COAST_WALK.kerb, to: COAST_WALK.coastPlaza, clip: Object.freeze([190, 320, -260, -30]), holes: Object.freeze([Object.freeze([...coastRoadPoint(121.5, 0), 7.5])]), paving: COAST_SLABS, grates: COAST_GRATES, meets: true }),
+      Object.freeze({ road: "海岸路", stone: COAST_KERB.campus, from: COAST_WALK.kerb, to: COAST_WALK.outer, clip: Object.freeze([100, 190, -260, -10]), paving: COAST_PAVING, grates: COAST_GRATES, meets: true }),
+      Object.freeze({ road: "海岸路", stone: COAST_KERB.campus, from: COAST_WALK.kerb, to: COAST_WALK.outer, clip: Object.freeze([-70, 100, -60, 125]), paving: COAST_PAVING, grates: COAST_GRATES }),
+      EIGHTH_SIDES.far,
+      EIGHTH_SIDES.near,
+      Object.freeze({ road: "海岸路", stone: COAST_KERB.campus, from: COAST_WALK.kerb, to: 12.1, clip: Object.freeze([320.5, 372, -312, -253]), paving: COAST_PAVING }),
+      Object.freeze({ road: "海岸路", stone: COAST_KERB.park, from: COAST_WALK.park, to: COAST_WALK.parkCorner, clip: Object.freeze([-34, 40, 48, 126]), paving: PARK_VERGE, lift: PARK_VERGE.lift }),
+      Object.freeze({ road: "海岸路", stone: COAST_KERB.park, from: COAST_WALK.park, to: COAST_WALK.parkFar, clip: Object.freeze([30, 300, -240, 60]), paving: PARK_VERGE, lift: PARK_VERGE.lift }),
       ...COAST_GROUND,
       ...STREETSIDE_WALKS,
     ]),
-    palisade: Object.freeze({ from: Object.freeze([-95 - ROAD_WALL_GROWN, 53.76]), to: Object.freeze([87, 53.76]), height: 1.1, roadWall: true }),
-    lane: Object.freeze({ name: "民權路", class: "lane", beyond: 42, stretch: Object.freeze([80, 42]), capBack: true, treesBeyond: 150, medianKerb: true, median: Object.freeze({ kind: "medianVerge", ...MEDIAN_ROW, dress: MEDIAN_DRESS }), open: Object.freeze({ slice: 0.75, ring: Object.freeze([[97.0, -256.2], [108.26, -271.02], [92.12, -283.66], [80.86, -268.84]].map((point) => Object.freeze(point))) }), cuts: Object.freeze([Object.freeze({ slice: 0.75, ring: Object.freeze([[69.79, -230.65], [60.04, -238.49], [55.66, -232.99], [65.43, -225.17]].map((point) => Object.freeze(point))) }), STREETSIDE_CUT]) }),
+    palisade: Object.freeze({ from: Object.freeze([-ROAD_WALL_SPAN.north, ROAD_WALL_SPAN.out]), to: Object.freeze([ROAD_WALL_SPAN.south, ROAD_WALL_SPAN.out]), height: 1.25, roadWall: true }),
+    lane: Object.freeze({ islands: ISLANDS, openings: OPENINGS, section: SECTION, beds: BEDS, reach: WALK_REACH, kind: "medianVerge", plaza: 1.7, trees: MEDIAN_SPOTS, dress: MEDIAN_DRESS, lampFoot: LAMP_FOOT }),
     bikePath: Object.freeze({ name: "美崙海濱公園健走步道", width: 3, tint: 0x8c4a40, lift: 0.045, lineInset: 0.2, lineWidth: 0.1, lineGaps: Object.freeze([Object.freeze([-54, -116, -26, -86])]) }),
     plantings: Object.freeze({
       treeClear: 2,
       shrubClear: 0.8,
       tints: Object.freeze([0x46602f, 0x557038, 0x3d572b, 0x4d6838]),
       trees: Object.freeze([
-        Object.freeze({ from: Object.freeze([-122.8, 39.85]), to: Object.freeze([-38.6, 105.85]), every: 13, scale: 1.3 }),
+        Object.freeze({ ...MINWU_GHOSTS[0], scale: 1.3 }),
         Object.freeze({ from: Object.freeze([65.6, 84.7]), to: Object.freeze([154.0, -10.2]), every: 5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([69.9, 88.8]), to: Object.freeze([158.3, -6.1]), every: 5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([74.3, 92.9]), to: Object.freeze([162.7, -2.0]), every: 5, scale: 1.3 }),
@@ -167,14 +163,12 @@ export const EDGE = Object.freeze({
         ...STREETSIDE_TREES,
       ]),
       shrubs: Object.freeze([
-        Object.freeze({ from: Object.freeze([-126.1, 44.1]), to: Object.freeze([-41.9, 110.1]), every: 1.7, scale: 1.15, scatter: MINWU_SCRUB }),
-        Object.freeze({ from: Object.freeze([-123.7, 41.1]), to: Object.freeze([-39.5, 107.1]), every: 2.6, scale: 1.35, fullOnly: true, scatter: MINWU_SCRUB }),
-        Object.freeze({ from: Object.freeze([109.5, -270.6]), to: Object.freeze([129.4, -295.6]), every: 1.1, scale: 1.4 }),
-        Object.freeze({ from: Object.freeze([111.4, -270.2]), to: Object.freeze([133.6, -298.8]), every: 1.6, scale: 1.25, fullOnly: true }),
-        Object.freeze({ from: Object.freeze([90.0, -243.4]), to: Object.freeze([96.6, -253.2]), every: 1.5, scale: 1.3 }),
+        Object.freeze({ ...MINWU_BEDS.front, scatter: MINWU_SCRUB }),
+        Object.freeze({ ...MINWU_BEDS.back, fullOnly: true, scatter: MINWU_SCRUB }),
+        Object.freeze({ from: Object.freeze([113.56, -272.57]), to: Object.freeze([133.6, -298.8]), every: 1.6, scale: 1.25, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([91.14, -243.14]), to: Object.freeze([99.59, -253.66]), every: 1.5, scale: 1.3 }),
         Object.freeze({ from: Object.freeze([296.16, -251.21]), to: Object.freeze([279.53, -233.23]), every: 1.6, scale: 0.8, fullOnly: true }),
-        Object.freeze({ from: Object.freeze([190.99, -131.92]), to: Object.freeze([186.68, -135.36]), every: 1.5, scale: 1.7 }),
-        Object.freeze({ from: Object.freeze([177.56, -117.11]), to: Object.freeze([138.18, -74.54]), every: 1.9, scale: 1.45, fullOnly: true }),
+        Object.freeze({ from: Object.freeze([177.56, -117.11]), to: Object.freeze([138.18, -74.54]), every: 6.3, scale: 0.7, fullOnly: true }),
         Object.freeze({ from: Object.freeze([167.1, -284.7]), to: Object.freeze([156.4, -271.7]), every: 1.4, scale: 1.1 }),
         Object.freeze({ from: Object.freeze([-35.0, -78.4]), to: Object.freeze([-19.0, -98.8]), every: 0.8, scale: 0.95, lowOnly: true }),
         Object.freeze({ from: Object.freeze([138.3, -246.2]), to: Object.freeze([151.3, -235.6]), every: 1.4, scale: 1.1, fullOnly: true }),
@@ -188,9 +182,9 @@ export const EDGE = Object.freeze({
     areas: Object.freeze([...[Object.freeze([[167.0, -285.5], [184.0, -271.6], [172.6, -257.7], [155.6, -271.6], [167.0, -285.5]].map((point) => Object.freeze(point))), Object.freeze([[143.2, -253.3], [157.2, -241.9], [152.1, -235.7], [138.2, -247.1], [143.2, -253.3]].map((point) => Object.freeze(point))), Object.freeze([[90.9, -216.0], [128.1, -185.6], [115.4, -170.1], [78.3, -200.5], [90.9, -216.0]].map((point) => Object.freeze(point))), Object.freeze([[-34.3, -77.8], [-18.3, -98.3], [-10.0, -91.8], [-26.1, -71.3], [-34.3, -77.8]].map((point) => Object.freeze(point)))].map((ring) => Object.freeze({ kind: "lawn", ring })), Object.freeze({ kind: "lot", ring: Object.freeze([[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3], [121.8, -263.3]].map((point) => Object.freeze(point))), lowCars: false, gravel: 30 }), CORNER_LOT, ...STREETSIDE_AREAS]),
     standBack: 0,
     yardWalls: STREETSIDE_WALLS,
-    drives: Object.freeze([...STREETSIDE_DRIVES, ...COAST_FILL]),
+    drives: Object.freeze([...STREETSIDE_DRIVES]),
     kerbGaps: STREETSIDE_KERB_GAPS,
-    stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([21.77, -205.39]), Object.freeze([-40.93, -125.39])]), size: Object.freeze([0.45, 1.25]), hedge: 0.5 })]),
+    stoneWalls: Object.freeze([Object.freeze({ line: Object.freeze([Object.freeze([-31.61, -137.21]), Object.freeze([-40.93, -125.39]), Object.freeze([-47.88, -119.09])]), size: Object.freeze([0.45, 1.25]), hedge: 0.5 })]),
     meshFences: Object.freeze([
       ...STREETSIDE_FENCES,
       { lines: [[[121.8, -263.3], [134.4, -253.4], [131.2, -249.4], [118.6, -259.3]]], near: 30 },

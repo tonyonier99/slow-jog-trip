@@ -10,7 +10,7 @@ export function profileWith(road, roads, city) {
   const fallback = road.oneway ? Math.ceil(spec.lanes / 2) : spec.lanes;
   const lanes = Math.min(ROAD_DETAIL.maxLanes, road.lanes ?? fallback);
   const sidewalk = city.sidewalk ?? spec.sidewalk;
-  if (road.laneWidth) return { ...spec, sidewalk, lanes, laneWidth: road.laneWidth, carriage: lanes * road.laneWidth, width: Math.max(spec.width, lanes * road.laneWidth + 2 * sidewalk) };
+  if (road.laneWidth) return { ...spec, sidewalk, lanes, laneWidth: road.laneWidth, ...(road.travel ? { travel: road.travel } : {}), carriage: lanes * road.laneWidth, width: Math.max(spec.width, lanes * road.laneWidth + 2 * sidewalk) };
   return { ...spec, sidewalk, lanes, carriage: lanes * spec.laneWidth };
 }
 

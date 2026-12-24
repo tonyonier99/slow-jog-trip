@@ -2,10 +2,12 @@ import * as THREE from "three";
 import { hash } from "../city/planMath.js";
 import { beam, box, grid, piece } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
+import { EIGHTH_LOW, EIGHTH_TILES } from "./eighthHomesConfig.js";
+import { eighthArcadePieces } from "./eighthArcade.js";
 import { LANE_EAST, LANE_SLAB, LANE_TILE, LANE_WEST, LANE_WINDOW } from "./laneHomesConfig.js";
 
 const LOW = QUALITY.id === "low";
-const TURNED = Object.freeze(["laneTile", "laneShade", "laneMauve", "laneMauveShade"]);
+const TURNED = Object.freeze(["laneTile", "laneShade", "laneMauve", "laneMauveShade", "laneBrick", ...EIGHTH_TILES]);
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
 const block = (material, x, y, z) => box(material, [size(x), size(y), size(z)], [mid(x), y[0], mid(z)]);
@@ -42,17 +44,17 @@ function sashes(face, [a, b], y, t) {
   return [...marks.map((s) => face.pane("laneFrame", [s - width / 2, s + width / 2], y, t)), ...rails.map((level) => face.pane("laneFrame", [a, b], [level - width / 2, level + width / 2], t))];
 }
 
-function lowWindow(face, [a, b], y) {
-  const { proud, glassLow, frame } = LANE_WINDOW;
+function lowWindow(face, [a, b], y, glass) {
+  const { proud, frame } = LANE_WINDOW;
   const centre = (a + b) / 2;
-  return [face.pane(glassLow, [a, b], y, proud), face.pane("laneFrame", [centre - frame.width / 2, centre + frame.width / 2], y, proud * 2)];
+  return [face.pane(glass, [a, b], y, proud), face.pane("laneFrame", [centre - frame.width / 2, centre + frame.width / 2], y, proud * 2)];
 }
 
-function windowIn(face, material, hole, y, deep, seed) {
-  if (LOW) return lowWindow(face, hole, y);
+function windowIn(face, material, hole, { y, deep, glass }, seed) {
+  if (LOW) return lowWindow(face, hole, y, glass ?? LANE_WINDOW.glassLow);
   const reach = [-deep, 0];
   return [
-    face.pane(glassFor(seed), hole, y, -deep),
+    face.pane(glass ?? glassFor(seed), hole, y, -deep),
     ...sashes(face, hole, y, LANE_WINDOW.frame.out - deep),
     face.lid(material, hole, y[0], reach, 1),
     face.lid(material, hole, y[1], reach, -1),
@@ -61,10 +63,10 @@ function windowIn(face, material, hole, y, deep, seed) {
   ];
 }
 
-function wallPieces({ material, from, to, y, rows }) {
+export function wallPieces({ material, from, to, y, rows }) {
   const face = faceOn(from, to);
   const whole = [0, face.length];
-  const windows = rows.flatMap((row, index) => row.holes.flatMap((hole) => windowIn(face, material, hole, row.y, row.deep, hole[0] * 7 + row.y[0] + index)));
+  const windows = rows.flatMap((row, index) => row.holes.flatMap((hole) => windowIn(face, material, hole, row, hole[0] * 7 + row.y[0] + index)));
   if (LOW) return [face.pane(material, whole, y), ...windows];
   const bands = gapsOf(y, rows.map((row) => row.y)).map((part) => face.pane(material, whole, part));
   return [...bands, ...rows.flatMap((row) => gapsOf(whole, row.holes).map((part) => face.pane(material, part, row.y))), ...windows];
@@ -96,7 +98,7 @@ function lidPiece({ material, x, z, y, up }) {
   return faceOn([x[0], z[0]], [x[1], z[0]]).lid(material, [0, size(x)], y, [-size(z), 0], up);
 }
 
-function roofPieces({ ring, top, roof, tile, hut }) {
+export function roofPieces({ ring, top, roof, tile, hut }) {
   const shape = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
   const plate = piece("concrete", new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, roof, 0));
   const rims = LOW ? [] : pairs(ring).map(([a, b]) => beam("laneCope", [a[0], top, a[1]], [b[0], top, b[1]], [0.34, 0.1]));
@@ -105,7 +107,7 @@ function roofPieces({ ring, top, roof, tile, hut }) {
   return [plate, ...rims, ...cabin, lidPiece({ material: "concrete", x: hut.x, z: hut.z, y: roof + hut.high, up: 1 })];
 }
 
-function slabFace(face, y, seed) {
+export function slabFace(face, y, seed) {
   const item = face.pane("laneGranite", [0, face.length], y);
   const { origin, meters, shift } = LANE_SLAB;
   const geometry = item.geometry.clone();
@@ -153,5 +155,5 @@ function westDetails() {
 
 const homePieces = (home) => [...home.walls.flatMap(wallPieces), ...plainWalls(home), ...roofPieces(home)];
 
-export const laneEastPieces = () => [...homePieces(LANE_EAST), ...eastDetails()];
+export const laneEastPieces = () => [...homePieces(LANE_EAST), ...eastDetails(), ...homePieces(EIGHTH_LOW), ...eighthArcadePieces()];
 export const laneWestPieces = () => [...homePieces(LANE_WEST), ...westDetails()];

@@ -1,4 +1,7 @@
 import { COAST_LAMPS } from "./coastRoadConfig.js";
+import { MINWU_FENCE, MINWU_KIT } from "./minwuStreetConfig.js";
+import { EIGHTH_FENCE, EIGHTH_KIT } from "./eighthStreetConfig.js";
+import { SIXTH_KIT } from "./sixthStreetConfig.js";
 import { COAST_KIT_COLORS } from "./schoolCoastKitConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -18,13 +21,20 @@ export const STREET_COLORS = Object.freeze({
   lampArm: 0xd8b545,
   tin: 0xc3c6c6,
   tinGreen: 0x9ebcbc,
+  tinGreenPale: 0xb4cbc6,
+  tinGreenDull: 0x8aaba9,
+  stoneDrum: 0xc9c9c4,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
   utilityBox: 0x9fa4a2,
   signBlue: 0x1d5aa8,
   signWhite: 0xf1f1ec,
   signBack: 0x8c9092,
+  guideGreen: 0x2f8a72,
   tinCream: 0xdbd3bb,
+  tinWhite: 0xb4b6a4,
+  gateCream: 0xe8d2a4,
+  benchWood: 0xa9683a,
   noTurnRed: 0xc8262b,
   signInk: 0x1b1b1b,
   bollardOrange: 0xec6a1e,
@@ -72,7 +82,7 @@ export const LAMP_POST = Object.freeze({ height: 8, yellow: 2.6, radius: Object.
 
 export const UTILITY_BOX = Object.freeze({ size: Object.freeze([0.9, 1.35, 0.45]), radius: 0.55 });
 
-export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 1.2, gain: 1.15, stopEvery: 1, radius: 0.3 });
+export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 1.2, gain: 1.15, stopEvery: 1, radius: 0.3, worn: Object.freeze({ key: "tinGreen", every: 1.9, step: 0.12, tones: Object.freeze(["tinGreen", "tinGreenPale", "tinGreen", "tinGreenDull"]), salt: 257 }) });
 
 export const RIB_FENCE = Object.freeze({
   sheet: "tinCream", smooth: 0.02, height: 2.65, pitch: 0.24, profile: Object.freeze([[0, 0], [0.13, 0], [0.15, 0.05], [0.215, 0.05]].map((spot) => Object.freeze(spot))),
@@ -87,19 +97,20 @@ export const MEDIAN_LAMP = Object.freeze({ height: 12 });
 
 export const SCHOOL_STREET = Object.freeze({
   meilun: Object.freeze({
-    cones: Object.freeze([at(113.57, -259.88), at(114.83, -258.90), at(110.77, -256.61), at(112.28, -255.30), at(113.80, -253.99), at(115.32, -252.69), at(262.09, -317.24)]),
-    chevrons: list({ at: at(101.03, -261.3), yaw: -2.232 }),
+    cones: Object.freeze([at(108.1, -263.76), at(107.19, -263.08), at(110.78, -260.53), at(112.89, -259.02), at(105.59, -258.75), at(107.54, -256.21), at(262.09, -317.24)]),
+    chevrons: list({ at: at(96.0, -254.43), yaw: -2.232 }),
     keepRight: list({ at: at(85.38, -260.96), yaw: 2.479 }, { at: at(102.91, -283.34), yaw: -0.667 }),
-    lamps: list({ at: at(99.69, -259.42), yaw: 2.48, plain: true }, { at: at(165.98, -97.87), yaw: -0.749 }, { at: at(133.97, -63.47), yaw: -0.749 }, ...[at(-118.0, -0.4), at(-96.4, -27.9), at(-74.8, -55.4), at(-53.2, -82.9)].map((spot) => ({ at: spot, yaw: 2.47, plain: true, median: true }))),
+    lamps: list({ at: at(96.47, -255.84), yaw: 2.48, plain: true }),
     coastLamps: COAST_LAMPS,
-    boxes: list({ at: at(91.6, -249.1), yaw: 2.48 }),
+    boxes: list({ at: at(94.09, -251.48), yaw: 2.48 }),
     noUturn: list({ at: at(103.9, -284.6), yaw: -1.377 }),
     poleBoards: list({ at: at(103.9, -284.6), yaw: -1.377 }, { at: at(84.4, -259.7), yaw: -0.67 }),
     bollards: list({ from: at(61.32, -207.63), to: at(61.79, -205.97) }),
     tactile: Object.freeze([line([44.75, -190.34], [50.20, -197.17]), line([54.95, -194.02], [70.80, -213.89]), line([63.61, -207.85], [65.06, -206.69]), line([66.68, -217.82], [85.45, -241.44])]),
-    tins: Object.freeze([line([248.36, -318.2], [250.21, -316.67], [264.53, -334.02]), line([-116.22, 70.36], [-113.1, 72.81], [-101.2, 85.8], [-94.2, 91.37], [-51.2, 125.58], [-51.23, 128.82], [-73.13, 147.47], [-78.55, 140.25])]),
-    tinSheets: Object.freeze(["tinCream", "tinGreen"]),
-    tinHeights: Object.freeze([null, 1.55]),
-    palmPits: Object.freeze({ rows: Object.freeze([0, 1, 3, 4]), yaw: 0.824 }),
+    tins: Object.freeze([line([248.36, -318.2], [250.21, -316.67], [264.53, -334.02]), MINWU_FENCE.line, EIGHTH_FENCE.line]),
+    tinSheets: Object.freeze(["tinCream", "tinGreen", "tinWhite"]),
+    tinHeights: Object.freeze([null, MINWU_FENCE.height, EIGHTH_FENCE.height]),
+    minwu: Object.freeze({ ...MINWU_KIT, ...SIXTH_KIT, eighth: EIGHTH_KIT }),
+    palmPits: Object.freeze({ rows: Object.freeze([0, 1, 3, 4, 6]), yaw: 0.824 }),
   }),
 });

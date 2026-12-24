@@ -1,9 +1,10 @@
-import { beam, box, posed, post } from "../city/landmarkParts.js";
+import { beam, box, piece, posed, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
-import { archFill, faceBox } from "./schoolFaces.js";
-import { CORRIDOR, PERGOLA, PLAZA_LAMP } from "./coastPergolaConfig.js";
+import { metricPlane } from "./chainLink.js";
+import { PLAZA_LAMP, WALKWAY } from "./coastPergolaConfig.js";
 
 const LOW = QUALITY.id === "low";
+const mid = ([a, b]) => (a + b) / 2;
 
 function frameOf({ from, to }) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -17,39 +18,70 @@ function marks(length, step) {
   return Array.from({ length: count + 1 }, (_, index) => (length * index) / count);
 }
 
-export const pergolaPosts = (spec) => {
+const run = (frame, material, offset, y, size) => beam(material, frame.at(0, offset, y), frame.at(frame.length, offset, y), size);
+const upright = (frame, material, size, along, offset, y) => posed(box(material, size, [0, 0, 0]), { yaw: frame.yaw, at: frame.at(along, offset, y) });
+
+export const walkwayPosts = (spec) => {
+  const { every, inset } = WALKWAY.column;
   const frame = frameOf(spec);
-  return marks(frame.length, PERGOLA.postEvery).flatMap((along) => [0, PERGOLA.depth].map((offset) => frame.at(along, offset, 0)));
+  return marks(frame.length, every).flatMap((along) => [inset, WALKWAY.depth - inset].map((offset) => frame.at(along, offset, 0)));
 };
 
-function woodPieces(frame, spots) {
-  const { depth, height, post: thick, wood, rail, top, rafter } = PERGOLA;
-  const run = (offset, y, size) => beam(wood, frame.at(-0.3, offset, y), frame.at(frame.length + 0.3, offset, y), size);
-  const across = marks(frame.length, LOW ? rafter.every * 3 : rafter.every);
+function girders(frame) {
+  const { depth, beam: girder, deck, cross } = WALKWAY;
+  const [low, high] = girder.y;
+  const edge = (offset) => [run(frame, girder.material, offset, mid(girder.y), [girder.web, high - low]), ...(LOW ? [] : [low, high].map((y) => run(frame, girder.material, offset, y, girder.flange)))];
+  const ribs = marks(frame.length, LOW ? cross.every * 2 : cross.every);
   return [
-    ...spots.map((at) => posed(box(wood, [thick, height, thick], [0, 0, 0]), { yaw: frame.yaw, at })),
-    ...[0, depth].flatMap((offset) => [run(offset, rail.y, rail.size), run(offset, height, top.size)]),
-    ...across.map((along) => beam(wood, frame.at(along, -rafter.over, height + top.size[1]), frame.at(along, depth + rafter.over, height + top.size[1]), rafter.size)),
+    ...[0, depth].flatMap(edge),
+    run(frame, deck.material, depth / 2, high - deck.thick / 2, [depth, deck.thick]),
+    ...ribs.map((along) => beam(girder.material, frame.at(along, 0, high - deck.thick - cross.size[1] / 2), frame.at(along, depth, high - deck.thick - cross.size[1] / 2), cross.size)),
   ];
 }
 
-export function pergolaVineRun({ from, to }) {
-  const { depth, vines } = PERGOLA;
-  const frame = frameOf({ from, to });
-  const end = (along) => frame.at(along, depth / 2, 0);
-  return { cards: vines.style, line: [end(0), end(frame.length)].map(([x, , z]) => [x, z]), box: vines.box };
+function handrails(frame) {
+  const { depth, beam: girder, rail } = WALKWAY;
+  const base = girder.y[1];
+  const spots = marks(frame.length, LOW ? rail.every * 2 : rail.every);
+  return [0, depth].flatMap((offset) => [
+    ...spots.map((along) => upright(frame, rail.postMaterial, [rail.post, rail.top - base, rail.post], along, offset, base)),
+    ...rail.bars.map((y) => run(frame, rail.material, offset, y, rail.size)),
+  ]);
 }
 
-function lowVines(frame) {
-  const { depth, vines } = PERGOLA;
-  const { lift, height, width } = vines.box;
-  const run = (offset, y, size) => beam("vine", frame.at(0, offset, y), frame.at(frame.length, offset, y), size);
-  return [run(depth / 2, lift + height / 2, [width, height]), run(-0.3, lift - 0.25, [0.12, 0.6])];
+function screenPieces(frame) {
+  const { out, y, post: size, every, material, bars } = WALKWAY.screen;
+  const height = y[1] - y[0];
+  const [x, , z] = frame.at(frame.length / 2, -out, 0);
+  return [
+    piece(bars, metricPlane(frame.length, height).rotateY(frame.yaw).translate(x, mid(y), z)),
+    ...y.map((level) => run(frame, material, -out, level, [size, size])),
+    ...marks(frame.length, LOW ? every * 2 : every).map((along) => upright(frame, material, [size, y[1], size], along, -out, 0)),
+  ];
 }
 
-export function pergolaPieces(spec) {
+const vineEdges = ({ vines }) => [0, WALKWAY.depth].map((offset) => {
+  const frame = frameOf(vines);
+  return [frame.at(0, offset, 0), frame.at(frame.length, offset, 0)].map(([x, , z]) => [x, z]);
+});
+
+export const walkwayVineRuns = (spec) => vineEdges(spec).map((line) => ({ cards: WALKWAY.vines.style, line, box: WALKWAY.vines.box }));
+
+const lowVines = (spec) => vineEdges(spec).map(([a, b]) => {
+  const { material, size, y } = WALKWAY.vines.low;
+  return beam(material, [a[0], y, a[1]], [b[0], y, b[1]], size);
+});
+
+export function walkwayPieces(spec) {
+  const { size, height, material } = WALKWAY.column;
   const frame = frameOf(spec);
-  return [...woodPieces(frame, pergolaPosts(spec)), ...(LOW ? lowVines(frame) : [])];
+  return [
+    ...walkwayPosts(spec).map((at) => posed(box(material, [size, height, size], [0, 0, 0]), { yaw: frame.yaw, at })),
+    ...girders(frame),
+    ...handrails(frame),
+    ...screenPieces(frame),
+    ...(LOW ? lowVines(spec) : []),
+  ];
 }
 
 export function plazaLampPieces([x, z]) {
@@ -61,23 +93,3 @@ export function plazaLampPieces([x, z]) {
     post(material, head[0] * 0.75, 0.12, [x, height + head[1], z], LOW ? 4 : 6, 0.03),
   ];
 }
-
-export function corridorPieces(spec) {
-  const frame = frameOf(spec);
-  const { depth, height, bay, pier, thick, crown, segments, lowSegments, roof, back, material } = CORRIDOR;
-  const face = { axis: "z", at: 0, sign: -1 };
-  const posts = marks(frame.length, bay);
-  const local = [
-    ...posts.map((u) => faceBox(material, face, [u - pier / 2, u + pier / 2], [0, crown], [-thick, 0])),
-    ...posts.slice(1).flatMap((u, index) => archFill(material, face, [posts[index] + pier / 2, u - pier / 2], crown, LOW ? lowSegments : segments, [-thick, 0])),
-    faceBox(material, face, [-pier / 2, frame.length + pier / 2], [crown, height], [-thick, 0]),
-    box(roof.material, [frame.length + roof.out * 2, roof.thick, depth + roof.out * 2], [frame.length / 2, height, depth / 2]),
-    box(back.material, [frame.length, back.height, 0.2], [frame.length / 2, 0, depth]),
-  ];
-  return local.map((item) => posed(item, { yaw: frame.yaw, at: [spec.from[0], 0, spec.from[1]] }));
-}
-
-export const corridorSolid = ({ from, to }) => {
-  const frame = frameOf({ from, to });
-  return [[0, 0], [frame.length, 0], [frame.length, CORRIDOR.depth], [0, CORRIDOR.depth]].map(([along, offset]) => frame.at(along, offset, 0)).map(([x, , z]) => [x, z]);
-};

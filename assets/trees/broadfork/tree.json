@@ -1,0 +1,48 @@
+{
+ "id": "broadfork",
+ "source": "grow_trees",
+ "height": 7.62,
+ "triangles": {
+  "bark": 1244,
+  "leaves": 1760,
+  "mid": 822
+ },
+ "impostor": {
+  "size": 12.525290296469995,
+  "bottom": -0.2505058059293999,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.13897175171526704,
+  5.050124277221465,
+  -0.1351933129294726
+ ],
+ "reach": 6.080238007995143,
+ "shadow": {
+  "span": 15.200595019987857
+ },
+ "bytes": {
+  "impostor.webp": 60918,
+  "impostor_mid.webp": 162896,
+  "impostor_nor.webp": 59164,
+  "shadow.webp": 2588,
+  "mesh.glb": 223944
+ },
+ "leaves": "broadfork",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "leafFine": {
+  "bias": -1.0,
+  "cover": 0.06
+ },
+ "solidTexel": [
+  0.1667,
+  0.6687
+ ],
+ "barkLook": {
+  "gain": 0.75,
+  "gray": 0.5
+ }
+}

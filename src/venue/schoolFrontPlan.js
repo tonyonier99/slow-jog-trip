@@ -4,8 +4,8 @@ import { courtStops } from "./schoolCourtConfig.js";
 import { bowStops } from "./schoolBowStops.js";
 import { flagStops } from "./schoolYard.js";
 import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
-import { corridorSolid, pergolaPosts } from "./coastPergola.js";
-import { PERGOLA, PLAZA_LAMP } from "./coastPergolaConfig.js";
+import { walkwayPosts } from "./coastPergola.js";
+import { PLAZA_LAMP, WALKWAY } from "./coastPergolaConfig.js";
 import { gateCrossingStops, keptStreetStop } from "./gateCrossingPlan.js";
 
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -23,8 +23,7 @@ const rectRing = (frame, [x0, x1], [z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [
 export function hallSolids(hall) {
   const frame = hallFrame(hall);
   if (hall.solids) return hall.solids.map((ring) => ring.map((point) => toWorld(frame, point)));
-  if (hall.kind !== "pool") return [rectRing(frame, [-(hall.front ?? 0), frame.length], [0, hall.depth])];
-  return [hall.hall, hall.annex, hall.shed].map(({ x, z }) => rectRing(frame, x, z));
+  return [rectRing(frame, [-(hall.front ?? 0), frame.length], [0, hall.depth])];
 }
 
 function stopsOn([a, b], every = SCHOOL_FENCE.stopEvery, radius = SCHOOL_FENCE.radius) {
@@ -74,7 +73,7 @@ export const schoolOf = (venueId) => (Object.hasOwn(SCHOOL_FRONT, venueId) ? SCH
 
 export function schoolSolids(venueId) {
   const school = schoolOf(venueId);
-  return school ? [...school.halls.flatMap(hallSolids), ...school.huts.map(hutRing), ...(school.corridors ?? []).map(corridorSolid)] : [];
+  return school ? [...school.halls.flatMap(hallSolids), ...school.huts.map(hutRing)] : [];
 }
 
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -90,5 +89,5 @@ function sideGateStops(venueId) {
 
 export function schoolObstacles(venueId) {
   const school = schoolOf(venueId);
-  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...sideGateStops(venueId), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.pergolas ?? []).flatMap(pergolaPosts).map(([x, , z]) => circle([x, z], PERGOLA.stop)), ...(school.flags ?? []).flatMap(flagStops), ...(school.plazaLamps ?? []).map((at) => circle(at, PLAZA_LAMP.stop)), ...(school.gatePiers ?? []).map(({ at }) => circle(at, SCHOOL_FENCE.gatePier.radius)), ...(school.crossing ? [...schoolStreetObstacles(venueId).filter(keptStreetStop), ...gateCrossingStops()] : schoolStreetObstacles(venueId))] : [];
+  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...sideGateStops(venueId), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.walkways ?? []).flatMap(walkwayPosts).map(([x, , z]) => circle([x, z], WALKWAY.stop)), ...(school.flags ?? []).flatMap(flagStops), ...(school.plazaLamps ?? []).map((at) => circle(at, PLAZA_LAMP.stop)), ...(school.gatePiers ?? []).map(({ at }) => circle(at, SCHOOL_FENCE.gatePier.radius)), ...(school.crossing ? [...schoolStreetObstacles(venueId).filter(keptStreetStop), ...gateCrossingStops()] : schoolStreetObstacles(venueId))] : [];
 }

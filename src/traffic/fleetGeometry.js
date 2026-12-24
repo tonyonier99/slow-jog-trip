@@ -92,14 +92,20 @@ function looksOf(geometry, each) {
   return Float32Array.from(Array.from({ length: uv.count }, (_, at) => each(uv.getX(at), uv.getY(at), tags.getX(at))).flat());
 }
 
-export function vehiclePiece(geometry, model, { boxed = false } = {}) {
+function windowed(looks, geometry, { belt, side }) {
+  const spots = geometry.getAttribute("position");
+  const extra = (at) => [spots.getY(at) - belt, Math.abs(spots.getZ(at)) - side];
+  return looks.map((value, index) => (index % 4 < 2 ? value : extra(Math.floor(index / 4))[index % 4 - 2]));
+}
+
+export function vehiclePiece(geometry, model, { boxed = false, clear = false } = {}) {
   const body = BODIES[model];
   const axle = axles(geometry, body);
   const front = (at) => axle[at * 4 + 2] > 0 && axle[at * 4] > 0;
   const isScooter = model.startsWith("scooter");
   const looks = looksOf(geometry, (u, _v, tag) => [u > VEHICLES.bake.from ? LOOKS.baked : LOOKS.atlas, steerOf(tag), 0, 0]);
   const steered = isScooter ? looks : looks.map((value, at) => (at % 4 === 1 && front((at - 1) / 4) ? MOTION.carSteer : value));
-  return made(geometry, keptIndex(geometry, boxed), steered, axle);
+  return made(geometry, keptIndex(geometry, boxed), clear && body.glass ? windowed(steered, geometry, body.glass) : steered, axle);
 }
 
 export function bikePiece(geometry, model) {

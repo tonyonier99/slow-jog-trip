@@ -124,7 +124,7 @@ function bermPieces(frame, stations) {
   const { depth, berm } = ROAD_WALL;
   if (!berm) return [];
   const crest = stations.map((along) => frame.at(along, -depth / 2, wallTopAt(along) - berm.below));
-  const toe = stations.map((along) => frame.at(along, -depth / 2 - berm.width, 0));
+  const toe = stations.map((along) => frame.at(along, -depth / 2 - profileAt(berm.widths, along), 0));
   return [metricGrid(berm.material, [toe, crest], [-frame.out[0], 1, -frame.out[1]])];
 }
 

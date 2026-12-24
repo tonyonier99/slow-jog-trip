@@ -2,14 +2,21 @@ import * as THREE from "three";
 import { beam, box, lathe, metricGrid, piece, post } from "../city/landmarkParts.js";
 import { KIT } from "./venueKitConfig.js";
 
-const SIDES = Object.freeze([-1, 1]);
 const tube = (material, from, to, thick) => beam(material, from, to, [thick, thick]);
 
-function body({ base: [base, depth], top, height }) {
-  const [bh, th] = [base / 2, top / 2];
-  const face = (z) => metricGrid("whiteBrick", [[[-bh, 0, z], [bh, 0, z]], [[-th, height, z], [th, height, z]]], [0, 0, Math.sign(z)]);
-  const slopeFace = (end) => metricGrid("whiteBrick", [[[end * bh, 0, -depth / 2], [end * bh, 0, depth / 2]], [[end * th, height, -depth / 2], [end * th, height, depth / 2]]], [end, 1, 0]);
-  return [...SIDES.map((side) => face((side * depth) / 2)), ...SIDES.map(slopeFace), box("whiteBrick", [top, 0.02, depth], [0, height - 0.02, 0])];
+function body({ block: [wide, deep], height, stair }) {
+  const [x0, x1, z0, z1] = [-wide / 2, wide / 2, -deep / 2, deep / 2];
+  const wall = (from, to, facing) => metricGrid("whiteBrick", [[[from[0], 0, from[1]], [to[0], 0, to[1]]], [[from[0], height, from[1]], [to[0], height, to[1]]]], facing);
+  const wedge = (z, facing) => metricGrid("whiteBrick", [[[x1, 0, z], [x1 + stair.run, 0, z]], [[x1, height, z], [x1 + stair.run, 0.01, z]]], facing);
+  return [
+    wall([x0, z1], [x1, z1], [0, 0, 1]),
+    wall([x0, z0], [x1, z0], [0, 0, -1]),
+    wall([x0, z0], [x0, z1], [-1, 0, 0]),
+    wall([x1, z0], [x1, z1 - stair.width], [1, 0, 0]),
+    wedge(z1, [0, 0, 1]),
+    wedge(z1 - stair.width, [0, 0, -1]),
+    box("whiteBrick", [wide, 0.02, deep], [0, height - 0.02, 0]),
+  ];
 }
 
 function archGeometry(width, height) {
@@ -23,40 +30,51 @@ function archGeometry(width, height) {
   return new THREE.ShapeGeometry(outline, 8);
 }
 
-function arches({ base: [, depth], arches: list, archProud }) {
-  return SIDES.flatMap((face) =>
-    list.flatMap((arch) =>
-      SIDES.map((side) => {
-        const geometry = archGeometry(arch.width, arch.height);
-        const turned = face < 0 ? geometry.rotateY(Math.PI) : geometry;
-        return piece("archDark", turned.translate(side * arch.at, arch.sill, face * (depth / 2 + archProud)));
-      }),
-    ),
+function openings({ block: [wide, deep], arches: list, archProud, doors, windows, stair }) {
+  const front = deep / 2;
+  const shaped = list.flatMap((arch) =>
+    [[front, 1], [front - stair.width, -1]].map(([z, facing]) => {
+      const geometry = archGeometry(arch.width, arch.height);
+      return piece("archDark", (facing < 0 ? geometry.rotateY(Math.PI) : geometry).translate(arch.at, 0, z + facing * archProud));
+    }),
   );
+  const door = doors.sills.map((sill) => box(doors.material, [doors.size[0], doors.size[1], archProud * 2], [doors.at, sill, front]));
+  const panes = windows.sills.flatMap((sill) => windows.acrosses.map((z) => box(windows.material, [archProud * 2, windows.size[1], windows.size[0]], [-wide / 2, sill, z])));
+  return [...shaped, ...door, ...panes];
 }
 
-function stairs({ base: [base, depth], top, height, steps, rail }) {
-  const run = (base - top) / 2;
-  const [tread, rise] = [run / steps.count, height / steps.count];
-  const edges = SIDES.map((side) => side * (depth / 2 - rail.inset));
-  return SIDES.flatMap((end) => [
-    ...Array.from({ length: steps.count }, (_, index) => box("whitewash", [tread, rise * (index + 1) + steps.proud, depth - 2 * steps.inset], [end * (base / 2 - tread * (index + 0.5)), 0, 0])),
-    ...edges.flatMap((z) => [
-      tube("steel", [end * (base / 2), rail.height, z], [end * (top / 2), height + rail.height, z], rail.bar),
-      ...Array.from({ length: rail.posts }, (_, index) => {
-        const share = index / (rail.posts - 1);
-        return box("steel", [rail.bar, rail.height, rail.bar], [end * (base / 2 - run * share), height * share, z]);
-      }),
-    ]),
-  ]);
+function stairs({ block: [wide, deep], height, stair }) {
+  const [tread, rise] = [stair.run / stair.count, height / stair.count];
+  const across = deep / 2 - stair.width / 2;
+  return Array.from({ length: stair.count }, (_, index) => box("whitewash", [tread, rise + stair.proud, stair.width - 2 * stair.inset], [wide / 2 + tread * (index + 0.5), height - rise * (index + 1), across]));
 }
 
-function pillar({ height, base: [, depth], pillar: spec }) {
-  const [width, proud] = [spec.width, spec.proud];
-  const slab = (height - spec.foot) / spec.slabs;
+function fenceLine([from, to], rail) {
+  const shares = Array.from({ length: rail.posts }, (_, index) => index / (rail.posts - 1));
+  const at = (share) => from.map((value, axis) => value + (to[axis] - value) * share);
+  const raised = ([x, y, z], up) => [x, y + up, z];
   return [
-    box("drumRed", [width - 2 * spec.inset, height - spec.foot, depth + 2 * proud - 2 * spec.inset], [0, spec.foot, 0]),
-    ...Array.from({ length: spec.slabs }, (_, index) => box("drumRed", [width, slab - spec.groove, depth + 2 * proud], [0, spec.foot + index * slab, 0])),
+    ...[1, 0.5].map((share) => tube("steel", raised(from, rail.height * share), raised(to, rail.height * share), rail.bar)),
+    ...shares.map((share) => box("steel", [rail.bar, rail.height, rail.bar], at(share))),
+  ];
+}
+
+function rails({ block: [wide, deep], height, stair, rail }) {
+  const [x0, x1, z0, z1] = [-wide / 2 + rail.inset, wide / 2, -deep / 2 + rail.inset, deep / 2 - rail.inset];
+  const inner = deep / 2 - stair.width + rail.inset;
+  const slope = (z) => [[x1, height, z], [x1 + stair.run, 0, z]];
+  return [
+    [[x0, height, z0], [x0, height, z1]], [[x0, height, z0], [x1, height, z0]], [[x0, height, z1], [x1, height, z1]], [[x1, height, z0], [x1, height, inner]], slope(z1), slope(inner),
+  ].flatMap((line) => fenceLine(line, rail));
+}
+
+function pillar({ height, block: [, deep], pillar: spec }) {
+  const { width, proud, foot, inset, slabs, groove } = spec;
+  const slab = (height - foot) / slabs;
+  const back = -deep / 2 - proud / 2;
+  return [
+    box("drumRed", [width - 2 * inset, height - foot, proud - inset], [0, foot, back]),
+    ...Array.from({ length: slabs }, (_, index) => box("drumRed", [width, slab - groove, proud], [0, foot + index * slab, back])),
   ];
 }
 
@@ -64,15 +82,7 @@ function bowl({ height, bowl: spec }) {
   return [post("bronze", spec.stem[0], spec.stem[1], [0, height, 0], 16), lathe("bronze", spec.profile, [0, height + spec.stem[1], 0])];
 }
 
-function plinth({ base: [base, depth], curb }) {
-  const [width, rise] = curb;
-  return [
-    ...SIDES.map((side) => box("whitewash", [base + 2 * curb[2], rise, width], [0, 0, side * (depth / 2 + curb[2] - width / 2)])),
-    ...SIDES.map((side) => box("whitewash", [width, rise, depth + 2 * curb[2]], [side * (base / 2 + curb[2] - width / 2), 0, 0])),
-  ];
-}
-
 export function cauldronPieces() {
   const spec = KIT.cauldron;
-  return [...body(spec), ...arches(spec), ...stairs(spec), ...pillar(spec), ...bowl(spec), ...plinth(spec)];
+  return [...body(spec), ...openings(spec), ...stairs(spec), ...rails(spec), ...pillar(spec), ...bowl(spec)];
 }

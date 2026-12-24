@@ -9,8 +9,10 @@ export const CITY_BARK = BARK_BY_CITY[ACTIVE_CITY] ?? null;
 
 export const BARK_LOOK = CITY_BARK ?? SOLID_BARK;
 
-export const barkLookOf = ({ manifest }) => ({ ...BARK_LOOK, ...(manifest.barkLook ?? {}) });
-export const barkKeyOf = ({ manifest }) => (manifest.barkLook ? `-${manifest.id}` : "");
+const kitBark = (id) => CITY_BARK?.byKit?.[id] ?? {};
+
+export const barkLookOf = ({ manifest }) => ({ ...BARK_LOOK, ...(kitBark(manifest.id).look ?? {}), ...(manifest.barkLook ?? {}) });
+export const barkKeyOf = ({ manifest }) => (manifest.barkLook || kitBark(manifest.id).look ? `-${manifest.id}` : "");
 
 const f = (value) => value.toFixed(3);
 
@@ -30,11 +32,11 @@ export async function loadBarkTextures(wanted) {
   return { cityBark, cityBarkNormal };
 }
 
-export function smoothBark(geometry) {
+export function smoothBark(geometry, id) {
   const bare = new THREE.BufferGeometry();
   bare.setAttribute("position", geometry.getAttribute("position"));
   if (geometry.index) bare.setIndex(geometry.index);
-  return tubeBark(mergeVertices(bare), CITY_BARK.tubes);
+  return tubeBark(mergeVertices(bare), { ...CITY_BARK.tubes, ...(kitBark(id).tubes ?? {}) });
 }
 
 export const BARK_VERTEX_HEAD = "varying vec3 vBarkPos;\nvarying vec3 vBarkNormal;";

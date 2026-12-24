@@ -1,3 +1,5 @@
+import { EIGHTH_COLORS, EIGHTH_LOW_SOLIDS, EIGHTH_TILES } from "./eighthHomesConfig.js";
+
 const span = (from, to) => Object.freeze([from, to]);
 const spans = (...items) => Object.freeze(items.map(([from, to]) => span(from, to)));
 const at = (x, z) => Object.freeze([x, z]);
@@ -6,8 +8,9 @@ const list = (...items) => Object.freeze(items);
 export const LANE_TILE = Object.freeze({ meters: 2.4, proud: 0.012 });
 
 export const LANE_COLORS = Object.freeze({
-  laneTile: 0xa39092,
+  laneTile: 0x93807c,
   laneShade: 0x79655f,
+  laneBrick: 0x7a5a53,
   laneMauve: 0x857078,
   laneMauveShade: 0x67585c,
   laneGranite: 0x8c8f93,
@@ -20,10 +23,12 @@ export const LANE_COLORS = Object.freeze({
   lanePipe: 0x8f3f30,
   laneBlue: 0x1f2f6e,
   laneBox: 0xe6e6e2,
+  lanePale: 0x9b918b,
+  ...EIGHTH_COLORS,
 });
 
 export const LANE_SKINS = Object.freeze({
-  laneTile: Object.freeze({ texture: "rectangular_facade_tiles", meters: LANE_TILE.meters, gain: 9, roughness: 0.55, also: list("laneShade", "laneMauve", "laneMauveShade") }),
+  laneTile: Object.freeze({ texture: "rectangular_facade_tiles", meters: LANE_TILE.meters, gain: 9, roughness: 0.55, also: list("laneShade", "laneMauve", "laneMauveShade", "lanePale", "laneBrick", ...EIGHTH_TILES) }),
   laneGranite: Object.freeze({ texture: "asphalt_02", meters: 1, gain: 1.7, roughness: 0.45, normal: 0.1 }),
 });
 
@@ -40,17 +45,18 @@ export const LANE_WINDOW = Object.freeze({
 const wall = (material, from, to, y, rows = list()) => Object.freeze({ material, from: at(...from), to: at(...to), y: span(...y), rows });
 const row = (y, holes, deep) => Object.freeze({ y: span(...y), holes: spans(...holes), deep });
 
-const EAST_TOP = 18.7;
-const EAST_ROWS = spans([5.9, 7.9], [9.9, 12.1], [13.9, 16]);
+const EAST_TOP = 28.6;
+const EAST_ROWS = spans([5.9, 7.9], [9.9, 12.1], [13.9, 16], [17.8, 19.9], [21.7, 23.8], [25.3, 27.1]);
 const LOW_WINDOW = span(1, 2.6);
-const EAST_RING = list(at(0, 0), at(32.8, 0), at(32.84, 14.65), at(29.88, 14.37), at(25.7, 16.52), at(20.95, 15.64), at(17.88, 18.05), at(17.76, 20.74), at(15.18, 29.23), at(15.1, 66.37), at(3.35, 65.96), at(3.1, 29.21), at(0.64, 20.09));
+const EAST_CUT = 44;
+const EAST_RING = list(at(0, 0), at(32.8, 0), at(32.84, 14.65), at(29.88, 14.37), at(25.7, 16.52), at(20.95, 15.64), at(17.88, 18.05), at(17.76, 20.74), at(15.18, 29.23), at(15.15, EAST_CUT), at(3.2, EAST_CUT), at(3.1, 29.21), at(0.64, 20.09));
 const NARROW = [[0.5, 1.05], [1.6, 2.15], [2.7, 3.25], [3.8, 4.35]];
 const NARROW_NEAR = NARROW.map(([a, b]) => [a + 23, b + 23]);
 
 export const LANE_EAST = Object.freeze({
-  ring: EAST_RING,
+  ring: list(...EAST_RING.slice(0, 9), ...EAST_RING.slice(11)),
   top: EAST_TOP,
-  roof: 17.8,
+  roof: 27.7,
   tile: "laneTile",
   soffit: 3.25,
   tuck: 0.5,
@@ -60,7 +66,7 @@ export const LANE_EAST = Object.freeze({
     wall("laneTile", [0, 0], [32.8, 0], [3.47, EAST_TOP], list(
       row(EAST_ROWS[0], [...NARROW, [8.3, 11.8], [17.4, 20.9], ...NARROW_NEAR], 0.5),
       row(EAST_ROWS[1], [...NARROW, [8, 8.7], [12.6, 13.3], [17.4, 20.9], ...NARROW_NEAR], 0.5),
-      row(EAST_ROWS[2], [...NARROW, [8.3, 11.8], [17.4, 20.9], ...NARROW_NEAR], 0.5),
+      ...EAST_ROWS.slice(2).map((y) => row(y, [...NARROW, [8.3, 11.8], [17.4, 20.9], ...NARROW_NEAR], 0.5)),
     )),
     wall("laneShade", [0, 2.6], [32.8, 2.6], [0, 3.25], list(row([0.6, 3], [[11.6, 13.3], [21.2, 22.6]], 0.12))),
     wall("laneShade", [32.8, 2.6], [32.8, 0], [0, 3.25]),
@@ -127,5 +133,5 @@ export const LANE_WEST = Object.freeze({
 });
 
 const ringOf = ([x0, x1], [z0, z1]) => list(at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1));
-export const LANE_EAST_SOLIDS = list(list(at(0.08, LANE_EAST.recess), at(32.8, LANE_EAST.recess), ...EAST_RING.slice(2)), ...LANE_EAST.columns.xs.map((x) => ringOf(x, LANE_EAST.columns.z)));
+export const LANE_EAST_SOLIDS = list(list(at(0.08, LANE_EAST.recess), at(32.8, LANE_EAST.recess), ...EAST_RING.slice(2)), ...LANE_EAST.columns.xs.map((x) => ringOf(x, LANE_EAST.columns.z)), ...EIGHTH_LOW_SOLIDS);
 export const LANE_WEST_SOLIDS = list(LANE_WEST.ring);

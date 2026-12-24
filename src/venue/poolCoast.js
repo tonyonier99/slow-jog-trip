@@ -1,34 +1,67 @@
 import { beam, box, metricGrid } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
-import { POOL_COAST } from "./poolCoastConfig.js";
+import { POOL_ROOF } from "./poolCoastConfig.js";
 
+const LOW = QUALITY.id === "low";
 const mid = ([a, b]) => (a + b) / 2;
+const size = ([a, b]) => b - a;
+const pairs = (items) => items.slice(1).map((item, index) => [items[index], item]);
 
-function stations([from, to], every) {
+function steps([from, to], every) {
   const count = Math.max(1, Math.round((to - from) / every));
   return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
 }
 
-export function poolCoastPieces(x, z0) {
-  const { front, eave, rise, out, film, trim, wall, column, net, back, roof } = POOL_COAST;
-  const [length, middle] = [x[1] - x[0], mid(x)];
-  const top = eave + film.height;
-  const columns = stations([x[0] + 0.3, x[1] - 0.3], column.every);
-  const ribs = stations(x, QUALITY.id === "low" ? film.every * 2 : film.every);
-  const line = (y, z, size, material) => box(material, [length + 0.2, size[1], size[0]], [middle, y, z]);
-  const gable = (at, side) => metricGrid(roof, [[[at, eave, z0], [at, eave, z0 + front]], [[at, top, z0 - out], [at, top + rise, z0 + front]]], [side, 0, 0]);
+const shell = (arc, x) => pairs(arc).map(([[z0, y0], [z1, y1]]) => beam(POOL_ROOF.material, [mid(x), y0, z0], [mid(x), y1, z1], [size(x), POOL_ROOF.thick]));
+
+function gable(arc, x, floor, outside) {
+  const rows = [arc.map(([z]) => [x, floor, z]), arc.map(([z, y]) => [x, Math.max(y, floor), z])];
+  return [-1, 1].map((side) => metricGrid(side === outside ? POOL_ROOF.end : POOL_ROOF.inside, rows, [side, 0, 0]));
+}
+
+function roofs() {
+  const { low, high, flat, thick } = POOL_ROOF;
   return [
-    box(wall.material, [length, wall.height, wall.thick], [middle, 0, z0 + wall.set]),
-    box(back.material, [length, eave, 0.2], [middle, 0, z0 + back.set]),
-    line(eave, z0 - out, [0.12, film.height], film.material),
-    ...ribs.map((at) => box(trim.material, [trim.rib, film.height, 0.08], [at, eave, z0 - out - 0.08])),
-    line(eave + film.height * 0.5, z0 - out - 0.07, [0.06, trim.rib], trim.material),
-    line(eave - trim.bar, z0 - out, [0.3, trim.bar], trim.material),
-    line(top, z0 - out, [0.4, trim.bar], trim.material),
-    beam(roof, [middle, top + trim.bar, z0 - out], [middle, top + rise, z0 + front], [length + 0.4, 0.14]),
-    metricGrid(back.material, [[[x[0], eave - 0.05, z0 - out], [x[1], eave - 0.05, z0 - out]], [[x[0], eave - 0.05, z0 + front], [x[1], eave - 0.05, z0 + front]]], [0, -1, 0]),
-    ...[[x[0], -1], [x[1], 1]].map(([at, side]) => gable(at, side)),
-    ...columns.map((at) => box(column.material, [column.width, eave, column.width], [at, 0, z0 + 0.3])),
-    ...net.levels.map((y) => line(y, z0 + 0.15, [net.thick, net.thick], net.material)),
+    ...[low, high].flatMap(({ arc, runs }) => runs.flatMap((x) => shell(arc, x))),
+    ...low.ends.flatMap((x) => gable(low.arc, x, low.floor, -1)),
+    ...high.runs.flatMap((x) => x.flatMap((end, index) => gable(high.arc, end, high.floor, index === 0 ? -1 : 1))),
+    box(flat.material, [size(flat.x), thick, size(flat.z)], [mid(flat.x), flat.y - thick, mid(flat.z)]),
+  ];
+}
+
+function band() {
+  const { x, z, y, thick, material, rib, every, trim, trimMaterial } = POOL_ROOF.band;
+  const { skirt } = POOL_ROOF;
+  const line = (level) => box(trimMaterial, [size(x) + 0.3, trim, thick + 0.16], [mid(x), level - trim / 2, z]);
+  const seam = (at) => box(trimMaterial, [rib, size(y), 0.04], [at, y[0], z - thick / 2 - 0.02]);
+  return [
+    box(material, [size(x), size(y), thick], [mid(x), y[0], z]),
+    ...y.map(line),
+    ...(LOW ? [] : [...steps(x, every).map(seam), box(trimMaterial, [size(x), rib, 0.04], [mid(x), mid(y), z - thick / 2 - 0.02])]),
+    beam(trimMaterial, [mid(skirt.x), skirt.from[1], skirt.from[0]], [mid(skirt.x), skirt.to[1], skirt.to[0]], [size(skirt.x), skirt.thick]),
+  ];
+}
+
+function columns(floor) {
+  const { xs, z, width, material, foot, top } = POOL_ROOF.columns;
+  const drawn = LOW ? xs.filter((_, index) => index % 2 === 0) : xs;
+  return drawn.flatMap((x) => [box(material, [width, top - floor, width], [x, floor, z]), box(foot.material, [foot.width, foot.high, foot.width], [x, floor, z])]);
+}
+
+function truss(x) {
+  const { arc, rise, chord, web, material } = POOL_ROOF.truss;
+  const point = ([z, y], up = 0) => [x, y + up, z];
+  const lines = [0, rise].flatMap((up) => pairs(arc).map(([a, b]) => beam(material, point(a, up), point(b, up), [chord, chord])));
+  return LOW ? lines.slice(0, arc.length - 1) : [...lines, ...pairs(arc).map(([a, b], index) => beam(material, point(a, index % 2 === 0 ? 0 : rise), point(b, index % 2 === 0 ? rise : 0), [web, web]))];
+}
+
+export function poolRoofPieces(floor) {
+  const { back, court } = POOL_ROOF;
+  return [
+    ...roofs(),
+    ...band(),
+    ...columns(floor),
+    ...POOL_ROOF.truss.xs.flatMap(truss),
+    ...[back, court].map(({ x, y, z, thick, material }) => box(material, [size(x), size(y), thick], [mid(x), y[0], z])),
   ];
 }

@@ -7,6 +7,9 @@ import { fencePanels, roadWallPieces } from "./roadWall.js";
 import { ROAD_WALL } from "./roadWallConfig.js";
 import { letteringKey } from "./venueMaterials.js";
 import { ROAD_TEXT, ROAD_TEXT_LOOK } from "./streetPaintConfig.js";
+import { islandKerbPieces, lampFootPieces } from "./minquanMedian.js";
+import { dormShedPieces, yardStepPieces } from "./minquanFar.js";
+import { standEndPieces } from "./standEnd.js";
 import { QUALITY } from "../quality.js";
 import { yardWallPieces } from "./yardWalls.js";
 import { insideRing, pointsAlong } from "../city/planMath.js";
@@ -70,17 +73,16 @@ function plainPalisade(palisade) {
 
 const palisadeFrame = (palisade) => (palisade.roadWall ? [...roadWallPieces(palisade), ...fencePanels(palisade)] : plainPalisade(palisade));
 
-function kerbPieces(line) {
-  const { width, height } = WALK.kerb;
+function kerbPieces(line, { width, height } = WALK.kerb) {
   return segmentsOf(line).map(([a, b]) => beam("concrete", [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [width, height]));
 }
 
 const KERB_STEP = 0.5;
-function gappedKerb(line, gaps) {
-  if (gaps.length === 0) return kerbPieces(line);
+function gappedKerb(line, gaps, size = WALK.kerb) {
+  if (gaps.length === 0) return kerbPieces(line, size);
   const open = ([x, z]) => gaps.some(({ ring }) => insideRing(x, z, ring));
   const crosses = (from, to) => pointsAlong([from, to], KERB_STEP).some(open);
-  return segmentsOf(line).flatMap(([from, to]) => (crosses(from, to) ? segmentsOf([...pointsAlong([from, to], KERB_STEP), to]).filter(([a, b]) => !open(a) && !open(b)).flatMap((pair) => kerbPieces(pair)) : kerbPieces([from, to])));
+  return segmentsOf(line).flatMap(([from, to]) => (crosses(from, to) ? segmentsOf([...pointsAlong([from, to], KERB_STEP), to]).filter(([a, b]) => !open(a) && !open(b)).flatMap((pair) => kerbPieces(pair, size)) : kerbPieces([from, to], size)));
 }
 
 const FLAT = -Math.PI / 2;
@@ -96,13 +98,16 @@ function grateBars({ size, thick, lift, bars }) {
 }
 
 function gratePieces(grates) {
-  const { size, thick, lift } = WALK.grate;
-  const parts = [box("archDark", [size[0], thick, size[1]], [0, lift, 0]), ...grateBars(WALK.grate)];
-  return grates.flatMap(({ x, z, yaw }) => parts.map((part) => posed(part, { yaw, at: [x, 0, z] })));
+  const { size, thick, lift, bars } = WALK.grate;
+  const partsOf = (wide) => {
+    const spec = wide ? { ...WALK.grate, size: [wide, size[1]], bars: bars ? { ...bars, metal: bars.wideMetal, count: Math.round((bars.count * wide) / size[0]) } : bars } : WALK.grate;
+    return [box("archDark", [spec.size[0], thick, size[1]], [0, lift, 0]), ...grateBars(spec)];
+  };
+  const kinds = new Map([...new Set(grates.map(({ wide }) => wide ?? null))].map((wide) => [wide, partsOf(wide)]));
+  return grates.flatMap(({ x, z, yaw, wide = null }) => kinds.get(wide).map((part) => posed(part, { yaw, at: [x, 0, z] })));
 }
 
-function vergePieces({ line: [a, b] }) {
-  const { depth } = WALK.verge;
+function vergePieces({ line: [a, b], depth }) {
   const { height, rim } = STAND_BACK.planter;
   return [
     beam("concrete", [a[0], height / 2, a[1]], [b[0], height / 2, b[1]], [depth, height]),
@@ -118,7 +123,7 @@ export function edgePieces(edge, venueId) {
     ...(edge.palisade ? palisadeFrame(edge.palisade) : []),
     ...edge.stoneWalls.flatMap(stoneWallPieces),
     ...edge.yardWalls.flatMap(yardWallPieces),
-    ...(edge.walk ? [...gappedKerb(edge.walk.kerb, edge.kerbGaps), ...edge.walk.medianKerbs.flatMap((line) => gappedKerb(line, edge.kerbGaps)), ...edge.walk.verges.flatMap(vergePieces)] : []),
+    ...(edge.walk ? [...gappedKerb(edge.walk.kerb, edge.kerbGaps), ...islandKerbPieces(edge.walk.medianKerbs, edge.walk.medianStone), ...lampFootPieces(edge.walk.lampFoot), ...standEndPieces(), ...yardStepPieces(), ...dormShedPieces(), ...edge.walk.verges.flatMap(vergePieces)] : []),
     ...edge.sideWalks.flatMap((side) => [...kerbPieces(side.kerb), ...gratePieces(side.grates)]),
     ...(edge.stand ? standBackPieces(edge.stand, roofUnder).map((item) => posed(item, { yaw: edge.stand.yaw, at: [edge.stand.x, 0, edge.stand.z] })) : []),
   ];

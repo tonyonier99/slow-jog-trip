@@ -53,7 +53,7 @@ const MEILUN_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, 
 const BARK_RELIEF = Object.freeze({ relief: 0.9, gray: 0.3, foot: Object.freeze({ shade: 0.6, from: -0.05, to: 0.7 }) });
 export const SOLID_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.56, ...BARK_RELIEF });
 export const BARK_BY_CITY = Object.freeze({
-  meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF }),
+  meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, byKit: Object.freeze({ canopy: Object.freeze({ look: Object.freeze({ gain: 0.62 }), tubes: Object.freeze({ radiusShare: 0.42 }) }) }) }),
   fengchia: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, gain: 0.56, tubes: Object.freeze({ ...MEILUN_BARK.tubes, radiusShare: 0.95 }) }),
 });
 
@@ -106,7 +106,7 @@ export const PLANT_KITS = Object.freeze({
   decal: "canopy",
   pickSalt: 31,
   young: Object.freeze({ id: "young", cities: Object.freeze(["qijiaochuan"]), standIn: "canopy", standInScale: 0.74, squash: 0.62 }),
-  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun", "meilunshan", "fengchia"]), tall: Object.freeze(["meilunshan"]), pine: Object.freeze(["fengchia"]), staked: Object.freeze(["fengchia"]), hill_pine: Object.freeze(["meilunshan"]), ...(QUALITY.id === "high" ? { hill_bush: Object.freeze(["meilunshan"]), hill_scrub: Object.freeze(["meilunshan"]) } : {}), willow: Object.freeze(["fengchia"]), araucaria: Object.freeze(["fengchia"]), juniper: Object.freeze(["fengchia"]) }),
+  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun", "meilunshan", "fengchia"]), tall: Object.freeze(["meilunshan"]), pine: Object.freeze(["fengchia"]), staked: Object.freeze(["fengchia"]), broadfork: Object.freeze(["meilun"]), broadbend: Object.freeze(["meilun"]), tiered: Object.freeze(["meilun"]), hill_pine: Object.freeze(["meilunshan"]), ...(QUALITY.id === "high" ? { hill_bush: Object.freeze(["meilunshan"]), hill_scrub: Object.freeze(["meilunshan"]) } : {}), willow: Object.freeze(["fengchia"]), araucaria: Object.freeze(["fengchia"]), juniper: Object.freeze(["fengchia"]) }),
   grandByCity: Object.freeze({ meilun: Object.freeze({ kit: "banyan", scale: 1.15 }), fengchia: Object.freeze({ kit: "spread", scale: 1.7 }) }),
 });
 

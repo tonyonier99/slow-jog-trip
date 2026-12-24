@@ -26,7 +26,9 @@ function scooterTint(kind, salt) {
   return tints[Math.floor(hash(salt, CURB_PARKING.salt + 2) * tints.length)];
 }
 
-const carOf = (x, z, yaw, salt, kind) => ({ x, z, yaw, salt, model: kind.model, tint: tintOf(kind, salt), fixed: kind.fixed ?? true });
+const modelOf = (kind, salt) => (kind.models ? kind.models[Math.floor(hash(salt, CURB_PARKING.salt + 5) * kind.models.length)] : kind.model);
+
+const carOf = (x, z, yaw, salt, kind) => ({ x, z, yaw, salt, model: modelOf(kind, salt), tint: tintOf(kind, salt), fixed: kind.fixed ?? true });
 
 export function curbParkingOf(venueId) {
   if (QUALITY.id === "low") return EMPTY;

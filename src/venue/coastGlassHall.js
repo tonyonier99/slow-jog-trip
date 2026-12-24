@@ -8,7 +8,8 @@ import { shadedBy, weatherAt } from "./coastWeather.js";
 
 const LOW = QUALITY.id === "low";
 const { curve } = HALL;
-const angleAt = (t) => curve.heading + curve.bend * t;
+const LENGTH = curve.straight + curve.round;
+const turnOf = (t) => curve.heading + Math.max(0, t - curve.straight) / curve.radius;
 const range = (from, to, step) => {
   const count = Math.max(1, Math.round((to - from) / step));
   return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
@@ -16,22 +17,24 @@ const range = (from, to, step) => {
 const pairs = (list) => list.slice(1).map((next, index) => [list[index], next]);
 
 function spot(t, out = 0) {
-  const [from, to] = [curve.heading, angleAt(t)];
-  const x = -(Math.sin(to) - Math.sin(from)) / curve.bend;
-  const z = -(Math.cos(to) - Math.cos(from)) / curve.bend;
+  const [from, to] = [curve.heading, turnOf(t)];
+  const run = Math.min(t, curve.straight);
+  const x = -Math.cos(from) * run - (Math.sin(to) - Math.sin(from)) * curve.radius;
+  const z = Math.sin(from) * run - (Math.cos(to) - Math.cos(from)) * curve.radius;
   return [x - Math.sin(to) * out, z - Math.cos(to) * out];
 }
 
-const outward = (t) => [-Math.sin(angleAt(t)), 0, -Math.cos(angleAt(t))];
+const outward = (t) => [-Math.sin(turnOf(t)), 0, -Math.cos(turnOf(t))];
+const facingOf = (ts) => ts.map(outward).reduce((sum, item) => sum.map((value, axis) => value + item[axis]));
 const point = (t, out, y) => {
   const [x, z] = spot(t, out);
   return [x, y, z];
 };
-const TS = range(0, curve.length, LOW ? curve.step * 2 : curve.step);
-const TS_FINE = range(0, curve.length, curve.step / 2);
+const TS = range(0, LENGTH, LOW ? curve.step * 2 : curve.step);
+const TS_FINE = range(0, LENGTH, curve.step / 2);
 
 function strip(material, ts, out, [low, high]) {
-  return metricGrid(material, [ts.map((t) => point(t, out, low)), ts.map((t) => point(t, out, high))], outward(curve.length / 2));
+  return metricGrid(material, [ts.map((t) => point(t, out, low)), ts.map((t) => point(t, out, high))], facingOf(ts));
 }
 
 function shelf(material, ts, [near, far], y, facing) {
@@ -40,7 +43,7 @@ function shelf(material, ts, [near, far], y, facing) {
 
 const curvedSlab = (material, ts, [near, far], [low, high]) => [strip(material, ts, far, [low, high]), shelf(material, ts, [near, far], high, 1), shelf(material, ts, [near, far], low, -1)];
 
-const stained = (ts, out, [low, high]) => shadedBy(metricGrid(HALL.band.material, [low, (low + high) / 2, high].map((y) => ts.map((t) => point(t, out, y))), outward(curve.length / 2)), (x, y, z) => weatherAt(Math.hypot(x, z) * 1.7, y, { top: high }));
+const stained = (ts, out, [low, high]) => shadedBy(metricGrid(HALL.band.material, [low, (low + high) / 2, high].map((y) => ts.map((t) => point(t, out, y))), facingOf(ts)), (x, y, z) => weatherAt(Math.hypot(x, z) * 1.7, y, { top: high }));
 const bandPieces = (range) => (LOW ? curvedSlab(HALL.band.material, TS, [-0.3, HALL.band.out], range) : [stained(TS_FINE, HALL.band.out, range), ...curvedSlab(HALL.band.material, TS, [-0.3, HALL.band.out], range).slice(1)]);
 
 const outline = (out = 0) => [...TS.map((t) => spot(t, out)), ...HALL.back];
@@ -51,29 +54,19 @@ function plateOf(material, ring, y) {
 }
 
 function backWalls() {
-  const ring = [spot(curve.length), ...HALL.back];
-  const centre = [-6, -5];
+  const ring = [spot(LENGTH), ...HALL.back];
+  const centre = [-8, -4];
   return pairs(ring).map(([a, b]) => {
     const out = [(a[0] + b[0]) / 2 - centre[0], 0, (a[1] + b[1]) / 2 - centre[1]];
     return metricGrid("white", [[[a[0], 0, a[1]], [b[0], 0, b[1]]], [[a[0], HALL.bands[2][1], a[1]], [b[0], HALL.bands[2][1], b[1]]]], out);
   });
 }
 
-function sideGlass() {
-  const [a, b] = [HALL.back[0], HALL.back[1]];
-  const shift = 0.05;
-  const lerp = (share) => [a[0] + (b[0] - a[0]) * share - shift, a[1] + (b[1] - a[1]) * share];
-  return HALL.glass.flatMap(({ y }, row) => pairs(range(0.06, 0.94, 0.12)).map(([from, to], index) => {
-    const [p, q] = [lerp(from), lerp(to - 0.008)];
-    return metricGrid(paneOf(row + 5, index), [[[p[0], y[0], p[1]], [q[0], y[0], q[1]]], [[p[0], y[1], p[1]], [q[0], y[1], q[1]]]], [-1, 0, 0]);
-  }));
-}
-
 const paneOf = (row, index) => HALL.panes[Math.floor(hash(row * 31 + index, 17) * HALL.panes.length)];
 
 function glassRow({ y, from }, row) {
   const { mullion, rails } = HALL;
-  const ts = range(from, curve.length, curve.step);
+  const ts = range(from, LENGTH, curve.step);
   const levels = LOW ? y : [y[0], ...rails.shares.map((share) => y[0] + (y[1] - y[0]) * share), y[1]];
   const cells = pairs(ts).flatMap(([a, b], index) => pairs(levels).map(([low, high], part) => metricGrid(paneOf(row + part * 3, index), [[point(a, 0, low), point(b, 0, low)], [point(a, 0, high), point(b, 0, high)]], outward((a + b) / 2))));
   const bars = ts.filter((_, index) => !LOW || index % 2 === 0).map((t) => beam(mullion.material, point(t, -0.02, (y[0] + y[1]) / 2), point(t, mullion.out, (y[0] + y[1]) / 2), [mullion.width, y[1] - y[0]]));
@@ -89,16 +82,28 @@ function railingOn(ts, out, y) {
   });
 }
 
-function railPanel(p, q, { height, bar, material, bars }) {
+export function railPanel(p, q, { height, bar, material, bars }) {
   const run = Math.hypot(q[0] - p[0], q[2] - p[2]);
   const yaw = Math.atan2(-(q[2] - p[2]), q[0] - p[0]);
   const plane = metricPlane(run, height).rotateY(yaw).translate((p[0] + q[0]) / 2, p[1] + height / 2, (p[2] + q[2]) / 2);
   return [piece(bars, plane), beam(material, [p[0], p[1] + height, p[2]], [q[0], q[1] + height, q[2]], [bar, bar])];
 }
 
+function balconies() {
+  const { out, thick, spots, material } = HALL.balcony;
+  return spots.flatMap(({ from, to, y }) => {
+    const ts = range(from, to, curve.step / 2);
+    return [
+      ...curvedSlab(material, ts, [0, out], [y - thick, y]),
+      ...railingOn(range(from, to, curve.step), out - 0.06, y),
+      ...[from, to].flatMap((t) => railPanel(point(t, 0, y), point(t, out - 0.06, y), HALL.railing)),
+    ];
+  });
+}
+
 function deckPieces() {
   const { deck, porch } = HALL;
-  const long = pairs(range(0, curve.length, curve.length / 6)).flat().filter((t, index, list) => index === 0 || t !== list[index - 1]);
+  const long = pairs(range(0, LENGTH, curve.radius / 4)).flat().filter((t, index, list) => index === 0 || t !== list[index - 1]);
   return [
     ...curvedSlab(deck.material, TS, [-0.4, deck.out], [deck.top - deck.thick, deck.top]),
     ...railingOn(long, deck.out - 0.08, deck.top),
@@ -147,8 +152,8 @@ function roofPieces() {
   const { roof, bands, railing } = HALL;
   const floor = bands[2][1];
   const ring = outline(roof.out);
-  const posts = range(1.2, curve.length - 1, roof.posts.every);
-  const ribs = range(0.6, curve.length - 0.4, roof.beams.every);
+  const posts = range(1.2, LENGTH - 1, roof.posts.every);
+  const ribs = range(0.6, LENGTH - 0.4, roof.beams.every);
   const under = roof.y - roof.beams.size[1] / 2;
   return [
     plateOf(roof.material, ring, roof.y + roof.thick),
@@ -158,7 +163,7 @@ function roofPieces() {
     plateOf("hallSoffit", outline(0), floor),
     ...posts.map((t) => post(roof.material, roof.posts.radius, roof.y - floor, point(t, -roof.posts.inset, floor), 8)),
     ...ribs.map((t) => beam(roof.material, point(t, -roof.core.inset, under), point(t, roof.out - 0.15, under), roof.beams.size)),
-    ...railingOn(range(0, curve.length, curve.length / 5), -0.1, floor - railing.height * 0.25),
+    ...railingOn(range(0, LENGTH, curve.radius / 4), -0.1, floor - railing.height * 0.25),
   ];
 }
 
@@ -212,7 +217,7 @@ export function coastGlassHallPieces() {
     ...glass.flatMap(glassRow),
     ...bands.flatMap(bandPieces),
     ...backWalls(),
-    ...sideGlass(),
+    ...balconies(),
     ...deckPieces(),
     ...basePieces(),
     ...stairPieces(),

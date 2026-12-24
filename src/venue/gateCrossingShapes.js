@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { box, disc, piece, posed } from "../city/landmarkParts.js";
+import { LIVE_SIGNALS } from "../traffic/liveSignals.js";
 import { SIGNAL_POLE } from "./gateCrossingConfig.js";
 
 const SMOOTH = 0.03;
@@ -24,7 +25,10 @@ export function hood([x, y, z]) {
 const LENSES = Object.freeze(["lensRed", "lensAmber", "lensGreen"]);
 const lens = (material, radius, at) => disc(material, radius, SIGNAL_POLE.head.glass, at, 14);
 
-export function signalHead({ upright = false, lit }) {
+const spotGeometry = ([x, y, z]) => new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([x, y, z, x, y, z + 1], 3));
+
+export function signalHead({ upright = false, lit: still }) {
+  const lit = LIVE_SIGNALS ? null : still;
   const { lens: radius, pitch, box: size } = SIGNAL_POLE.head;
   const front = size[2] / 2;
   const spot = (index) => (upright ? [0, (1 - index) * pitch, 0] : [(index - 1) * pitch, 0, 0]);
@@ -37,6 +41,7 @@ export function signalHead({ upright = false, lit }) {
       ...lenses.filter(({ index }) => index !== lit).map(({ material, at: [x, y] }) => lens(material, radius, [x, y, front + 0.005])),
     ],
     glow: lenses.filter(({ index }) => index === lit).map(({ index, at: [x, y] }) => lens(index === 0 ? "red" : "green", radius, [x, y, front + 0.005])),
+    spots: lenses.map(({ index, at: [x, y] }) => piece(index, spotGeometry([x, y, front + 0.005 + SIGNAL_POLE.head.glass / 2]))),
   };
 }
 

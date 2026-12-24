@@ -121,15 +121,15 @@ export const LIBRARY = f({
 
 export const SCALLOP = f({ pier: list(0.42, 1.0, 0.3), every: 2.3, wall: 0.16, high: 0.92, low: 0.42, steps: 8, bar: f({ top: 1.04, every: 0.19, size: 0.02, rail: 0.03 }) });
 export const YARD_LINES = f({
-  scallop: spans([5.4, -9.85], [13.5, -10.35], [24, -11.0], [34.5, -11.7], [38.2, -14.0]),
-  corner: spans([-22, -7.6], [-3.2, -7.3]),
-  sheet: spans([-3.2, -7.3], [4.7, -8.6], [5.4, -9.85]),
+  scallop: spans([-7.4, -6.6], [5.4, -6.9], [24, -6.8], [57.2, -6.5]),
+  corner: spans([-25, -6.2], [-7.4, -6.6]),
+  sheet: spans([-7.2, -6.1], [5.4, -6.2]),
 });
 export const SHEET = f({ height: 1.72, lift: 0.08, pitch: 0.26, profile: spans([0, 0], [0.14, 0], [0.16, 0.05], [0.24, 0.05]), rails: list(0.62, 1.36), rail: 0.06, postEvery: 1.9, post: 0.07 });
 export const SHED = f({ x: span(-13.6, 1.2), z: span(-6.7, -2.4), y: span(1.95, 2.55), thick: 0.06, every: 0.32, rib: 0.035, posts: 3.7, post: 0.08 });
 export const DRUMS = f({ radius: 0.42, height: 1.05, sides: 14, at: spans([2.4, -7.0], [3.4, -7.2], [1.3, -6.8]) });
-export const ROOTS = f({ at: span(-15.1, -7.0), count: 46, reach: 1.9, high: span(2.2, 4.4), size: span(0.015, 0.05), salt: 61 });
-export const POLE = f({ at: span(26.6, -13.5), radius: 0.15, height: 9.4, sides: 12, stripes: f({ from: 0.5, count: 7, pitch: 0.24 }), stop: 0.35 });
+export const ROOTS = f({ at: span(-26.4, -7.4), count: 46, reach: 1.9, high: span(2.2, 4.4), size: span(0.015, 0.05), salt: 61 });
+export const POLE = f({ at: span(36.4, -11.6), radius: 0.15, height: 9.4, sides: 12, stripes: f({ from: 0.5, count: 7, pitch: 0.24 }), stop: 0.35 });
 
 const ring = ([x0, x1], [z0, z1]) => f([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((spot) => f(spot)));
 const FENCE_HALF = 0.2;
@@ -150,67 +150,64 @@ export const XINYI_RING = line([0, 4.6], [0, 8.71], [55.4, 8.52], [56.55, 0], [6
 
 const tree = (x, z, kit, scale, dim, squash = null) => f({ at: backPoint(x, z), kit, scale, dim, free: true, ...(squash ? { squash } : {}) });
 export const XINYI_TREES = list(
-  tree(17.6, -11.2, "round", 1.62, 0.42),
-  tree(27.8, -12.7, "spread", 1.3, 0.45),
-  tree(33.5, -12.9, "canopy", 1.5, 0.45),
-  tree(40.5, -12.6, "spread", 1.35, 0.48),
-  tree(48.5, -12.8, "canopy", 1.45, 0.5),
-  tree(3.2, -9.7, "round", 1.0, 0.85, 1.45),
-  tree(-7.7, -13.4, "canopy", 1.6, 0.85),
-  tree(-7.6, -8.8, "round", 1.45, 0.75),
-  tree(-12.6, -7.2, "round", 1.55, 0.78),
-  tree(-15.1, -7.0, "banyan", 1.3, 0.8),
-  tree(-17.4, -5.6, "round", 1.0, 0.85),
-  tree(-21.4, -6.4, "round", 1.6, 0.9),
-  tree(-26, -2.2, "banyan", 1.2, 0.5),
+  tree(17.6, -9.2, "round", 1.62, 0.42),
+  tree(27.8, -9.4, "spread", 1.2, 0.45),
+  tree(33.5, -8.9, "canopy", 1.3, 0.45),
+  tree(40.5, -9.3, "spread", 1.2, 0.48),
+  tree(48.5, -9.2, "canopy", 1.3, 0.5),
+  tree(3.2, -8.4, "round", 1.0, 0.85, 1.45),
+  tree(-7.7, -9.8, "canopy", 1.5, 0.85),
+  tree(-9.6, -4.6, "round", 1.45, 0.75),
+  tree(-14.6, -4.8, "round", 1.55, 0.78),
+  tree(-26.4, -7.4, "banyan", 1.45, 0.8),
+  tree(-20.4, -4.6, "round", 1.3, 0.85),
+  tree(-23.4, -4.4, "round", 1.6, 0.9),
+  tree(-28, -1.8, "banyan", 1.2, 0.5),
 );
 
 const BUSH = f({ shift: 0.3, scale: span(0.7, 1.3) });
 const shrubs = (from, to, every, scale) => f({ from: backPoint(...from), to: backPoint(...to), every, scale, fullOnly: true, scatter: BUSH });
 export const XINYI_SHRUBS = list(
-  shrubs([18.8, -10.8], [26, -11.4], 2.1, 1.35),
-  shrubs([5.4, -10.4], [8.0, -10.5], 1.1, 1.5),
-  shrubs([29, -11.9], [37, -13.2], 2.0, 1.4),
-  shrubs([-21.4, -8.6], [-17.6, -8.5], 1.0, 1.9),
-  shrubs([-20, -6.4], [-14.5, -6.2], 1.6, 2.1),
+  shrubs([18.8, -7.8], [26, -7.9], 2.1, 1.35),
+  shrubs([5.4, -7.6], [8.0, -7.7], 1.1, 1.5),
+  shrubs([29, -7.8], [37, -7.7], 2.0, 1.4),
+  shrubs([-24.8, -8.2], [-21, -8.2], 1.0, 1.6),
+  shrubs([-20, -5.4], [-14.5, -5.2], 1.6, 2.1),
 );
 
-const box = (x, kind, z = -9.0) => f({ line: line([x - 0.6, z], [x + 0.6, z]), kind, fullOnly: true });
-export const XINYI_BOXES = list(box(-13.9, "greyBox"), box(-12.3, "greyBox"), box(-10.6, "greyBoxTall"), box(-9.1, "greyBox"), box(-6.2, "greyBox"), box(-4.6, "greyBox"), box(-3.1, "greyBox"));
+const box = (x, kind, z = -7.9) => f({ line: line([x - 0.6, z], [x + 0.6, z]), kind, fullOnly: true });
+export const XINYI_BOXES = list(box(-22.4, "greyBox"), box(-21, "greyBox"), box(-19.5, "greyBoxTall"), box(-18.1, "greyBox"), box(-16.4, "greyBox"), box(-14.7, "greyBox"), box(-13, "greyBox"));
 
 const STONES = f({ texture: "japanese_stone_wall", tint: 0xe9dcc4, tile: 1.1 });
 const SQUARES = f({ texture: "granite_tile_04", tint: 0xe2e0d8, tile: 0.9 });
-const GROUT = FULL ? f({ texture: "brushed_concrete", tint: 0xa59d90, tile: 1.8 }) : STONES;
+const SLABS = f({ texture: "granite_tile_04", tint: 0xb9b7ae, tile: 1.2 });
 const LITTER = f({ texture: "scattered_leaves_009", tint: 0x8a8272, tile: 1.6 });
-const TAR = f({ texture: "asphalt_02", tint: 0xb4b2a8, tile: 2.6 });
 const EVERY = list(100, 320, -400, -240);
 const walk = (path, from, to, extra) => f({ path, from, to, clip: EVERY, kerb: false, ...extra });
-const LIFT = f({ road: 0.05, grout: 0.066, tar: 0.085, stone: 0.085, litter: 0.095 });
+const LIFT = f({ tar: 0.085, stone: 0.085, litter: 0.095 });
 export const XINYI_WALKS = list(
-  walk(line([-9.7, -15.7], [7.4, -15.7]), 0, 6.5, { paving: STONES, kerb: true, grates: 11, lift: LIFT.stone }),
-  walk(line([-20.2, -15.7], [-9.7, -15.7]), 0, 6.5, { paving: GROUT, kerb: true, lift: LIFT.grout }),
-  walk(line([-27, -15.7], [-20.2, -15.7]), 0, 6.5, { paving: SQUARES, kerb: true, lift: LIFT.stone }),
-  walk(line([-27, -17.3], [7.4, -17.3]), 0, 1.6, { paving: TAR, lift: LIFT.road }),
-  walk(line([7.3, -17.4], [38.2, -17.4]), 0, 5.8, { paving: TAR, lift: LIFT.tar }),
-  walk(line([7.2, -12.3], [12, -12.1], [16, -12.7], [20, -12.6], [24, -13.2], [28, -13.0], [32, -13.6], [38.2, -14.3]), 0, 8.4, { paving: LITTER, lift: LIFT.litter }),
-  walk(line([-27, -9.4], [-20, -8.8], [-14, -9.3], [-8, -9.2], [-2, -9.5], [3, -9.9], [7.2, -11.2]), 0, 8.2, { paving: LITTER, lift: LIFT.litter }),
+  walk(line([-22.6, -12.75], [7.4, -12.75]), 0, 4.6, { paving: STONES, kerb: true, grates: 11, lift: LIFT.stone }),
+  walk(line([-31, -12.75], [-22.6, -12.75]), 0, 6, { paving: SQUARES, kerb: true, lift: LIFT.stone }),
+  walk(line([7.4, -12.75], [38.4, -12.75]), 0, 3.6, { paving: SLABS, kerb: true, lift: LIFT.tar }),
+  walk(line([7.2, -9.3], [38.4, -9.3]), 0, 5, { paving: LITTER, lift: LIFT.litter }),
+  walk(line([-27, -8.4], [-14, -8.3], [7.2, -8.4]), 0, 7, { paving: LITTER, lift: LIFT.litter }),
 );
 
 const mark = (from, to, pitch, filled, park) => f({ kind: "loose", from: backPoint(...from), to: backPoint(...to), width: 1.9, pitch, tone: null, filled, park });
 const count = (from, to, skip = []) => f(Array.from({ length: to - from + 1 }, (_, index) => from + index).filter((slot) => !skip.includes(slot)));
 export const XINYI_MARKS = list(
-  mark([6.4, -17.3], [-17.8, -17.3], 0.7, count(0, 33), "campusRow"),
-  mark([-19.6, -14.45], [-11.8, -14.45], 0.86, count(1, 8, [5]), "campusRow"),
-  mark([-4.4, -11.9], [6.4, -11.9], 0.84, count(5, 12), "campusRow"),
-  mark([7.9, -15.75], [13.3, -15.75], 5.1, list(0), "eastWhite"),
-  mark([13.1, -15.9], [14.0, -15.9], 0.8, list(0), "campusRow"),
-  mark([13.9, -15.95], [38.3, -15.95], 5.8, count(0, 3), "paleSedan"),
-  mark([-9, -23.9], [4, -23.9], 0.86, count(0, 14, [6]), "campusRow"),
+  mark([12.4, -13.7], [-19.6, -13.7], 0.7, count(0, 45, [24, 25, 26, 27, 28, 29, 30]), "eighthRow"),
+  mark([-24.6, -11.4], [-16.8, -11.4], 0.86, count(1, 8, [5]), "campusRow"),
+  mark([-4.4, -11.3], [6.4, -11.3], 0.84, count(5, 12), "campusRow"),
+  mark([12.7, -13.75], [18.1, -13.75], 5.1, list(0), "eastWhite"),
+  mark([18.2, -13.7], [19.1, -13.7], 0.8, list(0), "campusRow"),
+  mark([-13, -11.4], [-7.8, -11.4], 5.2, count(0, 0), "paleSedan"),
+  mark([9.6, -11.2], [22.6, -11.2], 0.86, count(0, 14, [6]), "campusRow"),
 );
 export const XINYI_CORNER_MARKS = list(
-  mark([-19.7, -14.45], [-18.65, -14.45], 1, list(0), "campusRed"),
-  mark([-21.15, -15.0], [-20.1, -15.0], 1, list(0), "campusRed"),
-  mark([-22.45, -14.5], [-21.4, -14.5], 1, list(0), "campusBlack"),
+  mark([-24.85, -11.5], [-23.8, -11.5], 1, list(0), "campusRed"),
+  mark([-25.75, -11.7], [-24.7, -11.7], 1, list(0), "campusRed"),
+  mark([-26.6, -11.5], [-25.55, -11.5], 1, list(0), "campusBlack"),
 );
 export const CAMPUS_RED = f({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: list(0xff2626) });
 export const CAMPUS_BLACK = f({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: list(0x2c3136) });

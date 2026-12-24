@@ -34,15 +34,18 @@ function lanePoints(lane, room, rider, start, fromIndex = 0) {
   return stamped(line, start, extra, KINDS[rider.kind].turnGrip);
 }
 
-const zoneGates = (lane, zones, start, offset) => zones.map(({ from, to, hard }, index) => ({ hard, key: `z${lane.link}:${lane.twin !== null && lane.twin < lane.id ? zones.length - 1 - index : index}`, from: start + from - offset, to: start + to - offset, way: lane.id }));
+const stopGates = (lane, stops, start, offset) => stops.map(({ at, light, phase }) => ({ key: `s${lane.id}`, from: start + at - offset, to: start + at - offset, signal: { light, phase, back: 0 }, stop: true }));
 
-export function routeOn(lane, room, zones, rider, index) {
+const zoneGates = (lane, zones, start, offset, light) => zones.map(({ from, to, hard }, index) => ({ hard, key: `z${lane.link}:${lane.twin !== null && lane.twin < lane.id ? zones.length - 1 - index : index}`, from: start + from - offset, to: start + to - offset, way: lane.id, end: light && { ...light, at: start + lane.length - offset - light.back } }));
+const laneGates = (lane, zones, { stops, end }, start, offset) => [...zoneGates(lane, zones, start, offset, end), ...stopGates(lane, stops, start, offset)];
+
+export function routeOn(lane, room, zones, rider, index, lit) {
   const points = lanePoints(lane, room, rider, 0, index);
   const offset = (index * lane.length) / (lane.points.length - 1);
-  return { points, gates: zoneGates(lane, zones, 0, offset).filter(({ to }) => to > 0), lane: lane.id };
+  return { points, gates: laneGates(lane, zones, lit, 0, offset).filter(({ to }) => to > 0), lane: lane.id };
 }
 
-export function extended(route, lane, room, zones, rider, node) {
+export function extended(route, lane, { room, zones, lit, signal }, rider, node) {
   const tail = route.points.at(-1);
   const ahead = lanePoints(lane, room, rider, 0);
   const [first] = ahead;
@@ -50,8 +53,12 @@ export function extended(route, lane, room, zones, rider, node) {
   const turn = stamped(curve, tail.s, () => ({ lo: -TURN_ROOM, hi: TURN_ROOM, left: -TURN_WIDE, right: TURN_WIDE, shift: tail.shift, lane: null, cruise: Math.min(tail.cruise, first.cruise) }), KINDS[rider.kind].turnGrip).slice(1, -1);
   const start = (turn.at(-1) ?? tail).s + Math.hypot(first.x - (turn.at(-1) ?? tail).x, first.z - (turn.at(-1) ?? tail).z);
   const next = ahead.map((point) => ({ ...point, s: point.s + start }));
-  const gate = { key: `n${node}`, from: tail.s, to: start, curve: curve.filter((_, index) => index % 2 === 0 || index === curve.length - 1) };
-  return { points: [...route.points, ...turn, ...next], gates: [...route.gates, gate, ...zoneGates(lane, zones, start, 0)], lane: lane.id };
+  const gate = { key: `n${node}`, out: route.lane, into: lane.id, from: tail.s, to: start, curve: curve.filter((_, index) => index % 2 === 0 || index === curve.length - 1), turn: Math.atan2(tail.dx * first.dz - tail.dz * first.dx, tail.dx * first.dx + tail.dz * first.dz), signal };
+  return { points: [...route.points, ...turn, ...next], gates: [...route.gates, gate, ...laneGates(lane, zones, lit, start, 0)], lane: lane.id };
+}
+
+export function cutBefore(route, gate) {
+  return { points: route.points.filter(({ s }) => s <= gate.from), gates: route.gates.filter(({ to }) => to <= gate.from), lane: gate.out };
 }
 
 export const endOf = (route) => route.points.at(-1).s;

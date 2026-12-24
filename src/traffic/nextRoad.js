@@ -1,10 +1,10 @@
 import { KINDS, STAGE } from "./trafficConfig.js";
 import { passesBy } from "./routeMath.js";
 
-export function pickNext(car, net, usable, player, roll) {
+export function pickNext(car, net, usable, player, roll, avoid = null) {
   const lane = net.lanes[car.route.lane];
   const width = KINDS[car.kind].needs;
-  const open = (id) => usable(id, width);
+  const open = (id) => id !== avoid && usable(id, width);
   const outs = lane.outs.filter(open).map((id) => net.lanes[id]);
   const end = lane.points.at(-1);
   if (outs.length === 0) return Math.hypot(end[0] - player.x, end[1] - player.z) < STAGE.out && lane.twin !== null && open(lane.twin) ? net.lanes[lane.twin] : null;

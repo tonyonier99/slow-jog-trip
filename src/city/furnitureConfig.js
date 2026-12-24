@@ -18,6 +18,7 @@ export const LAMP_SHAPE = Object.freeze({
 export const CURVED_LAMP = Object.freeze({ radius: 1.5, segments: 5, head: Object.freeze([0.55, 0.12, 0.22]), headTilt: 0.08 });
 
 export const SIGNAL_SHAPE = Object.freeze({
+  dark: Object.freeze({ color: 0x1b1f20, glow: 0 }),
   lens: Object.freeze({ radius: 0.13, depth: 0.05, sides: 12, front: 0.14 }),
   pole: Object.freeze({ top: 0.09, base: 0.11, sides: 8, extra: 0.4 }),
   arm: Object.freeze({ length: 3.2, thick: 0.09, rise: 0.25 }),

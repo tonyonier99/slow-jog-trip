@@ -23,9 +23,9 @@ function steps(length, step) {
   return Array.from({ length: count + 1 }, (_, index) => (length * index) / count);
 }
 
-function wavePieces(frame) {
-  const { thick, mid, swing, period } = SCHOOL_FENCE.wave;
-  const { color, rows, dirt, step } = COAST_WAVE;
+function wavePieces(frame, look) {
+  const { thick, mid, swing, period, color, dirt } = look;
+  const { rows, step } = COAST_WAVE;
   const top = (along) => mid + swing * Math.sin((TURN * along) / period);
   const marks = steps(frame.length, step);
   const row = (offset, high) => marks.map((along) => frame.at(along, offset, high ? top(along) : 0));
@@ -47,14 +47,13 @@ function wavePieces(frame) {
   ];
 }
 
-function mosaicPieces(frame, salt) {
-  const { thick } = SCHOOL_FENCE.wave;
-  const { every, span, height, lift, proud } = SCHOOL_FENCE.wave.mosaic;
+function mosaicPieces(frame, salt, { thick, mosaic }) {
+  const { every, span, height, lift, proud, start = (every + span) / 2 } = mosaic;
   const count = Math.floor((frame.length - span) / every);
   const offset = -thick / 2 - proud;
   const [low, high] = [lift - height / 2, lift + height / 2];
   return Array.from({ length: Math.max(0, count) }, (_, index) => {
-    const middle = every * (index + 0.5) + span / 2;
+    const middle = every * index + start;
     const rowIndex = (salt + index) % SEAT_MOSAIC_ROWS;
     const [v0, v1] = [1 - (rowIndex + 1) / SEAT_MOSAIC_ROWS, 1 - rowIndex / SEAT_MOSAIC_ROWS];
     const points = [[frame.at(middle - span / 2, offset, low), frame.at(middle + span / 2, offset, low)], [frame.at(middle - span / 2, offset, high), frame.at(middle + span / 2, offset, high)]];
@@ -62,9 +61,10 @@ function mosaicPieces(frame, salt) {
   });
 }
 
-export const waveSegment = (segment, index) => {
+const WAVE_LOOK = Object.freeze({ ...SCHOOL_FENCE.wave, color: COAST_WAVE.color, dirt: COAST_WAVE.dirt });
+export const waveSegment = (segment, index, { wave = WAVE_LOOK } = {}) => {
   const frame = segmentFrame(segment);
-  return [...wavePieces(frame), ...mosaicPieces(frame, index * 3)];
+  return [...wavePieces(frame, wave), ...mosaicPieces(frame, index * 3, wave)];
 };
 
 export function panelSegment([a, b]) {
@@ -88,8 +88,8 @@ function barPiers(frame) {
   ].map((item) => posed(item, { yaw: frame.yaw, at })));
 }
 
-export function lowBarsSegment([a, b], _index, { piers = false } = {}) {
-  const { curb, height, post, rail, postEvery, frame: paint = "white", bars = "bars" } = SCHOOL_FENCE.lowBars;
+export function lowBarsSegment([a, b], _index, { piers = false, low = SCHOOL_FENCE.lowBars } = {}) {
+  const { curb, height, post, rail, postEvery, frame: paint = "white", bars = "bars" } = low;
   const frame = segmentFrame([a, b]);
   const top = curb[1] + height;
   const panel = metricPlane(frame.length, height - rail).rotateY(frame.yaw).translate((a[0] + b[0]) / 2, curb[1] + (height - rail) / 2, (a[1] + b[1]) / 2);

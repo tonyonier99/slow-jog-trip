@@ -3,9 +3,10 @@ const span = (from, to) => Object.freeze([from, to]);
 const spec = (value) => Object.freeze(value);
 const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
 
-const DEEP = 2.6;
+const DEEP = 3.8;
 export const ROW_KIT = spec({
-  deep: DEEP, shop: 2.45, lintel: 0.35,
+  deep: DEEP, shop: 1.4, lintel: 0.35,
+  arcade: spec({ deep: 2.2, column: 0.42, ceiling: 0.14, beam: 0.26, floor: "rowPaver", roof: "rowTilePale", light: spec({ wide: 0.16, long: 1.2, drop: 0.02 }), hang: spec({ y: span(2.12, 2.52), t: span(-1.75, -0.75), thick: 0.12 }) }),
   balcony: spec({ deep: 1.0, out: 0.5 }),
   hood: span(0.75, 0.3),
   trussBays: 5,
@@ -87,7 +88,7 @@ export const ROW_FRONTS = list(
 );
 
 export const ORANGE = spec({
-  main: spec({ from: at(-295.75, -3), to: at(-295.9, -9) }), bevel: spec({ from: at(-295.9, -9), to: at(-300, -17.8) }), side: spec({ from: at(-300, -17.8), to: at(-302.8, -17.72) }),
+  main: spec({ from: at(-295.75, -3), to: at(-295.9, -9) }), bevel: spec({ from: at(-295.9, -9), to: at(-300, -17.8) }), side: spec({ from: at(-300, -17.8), to: at(-304, -17.7) }),
   wall: "rowOrange", deepLook: "rowOrangeDeep", first: 3.2, storey: 3.2, floors: 5, top: 16.6,
   tube: spec({ s: 2.3, t: -0.1, radius: 0.85, from: 4.4, look: "rowDuct", bands: list(5.6, 8.4, 11.6, 14.8) }),
   piers: list({ s: span(0, 1.15), out: 0.16 }, { s: span(3.45, 4.3), out: 0.16 }),
@@ -100,7 +101,7 @@ export const ORANGE = spec({
   sideSign: spec({ s: span(2.1, 5.75), y: span(2.98, 4.2), t: span(0.55, 0.8), name: "supperSide" }),
   eaves: spec({ bevel: spec({ s: span(0, 9.6), y: 2.94, out: 1.45, drop: 0.28 }), main: spec({ s: span(0.2, 6), y: 2.94, out: 1.45, drop: 0.28 }) }),
   shops: spec({
-    main: list(open(0.4, 2.9, "stallCool", { counter: span(0.1, 0.7) }), shut(3.2, 5.7, "shutterPale")),
+    main: list(open(0.4, 2.9, "stallCool", { counter: span(0.1, 0.7) }), shut(3.2, 5.4, "shutterPale")),
     bevel: list(shut(2.0, 5.5, "shutter"), shut(5.75, 9.2, "shutter")),
   }),
   pillar: spec({ s: span(0.95, 1.75), look: "rowWhite" }),
@@ -120,13 +121,13 @@ export const ROW_CARTS = spec({
 const corners = ([x, z]) => list(at(x - 0.6, z - 0.6), at(x + 0.6, z - 0.6), at(x + 0.6, z + 0.6), at(x - 0.6, z + 0.6));
 const moved = (takes, use, levels, ring) => spec({ use, levels, inPlace: true, takes: corners(takes), ring: Object.freeze(ring.map(([x, z]) => at(x, z))) });
 export const ROW_OUTLINES = list(
-  moved([-311.5, -6.6], "terrace", 5, [[-311.5, -6.6], [-312.2, -6.6], [-312.4, -13.3], [-313.4, -13.3], [-313.5, -17.4], [-302.8, -17.7], [-298.4, -8.1], [-298.1, 7.72], [-311.1, 8.1]]),
-  moved([-296.6, -36.1], "terrace", 4, [[-299.15, -36.05], [-312.8, -35.7], [-313, -40.8], [-299.3, -41.25]]),
-  moved([-296.7, -41.3], "terrace", 5, [[-299.3, -41.25], [-313, -40.8], [-313.5, -55.2], [-299.7, -55.55]]),
-  moved([-297.1, -55.6], "terrace", 2, [[-299.7, -55.55], [-313.5, -55.2], [-313.6, -60.1], [-299.8, -60.55]]),
-  moved([-297.2, -60.6], "terrace", 3, [[-299.8, -60.55], [-315.6, -60.1], [-315.8, -64.9], [-300, -65.35]]),
-  moved([-297.4, -65.4], "terrace", 5, [[-300, -65.35], [-316.5, -65.3], [-319.3, -67.2], [-319.4, -71.3], [-300.2, -72.0]]),
-  moved([-319.1, -84.5], "terrace", 5, [[-319.1, -84.5], [-300.5, -84.9], [-300.2, -72.7], [-318, -71.9]]),
+  moved([-311.5, -6.6], "terrace", 5, [[-311.5, -6.6], [-312.2, -6.6], [-312.4, -13.3], [-313.4, -13.3], [-313.5, -17.4], [-304, -17.7], [-299.6, -8.1], [-299.3, 7.72], [-311.1, 8.1]]),
+  moved([-296.6, -36.1], "terrace", 4, [[-300.35, -36.05], [-312.8, -35.7], [-313, -40.8], [-300.5, -41.25]]),
+  moved([-296.7, -41.3], "terrace", 5, [[-300.5, -41.25], [-313, -40.8], [-313.5, -55.2], [-300.9, -55.55]]),
+  moved([-297.1, -55.6], "terrace", 2, [[-300.9, -55.55], [-313.5, -55.2], [-313.6, -60.1], [-301, -60.55]]),
+  moved([-297.2, -60.6], "terrace", 3, [[-301, -60.55], [-315.6, -60.1], [-315.8, -64.9], [-301.2, -65.35]]),
+  moved([-297.4, -65.4], "terrace", 5, [[-301.2, -65.35], [-316.5, -65.3], [-319.3, -67.2], [-319.4, -71.3], [-301.4, -72.0]]),
+  moved([-319.1, -84.5], "terrace", 5, [[-319.1, -84.5], [-301.7, -84.9], [-301.4, -72.7], [-318, -71.9]]),
   spec({ use: "shed", levels: 1, over: true, ring: Object.freeze([[-311.5, -6.6], [-311.1, 8.1], [-313.9, 8.2], [-314.4, -6.6]].map(([x, z]) => at(x, z))) }),
 );
 const BARE = spec({ cooler: 0.2, cage: 0.15, cageBays: 0, balcony: 0, hood: 0, shed: 0, laundry: 0, awning: 0, juliet: 0, shutter: 0 });
@@ -134,5 +135,19 @@ const backed = (x, z, tone, within = 2.6) => spec({ at: at(x, z), within, shop: 
 export const ROW_BACK_LOOKS = list(
   backed(-306, -4.5, 0xd8b48c), backed(-306.1, -38.5, 0xd9cdb0, 1.8), backed(-306.4, -48.2, 0xdedcd4), backed(-306.6, -57.9, 0xc9bda4, 1.8), backed(-307.8, -62.7, 0xb5a598, 1.8), backed(-309, -68.6, 0xb5a598, 2.6), backed(-309.5, -78.5, 0xd9cdb0),
 );
-const strip = ({ from, to }) => list(from, to, at(to[0] - 0.9, to[1]), at(from[0] - 0.9, from[1]));
-export const ROW_SOLIDS = list(...ROW_FRONTS.map(strip), strip(ORANGE.main), list(ORANGE.bevel.from, ORANGE.bevel.to, at(-301.5, -17.8), at(-297.4, -9)), corners(ROW_CARTS.dome.at));
+const { arcade: ARCADE } = ROW_KIT;
+const placedOn = ({ from: [x0, z0], to: [x1, z1] }) => {
+  const long = Math.hypot(x1 - x0, z1 - z0);
+  const [dx, dz] = [(x1 - x0) / long, (z1 - z0) / long];
+  return ([s0, s1], [t0, t1]) => list(...[[s0, t0], [s1, t0], [s1, t1], [s0, t1]].map(([s, t]) => at(x0 + dx * s - dz * t, z0 + dz * s + dx * t)));
+};
+export const columnsOf = (wide, shops) => {
+  const marks = [0, ...shops.slice(0, -1).map(({ s }) => s[1]), wide];
+  return marks.map((mark, index) => (index === marks.length - 1 ? span(wide - ARCADE.column, wide) : span(mark, mark + ARCADE.column)));
+};
+function arcadeSolids({ from, to, shops }) {
+  const wide = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const place = placedOn({ from, to });
+  return [place([0, wide], [-DEEP, -ARCADE.deep]), ...columnsOf(wide, shops).map((s) => place(s, [-ARCADE.column, 0]))];
+}
+export const ROW_SOLIDS = list(...ROW_FRONTS.flatMap(arcadeSolids), ...arcadeSolids({ ...ORANGE.main, shops: ORANGE.shops.main }), ...arcadeSolids({ ...ORANGE.bevel, shops: ORANGE.shops.bevel }), placedOn(ORANGE.bevel)(ORANGE.pillar.s, [-0.25, 0.12]), corners(ROW_CARTS.dome.at));

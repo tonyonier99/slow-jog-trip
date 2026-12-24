@@ -42,7 +42,7 @@ const postsAt = ([x, z]) => (CITY.signalPosts ?? []).find(({ point, added }) => 
 
 const addedPosts = () => (CITY.signalPosts ?? []).filter(({ added }) => added).flatMap(({ posts }) => posts);
 
-function signalPlacements(plan, probe) {
+export function signalPlacements(plan, probe) {
   const signals = plan.points.filter((point) => point.kind === "traffic_signals");
   const fixed = [...signals.flatMap(({ at }) => postsAt(at) ?? []), ...addedPosts()].map(({ at: [x, z], yaw }) => ({ x, z, yaw }));
   return [...fixed, ...signals
@@ -93,7 +93,9 @@ const inPond = (x, z) => pondRingsOf(CITY.venue).some((ring) => insideRing(x, z,
 const BARE = (CITY.extraAreas ?? []).filter((area) => area.bare).map((area) => area.ring);
 const inBare = (x, z) => BARE.some((ring) => insideRing(x, z, ring));
 
-const treeSkipped = (x, z) => (CITY.treeSkip ?? []).some(({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius);
+const treeSkipped = (x, z) => (CITY.treeSkip ?? []).some(({ at, radius }) => at && Math.hypot(at[0] - x, at[1] - z) < radius);
+const KEEPS_PICKS = (CITY.treeSkip ?? []).some(({ ring }) => ring);
+const ringSkipped = (x, z, free) => !free && (CITY.treeSkip ?? []).some(({ ring }) => ring && insideRing(x, z, ring));
 
 const THIN_SALT = 0.61;
 const thinnedOut = (x, z) => (CITY.plantThin ?? []).some(({ ring, keep }) => insideRing(x, z, ring) && hash(Math.round(x * 10) + Math.round(z * 10) * 0.37, THIN_SALT) >= keep);
@@ -117,10 +119,10 @@ function treePlacements(plan, probe) {
   const isFamous = ([x, z]) => famous.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < FURNITURE.featureSnap);
   const mapped = plan.points.filter((point) => point.kind === "tree" && !isFamous(point.at)).map((point) => ({ at: point.at, scale: point.scale, ...(point.squash ? { squash: point.squash } : {}), look: point.kit ? { kit: point.kit, stake: Boolean(point.stake), pit: point.pit ?? null, face: point.face ?? 0 } : null }));
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
-  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim, leaf, free, boxed }) => ({ at, scale, ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
+  const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim, leaf, free, boxed, yaw, lean }) => ({ at, scale, ...(yaw === undefined ? {} : { yaw }), ...(lean ? { lean } : {}), ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
-    .map((spec, order) => ({ ...spec, index: seedOf(order) }))
-    .map(({ at: [x, z], scale, squash, dim, leaf, look, free, boxed, index }) => ({ x, z, ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...shadeOf(dim ?? regionDim(x, z)), yaw: hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
+    .map((spec, order) => ({ ...spec, index: seedOf(order), ...(KEEPS_PICKS ? { late: seedOf(order) - order } : {}) }))
+    .map(({ at: [x, z], scale, squash, dim, leaf, look, free, boxed, yaw, lean, index, late }) => ({ x, z, ...(lean ? { lean } : {}), ...(late === undefined ? {} : { late }), ...(ringSkipped(x, z, free) ? { ghost: true } : {}), ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...shadeOf(dim ?? regionDim(x, z)), yaw: yaw ?? hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
     .map(respecied)
     .filter(({ x, z, free, boxed }) => (boxed || !probe.inBuilding(x, z)) && (free || (!probe.inCarriageway(x, z) && !inBare(x, z))) && !probe.inWater(x, z) && !inPond(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
@@ -209,7 +211,9 @@ const asObstacles = (placements, radius, kind) => placements.map(({ x, z, scale 
 
 function plantedTrees(plan, probe) {
   const trees = treePlacements(plan, probe);
-  return [...offFootways(trees.filter(({ boxed }) => !boxed), OBSTACLES.trees, probe), ...trees.filter(({ boxed }) => boxed)];
+  return [...offFootways(trees.filter(({ boxed }) => !boxed), OBSTACLES.trees, probe), ...trees.filter(({ boxed }) => boxed)]
+    .map(({ late, ...tree }, index) => (late === undefined ? tree : { ...tree, pick: index + late }))
+    .filter(({ ghost }) => !ghost);
 }
 
 export function placeFurniture(plan, probe) {

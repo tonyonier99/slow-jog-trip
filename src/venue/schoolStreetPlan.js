@@ -1,5 +1,6 @@
 import { BOLLARD, CHEVRON, CONE, KEEP_RIGHT, LAMP_LIGHT, LAMP_POST, MEDIAN_LAMP, SCHOOL_STREET, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
 
+import { minwuStops } from "./minwuStreetKit.js";
 import { coastKitStops } from "./schoolCoastKit.js";
 
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -35,5 +36,5 @@ export function schoolStreetObstacles(venueId) {
   const tinStops = street.tins.flatMap(segmentsOf).flatMap((segment) => postsAlong(segment, TIN_FENCE.stopEvery)).map((point) => circle(point, TIN_FENCE.radius));
   const keepRight = (street.keepRight ?? []).map(({ at }) => circle(at, KEEP_RIGHT.radius));
   const kitStops = street.coastLamps ? coastKitStops() : [];
-  return [...kitStops, ...bollardSpots(street).map((point) => circle(point, BOLLARD.stop)), ...street.cones.map((point) => circle(point, CONE.radius)), ...street.chevrons.map(({ at }) => circle(at, CHEVRON.radius)), ...keepRight, ...(street.boxes ?? []).map(({ at }) => circle(at, UTILITY_BOX.radius)), ...lampsOf(street).map(({ at }) => circle(at, LAMP_POST.radiusStop)), ...tinStops];
+  return [...kitStops, ...minwuStops(street.minwu), ...bollardSpots(street).map((point) => circle(point, BOLLARD.stop)), ...street.cones.map((point) => circle(point, CONE.radius)), ...street.chevrons.map(({ at }) => circle(at, CHEVRON.radius)), ...keepRight, ...(street.boxes ?? []).map(({ at }) => circle(at, UTILITY_BOX.radius)), ...lampsOf(street).map(({ at }) => circle(at, LAMP_POST.radiusStop)), ...tinStops];
 }

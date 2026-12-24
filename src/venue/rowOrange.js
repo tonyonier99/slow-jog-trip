@@ -1,10 +1,9 @@
 import { FINE, cheek, cooler, lengthOf, lid, onWall, pane, rod, sign, signBox, solid, wallWith, windowIn } from "./cornerKit.js";
-import { ROW_KIT, ORANGE as O } from "./rowFrontConfig.js";
-import { bladePieces, eavePieces, fine, groundShops, laundry, storeyBay, topPieces } from "./rowFrontKit.js";
+import { ORANGE as O } from "./rowFrontConfig.js";
+import { bladePieces, eavePieces, endCheek, fine, groundShops, laundry, storeyBay, topPieces } from "./rowFrontKit.js";
 import { loft } from "./westParts.js";
 import { beam } from "../city/landmarkParts.js";
 
-const BACK = Object.freeze([-ROW_KIT.deep, 0]);
 const MAIN = lengthOf(O.main.from, O.main.to);
 const BEVEL = lengthOf(O.bevel.from, O.bevel.to);
 const floorsFrom = (first) => Array.from({ length: O.floors - first + 1 }, (_, index) => O.first + (first - 2 + index) * O.storey);
@@ -20,7 +19,7 @@ function mainFace() {
     rod(tube.look, tube.radius, O.top - tube.from, [tube.s, tube.from, tube.t], FINE ? 20 : 10),
     ...fine(() => tube.bands.map((y) => rod("cornerSteel", tube.radius + 0.03, 0.06, [tube.s, y, tube.t], 20))),
     ...roofOf(MAIN),
-    cheek(O.wall, 0, [0, O.top], BACK, -1),
+    ...endCheek(O.wall, 0, O.first, O.top, -1),
   ];
 }
 
@@ -62,7 +61,7 @@ function bevelFace() {
 
 function shopFace(long, shops, board, eave, seed) {
   return [
-    ...groundShops({ wall: "rowWhite", wide: long, first: O.first, shops, pillar: 0.35 }, seed),
+    ...groundShops({ wall: "rowWhite", wide: long, first: O.first, shops, boards: [{ name: board.name }] }, seed),
     ...signBox(board.name, board.s, board.y, board.t),
     ...eavePieces({ ...eave, look: "rowEave" }),
   ];

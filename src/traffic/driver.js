@@ -2,7 +2,7 @@ import { DRIVE, JUNCTION, KINDS } from "./trafficConfig.js";
 import { clamp } from "./routeMath.js";
 import { indexAt } from "./route.js";
 
-const { person: PERSON, vehicle: VEHICLE, lateral: LATERAL, back: BACK } = DRIVE;
+const { person: PERSON, vehicle: VEHICLE, lateral: LATERAL, back: BACK, still: STILL, jam: JAM } = DRIVE;
 const PASS_GAIN = 3;
 const STUCK_TIGHT = 4;
 
@@ -12,7 +12,7 @@ const sideOf = (car, item) => {
   return car.stuck > STUCK_TIGHT && car.id < item.id ? VEHICLE.tight : VEHICLE.side;
 };
 
-const besideOf = (item) => (item.walker ? -0.06 : item.person ? DRIVE.freeze + 0.05 : VEHICLE.tight);
+const besideOf = (item) => (item.walker ? -0.06 : item.person ? DRIVE.freeze + 0.01 : VEHICLE.tight);
 
 export const swingOf = (v) => (v < LATERAL.slow ? LATERAL.crawl : LATERAL.rate);
 const devAt = (car, goal, ds) => {
@@ -50,11 +50,12 @@ const oncoming = (car, seen, goal, block) => {
 function mayPass(car, block, goal, seen) {
   if (crossesOver(car, goal) && (oncoming(car, seen, goal, block) || (car.nearGate && car.held < PERSON.wait * 2))) return false;
   if (block.person) return !crossesOver(car, goal) && Math.abs(goal) < LATERAL.most ? true : car.held >= PERSON.wait;
+  if (block.facing < -0.3 && block.speed < 0.1 && car.stuck > STUCK_TIGHT) return !crossesOver(car, goal);
   if (block.kind === "bike" && block.facing > 0.5) return block.waiting === null && !car.nearGate;
   return car.kind !== "car" && block.facing > 0.5 && block.waiting === null && block.away < LATERAL.least && block.along < 0.3 && car.stuck > STUCK_TIGHT * 2;
 }
 
-function choose(car, seen) {
+function chosen(car, seen) {
   const straight = firstAhead(car, seen, 0, (item) => hinders(car, item));
   if (!straight) return { goal: 0, block: null };
   const options = [car.dev, ...seen.flatMap((item) => (hinders(car, item) ? [item.low - car.wide - sideOf(car, item) - 0.05, item.high + car.wide + sideOf(car, item) + 0.05] : []))];
@@ -64,7 +65,16 @@ function choose(car, seen) {
     return !block || block.gap > Math.max(straight.gap, 0) + PASS_GAIN ? [{ goal, block }] : [];
   });
   const best = fits.reduce((least, option) => (least === null || Math.abs(option.goal) < Math.abs(least.goal) ? option : least), null);
-  return best ?? { goal: Math.abs(car.dev) < LATERAL.least ? 0 : car.dev, block: straight };
+  const returns = Math.abs(car.dev) < LATERAL.least || (straight.facing < -0.3 && car.dev < 0);
+  return best ?? { goal: returns ? 0 : car.dev, block: straight };
+}
+
+function choose(car, seen) {
+  const usual = { ...chosen(car, seen), held: car.held };
+  if (!usual.block?.person || usual.block.walker) return usual;
+  const known = Math.min(usual.block.still - STILL.after, PERSON.kerb + 1);
+  const tries = [PERSON.wait, PERSON.held + 0.1, known].filter((held) => held > car.held && held <= known);
+  return tries.reduce((found, held) => (found.block?.person ? { ...chosen({ ...car, held }, seen), held } : found), usual);
 }
 
 const reachSpeed = (limit, brake, distance) => Math.sqrt(limit * limit + 2 * brake * Math.max(0, distance));
@@ -113,10 +123,13 @@ function gateLimit(car) {
 
 const yields = (car, other) => ((car.waitAt !== null) === (other.waiting !== null) ? car.id > other.id : car.waitAt !== null);
 
+const inTheWay = (car, seen) => car.waitAt !== null && car.stuck > BACK.after && seen.some((item) => !item.person && item.facing < -0.3 && item.gap > 0 && item.gap < BACK.room && item.frontId === car.id && item.waiting === null && item.stuck > BACK.after);
+
 function backsOff(car, seen) {
   const facing = seen.find((item) => !item.person && item.frontId === car.id && item.id === car.frontId && item.stuck > BACK.after);
   if (facing && car.stuck > BACK.after) return yields(car, facing);
   if (!car.byPerson && seen.some((item) => item.id === car.frontId && item.facing < -0.3 && item.byPerson && item.stuck > BACK.after && item.gap < BACK.room)) return true;
+  if (car.jam > JAM.after || (car.v < 0 && car.jam > 0)) return true;
   if (car.stuck < BACK.after && car.v >= 0) return false;
   const pushed = seen.some((item) => !item.person && item.facing > 0.5 && item.gap < BACK.near && item.speed < -0.1);
   if (pushed) return true;
@@ -135,12 +148,13 @@ function courtesy(car, seen) {
 }
 
 export function decided(car, seen) {
-  const { goal, block } = choose(car, seen);
-  const aimed = { ...car, goal };
+  const blocking = inTheWay(car, seen) || (car.v < 0 && car.goal === 0 && car.dev < -0.05 && !car.byPerson);
+  const { goal, block, held } = blocking ? { ...choose(car, seen), goal: 0 } : choose(car, seen);
+  const aimed = { ...car, goal, held };
   const front = firstAhead(aimed, seen, goal);
   const limits = [roadLimit(aimed), gateLimit(aimed), besidePeople(aimed, seen), courtesy(aimed, seen), front ? followed(aimed, front) : Infinity];
-  const target = backsOff(aimed, seen) ? -BACK.speed : Math.min(...limits);
-  const byPerson = Boolean((front ?? block)?.person) && (front ?? block).gap < PERSON.held;
-  const nearPerson = seen.some((item) => item.person && item.gap < PERSON.held + 2 && item.rear > 0 && touches(aimed, item, 0, PERSON.near));
+  const target = blocking || backsOff(aimed, seen) ? -BACK.speed : Math.min(...limits);
+  const byPerson = Boolean((front ?? block)?.person) && (front ?? block).gap < PERSON.reach;
+  const nearPerson = seen.some((item) => item.person && item.gap < PERSON.reach + 2 && item.rear > 0 && touches(aimed, item, 0, PERSON.near));
   return { goal, target, byPerson, nearPerson, frontId: front?.id ?? null };
 }

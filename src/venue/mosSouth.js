@@ -1,4 +1,6 @@
 import { disc, post } from "../city/landmarkParts.js";
+import { CAMPUS_LINES } from "../city/campusScanConfig.js";
+import { asColumn } from "./mosFairFace.js";
 import { cafePieces, cafeRing } from "./mosCafe.js";
 import { MOS_SOUTH } from "./mosSouthConfig.js";
 import { PLAZA_TOP, rod } from "./mosGateKit.js";
@@ -33,7 +35,7 @@ function volume() {
   return [
     prism("mosPier", ring, y),
     prism("mosSoffit", ring, [y[0] - lip, y[0]]),
-    ...seams,
+    ...(CAMPUS_LINES ? [] : seams),
     slab("mosInk", niche.x, niche.y, [face - 0.02, face + 0.012]),
     slab("mosCream", [wall - 0.06, wall], tall, z),
     slab("mosGlass", [wall - 0.08, wall - 0.05], [tall[0] + frame, tall[1] - frame], [z[0] + frame, z[1] - frame]),
@@ -54,7 +56,7 @@ function arcade() {
   return [
     slab("mosSoffit", ceiling.x, ceiling.y, ceiling.z),
     ...S.strips.map(({ x, z }) => slab("mosLit", x, S.strip, z)),
-    ...S.pillars.map(({ at: [x, z] }) => post("mosPier", radius, S.soffit - PLAZA_TOP, [x, PLAZA_TOP, z], sides)),
+    ...S.pillars.map(({ at: [x, z] }) => asColumn(post("mosPier", radius, S.soffit - PLAZA_TOP, [x, PLAZA_TOP, z], sides))),
     slab("mosHole", rear.x, rear.y, [rear.z - 0.05, rear.z]),
     ...pane({ ...rear.window, z: rear.z + 0.04 }, "mosPaveLight"),
   ];
@@ -67,7 +69,7 @@ function southEnd() {
     slab("mosPaveBase", floor.x, [0, PLAZA_TOP], floor.z),
     slab("mosHole", glass.x, glass.y, [glass.z - 0.06, glass.z]),
     ...mullions("mosSteel", { ...glass, bar: 0.08, rows: [0.75] }),
-    ...posts.map(([x, z]) => post("mosPier", S.pillar.radius, S.soffit - PLAZA_TOP, [x, PLAZA_TOP, z], S.pillar.sides)),
+    ...posts.map(([x, z]) => asColumn(post("mosPier", S.pillar.radius, S.soffit - PLAZA_TOP, [x, PLAZA_TOP, z], S.pillar.sides))),
     ...railing("mosCream", fence),
     ...S.south.parasol.flatMap(([x, z]) => [post("mosSteel", pole, low, [x, PLAZA_TOP, z], 6), post("mosForest", radius, rise, [x, PLAZA_TOP + low - rise, z], sides, pole)]),
   ];

@@ -1,5 +1,8 @@
 import { COAST_GREENS } from "./coastGreensConfig.js";
+import { MINQUAN_GREENS } from "./minquanGreens.js";
 import { coastPoint } from "./coastLine.js";
+import { MINWU_GREENS } from "./minwuStreetConfig.js";
+import { SIXTH_GREENS } from "./sixthStreetConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -27,7 +30,7 @@ const XINYI_BEDS = Object.freeze([[5, 15], [19, 29], [33, 41]]);
 const FACING_COURTYARD = -0.684;
 const XINYI_SEATS = Object.freeze({ out: 8.5, along: Object.freeze([10, 24, 37]), bin: 17 });
 const FACING_COAST = 0.824;
-const COAST_PLAZA_SEATS = Object.freeze([69.9, 64.9, 59.9, 55.1, 50.4, 45.6, 40.8, 36].map((s) => coastPoint(s, 9.3)));
+const COAST_PLAZA_SEATS = Object.freeze([71.7, 64.7, 58.3, 51.4, 44.4, 37.2, 30, 22.5, 15.2].map((s) => coastPoint(s, 10.45)));
 const COAST_SEAT_SIZE = Object.freeze([0.62, 0.92, 0.92]);
 
 export const MEILUN_CAMPUS_SITES = list(
@@ -48,4 +51,7 @@ export const MEILUN_CAMPUS_SITES = list(
   },
   { view: 55, benches: list(...COAST_PLAZA_SEATS.map(([x, z]) => ({ ...seat(x, z, FACING_COAST), size: COAST_SEAT_SIZE }))) },
   ...COAST_GREENS,
+  ...MINWU_GREENS,
+  ...SIXTH_GREENS,
+  ...MINQUAN_GREENS,
 );

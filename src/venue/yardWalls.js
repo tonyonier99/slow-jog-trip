@@ -12,6 +12,11 @@ function wallPieces(line, spec) {
   ]);
 }
 
+function tierPieces(line, { tiers }) {
+  const foots = tiers.map((_, index) => tiers.slice(0, index).reduce((sum, { height }) => sum + height, 0));
+  return segmentsOf(line).flatMap(([a, b]) => tiers.map(({ material, thick, height }, index) => beam(material, [a[0], foots[index] + height / 2, a[1]], [b[0], foots[index] + height / 2, b[1]], [thick, height])));
+}
+
 function postPieces(line, spec) {
   const { post, every, rails, pipe, body, rail } = spec;
   const yaw = yawOf(line[0], line[line.length - 1]);
@@ -48,6 +53,7 @@ function cabinetPieces([a, b], spec) {
 
 export function yardWallPieces({ line, kind }) {
   const spec = YARD_WALLS[kind];
+  if (spec.tiers) return tierPieces(line, spec);
   if (spec.box) return cabinetPieces(line, spec);
   return spec.post ? postPieces(line, spec) : wallPieces(line, spec);
 }

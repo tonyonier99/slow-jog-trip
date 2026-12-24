@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { CAMPUS_LINES } from "../city/campusScanConfig.js";
 import { extendShader, injectAfter } from "../shaderInject.js";
+import { fairMaterials } from "./mosFairFace.js";
+import { MOS_TEXTURED } from "./mosSideLooks.js";
 import { shopArtMaterial } from "./mosShopArt.js";
 import { MOS_GLASS_PANE, MOS_TILES } from "./mosShopLooksConfig.js";
 
@@ -40,6 +42,7 @@ function shopGlass() {
 }
 
 export const mosShopMaterials = (makeLook) => (CAMPUS_LINES ? [
+  ...fairMaterials(makeLook, MOS_TEXTURED),
   ...Object.entries(MOS_TILES).map(([key, spec]) => [key, tileMaterial(makeLook(spec.look), spec, key)]),
   ["mosShopArt", shopArtMaterial()],
   ["mosShopGlass", shopGlass()],

@@ -1,5 +1,13 @@
-import { coastPoint } from "./coastLine.js";
+import { POOL_SOLIDS } from "./poolCoastConfig.js";
+import { QUALITY } from "../quality.js";
+import { spot } from "../city/minquanFrame.js";
+import { coastPoint, coastRoadPoint } from "./coastLine.js";
 import { LANE_EAST_SOLIDS, LANE_WEST_SOLIDS } from "./laneHomesConfig.js";
+import { EIGHTH_SCHOOL_SOLIDS } from "./eighthSchoolConfig.js";
+import { EIGHTH_FLATS_SOLIDS, EIGHTH_TOWER_SOLIDS } from "./eighthHomesConfig.js";
+import { EIGHTH_BARS, EIGHTH_FLATS_AT, EIGHTH_SCHOOL_AT, EIGHTH_TOWER_AT } from "./eighthStreetConfig.js";
+import { MINWU_TEAL } from "./minwuStreetConfig.js";
+import { TOWN_FENCES, TOWN_HALLS } from "./coastTownConfig.js";
 import { XINYI_HALL } from "./xinyiBackConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -21,7 +29,7 @@ export const SCHOOL_PAINT = Object.freeze({
     roofGreen: 0xb9cdc2,
     poolPanel: 0xe4e3de,
     brick: 0x6e4036,
-    pillarBase: 0x313a35,
+    pillarBase: 0xb9bbb7,
     plaqueDark: 0x2f2e2c,
     woodBrown: 0x7b3f2d,
     stone: 0x8f8f8a,
@@ -87,9 +95,7 @@ export const POOL_HALL = Object.freeze({
   rows: Object.freeze({ lifts: Object.freeze([2.2, 5.9, 9.6]), height: 2.6, width: 3.6, every: 4.2, out: 0.06, mullion: 0.08, light: 1.15, transom: 0.72, curtain: Object.freeze([0.72, 1]) }),
   girt: Object.freeze({ at: 4.6, size: 0.14 }),
   valley: Object.freeze([0.4, 0.3]),
-  annex: Object.freeze({ height: 7.2, bands: Object.freeze([Object.freeze([1.3, 2.5]), Object.freeze([4.2, 5.6])]), out: 0.05, cap: 0.2 }),
   ends: Object.freeze({ curtain: Object.freeze([0.86, 1]) }),
-  shed: Object.freeze({ height: 4.2, fall: 0.6, out: 0.5, thick: 0.15, windows: Object.freeze({ low: 1.2, high: 2.5, width: 2.4, out: 0.05, every: 4.5, frame: Object.freeze({ bar: 0.07, depth: 0.06, sill: Object.freeze([0.12, 0.07]) }) }) }),
 });
 
 export const SCHOOL_FENCE = Object.freeze({
@@ -136,7 +142,7 @@ export const SCHOOL_BANNERS = Object.freeze({
 });
 
 export const GATE_PILLAR = Object.freeze({
-  size: Object.freeze([1.4, 9.0, 0.8]),
+  size: Object.freeze([1.4, 8.0, 0.45]),
   base: Object.freeze({ height: 1.35, grow: 0.08, material: "pillarBase" }),
   joints: Object.freeze({ every: 1.9, columns: 1, width: 0.012, proud: 0.004 }),
   radius: 0.8,
@@ -165,55 +171,65 @@ export const LAWN_KERB = Object.freeze({ width: 0.15, height: 0.12 });
 
 export const PARKED_GATE = Object.freeze({ height: 1.5, tube: 0.07, clearance: 0.12, stile: 0.1, stand: Object.freeze([0.35, 1.7, 0.35]), stopEvery: 0.6, radius: 0.15, pickets: Object.freeze({ height: 1.05, width: 0.075, every: 0.13, thick: 0.035, rail: Object.freeze([0.07, 0.05]), rails: Object.freeze([0.3, 0.85]), material: "woodBrown" }) });
 
-const GLASS_SOLIDS = Object.freeze([Object.freeze([at(1.3, 0), at(-2.2, -9.5), at(-4.6, -15.2), at(-11.6, -14.5), at(-10.6, 3), at(1.3, 3)]), Object.freeze([at(0, 1.2), at(4.6, 1.2), at(4.6, 15.5), at(0, 15.5)])]);
+const GLASS_SOLIDS = Object.freeze([Object.freeze([at(1.3, 0), at(-2.6, -9.2), at(-5.2, -11.3), at(-10, -12.6), at(-14.7, -10.7), at(-16.6, -6.5), at(-16.2, 0), at(-13, 3), at(1.3, 3)]), Object.freeze([at(0, 1.2), at(4.6, 1.2), at(4.6, 15.5), at(0, 15.5)])]);
 const COAST_YAW = 0.824;
+const PARK_RAIL = Object.freeze({ curb: Object.freeze([0.12, 0.1]), height: 1.05, post: 0.09, rail: 0.06, postEvery: 2.1, frame: "townSteel", bars: "barsDark" });
+const POOL_WAVE = Object.freeze([coastRoadPoint(-64, 10.5), coastRoadPoint(-168.8, 10.5)]);
+const POOL_WAVE_LOOK = Object.freeze({ thick: 0.24, mid: 0.88, swing: 0.13, period: 4.1, color: "whitewash", dirt: 0.55, mosaic: Object.freeze({ every: 4.1, span: 2, height: 0.27, lift: 0.52, proud: 0.012, start: 5.1 }) });
 
 export const SCHOOL_FRONT = Object.freeze({
   meilun: Object.freeze({
     halls: Object.freeze([
       Object.freeze({ kind: "gym", at: at(127.8, -154.7), toward: at(165.8, -203.5), depth: 31.15 }),
-      Object.freeze({ kind: "library", at: at(115.6, -270), toward: at(145.9, -308.5), depth: 26.3, front: 1.15 }),
+      Object.freeze({ kind: "library", at: at(114.43, -268.5), toward: at(144.73, -307), depth: 26.3, front: 1.15 }),
       Object.freeze({ kind: "arcade", part: "wing", at: at(54.81, -172.18), toward: at(75.89, -197.57), depth: 6.45 }),
       Object.freeze({ kind: "arcade", part: "main", named: true, at: at(74.34, -201.59), toward: at(108.77, -243.06), depth: 10.2, front: 2.1 }),
       Object.freeze({ kind: "glass", at: coastPoint(90, 33), toward: coastPoint(60, 33), solids: GLASS_SOLIDS }),
-      Object.freeze({ kind: "hotel", at: coastPoint(9.8, 18.2), toward: coastPoint(-44.1, 18.2), depth: 16, front: 0 }),
-      Object.freeze({ kind: "grey", at: at(-51.2, -117.7), toward: at(-89.5, -68.9), depth: 14, front: 0 }),
-      Object.freeze({ kind: "teal", at: at(-99.2, 89.2), toward: at(-71.8, 111), depth: 8.2, front: 0 }),
+      Object.freeze({ kind: "hotel", at: coastPoint(-5, 18.2), toward: coastPoint(-58.9, 18.2), depth: 16, front: 0 }),
+      Object.freeze({ kind: "grey", at: at(...spot(42, -20.5)), toward: at(...spot(17.5, -20.5)), depth: 19.8, front: 0 }),
+      Object.freeze({ kind: "teal", at: MINWU_TEAL.at, toward: MINWU_TEAL.toward, depth: MINWU_TEAL.depth, front: 0 }),
       Object.freeze({ kind: "laneEast", at: at(253.9, -302.6), toward: at(274.7, -327.8), solids: LANE_EAST_SOLIDS }),
       Object.freeze({ kind: "laneWest", at: at(259.83, -332.72), toward: at(248.53, -319.03), solids: LANE_WEST_SOLIDS }),
       XINYI_HALL,
-      Object.freeze({ kind: "pool", at: at(175.1, -123.7), toward: at(108.4, -45.3), hall: Object.freeze({ x: span(6.7, 64.8), z: span(0, 27.8) }), annex: Object.freeze({ x: span(0, 6.7), z: span(0, 18.3) }), shed: Object.freeze({ x: span(64.8, 103), z: span(0, 13.4) }) }),
+      Object.freeze({ kind: "eighthTower", ...EIGHTH_TOWER_AT, solids: EIGHTH_TOWER_SOLIDS }),
+      Object.freeze({ kind: "eighthSchool", ...EIGHTH_SCHOOL_AT, solids: EIGHTH_SCHOOL_SOLIDS }),
+      ...(QUALITY.id === "low" ? [] : [Object.freeze({ kind: "eighthFlats", ...EIGHTH_FLATS_AT, solids: EIGHTH_FLATS_SOLIDS })]),
+      ...TOWN_HALLS,
+      Object.freeze({ kind: "pool", at: at(175.1, -123.7), toward: at(108.4, -45.3), solids: POOL_SOLIDS, hall: Object.freeze({ x: span(6.7, 64.8), z: span(14, 27.8) }) }),
     ]),
     fences: Object.freeze([
       Object.freeze({ kind: "bed", line: line([1.6, -133.6], [18.1, -155.8], [45.3, -189.9]) }),
       Object.freeze({ kind: "lowBars", hedge: false, piers: true, line: line([45.3, -189.9], [51.6, -187.0], [88.6, -231.3], [86, -241]) }),
-      Object.freeze({ kind: "bed", line: line([86, -241], [99.3, -258.1]) }),
-      Object.freeze({ kind: "bed", line: line([115.05, -260.8], [106.9, -267.8], [111.8, -274.1]) }),
+      Object.freeze({ kind: "bed", line: line([86, -241], [90.96, -244.54], [99.57, -255.58]) }),
+      Object.freeze({ kind: "bed", line: line([115.32, -261.31], [109.49, -266.36], [114.04, -272.2]) }),
       Object.freeze({ kind: "bed", line: line([111.8, -274.33], [137.71, -307.62]) }),
       Object.freeze({ kind: "planter", line: line([138.2, -308], [160.8, -337]), banners: true }),
-      Object.freeze({ kind: "pipeRail", line: Object.freeze([coastPoint(115.6, 14.3), coastPoint(87.3, 14.3)]) }),
-      Object.freeze({ kind: "panel", line: Object.freeze([coastPoint(86.8, 14.3), coastPoint(83.1, 14.3)]) }),
-      Object.freeze({ kind: "panel", line: Object.freeze([coastPoint(82.6, 14.3), coastPoint(81.3, 14.3)]) }),
-      Object.freeze({ kind: "lowBars", hedge: false, line: Object.freeze([coastPoint(80.8, 14.3), coastPoint(76.5, 14.3)]) }),
-      Object.freeze({ kind: "wave", line: Object.freeze([coastPoint(76.5, 14.3), coastPoint(18, 14.3), coastPoint(17.8, 18.2)]) }),
-      Object.freeze({ kind: "solid", height: 3.3, line: Object.freeze([coastPoint(17.8, 18.35), coastPoint(9.8, 18.35)]) }),
-      Object.freeze({ kind: "wave", line: Object.freeze([coastPoint(-64, 10.2), coastPoint(-126, 10.2)]) }),
-      Object.freeze({ kind: "lowBars", hedge: false, line: Object.freeze([at(223.84, -310.29), coastPoint(115.7, 14.3)]) }),
+      Object.freeze({ kind: "pipeRail", line: Object.freeze([coastPoint(115.6, 16.8), coastPoint(93.6, 16.8)]) }),
+      Object.freeze({ kind: "panel", line: Object.freeze([coastPoint(93.4, 16.8), coastPoint(89, 16.8)]) }),
+      Object.freeze({ kind: "panel", line: Object.freeze([coastPoint(88, 16.8), coastPoint(86.6, 16.8)]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: Object.freeze([coastPoint(86.4, 16.8), coastPoint(80.4, 16.8)]) }),
+      Object.freeze({ kind: "wave", line: Object.freeze([coastPoint(80.4, 16.5), coastPoint(6.2, 16.5)]) }),
+      Object.freeze({ kind: "solid", height: 2.1, line: Object.freeze([coastPoint(6.2, 16.5), coastPoint(4.6, 16.5), coastPoint(3, 24)]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, low: PARK_RAIL, line: Object.freeze([coastRoadPoint(-4, -8.8), coastRoadPoint(0, -8.8), coastRoadPoint(107, -8.8)]) }),
+      Object.freeze({ kind: "solid", height: 2, line: Object.freeze([coastPoint(3, 24), coastPoint(0.8, 24)]) }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: Object.freeze([coastPoint(0.8, 30), coastPoint(-5, 30)]) }),
+      Object.freeze({ kind: "wave", line: POOL_WAVE, wave: POOL_WAVE_LOOK }),
+      Object.freeze({ kind: "lowBars", hedge: false, line: Object.freeze([...EIGHTH_BARS, coastPoint(115.7, 16.8)]) }),
+      ...TOWN_FENCES,
     ]),
-    huts: Object.freeze([Object.freeze({ at: at(113.5, -250.5), yaw: 2.478 })]),
-    parked: Object.freeze([Object.freeze({ from: at(115.2, -260.0), to: at(119.42, -256.33) })]),
-    pillars: Object.freeze([Object.freeze({ at: at(116.2, -262.1), yaw: 2.478 })]),
+    huts: Object.freeze([]),
+    parked: Object.freeze([Object.freeze({ from: at(110.1, -262.59), to: at(115.75, -257.8) })]),
+    pillars: Object.freeze([Object.freeze({ at: at(109.35, -263.42), yaw: 2.478 })]),
     posts: Object.freeze([]),
     crossing: true,
     signs: Object.freeze([Object.freeze({ at: at(114.9, -279.4), yaw: 0.9 })]),
     flags: Object.freeze([Object.freeze({ at: at(158.1, -254.1), yaw: -2.255 })]),
-    pergolas: Object.freeze([Object.freeze({ from: coastPoint(75.5, 15.9), to: coastPoint(18.8, 15.9) })]),
-    corridors: Object.freeze([Object.freeze({ from: coastPoint(74.5, 20.6), to: coastPoint(21, 20.6) })]),
-    plazaLamps: Object.freeze([72.6, 62.3, 52, 41.7, 31.4].map((s) => coastPoint(s, 9.2))),
-    gatePiers: Object.freeze([87.05, 82.85, 81.05].map((s) => Object.freeze({ at: coastPoint(s, 14.3), yaw: COAST_YAW })).concat(Object.freeze({ at: coastPoint(17.8, 18.35), yaw: COAST_YAW, size: Object.freeze([0.6, 3.7, 0.6]) }))),
+    walkways: Object.freeze([Object.freeze({ from: coastPoint(82, 18.7), to: coastPoint(5, 18.7), vines: Object.freeze({ from: coastPoint(82, 18.7), to: coastPoint(38, 18.7) }) })]),
+    plazaLamps: Object.freeze([75.1, 61.5, 49.8, 38, 26.2, 11.9].map((s) => coastPoint(s, 10.35))),
+    gatePiers: Object.freeze([93.6, 88.5, 86.5].map((s) => Object.freeze({ at: coastPoint(s, 16.8), yaw: COAST_YAW }))),
     berms: Object.freeze([
-      Object.freeze({ from: coastPoint(114, 14.3), to: coastPoint(87.4, 14.3), offset: span(0.3, 4.2), rise: span(0.25, 1.5), color: "bermGreen" }),
-      Object.freeze({ from: coastPoint(-64.2, 10.2), to: coastPoint(-126, 10.2), offset: span(0.25, 7.4), rise: span(0.55, 1.0), color: "bermGreen" }),
+      Object.freeze({ from: coastPoint(114, 16.8), to: coastPoint(94, 16.8), offset: span(0.3, 1.6), rise: span(0.25, 0.7), color: "bermGreen" }),
+      Object.freeze({ from: POOL_WAVE[0], to: POOL_WAVE[1], offset: span(0.25, 9.2), rise: span(0.6, 1.0), color: "bermGreen" }),
     ]),
     lawnKerbs: true,
   }),

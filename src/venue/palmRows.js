@@ -4,7 +4,8 @@ import { QUALITY } from "../quality.js";
 
 const EMPTY = Object.freeze({ coconut: Object.freeze([]), fan: Object.freeze([]) });
 
-function rowSpots({ from, to, count, scale, style }, jitter, salt) {
+function rowSpots({ from, to, count, scale, style, spots }, jitter, salt) {
+  if (spots) return spots;
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
   return Array.from({ length: count }, (_, index) => {

@@ -9,4 +9,5 @@ export const MEILUN_SCHOOL_LEVELS = Object.freeze({
   綜合大樓: 5,
   藝能大樓: 4,
   花蓮高中圖書館: 3,
+  花蓮高中學生宿舍: 2,
 });

@@ -74,7 +74,7 @@ const needsMesh = (id) => id === PLANT_KITS.hedge || (id === PLANT_KITS.shrub ? 
 
 function withCityBark(kit, barkTextures) {
   if (!kit.meshes.bark || (!kit.manifest.solidBark && !CITY_BARK)) return kit;
-  const bark = kit.manifest.solidBark ? kit.meshes.bark : smoothBark(kit.meshes.bark);
+  const bark = kit.manifest.solidBark ? kit.meshes.bark : smoothBark(kit.meshes.bark, kit.manifest.id);
   return { ...kit, meshes: { ...kit.meshes, bark }, textures: { ...kit.textures, ...barkTextures } };
 }
 

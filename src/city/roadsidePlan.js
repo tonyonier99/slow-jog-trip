@@ -1,5 +1,5 @@
 import { ACTIVE_CITY } from "./cityConfig.js";
-import { hash } from "./planMath.js";
+import { hash, insideRing } from "./planMath.js";
 import { profileOf } from "./roadProfile.js";
 import { ROADSIDE } from "./roadsideConfig.js";
 import { QUALITY } from "../quality.js";
@@ -62,7 +62,7 @@ function besideRoad(road, spot, out, seed) {
   return [spot.at[0] - spot.dir[1] * offset * side, spot.at[1] + spot.dir[0] * offset * side, side];
 }
 
-const boxSkipped = (site, x, z) => (site.boxSkip ?? []).some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+const boxSkipped = (site, x, z) => (site.boxSkip ?? []).some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) || (site.boxRings ?? []).some((ring) => insideRing(x, z, ring));
 
 function boxesOf(roads, probe, site) {
   return roads.flatMap((road, roadIndex) =>

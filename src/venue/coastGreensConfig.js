@@ -5,17 +5,41 @@ const f = Object.freeze;
 const list = (...items) => f(items.map((item) => f(item)));
 const ROADSIDE = f([0.734, 0.679]);
 const run = (cards, tint, facing = true) => ([from, to, o, width, height, lift]) => ({ line: f([coastPoint(from, o), coastPoint(to, o)]), box: f({ width, height, lift }), scale: 1, lift: 0, tint, cards, ...(facing ? { out: ROADSIDE } : {}) });
+const MOUND = f([[0, 0.42, 0.62], [0.24, 0.8, 1], [0.62, 1, 0.74]].map((part) => f(part)));
+const mound = ([from, to, o, width, height, lift]) => MOUND.map(([start, end, tall]) => shrub([from + (to - from) * start, from + (to - from) * end, o, width * tall, height * tall, lift]));
 const weeds = run("coastWeed", 0x6f8a3c);
 const shrub = run("coastShrub", 0x3f5a26);
 const thicket = run("woodsDeep", 0x2f4220, false);
+const woodsClump = run("coastWoods", 0x26361c, false);
 const vine = run("southVine", 0x35491f);
 
 const LOW_TALLEST = 1.3;
 const drawn = ({ view, hedges }) => ({ view, hedges: QUALITY.id === "low" ? f(hedges.filter(({ box }) => box.height <= LOW_TALLEST && box.lift <= LOW_TALLEST)) : hedges });
-export const COAST_GREENS = list(...[
-  { view: 34, hedges: list(...[[-88, -77.5, 11.0, 0.9, 0.3, 0.75], [-76.6, -69, 11.0, 0.8, 0.42, 0.72]].map(weeds), ...[[-79.5, -77.2, 12.2, 1.6, 1.9, 0.7], [-73.5, -70.6, 12.0, 1.8, 2.3, 0.7]].map(shrub), ...[[-88, -83.5, 14.4, 0.7, 3.4, 1.0], [-82.6, -79.4, 14.6, 0.6, 1.9, 1.4], [-77.4, -73.8, 14.4, 0.8, 4.2, 0.9]].map(vine)) },
-  { view: 34, hedges: list(...[[-67.5, -58.6, 11.1, 0.9, 0.35, 0.75]].map(weeds), ...[[-71.0, -66.4, 13.0, 3.0, 2.9, 0.6], [-70.3, -67.0, 13.0, 2.4, 2.6, 3.4], [-62.8, -58.2, 13.0, 2.9, 2.7, 0.6], [-62.0, -58.9, 13.0, 2.3, 2.4, 3.2], [-65.8, -63.4, 12.2, 1.2, 1.1, 0.7]].map(shrub), ...[[-73, -70.8, 14.6, 0.6, 2.4, 1.2], [-65.6, -63.2, 14.4, 0.7, 3.0, 1.0]].map(vine)) },
-  { view: 45, hedges: list(...[[-47.6, -44.9, 12.9, 2.2, 1.7, 0], [-45.1, -43.6, 12.6, 1.7, 1.25, 0], [-43.4, -42.2, 12.4, 1.2, 0.6, 0], [-41.4, -40.2, 12.4, 1.0, 0.45, 0]].map(shrub), ...[[-46.4, -39.4, 11.7, 0.5, 0.3, 0]].map(weeds)) },
+const WOODS = f({ view: 330, from: -372, to: -66, step: 51, clumps: 7, o: -37, width: 4.4, rises: f([4.6, 3.1, 5.6, 3.7, 2.7, 6.2, 3.4, 5.0, 4.0, 2.9, 5.9]), sets: f([0, 1.6, -0.9, 1.1, -1.4, 0.5]), overlap: 0.9 });
+const clump = (index) => {
+  const wide = WOODS.step / WOODS.clumps;
+  const start = WOODS.from + wide * index;
+  return [start - WOODS.overlap, start + wide + WOODS.overlap, WOODS.o - WOODS.sets[index % WOODS.sets.length], WOODS.width, WOODS.rises[index % WOODS.rises.length], 0];
+};
+const TOWN_WOODS = f({ view: 260, parts: list([-10, 36], [36, 82], [82, 128], [128, 200]), wide: 4.6, o: -17.2, width: 4, rises: f([5.2, 7.6, 6, 8.6, 4.6, 6.9, 5.5]), sets: f([0, 1.3, -0.8, 0.9]) });
+const townWoods = TOWN_WOODS.parts.map(([from, to], part) => ({
+  view: TOWN_WOODS.view,
+  hedges: list(...Array.from({ length: Math.round((to - from) / TOWN_WOODS.wide) }, (_, index) => {
+    const start = from + TOWN_WOODS.wide * index;
+    return woodsClump([start - WOODS.overlap, start + TOWN_WOODS.wide + WOODS.overlap, TOWN_WOODS.o - TOWN_WOODS.sets[index % TOWN_WOODS.sets.length], TOWN_WOODS.width, TOWN_WOODS.rises[(index + part) % TOWN_WOODS.rises.length], 0]);
+  })),
+}));
+const woodsEdge = Array.from({ length: Math.round((WOODS.to - WOODS.from) / WOODS.step) }, (_, part) => ({
+  view: WOODS.view,
+  hedges: list(...Array.from({ length: WOODS.clumps }, (__, index) => woodsClump(clump(part * WOODS.clumps + index)))),
+}));
+
+export const COAST_GREENS = list(...woodsEdge, ...townWoods, ...[
+  { view: 45, hedges: list(...[[-93.4, -91, 12.8, 1.9, 1.9, 0.5], [-91, -88.4, 13.2, 2.1, 3.1, 0.5], [-85, -82.4, 13.2, 2, 2.3, 0.5], [-82.2, -79.4, 13.6, 2.2, 2.9, 0.5], [-101.4, -100, 13.4, 1.3, 1.6, 0.5]].flatMap(mound), ...[[-83.6, -80.8, 17.4, 0.5, 1.7, 4.4]].map(vine), ...[[-104.4, -99, 12.4, 0.8, 0.22, 0.6]].map(weeds)) },
+  { view: 45, hedges: list(...[[-120.8, -118.4, 13, 1.7, 1.5, 0.5], [-131.6, -128.6, 12.8, 2.4, 2.2, 0.5], [-155.2, -153.8, 12.6, 1.2, 1, 0.5]].flatMap(mound), ...[[-128, -121.6, 12.6, 1.2, 0.2, 0.6], [-165.8, -162, 12, 0.9, 0.2, 0.6]].map(weeds)) },
+  { view: 45, hedges: list(...[[-62.6, -59.9, 13.9, 2.2, 1.7, 0], [-60.1, -58.6, 13.6, 1.7, 1.25, 0], [-58.4, -57.2, 13.4, 1.2, 0.6, 0], [-56.4, -55.2, 13.4, 1.0, 0.45, 0]].map(shrub), ...[[-61.4, -54.4, 12.7, 0.5, 0.3, 0]].map(weeds), ...[[-66.4, -61.4, 17, 0.7, 0.6, 2.9]].map(vine)) },
+  { view: 110, hedges: list(...[[6, 28, 23.2, 1.6, 2.6, 0], [29, 52, 24, 1.6, 2.2, 0], [53, 80, 23.4, 1.6, 2.8, 0]].map(thicket)) },
+  ...[[-162, -137], [-134, -112], [-109, -86], [-83, -62]].map(([from, to], index) => ({ view: 90, hedges: list(thicket([from, to, -19.4 - (index % 2) * 1.2, 2.8, 2.7, 0.05])) })),
   { view: 50, hedges: list(...[[-58, -36, -13.6, 2.6, 2.5, 0.1], [-33, -14, -14.4, 2.8, 2.9, 0.1]].map(thicket)) },
-  { view: 45, hedges: list(...[[88.0, 101, 14.9, 0.8, 0.5, 0.05], [88.6, 101, 15.9, 1.1, 0.4, 0.5], [90.0, 102, 17.3, 1.3, 0.4, 0.95]].map(weeds), ...[[91.5, 94.5, 16.6, 1.8, 0.9, 0.8], [96.5, 101, 17.2, 2.0, 1.0, 1.0]].map(shrub)) },
+  { view: 45, hedges: list(...[[93, 106, 17.2, 0.8, 0.5, 0.05], [93.6, 106, 18.2, 1.1, 0.4, 0.5], [95, 107, 19.6, 1.3, 0.4, 0.95]].map(weeds), ...[[96.5, 99.5, 18.9, 1.8, 0.9, 0.8], [101.5, 106, 19.5, 2.0, 1.0, 1.0]].map(shrub)) },
 ].map(drawn).filter(({ hedges }) => hedges.length > 0));

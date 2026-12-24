@@ -1,8 +1,8 @@
 const f = Object.freeze;
 
 export const STONE_PATCH = f({
-  x: f([-20.1, -9.7]),
-  z: f([-15.45, -9.3]),
+  x: f([-22.4, -12]),
+  z: f([-12.5, -8.6]),
   cell: 0.215,
   jitter: 0.85,
   joint: 0.014,

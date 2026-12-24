@@ -2,23 +2,23 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { beam, box, disc, posed, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
-import { GATE_BOLLARDS, GATE_CROSSING_REPLACES, GATE_SIDE, GATE_SIGNALS, GATE_WIRES, LAMP_FEET, NOSE_KERBS, ROAD_YAW, SIGNAL_LIT, SIGNAL_POLE } from "./gateCrossingConfig.js";
+import { GATE_BOLLARDS, GATE_CROSSING_REPLACES, GATE_SIDE, GATE_SIGNALS, GATE_WIRES, ROAD_YAW, SIGNAL_LIT, SIGNAL_POLE } from "./gateCrossingConfig.js";
 import { keepRightDisc, plain, reflectorPlate, signalHead, stripedSleeve, tube, walkerHead } from "./gateCrossingShapes.js";
 import { hiddenBeyond } from "./schoolFine.js";
 import { streetExtras } from "./schoolStreetExtras.js";
 
 const LOW = QUALITY.id === "low";
-const group = (solid, glow = []) => ({ solid, glow });
-const join = (parts) => group(parts.flatMap(({ solid }) => solid), parts.flatMap(({ glow }) => glow));
-const moved = ({ solid, glow }, pose) => group(solid.map((item) => posed(item, pose)), glow.map((item) => posed(item, pose)));
+const group = (solid, glow = [], spots = []) => ({ solid, glow, spots });
+const join = (parts) => group(...["solid", "glow", "spots"].map((kind) => parts.flatMap((part) => part[kind] ?? [])));
+const moved = ({ solid, glow, spots = [] }, pose) => group(...[solid, glow, spots].map((items) => items.map((item) => posed(item, pose))));
 const turned = (face) => (face > 0 ? 0 : Math.PI);
 
-function mastPieces(sleeve) {
+function mastPieces(sleeve, paint) {
   const { mast, flange, bands, band } = SIGNAL_POLE;
   const [plate, hub] = [flange.plate, flange.hub];
   const fins = Array.from({ length: flange.fins }, (_, index) => posed(box("galvaDark", flange.fin, [hub[0], plate[1], 0]), { yaw: (index * Math.PI) / 2 + Math.PI / 4 }));
   return [
-    post("galva", mast.radius[0], mast.height, [0, 0, 0], mast.sides, mast.radius[1]),
+    post(paint, mast.radius[0], mast.height, [0, 0, 0], mast.sides, mast.radius[1]),
     disc("galvaDark", mast.radius[1] + 0.01, 0.03, [0, 0, 0], mast.sides),
     box("galvaDark", [plate[0], plate[1], plate[0]], [0, 0, 0]),
     ...(LOW ? [] : fins),
@@ -43,7 +43,7 @@ function armParts({ reach, face, lit, noTurn = null }) {
   const beamPiece = tube("galva", [[0, arm.height, 0], [reach / 2, level(reach / 2), 0], [reach, level(reach), 0]], arm.radius, { steps: 4, sides: arm.sides });
   const head = moved(signalHead({ lit }), { yaw: turned(face), at: [reach - side * 0.5, level(reach) - 0.32, 0] });
   const hangers = [-0.25, 0.25].map((shift) => box("galvaDark", [0.05, 0.3, 0.05], [reach - side * 0.5 + shift, level(reach) - 0.28, 0]));
-  const sign = noTurn ? noTurnSign(noTurn, level(noTurn) + 0.42) : [];
+  const sign = noTurn ? noTurnSign(face * noTurn, level(noTurn) + 0.42).map((item) => posed(item, { yaw: turned(face) })) : [];
   return join([group([beamPiece, ...(LOW ? [] : [tube("galva", curve, brace.radius, { steps: brace.steps, sides: 7 })]), ...hangers, ...sign]), head]);
 }
 
@@ -64,11 +64,11 @@ function walkerParts(yaws) {
   return join([group(boxes), ...heads]);
 }
 
-function signalPole({ at, arms, heads, signs, sleeve = false, walkers = SIGNAL_POLE.walkers }) {
+function signalPole({ at, arms, heads, signs, sleeve = false, paint = "galva", walkers = SIGNAL_POLE.walkers }) {
   const { disc: board, plate } = SIGNAL_POLE;
   const faces = [...keepRightDisc().map((item) => posed(item, { at: [0, board.height, 0] })), ...(LOW ? [] : reflectorPlate()).map((item) => posed(item, { at: [0, plate.height, 0] }))];
-  const all = join([group([...mastPieces(sleeve), ...faces.map((item) => posed(item, { yaw: signs }))]), ...arms.map(armParts), ...heads.map(sideHead), walkerParts(walkers)]);
-  return moved(group(all.solid.map(plain), all.glow), { yaw: ROAD_YAW, at: [at[0], 0, at[1]] });
+  const all = join([group([...mastPieces(sleeve, paint), ...faces.map((item) => posed(item, { yaw: signs }))]), ...arms.map(armParts), ...heads.map(sideHead), walkerParts(walkers)]);
+  return moved(group(all.solid.map(plain), all.glow, all.spots), { yaw: ROAD_YAW, at: [at[0], 0, at[1]] });
 }
 
 function wirePiece({ from, to, sag }) {
@@ -76,8 +76,6 @@ function wirePiece({ from, to, sag }) {
   const points = Array.from({ length: 7 }, (_, index) => index / 6).map((share) => from.map((value, axis) => value + (to[axis] - value) * share - (axis === 1 ? sag * 4 * share * (1 - share) : 0)));
   return tube("wireBlack", points, radius, { steps, sides });
 }
-
-const lampFoot = ([x, z]) => [post("poleSun", LAMP_FEET.radius, LAMP_FEET.height, [x, 0, z], LAMP_FEET.sides), box("gateWall", LAMP_FEET.pad, [x, 0, z])];
 
 function hutPieces() {
   const { at, size, roof, shutter, door } = GATE_SIDE.hut;
@@ -103,14 +101,9 @@ function sidePieces() {
   return [...walls.flatMap(wall), ...posts.map(pillar), posed(box("gateWallCap", canopy.size, [0, canopy.height, 0]), { yaw: ROAD_YAW, at: [canopy.at[0], 0, canopy.at[1]] }), ...hutPieces()];
 }
 
-function noseKerbs() {
-  const { size, lines } = NOSE_KERBS;
-  return lines.flatMap((line) => line.slice(1).map((to, index) => beam("kerbGrey", [line[index][0], size[1] / 2, line[index][1]], [to[0], size[1] / 2, to[1]], size)));
-}
-
 const poles = () => join(GATE_SIGNALS.map(signalPole));
 
-export const gateCrossingPieces = () => [...poles().solid, ...GATE_WIRES.runs.map(wirePiece).map(plain), ...LAMP_FEET.spots.flatMap(lampFoot), ...sidePieces(), ...noseKerbs(), ...streetExtras({ bollards: GATE_BOLLARDS })];
+export const gateCrossingPieces = () => [...poles().solid, ...GATE_WIRES.runs.map(wirePiece).map(plain), ...sidePieces(), ...streetExtras({ bollards: GATE_BOLLARDS })];
 
 export function gateCrossingLights() {
   const tinted = poles().glow.map(({ material, geometry }) => {
@@ -120,6 +113,13 @@ export function gateCrossingLights() {
     return copy;
   });
   return hiddenBeyond(new THREE.Mesh(mergeGeometries(tinted), new THREE.MeshBasicMaterial({ vertexColors: true })), SIGNAL_LIT.view);
+}
+
+export function gateLenses() {
+  return poles().spots.map(({ material: index, geometry }) => {
+    const [x, y, z, tx, , tz] = geometry.getAttribute("position").array;
+    return { at: [x, y, z], normal: [tx - x, tz - z], index, radius: SIGNAL_POLE.head.lens };
+  });
 }
 
 export function keptStreetPiece({ geometry }) {

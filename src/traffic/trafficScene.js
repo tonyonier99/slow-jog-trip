@@ -15,6 +15,8 @@ import { BODIES, CASTING, RIDERS } from "./lookConfig.js";
 import { laneFinder, roadNet } from "./roadNet.js";
 import { STAGE, TRAFFIC } from "./trafficConfig.js";
 import { heardFrom } from "./heard.js";
+import { citySignals } from "./citySignals.js";
+import { signalLenses } from "./signalLenses.js";
 import { createTraffic } from "./trafficSim.js";
 
 const LONGEST_STEP = 0.1;
@@ -26,7 +28,8 @@ function castLooks(count) {
   return kinds.map((kind, slot) => {
     const nth = kinds.slice(0, slot).filter((other) => other === kind).length;
     const cast = CASTING[kind][nth % CASTING[kind].length];
-    const [model, rider] = Array.isArray(cast) ? cast : [cast, null];
+    const [model, person] = cast;
+    const rider = kind === "car" && QUALITY.id === "low" ? null : person;
     return Object.freeze({ kind, model, rider, boxed: CASTING.boxed.includes(rider), paint: paintFor(kind, model, nth) });
   });
 }
@@ -38,10 +41,10 @@ async function riderMap() {
 
 async function loadFleet(looks, textures) {
   await afterScene();
-  const riderFiles = QUALITY.id === "low" ? [RIDERS.files.base] : [RIDERS.files.base, RIDERS.files.close];
+  const riderFiles = QUALITY.id === "low" ? [RIDERS.files.base] : [RIDERS.files.base, RIDERS.files.close, RIDERS.files.drivers];
   const [vehicles, bikes, riders, ...people] = await Promise.all([vehicleKit(textures), loadBikes(), riderMap(), ...riderFiles.map(loadVehicleMeshes)]);
   const meshes = Object.assign({}, vehicles.meshes, bikes.meshes, ...people);
-  return createFleet({ looks, meshes, maps: { ...vehicles.maps, riderMap: riders }, tier: tierFor(QUALITY.id) });
+  return createFleet({ looks, meshes, maps: { ...vehicles.maps, riderMap: riders }, tier: tierFor(QUALITY.id), clear: QUALITY.id !== "low" });
 }
 
 function sightTest(sight, probe) {
@@ -81,12 +84,16 @@ export function createTrafficScene({ scene, plan, collision, textures, sight, wa
   const looks = castLooks(TRAFFIC.count[QUALITY.tier]);
   const slots = looks.map(({ kind, model }) => ({ kind, half: BODIES[model].half, wide: BODIES[model].wide }));
   const net = roadNet(plan.roads, profileOf, rules);
-  const traffic = createTraffic({ roads: { net }, free: freeTest(plan, collision), slots });
+  const signals = citySignals(net, plan, collision.probe);
+  const traffic = createTraffic({ roads: { net }, free: freeTest(plan, collision), slots, signals });
   const seen = sightTest(sight, collision.probe);
   let fleet = null;
+  let lenses = null;
   let dark = 0;
   let sinceLook = Infinity;
   staged(loadFleet(looks, textures), scene, warm).then((made) => { fleet = made; }).catch((error) => report(`街上的車沒有出來（${error.message}）`));
+
+  signalLenses(plan, collision.probe, signals).then((made) => { scene.add(made.mesh); lenses = made; }).catch((error) => report(`紅綠燈沒有亮（${error.message}）`));
 
   return Object.freeze({
     resolveMove: aroundCars(collision.resolveMove, traffic.cars),
@@ -99,15 +106,19 @@ export function createTrafficScene({ scene, plan, collision, textures, sight, wa
       traffic.setClosed((name) => level >= 1 && rules.night.includes(name));
     },
     update(player, seconds, people) {
-      if (!fleet) return;
       const dt = Math.min(LONGEST_STEP, seconds);
+      lenses?.show(traffic.now());
+      if (!fleet) {
+        traffic.wait(dt);
+        return;
+      }
       sinceLook += dt;
       if (sinceLook >= LOOK_SECONDS) {
         traffic.look(player);
         sinceLook = 0;
       }
       const cars = traffic.step(dt, { player, people, seen });
-      fleet.show(cars, { dt, eye: sight.eyePoint(), dark, heightAt: footingAt });
+      fleet.show(cars, { dt, eye: sight.eyePoint(), now: traffic.now(), dark, heightAt: footingAt });
     },
   });
 }

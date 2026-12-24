@@ -11,11 +11,13 @@ const EDGE = 0.002;
 const styleOf = (base) => COCONUT_PALM.styles[base[3]] ?? null;
 const inZone = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 
+const zoneOf = (base) => (PALM_ROWS[CITY.venue]?.trunkZones ?? []).find((item) => inZone(base, item.clip));
+
 function trunkSpec(base) {
   const style = styleOf(base);
   if (style) return { ...COCONUT_PALM.trunk, ...style.trunk };
   const rows = PALM_ROWS[CITY.venue];
-  const zone = (rows?.trunkZones ?? []).find((item) => inZone(base, item.clip));
+  const zone = zoneOf(base);
   return { ...COCONUT_PALM.trunk, ...(rows?.trunk ?? {}), ...(zone?.trunk ?? {}) };
 }
 
@@ -109,13 +111,13 @@ function oneFrond(sink, top, frame, crown, salt) {
   tube(sink, axis, axis.map((_, ring) => crown.rachis * (1 - 0.88 * (ring / crown.rachisRings))), { sides: 3, uvAt: stemUv(shape.dead, crown.rachisRings), tintAt: () => tint.map((channel, at) => channel * crown.rachisTint[at]) });
 }
 
-function variedCrown(crown, seed) {
+function variedCrown(crown, seed, frond) {
   const vary = PALM_ROWS[CITY.venue]?.crownVary;
   if (!vary) return crown;
-  const scale = between(vary.length, hash(seed, 21));
+  const scale = between(vary.length, hash(seed, 21)) * frond;
   const fronds = Math.round(crown.fronds * between(vary.fronds, hash(seed, 22)) / COCONUT_PALM.crown.fronds);
   const elevationDeg = [between(vary.top, hash(seed, 24)), crown.elevationDeg[1]];
-  return { ...crown, length: crown.length.map((value) => value * scale), droop: between(vary.droop, hash(seed, 23)), fronds, elevationDeg, leaf: vary.leaf };
+  return { ...crown, ...(vary.tones ?? {}), length: crown.length.map((value) => value * scale), droop: between(vary.droop, hash(seed, 23)), fronds, elevationDeg, leaf: vary.leaf };
 }
 
 export function coconutPieces(spots, level = "near") {
@@ -128,7 +130,7 @@ export function coconutPieces(spots, level = "near") {
     const top = trunk(sinks, base, seed, detail);
     if (tier === "near" && style?.nuts !== false) nuts(sinks.leaves, top, seed);
     const plain = { ...COCONUT_PALM.crown, ...detail };
-    const crown = style ? { ...plain, ...style.crown, ...(style.levels?.[tier] ?? {}) } : variedCrown(plain, seed);
+    const crown = style ? { ...plain, ...style.crown, ...(style.levels?.[tier] ?? {}) } : variedCrown(plain, seed, zoneOf(base)?.frond ?? 1);
     Array.from({ length: crown.fronds }, (_, frond) => oneFrond(sinks.leaves, top, frondFrame(frond, crown.fronds, seed + frond, crown), crown, seed * 97 + frond * 13));
     return { root: [base[0], base[1]], ...sinks };
   });

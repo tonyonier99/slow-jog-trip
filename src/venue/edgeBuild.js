@@ -16,7 +16,9 @@ import { GRASS_PATCH } from "./grassPatchConfig.js";
 import { LILY } from "./lilyBedConfig.js";
 import { segmentsOf } from "../city/planMath.js";
 import { createAreaLook } from "../city/areaMaterial.js";
+import { coastKerbs } from "./coastKerb.js";
 import { createFlat } from "./flatMesh.js";
+import { withPaverStrips } from "./paverStrips.js";
 import { QUALITY } from "../quality.js";
 import { CITY } from "../city/cityConfig.js";
 import { createGroundMaterials } from "../street/materials.js";
@@ -24,6 +26,8 @@ import { wornGround } from "../city/groundWear.js";
 import { withRoadScan } from "../city/roadScan.js";
 import { tintedCopy } from "../city/paving.js";
 import { buildStreetPaint } from "./streetPaint.js";
+import { farBars } from "./minquanFar.js";
+import { wovenPaving } from "./weavePaving.js";
 import { GROUND_WEAR } from "../city/groundWearConfig.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -51,7 +55,13 @@ function tintedWalks(sideWalks, textures) {
   return tints.map((tint) => sideWalks.filter((side) => side.tint === tint).reduce(sideQuads, createFlat(WALK.pavers.tile)).mesh(paverMaterial(textures, tint)));
 }
 
-const pavedMaterial = (textures, { ground, tint, texture }) => (ground ? createAreaLook(textures).strip(ground) : paverMaterial(textures, tint, texture));
+function pavedMaterial(textures, paving) {
+  const { ground, tint, texture, strips, weave } = paving;
+  if (ground) return createAreaLook(textures).strip(ground);
+  const plain = paverMaterial(textures, tint, texture);
+  if (weave) return wovenPaving(plain, weave);
+  return strips ? withPaverStrips(plain, paving) : plain;
+}
 
 function pavedWalks(sideWalks, textures) {
   const pavings = [...new Set(sideWalks.map((side) => side.paving).filter(Boolean))];
@@ -62,7 +72,7 @@ function walkMeshes(walk, sideWalks, textures) {
   const plain = sideWalks.filter((side) => side.tint === null && !side.paving);
   const flat = plain.reduce(sideQuads, stripQuads(createFlat(WALK.pavers.tile), walk.strip, WALK.lift));
   flat.quad(walk.plaza, WALK.lift);
-  return [flat.mesh(paverMaterial(textures)), ...tintedWalks(sideWalks.filter((side) => !side.paving), textures), ...pavedWalks(sideWalks, textures)];
+  return [flat.mesh(paverMaterial(textures)), ...tintedWalks(sideWalks.filter((side) => !side.paving), textures), ...pavedWalks(sideWalks, textures), ...coastKerbs(sideWalks.map((side) => side.stone).filter(Boolean))];
 }
 
 function painted(geometry, hex) {
@@ -72,14 +82,13 @@ function painted(geometry, hex) {
   return copy;
 }
 
-function roadsideMesh({ walk, bikePaths: paths, drives }, textures) {
+function roadsideMesh({ bikePaths: paths, drives }, textures) {
   const asphalt = withRoadScan(tintedCopy(wornGround(createGroundMaterials(textures), tintedCopy).asphalt, WHITE), textures);
   Object.assign(asphalt, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const tile = asphalt.userData.tile;
-  const shoulder = walk ? [painted(stripQuads(createFlat(tile), walk.shoulder, WALK.shoulderLift).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
   const bike = paths.length > 0 ? [painted(paths.reduce((flat, line) => flat.path(line, EDGE_BIKE().width, EDGE_BIKE().lift), createFlat(tile)).mesh(asphalt).geometry, EDGE_BIKE().tint)] : [];
   const aprons = drives.length > 0 ? [painted(drives.reduce((flat, { ring, lift = WALK.driveLift }) => flat.quad(ring, lift), createFlat(tile)).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
-  const mesh = new THREE.Mesh(mergeGeometries([...shoulder, ...bike, ...aprons]), asphalt);
+  const mesh = new THREE.Mesh(mergeGeometries([...bike, ...aprons]), asphalt);
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -129,7 +138,7 @@ export function buildEdgeGround(edge, textures, plants) {
     return lines ? group.add(lines) : group;
   }
   if (edge.walk) group.add(...walkMeshes(edge.walk, edge.sideWalks, textures).map(trodden));
-  if (edge.walk || edge.bikePaths.length > 0) group.add(roadsideMesh(edge, textures));
+  if (edge.drives.length > 0 || edge.bikePaths.length > 0) group.add(roadsideMesh(edge, textures));
   const paint = buildStreetPaint(CITY.venue, bikePathLines(edge.bikePaths));
   if (paint) group.add(paint);
   if (edge.palisade) group.add(barsMesh(edge.palisade));
@@ -137,7 +146,8 @@ export function buildEdgeGround(edge, textures, plants) {
   group.add(...buildGrassPatches(edge.palmPits, GRASS_PATCH.road, textures), ...buildMeshFences(CITY.venue));
   if (edge.shrubs.length > 0) group.add(...plantShrubs(plants, edge.shrubs, 1));
   if (edge.walk) group.add(buildLilyBeds([...edge.walk.verges.map(({ ring }) => ring), ...LILY.extra]));
-  group.add(buildMedianTufts(edge.walk, EDGE[CITY.venue].lane?.median?.dress));
+  group.add(buildMedianTufts(edge.walk, EDGE[CITY.venue].lane?.dress));
+  if (edge.walk) group.add(...farBars());
   const hedges = edge.stoneWalls.map(({ line, hedge }) => behind(line, hedge));
   if (hedges.length > 0 && QUALITY.id !== "low") group.add(...plantHedges(plants, hedges));
   return group;

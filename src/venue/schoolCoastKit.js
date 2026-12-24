@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { beam, box, disc, metricGrid, piece, posed, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { coastPoint } from "./coastLine.js";
+import { coastPropPieces, coastPropStops } from "./coastParkProps.js";
 import { COAST_KIT as KIT } from "./schoolCoastKitConfig.js";
 import { shaded } from "./xinyiBackKit.js";
 
@@ -107,7 +108,8 @@ export function coastKitGroups() {
     ...placed(mirrorPieces(), mirror.at),
     ...placed(matPieces(), [mid(mat.s), mid(mat.o)]),
   ];
-  return [boxes, [...manhole.spots.flatMap(manholePieces), ...yardRailPieces()]];
+  const cabinets = KIT.parkBoxes.flatMap(([s, o, wide, high, deep]) => placed([box("kitCabinet", [wide, high, deep], [0, 0, 0])], [s, o]));
+  return [boxes, cabinets, [...manhole.spots.flatMap(manholePieces), ...yardRailPieces()], coastPropPieces()];
 }
 
 export function coastLampPieces({ at: [x, z], yaw, band = false }, armPieces) {
@@ -121,7 +123,8 @@ export function coastLampPieces({ at: [x, z], yaw, band = false }, armPieces) {
   return local.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 }
 
-export const coastKitStops = () => KIT.stops.map(([s, o, radius]) => {
+const PARK_STOPS = KIT.parkBoxes.map(([s, o, wide]) => [s, o, wide * 0.6]);
+export const coastKitStops = () => [...[...KIT.stops, ...PARK_STOPS].map(([s, o, radius]) => {
   const [x, z] = coastPoint(s, o);
   return { x, z, radius };
-});
+}), ...coastPropStops()];

@@ -1,53 +1,85 @@
-import { coastPoint } from "./coastLine.js";
+import { coastPoint, coastRoadPoint } from "./coastLine.js";
 
 const list = (...items) => Object.freeze(items);
-const CENTRE = Object.freeze([[-185, 0.6], [0, 0.85], [113, 0.6]].map((spot) => Object.freeze(spot)));
-const EDGES = Object.freeze([3.2, -3.35]);
-const LINE = Object.freeze({ edge: 0.15, centre: 0.13, dash: 10, join: Object.freeze([-195, 4.1]) });
-const SKIP = Object.freeze({ from: -186, to: 113, step: 12, reach: 7.5 });
-const PARK = 5.15;
+export const COAST_SECTION = Object.freeze({
+  kerb: 6.2,
+  gutter: 5.22,
+  white: Object.freeze([3.27, -3.71]),
+  yellow: -0.12,
+  walk: 10.4,
+  parkKerb: -6.2,
+  lamp: Object.freeze({ campus: 7.15, park: -7.2 }),
+});
+const D = COAST_SECTION;
+const ENDS = Object.freeze({ south: -369, north: 113 });
+const LINE = Object.freeze({ edge: 0.15, centre: 0.13, dash: 10.18 });
+const DOUBLE = Object.freeze({ from: -352, gap: 0.26 });
+const DASHES = Object.freeze([Object.freeze([-345, 0]), Object.freeze([1.1, ENDS.north])]);
+const SKIP = Object.freeze({ step: 12, reach: 9 });
+const PARK = Object.freeze({ campus: 4.85, park: -5.1 });
 
 const spot = (kind, from, to, width, pitch, extra = {}) => Object.freeze({ kind, from, to, width, pitch, tone: null, filled: null, park: null, ...extra });
-const spans = CENTRE.slice(1).map((to, index) => [CENTRE[index], to]);
-const along = (offset, width, pitch, extra) => spans.map(([a, b]) => spot("line", coastPoint(a[0], a[1] + offset), coastPoint(b[0], b[1] + offset), width, pitch, extra));
-const joinLine = (offset) => spot("line", coastPoint(LINE.join[0], Math.sign(offset) * LINE.join[1]), coastPoint(CENTRE[0][0], CENTRE[0][1] + offset), LINE.edge, 0);
+const along = ([from, to], d, width, pitch, extra) => {
+  const marks = from < 0 && to > 0 ? [from, 0, to] : [from, to];
+  return marks.slice(1).map((end, index) => spot("line", coastRoadPoint(marks[index], d), coastRoadPoint(end, d), width, pitch, extra));
+};
 
-export const COAST_PAINT_SKIP = Object.freeze(Array.from({ length: Math.ceil((SKIP.to - SKIP.from) / SKIP.step) }, (_, index) => {
-  const [x, z] = coastPoint(SKIP.from + SKIP.step * (index + 0.5), CENTRE[1][1]);
+export const COAST_PAINT_SKIP = Object.freeze(Array.from({ length: Math.ceil((ENDS.north - ENDS.south) / SKIP.step) }, (_, index) => {
+  const [x, z] = coastRoadPoint(ENDS.south + SKIP.step * (index + 0.5), 0);
   return Object.freeze([x - SKIP.reach, z - SKIP.reach, x + SKIP.reach, z + SKIP.reach]);
 }));
 
+const AMBER = Object.freeze({ tone: "coastAmber" });
 export const COAST_LINES = list(
-  ...EDGES.flatMap((offset) => [...along(offset, LINE.edge, 0), joinLine(offset)]),
-  ...along(0, LINE.centre, LINE.dash, { tone: "coastAmber" }),
+  ...D.white.flatMap((d) => along([ENDS.south, ENDS.north], d, LINE.edge, 0)),
+  ...DASHES.flatMap((run) => along(run, D.yellow, LINE.centre, LINE.dash, AMBER)),
+  ...[-1, 1].flatMap((side) => along([ENDS.south, DOUBLE.from], D.yellow + (side * DOUBLE.gap) / 2, LINE.centre, 0, AMBER)),
 );
 
-export const COAST_BOX = spot("box", coastPoint(90.2, 5.17), coastPoint(81.2, 5.17), 1.68, 0.12, { tone: "coastAmber" });
+export const COAST_BOX = spot("box", coastRoadPoint(90.2, 4.75), coastRoadPoint(81.2, 4.75), 2.4, 0.12, AMBER);
 
-const row = (from, to, pitch, filled, park, o = PARK) => spot("loose", coastPoint(from, o), coastPoint(to, o), 2, pitch, { filled: Object.freeze(filled), park });
+const row = (from, to, pitch, filled, park, d = PARK.campus) => spot("loose", coastRoadPoint(from, d), coastRoadPoint(to, d), 2, pitch, { filled: Object.freeze(filled), park });
 export const COAST_PARKED = Object.freeze({
-  plaza: row(76.2, 50.9, 6.3, [0, 1, 2, 3], "paleSedan"),
-  south: row(-12, -27.8, 7.9, [0], "paleSedan"),
+  plaza: row(76.2, 13, 6.3, [0, 1, 2, 3, 6, 8, 9], "coastMix"),
+  south: row(-12, -27.8, 7.9, [0], "coastMix"),
   dark: row(-30.2, -36.6, 6.2, [0], "darkSedan"),
-  park: row(-8, -33, 6.2, [0, 3], "paleSedan", -3.55),
-  scooter: spot("loose", coastPoint(70.1, 5.6), coastPoint(69, 5.6), 1.9, 1, { filled: Object.freeze([0]) }),
+  park: row(-8, -33, 6.2, [0, 3], "coastMix", PARK.park),
+  parkNorth: row(99, 31, 6.4, [0, 1, 3, 6, 7, 10], "coastMix", PARK.park),
+  parkCorner: row(146, 120, 6.4, [0, 1, 3], "coastMix", PARK.park),
+  scooter: spot("loose", coastRoadPoint(70.1, 5.2), coastRoadPoint(69, 5.2), 1.9, 1, { filled: Object.freeze([0]) }),
 });
 
-const CLIP = Object.freeze([100, 330, -260, 0]);
-export const COAST_KERB = 6.1;
-const FILL = Object.freeze({ near: 4.3, lift: 0.045 });
-const fill = (from, to) => Object.freeze({ ring: list(coastPoint(from, FILL.near), coastPoint(to, FILL.near), coastPoint(to, COAST_KERB), coastPoint(from, COAST_KERB)), lift: FILL.lift });
-export const COAST_FILL = list(fill(-186, -90), fill(-90, 10), fill(10, 113));
-const walk = (from, to, o0, o1, paving, lift) => Object.freeze({ path: list(coastPoint(from, 0), coastPoint(to, 0)), from: o0, to: o1, clip: CLIP, kerb: false, paving, lift });
-const GUTTER = Object.freeze({ texture: "concrete_slab_wall", tint: 0xc4c6c6, tile: 2.6 });
+const CLIP = Object.freeze([-70, 330, -260, 130]);
+const GRATES = Object.freeze({ every: 6.3, pair: 0.8, wide: 0.7 });
+const walk = (from, to, d0, d1, paving, lift, extra = {}) => Object.freeze({ path: list(coastRoadPoint(from, 0), coastRoadPoint(to, 0)), from: d0, to: d1, clip: CLIP, kerb: false, paving, lift, ...extra });
+const GUTTER = Object.freeze({ texture: "brushed_concrete", tint: 0xf4efe4, tile: 2.6 });
+const GUTTER_LIFT = 0.03;
 const DRIVE = Object.freeze({ texture: "granite_tile_04", tint: 0xd5dde2, tile: 0.9 });
+const TRAIL = Object.freeze({ texture: "brushed_concrete", tint: 0xc9c2b2, tile: 2.6 });
+const TRAIL_SPOTS = [[-343, -11.5], [-327.5, -17.4], [-300, -18.6], [-273, -20.5], [-240.1, -18.4], [-223.7, -22.8], [-200.9, -27.6], [-188.4, -25.1], [-173.8, -25.4], [-153.2, -18.1], [-113.5, -16], [-102.8, -12.6]];
+const LANE = Object.freeze({ texture: "brushed_concrete", tint: 0xa9adb0, tile: 2.6 });
+const PARK_PATH = Object.freeze({ texture: "brushed_concrete", tint: 0x9a7a68, tile: 2.2 });
 export const COAST_GROUND = list(
-  walk(113, 0, 5.45, 6.02, GUTTER, 0.051),
-  walk(0, -185, 5.45, 6.02, GUTTER, 0.051),
-  walk(90.6, 80.4, 6.15, 14.2, DRIVE, 0.07),
+  Object.freeze({ path: list(...TRAIL_SPOTS.map(([s, d]) => coastRoadPoint(s, d))), from: -0.75, to: 0.75, clip: CLIP, kerb: false, paving: TRAIL, lift: 0.075 }),
+  walk(ENDS.north, 0, D.gutter, D.kerb - 0.08, GUTTER, GUTTER_LIFT),
+  walk(0, ENDS.south, D.gutter, D.kerb - 0.08, GUTTER, GUTTER_LIFT),
+  Object.freeze({ path: list(coastPoint(3, 0), coastPoint(-4, 0)), from: 4.8, to: 24, clip: CLIP, kerb: false, paving: LANE, lift: 0.07 }),
+  Object.freeze({ path: list(coastPoint(-37, 0), coastPoint(-62.5, 0)), from: 5, to: 11.8, clip: CLIP, kerb: false, paving: LANE, lift: 0.07 }),
+  walk(108, 0, -10.9, -9.05, PARK_PATH, 0.065),
+  Object.freeze({ path: list(coastPoint(90.6, 0), coastPoint(80.4, 0)), from: 4.8, to: 14.2, clip: CLIP, kerb: false, paving: DRIVE, lift: 0.07 }),
 );
+export const COAST_GRATES = GRATES;
+
+const KERB = { width: 0.2, every: 1, joint: 0.014, depth: 0.55, roughness: 0.92, tint: 0x7b7a74 };
+export const COAST_KERB = Object.freeze({
+  campus: Object.freeze({ ...KERB, key: "campus", height: 0.12, slope: null, grass: null }),
+  park: Object.freeze({ ...KERB, key: "park", height: 0.15, slope: Object.freeze({ reach: 0.3, foot: 0.062 }), grass: 0x7d9440 }),
+});
 
 const ROADWARD = Object.freeze({ campus: -0.749, park: 2.393 });
-const FLAG_LAMP = 75.5;
-const lamp = (yaw, o) => (s) => Object.freeze({ at: coastPoint(s, o), yaw, coast: true, band: s === FLAG_LAMP });
-export const COAST_LAMPS = list(...[106, 75.5, 46, 0.1, -14.2].map(lamp(ROADWARD.campus, 7.9)), ...[108, 77, 45, 13.8, -18, -43, -67.7, -100, -132].map(lamp(ROADWARD.park, -5.4)));
+const FLAG_LAMP = 75.8;
+const lamp = (yaw, d) => (s) => Object.freeze({ at: coastRoadPoint(s, d), yaw, coast: true, band: s === FLAG_LAMP });
+export const COAST_LAMPS = list(
+  ...[105, 75.8, 48.5, 19.7, -14, -31, -62, -103.5, -142, -182.5, -217.7, -257.2, -294.3, -336].map(lamp(ROADWARD.campus, D.lamp.campus)),
+  ...[125, 78, 42, -40, -79, -117, -159, -198.4, -237.5, -277.5, -317, -357].map(lamp(ROADWARD.park, D.lamp.park)),
+);

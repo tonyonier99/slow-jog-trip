@@ -9,8 +9,6 @@ const SPECIES = Object.freeze({
   meilun: Object.freeze([
     rule({ at: at(119, -310), radius: 46, from: "canopy", to: "banyan", share: 0.7, size: 0.72, squash: 0.85 }),
     rule({ at: at(66, -250), radius: 22, from: "canopy", to: "banyan", share: 0.6, size: 0.72, squash: 0.85 }),
-    rule({ at: at(-20.3, -89), radius: 5, from: "banyan", to: "spread", size: 1.25, squash: 0.95 }),
-    rule({ at: at(-68.3, -37.6), radius: 1, from: "spread", to: "spread", size: 1.3, squash: 0.72 }),
   ]),
 });
 

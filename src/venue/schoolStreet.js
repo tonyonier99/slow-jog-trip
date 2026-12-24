@@ -4,11 +4,14 @@ import { clipRing } from "../city/convexClip.js";
 import { hash } from "../city/planMath.js";
 import { palmRowOf } from "./palmRows.js";
 import { CHEVRON, CONE, KEEP_RIGHT, LAMP_POST, MEDIAN_LAMP, POLE_BOARD, RIB_FENCE, STREET_COLORS, STREET_SKINS, TIN_FENCE, UTILITY_BOX } from "./schoolStreetConfig.js";
+import { bambooMesh } from "./minwuBamboo.js";
+import { minwuBankMesh } from "./minwuBank.js";
 import { streetExtras } from "./schoolStreetExtras.js";
 import { buildGrassPatches } from "./grassPatches.js";
 import { GRASS_PATCH } from "./grassPatchConfig.js";
 import { lampsOf, postsAlong, segmentsOf, streetOf } from "./schoolStreetPlan.js";
 import { paintMesh } from "./schoolPaint.js";
+import { coastPropWords } from "./coastParkProps.js";
 import { coastKitGroups, coastLampPieces } from "./schoolCoastKit.js";
 import { COAST_KIT, COAST_KIT_COLORS } from "./schoolCoastKitConfig.js";
 import { hiddenBeyond } from "./schoolFine.js";
@@ -126,12 +129,21 @@ function ribbedSegment([a, b]) {
   return { sheet: [], frame: [smoothed(skin, smooth), back, ...kerb] };
 }
 
+function tinSheet([a, b], sheetKey, height) {
+  const { thick, curb, worn } = TIN_FENCE;
+  const sheetOf = (from, to, key, tall) => beam(key, [from[0], curb[1] + tall / 2, from[1]], [to[0], curb[1] + tall / 2, to[1]], [thick, tall]);
+  if (worn.key !== sheetKey) return [sheetOf(a, b, sheetKey, height)];
+  const count = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / worn.every));
+  const at = (index) => [0, 1].map((axis) => a[axis] + ((b[axis] - a[axis]) * index) / count);
+  return Array.from({ length: count }, (_, index) => sheetOf(at(index), at(index + 1), worn.tones[Math.floor(hash(index, worn.salt) * worn.tones.length)], height + (hash(index, worn.salt + 1) - 0.5) * worn.step));
+}
+
 function tinSegment([a, b], sheetKey = "tin", tall = null) {
   if (sheetKey === RIB_FENCE.sheet) return ribbedSegment([a, b]);
   const { thick, curb, post: size } = TIN_FENCE;
   const height = tall ?? TIN_FENCE.height;
   const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
-  return { sheet: [beam(sheetKey,[a[0], curb[1] + height / 2, a[1]], [b[0], curb[1] + height / 2, b[1]], [thick, height])], frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
+  return { sheet: tinSheet([a, b], sheetKey, height), frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
 }
 
 const pitSpots = (venueId, street) => street.palmPits.rows.flatMap((index) => palmRowOf(venueId, "fan", index)).map(([x, z]) => ({ x, z, yaw: street.palmPits.yaw }));
@@ -155,6 +167,6 @@ export function buildSchoolStreet(venueId, textures, { propsMerged = false } = {
   const kit = street.coastLamps ? coastKitGroups().map((items) => hiddenBeyond(paintMesh(items, textures, { palette: COAST_KIT_COLORS, ...STREET_SKINS.props }), COAST_KIT.view)) : [];
   const meshes = propsMerged ? [] : [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
   if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
-  const stones = street.coastLamps ? stonePatchMeshes(textures) : [];
-  return [...meshes, ...kit, ...stones, ...buildGrassPatches(pits, GRASS_PATCH.plaza, textures)];
+  const stones = street.coastLamps ? [...stonePatchMeshes(textures), ...coastPropWords().map((words) => hiddenBeyond(words, COAST_KIT.view))] : [];
+  return [...meshes, ...kit, ...stones, ...buildGrassPatches(pits, GRASS_PATCH.plaza, textures), ...(street.minwu ? [minwuBankMesh(textures), ...(QUALITY.id === "low" ? [] : [bambooMesh(textures)])] : [])];
 }

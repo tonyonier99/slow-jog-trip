@@ -162,7 +162,7 @@ export const SIGN_LETTERS = Object.freeze({
   adminName: letters({ text: "行政大樓", upright: false, rtl: false, size: Object.freeze([3.8, 0.85]), lift: 12.1, across: 0, gap: 0.03, ink: 0xc79a3c }),
   sciName: letters({ text: "科學與航太館", upright: false, rtl: false, size: Object.freeze([4.4, 0.72]), lift: SCI_SIGN.lift, across: 0, gap: 0.02, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   hallName: letters({ text: "理學大樓", upright: false, rtl: true, size: Object.freeze([3.0, 0.56]), lift: liftHeight(2.97), across: 4.65, gap: 0.2, ink: 0xb8913f }),
-  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([1.3, 7.3]), lift: 5.35, across: 0, gap: 0.015, ink: 0xd6b46a, metalness: 0.45, letterFill: 1.1 }),
+  hualienName: letters({ text: "國立花蓮高級中學", upright: true, rtl: false, size: Object.freeze([1.3, 6.4]), lift: 4.75, across: 0, gap: 0.015, ink: 0xd6b46a, metalness: 0.45, letterFill: 1.1 }),
   parkGate: letters({ text: "出口 Exit　入口 Entrance", panels: true, upright: false, rtl: false, size: Object.freeze([5.4, 0.42]), lift: 2.85, across: 0, gap: 0.01, ink: 0x1b1b1b, ground: 0xe2b72e, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   parkName: letters({ text: "體育館停車場", upright: true, rtl: false, size: Object.freeze([0.6, 2.4]), lift: 1.75, across: 5.2, gap: 0.01, ink: 0x1f4f8f, ground: 0xf2f1ec, font: SIGN_FONT, roughness: 0.6, metalness: 0 }),
   xuesiName: letters({ text: "學思樓", upright: true, rtl: false, size: Object.freeze([1.15, 4.0]), lift: XUESI_NAME_LIFT, across: 0, gap: 0.02, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
@@ -173,7 +173,7 @@ export const SIGN_LETTERS = Object.freeze({
   civilName: letters({ text: "土木水利館", upright: true, rtl: false, size: Object.freeze([0.72, 3.7]), lift: CIVIL_HALL.name.lift, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   langName: letters({ text: "語文大樓", upright: false, rtl: false, size: Object.freeze([2.2, 0.46]), lift: 3.62, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   engName: letters({ text: "工學館", upright: false, rtl: false, size: Object.freeze([3.0, 0.62]), lift: 4.87, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
-  libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.6, 2.5]), lift: 8.2, across: 2.2, gap: 0.015, ink: 0xc09a4e }),
+  libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.75, 3.6]), lift: 6.9, across: 0, gap: 0.015, ink: 0xc09a4e }),
   northName: letters(NORTH_LETTERS.northName),
   northRoad: letters(NORTH_LETTERS.northRoad),
   northInno: letters(NORTH_LETTERS.northInno),
@@ -352,7 +352,7 @@ export const GATE_EXTRAS = Object.freeze({
   meilun: Object.freeze({
     gate: Object.freeze({
       view: 170,
-      plates: list({ key: "hualienName", at: at(115.254, -260.085), yaw: -0.6634 }, { key: "hualienName", at: at(115.746, -260.715), yaw: 2.4782 }, { key: "libraryName", at: at(120.32, -265.13), yaw: -0.62 }),
+      plates: list({ key: "hualienName", at: at(109.203, -263.228), yaw: -0.6634 }, { key: "hualienName", at: at(109.504, -263.615), yaw: 2.4782 }, { key: "libraryName", at: at(113.83, -269.82), yaw: -2.233 }),
     }),
   }),
 });

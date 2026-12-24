@@ -21,4 +21,11 @@ const FOOD_SITE = Object.freeze({ view: 130, westGates: list({ at: at(-289, -139
 
 const ROW_SITE = Object.freeze({ view: 110, westGates: list({ at: at(-297, -40), part: "row" }), hedges: ROW_BUSHES, solids: ROW_SOLIDS });
 
-export const WEST_SIDE_SITES = Object.freeze([...VINE_WALLS, FOOD_SITE, ROW_SITE]);
+const BANYAN_SHADE = Object.freeze({ core: Object.freeze({ sides: 20, tiers: 6, shrink: 0.7, color: 0x0a1206, leafMeters: 1.3 }), depth: at(0.74, 1.04), underEvery: 3, underShade: 0.5, density: 80, size: at(0.6, 1.2), flat: 0.7, lump: 0.1, tint: 0x42552e, shades: at(0.3, 0.9) });
+const BANYAN_SITE = Object.freeze({
+  view: 90,
+  stops: list(at(-270.6, 22.6)),
+  crowns: list({ at: at(-270.6, 22.6), y: at(2.7, 9.6), radius: 5.4, look: BANYAN_SHADE }),
+});
+
+export const WEST_SIDE_SITES = Object.freeze([...VINE_WALLS, FOOD_SITE, ROW_SITE, BANYAN_SITE]);

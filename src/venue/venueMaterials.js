@@ -3,6 +3,7 @@ import { plaqueMap } from "../city/landmarkText.js";
 import { muralMaterial } from "./standMural.js";
 import { mosaicMaterial } from "./standMosaic.js";
 import { seatMosaicMaterial } from "./seatMosaic.js";
+import { withCobbles } from "./cobbleLook.js";
 import { ROAD_MOSAIC, ROAD_WALL, ROAD_WALL_LOOKS } from "./roadWallConfig.js";
 import { DIGITS, digitsMaterial } from "./scoreDigits.js";
 import { chainLinkMaterial } from "./chainLink.js";
@@ -124,8 +125,14 @@ const nearLook = (textures) => ([key, material]) => {
   return [key, NEAR.venue.grained.includes(key) ? withGrain(material, textures) : material];
 };
 
+const roadWallLook = (textures, look) => {
+  if (!look.texture) return plain(look);
+  const material = Object.assign(textured(textures, look), { roughness: look.roughness }, look.flat ? { normalMap: null, roughnessMap: null } : {});
+  return look.cells ? withCobbles(material, look) : material;
+};
+
 function roadWallMaterials(textures, used) {
-  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, look.texture ? Object.assign(textured(textures, look), { roughness: look.roughness }, look.flat ? { normalMap: null, roughnessMap: null } : {}) : plain(look)]);
+  const looks = Object.entries(ROAD_WALL_LOOKS).filter(([key]) => used.has(key)).map(([key, look]) => [key, roadWallLook(textures, look)]);
   return used.has(ROAD_WALL.mosaic.material) ? [...looks, [ROAD_WALL.mosaic.material, seatMosaicMaterial(ROAD_MOSAIC)]] : looks;
 }
 

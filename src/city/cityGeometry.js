@@ -59,9 +59,11 @@ function colouredShape(ring, lift, colorHex, tile = 1, dense = 0) {
 const shownRing = (ring, ground) => keptRing(openRing(ring), ground);
 const slabKey = (kind) => (AREAS[kind].slab ? JSON.stringify(AREAS[kind].slab) : "");
 
+const pavedOver = (area) => Boolean(CITY.venue) && area.kind === "lot" && typeof area.gravel !== "number";
+
 function areaMeshes(plan, look, pits, ground) {
   const groups = new Map();
-  plan.areas.filter((area) => AREAS[area.kind] && usable(area)).forEach((area) => {
+  plan.areas.filter((area) => AREAS[area.kind] && usable(area) && !pavedOver(area)).forEach((area) => {
     const ring = shownRing(area.ring, ground);
     if (ring.length < MIN_RING_POINTS) return;
     const key = `${areaTexture(area.kind)}|${Boolean(AREAS[area.kind].variety)}|${slabKey(area.kind)}`;

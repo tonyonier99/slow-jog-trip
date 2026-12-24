@@ -1,4 +1,5 @@
 const f = Object.freeze;
+export const CITY_CRACKS = f({ meilun: f({ line: 0.2, net: 0.08 }) });
 const at = (name) => `assets/surfaces/${name}`;
 
 export const ROAD_SCAN = f({

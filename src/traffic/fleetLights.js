@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLOW } from "./lookConfig.js";
 
-const PER_CAR = 6;
+const PER_CAR = 8;
 const FLAT = 0;
 const POOL = 1;
 const LAMP = 2;
@@ -73,19 +73,30 @@ function shadowOf({ body, at, dir }) {
   return { place: [at.x, at.y + lift, at.z, FLAT], span: [body.half + grow, body.wide + grow, ...dir], glow: [0, 0, 0, alpha] };
 }
 
-function lampsOf({ body, at, dir, kind, braking }, dark) {
-  const { head, tail, pool } = GLOW;
-  if (!body.head) return [];
+const spotOf = ({ at, dir }, [ahead, high, side], sign) => [at.x + dir[0] * ahead - dir[1] * side * sign, at.y + high + at.pitch * ahead, at.z + dir[1] * ahead + dir[0] * side * sign, LAMP];
+
+function blinkersOf(car, dark) {
+  const { color, size, day, night, [car.kind]: shape } = GLOW.blink;
+  if (!car.blink || !shape) return [];
+  const [x, z] = car.dir;
+  const lamp = ([ahead, high, side], facing) => ({ place: spotOf(car, [ahead, high + shape.up, side + shape.out], car.blink), span: [size, size, ...facing], glow: [...scaled(color, dark > 0 ? night : day), 0] });
+  return [lamp(car.body.head, [x, z]), lamp(car.body.tail, [-x, -z])];
+}
+
+function lampsOf(car, dark) {
+  const { body, at, dir, kind, braking } = car;
+  const { head, tail, pool, power } = GLOW;
+  if (kind === "bike" && dark <= 0) return [];
   const sides = body.head[2] === 0 ? [0] : [-1, 1];
-  const spot = ([ahead, high, side], sign) => [at.x + dir[0] * ahead - dir[1] * side * sign, at.y + high + at.pitch * ahead, at.z + dir[1] * ahead + dir[0] * side * sign, LAMP];
+  const spot = (lamp, sign) => spotOf(car, lamp, sign);
   const back = [-dir[0], -dir[1]];
-  const headPower = dark > 0 ? head.night * Math.min(1, dark * 2) : kind === "scooter" ? head.day : 0;
-  const tailPower = braking ? (dark > 0 ? tail.brake : tail.dayBrake) : dark > 0 ? tail.night : 0;
+  const headPower = dark > 0 ? head.night * power[kind] * Math.min(1, dark * 2) : kind === "scooter" ? head.day : 0;
+  const tailPower = braking && kind !== "bike" ? (dark > 0 ? tail.brake : tail.dayBrake) : dark > 0 ? tail.night : 0;
   const heads = headPower > 0 ? sides.map((sign) => ({ place: spot(body.head, sign), span: [head.size, head.size, ...dir], glow: [...scaled(head.color, headPower), 0] })) : [];
   const tails = tailPower > 0 ? sides.map((sign) => ({ place: spot(body.tail, sign), span: [tail.size, tail.size, ...back], glow: [...scaled(tail.color, tailPower), 0] })) : [];
   if (dark <= 0) return [...heads, ...tails];
   const middle = body.half + pool.near + pool.length / 2;
-  const share = kind === "scooter" ? pool.scooter : 1;
+  const share = pool.share[kind];
   const beam = { place: [at.x + dir[0] * middle, at.y + pool.lift + at.pitch * middle, at.z + dir[1] * middle, POOL], span: [pool.length / 2, pool.wide * share, ...dir], glow: [...scaled(pool.color, pool.night * share * dark), 0] };
   return [...heads, ...tails, beam];
 }
@@ -101,7 +112,7 @@ export function createLights(count) {
   return {
     mesh,
     show(cars, dark) {
-      const sprites = cars.flatMap((car) => [shadowOf(car), ...lampsOf(car, dark)]);
+      const sprites = cars.flatMap((car) => [shadowOf(car), ...lampsOf(car, dark), ...blinkersOf(car, dark)]);
       sprites.forEach((sprite, index) => Object.entries(fields).forEach(([name, attribute]) => attribute.array.set(sprite[name], index * 4)));
       Object.values(fields).forEach((attribute) => { attribute.needsUpdate = true; });
       geometry.instanceCount = sprites.length;

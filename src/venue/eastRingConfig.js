@@ -13,6 +13,7 @@ const plain = (color, size, extra = {}) => floor({ layout: "grid", size: [size, 
 
 export const EAST_FLOOR_KINDS = Object.freeze({
   eastPlank: floor({ layout: "run", size: [0.72, 0.16], axis: "x", tones: tones([0xd9d4d0, 0.46], [0xcfcac6, 0.33], [0xe2dedb, 0.13], [0x8f8a86, 0.08]), joint: { color: 0xaaa5a1, width: 0.018 } }),
+  eastSlab: floor({ layout: "run", size: [0.66, 0.34], axis: "x", tones: tones([0xb9afa9, 0.36], [0xaa9e98, 0.27], [0xc6bfb9, 0.17], [0x94877f, 0.12], [0x857069, 0.08]), joint: { color: 0x7d746f, width: 0.016 } }),
   eastPlaza: floor({ gain: PLAZA_GAIN, layout: "grid", size: [0.1, 0.1], tones: tones([0xe2e2df, 0.5], [0xd6d6d5, 0.3], [0xebeae4, 0.2]), joint: { color: 0x9b9a99, width: 0.0045 }, band: PLAZA_GRID }),
   eastCross: plain(0x63c9b4, 0.2, { gain: PLAZA_GAIN, band: CROSSING_BARS }),
   eastPaint: plain(0xe6d29a, 0.5, { gain: PLAZA_GAIN }),
@@ -29,12 +30,16 @@ const LID_PADS = [[[105.55, 260.35], 0.58], [[106.7, 259.5], 0.4]];
 const around = ([x, z], half, tall = half) => rect(x - half, z - tall, x + half, z + tall);
 const both = (kind, area) => [{ kind, rect: area }, { kind, rect: area, only: "road" }];
 
+const GROVE_TURF = [rect(84, 208, 99.6, 217.5), rect(84, 217.5, 98.2, 222), rect(84, 222, 97, 226.5), rect(84, 226.5, 95.8, 230.5), rect(84, 230.5, 94.4, 235.8)];
 export const EAST_FLOORS = list(
   ...both("eastPlank", rect(91.6, 62, 107.5, 238)),
   ...both("eastPlank", rect(88, -110, 102, 62)),
+  ...both("eastSlab", rect(91.6, 204, 107.5, 238)),
+  ...GROVE_TURF.flatMap((area) => both("eastTurf", area)),
   { kind: "eastPlank", rect: rect(107.5, 60, 150, 107) },
   { kind: "eastTurf", rect: rect(84, -78, 94.2, -50) },
-  { kind: "eastTurf", rect: rect(97.4, -47.4, 102.4, -36) },
+  { kind: "eastTurf", rect: rect(97.4, -47.4, 102.4, -30) },
+  { kind: "eastTurf", rect: rect(90, -58, 99.2, -47.4) },
   { kind: "eastBlue", rect: rect(62, -47.4, 97.6, 47.5) },
   { kind: "eastRed", rect: rect(90, -10, 97.6, 7) },
   ...both("eastPlaza", rect(102, 238, 128, 284)),
@@ -111,21 +116,21 @@ export const EAST_RING = Object.freeze({
   endWall: Object.freeze({ look: "eastPlaster", at: at(94, -76.9), size: Object.freeze([0.3, 1.75, 0.9]) }),
   panels: Object.freeze({ look: "eastPanel", line: line([86.4, -86.5], [86.4, -52]), low: 0.2, height: 1.75, thick: 0.05, every: 2.3, post: 0.09, rail: 0.07 }),
   canopy: Object.freeze({ look: "eastPanel", steel: "eastPanel", x: rect(70, 0, 83.6, 0), z: Object.freeze([-88, -64]), low: 3.9, rise: 2.0, thick: 0.12, steps: 7, slope: 1.7, strips: 9, post: 0.09, posts: Object.freeze([-86, -78.5, -71.5, -65]) }),
-  planter: Object.freeze({ look: "eastPlaster", groove: "eastGroove", line: line([96.7, 228.8], [99.4, 236.2]), width: 0.8, height: 0.62, every: 0.32, slot: Object.freeze([0.11, 0.4]) }),
+  planter: Object.freeze({ look: "eastPlaster", groove: "eastGroove", line: line([95.2, 236.7], [101.2, 236.6]), width: 0.8, height: 0.62, every: 0.32, slot: Object.freeze([0.11, 0.4]) }),
 });
 
 const LEAF = 0x44561c;
 const hedge = (width, height, cards, ...points) => Object.freeze({ line: line(...points), box: Object.freeze({ width, height, overlap: width * 0.25 }), tint: LEAF, cards, scale: 1, lift: 0 });
 const raised = (lift, run) => Object.freeze({ ...run, box: Object.freeze({ ...run.box, lift }) });
 export const EAST_HEDGES = Object.freeze({
-  walk: list(hedge(1.15, 0.6, "eastWalk", [97.75, -47], [100.05, 63.5])),
+  walk: list(hedge(1.15, 0.6, "eastWalk", [98.1, -30], [100.05, 63.5])),
   bedNorth: list(hedge(2.5, 0.5, "eastBush", [102, 119], [102, 141])),
   bedSouth: list(hedge(2.4, 0.5, "eastBush", [102.3, 165], [101.7, 174], [101.6, 183], [102.2, 197])),
   red: list(Object.freeze({ ...hedge(1.0, 0.6, "eastRust", [94.3, -76.4], [94.7, -71], [95.4, -65], [95.8, -57]), tint: 0x563422 })),
   north: list(hedge(2.6, 0.82, "eastBush", [97.7, -96], [97.9, -80]), hedge(2.0, 0.56, "eastBush", [98.2, -80], [98.4, -60])),
   island: list(hedge(1.8, 0.62, "eastBush", [100, 255.6], [99.9, 265.4]), hedge(1.4, 0.55, "eastBush", [99.3, 264.8], [92, 264.8]), hedge(1.3, 0.75, "eastBush", [100.6, 251.4], [93, 250.4])),
-  shade: list(Object.freeze({ ...hedge(2.6, 0.2, "eastShade", [100.9, -47.4], [100.4, -36]), tint: 0x2f3c1c })),
-  grove: list(hedge(1.5, 0.72, "eastBush", [92.1, 210.5], [93.6, 219.5], [92.4, 227.4]), hedge(2.4, 0.42, "eastSlope", [93.4, 212.5], [95.6, 221], [94.6, 229]), raised(0.62, hedge(0.6, 0.2, "eastBloom", [96.8, 229.1], [99.3, 235.9]))),
+  shade: list(Object.freeze({ ...hedge(2.6, 0.2, "eastShade", [100.9, -47.4], [100.4, -34]), tint: 0x1b2410 }), Object.freeze({ ...hedge(1.5, 1.35, "eastSlope", [98.1, -48.2], [98.3, -56.4]), tint: 0x1a2410 })),
+  grove: list(hedge(1.2, 0.6, "eastSlope", [92.1, 215], [93, 221], [90.6, 229.5]), hedge(2.3, 0.42, "eastSlope", [95.9, 217.4], [96.9, 221], [95.6, 227], [93.4, 233.6]), raised(0.62, hedge(0.6, 0.2, "eastBloom", [95.4, 236.7], [101, 236.6]))),
 });
 
 const tree = (x, z, kit, scale, squash, dim, extra) => Object.freeze({ at: at(x, z), kit, scale, squash, dim, free: true, boxed: true, ...extra });
@@ -154,11 +159,11 @@ export const EAST_MORE_TREES = Object.freeze([
   fenceTree(21, 1.0, 0.95, 0.85, PALE),
   fenceTree(28, 1.1, 0.85, 0.85, GUYED),
   fenceTree(54.2, 1.1, 1.0, 0.85, GUYED),
-  tree(97.4, -44.6, "banyan", 1.15, 1, 0.3),
-  tree(94.6, -51.8, "banyan", 1.2, 1, 0.3),
+  tree(97.2, -43.2, "banyan", 1.15, 1, 0.24),
+  tree(94.6, -51.8, "banyan", 1.2, 1, 0.24),
   tree(100.6, -42.2, "staked", 0.95, 0.95, 0.7, Object.freeze({ leaf: 0xc4cca0 })),
   tree(101, -53.5, "round", 1.7, 1, 0.3),
-  tree(95.6, -42, "canopy", 1.35, 1.2, 0.3),
+  tree(94.2, -35.6, "banyan", 1.05, 0.9, 0.22),
   tree(98.2, -49.3, "canopy", 1.5, 1.2, 0.3),
   tree(121.6, 75, "canopy", 2.7, 1.35, 0.6),
   tree(117.5, 98.5, "staked", 0.9, 0.95, 0.85, PALE),
@@ -169,11 +174,11 @@ export const EAST_MORE_TREES = Object.freeze([
   ...[[101.4, 121], [101.3, 127], [101.2, 132.8], [101.2, 138]].map(([x, z], index) => tree(x, z, "staked", 1.04 + (index % 2) * 0.12, 0.95, 0.85, index % 2 ? RUSSET : PALE)),
   ...[[101.6, 168.6], [100.9, 175.9], [101.1, 182.7], [101.6, 190]].map(([x, z], index) => tree(x, z, "staked", 1.16 + (index % 2) * 0.12, 0.85, 0.85, index % 2 ? PALE : GUYED)),
   tree(91.2, 142.6, "banyan", 1.35, 1.05, 0.42),
-  tree(93, 210.5, "banyan", 1.0, 1, 0.42),
-  tree(94.6, 216, "tall", 0.68, 0.9, 0.42),
-  tree(96.2, 222.6, "staked", 1.35, 0.95, 0.6, Object.freeze({ stake: true, leaf: 0xc4d09c })),
-  tree(97.6, 232.6, "canopy", 1.4, 0.95, 0.4),
-  tree(93.4, 226.5, "tall", 0.7, 0.9, 0.42),
+  tree(92.4, 211.6, "banyan", 1.0, 1, 0.34),
+  tree(98.3, 209.2, "banyan", 0.95, 1, 0.34),
+  tree(96, 217.6, "staked", 1.45, 0.95, 0.6, Object.freeze({ stake: true, leaf: 0xc4d09c })),
+  tree(88.6, 231, "canopy", 1.4, 1.1, 0.34),
+  tree(91.8, 224.6, "tall", 0.7, 0.9, 0.36),
   tree(87.6, 220.5, "round", 1.5, 1, 0.45),
   tree(86, 231.5, "banyan", 1.2, 1, 0.4),
   tree(91.6, 235.6, "round", 1.5, 1, 0.42),
@@ -209,5 +214,5 @@ export const EAST_CROWNS = Object.freeze({
     crown(93.6, 260.8, 2.2, 9.2, 4.6, DOME), crown(93.8, 256.2, 2.3, 7, 2.9, DOME), crown(122, 243.4, 2.3, 13, 5.6, BROAD),
     crown(119.6, 285.8, 2.6, 6.2, 2.9, SPRAY), crown(103.3, 282.6, 2.6, 6.2, 2.9, SPRAY), crown(103.2, 277.6, 2.6, 5.9, 2.8, SPRAY),
   ),
-  shade: list(crown(97.4, -43.6, 3.1, 9, 5.2, SHADE), crown(96.4, -53.5, 3.3, 9, 5.2, SHADE)),
+  shade: list(crown(97.4, -43.6, 2.7, 9, 4.9, SHADE), crown(96.4, -53.5, 2.75, 9, 5, SHADE), crown(96.6, -34.4, 1.7, 8, 4, { ...SHADE, density: 64 })),
 });

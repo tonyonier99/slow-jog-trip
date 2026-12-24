@@ -7,9 +7,9 @@ const PANEL_WIDE = WING.to - WING.from;
 const WING_MIDDLE = (WING.from + WING.to) / 2;
 
 export const STAND_ROOF = Object.freeze({
-  half: 23.5,
-  back: Object.freeze({ z: 13.5, low: 8.22, high: 9.6 }),
-  front: Object.freeze({ z: 3.3, low: 9.08, high: 9.42 }),
+  half: 22.4,
+  back: Object.freeze({ z: 13.5, low: 8.85, high: 10.05 }),
+  front: Object.freeze({ z: 3.3, low: 9.5, high: 9.84 }),
   top: "concrete",
   under: "column",
   rib: Object.freeze({ width: 0.32, back: 0.55, front: 0.12 }),
@@ -25,9 +25,9 @@ export const STAND_BACK = Object.freeze({
   bay: BAY,
   coping: Object.freeze({ height: 0.12, proud: 0.1, material: "archDark" }),
   columns: Object.freeze({ count: 10, width: 0.92, proud: 0.42, back: 1.1, material: "pinkColumn" }),
-  upper: Object.freeze({ low: 5.97, high: 8.35, from: -7, to: 11.7, thick: 0.25, back: 0.9 }),
+  upper: Object.freeze({ low: 5.97, high: 8.95, from: -7, to: 11.7, thick: 0.25, back: 0.9 }),
   portico: Object.freeze({ half: 10.6, low: 2.72, height: 1.5, reach: 2.64, soffit: 0.05 }),
-  steps: Object.freeze({ count: 4, rise: 0.175, tread: 0.35, podium: 4.1, half: 4.8, deck: 8.2 }),
+  steps: Object.freeze({ count: 4, rise: 0.175, tread: 0.35, podium: 4.1, half: 6.1, deck: 8.2 }),
   ramp: Object.freeze({ reach: 6.4, width: 2.2, kerb: list(0.16, 0.22) }),
   lettering: Object.freeze({ text: "花蓮縣美崙田徑場", ground: null, ink: 0xc79a3c, size: list(11.4, 1.0), shift: -0.75, lift: 0.8, gap: 0.05, shadow: Object.freeze({ ink: 0x4a3a22, drop: list(0.035, -0.04), gap: 0.02 }) }),
   shutter: Object.freeze({ material: "shutterWarm", width: 3.4, height: 1.95, proud: 0.05, housing: list(0.3, 0.28) }),

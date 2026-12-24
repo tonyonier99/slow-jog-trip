@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { assemble, beam, box, lathe, posed, post } from "../city/landmarkParts.js";
-import { R, bars, faceBox, steps } from "./recHallKit.js";
+import { assemble, beam, box, disc, lathe, metricGrid, posed, post } from "../city/landmarkParts.js";
+import { R, bars, faceBox, facePoint, steps } from "./recHallKit.js";
 import { worldOf } from "./recHallPlan.js";
 import { eaves, galleries, westPieces } from "./recHallFaces.js";
 import { rootPieces } from "./recHallRoots.js";
@@ -67,14 +67,40 @@ function groundPieces() {
   ];
 }
 
-function bedPieces({ s: [s0, s1] }) {
+function taperedCurb([s0, s1]) {
+  const { t: [t0, far], curb, height, low } = R.beds;
+  const t1 = far - curb;
+  const at = (s, y, t) => {
+    const [x, z] = facePoint("west", s, t);
+    return [x, y, z];
+  };
+  const side = (s, out) => metricGrid("recStone", [[at(s, low, t0), at(s, height, t1)], [at(s, 0, t0), at(s, 0, t1)]], [0, 0, out]);
+  return [side(s0, -1), side(s1, 1), metricGrid("recStone", [[at(s0, low, t0), at(s0, height, t1)], [at(s1, low, t0), at(s1, height, t1)]], [0, 1, 0])];
+}
+
+function walkPieces() {
+  const { walk, strip, notice, marker } = R.beds;
+  const [a, b] = notice.s;
+  const legs = [a, b - notice.leg].map((s) => faceBox("west", "recSteel", [s, s + notice.leg], [0, notice.y[1]], notice.t));
+  const [px, pz] = facePoint("west", marker.s, marker.t);
+  return [
+    faceBox("west", "recConcrete", walk.s, [0, walk.lift], walk.t),
+    faceBox("west", "recWalk", strip.s, [0, strip.lift], strip.t),
+    ...legs,
+    faceBox("west", "recSteel", notice.s, notice.y, notice.t),
+    faceBox("west", "recNotice", [a + notice.rim, b - notice.rim], [notice.y[0] + notice.rim, notice.y[1] - notice.rim], [notice.t[1], notice.t[1] + 0.02]),
+    post("recSteel", marker.pole, marker.high, [px, 0, pz], 8),
+    posed(disc("recRound", marker.radius, 0.03, [0, 0, 0]), { yaw: Math.PI / 2, at: [px - marker.pole - 0.02, marker.high - marker.radius, pz] }),
+  ];
+}
+
+function bedPieces({ s: [s0, s1], walk = null }) {
   const { t: [t0, t1], curb, height, fill } = R.beds;
   const edge = (s, t) => faceBox("west", "recStone", s, [0, height], t);
   return [
     edge([s0, s1], [t0, t0 + curb]),
     edge([s0, s1], [t1 - curb, t1]),
-    edge([s0, s0 + curb], [t0 + curb, t1 - curb]),
-    edge([s1 - curb, s1], [t0 + curb, t1 - curb]),
+    ...[[s0, s0 + curb], [s1 - curb, s1]].flatMap((s, index) => (index === walk ? taperedCurb(s) : [edge(s, [t0 + curb, t1 - curb])])),
     faceBox("west", "recBed", [s0 + curb, s1 - curb], [0, fill], [t0 + curb, t1 - curb]),
   ];
 }
@@ -85,16 +111,16 @@ function treeRingPieces() {
   return trees.flatMap(({ at: [x, z] }) => [lathe("recCurb", profile, [x, 0, z], sides), post("recSoil", radius - thick, height - 0.1, [x, 0, z], sides)]);
 }
 
-const localPieces = () => [...massPieces(), ...hallRoofPieces(), ...headPieces(), ...hazePieces(), ...hallRailPieces(), ...galleries(), ...eaves(), ...northPieces(), ...westPieces(), ...eastPieces(), ...southPieces(), ...stairPieces(), ...groundPieces(), ...R.beds.runs.flatMap(bedPieces)];
+const localPieces = () => [...massPieces(), ...hallRoofPieces(), ...headPieces(), ...hazePieces(), ...hallRailPieces(), ...galleries(), ...eaves(), ...northPieces(), ...westPieces(), ...eastPieces(), ...southPieces(), ...stairPieces(), ...groundPieces(), ...R.beds.runs.flatMap(bedPieces), ...walkPieces()];
 
 export function recHallPieces(spot) {
   const placed = localPieces().map((item) => posed(item, { yaw: spot.yaw, at: [spot.at[0], 0, spot.at[1]] }));
   return [...placed, ...treeRingPieces(), ...rootPieces()];
 }
 
-function lookMaterial(textures, { texture, tint, meters, roughness, metalness }) {
+function lookMaterial(textures, { texture, tint, meters, roughness, metalness, matte = false }) {
   if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness });
-  const material = new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint, roughness, metalness });
+  const material = matte ? new THREE.MeshLambertMaterial({ map: textures.set(texture).map, color: tint }) : new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint, roughness, metalness });
   material.userData.meters = meters;
   return material;
 }

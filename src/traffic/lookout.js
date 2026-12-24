@@ -23,7 +23,7 @@ function seenAs(car, points, from, until, thing) {
   const long = thing.person ? thing.half : Math.abs(heading) * thing.half + across * thing.wide;
   const broad = thing.person ? thing.half : Math.abs(heading) * thing.wide + across * thing.half;
   const ds = spot.s - car.s;
-  return { id: thing.id, person: Boolean(thing.person), walker: Boolean(thing.walker), kind: thing.kind, ds, gap: ds - long - car.half, rear: ds + long + car.half, low: spot.lat - broad, high: spot.lat + broad, along: thing.vx * spot.dx + thing.vz * spot.dz, facing: heading, speed: thing.speed ?? Math.hypot(thing.vx, thing.vz), byPerson: thing.byPerson ?? false, frontId: thing.frontId ?? null, waiting: thing.waiting ?? null, stuck: thing.stuck ?? 0, away: Math.abs(thing.dev ?? 0) };
+  return { id: thing.id, person: Boolean(thing.person), walker: Boolean(thing.walker), kind: thing.kind, ds, gap: ds - long - car.half, rear: ds + long + car.half, low: spot.lat - broad, high: spot.lat + broad, along: thing.vx * spot.dx + thing.vz * spot.dz, facing: heading, speed: thing.speed ?? Math.hypot(thing.vx, thing.vz), byPerson: thing.byPerson ?? false, frontId: thing.frontId ?? null, waiting: thing.waiting ?? null, stuck: thing.stuck ?? 0, red: thing.red ?? false, still: thing.still ?? 0, away: Math.abs(thing.dev ?? 0) };
 }
 
 export function lookout(car, things) {

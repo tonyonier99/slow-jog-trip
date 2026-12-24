@@ -1,3 +1,4 @@
+import { arcDeckPieces } from "./arcDeck.js";
 import { box, metricGrid, plate } from "../city/landmarkParts.js";
 import { MURAL, STANDS } from "./venueKitConfig.js";
 import { paintKey, TITLE } from "./venueMaterials.js";
@@ -126,7 +127,7 @@ export function arcPieces(track, arc) {
     const [x, z] = track.rib(along, offset);
     return [x, level, z];
   };
-  return [...arcShell(arc, at), ...arc.stations.slice(1).flatMap((to, index) => {
+  return [...arcShell(arc, at), ...(arc.deck ? arcDeckPieces(track, arc) : []), ...arc.stations.slice(1).flatMap((to, index) => {
     const from = arc.stations[index];
     const [x, , z] = at(from, arc.inner, 0);
     return Array.from({ length: arc.rows }, (_, row) => {

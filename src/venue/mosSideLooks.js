@@ -46,6 +46,7 @@ const plain = ([, look]) => !look.texture;
 const NORTH_SIDES = Object.fromEntries(Object.entries(SIDES).filter(plain).map(([key, look]) => [northKey(key), Object.freeze({ ...look, roughness: NORTH_ROUGHNESS })]));
 
 export const MOS_SIDE_LOOK = Object.freeze({ ...SIDES, ...NORTH_SIDES });
+export const MOS_TEXTURED = Object.freeze(Object.fromEntries(Object.entries(SIDES).filter(([, look]) => look.texture)));
 export const northLook = (key) => (Object.hasOwn(NORTH_SIDES, northKey(key)) ? northKey(key) : key);
 
 export const MOS_LIT = Object.freeze({ tint: 0xffecd0, roughness: 0.8, glow: 0.42, aimedGlow: 0.22 });

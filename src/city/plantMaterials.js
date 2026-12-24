@@ -136,7 +136,7 @@ const leafFragment = (relief, edgeOn, fine) => (source) => {
   return relief ? injectAfter(lit, "#include <normal_fragment_maps>", LEAF_RELIEF) : injectAfter(lit, "#include <normal_fragment_begin>", LEAF_NORMAL);
 };
 
-export function leafMaterial(kit, band, { edgeOn = true } = {}) {
+export function leafMaterial(kit, band, { edgeOn = !kit.manifest?.flatLeaves } = {}) {
   const relief = kit.textures.leavesNormal ?? null;
   const fine = kit.manifest?.leafFine ?? null;
   const material = new THREE.MeshStandardMaterial({

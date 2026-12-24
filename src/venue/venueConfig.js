@@ -1,5 +1,6 @@
 import { EAST_TRACK_FENCE } from "./eastGateConfig.js";
 import { FCU_STAND } from "./fcuStandConfig.js";
+import { trackRoadTrees } from "./trackRoadTrees.js";
 
 const SLIM_POLE = Object.freeze({ girth: 0.55 });
 const SMALL_BLEACHER = Object.freeze({ length: 4.7, rows: 4, tread: 0.55, riser: 0.34, railed: false });
@@ -93,12 +94,6 @@ const row = (from, to, count) => Array.from({ length: count }, (_, index) => Obj
 const item = (kind, at, faceDeg = 0, extra = {}) => Object.freeze({ kind, at: Object.freeze(at), faceDeg, ...extra });
 
 const OUTER = 36.5 + 8 * 1.22;
-
-const COAST_FANS = Object.freeze({ 4: 0.7, 6: 0.62, 12: 0.32, 13: 0.32, 15: 0.62, 18: 0.7 });
-const coastRow = (spots) => ({
-  palms: Object.freeze(spots.flatMap((spot, index) => (COAST_FANS[index] ? [Object.freeze([...spot, COAST_FANS[index]])] : []))),
-  coconuts: Object.freeze(spots.filter((_, index) => !COAST_FANS[index])),
-});
 
 export const VENUES = Object.freeze({
   fengchia: Object.freeze({
@@ -203,25 +198,24 @@ export const VENUES = Object.freeze({
       Object.freeze({ style: "county", at: Object.freeze([0.5, -(OUTER + 11.4)]), faceDeg: 90, wing: 28.7, centre: 13, rows: 14, title: "美崙田徑場", chairs: Object.freeze({ span: 42, gap: 0.5, at: 0.4, range: 70 }) }),
     ]),
     arcs: Object.freeze([
-      Object.freeze({ from: 81, to: 186, rows: 3, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
+      Object.freeze({ from: 114, to: 166, rows: 6, color: 0x4488dc, pullIn: 1.5, back: "archDark", deck: true }),
+      Object.freeze({ from: 166, to: 186, rows: 3, color: 0x4488dc, pullIn: 1.5, back: "concrete" }),
       Object.freeze({ from: 330, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
     ]),
     kit: Object.freeze([
-      item("cauldron", [-(84.39 / 2 + OUTER + 16), -18], 0),
-      item("longJump", [30, OUTER + 3.4], -90),
+      item("cauldron", [86.9, 48.9], 137.2),
+      item("longJump", [30, OUTER + 2.4], -90),
       item("highJump", [-62, 8], 0),
       item("blocks", [-57.6, -(36.5 + 8.6)], 0),
-      item("bench", [-16, OUTER + 5.5], -90),
-      item("bench", [22, OUTER + 5.5], -90),
+      item("bench", [-16, OUTER + 2.4], -90),
+      item("bench", [12, OUTER + 2.4], -90),
       item("poleVault", [-62, -5], 0),
-      item("bench", [-30, OUTER + 5.5], -90),
-      item("bench", [-36, OUTER + 5.5], -90),
-      ...[-60, -20, 30, 70].map((along) => item("bench", [along, OUTER + 29], -90)),
+      item("bench", [-30, OUTER + 2.4], -90),
+      item("bench", [-36, OUTER + 2.4], -90),
       item("cones", [-20, 14], -90, { count: 5, gap: 5 }),
       item("cones", [-20, 22], -90, { count: 5, gap: 5 }),
-      item("flagpole", [-5.1, OUTER + 10.3], 0),
     ]),
-    ...coastRow(row([-92, OUTER + 10.3], [92, OUTER + 10.3], 19)),
+    ...trackRoadTrees(132.9),
     people: Object.freeze({
       joggers: 7,
       walkers: 7,
@@ -232,7 +226,7 @@ export const VENUES = Object.freeze({
       spots: Object.freeze([
         item("swing", [-30, -(OUTER + 4)], 90),
         item("swing", [-26, -(OUTER + 4.6)], 90),
-        item("swing", [34, OUTER + 4], -90),
+        item("swing", [34, OUTER + 1.2], -90),
         item("swing", [-66, -12], 0),
         item("boxing", [58, -22], 180),
         item("stretch", [-58, 20], 0),
@@ -240,13 +234,13 @@ export const VENUES = Object.freeze({
         item("kneel", [-58.4, -(36.5 + 8.6)], 0),
         item("talk", [16, -(OUTER + 4)], 60),
         item("talk", [17.2, -(OUTER + 3.4)], -120),
-        item("sit", [-16.6, OUTER + 5.5], -90),
-        item("sitTalk", [-15.4, OUTER + 5.5], -90),
-        item("sit", [22, OUTER + 5.5], -90),
+        item("sit", [-16.6, OUTER + 2.4], -90),
+        item("sitTalk", [-15.4, OUTER + 2.4], -90),
+        item("sit", [12, OUTER + 2.4], -90),
       ]),
       seats: 14,
     }),
-    surroundings: Object.freeze({ loops: Object.freeze([loop("田徑場外圈", 8 * 1.22 + 5)]) }),
+    surroundings: Object.freeze({ loops: Object.freeze([loop("田徑場外圈", 8 * 1.22 + 4)]) }),
     osm: Object.freeze({
       track: "relation/10409916",
       stands: Object.freeze(["way/377075682"]),

@@ -1,9 +1,9 @@
 import { hash } from "../city/planMath.js";
-import { beam } from "../city/landmarkParts.js";
+import { beam, posed } from "../city/landmarkParts.js";
 import { FINE, cheek, cooler, grille, lid, niche, pane, rod, sign, signBox, solid, wallWith, wide, windowIn } from "./cornerKit.js";
 import { signGrid } from "./cornerSigns.js";
 import { loft } from "./westParts.js";
-import { ROW_KIT as K } from "./rowFrontConfig.js";
+import { ROW_KIT as K, columnsOf } from "./rowFrontConfig.js";
 
 export const fine = (make) => (FINE ? make() : []);
 const inset = ([a, b], by) => [a + by, b - by];
@@ -123,15 +123,32 @@ function openFront({ s, art, counter, stools = 0 }, high, seed) {
 
 const SHOPS = Object.freeze({ shutter: shutterFront, open: openFront });
 
-export function groundShops({ wall, wide: long, first, shops, pillar }, seed) {
-  const marks = [0, ...shops.map(({ s }) => s[1]).slice(0, -1), long];
-  const posts = marks.map((at, index) => (index === 0 ? [0, pillar] : index === marks.length - 1 ? [long - pillar, long] : [at - 0.02, at + pillar]));
-  const high = first - K.lintel;
+const back = (items, t) => items.map((item) => posed(item, { at: [0, 0, t] }));
+
+function arcadeRoof(long, high, first, { shops, boards = [] }) {
+  const { deep, ceiling, beam: thick, roof, light, hang } = K.arcade;
+  const top = first - ceiling;
+  const middles = shops.map(({ s }) => (s[0] + s[1]) / 2);
+  const tube = (at) => signGrid("pale", [[[at - light.long / 2, top - light.drop, -deep / 2 - light.wide / 2], [at + light.long / 2, top - light.drop, -deep / 2 - light.wide / 2]], [[at - light.long / 2, top - light.drop, -deep / 2 + light.wide / 2], [at + light.long / 2, top - light.drop, -deep / 2 + light.wide / 2]]], [0, -1, 0], K.tubeCrop);
   return [
-    solid("cornerGrey", [0, long], [0, 0.06], [-K.shop, 0.25]),
-    ...posts.map((s) => solid(wall, s, [0.06, high], [-0.3, 0.02])),
-    solid(wall, [0, long], [high, first], [-0.2, 0.02]),
-    ...shops.flatMap((shop, index) => SHOPS[shop.kind](shop, high, seed * 13 + index)),
+    lid(roof, [0, long], top, [-deep, 0], -1),
+    ...columnsOf(long, shops).map(([a, b]) => solid(roof, [(a + b - thick) / 2, (a + b + thick) / 2], [high, top], [-deep, -0.2])),
+    ...middles.map(tube),
+    ...fine(() => middles.flatMap((s, index) => (boards.length > 0 ? bladePieces({ s: s + 0.6, y: hang.y, t: hang.t, name: boards[index % boards.length].name, thick: hang.thick }) : []))),
+  ];
+}
+
+export function groundShops({ wall, wide: long, first, shops, boards }, seed) {
+  const high = first - K.lintel;
+  const { deep, column, floor, ceiling } = K.arcade;
+  const holes = shops.map(({ s }) => ({ s, y: [0.06, high] }));
+  return [
+    solid("cornerGrey", [0, long], [0, 0.06], [-deep - K.shop, 0.25]),
+    lid(floor, [0, long], 0.064, [-deep, 0.2], 1),
+    ...columnsOf(long, shops).map((s) => solid(wall, s, [0.06, high], [-column, 0.02])),
+    solid(wall, [0, long], [high, first], [-0.24, 0.02]),
+    ...arcadeRoof(long, high, first, { shops, boards }),
+    ...back([...wallWith(wall, [0, long], [0.06, first - ceiling], holes), ...shops.flatMap((shop, index) => SHOPS[shop.kind](shop, high, seed * 13 + index))], -deep),
   ];
 }
 
@@ -165,16 +182,16 @@ export function bladePieces({ s, y, t: [near, far], name, thick = 0.2, truss = f
 export const boardPieces = ({ s, y, t, name, crop, rim }) => signBox(name, s, y, t, { crop, rim });
 
 export function topPieces({ wall, wide: long, top, cap = wall, attic = null }) {
-  const back = [-K.deep, 0];
   return [
-    lid("cornerGrey", [0, long], top - 0.45, back, 1),
+    lid("cornerGrey", [0, long], top - 0.45, [-K.deep, 0], 1),
     solid(cap, [0, long], [top - 0.02, top + 0.08], [-0.2, 0.06]),
     pane(wall, [0, long], [top - 0.45, top], -0.16),
     ...(attic ? [loft(attic.look, [[-K.deep, top + attic.high], [attic.out, top + attic.low], [attic.out, top + attic.low - 0.07], [-K.deep, top + attic.high - 0.07]], ([t, h]) => [0, h, t], ([t, h]) => [long, h, t]), pane(attic.wall, [0.1, long - 0.1], [top, top + attic.low + 0.1], -0.5)] : []),
   ];
 }
 
-const endPieces = ({ wall, wide: long, top }) => [cheek(wall, 0, [0, top], [-K.deep, 0], -1), cheek(wall, long, [0, top], [-K.deep, 0], 1)];
+export const endCheek = (wall, s, first, top, side) => [cheek(wall, s, [first, top], [-K.deep, 0], side), cheek(wall, s, [0, first], [-K.deep, -K.arcade.deep], side)];
+const endPieces = ({ wall, wide: long, first, top }) => [...endCheek(wall, 0, first, top, -1), ...endCheek(wall, long, first, top, 1)];
 
 export function frontPieces(front, seed) {
   return [...groundShops(front, seed), ...upperPieces(front, seed), ...topPieces(front), ...endPieces(front)];

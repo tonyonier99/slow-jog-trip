@@ -1,10 +1,10 @@
 import { DRIVE, KINDS } from "./trafficConfig.js";
 import { swingOf } from "./driver.js";
 import { depthOf, gapBetween } from "./footprint.js";
-import { pointAt } from "./route.js";
+import { indexAt, pointAt } from "./route.js";
 import { clamp } from "./routeMath.js";
 
-const { lateral: LATERAL, person: PERSON } = DRIVE;
+const { lateral: LATERAL, person: PERSON, jam: JAM } = DRIVE;
 const LEAN_RATE = 0.9;
 const CLEAR = 0.05;
 const SAME = 1e-7;
@@ -50,11 +50,17 @@ function safe(car, next, people, others) {
 
 const passed = (car, step, people, others) => (safe(car, step, people, others) ? step : null);
 
+function waysOf(car) {
+  const { left, right } = car.route.points[indexAt(car.route, car.s)];
+  const aside = (shift) => ({ ...car, goal: clamp(car.dev + shift, left, right) });
+  return [car, { ...car, goal: car.dev }, { ...car, goal: car.dev, stiff: true }, ...(car.target > JAM.aim ? [aside(-JAM.aside), aside(JAM.aside)] : [])];
+}
+
 export function moved(car, dt, people, others) {
-  const ways = [car, { ...car, goal: car.dev }, { ...car, goal: car.dev, stiff: true }];
-  const next = ways.reduce((found, way) => found ?? passed(car, { ...rolled(way, dt), goal: car.goal, stiff: false }, people, others), null);
+  const next = waysOf(car).reduce((found, way) => found ?? passed(car, { ...rolled(way, dt), goal: car.goal, stiff: false }, people, others), null);
   const base = next ?? { ...car, v: 0, devSpeed: 0 };
   const still = Math.abs(base.v) < 0.3;
   const held = still && car.byPerson ? car.held + dt : car.nearPerson ? car.held : Math.max(0, car.held - dt * 2);
-  return { ...base, held, stuck: still ? car.stuck + dt : 0, think: car.think - dt, roll: car.roll + base.v * dt, slowing: base.v < car.v - 0.4 * dt || (still && base.v < 0.1) };
+  const jam = next === null && car.target > JAM.aim ? car.jam + dt : Math.max(0, car.jam - dt);
+  return { ...base, held, jam, stuck: still && !car.red ? car.stuck + dt : 0, think: car.think - dt, roll: car.roll + base.v * dt, slowing: base.v < car.v - 0.4 * dt || (still && base.v < 0.1) };
 }

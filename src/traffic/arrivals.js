@@ -24,17 +24,18 @@ function openSpot(lane, index, { player, people, seen }, cars, half) {
   return !people.some((person) => Math.hypot(person.x - x, person.z - z) < half + 5);
 }
 
-export function newcomer({ rider, slot, id, cars, around, random, setting, roomOf, zonesOf }) {
+export function newcomer({ rider, slot, id, cars, around, random, setting, roomOf, zonesOf, litOf }) {
   for (let attempt = 0; attempt < STAGE.tries && around.length > 0; attempt += 1) {
     const lane = weightedLane(around, setting.player, random());
     const index = 3 + Math.floor(random() * Math.max(1, lane.points.length - 8));
     const [x, z] = lane.points[index] ?? lane.points[0];
     const toward = (setting.player.x - x) * lane.dirs[index]?.[0] + (setting.player.z - z) * lane.dirs[index]?.[1] > 0;
     if (index > lane.points.length - 3 || (!toward && random() < 0.7) || !openSpot(lane, index, setting, cars, rider.half)) continue;
-    const route = routeOn(lane, roomOf(lane.id), zonesOf(lane), rider, index - 3);
+    const route = routeOn(lane, roomOf(lane.id), zonesOf(lane), rider, index - 3, litOf(lane.id));
+    if (route.gates.some(({ from, to, stop }) => !stop && from - rider.half < route.points[3].s && to + rider.half > route.points[3].s)) continue;
     const [slow, fast] = ROAD_CLASSES[lane.road.class].speed;
     const cruise = mix(slow, fast, rider.haste) * 0.85;
-    return { ...rider, rider, slot, id, route, s: route.points[3].s, dev: 0, devSpeed: 0, lean: 0, goal: 0, v: Math.min(cruise, route.points[3].cruise), target: cruise, held: 0, stuck: 0, think: 0, roll: 0, waitAt: null, nearGate: false, byPerson: false, nearPerson: false, frontId: null, ending: false, slowing: false };
+    return { ...rider, rider, slot, id, route, s: route.points[3].s, dev: 0, devSpeed: 0, lean: 0, goal: 0, v: Math.min(cruise, route.points[3].cruise), target: cruise, held: 0, jam: 0, stuck: 0, think: 0, roll: 0, waitAt: null, nearGate: false, red: false, byPerson: false, nearPerson: false, frontId: null, ending: false, slowing: false };
   }
   return null;
 }

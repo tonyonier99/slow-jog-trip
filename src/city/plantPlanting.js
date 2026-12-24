@@ -80,7 +80,7 @@ export function plantStreetTrees(kits, placements) {
   const ids = PLANT_KITS.street;
   const sized = resized(placements, PLANT_SIZES.streetScale);
   const chosen = sized.map((item) => chosenKit(kits, item));
-  const picked = (id, number) => sized.filter((_, index) => !chosen[index] && Math.floor(hash(index, PLANT_KITS.pickSalt) * ids.length) === number);
+  const picked = (id, number) => sized.filter((_, index) => !chosen[index] && Math.floor(hash(sized[index].pick ?? index, PLANT_KITS.pickSalt) * ids.length) === number);
   const named = (id) => chosen.filter((entry) => entry?.id === id).map((entry) => entry.item);
   const allIds = [...new Set([...ids, ...chosen.filter(Boolean).map((entry) => entry.id)])];
   const groups = allIds.map((id) => ({ id, placements: [...picked(id, ids.indexOf(id)), ...named(id)] }));

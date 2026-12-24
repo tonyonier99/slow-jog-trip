@@ -18,9 +18,10 @@ function ribs(x, y, z, material) {
 }
 
 export function groundPieces() {
-  const { west, stone, ribs: look } = COAST_HOTEL;
+  const { west, stone, board, ribs: look } = COAST_HOTEL;
+  const skin = { stone, board };
   const y = [west.plinth.y[1], west.groundTop];
-  const skins = west.ground.flatMap(({ kind, x, dark }) => (kind === "ribs" ? ribs(x, y, west.set, dark ? look.darkMaterial : look.material) : slabs(stone.material, x, y, west.set, stone)));
+  const skins = west.ground.flatMap(({ kind, x, dark }) => (kind === "ribs" ? ribs(x, y, west.set, dark ? look.darkMaterial : look.material) : slabs(skin[kind].material, x, y, west.set, skin[kind])));
   const foot = west.bays.map((bay) => block(COAST_HOTEL.shade, bay, west.plinth.y, [-west.plinth.out, west.set + 0.06]));
   return [...skins, ...foot, ...louverPieces()];
 }

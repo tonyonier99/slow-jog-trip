@@ -12,6 +12,7 @@ import { movedKit } from "./kitMoves.js";
 import { rubberShadeOf, rubberTone } from "./rubberTone.js";
 import { landmarkSolids } from "./landmarkFootprint.js";
 import { palmSpots } from "./campusGatePlan.js";
+import { ARC_DECK } from "./arcDeck.js";
 import { palmRowSpots } from "./palmRows.js";
 
 const DEG = Math.PI / 180;
@@ -49,13 +50,13 @@ function terraceSpec(venue, track, { from, to, side, rows, color }) {
   return { style: "terrace", at: [(from + to) / 2, side * reach], faceDeg: side < 0 ? 90 : -90, length: to - from, rows, color };
 }
 
-function arcOf(venue, track, { from, to, rows, color, pullIn = 0, back = null }) {
+function arcOf(venue, track, { from, to, rows, color, pullIn = 0, back = null, deck = false }) {
   const { tread, gap, stepMeters } = STANDS.terrace;
   const inner = track.width + venue.apron.width + venue.apron.band + gap - pullIn;
   const count = Math.ceil((to - from) / stepMeters);
   const stations = Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count);
   const edge = (offset) => stations.map((station) => track.rib(station, offset));
-  return { rows, color, back, inner, stations, ring: [...edge(inner), ...edge(inner + rows * tread).reverse()] };
+  return { rows, color, back, deck, inner, stations, ring: [...edge(inner), ...edge(inner + rows * tread + (deck ? ARC_DECK.out : 0)).reverse()] };
 }
 
 const along = (length, step, radius) => Array.from({ length: Math.floor(length / step) + 1 }, (_, index) => [-length / 2 + index * step, 0, radius]);
@@ -75,7 +76,7 @@ const FOOTPRINTS = Object.freeze({
   flagpole: () => [[0, 0, KIT.flagpole.radius]],
   bleacher: bleacherStops,
   fence: (item) => along(item.length, FENCE_STEP, FENCE_RADIUS),
-  cauldron: () => along(KIT.cauldron.base[0] - 4, 2.5, KIT.cauldron.radius * 0.65),
+  cauldron: () => KIT.cauldron.stops.spots.map(([lx, lz]) => [lx, lz, KIT.cauldron.stops.radius]),
 });
 
 function kitOf(venue, track, venueId) {
