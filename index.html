@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>原地旅行｜超慢跑逛世界</title>
   <link rel="icon" href="assets/icon/icon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icon/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon/icon-180.png">
+  <meta name="packs" content="packs.json">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
     {
@@ -21,6 +23,7 @@
 </head>
 <body>
   <div id="stage"></div>
+  <div id="cover" hidden><img id="cover-image" alt=""><video id="cover-video" muted loop playsinline preload="auto"></video></div>
   <div id="name-tags"></div>
 
   <div id="stats">
@@ -71,11 +74,59 @@
     <div id="look-stick" class="stick"><span class="knob"></span></div>
   </div>
 
-  <section id="mode" class="panel" hidden>
-    <h1>今天想怎麼玩</h1>
+  <section id="title" class="screen" hidden>
+    <h1 aria-label="原地旅行"><span style="--order: 0">原</span><span style="--order: 1">地</span><span style="--order: 2">旅</span><span style="--order: 3">行</span></h1>
+    <p>在家也能出門跑步！</p>
+    <button id="title-button" type="button" data-sound="none">點一下開始</button>
+  </section>
+
+  <section id="mode" class="screen" hidden>
+    <div class="title-row">
+      <h1>今天想怎麼玩</h1>
+      <button type="button" class="plain music-switch"></button>
+    </div>
+    <div class="posters">
+      <button id="mode-jog-button" type="button" class="poster"><img alt=""><span class="name">超慢跑</span></button>
+      <button id="mode-scenic-button" type="button" class="poster"><img alt=""><span class="name">享受風景</span></button>
+    </div>
+  </section>
+
+  <section id="maps" class="screen" hidden>
+    <div class="title-row">
+      <h1>今天去哪裡</h1>
+      <button type="button" class="plain music-switch"></button>
+      <button id="maps-back-button" type="button" class="plain" data-sound="back">返回</button>
+    </div>
+    <div id="map-cards" class="posters"></div>
+    <div class="map-options">
+      <span>畫質</span>
+      <div id="map-quality" class="choices" role="group" aria-label="畫質"></div>
+      <button id="storage-button" type="button" class="plain" hidden>已下載的地圖</button>
+    </div>
+  </section>
+
+  <section id="download" class="screen" hidden>
+    <p id="download-caption"></p>
+    <h1 id="download-name"></h1>
+    <div class="progress" role="progressbar" aria-label="載入進度"><span id="download-bar"></span></div>
+    <div class="row">
+      <span class="wheel" aria-hidden="true"></span>
+      <p id="download-note" aria-live="polite"></p>
+      <p id="download-error" hidden></p>
+      <button id="download-retry-button" type="button" hidden>再試一次</button>
+      <button id="download-cancel-button" type="button" data-sound="back">取消</button>
+    </div>
+  </section>
+
+  <section id="storage" class="panel" hidden>
+    <div class="title-row">
+      <h1>已下載的地圖</h1>
+      <button id="storage-done-button" type="button" class="plain" data-sound="back">完成</button>
+    </div>
+    <p id="storage-total" class="lead"></p>
+    <div id="storage-list" class="tickets"></div>
     <div class="actions">
-      <button id="mode-jog-button" type="button" class="primary large">超慢跑</button>
-      <button id="mode-scenic-button" type="button" class="primary large">享受風景</button>
+      <button id="storage-clear-button" type="button" class="danger">全部刪除</button>
     </div>
   </section>
 
@@ -129,7 +180,8 @@
       <ul id="credit-list"></ul>
     </details>
     <div class="actions">
-      <button id="start-button" type="button" class="primary large">開始跑步</button>
+      <button id="start-button" type="button" class="primary large" data-sound="pick">開始跑步</button>
+      <button id="quality-apply-button" type="button" class="primary large" hidden>套用畫質</button>
       <button id="guide-button" type="button" class="ghost">新手教學</button>
       <button id="records-button" type="button" class="ghost">跑步紀錄</button>
     </div>
@@ -144,7 +196,7 @@
     <div id="closet-tabs" class="choices"></div>
     <div id="closet-page"></div>
     <div class="actions">
-      <button id="closet-done-button" type="button" class="primary large">完成</button>
+      <button id="closet-done-button" type="button" data-sound="back" class="primary large">完成</button>
     </div>
   </section>
 
@@ -158,7 +210,7 @@
       <li><strong>休息</strong><span>停下來會自動暫停，再動就繼續。要結束按左上角「選單」；雙手舉過頭約 1.5 秒也能暫停。</span></li>
     </ol>
     <div class="actions">
-      <button id="guide-close-button" type="button" class="primary">知道了</button>
+      <button id="guide-close-button" type="button" data-sound="back" class="primary">知道了</button>
     </div>
   </section>
 
@@ -174,7 +226,7 @@
       <button id="pause-view-button" type="button" class="ghost">換視角</button>
       <button id="pause-body-button" type="button" class="ghost" hidden>收起身體</button>
       <button id="recalibrate-button" type="button" class="ghost">重新校正</button>
-      <button id="finish-button" type="button" class="ghost">結束這一場</button>
+      <button id="finish-button" type="button" data-sound="back" class="ghost">結束這一場</button>
     </div>
   </section>
 
@@ -186,7 +238,7 @@
     <div id="summary-chart" class="chart"></div>
     <p id="summary-saved" class="lead"></p>
     <div class="actions">
-      <button id="summary-home-button" type="button" class="primary">回首頁</button>
+      <button id="summary-home-button" type="button" data-sound="back" class="primary">回首頁</button>
       <button id="summary-records-button" type="button" class="ghost">跑步紀錄</button>
     </div>
   </section>
@@ -201,10 +253,10 @@
       <tbody id="records-rows"></tbody>
     </table>
     <div class="actions">
-      <button id="records-home-button" type="button" class="primary">回首頁</button>
+      <button id="records-home-button" type="button" data-sound="back" class="primary">回首頁</button>
     </div>
   </section>
 
-  <script type="module" src="src/main.js" onerror="var s = document.getElementById('status'); s.hidden = false; s.textContent = '網路連線有問題，遊戲沒有載完。連上網路後重新整理頁面';"></script>
+  <script type="module" src="src/boot/boot.js" onerror="var s = document.getElementById('status'); s.hidden = false; s.textContent = '網路連線有問題，遊戲沒有載完。連上網路後重新整理頁面';"></script>
 </body>
 </html>

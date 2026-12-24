@@ -1,10 +1,10 @@
-import { AUTO, keepChoice, QUALITY, QUALITY_KEY, QUALITY_SOURCE, QUALITY_TIERS } from "./quality.js";
+import { openLoading } from "./boot/loadingScreen.js";
+import { showBackdrop } from "./boot/backdrop.js";
+import { keepChoice, QUALITY, QUALITY_KEY, QUALITY_SOURCE } from "./quality.js";
+import { choiceOf, drawQualityChoices } from "./qualityChoices.js";
 
 const STORAGE_TROUBLE = "這個瀏覽器不允許儲存設定，畫質沒辦法換";
-const AUTO_SOURCES = Object.freeze(["learned", "guess"]);
-const CHOICES = Object.freeze([Object.freeze({ id: AUTO, label: "自動" }), ...QUALITY_TIERS.map(({ tier, label }) => Object.freeze({ id: tier, label }))]);
-
-const chosenNow = () => (AUTO_SOURCES.includes(QUALITY_SOURCE) ? AUTO : QUALITY.tier);
+const byId = (id) => document.getElementById(id);
 
 function reload() {
   const next = new URL(window.location.href);
@@ -13,25 +13,22 @@ function reload() {
   else window.location.assign(next);
 }
 
-export function createQualityPanel(report) {
-  const choose = (id) => {
-    if (id === chosenNow()) return;
-    if (!keepChoice(id)) {
-      report(STORAGE_TROUBLE);
-      return;
-    }
-    reload();
-  };
-  document.getElementById("quality-choices").replaceChildren(
-    ...CHOICES.map(({ id, label }) => {
-      const button = document.createElement("button");
-      const selected = id === chosenNow();
-      button.type = "button";
-      button.textContent = label;
-      button.classList.toggle("selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
-      button.addEventListener("click", () => choose(id));
-      return button;
-    }),
-  );
+export function createQualityPanel(report, city) {
+  const now = choiceOf({ source: QUALITY_SOURCE, tier: QUALITY });
+
+  function pick(id) {
+    drawQualityChoices(byId("quality-choices"), id, pick);
+    byId("start-button").hidden = id !== now;
+    byId("quality-apply-button").hidden = id === now;
+    byId("quality-apply-button").onclick = () => apply(id);
+  }
+
+  async function apply(id) {
+    if (!keepChoice(id)) return report(STORAGE_TROUBLE);
+    await showBackdrop(city);
+    openLoading(city).building(null);
+    return reload();
+  }
+
+  pick(now);
 }

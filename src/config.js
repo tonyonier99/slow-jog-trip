@@ -177,7 +177,7 @@ export const CREDITS = Object.freeze([
   Object.freeze({ item: "招牌菜單上的食物照片：Wikimedia Commons「File:Neary Khmer, 2018-01-02 (012).jpg」（assets/signs/food.jpg 其中一格，2026-12-22 取用，裁成正方形縮小）", author: "Khanomsotsai", license: "CC0", url: "https://commons.wikimedia.org/wiki/File:Neary_Khmer,_2018-01-02_(012).jpg" }),
 ]);
 
-export const LOADING = Object.freeze({ refreshMs: 500, askMs: 30, expectedMB: Object.freeze({ low: 15, high: 44 }), maxPercent: 99, estimateFromShare: 0.1, estimateAfterSeconds: 3, roundAbove: 10, roundTo: 5 });
+export const LOADING = Object.freeze({ settleFrames: 4, refreshMs: 500, askMs: 30, expectedMB: Object.freeze({ low: 15, high: 44 }), maxPercent: 99, estimateFromShare: 0.1, estimateAfterSeconds: 3, roundAbove: 10, roundTo: 5 });
 
 export const PEOPLE = Object.freeze({
   folder: "assets/people/",
@@ -308,22 +308,7 @@ export const KEYBOARD = Object.freeze({
   simulatedOffsetDeg: 13,
 });
 
-export const SCENIC = Object.freeze({
-  queryKey: "play",
-  startKey: "start",
-  walk: Object.freeze({ mode: "walk", cadence: 110, label: "散步" }),
-  run: Object.freeze({ mode: "jog", cadence: 210, label: "奔跑" }),
-  backShare: 0.6,
-  keyTurnDegPerSecond: 110,
-  keyPitchDegPerSecond: 60,
-  mouseDegPerPixel: 0.12,
-  stickTurnDegPerSecond: 150,
-  stickPitchDegPerSecond: 80,
-  pitchLimitDeg: 55,
-  stickDeadZone: 0.12,
-  faceTurnPerSecond: 9,
-  restFaceSpeed: 0.3,
-});
+export { SCENIC, SESSION } from "./session/sessionConfig.js";
 
 export const ACTIVE_SCENE = "city";
 
@@ -364,47 +349,6 @@ export const TOUR = Object.freeze({
   rejoin: Object.freeze({ withinMeters: 3, withinDeg: 50, lookAhead: 4 }),
 });
 
-export const SESSION = Object.freeze({
-  countdownSeconds: 3,
-  autoPauseSeconds: 5,
-  autoEndSeconds: 120,
-  seriesSeconds: 10,
-  minSavedSteps: 1,
-  storageKey: "jog.records.v1",
-  guideKey: "jog.guide.v1",
-  scenes: Object.freeze([
-    Object.freeze({ listed: false, id: "asakusa", label: "東京・淺草", code: "JPN", caption: "雷門通、拱廊商店街與隅田川", available: true }),
-    Object.freeze({ listed: false, id: "dadaocheng", label: "台北・大稻埕", code: "TWN", caption: "迪化街、廟口與淡水河畔", available: true }),
-    Object.freeze({ listed: false, id: "strasbourg", label: "法國・史特拉斯堡", code: "FRA", caption: "大教堂廣場、運河與老城窄巷", available: true }),
-    Object.freeze({ listed: false, id: "kamogawa", label: "京都・鴨川", code: "JPN", caption: "河岸步道、先斗町與祇園", available: true }),
-    Object.freeze({ listed: false, id: "yuigahama", label: "鎌倉・由比濱", code: "JPN", caption: "沙灘、海岸公路與若宮大路", available: true }),
-    Object.freeze({ listed: false, id: "chishang", label: "台東・池上", code: "TWN", caption: "伯朗大道、稻田與縱谷山景", available: true }),
-    Object.freeze({ id: "fengchia", label: "台中・逢甲大學", code: "TWN", caption: "操場、學思湖、圖書館與各校門", available: true }),
-    Object.freeze({ id: "meilun", label: "花蓮・美崙田徑場", code: "TWN", caption: "標準田徑場、大看台與中央山脈", available: true }),
-    Object.freeze({ id: "qijiaochuan", label: "花蓮・七腳川溪", code: "TWN", caption: "吉安溪慶豐段、沿溪人行道與遠山", available: true }),
-    Object.freeze({ id: "meilunshan", label: "花蓮迪士尼", code: "TWN", caption: "新興路擋土牆、上坡步道與忠烈祠", available: true }),
-  ]),
-  times: Object.freeze([
-    Object.freeze({ id: "morning", label: "清晨" }),
-    Object.freeze({ id: "day", label: "白天" }),
-    Object.freeze({ id: "night", label: "夜晚" }),
-  ]),
-  defaultTime: "day",
-  plays: Object.freeze([
-    Object.freeze({ id: "jog", label: "超慢跑", startLabel: "開始跑步" }),
-    Object.freeze({ id: "scenic", label: "享受風景", startLabel: "出發" }),
-  ]),
-  scenicGoal: "free",
-  goals: Object.freeze([
-    Object.freeze({ id: "free", kind: "free", label: "自由跑" }),
-    Object.freeze({ id: "time-10", kind: "time", seconds: 600, label: "10 分鐘" }),
-    Object.freeze({ id: "time-20", kind: "time", seconds: 1200, label: "20 分鐘" }),
-    Object.freeze({ id: "time-30", kind: "time", seconds: 1800, label: "30 分鐘" }),
-    Object.freeze({ id: "distance-1", kind: "distance", meters: 1000, label: "1 公里" }),
-    Object.freeze({ id: "distance-3", kind: "distance", meters: 3000, label: "3 公里" }),
-  ]),
-});
-
 export const LEARNING = Object.freeze({
   warmMs: 4000,
   windowMs: 4000,
@@ -426,6 +370,5 @@ export const LEARNING = Object.freeze({
 export const HUD = Object.freeze({
   fpsWindowMs: 1000,
   offsetBarRangeDeg: 30,
-  maxNotices: 3,
   detectWhere: Object.freeze({ worker: " 背景", gpu: " 背景GPU", main: " 主線", none: "" }),
 });

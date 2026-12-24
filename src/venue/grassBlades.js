@@ -1,13 +1,10 @@
 import * as THREE from "three";
-import { setSpan } from "../drawSpan.js";
 import { injectAfter, injectInstead } from "../shaderInject.js";
 import { glsl, glslVec3 } from "./groundFrame.js";
 import { GRASS_GLSL } from "./grassLook.js";
 import { BLADES, GRASS_LOOK } from "./groundLookConfig.js";
 import { GROUND_NOISE } from "../city/cityConfig.js";
-import { uploadOnce } from "../leanMemory.js";
-
-const CORNERS = Object.freeze([[-1, 0], [1, 0], [0, 1]]);
+import { bladeField } from "./bladeField.js";
 
 const VERTEX_HEAD = `attribute vec2 bladeCell;
 uniform float uBladeTile;
@@ -59,25 +56,6 @@ const FRAGMENT_SHADE = `
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(BLADES.tipTint)}, vBladeTone.x * vBladeTone.z);
 }`;
 
-const angleOf = ([i, j]) => Math.atan2(j, i);
-
-function cellsAround() {
-  const reach = Math.ceil(BLADES.range / BLADES.cell) + 1;
-  const span = Array.from({ length: reach * 2 + 1 }, (_, index) => index - reach);
-  const cells = span.flatMap((i) => span.map((j) => [i, j])).filter(([i, j]) => Math.hypot(i, j) * BLADES.cell <= BLADES.range + BLADES.cell);
-  return [...cells].sort((one, other) => angleOf(one) - angleOf(other));
-}
-
-function bladeGeometry(cells) {
-  const blades = Array.from({ length: BLADES.perTuft }, (_, index) => index);
-  const positions = cells.flatMap(() => blades.flatMap((blade) => CORNERS.flatMap(([side, up]) => [side, up, blade])));
-  const owners = cells.flatMap((cell) => blades.flatMap(() => CORNERS.flatMap(() => cell)));
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("bladeCell", new THREE.Float32BufferAttribute(owners, 2));
-  return geometry;
-}
-
 function bladeMaterial({ map, tile, tint }, uniforms) {
   const material = new THREE.MeshStandardMaterial({ color: tint, roughness: BLADES.roughness, side: THREE.DoubleSide });
   const own = { uBladeMap: { value: map }, uBladeTile: { value: tile } };
@@ -93,24 +71,6 @@ function bladeMaterial({ map, tile, tint }, uniforms) {
   return material;
 }
 
-function firstAtLeast(angles, wanted) {
-  let [low, high] = [0, angles.length];
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (angles[middle] < wanted) low = middle + 1;
-    else high = middle;
-  }
-  return low;
-}
-
-function inView(angles, camera, forward) {
-  const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect) + THREE.MathUtils.degToRad(BLADES.viewMarginDeg);
-  camera.getWorldDirection(forward);
-  const from = THREE.MathUtils.euclideanModulo(Math.atan2(forward.z, forward.x) - half + Math.PI, 2 * Math.PI) - Math.PI;
-  const start = firstAtLeast(angles, from);
-  return [start, firstAtLeast(angles, from + 2 * half) - start];
-}
-
 function nearGrass(track, infieldHalf, camera) {
   const { x, z } = camera.position;
   const [u] = track.local(x, z);
@@ -118,21 +78,7 @@ function nearGrass(track, infieldHalf, camera) {
 }
 
 export function grassBlades(look, map, uniforms, track) {
-  const cells = cellsAround();
-  const angles = [...cells.map(angleOf), ...cells.map((cell) => angleOf(cell) + 2 * Math.PI)];
-  const geometry = bladeGeometry(cells);
-  const total = geometry.getAttribute("position").count;
-  geometry.setIndex(Array.from({ length: total * 2 }, (_, corner) => corner % total));
-  const perCell = BLADES.perTuft * CORNERS.length;
-  const mesh = new THREE.Mesh(uploadOnce(geometry), bladeMaterial({ map, tile: look.tile, tint: look.tint }, uniforms));
   const infieldHalf = uniforms.uGrassShare.value.w;
-  const forward = new THREE.Vector3();
-  mesh.onBeforeRender = (renderer, scene, camera) => {
-    const near = nearGrass(track, infieldHalf, camera);
-    const [start, count] = near && camera.isPerspectiveCamera ? inView(angles, camera, forward) : [0, near ? cells.length : 0];
-    setSpan(geometry, start * perCell, count * perCell);
-  };
-  mesh.frustumCulled = false;
-  mesh.receiveShadow = true;
-  return mesh;
+  const material = bladeMaterial({ map, tile: look.tile, tint: look.tint }, uniforms);
+  return bladeField(BLADES, material, (camera) => nearGrass(track, infieldHalf, camera));
 }

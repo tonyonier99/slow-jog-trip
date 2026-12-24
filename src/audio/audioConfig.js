@@ -18,6 +18,7 @@ export const AUDIO = Object.freeze({
   flashMs: 170,
   unlockOn: Object.freeze(["pointerup", "touchend", "click", "keydown"]),
   session: Object.freeze({ music: "playback", quiet: "auto" }),
+  waitingMs: 60,
 });
 
 export const MUSIC = Object.freeze({
@@ -65,6 +66,11 @@ export const VOICES = Object.freeze({
   count: Object.freeze([tone("sine", 660, 660, 0.32, 0.14)]),
   go: Object.freeze([tone("sine", 990, 990, 0.36, 0.32)]),
   done: Object.freeze([tone("sine", 784, 784, 0.28, 0.25), tone("sine", 1047, 1047, 0.28, 0.5, 0.18)]),
+  tap: Object.freeze([noise("bandpass", 2600, 0.16, 0.018, 1.2), tone("sine", 587, 880, 0.16, 0.055)]),
+  back: Object.freeze([noise("bandpass", 1500, 0.14, 0.02, 1.2), tone("sine", 659, 440, 0.16, 0.08)]),
+  pick: Object.freeze([noise("bandpass", 2600, 0.14, 0.02, 1.2), tone("triangle", 587, 587, 0.15, 0.09), tone("triangle", 880, 880, 0.17, 0.2, 0.07)]),
+  start: Object.freeze([noise("bandpass", 2200, 0.14, 0.03, 0.9), tone("triangle", 440, 440, 0.15, 0.12), tone("triangle", 587, 587, 0.15, 0.14, 0.08), tone("triangle", 659, 659, 0.15, 0.16, 0.16), tone("triangle", 880, 880, 0.18, 0.5, 0.24)]),
+  arrive: Object.freeze([noise("bandpass", 900, 0.22, 0.5, 0.5), tone("sine", 440, 440, 0.12, 0.5), tone("sine", 659, 659, 0.12, 0.6, 0.1), tone("sine", 880, 880, 0.14, 0.9, 0.2)]),
 });
 
 export const BLOW_VOICES = Object.freeze({ chest: "hit", head: "hit", down: "fall" });

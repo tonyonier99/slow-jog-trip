@@ -1,9 +1,10 @@
 import { createAppearance } from "./appearance.js";
-import { createAudio } from "./audio/audioEngine.js";
 import { createAudioPanel } from "./audio/audioPanel.js";
+import { sharedAudio } from "./audio/sharedAudio.js";
 import { createArmTracking, troubleWith } from "./armTracking.js";
 import { createCloset } from "./closet/closet.js";
 import { CLOSET } from "./closet/closetConfig.js";
+import { failOn, isDown, lift } from "./boot/curtain.js";
 import { guardAgainstCrash } from "./crashGuard.js";
 import { createDetector } from "./detector.js";
 import { DefaultLoadingManager } from "three";
@@ -25,7 +26,7 @@ import { createSessionController } from "./session/controller.js";
 import { guideAfter, guideBend, guideFrom, guideNow } from "./session/runGuide.js";
 import { stepTour, tourFrom, tourLook } from "./session/tour.js";
 import { startCamera, watchFrames } from "./pose.js";
-import { ACTIVE_SCENE, DETECTION, SCENIC, SESSION } from "./config.js";
+import { ACTIVE_SCENE, DETECTION, LOADING, SCENIC, SESSION } from "./config.js";
 import { ACTIVE_CITY, CITY } from "./city/cityConfig.js";
 import { loadCast, wardrobeFor } from "./people/cast.js";
 import { loadPieces } from "./people/dollCast.js";
@@ -107,9 +108,9 @@ const appearance = createAppearance(wear, showNotice);
 const closet = createCloset(appearance, showNotice);
 const armTracking = createArmTracking(showNotice, { fingers: QUALITY.fingers });
 const identity = createIdentity(showNotice);
-const audio = createAudio(showNotice, ACTIVE_CITY);
+const audio = sharedAudio();
 const showSoundFor = createAudioPanel(audio, askedPlay === "scenic");
-createQualityPanel(showNotice);
+createQualityPanel(showNotice, ACTIVE_CITY);
 const showTogether = createTogetherView();
 document.getElementById("pause-view-button").addEventListener("click", () => appearance.toggleView());
 document.getElementById("pause-body-button").addEventListener("click", () => appearance.toggleBody());
@@ -129,15 +130,15 @@ const session = createSessionController({
   starts: STARTS,
   startId: askedStart,
   onStartChange: placeStart,
+  opensLater: isDown(),
   onPlayChange: (playId) => {
     play = playId;
     showSoundFor(playId === "scenic");
     if (streetReady) readyToPlay();
   },
-  onSceneChange: (cityId, playId) => {
+  onMapChange: (playId) => {
     const next = new URL(window.location.href);
     next.search = "";
-    next.searchParams.set("city", cityId);
     if (playId) next.searchParams.set(SCENIC.queryKey, playId);
     window.location.assign(next);
   },
@@ -269,7 +270,7 @@ function frame(street, previousMs, nowMs) {
   const drawn = street.render(shown.player, { dt, view: posing ? "third" : view, body, portrait: shown.portrait, arms, mode: shown.mode, cadence: shown.cadence, swivel: shown.swivel, lookPitch: tour ? 0 : lookPitch, live, others, name: posing ? "" : identity.name() });
   handsOnScreen = drawn?.handsOnScreen ?? null;
   const stats = session.stats();
-  if (drawn) audio.frame({ scenic: play === "scenic", phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps, cars: drawn.cars });
+  if (drawn) audio.frame({ scenic: play === "scenic", phase: session.phase(), countdownLeft: stats.countdownLeft, blows: drawn.blows, bumps: drawn.bumps, cars: drawn.cars }, ACTIVE_CITY);
   showStats({
     cadence,
     mode,
@@ -335,23 +336,28 @@ async function offerCloset() {
   appearance.offer({ pieces: parts, wholes: parts ? own.filter((entry) => CLOSET.wholes.includes(entry.look)) : own });
 }
 
+async function settled(frames) {
+  for (let left = frames; left > 0; left -= 1) await new Promise((resolve) => { requestAnimationFrame(resolve); });
+}
+
 async function start() {
   guardAgainstCrash(document.getElementById("stage"), showNotice);
   document.body.classList.toggle("dev", query.has("dev"));
   DefaultLoadingManager.onError = (url) => showNotice(`有素材載入失敗：${String(url).split("/").pop()}`);
   setupOffsetBar();
-  const stopFollowing = followLoading("載入街景中", showStatus);
+  const stopFollowing = isDown() ? () => {} : followLoading("載入街景中", showStatus);
   let street;
   try {
     if (!Object.hasOwn(SCENE_BUILDERS, sceneName)) throw new Error(`沒有「${sceneName}」這個場景`);
     street = await SCENE_BUILDERS[sceneName](document.getElementById("stage"), showNotice, startOverride());
   } catch (error) {
     stopFollowing();
-    showStatus(loadFailure(error));
+    if (!failOn(loadFailure(error))) showStatus(loadFailure(error));
     return;
   }
   stopFollowing();
   activeStreet = street;
+  document.body.dataset.scene = "ready";
   const requestedStart = startOverride();
   activeStreetForLook = street;
   street.peopleReady?.catch((error) => showNotice(`路人載入有狀況：${error.message}`));
@@ -368,8 +374,11 @@ async function start() {
   if (startAt === street.start && street.freeStart) chooseStart = () => playerAt(street.freeStart(link ? link.others(performance.now()) : NO_ONE));
   streetReady = true;
   if (!requestedStart) placeStart(askedStart);
-  readyToPlay();
   requestAnimationFrame((nowMs) => frame(street, nowMs, nowMs));
+  if (isDown()) await settled(LOADING.settleFrames);
+  session.open();
+  lift();
+  readyToPlay();
 }
 
 start();

@@ -94,6 +94,8 @@ function tiledShape(ring, lift, tile) {
   return geometry;
 }
 
+const groundLook = (look) => (CITY.groundKind ? { material: look.slope(CITY.groundKind), tile: areaTile(CITY.groundKind) } : null);
+
 function baseGround(frame, surface, pits, cover) {
   const flat = () => new THREE.MeshStandardMaterial({ color: CITY.groundColor, roughness: 1 });
   const plain = () => (CITY.groundVariety ? withGrassVariety(flat()) : flat());
@@ -185,9 +187,10 @@ function daisTops(plan, base, tile, look) {
 export function buildGround(plan, waterMaterial, waterside, pits, surface, look, cover = null) {
   const group = new THREE.Group();
   const frame = frameOf(plan);
-  const base = baseGround(frame, surface, pits, cover);
+  const covered = cover ?? groundLook(look);
+  const base = baseGround(frame, surface, pits, covered);
   group.add(base);
-  daisTops(plan, base, cover?.tile ?? surface.userData.tile, look).forEach((mesh) => group.add(mesh));
+  daisTops(plan, base, covered?.tile ?? surface.userData.tile, look).forEach((mesh) => group.add(mesh));
 
   areaMeshes(plan, look, pits, frame.ground).forEach((mesh) => group.add(mesh));
   const plots = fieldPlots(plan).filter(({ ring }) => shownRing(ring, frame.ground).length >= MIN_RING_POINTS);

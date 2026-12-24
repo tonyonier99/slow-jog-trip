@@ -6,6 +6,7 @@ import { buildFieldLines } from "./fieldLines.js";
 import { buildHuilanBridge } from "./huilanBridge.js";
 import { siteGlows } from "./huilanGlows.js";
 import { buildHuilanPlaza } from "./huilanPlaza.js";
+import { buildRiverBlades } from "./riverBlades.js";
 import { buildShoreStones } from "./shoreStones.js";
 import { createSiteNight } from "./siteNight.js";
 
@@ -15,7 +16,7 @@ export function buildSiteExtras(plan, { probe, textures, look }) {
   const group = new THREE.Group();
   if (!CITY.siteExtras) return { group, night: NO_NIGHT };
   const night = createSiteNight();
-  group.add(buildHuilanBridge(plan, night), buildHuilanPlaza(plan, night), buildShoreStones(plan, probe, textures), buildFieldDress(plan, look), buildFieldLines(probe), buildBridgeShade(plan));
+  group.add(buildHuilanBridge(plan, night), buildHuilanPlaza(plan, night), buildShoreStones(plan, probe, textures), buildFieldDress(plan, look), buildFieldLines(probe), buildBridgeShade(plan), buildRiverBlades(plan, textures));
   return { group, night };
 }
 

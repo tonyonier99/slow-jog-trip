@@ -119,6 +119,7 @@ export const FOREST = Object.freeze({
   roads: Object.freeze(["lane", "path", "street"]),
   clearings: Object.freeze([
     Object.freeze({ at: STATUE.at, radius: 6.5 }),
+    Object.freeze({ at: Object.freeze([78.6, 59.4]), radius: 6 }),
     Object.freeze({ at: Object.freeze([64.5, 65.5]), radius: 6 }),
     ...SHRINE.clearings,
     Object.freeze({ at: Object.freeze([-17.2, 80.8]), radius: 2.6 }),

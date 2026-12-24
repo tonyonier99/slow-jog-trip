@@ -109,8 +109,17 @@ function pushLamps(buffers, glass, frame) {
   });
 }
 
+function pushFlood(buffers, glass, frame, s) {
+  const { height, size: [wide, tall, deep], rim, color, glass: lit, reach, plate, arm } = MUSEUM.flood;
+  const mid = height + tall / 2;
+  pushSolidBox(buffers, frame, [s - plate[0] / 2, s + plate[0] / 2], [mid - plate[1] / 2, mid + plate[1] / 2], [0, plate[2]], tone(color));
+  pushSolidBox(buffers, frame, [s - arm / 2, s + arm / 2], [mid - arm / 2, mid + arm / 2], [0, reach], tone(color));
+  pushSolidBox(buffers, frame, [s - wide / 2, s + wide / 2], [height, height + tall], [reach, reach + deep], tone(color));
+  pushSolidBox(glass, frame, [s - wide / 2 + rim, s + wide / 2 - rim], [height + rim, height + tall - rim], [reach + deep, reach + deep + rim], tone(lit));
+}
+
 function pushBanner(buffers, glass, { frame, length }) {
-  const { banner, flood } = MUSEUM;
+  const { banner } = MUSEUM;
   const s0 = (length - banner.width) / 2;
   const [s1, t] = [s0 + banner.width, banner.out];
   banner.posts.forEach((share) => {
@@ -120,11 +129,7 @@ function pushBanner(buffers, glass, { frame, length }) {
   pushSolidBox(buffers, frame, [s0, s1], [banner.band, banner.top], [t + banner.post / 2, t + banner.post / 2 + banner.thick], tone(banner.red));
   pushSolidBox(buffers, frame, [s0, s1], [banner.panel[1], banner.band], [t + banner.post / 2, t + banner.post / 2 + banner.thick], tone(banner.white));
   pushSolidBox(buffers, frame, [s0 + banner.post, s1 - banner.post], [banner.panel[0], banner.panel[1]], [t + banner.post / 2, t + banner.post / 2 + banner.thick], tone(banner.panelColor));
-  flood.at.forEach((share) => {
-    const s = length * share;
-    pushSolidBox(buffers, frame, [s - flood.size[0] / 2, s + flood.size[0] / 2], [flood.height, flood.height + flood.size[1]], [0, flood.size[2]], tone(flood.color));
-    pushSolidBox(glass, frame, [s - flood.size[0] / 2 + flood.rim, s + flood.size[0] / 2 - flood.rim], [flood.height + flood.rim, flood.height + flood.size[1] - flood.rim], [flood.size[2], flood.size[2] + flood.rim], tone(flood.glass));
-  });
+  MUSEUM.flood.at.forEach((share) => pushFlood(buffers, glass, frame, length * share));
 }
 
 function bannerText({ frame, length }) {

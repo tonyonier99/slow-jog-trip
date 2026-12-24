@@ -4,15 +4,17 @@ import { GRASS_VARIETY as G } from "./qijiaochuanLook.js";
 const f = (value) => value.toFixed(4);
 const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
 
-const HEAD = `
-varying vec2 vGrassXZ;
-float grassHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+export const GRASS_NOISE_GLSL = `float grassHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float grassNoise(vec2 p) {
   vec2 cell = floor(p);
   vec2 blend = smoothstep(0.0, 1.0, fract(p));
   return mix(mix(grassHash(cell), grassHash(cell + vec2(1.0, 0.0)), blend.x), mix(grassHash(cell + vec2(0.0, 1.0)), grassHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
 }
 `;
+
+const HEAD = `
+varying vec2 vGrassXZ;
+${GRASS_NOISE_GLSL}`;
 
 const BODY = `
 {

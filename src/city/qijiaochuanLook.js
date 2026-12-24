@@ -244,7 +244,7 @@ export const MUSEUM = Object.freeze({
     text: "吉安客家移民史", ink: 0xc4304a, textShare: 0.86, gap: 0.01, alphaTest: 0.5, roughness: 0.6,
     font: '"Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "Songti TC", "Noto Serif CJK TC", serif',
   }),
-  flood: Object.freeze({ at: Object.freeze([0.12, 0.88]), height: 3.6, size: Object.freeze([0.32, 0.22, 0.12]), rim: 0.03, color: 0x5d6064, glass: 0xf4f1e6 }),
+  flood: Object.freeze({ at: Object.freeze([0.12, 0.88]), height: 3.6, size: Object.freeze([0.32, 0.22, 0.12]), rim: 0.03, color: 0x5d6064, glass: 0xf4f1e6, reach: 0.22, plate: Object.freeze([0.16, 0.2, 0.02]), arm: 0.05 }),
   hall: Object.freeze({ louver: Object.freeze({ from: 2.4, to: 3.55, share: 0.3, pair: 8, slat: 0.12, blade: 0.55, depth: 0.08, inset: 0.9, frame: 0.06, color: 0xeeece6, shade: 0xc9c8c2 }), eave: 0.9 }),
 });
 

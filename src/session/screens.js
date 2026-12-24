@@ -1,6 +1,6 @@
-import { SESSION } from "../config.js";
+import { SESSION } from "./sessionConfig.js";
 
-const PANELS = Object.freeze(["mode", "home", "closet", "guide", "countdown", "pause", "summary", "records"]);
+const PANELS = Object.freeze(["title", "mode", "maps", "download", "storage", "home", "closet", "guide", "countdown", "pause", "summary", "records"]);
 const CHART = Object.freeze({ width: 480, height: 110, floor: 90, ceiling: 240 });
 const SVG_NS = "http://www.w3.org/2000/svg";
 const END_REASONS = Object.freeze({ goal: "達成目標", idle: "停下太久，自動結束", manual: "" });
@@ -36,13 +36,11 @@ function choiceButtons(container, items, selectedId, onPick) {
   );
 }
 
-function sceneCard(scene, selected, onPick) {
+function sceneCard(scene, onOpen) {
   const card = document.createElement("button");
   card.type = "button";
-  card.className = "ticket";
-  card.disabled = !scene.available;
-  card.classList.toggle("selected", selected);
-  const parts = [["code", scene.code], ["name", scene.label], ["caption", scene.available ? scene.caption : "製作中"]];
+  card.className = "ticket opens";
+  const parts = [["code", scene.code], ["name", scene.label], ["caption", scene.caption]];
   card.append(
     ...parts.map(([className, text]) => {
       const span = document.createElement("span");
@@ -51,7 +49,7 @@ function sceneCard(scene, selected, onPick) {
       return span;
     }),
   );
-  card.addEventListener("click", () => onPick(scene.id));
+  card.addEventListener("click", onOpen);
   return card;
 }
 
@@ -61,12 +59,11 @@ export function showPlay(playId) {
   if (play) byId("start-button").textContent = play.startLabel;
 }
 
-export function renderHome(choice, onChange, starts) {
+export function renderHome(choice, onChange, onMapChange, starts) {
   byId("start-row").hidden = starts.length === 0;
   choiceButtons(byId("start-choices"), starts, choice.startId, (startId) => onChange({ ...choice, startId }));
   choiceButtons(byId("play-choices"), SESSION.plays, choice.playId, (playId) => onChange({ ...choice, playId }));
-  const pickScene = (sceneId) => onChange({ ...choice, sceneId });
-  byId("scene-choices").replaceChildren(...SESSION.scenes.filter((scene) => scene.listed !== false).map((scene) => sceneCard(scene, scene.id === choice.sceneId, pickScene)));
+  byId("scene-choices").replaceChildren(sceneCard(SESSION.scenes.find((scene) => scene.id === choice.sceneId), onMapChange));
   choiceButtons(byId("time-choices"), SESSION.times, choice.timeId, (timeId) => onChange({ ...choice, timeId }));
   choiceButtons(byId("goal-choices"), SESSION.goals, choice.goalId, (goalId) => onChange({ ...choice, goalId }));
 }

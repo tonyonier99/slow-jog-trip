@@ -25,6 +25,7 @@ import { buildFixtures } from "./riverFixtures.js";
 import { prepareSegment } from "./segmentPrepare.js";
 import { areaTile } from "./areaMaterial.js";
 import { buildRiverCars } from "./riverCarMesh.js";
+import { plantGrass } from "./riverBlades.js";
 import { buildTufts } from "./riverTufts.js";
 import { buildGreenhouses, isGreenhouse } from "./greenhouses.js";
 import { plantHedges, plantWoods } from "./plantPlanting.js";
@@ -123,6 +124,7 @@ function finishedWorld(prepared, group, pits, kit) {
   const details = createDetailCells(prepared.buildings.filter((building) => !isGreenhouse(building)), (nearby) => startFacadeDetail(nearby, kit.detailMaterial, kit.labels, prepared.collision.probe, kit.roofs, kit.house), prepared.live);
   group.add(details.group);
   const refresh = ringRefresher(group);
+  const clearGrass = plantGrass(prepared.plan, prepared.promenade);
   return {
     group,
     pits,
@@ -133,7 +135,10 @@ function finishedWorld(prepared, group, pits, kit) {
       details.update(player);
       refresh(player);
     },
-    dispose: () => released(group, pits, kit.keep, kit.shade),
+    dispose() {
+      clearGrass();
+      released(group, pits, kit.keep, kit.shade);
+    },
   };
 }
 

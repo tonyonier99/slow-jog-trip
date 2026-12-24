@@ -1,5 +1,7 @@
 import { ACTIVITY, HUD, STEERING } from "./config.js";
 
+export { showNotice } from "./notices.js";
+
 const KMH_PER_METER_PER_SECOND = 3.6;
 const byId = (id) => document.getElementById(id);
 const percent = (offsetDeg) => 50 - (offsetDeg / HUD.offsetBarRangeDeg) * 50;
@@ -17,24 +19,6 @@ export function showStatus(message) {
 
 export function showTierNote(text) {
   if (byId("tier-note").textContent !== text) byId("tier-note").textContent = text;
-}
-
-export function showNotice(message) {
-  const list = byId("notices");
-  if ([...list.children].some((item) => item.dataset.message === message)) return;
-  const item = document.createElement("button");
-  const text = document.createElement("span");
-  const close = document.createElement("span");
-  item.type = "button";
-  item.className = "notice";
-  item.dataset.message = message;
-  text.textContent = message;
-  close.className = "notice-close";
-  close.textContent = "關閉";
-  item.append(text, close);
-  item.addEventListener("click", () => item.remove());
-  list.append(item);
-  while (list.children.length > HUD.maxNotices) list.firstElementChild.remove();
 }
 
 export function showStats({ cadence, mode, speed, steps, distance, elapsedSeconds, fps, detect, offset }) {

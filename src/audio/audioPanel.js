@@ -35,7 +35,6 @@ export function createAudioPanel(audio, startScenic) {
     draw();
   }
 
-  AUDIO.unlockOn.forEach((type) => window.addEventListener(type, () => audio.unlock()));
   audio.listenBeat(() => dot.animate([{ opacity: 1, transform: "scale(1.5)" }, { opacity: 0.25, transform: "scale(1)" }], { duration: AUDIO.flashMs, easing: "ease-out" }));
   draw();
   return (nowScenic) => {

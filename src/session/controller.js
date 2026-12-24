@@ -32,7 +32,7 @@ function closeSession(session) {
   }
 }
 
-export function createSessionController({ onBegin, onRecalibrate, onTimeChange, onSceneChange, onPlayChange, onStartChange, sceneId, playId, starts, startId }) {
+export function createSessionController({ onBegin, onRecalibrate, onTimeChange, onMapChange, onPlayChange, onStartChange, opensLater = false, sceneId, playId, starts, startId }) {
   let session = initialSession;
   let choice = { sceneId: sceneId ?? firstAvailable(SESSION.scenes), goalId: firstAvailable(SESSION.goals), timeId: SESSION.defaultTime, playId, startId };
   const scenic = () => choice.playId === "scenic";
@@ -50,13 +50,12 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
   const drawHome = () =>
     renderHome(choice, (picked) => {
       if (picked.timeId !== choice.timeId) onTimeChange(picked.timeId);
-      if (picked.sceneId !== choice.sceneId) onSceneChange(picked.sceneId, picked.playId);
       if (picked.playId !== choice.playId) onPlayChange(picked.playId);
       if (picked.startId !== choice.startId) onStartChange(picked.startId);
       choice = picked;
       showPlay(choice.playId);
       drawHome();
-    }, starts);
+    }, () => onMapChange(choice.playId), starts);
   const start = () => {
     onBegin();
     const startedAt = new Date().toISOString();
@@ -83,10 +82,14 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
   byId("summary-records-button").addEventListener("click", openRecords);
   drawHome();
   showPlay(choice.playId);
-  if (!choice.playId) showPanel("mode");
-  else showPanel(choice.playId === "jog" && firstVisit() ? "guide" : "home");
+  const openFirst = () => {
+    if (!choice.playId) return showPanel("mode");
+    return showPanel(choice.playId === "jog" && firstVisit() ? "guide" : "home");
+  };
+  if (!opensLater) openFirst();
 
   return {
+    open: () => { if (opensLater) openFirst(); },
     phase: () => session.phase,
     stats: () => session,
     tick: (input) => apply(tick(session, input)),
