@@ -266,6 +266,7 @@ export const GAIT = Object.freeze({
     jog: Object.freeze([Object.freeze([130, 0.8]), Object.freeze([180, 1]), Object.freeze([220, 1.15])]),
   }),
   handStrideMeters: 0.6,
+  loggedStride: Object.freeze({ walk: 0.65, jog: 0.45 }),
   minSteps: 40,
   maxSteps: 260,
   amplitudes: Object.freeze([0.2, 0.4, 0.6, 0.8, 1]),
@@ -308,7 +309,7 @@ export const KEYBOARD = Object.freeze({
   simulatedOffsetDeg: 13,
 });
 
-export { SCENIC, SESSION } from "./session/sessionConfig.js";
+export { SCENIC, SESSION, STANCE } from "./session/sessionConfig.js";
 
 export const ACTIVE_SCENE = "city";
 

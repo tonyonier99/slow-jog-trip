@@ -1,4 +1,6 @@
 import { chosenHere, QUALITY_KEY } from "../qualityTiers.js";
+import { lastRun, wordsFor } from "../session/lastRun.js";
+import { screenAwake } from "../session/screenAwake.js";
 import { showPanel } from "../session/screens.js";
 import { SCENIC, SESSION } from "../session/sessionConfig.js";
 import { calm, posterOf, showBackdrop } from "./backdrop.js";
@@ -44,13 +46,14 @@ function mapPoster(scene, order, onPick) {
   return card;
 }
 
-function addressFor(city, play) {
+function addressFor(city, play, start = null) {
   const asked = new URLSearchParams(window.location.search);
   const next = new URL(window.location.href);
   next.search = "";
   if (city) next.searchParams.set("city", city);
   next.searchParams.set(SCENIC.queryKey, play);
   [QUALITY_KEY, SCENIC.startKey, "at"].filter((key) => asked.has(key)).forEach((key) => next.searchParams.set(key, asked.get(key)));
+  if (start) next.searchParams.set(SCENIC.startKey, start);
   return next;
 }
 
@@ -118,36 +121,46 @@ function drawModes(onPick) {
   });
 }
 
-function openTitle(audio, onStart) {
-  const begin = async () => {
+function openTitle(audio, onStart, onAgain) {
+  const last = lastRun();
+  const again = byId("title-again-button");
+  const leaveFor = async (next, goesOn) => {
     audio.press("start");
+    screenAwake().keep(goesOn);
     byId("title").onclick = null;
     window.removeEventListener("keydown", begin);
     await leave("title");
-    onStart();
+    next();
   };
+  const begin = ({ target, key }) => {
+    if (key === "Tab") return;
+    if (again.contains(target)) leaveFor(() => onAgain(last), true);
+    else leaveFor(onStart, false);
+  };
+  again.hidden = !last;
+  if (last) byId("title-again-words").textContent = wordsFor(last);
   byId("title").onclick = begin;
   window.addEventListener("keydown", begin);
   showBackdrop(COVER.opening);
   showPanel("title");
 }
 
-function enter({ audio, playGame, city, kind, play, screen }) {
-  const next = addressFor(city, play);
+function enter({ audio, playGame, city, kind, play, screen, last }) {
+  const next = addressFor(city, play, last?.startId);
   if (next.href !== window.location.href) window.history.pushState(null, "", next);
   window.addEventListener("popstate", () => window.location.reload());
   byId("download-retry-button").onclick = () => window.location.reload();
   byId("download-cancel-button").onclick = () => window.location.assign(addressFor(null, play));
   const built = screen.building(`${city}/${kind}`);
-  curtain.lower({ done: () => { built(); raiseCurtain(); audio.ring("arrive"); }, failed: screen.trouble });
+  curtain.lower({ goesOn: Boolean(last), done: () => { built(); raiseCurtain(); audio.ring("arrive"); }, failed: screen.trouble });
   return playGame();
 }
 
-async function arrive(city, image) {
+async function arrive(city, play, image) {
   let screen = null;
   await growInto(image, async () => {
     const ready = showBackdrop(city);
-    screen = openLoading(city);
+    screen = openLoading(city, play);
     await Promise.race([ready, wait(COVER.decodeMs)]);
   });
   return screen;
@@ -160,6 +173,7 @@ export function openDoor({ packsLater, query, playGame }) {
   let play = SESSION.plays.find(({ id }) => id === query.get(SCENIC.queryKey))?.id ?? null;
 
   function chooseMap() {
+    screenAwake().keep(false);
     showBackdrop(COVER.opening);
     byId("map-cards").replaceChildren(...LISTED.map((scene, order) => mapPoster(scene, order, go)));
     openMapQuality(drawSizes);
@@ -178,15 +192,20 @@ export function openDoor({ packsLater, query, playGame }) {
     drawSizes();
   });
 
-  async function go(city, image = null) {
+  async function go(city, image = null, last = null) {
     const kind = kindNow();
-    const screen = await arrive(city, image);
+    const screen = await arrive(city, play, image);
     await listed;
     if (packs?.has(city, kind)) {
       packs.markUsed(city);
       if (!(await fetchPack(packs, { city, kind, screen }))) return chooseMap();
     }
-    return enter({ audio, playGame, city, kind, play, screen });
+    return enter({ audio, playGame, city, kind, play, screen, last });
+  }
+
+  function goAgain(last) {
+    play = last.playId;
+    return go(last.sceneId, null, last);
   }
 
   async function pickPlay(id) {
@@ -204,5 +223,5 @@ export function openDoor({ packsLater, query, playGame }) {
   });
   byId("storage-done-button").addEventListener("click", chooseMap);
   if (play) return pickPlay(play);
-  return openTitle(audio, () => showPanel("mode"));
+  return openTitle(audio, () => showPanel("mode"), goAgain);
 }

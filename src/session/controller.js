@@ -1,67 +1,84 @@
 import { SESSION } from "../config.js";
 import { firstVisit } from "./guide.js";
-import { loadRecords, saveRecord, totalsOf } from "./records.js";
-import { renderHome, renderRecords, renderSummary, showCountdown, showPanel, showPauseReason, showPlay, showRecordsError } from "./screens.js";
-import { begin, beginNow, finish, goHome, initialSession, openMenu, pause, resume, tick, toRecord } from "./sessionState.js";
+import { rememberRun } from "./lastRun.js";
+import { createReadyView } from "./readyView.js";
+import { saveRecord } from "./records.js";
+import { openRecords } from "./recordsView.js";
+import { renderHome, renderSummary, showCheer, showCountdown, showPanel, showPauseReason, showPlay } from "./screens.js";
+import { begin, beginNow, cheering, countDown, countsAsRun, finish, goHome, initialSession, openMenu, pause, resume, tick, toRecord } from "./sessionState.js";
 
-const PANEL_FOR_PHASE = Object.freeze({ home: "home", countdown: "countdown", running: null, paused: "pause", summary: "summary" });
+const PANEL_FOR_PHASE = Object.freeze({ home: "home", waiting: "ready", countdown: "countdown", running: null, paused: "pause", summary: "summary" });
 const HOME_BUTTONS = Object.freeze(["summary-home-button", "records-home-button", "guide-close-button"]);
 const byId = (id) => document.getElementById(id);
 const firstAvailable = (items) => items.find((item) => item.available !== false && item.listed !== false).id;
-
-function openRecords() {
-  showRecordsError("");
-  try {
-    const records = loadRecords();
-    renderRecords(records, totalsOf(records, new Date().toISOString()));
-  } catch (error) {
-    renderRecords([], totalsOf([], new Date().toISOString()));
-    showRecordsError(error.message);
-  }
-  showPanel("records");
-}
+const goalOf = (goalId) => SESSION.goals.find((goal) => goal.id === goalId);
 
 function closeSession(session) {
   const record = toRecord(session);
-  if (record.steps < SESSION.minSavedSteps) return renderSummary(record, session.endReason, "這一場沒有偵測到跑步，所以沒有存檔。");
+  const show = (message) => renderSummary(record, session.endReason, message);
+  if (record.steps === 0) return show("這一場沒有偵測到跑步，不列入紀錄。");
+  if (!countsAsRun(record)) return show("不到 1 分鐘，不列入紀錄。");
   try {
     saveRecord(record);
-    renderSummary(record, session.endReason, "已存進這台電腦的跑步紀錄。");
+    show("已存進跑步紀錄。");
   } catch (error) {
-    renderSummary(record, session.endReason, error.message);
+    show(error.message);
   }
 }
 
-export function createSessionController({ onBegin, onRecalibrate, onTimeChange, onMapChange, onPlayChange, onStartChange, opensLater = false, sceneId, playId, starts, startId }) {
-  let session = initialSession;
-  let choice = { sceneId: sceneId ?? firstAvailable(SESSION.scenes), goalId: firstAvailable(SESSION.goals), timeId: SESSION.defaultTime, playId, startId };
-  const scenic = () => choice.playId === "scenic";
-  const goalOf = (goalId) => SESSION.goals.find((goal) => goal.id === goalId);
+function createDraft() {
+  let works = true;
+  return (session) => {
+    const record = toRecord(session);
+    if (!works || !countsAsRun(record)) return;
+    try {
+      saveRecord(record);
+    } catch {
+      works = false;
+    }
+  };
+}
 
+export function createSessionController({ onBegin, onRetryCamera, onPhase, onRecalibrate, onTimeChange, onMapChange, onPlayChange, onStartChange, opensLater = false, sceneId, playId, starts, startId, goalId, timeId }) {
+  let session = initialSession;
+  let cheered = false;
+  let choice = { sceneId: sceneId ?? firstAvailable(SESSION.scenes), goalId: goalId ?? firstAvailable(SESSION.goals), timeId: timeId ?? SESSION.defaultTime, playId, startId };
+  const scenic = () => choice.playId === "scenic";
+  const keepDraft = createDraft();
+
+  function changed(previous, next) {
+    if (next.phase !== previous.phase) onPhase(next.phase);
+    if (next.phase === "summary") closeSession(next);
+    if (next.phase === "paused") {
+      showPauseReason(next.autoPaused, next.goalAt !== null);
+      if (!scenic()) keepDraft(next);
+    }
+    showPanel(PANEL_FOR_PHASE[next.phase]);
+  }
   const apply = (next) => {
     const previous = session;
     session = next;
     if (next.phase === "countdown") showCountdown(next.countdownLeft);
-    if (next.phase === previous.phase && next.autoPaused === previous.autoPaused) return;
-    if (next.phase === "summary") closeSession(next);
-    if (next.phase === "paused") showPauseReason(next.autoPaused);
-    showPanel(PANEL_FOR_PHASE[next.phase]);
+    if (next.phase === "running" && !scenic() && next.series.length > previous.series.length) keepDraft(next);
+    showCheer(cheering(next) && !cheered, next.goal);
+    if (next.phase !== previous.phase || next.autoPaused !== previous.autoPaused) changed(previous, next);
   };
+  const home = () => { apply(goHome()); showPanel("home"); };
+  const drawReady = createReadyView({ onRetry: onRetryCamera, onSkip: () => apply(countDown(session, true)), onCancel: home });
   const drawHome = () =>
     renderHome(choice, (picked) => {
       if (picked.timeId !== choice.timeId) onTimeChange(picked.timeId);
-      if (picked.playId !== choice.playId) onPlayChange(picked.playId);
       if (picked.startId !== choice.startId) onStartChange(picked.startId);
       choice = picked;
-      showPlay(choice.playId);
       drawHome();
     }, () => onMapChange(choice.playId), starts);
   const start = () => {
+    cheered = false;
     onBegin();
+    rememberRun(choice);
     const startedAt = new Date().toISOString();
     apply(scenic() ? beginNow(goalOf(SESSION.scenicGoal), choice.sceneId, startedAt) : begin(goalOf(choice.goalId), choice.sceneId, startedAt));
   };
-  const home = () => { apply(goHome()); showPanel("home"); };
   const pickPlay = (picked) => {
     choice = { ...choice, playId: picked };
     onPlayChange(picked);
@@ -69,6 +86,7 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
     drawHome();
     showPanel(picked === "jog" && firstVisit() ? "guide" : "home");
   };
+  const end = () => (scenic() ? home() : apply(finish(session, "manual")));
 
   byId("start-button").addEventListener("click", start);
   byId("guide-button").addEventListener("click", () => showPanel("guide"));
@@ -76,7 +94,9 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
   byId("resume-button").addEventListener("click", () => apply(resume(session)));
   byId("menu-button").addEventListener("click", () => apply(openMenu(session)));
   byId("recalibrate-button").addEventListener("click", () => { onRecalibrate(); apply(resume(session)); });
-  byId("finish-button").addEventListener("click", () => (scenic() ? home() : apply(finish(session, "manual"))));
+  byId("finish-button").addEventListener("click", end);
+  byId("cheer-finish-button").addEventListener("click", end);
+  byId("cheer-more-button").addEventListener("click", () => { cheered = true; });
   SESSION.plays.forEach((play) => byId(`mode-${play.id}-button`).addEventListener("click", () => pickPlay(play.id)));
   HOME_BUTTONS.forEach((id) => byId(id).addEventListener("click", home));
   byId("summary-records-button").addEventListener("click", openRecords);
@@ -90,14 +110,18 @@ export function createSessionController({ onBegin, onRecalibrate, onTimeChange, 
 
   return {
     open: () => { if (opensLater) openFirst(); },
+    start,
     phase: () => session.phase,
     stats: () => session,
-    tick: (input) => apply(tick(session, input)),
+    tick: (input) => {
+      if (session.phase === "waiting") drawReady(input);
+      apply(tick(session, input));
+    },
     togglePause: () => {
       if (session.phase === "home") start();
       else apply(session.phase === "running" ? pause(session) : resume(session));
     },
     requestPause: () => apply(pause(session)),
-    openMenu: () => apply(openMenu(session)),
+    openMenu: () => (session.phase === "waiting" ? home() : apply(openMenu(session))),
   };
 }

@@ -1,13 +1,14 @@
 import { SESSION } from "../session/sessionConfig.js";
 import { showPanel } from "../session/screens.js";
 import { clearBackdrop } from "./backdrop.js";
-import { LOADING_BAR, MOTION, PACKS } from "./bootConfig.js";
+import { LOADING_BAR, MOTION, PACKS, SETUP_WORDS } from "./bootConfig.js";
 import { keepPace, paceOf } from "./buildPace.js";
 import { progressText } from "./sizeText.js";
 
 const byId = (id) => document.getElementById(id);
+const touch = () => window.matchMedia("(pointer: coarse)").matches;
 
-export function openLoading(city) {
+export function openLoading(city, play) {
   const scene = SESSION.scenes.find(({ id }) => id === city);
   let shown = 0;
   const reach = (share) => {
@@ -23,6 +24,8 @@ export function openLoading(city) {
   byId("download-name").textContent = scene?.label ?? city;
   byId("download-caption").textContent = scene?.caption ?? "";
   byId("download-note").textContent = "";
+  byId("setup-steps").hidden = play !== "jog";
+  byId("setup-place").textContent = SETUP_WORDS[touch() ? "touch" : "wide"];
   byId("download-bar").style.transitionDuration = "";
   trouble(null);
   reach(0);

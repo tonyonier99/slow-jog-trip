@@ -1,25 +1,10 @@
+import { armedButton } from "../armedButton.js";
 import { SESSION } from "../session/sessionConfig.js";
 import { megabytes } from "./sizeText.js";
 
 const byId = (id) => document.getElementById(id);
 const labelOf = (city) => SESSION.scenes.find((scene) => scene.id === city)?.label ?? city;
 const dayOf = (ms) => new Date(ms).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" });
-
-function armedButton(button, label, onConfirm) {
-  button.type = "button";
-  button.textContent = label;
-  button.classList.remove("armed");
-  button.onclick = () => {
-    if (!button.classList.contains("armed")) {
-      button.classList.add("armed");
-      button.textContent = "確定刪除";
-      return;
-    }
-    button.disabled = true;
-    onConfirm().finally(() => { button.disabled = false; });
-  };
-  return button;
-}
 
 function row(packs, { city, usedAt, releases }) {
   const line = document.createElement("div");

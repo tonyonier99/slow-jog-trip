@@ -13,6 +13,10 @@ export function along(points, x) {
 
 export const strideFor = (mode, cadence) => (STEPPING.includes(mode) ? along(GAIT.strides[mode], cadence) : GAIT.handStrideMeters);
 
+export const isStepping = (mode) => STEPPING.includes(mode);
+
+export const loggedMeters = (mode, steps) => (isStepping(mode) ? steps * GAIT.loggedStride[mode] : 0);
+
 export const speedFor = (mode, cadence) => (cadence / SECONDS_PER_MINUTE) * strideFor(mode, cadence);
 
 export function gaitFor(mode, speed, playing) {

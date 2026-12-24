@@ -27,7 +27,7 @@ function remember(settings, report) {
 
 const varied = (spread) => 1 + (Math.random() * 2 - 1) * spread;
 const WAITING = Object.freeze({ scenic: false, phase: "home", countdownLeft: 0, blows: Object.freeze([]), bumps: 0, cars: Object.freeze([]) });
-const QUIET = Object.freeze({ beat: initialBeat, flashes: Object.freeze([]), counted: null, phaseBefore: "home" });
+const QUIET = Object.freeze({ beat: initialBeat, flashes: Object.freeze([]), counted: null, phaseBefore: "home", reached: false });
 
 function claimSession({ backdrop }) {
   if (navigator.audioSession) navigator.audioSession.type = backdrop !== "none" ? AUDIO.session.music : AUDIO.session.quiet;
@@ -43,10 +43,11 @@ function build(report) {
 
 const streetSounds = ({ context, out }, cityId, report) => ({ ambient: createAmbient(context, out, ambientFileFor(cityId), report), traffic: createTrafficSound(context, out, report) });
 
-function countdownCues(cue, heard, phase, countdownLeft) {
+function countdownCues(cue, heard, { phase, countdownLeft, reached = false }) {
   const counted = phase === "countdown" ? Math.ceil(countdownLeft) : null;
   if (counted !== null && counted !== heard.counted) cue("count");
   if (phase === "running" && heard.phaseBefore === "countdown") cue("go");
+  if (reached && !heard.reached) cue("done");
   if (phase === "summary" && heard.phaseBefore !== "summary") cue("done");
   return counted;
 }
@@ -84,7 +85,7 @@ export function createAudio(report) {
   function step(input) {
     const now = sound.context.currentTime;
     const cue = (name, when = now, shape = {}) => playVoice(sound.context, sound.out, sound.noise, VOICES[name], when, shape);
-    const counted = settings.effects ? countdownCues(cue, heard, input.phase, input.countdownLeft) : null;
+    const counted = settings.effects ? countdownCues(cue, heard, input) : null;
     if (settings.effects) input.blows.forEach((kind) => cue(BLOW_VOICES[kind]));
     if (settings.effects) Array.from({ length: Math.min(input.bumps, AUDIO.bumpsPerFrame) }, () => cue("bounce", now, { level: varied(AUDIO.vary), pitch: varied(AUDIO.vary) }));
     const clicking = settings.beat && !input.scenic && input.phase === "running";
@@ -94,7 +95,7 @@ export function createAudio(report) {
     street?.ambient.frame({ on: backdrop === "ambient", now });
     street?.traffic.frame({ on: settings.effects && input.phase !== "home", cars: input.cars, now });
     sound.music.frame({ on: backdrop === "music", stepsPerMinute: settings.bpm, nextStepAt: beats.beat.nextAt, now });
-    heard = { beat: beats.beat, flashes: beats.flashes, counted, phaseBefore: input.phase };
+    heard = { beat: beats.beat, flashes: beats.flashes, counted, phaseBefore: input.phase, reached: input.reached === true };
   }
 
   function frame(input, cityId) {

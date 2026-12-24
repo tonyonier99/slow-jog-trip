@@ -15,14 +15,22 @@ export const SCENIC = Object.freeze({
   restFaceSpeed: 0.3,
 });
 
+export const STANCE = Object.freeze({ windowMs: 1000, coverShare: 0.8, widest: 0.45, drift: 0.2 });
+
 export const SESSION = Object.freeze({
   countdownSeconds: 3,
+  awaySeconds: 1,
   autoPauseSeconds: 5,
   autoEndSeconds: 120,
   seriesSeconds: 10,
-  minSavedSteps: 1,
+  cheerSeconds: 12,
+  minSavedSeconds: 60,
+  recordVersion: 2,
   storageKey: "jog.records.v1",
   guideKey: "jog.guide.v1",
+  lastKey: "jog.last.v1",
+  exportName: "原地旅行跑步紀錄",
+  exportKeepMs: 60000,
   scenes: Object.freeze([
     Object.freeze({ listed: false, id: "asakusa", label: "東京・淺草", code: "JPN", caption: "雷門通、拱廊商店街與隅田川", available: true }),
     Object.freeze({ listed: false, id: "dadaocheng", label: "台北・大稻埕", code: "TWN", caption: "迪化街、廟口與淡水河畔", available: true }),
