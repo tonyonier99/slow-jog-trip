@@ -19,6 +19,7 @@ export const CIVIL_WALK = f({
 });
 
 const CIVIL_LEAF = 0xdfe8c4;
+const CIVIL_FERN = 0x7f9468;
 const T = CIVIL_TERRACE;
 const TOWER_SOLID = line([-222.0, -31.0], [-217.6, -31.0], [-217.6, -28.3], [-222.0, -28.3]);
 const tree = (x, z, kit, scale, extra = {}) => f({ at: at(x, z), kit, scale, ...extra });
@@ -37,16 +38,17 @@ export const CIVIL_HALL = f({
   ),
   terraceHedge: f({ line: line([-209.4, -33.75], [-206.2, -33.75]), scale: 0.55, lift: 0, tint: CIVIL_LEAF }),
   hedges: f({
-    fern: f({ line: line([-261.5, -38.55], [-249.2, -38.55]), scale: 1.55, lift: 0, tint: CIVIL_LEAF }),
+    fern: f({ line: line([-261.5, -38.55], [-249.2, -38.55]), scale: 1.55, lift: 0, tint: CIVIL_FERN }),
     flowerNorth: f({ line: line([-261.6, -36.5], [-249, -36.5]), scale: 0.78, lift: 0, tint: CIVIL_LEAF }),
+    flowerBack: f({ line: line([-261.6, -37.4], [-249, -37.4]), scale: 0.78, lift: 0, tint: CIVIL_LEAF }),
     flowerSouth: f({ line: line([-261.6, -30.0], [-245.5, -30.0]), scale: 0.75, lift: 0, tint: CIVIL_LEAF }),
     shrub: f({ line: line([-261.6, -28.45], [-222.9, -28.45]), scale: 1.35, lift: 0, tint: CIVIL_LEAF }),
   }),
   trees: list(
     tree(-225.4, -39.0, "canopy", 1.45, { dim: 0.7, squash: 1.1 }),
     tree(-224.4, -33.4, "canopy", 1.2, { dim: 0.55, squash: 1.15 }),
-    tree(-238.6, -36.9, "canopy", 1.05, { dim: 0.62 }),
-    tree(-250.4, -37.3, "canopy", 1.1, { dim: 0.66 }),
+    tree(-238.6, -36.9, "spread", 0.95, { dim: 0.75, squash: 0.75 }),
+    tree(-251.2, -37.5, "spread", 0.85, { dim: 0.95, squash: 0.7 }),
     tree(-199.6, -31.6, "canopy", 1.6, { dim: 0.38, squash: 1.35 }),
     tree(-199.0, -19.6, "canopy", 1.75, { dim: 0.36, squash: 1.35 }),
     tree(-196.2, -40.8, "canopy", 1.9, { dim: 0.5, squash: 1 }),

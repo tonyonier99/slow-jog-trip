@@ -67,7 +67,7 @@ export const HOSPITAL_FRONT = f({
   ribbons: list(f({ x: span(426, 441), y: span(5.2, 8.1) }), f({ x: span(426, 441), y: span(9.5, 11.7) })), mullion: 1.5,
   canopy: f({ x: span(424, 444), z: span(56.4, 62), y: span(3.5, 4.7), posts: f([425, 431, 437, 443]), door: f({ x: span(429, 439), high: 3.2 }) }),
 });
-export const HOSPITAL_REAR = f({ x: span(417, 447), z: span(82, 96), top: 28, rows: f([19, 22.8, 26].map((y) => span(y - 0.8, y + 0.8))), every: 3 });
+export const HOSPITAL_REAR = f({ x: span(417, 437.5), z: span(82, 83), top: 28, rows: f([19, 22.8, 26].map((y) => span(y - 0.8, y + 0.8))), every: 3 });
 export const HOSPITAL_YARD = f({
   shelter: f({ x: span(437.4, 442.4), z: span(15.8, 17.6), high: 2.65, roof: 0.14, post: 0.09, back: span(0.5, 2.2) }),
   fence: f({ z: 17.4, x: span(433, 436.6), y: span(0.35, 1.2) }), sign: f({ x: span(447.6, 448.2), z: span(15.2, 16.3), y: span(0, 2.7) }),

@@ -1,6 +1,7 @@
 import { QUALITY } from "../quality.js";
 import { COAST_NORTH_PALMS } from "./coastNorthConfig.js";
 import { LANE_FENCE, LANE_POLES } from "./laneStreetConfig.js";
+import { PLAZA_GATE, PLAZA_MOSAIC, PLAZA_PORTAL, PLAZA_RAMPS } from "./eighthPlazaConfig.js";
 import { NORTH_GONE } from "./northRoadConfig.js";
 
 const f = Object.freeze;
@@ -80,8 +81,7 @@ export const EIGHTH_CARS = f([
 
 const EVERYWHERE = f([80, 340, -440, -200]);
 const paving = (texture, tint, tile) => f({ texture, tint, tile });
-const PEBBLE = paving("large_grey_tiles", 0xf2f6fa, 1.4);
-const DARK = paving("large_grey_tiles", 0x8e9296, 1.4);
+const PEBBLE = f({ ...paving("concrete_pavement", 0xffffff, 2.4), mosaic: PLAZA_MOSAIC });
 const SLABS = paving("granite_tile_04", 0xccd2d0, 1.2);
 const PAVERS = paving("granite_tile_04", 0xe2d8c4, 0.8);
 const TAR = paving("asphalt_02", 0xaeb0b0, 2.6);
@@ -97,10 +97,8 @@ export const EIGHTH_SIDES = f({
   far: f(walk(90, 156, -SECTION.kerb, -9, PAVERS, EDGE)),
   near: f(walk(21.4, 69.8, -SECTION.kerb, -12.9, PEBBLE, EDGE)),
 });
-const DARK_ROWS = [-6.4, -8.6, -10.8].map((u) => walk(-7, 11.8, u, u - 0.5, DARK, { lift: 0.09, fullOnly: true }));
-const DARK_SQUARES = [-4.6, -1, 2.6, 6.2, 9.8].map((s) => walk(s, s + 0.9, -SECTION.kerb - 0.3, -13, DARK, { lift: 0.092, fullOnly: true }));
 export const EIGHTH_WALKS = list(
-  walk(-7, 11.8, -SECTION.kerb, -13.4, PEBBLE, EDGE), ...DARK_ROWS, ...DARK_SQUARES,
+  walk(-7, 11.8, -SECTION.kerb, -13.4, PEBBLE, EDGE),
   walk(11.8, 21.4, -SECTION.kerb + 0.1, -16, TAR, { lift: 0.05 }),
   walk(59.6, 156, 8.7, 12.4, LITTER, { lift: 0.07 }),
   { ...westWalk(-95, -33, -5.3, -8.7, CEMENT), lift: 0.06, fullOnly: true },
@@ -116,7 +114,7 @@ export const EIGHTH_GREEN = spots([-6, -14], [3, -14], [10.2, -13.2], [12.4, -17
 export const EIGHTH_TOWN_GONE = list([200, -368], [213.7, -368], ...NORTH_GONE);
 
 const treeIn = (point) => ([s, u, kit, scale, squash = 1, dim = 0.62]) => f({ at: point(s, u), kit, scale, squash, dim, free: true });
-const HOSPITAL_TREES = [[-3.4, -7, "round", 0.95], [2, -7, "round", 1.05], [8.3, -6.9, "round", 1.2, 0.9], [28.8, -6.7, "round", 1.15], [36.4, -6.7, "round", 1.25], [44, -6.7, "round", 1.3], [51.8, -6.7, "round", 1.3], [59.6, -6.7, "round", 1.45], [66.4, -6.6, "round", 1.4], [92.2, -6.7, "round", 1.05], [98.2, -6.6, "round", 1.15], [104.4, -6.6, "round", 1.2], [116.4, -7.4, "round", 0.95, 0.9, 1.3], [126.4, -6.7, "spread", 1.15], [137, -6.7, "spread", 1.2]];
+const HOSPITAL_TREES = [[-3.4, -7, "round", 1.15, 0.82], [2, -7, "round", 1.25, 0.8], [8.3, -6.9, "round", 1.32, 0.82], [28.8, -6.7, "round", 1.15], [36.4, -6.7, "round", 1.25], [44, -6.7, "round", 1.3], [51.8, -6.7, "round", 1.3], [59.6, -6.7, "round", 1.3, 0.75], [66.4, -6.6, "round", 1.36, 0.74], [92.2, -6.7, "round", 1.05], [98.2, -6.6, "tiered", 0.85], [105.6, -6.6, "tiered", 0.9], [116.4, -7.4, "round", 1.55, 0.5, 1.3], [126.4, -6.7, "spread", 1.15], [137, -6.7, "spread", 1.2]];
 const PLAZA_TREES = [[-2, -18.4, "round", 1.3], [5, -17.4, "canopy", 1.2], [9.6, -21.5, "round", 1.35], [1.4, -24, "round", 1.5]];
 const SCHOOL_TREES = [[82, 10.6, "round", 1.5], [87.4, 10.2, "canopy", 1.35], [92.4, 11, "round", 1.6], [98, 10.3, "round", 1.45], [103.6, 11, "round", 1.55], [109, 10.6, "canopy", 1.35], [115, 10.4, "round", 1.25, 0.9], [131.6, 9.8, "round", 1.15, 0.9], [138.4, 10.4, "round", 1.3], [149.4, 9.4, "round", 0.7, 0.9]];
 const WEST_TREES = [[-38.6, 11.8, "round", 1.55, 1.05], [-43.6, 12.6, "round", 1.75, 1.05], [-49.4, 13.4, "round", 1.5], [-56, 12.4, "round", 1.45], [-61.2, 9.9, "banyan", 1.7], [-70.4, 9.6, "round", 1.35], [-79, 10, "round", 1.4], [-32, -5.6, "round", 0.95, 1.05]];
@@ -136,8 +134,7 @@ export const EIGHTH_KIT = f({
   bands: f([...LANE_POLES, ...POLES.east.map(([s, u]) => eighthPoint(s, u)), ...POLES.west.map(([s, u]) => westPoint(s, u))]),
   posts: f(SCHOOL_POLES.map(([s, u]) => eighthPoint(s, u))),
   frame: f({ ...EAST }),
-  gate: f({ s: f([15, 20.6]), u: -13.4, rails: f([2.05, 2.45]), post: 0.16, dash: 0.34, sign: f([17, 18.8]) }),
-  portal: f({ s: f([14.4, 21.2]), u: -16.6, open: 2, top: 3.1, deep: 0.5 }),
+  gate: PLAZA_GATE, portal: PLAZA_PORTAL, ramps: PLAZA_RAMPS,
   benches: f([f([3.6, -6.2]), f([-1.8, -8])]),
 });
 

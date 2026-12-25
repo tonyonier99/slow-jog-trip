@@ -68,7 +68,7 @@ const EAST_CUT = 44;
 const FACE = -3.6;
 const CUT = Object.freeze({ lane: at(5.2, FACE), street: at(0, 1.6) });
 const INNER = Object.freeze({ z: -1, lane: at(6.28, -1), street: at(0, 5.28) });
-const EAST_RING = list(CUT.lane, at(32.8, FACE), at(32.84, 14.65), at(29.88, 14.37), at(25.7, 16.52), at(20.95, 15.64), at(17.88, 18.05), at(17.76, 20.74), at(15.18, 29.23), at(15.15, EAST_CUT), at(3.2, EAST_CUT), at(3.1, 29.21), at(0.64, 20.09), CUT.street);
+const EAST_RING = list(CUT.lane, at(32.8, FACE), at(32.84, 14.65), at(29.88, 14.37), at(25.7, 16.52), at(20.95, 15.64), at(17.88, 18.05), at(17.76, 20.74), at(15.18, 30.6), at(15.15, EAST_CUT), at(3.2, EAST_CUT), at(1.9, 30.6), CUT.street);
 const LANE_ROWS = Array.from({ length: 7 }, (_, index) => [4.75 + index * 3.35, 6.3 + index * 3.35]);
 const fromCut = (holes) => holes.map(([a, b]) => [a - CUT.lane[0], b - CUT.lane[0]]);
 const LANE_HOLES = fromCut([[9.3, 11.6], [13.6, 16.4], [20.8, 23.4], [26.5, 28.7], [31, 32]]);
@@ -82,8 +82,8 @@ export const LANE_EAST = Object.freeze({
   roof: 27.7,
   tile: "laneTile",
   soffit: 3.25,
-  recess: 3.68,
-  plain: Object.freeze({ from: 2, to: -1, ground: LOW_WINDOW, rows: EAST_ROWS }),
+  recess: 0,
+  plain: Object.freeze({ from: 2, to: -2, ground: LOW_WINDOW, rows: EAST_ROWS }),
   walls: list(
     wall("laneRose", CUT.lane, [32.8, FACE], [3.47, EAST_TOP], LANE_ROWS.map((y, level) => row(y, LANE_HOLES, 0.45, level === 0 ? { louvers: list(0, 3) } : { louvers: list(0, 1, 3, 4), slat: "laneSlat" }))),
     wall("laneRose", [32.8, FACE], [32.84, 14.65], [0, EAST_TOP], LANE_ROWS.map((y) => row(y, END_HOLES, 0.2, { glass: "glassHotelCurtain" }))),

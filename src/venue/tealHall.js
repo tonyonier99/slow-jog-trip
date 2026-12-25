@@ -63,6 +63,7 @@ export function tealHallPieces() {
     block(wall.material, [0, length], [0, wall.top], [0, depth]),
     block("concrete", inside[0], [wall.top, glass.y[1]], inside[1]),
     block("concrete", [0, length], [glass.y[1], roof], [0, depth]),
+    ...(LOW ? [] : [onSide(SIDES[0], HALL.ground.material, HALL.ground.s, HALL.ground.y, [0, HALL.ground.proud])]),
     ...SIDES.flatMap((side) => [...wallSide(side), ...glassSide(side), ...bandSide(side)]),
   ];
 }

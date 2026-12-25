@@ -36,7 +36,7 @@ export const ROADSIDE = Object.freeze({
   kinds: Object.freeze({
     planter: Object.freeze({ shape: "box", width: 0.7, height: 0.55, color: PLANTER_BODY, roughness: 0.9, soil: 0x3b2f22, trim: PLANTER_TRIM, segment: Object.freeze({ step: 0.45, on: 4, off: 2 }) }),
     brickBed: Object.freeze({ shape: "box", width: 0.9, height: 0.45, color: 0x9b4e3c, roughness: 0.9, soil: 0x3b2f22 }),
-    rubbleWall: Object.freeze({ shape: "box", width: 0.5, height: 0.55, color: 0x66655f, roughness: 0.92, skin: "rubble" }),
+    rubbleWall: Object.freeze({ shape: "box", width: 0.5, height: 0.45, color: 0x5f564a, roughness: 0.92, skin: "rubble" }),
     ditchBank: Object.freeze({ shape: "box", width: 0.4, height: 0.6, color: 0x6f6c63, roughness: 0.95, skin: "stone" }),
     parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0x8f8b80, roughness: 0.85, ...(QUALITY.id === "high" ? { skin: "parapet" } : {}) }),
     curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
@@ -73,4 +73,6 @@ const SHRINE_LOT_POLE_FREE = Object.freeze([-92, 92, -50, 138]);
 const UPPER_LANE_POLE_FREE = Object.freeze([Object.freeze([-30, 58, 4, 102]), Object.freeze([-25, -42, -2, 27])]);
 export const HILL_POLE_FREE = Object.freeze([Object.freeze([-25, 25, -5, 60]), Object.freeze([0, 88, 16, 99]), Object.freeze([51, 89, 59, 98]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20]), Object.freeze([-117, 51, -86.4, 82.6]), SHRINE_LOT_POLE_FREE, ...UPPER_LANE_POLE_FREE]);
 
-export const NARROW_LANES = Object.freeze([Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);
+export const NARROW_LANES = Object.freeze([
+  Object.freeze({ start: point(87.7, 65.1), next: point(109.9, 91.3), oneway: true, lanes: 2, laneShift: Object.freeze({ car: 1.0, bike: 1.6 }) }),
+  Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);

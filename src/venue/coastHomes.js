@@ -1,7 +1,7 @@
 import { beam, box, metricGrid } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { COAST_HOMES } from "./coastTownConfig.js";
-import { wallPieces } from "./laneHomes.js";
+import { platePiece, wallPieces } from "./laneHomes.js";
 
 const LOW = QUALITY.id === "low";
 const mid = ([a, b]) => (a + b) / 2;
@@ -46,13 +46,23 @@ function hutPieces() {
   ];
 }
 
+function hoodPieces({ wall: [from, to], s, tops, rise, out, thick, material }) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [ux, uz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const point = (along, y) => [from[0] + ux * along + (uz * out) / 2, y, from[1] + uz * along - (ux * out) / 2];
+  return tops.map((top) => beam(material, point(s[0], top + rise), point(s[1], top + rise), [out, thick]));
+}
+
 function homePieces() {
-  const { x, z, floor, walls, columns, roof } = COAST_HOMES.home;
+  const { ring, floor, walls, hoods, rail, columns, roof } = COAST_HOMES.home;
+  const edge = ring.slice(0, 3);
+  const bars = LOW ? [] : edge.slice(1).map((to, index) => beam(rail.material, [edge[index][0], roof.y + rail.high, edge[index][1]], [to[0], roof.y + rail.high, to[1]], [rail.bar, rail.bar]));
   return [
     ...walls.flatMap(wallPieces),
-    block("homeWhite", x, [floor - 0.02, floor + 0.1], z),
-    block(roof.material, x, [roof.y, roof.y + roof.thick], z),
-    ...columns.xs.flatMap((at) => columns.zs.map((deep) => box(columns.material, [columns.size, floor, columns.size], [at, 0, deep]))),
+    platePiece("homeShade", ring, floor, -1),
+    platePiece(roof.material, ring, roof.y, 1),
+    ...(LOW ? [] : hoodPieces(hoods)), ...bars,
+    ...columns.spots.map(([x, z]) => box(columns.material, [columns.size, floor, columns.size], [x, 0, z])),
   ];
 }
 

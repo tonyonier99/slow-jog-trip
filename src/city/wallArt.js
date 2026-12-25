@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
-import { paintShore } from "./wallShore.js";
+import { paintShore, shorePart } from "./wallShore.js";
 
 const TURN = Math.PI * 2;
 const css = (hex, alpha = 1) => `rgba(${(hex >> 16) & 255}, ${(hex >> 8) & 255}, ${hex & 255}, ${alpha})`;
@@ -165,7 +165,7 @@ export function wallArtTexture(art) {
   const row = (index) => ({ left: 0, top: height * index, width: canvas.width, height });
   paintMural(context, row(0), art.mural, seeded(art.seed));
   paintNameplate(context, row(1), art.nameplate, art.nameLength);
-  paintShore(context, row(2), art.shore, seeded(art.seed + 1));
+  Array.from({ length: art.shore.parts }, (_, part) => paintShore(context, row(2 + part), shorePart(art.shore, part), seeded(art.seed + 1 + part)));
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;

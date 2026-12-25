@@ -6086,7 +6086,7 @@ export const FLOOR_KINDS = Object.freeze({
   gongDash: pattern({ stain: 0.2, layout: "run", size: Object.freeze([1.2, 0.4]), axis: "x", tones: tones([0xe4e4e1, 0.5], [0xd6d6d4, 0.38], [0x8c8d91, 0.12]), joint: Object.freeze({ color: 0x7f7e7c, width: 0.008 }) }),
   lawnPave: pattern({ stain: 0.35, layout: "run", size: Object.freeze([0.24, 0.12]), axis: "x", tones: tones([0xa8948a, 0.5], [0x957f76, 0.3], [0xb8a59b, 0.2]), joint: Object.freeze({ color: 0x5a4d47, width: 0.013 }), band: Object.freeze({ every: 5.6, width: 0.5, color: 0xd6cbbb, axes: Object.freeze([1, 0]) }) }),
   pathPlain: pattern({ stain: 0.3, layout: "run", size: Object.freeze([0.4, 0.2]), axis: "x", tones: tones([0xd0cbc0, 0.55], [0xc2bcb0, 0.45]) }),
-  roseHerring: pattern({ stain: 0.3, layout: "herring", size: Object.freeze([0.26, 0.13]), tones: tones([0xe0d3c6, 0.5], [0xcfc2b5, 0.3], [0xece1d5, 0.2]), joint: Object.freeze({ color: 0x8a8077, width: 0.011, sharp: 0.4 }) }),
+  roseHerring: pattern({ stain: 0.3, layout: "herring", size: Object.freeze([0.3, 0.15]), tones: tones([0xf0d8c0, 0.5], [0xdcc3aa, 0.3], [0xfae6d0, 0.2]), joint: Object.freeze({ color: 0x8a7a6b, width: 0.012, sharp: 0.4 }) }),
   westHerring: pattern({ stain: 0.35, layout: "herring", size: Object.freeze([0.24, 0.12]), tones: tones([0xbbabaa, 0.5], [0xa89998, 0.3], [0xcabcba, 0.2]), joint: Object.freeze({ color: 0x7b7172, width: 0.011, sharp: 0.4 }) }),
   westDark: pattern({ stain: 0.3, layout: "run", size: Object.freeze([0.24, 0.12]), axis: "x", tones: tones([0x7d7375, 0.5], [0x6e6466, 0.3], [0x8c8283, 0.2]), joint: Object.freeze({ color: 0x554d50, width: 0.01, sharp: 0.4 }) }),
   hostelWalk: pattern({ stain: 0.35, layout: "herring", size: Object.freeze([0.24, 0.12]), tones: tones([0xb58f84, 0.5], [0xa27d73, 0.3], [0xc5a095, 0.2]), joint: Object.freeze({ color: 0x755f58, width: 0.01, sharp: 0.5 }) }),
@@ -6877,7 +6877,7 @@ const xuesiRing = (...points) => Object.freeze(points.map((point) => Object.free
 const XUESI_WING = Object.freeze([
   Object.freeze({ name: "學思樓南翼一", ring: xuesiRing([-258.0, -74.2], [-257.7, -57.4], [-238.4, -57.3], [-239.1, -74.6]) }),
   Object.freeze({ name: "學思樓南翼二", ring: xuesiRing([-257.7, -57.4], [-257.4, -50.3], [-238.8, -50.7], [-238.9, -52.8], [-236.0, -53.0], [-236.0, -57.4]) }),
-  Object.freeze({ name: "學思樓南翼三", ring: xuesiRing([-257.4, -50.3], [-257.5, -39.7], [-235.6, -40.3], [-235.9, -49.5], [-236.0, -49.6], [-236.0, -53.0], [-238.9, -52.8], [-238.8, -50.7]) }),
+  Object.freeze({ name: "學思樓南翼三", ring: xuesiRing([-257.4, -50.3], [-257.5, -39.7], [-255.6, -39.75], [-255.6, -44.5], [-250.8, -44.5], [-250.8, -39.9], [-235.6, -40.3], [-235.9, -49.5], [-236.0, -49.6], [-236.0, -53.0], [-238.9, -52.8], [-238.8, -50.7]) }),
 ]);
 const XUESI_BAR = xuesiRing([-200.7, -95.6], [-262.8, -94.4], [-262.1, -74.2], [-258.2, -74.3], [-247.3, -73.2], [-225.3, -73.9], [-218.1, -74.3], [-200.8, -74.8], [-200.8, -78.7], [-200.9, -87.8]);
 const WENHWA = Object.freeze({ northName: "文華創意中心北段", north: 0xcfd0cb, south: 0xb9bab5 });
@@ -8162,13 +8162,13 @@ import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOO
 import { BAKED_SHADE } from "./bakedShadeConfig.js";
 import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_INSTANCE_SECTORS, HILL_LOT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { C13_TREE_SKIP, FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
-import { ASPHALT_WEAR, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
+import { ASPHALT_WEAR, ROAD_CALM, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
 import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js";
 import { STREET_JUNCTIONS } from "./roadScanConfig.js";
 import { ROW_GONE } from "./meilunshanRow.js";
 import { SHRINE, SHRINE_LOOKS } from "./meilunshanShrine.js";
 import { SHRINE_LEAF_WALLS, SHRINE_STEP_PATH } from "./meilunshanShrineWoods.js";
-import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
+import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
 import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES, ROADSIDE } from "./meilunshanRoadside.js";
 
 const FENGCHIA_GRASS_TINT = 0xbdb98a;
@@ -8801,7 +8801,7 @@ export const CITIES = Object.freeze({
     start: Object.freeze([58.5, 84.4, -56.6]),
     tourRoute: "assets/city/meilunshan/tour.json",
     backdrop: null,
-    terrain: "assets/city/meilunshan/terrain",
+    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE,
     ground: MEILUNSHAN_GROUND,
     statue: STATUE,
     forest: FOREST,
@@ -8816,6 +8816,7 @@ export const CITIES = Object.freeze({
     roadTracks: true,
     hillAsphalt: HILL_ASPHALT,
     roadJunctions: ROAD_JUNCTIONS,
+    roadCalm: ROAD_CALM,
     roadJunctionPatch: JUNCTION_PATCH,
     roadAprons: ROAD_APRONS,
     manholeShare: 0.3,

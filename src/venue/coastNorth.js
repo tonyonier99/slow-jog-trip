@@ -13,12 +13,11 @@ const EDGE = 1.2;
 function floorPieces(face, spec, level, seed) {
   const count = Math.max(1, Math.floor((face.length - EDGE) / spec.every));
   const step = face.length / count;
-  const y = [level + 0.95, level + 2.45];
-  if (LOW) return [face.pane("glassHotelDark", [EDGE, face.length - EDGE], y, 0.03)];
+  const y = [level + 0.95, level + 0.95 + (spec.tall ?? 1.5)];
+  if (LOW && !spec.inside) return [face.pane("glassHotelDark", [EDGE, face.length - EDGE], y, 0.03)];
   const windows = Array.from({ length: count }, (_, index) => (index + 0.5) * step).flatMap((at, index) => [
-    face.pane(GLASS[Math.floor(hash(seed + index, 67) * GLASS.length)], around(at, spec.wide), y, 0.04),
+    face.pane(spec.inside ?? GLASS[Math.floor(hash(seed + index, 67) * GLASS.length)], around(at, spec.wide), y, 0.04),
     face.pane("cnShade", around(at, spec.wide + 0.2), [y[0] - 0.14, y[0]], 0.12),
-    ...(spec.panel ? [face.pane(spec.panel, around(at, spec.wide), [y[0] - 0.8, y[0] - 0.14], 0.05)] : []),
   ]);
   return [...windows, ...(spec.bands ? [face.pane("cnShade", [0, face.length], [level - 0.1, level + 0.1], 0.03)] : [])];
 }

@@ -30,11 +30,12 @@ function postSolids() {
 }
 
 export function sciAlleySite() {
-  const { bed: [west, north, east, south], hedges, view } = SCI_ALLEY;
+  const { bed: [west, north, east, south], hedges, view, southWall } = SCI_ALLEY;
   return Object.freeze({
     view,
     stepPads: list(lobbyPads()),
     solids: list([box([west, east], [north, south]), ...postSolids()]),
+    edgeStops: list([southWall]),
     hedges: list(hedges.map((hedge) => ({ ...hedge, scale: 1, lift: 0 }))),
   });
 }

@@ -14,14 +14,15 @@ export const backPoint = (x, z) => f([round(ORIGIN[0] + ALONG[0] * x - ALONG[1] 
 const line = (...points) => f(points.map(([x, z]) => backPoint(x, z)));
 
 export const XINYI_COLORS = f({
-  xyStone: 0xd3d2c0,
+  xyStone: 0xdad1b2,
   xyStoneShade: 0xb0ae9f,
   xyGroove: 0x6c6a62,
   xyGrey: 0xc6cacb,
   xyGreyShade: 0xa3a8a9,
   xyMoss: 0x7d8078,
-  xyBeam: 0xd0cfbf,
-  xySlab: 0xdddccd,
+  xyBeam: 0xe2e0d4,
+  xySlab: 0xe4e4dc,
+  xyBronze: 0x6a6456,
   xySash: 0xd2d0c6,
   xyVoid: 0x262726,
   xyBoard: 0xd9dbd8,
@@ -46,7 +47,7 @@ export const STRIPES = f({ pitch: 0.33, groove: 0.016, proud: 0.004, tone: span(
 export const PANES = f({ dark: list("glassHotelDark", "glassHotelDark", "glassHotel"), bar: 0.065, proud: 0.03, salt: 29 });
 
 export const TOWER = f({
-  x: span(6.15, 13.95),
+  x: span(0.2, 7.4),
   z: span(-5.6, 3),
   top: 17.95,
   roof: 17.2,
@@ -54,7 +55,7 @@ export const TOWER = f({
   recess: 0.42,
   reveal: 0.14,
   bands: spans([4.64, 7.65], [9.15, 11.05], [12.6, 13.95], [15.55, 17.95]),
-  holes: spans([6.7, 9.45], [10.1, 12.75]),
+  holes: spans([0.75, 3.35], [3.9, 6.45]),
   floors: list(
     f({ y: span(13.95, 15.55), pier: 0.47, window: span(14.0, 14.62), kind: "glass" }),
     f({ y: span(11.05, 12.6), pier: 0.44, window: span(11.1, 11.68), kind: "board" }),
@@ -67,40 +68,41 @@ export const TOWER = f({
   bars: f({ every: 0.13, width: 0.045, rails: 0.05 }),
   sidePanes: f({ from: 1, wallFrom: 13.6, windows: spans([14.4, 15.4]), width: 1.4 }),
   pipes: list(
-    f({ from: list(13.75, 0, -5.68), to: list(13.75, 6.9, -5.68), size: 0.13 }),
-    f({ from: list(13.3, 0.9, -5.68), to: list(13.3, 5.0, -5.68), size: 0.08 }),
-    f({ from: list(6.2, 2.36, -5.66), to: list(14.2, 2.36, -5.66), size: 0.1 }),
-    f({ from: list(9.72, 2.7, -5.5), to: list(13.3, 2.7, -5.5), size: 0.06 }),
-    f({ from: list(9.72, 1.0, -5.5), to: list(9.72, 2.7, -5.5), size: 0.06 }),
-    f({ from: list(13.95, 0, -5.45), to: list(13.95, 13.4, -5.45), size: 0.11 }),
+    f({ from: list(7.2, 0, -5.68), to: list(7.2, 6.9, -5.68), size: 0.13 }),
+    f({ from: list(6.75, 0.9, -5.68), to: list(6.75, 5.0, -5.68), size: 0.08 }),
+    f({ from: list(-0.35, 2.36, -5.66), to: list(7.65, 2.36, -5.66), size: 0.1 }),
+    f({ from: list(3.17, 2.7, -5.5), to: list(6.75, 2.7, -5.5), size: 0.06 }),
+    f({ from: list(3.17, 1.0, -5.5), to: list(3.17, 2.7, -5.5), size: 0.06 }),
+    f({ from: list(7.4, 0, -5.45), to: list(7.4, 13.4, -5.45), size: 0.11 }),
   ),
-  wires: list(f({ from: list(13.6, 5.6, -5.9), to: list(2, 8.6, -5.9) }), f({ from: list(13.6, 6.1, -5.9), to: list(2, 6.4, -5.9) })),
+  wires: list(f({ from: list(7.05, 5.6, -5.9), to: list(-4.55, 8.6, -5.9) }), f({ from: list(7.05, 6.1, -5.9), to: list(-4.55, 6.4, -5.9) })),
 });
 
 export const WING = f({
-  x: span(13.95, 56.55),
+  x: span(7.4, 56.55),
   z: span(-4.2, 0.6),
-  top: 15.1,
-  roof: 14.42,
-  first: 17.2,
-  bay: 4,
-  pier: f({ width: 0.62, out: 0.5, top: 13.1 }),
-  mid: 0.32,
-  inset: 0.1,
+  top: 16.2,
+  roof: 15.5,
+  first: 8.92,
+  bay: 3.34,
+  pier: f({ width: 0.56, out: 0.5, top: 14.7 }),
+  mid: 0.36,
+  inset: 0.16,
   reveal: 0.46,
   floors: list(
-    f({ sill: 3.25, shade: 4.84, head: 5.73, foot: 2.4 }),
-    f({ sill: 6.9, shade: 8.45, head: 9.4, foot: 6.28 }),
-    f({ sill: 10.55, shade: 12.1, head: 13.05, foot: 9.95 }),
+    f({ sill: 4.5, shade: 5.88, head: 6.6, foot: 3.9, cap: 7.35 }),
+    f({ sill: 8.2, shade: 9.58, head: 10.3, foot: 7.62, cap: 11.05 }),
+    f({ sill: 11.9, shade: 13.28, head: 14, foot: 11.32, cap: 14.7 }),
   ),
-  ground: f({ sill: 0.35, shade: null, head: 1.5, foot: 0 }),
-  shade: f({ thick: 0.2, out: 0.95, under: 0.42 }),
-  beams: list(f({ y: span(5.73, 6.28), out: 0.62 }), f({ y: span(9.4, 9.95), out: 0.62 }), f({ y: span(13.05, 15.1), out: 0.66 })),
-  canopy: f({ y: span(1.95, 2.4), out: 0.75 }),
-  lintel: span(1.5, 1.95),
-  gutter: f({ y: 2.52, size: 0.12 }),
-  rail: f({ y: 0.92, size: 0.05 }),
-  units: f({ size: list(0.9, 0.66, 0.34), fan: 0.25, slats: 4, slat: 0.022, at: 0.6, ground: 0.42, rows: list(f({ y: 1.28, out: 0.08 }), f({ y: 2.5, out: 0.8 }), f({ y: 6.3, out: 0.66 }), f({ y: 9.97, out: 0.66 })), bare: list([6, 1], [7, 1], [9, 1], [7, 2], [2, 0], [9, 0], [10, 0]) }),
+  ground: f({ sill: 1.05, shade: null, head: 3.3, foot: 0, cap: 3.6 }),
+  shade: f({ thick: 0.14, out: 0.42, under: 0.42, lintel: 0.4 }),
+  beams: list(f({ y: span(7.35, 7.62), out: 0.72 }), f({ y: span(11.05, 11.32), out: 0.72 }), f({ y: span(14.7, 16.2), out: 0.95 })),
+  canopy: f({ y: span(3.6, 3.9), out: 0.72 }),
+  gutter: f({ y: 3.98, size: 0.14 }),
+  rail: f({ y: 2.28, size: 0.06 }),
+  sash: f({ material: "xyBronze", split: 0.66 }),
+  grille: f({ y: span(1.05, 2.05), every: 0.3, size: 0.02, out: 0.06 }),
+  units: f({ size: list(0.92, 0.74, 0.36), fan: 0.27, slats: 4, slat: 0.022, at: 0.64, ground: 0.06, rows: list(f({ y: 2.1, out: 0.52 }), f({ y: 4.22, out: 0.3 }), f({ y: 7.74, out: 0.3 }), f({ y: 11.5, out: 0.3 })), bare: list([9, 1], [9, 2], [12, 2], [2, 2], [3, 1], [3, 2], [3, 0], [1, 0]) }),
 });
 
 export const LIBRARY = f({
@@ -151,7 +153,7 @@ export const XINYI_RING = line([0, 4.6], [0, 8.71], [55.4, 8.52], [56.55, 0], [6
 
 const tree = (x, z, kit, scale, dim, squash = null) => f({ at: backPoint(x, z), kit, scale, dim, free: true, ...(squash ? { squash } : {}) });
 export const XINYI_TREES = list(
-  tree(17.6, -9.2, "round", 1.62, 0.42),
+  tree(18.1, -10.9, "spread", 1.15, 0.5),
   tree(27.8, -9.4, "spread", 1.2, 0.45),
   tree(33.5, -8.9, "canopy", 1.3, 0.45),
   tree(39.6, -9.3, "spread", 0.78, 0.6),

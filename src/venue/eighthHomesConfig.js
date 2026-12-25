@@ -1,4 +1,3 @@
-import { EIGHTH_SCHOOL_COLORS } from "./eighthSchoolConfig.js";
 
 const f = Object.freeze;
 const span = (from, to) => f([from, to]);
@@ -7,23 +6,23 @@ const shift = (holes, by) => holes.map(([a, b]) => span(a + by, b + by));
 
 export const EIGHTH_TILES = list("hospTile", "hospBrick", "hospPale", "flatTile", "flatBrick", "flatShade");
 export const EIGHTH_COLORS = f({
-  ...EIGHTH_SCHOOL_COLORS,
-  hospTile: 0x92828a, hospBrick: 0x965848, hospPale: 0xaaa09f, hospMaroon: 0x4b1f26, hospPane: 0x35262b,
+  hospTile: 0x8a7c88, hospBrick: 0x895747, hospPale: 0xaaa09f, hospMaroon: 0x4b1f26, hospPane: 0x35262b,
   flatTile: 0xa8a7a6, flatBrick: 0x5e2c1c, flatShade: 0x453f3a, flatRib: 0x716b61, flatShutter: 0x717478,
   flatPane: 0x2b2d2e, flatPaneBlue: 0x3a4347, flatCurtain: 0x7d7a72, coolCase: 0xb4b2aa, coolDark: 0x55575a,
   lowStone: 0xcdb987,
   bikeWhite: 0xd8d8d4, bikeRed: 0xb05a48, bikeBox: 0xa9834e, bikeTyre: 0x26272a, grilleRim: 0x6b5a4c, doorCream: 0xcfc9b0,
 });
 
-const FLOOR = 3.4;
-const FLOORS = 8;
-const WINDOW = f({ low: 3.1, high: 4.6 });
+const FLOOR = 4.65;
+const FLOORS = 6;
+const WINDOW = f({ low: 3.15, high: 4.8 });
+const BRICK = f({ under: 0.93, over: 0.5 });
 const BAY = f({ pitch: 10.6, count: 4, wide: span(-4.6, -1.2), small: span(-7.3, -5.4), shaft: span(-10.1, -8.3) });
 const TOWER = f({ front: 48.4, back: 1.6, corner: 49.8, end: 53.4, depth: 15, notch: span(9.5, 4.4), top: 28.8 });
 const bays = Array.from({ length: BAY.count }, (_, index) => TOWER.front - index * BAY.pitch);
 const FRONT_HOLES = [...bays.flatMap((at) => shift([BAY.wide, BAY.small], at)), span(1.4, 4.8)];
 const LEVELS = Array.from({ length: FLOORS }, (_, index) => span(WINDOW.low + index * FLOOR, WINDOW.high + index * FLOOR));
-const BANDS = f([["hospPale", 0, WINDOW.low - 0.2], ...LEVELS.flatMap(([low], level) => [["hospTile", low - 0.2, low + 1.9], ["hospPale", low + 1.9, level === FLOORS - 1 ? TOWER.top : low + FLOOR - 0.2]])]);
+const BANDS = f([["hospTile", 0, LEVELS[1][0] - BRICK.under], ...LEVELS.slice(1).flatMap(([low, high], index) => [["hospBrick", low - BRICK.under, high + BRICK.over], ["hospTile", high + BRICK.over, index === FLOORS - 2 ? TOWER.top : low + FLOOR - BRICK.under]])]);
 const lengthOf = (from, to) => Math.hypot(to[0] - from[0], to[1] - from[1]);
 const evenHoles = (length, every, wide) => Array.from({ length: Math.floor(length / every) }, (_, index) => { const at = (length - Math.floor(length / every) * every) / 2 + every * (index + 0.5); return span(at - wide / 2, at + wide / 2); });
 
@@ -39,7 +38,7 @@ export const EIGHTH_TOWER = f({
   walls: f(EDGES.flatMap(([from, to], index) => banded(from, to, HOLES[index]))),
   hut: f({ x: span(22, 32), z: span(5, 11), high: 2.6 }),
   shafts: f(bays.map((at) => span(at + BAY.shaft[0], at + BAY.shaft[1])).filter(([from]) => from > 0)),
-  shaft: f({ out: 0.55, y: list(span(0.4, 4.2), span(5, 8.6), span(9.4, 12.9)), cap: f({ out: 0.7, high: 0.35 }) }),
+  shaft: f({ out: 0.55, y: list(span(2.9, 7.3), span(7.6, 10.8), span(11.1, 14.3), span(15.4, 18.9)), cap: f({ out: 0.7, high: 0.35 }) }),
 });
 
 const FLAT = f({ length: 31.2, depth: 12, soffit: 3.55, top: 14.8, recess: 3.8, pitch: 1.65, window: 1.38 });
@@ -82,24 +81,19 @@ export const EIGHTH_TOWER_SOLIDS = list(RING);
 const post = (x) => f([[x - 0.25, 0], [x + 0.25, 0], [x + 0.25, 0.5], [x - 0.25, 0.5]].map((spot) => f(spot)));
 export const EIGHTH_FLATS_SOLIDS = list(f([[OPEN, FLAT.recess], [FLAT.length, FLAT.recess], [FLAT.length, FLAT.depth], [OPEN, FLAT.depth]].map((spot) => f(spot))), f([[11, 0.45], [13.95, 0.45], [13.95, FLAT.recess], [11, FLAT.recess]].map((spot) => f(spot))), ...EIGHTH_FLATS.columns.xs.map(post));
 
-const LOW = f({ near: 29.21, far: 65.96, face: 3.1, farFace: 3.35, back: 15.15, top: 6.2 });
-const lowWindows = [4.4, 6.5, 8.6, 10.7, 12.8, 16.3, 18.4, 20.5, 23.8, 25.9, 31, 33.1].map((at) => span(at, at + 1.35));
+const LOW = f({ near: 30.6, far: 65.96, face: 3.1, farFace: 3.35, back: 15.15, top: 6.2 });
 export const EIGHTH_LOW = f({
   ring: list(span(LOW.back, LOW.near), span(LOW.back, LOW.far), span(LOW.farFace, LOW.far), span(LOW.face, LOW.near)),
   top: LOW.top, roof: LOW.top - 0.5, tile: "laneTile",
   hut: f({ x: span(9, 12), z: span(44, 48), high: 1.6 }),
   walls: list(
-    plainWall("laneTile", [LOW.farFace, LOW.far], [LOW.face, LOW.near], [0, LOW.top], [f({ y: span(1.25, 3.1), holes: f(lowWindows), deep: 0.18 })]),
     plainWall("laneTile", [LOW.back, LOW.far], [LOW.farFace, LOW.far], [0, LOW.top], [f({ y: span(1.25, 3.1), holes: f(evenHoles(11.8, 3, 1.35)), deep: 0.18 })]),
     plainWall("laneTile", [LOW.back, LOW.near], [LOW.back, LOW.far], [0, LOW.top]),
   ),
 });
 export const EIGHTH_ARCADE = f({
-  fascia: f({ x: span(1.15, 3.4), y: span(4.05, 6.25), z: span(29.3, 67) }),
+  fascia: f({ x: span(1.15, 3.4), y: span(4.05, 6.25), z: span(30.7, 67) }),
   posts: f({ x: span(1.35, 2.2), half: 0.55, zs: f([39, 46.2, 53.4, 60.2, 65.6]), top: 4.05, base: 0.95, proud: 0.12 }),
-  door: f({ z: 36.8, wide: 1.5, high: 2.5, awning: f({ out: 0.9, y: span(2.6, 3.3), wide: 2.4 }) }),
-  tall: f({ band: f({ out: 0.55, y: span(4.9, 5.7) }), beam: f({ out: 0.35, y: span(3.7, 4.9) }), zs: f([1.6, 7, 12.6, 18.2, 23.4, 28.4]), out: 0.75, half: 0.6, top: 3.8 }),
-  front: f([span(0, 0), span(0.64, 20.09), span(LOW.face, LOW.near)]),
 });
 const ringOf = ([x0, x1], [z0, z1]) => f([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((spot) => f(spot)));
 export const EIGHTH_LOW_SOLIDS = f(EIGHTH_ARCADE.posts.zs.map((z) => ringOf(EIGHTH_ARCADE.posts.x, [z - EIGHTH_ARCADE.posts.half, z + EIGHTH_ARCADE.posts.half])));

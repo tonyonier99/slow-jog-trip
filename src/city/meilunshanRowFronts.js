@@ -34,5 +34,15 @@ export const YARD_FRONT = list(
   ...LAUNDRY.map(([u, wide, tall, color]) => block("paint", [wide, tall, 0.05], [u, 2.03 - tall / 2, -0.8], color)),
 );
 
-const plank = (u, v, size, color) => ({ at: Object.freeze([u, v]), size: Object.freeze(size), color, skin: "plank" });
-export const WRECK_JUNK = list(plank(0.2, 0.15, [1.9, 0.08, 0.14], 0x9a8f80), plank(0.55, 0.3, [0.14, 0.1, 2.1], 0x6f5a48), plank(0.75, 0.55, [1.5, 0.12, 0.2], 0xb9b4a6), plank(0.35, 0.7, [0.18, 0.16, 1.7], 0x7a3038), plank(0.6, 0.12, [1.1, 0.5, 0.06], 0xd5d6d2));
+const plank = (u, v, size, color, tilt) => ({ at: Object.freeze([u, v]), size: Object.freeze(size), color, skin: "plank", ...(tilt === undefined ? {} : { tilt }) });
+const WRECK_POLES = [
+  plank(0.7, 0.1, [0.05, 1.0, 0.06], 0xcfcabb, 1.0),
+  plank(0.8, 0.05, [0.06, 1.2, 0.05], 0x8c3a3a, -1.1),
+  plank(0.87, 0.12, [0.05, 0.9, 0.07], 0xd8d4c8, 1.2),
+  plank(0.95, 0.06, [0.05, 1.1, 0.05], 0x77685a, -0.8),
+  plank(1.0, 0.1, [0.06, 0.8, 0.05], 0x8c3a3a, 0.9),
+  plank(0.78, 0.16, [0.7, 0.4, 0.04], 0xdad9d2, 1.15),
+  plank(0.93, 0.18, [0.55, 0.35, 0.04], 0xb9c2c4, -1.0),
+  plank(0.85, 0.02, [1.0, 0.05, 0.08], 0xb9b4a6, 0.2),
+];
+export const WRECK_JUNK = list(plank(0.2, 0.15, [1.9, 0.08, 0.14], 0x9a8f80), plank(0.55, 0.3, [0.14, 0.1, 2.1], 0x6f5a48), plank(0.75, 0.55, [1.5, 0.12, 0.2], 0xb9b4a6), plank(0.35, 0.7, [0.18, 0.16, 1.7], 0x7a3038), plank(0.6, 0.12, [1.1, 0.5, 0.06], 0xd5d6d2), ...WRECK_POLES);

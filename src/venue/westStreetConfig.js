@@ -117,11 +117,11 @@ export const WEST_STREET_SOLIDS = Object.freeze([
 
 const tree = (x, z, kit, scale, dim, squash = 1) => Object.freeze({ free: true, at: at(x, z), kit, scale, squash, dim });
 const ARAUCARIA_HIGH = 15;
-const CONIFER_PAIR = Object.freeze([[1, 0.68], [0.91, 0.62]]);
-const conifer = (z, high, dim, planted = {}) => CONIFER_PAIR.map(([share, squash]) => Object.freeze({ ...tree(-264.4, z, "araucaria", (high * share) / ARAUCARIA_HIGH, dim, squash), ...planted }));
+const CONIFER_PAIR = Object.freeze([[1, 0.68, "araucaria", ARAUCARIA_HIGH], [0.8, 0.5, "juniper", 5]]);
+const conifer = (z, high, dim, planted = {}) => CONIFER_PAIR.map(([share, squash, kit, tall]) => Object.freeze({ ...tree(-264.4, z, kit, (high * share) / tall, dim, squash), ...planted }));
 const PLANTED = Object.freeze({ boxed: true });
 export const WEST_TREES = Object.freeze([
-  ...conifer(123.2, 23, 0.3), ...conifer(131.2, 18.2, 0.3), ...conifer(138.7, 15.4, 0.32, PLANTED), ...conifer(143, 16.2, 0.28, PLANTED), ...conifer(164.4, 16.8, 0.3), ...conifer(168.4, 13.5, 0.32),
+  ...conifer(123.2, 23, 0.3), ...conifer(131.2, 18.2, 0.3), ...conifer(138.7, 15.4, 0.32, PLANTED), ...conifer(143, 16.2, 0.28, PLANTED), ...conifer(164.4, 16.8, 0.3),
   tree(-249, 228.6, "banyan", 1.6, 0.42),
   tree(-251.5, 223.4, "round", 2.0, 0.42, 1.2),
   tree(-243.6, 232.2, "banyan", 1.6, 0.42),

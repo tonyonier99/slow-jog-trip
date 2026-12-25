@@ -110,7 +110,9 @@ export const MINWU_BEDS = f({
 const run = (cards, tint) => ([from, to, t, width, height]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift: 0 }), scale: 1, lift: 0, tint, cards, out: f([-0.6187, 0.7857]) });
 const weeds = run("dryWeed", 0xc2ab62);
 const WEEDS = [[[20, 43, 7.1, 0.7, 0.35]], [[53, 74, 7.3, 0.8, 0.32]], [[79, 104, 7.3, 0.9, 0.3]]];
-export const MINWU_GREENS = f(FULL ? WEEDS.map((group) => f({ view: 40, hedges: f(group.map(weeds)) })).concat(COAST_NORTH_GREENS) : COAST_NORTH_GREENS);
+const FENCE_WEEDS = [[27, 33.5, -15.75, 0.5, 0.42], [35, 44.6, -15.75, 0.5, 0.5], [55.6, 58.2, -15.6, 0.7, 0.75], [73.4, 76.2, -15.6, 0.7, 0.8], [91.5, 95, -15.7, 0.6, 0.55]];
+const fenceWeed = ([from, to, t, width, height]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift: 0 }), scale: 1, lift: 0, tint: 0x4f6b2c, cards: "coastShrub", out: f([0.6187, -0.7857]) });
+export const MINWU_GREENS = f(FULL ? [f({ view: 60, hedges: f(FENCE_WEEDS.map(fenceWeed)) }), ...WEEDS.map((group) => f({ view: 40, hedges: f(group.map(weeds)) }))].concat(COAST_NORTH_GREENS) : COAST_NORTH_GREENS);
 
 const PALMS = [[94.4, 16], [86.4, 16], [79.7, 16], [58.4, 16.4], [51.6, 16.2], [44.4, 12.6], [25.7, 15]];
 export const MINWU_PALMS = f(PALMS.map(([s, t]) => f({ from: minwuPoint(s, t), to: minwuPoint(s + 0.1, t), count: 1, scale: 1.3, fullOnly: false, style: "date" })));

@@ -1,15 +1,41 @@
 import { box } from "../city/landmarkParts.js";
 import { HALF, INNER_TOP, L, M, PLAZA_TOP } from "./mosGateKit.js";
+import { slab, tileFloor, tileRiser } from "./mosParts.js";
 
 function innerSteps() {
   const { count, rise, run, front, back } = M.inner;
   const steps = Array.from({ length: count }, (_, step) => box(L.step, [M.gap, PLAZA_TOP + rise * (step + 1), run], [0, 0, front - run * (step + 0.5)]));
-  const noses = Array.from({ length: count }, (_, step) => box(L.joint, [M.gap, 0.05, 0.02], [0, PLAZA_TOP + rise * (step + 1) - 0.06, front - run * step + 0.005]));
   const inside = front - run * count;
   return [
     ...steps,
-    ...noses,
     box(L.step, [M.gap, INNER_TOP, inside - back], [0, 0, (inside + back) / 2]),
+  ];
+}
+
+function innerTiles() {
+  const { count, rise, run, front, back, band, skin } = M.inner;
+  const x = [-HALF, HALF];
+  const treads = Array.from({ length: count }, (_, step) => ({ z: front - run * step, y: PLAZA_TOP + rise * (step + 1) }));
+  return [
+    ...treads.flatMap(({ z, y }) => [
+      tileFloor(M.plaza.look, x, [z - run, z - band], y + skin),
+      tileFloor(L.inlay, x, [z - band, z + skin], y + skin),
+      tileRiser(M.steps.riser, x, [y - rise, y], z + skin),
+    ]),
+    tileFloor(M.plaza.look, x, [back, front - run * count], INNER_TOP + skin),
+  ];
+}
+
+function guardWindow() {
+  const { z, y, frame, sill, out } = M.guard;
+  const face = HALF - M.sides.wall;
+  const [low, high] = y.map((value) => INNER_TOP + value);
+  const mid = (z[0] + z[1]) / 2;
+  return [
+    slab(L.hole, [face - out / 2, face], [low, high], z),
+    ...[z[0], mid, z[1]].map((at) => slab(L.white, [face - out, face], [low, high], [at - frame / 2, at + frame / 2])),
+    slab(L.white, [face - out, face], [high, high + frame], [z[0] - frame / 2, z[1] + frame / 2]),
+    slab(L.concrete, [face - sill, face], [low - frame, low], [z[0] - frame, z[1] + frame]),
   ];
 }
 
@@ -39,5 +65,5 @@ function slats() {
 }
 
 export function innerPieces() {
-  return [...innerSteps(), ...shutter(), ...sideFaces(), ...slats()];
+  return [...innerSteps(), ...innerTiles(), ...guardWindow(), ...shutter(), ...sideFaces(), ...slats()];
 }

@@ -5,6 +5,7 @@ import { MINWU_GREENS } from "./minwuStreetConfig.js";
 import { CORNER_YARD_GREENS } from "./cornerYardConfig.js";
 import { SEVENTH_GREENS, SEVENTH_LOW_HEDGE } from "./seventhStreetConfig.js";
 import { DORM_GREENS } from "./dormHouseConfig.js";
+import { EIGHTH_IVY } from "./eighthIvyConfig.js";
 import { SIXTH_GREENS } from "./sixthStreetConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -61,4 +62,5 @@ export const MEILUN_CAMPUS_SITES = list(
   ...SEVENTH_GREENS,
   ...SEVENTH_LOW_HEDGE,
   ...CORNER_YARD_GREENS,
+  ...EIGHTH_IVY,
 );

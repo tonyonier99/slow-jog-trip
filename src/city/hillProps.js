@@ -77,7 +77,7 @@ function mirrorParts(mirror, look, colors) {
   mirror.faces.forEach((facing) => {
     const centre = offsetAlong(mirror.at, facing, arm);
     pieces.push(painted(placed(new THREE.BoxGeometry(look.post.radius, look.post.radius, arm), offsetAlong(mirror.at, facing, arm / 2), top, facing), colors.pole));
-    pieces.push(painted(placed(new THREE.CylinderGeometry(mirror.radius + rim, mirror.radius + rim, depth, sides).rotateX(Math.PI / 2), centre, top, facing), colors.mirrorRim));
+    pieces.push(painted(placed(new THREE.CylinderGeometry(mirror.radius + rim, mirror.radius + rim, depth, sides).rotateX(Math.PI / 2), centre, top, facing), mirror.back ?? colors.mirrorRim));
     pieces.push(painted(placed(mirrorFace(mirror.radius, look), centre, top, facing), colors.mirror));
   });
   return pieces;

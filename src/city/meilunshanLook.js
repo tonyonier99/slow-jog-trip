@@ -14,6 +14,7 @@ const WEDGE_TIP = Object.freeze({
   arc: line([93.96, 51.85], [94.65, 52.01], [95.23, 52.41], [95.62, 53.01], [95.75, 53.7], [95.62, 54.39], [95.23, 54.99], [94.71, 55.36]),
   ends: Object.freeze([Object.freeze({ at: point(95.75, 53.7), flat: 4, reach: 12, rise: 1.5, inset: 0.45 })]),
 });
+const TIP_SKIRT = Object.freeze({ path: line([92.0, 51.76], ...WEDGE_TIP.arc, [93.4, 55.99]), side: 1, step: 0.5, taper: point(2.4, 3.2), out: 0.45, rise: 0.24, tone: 0x9f9c93, sink: 0.25, profile: Object.freeze([point(0, 1), point(0.18, 0.86), point(0.45, 0.62), point(0.78, 0.5), point(1, 0)]) });
 const TIP_BARE = Object.freeze([0, 1, 2, 3, 4]);
 const MURAL_FROM = point(39.5, 90.83);
 const XINXING_SMOOTH = Object.freeze({ window: 10, from: 60, ramp: 8 });
@@ -98,6 +99,7 @@ export const MOSAIC_WALL = Object.freeze({
   tiles: Object.freeze({ broken: 0.045, square: 0.1 }),
   grout: 0.012,
   coping: 0.12,
+  skirts: Object.freeze([TIP_SKIRT]),
   colors: Object.freeze({
     white: 0xdedbd2,
     ink: 0x2a2b2d,

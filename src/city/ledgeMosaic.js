@@ -120,12 +120,30 @@ function artTone(A, sink, row, period, gain = 1) {
     tone = art * ${f(gain)} * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
 }
 
+function shoreTone(A, sink, row) {
+  const { length, parts, pad, gain } = A.shore;
+  const span = length / parts;
+  return `
+    float seen = clamp( ( vMosaic.y - ${f(sink)} ) / max( vMosaic.z - ${f(sink)}, 0.3 ), 0.004, 0.996 );
+    float part = min( floor( vMosaic.x / ${f(span)} ), ${f(parts - 1)} );
+    vec2 sheet = vec2( ( vMosaic.x - part * ${f(span)} + ${f(pad)} ) / ${f(span + pad * 2)}, ( ${f(A.rows - 1 - row)} - part + seen ) / ${f(A.rows)} );
+    vec2 flow = vec2( vMosaic.x / ${f(span + pad * 2)}, seen / ${f(A.rows)} );
+    vec3 art = textureGrad( wallArt, sheet, dFdx( flow ), dFdy( flow ) ).rgb;
+    vec2 shard = vMosaic.xy / ${f(A.shore.shards.size)};
+    float crisp = 1.0 - smoothstep( 0.3, 0.9, length( fwidth( shard ) ) );
+    float fleck = mosaicHash( floor( shard + 0.35 * mosaicNoise( shard * 0.7 ) ) );
+    art = mix( art * ( 1.0 + ( fleck - 0.5 ) * ${f(A.shore.shards.depth)} * crisp ), ${rgb(A.shore.ground)}, step( ${f(1 - A.shore.shards.pale)}, fleck ) * crisp * ${f(A.shore.shards.mix)} );
+    float blotch = mosaicNoise( vMosaic.xy / ${f(A.shore.shards.blotch)} ) * 0.6 + mosaicNoise( vMosaic.xy / ${f(A.shore.shards.blotch * 0.4)} + 9.0 ) * 0.4;
+    art = mix( art, ${rgb(A.shore.ground)}, ${f(A.shore.shards.wash)} * smoothstep( 0.35, 0.75, blotch ) * smoothstep( 0.12, 0.3, dot( art, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );
+    tone = art * ${f(gain)} * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
+}
+
 const artStyles = (K, sink) =>
   K.art
     ? `
   else if ( style == 8 ) { ${artTone(K.art, sink, 1, K.art.nameLength, K.art.nameplate.gain)} }
   else if ( style == 9 ) { ${artTone(K.art, sink, 0, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)};${K.art.mural.grout ? ` groutTone = ${rgb(K.art.mural.grout.color)}; groutMix = ${f(K.art.mural.grout.mix)};` : ""} }
-  else if ( style == 10 ) { ${artTone(K.art, sink, 2, K.art.shore.length, K.art.shore.gain)}
+  else if ( style == 10 ) { ${shoreTone(K.art, sink, 2)}
     square = ${f(K.art.shore.tiles.share)} * ( 1.0 - smoothstep( ${f(K.art.shore.tiles.below[0])}, ${f(K.art.shore.tiles.below[1])}, dot( art, vec3( 0.2126, 0.7152, 0.0722 ) ) ) ); tileSize = ${f(K.art.shore.tiles.size)}; }`
     : "";
 
@@ -159,7 +177,8 @@ function agedTone(A, sink) {
     float fromTop = vMosaic.z - vMosaic.y;
     float jointAt = abs( mod( vMosaic.x + ${f(J.every / 2)}, ${f(J.every)} ) - ${f(J.every / 2)} );
     float joint = ( 1.0 - smoothstep( ${f(J.width * 0.5)}, ${f(J.width)}, jointAt ) ) * ( 1.0 - plain );
-    float jointRun = ( 1.0 - smoothstep( 0.0, ${f(J.runWidth)}, jointAt ) ) * exp( -max( fromTop, 0.0 ) / ${f(J.runReach)} ) * ( 1.0 - plain );
+    joint *= 1.0 - ${f(J.artFade)} * step( 9.5, vMosaic.w );
+    float jointRun = ( 1.0 - smoothstep( 0.0, ${f(J.runWidth)}, jointAt ) ) * exp( -max( fromTop, 0.0 ) / ${f(J.runReach)} ) * ( 1.0 - plain ) * ( 1.0 - ${f(J.artFade)} * step( 9.5, vMosaic.w ) );
     tone *= 1.0 - ${f(J.depth)} * joint - ${f(J.runDepth)} * jointRun * mosaicNoise( vec2( vMosaic.x * 9.0, vMosaic.y * 0.8 ) );
     hwRelief -= joint * ${f(J.relief)};
     float chipNoise = mosaicNoise( vMosaic.xy * ${f(E.scale)} ) * 0.65 + mosaicNoise( vMosaic.xy * ${f(E.scale * 3.7)} + 4.0 ) * 0.35;

@@ -1,3 +1,451 @@
+import * as THREE from "three";
+import { storeyLift } from "./storeyLift.js";
+import { CITY } from "./cityConfig.js";
+import { pondRingsOf } from "./pondConfig.js";
+import { distanceToSegment, insideRing, openRing, ringArea, segmentsOf } from "./planMath.js";
+
+const TAU = Math.PI * 2;
+const half = (value) => THREE.DataUtils.toHalfFloat(value);
+const glsl = (value) => value.toFixed(4);
+const glslColor = (hex) => new THREE.Color(hex).toArray().map(glsl).join(", ");
+
+export const MIRROR_VERTEX = Object.freeze({ head: "varying vec3 vMirrorWorld;", body: "vMirrorWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;" });
+
+export const mirrorHead = () => `varying vec3 vMirrorWorld;
+uniform sampler2D uMirrorSky;
+uniform sampler2D uMirrorShore;
+uniform vec4 uMirrorFrame;
+uniform vec2 uMirrorCentre;
+float mirrorHard = 0.0;
+float mirrorHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float mirrorNoise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 blend = smoothstep(0.0, 1.0, fract(p));
+  return mix(mix(mirrorHash(cell), mirrorHash(cell + vec2(1.0, 0.0)), blend.x), mix(mirrorHash(cell + vec2(0.0, 1.0)), mirrorHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
+}`;
+
+const softShallow = (soft) => (soft ? `
+  float softNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.g);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(soft.color)}), softNear * ${glsl(soft.share)});` : "");
+const hardTint = (hard) => (hard ? `
+  mirrorHard = mirrorShoreAt.b;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(hard.color)}), mirrorHard * ${glsl(hard.share)});` : "");
+export const mirrorShallow = ({ shore }) => `{
+  vec4 mirrorShoreAt = texture2D(uMirrorShore, (vMirrorWorld.xz - uMirrorFrame.xy) / uMirrorFrame.zw);
+  float shoreNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.r);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(shore.color)}), shoreNear * ${glsl(shore.share)});${softShallow(shore.soft)}${hardTint(shore.hard)}
+}`;
+const hardSky = (hard) => (hard ? `\n  reflectedLight.indirectSpecular *= mix(1.0, ${glsl(hard.sky)}, mirrorHard);` : "");
+
+const hitOf = (t, h, soft) => `step(0.01, ${h}) * (1.0 - smoothstep(-${glsl(soft)}, ${glsl(soft)}, mirrorSlope - (${h} - vMirrorWorld.y) / max(${t} - mirrorShift, 1.0)))`;
+
+const rippleLine = ([dx, dz, frequency, speed, height]) => `mirrorRipple += vec2(${glsl(dx)}, ${glsl(dz)}) * ${glsl(height)} * cos(dot(vec2(${glsl(dx)}, ${glsl(dz)}), vMirrorWorld.xz) * ${glsl(frequency)} + uWaterTime * ${glsl(speed)});`;
+
+const tapLine = (index, { taps, spread }) => `mirrorTap(mirrorBase + ${glsl(taps > 1 ? (index / (taps - 1) - 0.5) * 2 * spread : 0)}, mirrorRay, mirrorCover, mirrorSum);`;
+
+const tapFunction = ({ soft, tree, window, farShade }, storey) => `void mirrorTap(float mirrorU, vec3 mirrorRay, inout float mirrorCover, inout vec3 mirrorSum) {
+  float mirrorAz = (mirrorU - 0.5) * ${glsl(TAU)};
+  vec4 mirrorLayers = texture2D(uMirrorSky, vec2(mirrorU, 0.25));
+  vec3 mirrorFar = texture2D(uMirrorSky, vec2(mirrorU, 0.75)).rgb * ${glsl(farShade)};
+  float mirrorShift = dot(vMirrorWorld.xz - uMirrorCentre, vec2(cos(mirrorAz), sin(mirrorAz)));
+  float mirrorSlope = mirrorRay.y / max(length(mirrorRay.xz), 0.0001);
+  float nearHit = ${hitOf("mirrorLayers.x", "mirrorLayers.y", soft)};
+  float farHit = ${hitOf("mirrorLayers.z", "mirrorLayers.w", soft)};
+  float mirrorFloor = fract(((mirrorLayers.w - vMirrorWorld.y) - mirrorSlope * max(mirrorLayers.z - mirrorShift, 1.0)) / ${glsl(storey)});
+  vec3 mirrorColor = mix(mirrorFar * mix(1.0, ${glsl(window.shade)}, step(${glsl(window.from)}, mirrorFloor)), vec3(${glslColor(tree)}), nearHit);
+  float mirrorHit = max(nearHit, farHit);
+  mirrorCover += mirrorHit;
+  mirrorSum += mirrorColor * mirrorHit;
+}`;
+
+export const mirrorTapHead = (mirror, storey) => tapFunction(mirror, storey);
+
+export const mirrorReflect = ({ light, share, calm, ripples, blur, skyPatch, shore }) => `{
+  vec3 mirrorView = normalize(vMirrorWorld - cameraPosition);
+  vec2 mirrorRipple = vec2(0.0);
+  ${ripples.map(rippleLine).join("\n  ")}
+  vec3 mirrorNormal = normalize(mix(vec3(0.0, 1.0, 0.0), inverseTransformDirection(normal, viewMatrix), ${glsl(calm)}) + vec3(mirrorRipple.x, 0.0, mirrorRipple.y));
+  vec3 mirrorRay = reflect(mirrorView, mirrorNormal);
+  float mirrorWobble = (mirrorNoise(vMirrorWorld.xz * ${glsl(blur.grain)} + vec2(uWaterTime * ${glsl(blur.drift)})) - 0.5) * ${glsl(blur.jitter)};
+  float mirrorBase = atan(mirrorRay.z, mirrorRay.x) / ${glsl(TAU)} + 0.5 + mirrorWobble;
+  float mirrorCover = 0.0;
+  vec3 mirrorSum = vec3(0.0);
+  ${Array.from({ length: blur.taps }, (_, index) => tapLine(index, blur)).join("\n  ")}
+  vec3 mirrorColor = mirrorSum / max(mirrorCover, 0.0001);
+  mirrorCover /= ${glsl(blur.taps)};
+  float mirrorFresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(-mirrorView, mirrorNormal), 0.0, 1.0), 5.0);
+  float mirrorPatch = mix(${glsl(1 - skyPatch.share)}, 1.0, mirrorNoise(vMirrorWorld.xz * ${glsl(skyPatch.scale)} + vec2(uWaterTime * ${glsl(skyPatch.drift)}, 0.0)));
+  vec3 mirrorSkyPart = reflectedLight.indirectSpecular * mirrorPatch * ${glsl(skyPatch.dim)};
+  reflectedLight.indirectSpecular = mix(mirrorSkyPart, mirrorColor * mirrorPatch * iblIrradiance * ${glsl(light)} * mirrorFresnel, mirrorCover * ${glsl(share)});${hardSky(shore.hard)}
+}`;
+
+function blankTexture(data, width, height, format) {
+  const texture = new THREE.DataTexture(data, width, height, format, data instanceof Uint16Array ? THREE.HalfFloatType : THREE.UnsignedByteType);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export function createMirrorUniforms(mirror) {
+  return {
+    uMirrorSky: { value: blankTexture(new Uint16Array(mirror.bins * 2 * 4), mirror.bins, 2, THREE.RGBAFormat) },
+    uMirrorShore: { value: blankTexture(new Uint8Array(4), 1, 1, THREE.RedFormat) },
+    uMirrorFrame: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uMirrorCentre: { value: new THREE.Vector2() },
+  };
+}
+
+function rayHit([cx, cz], [dx, dz], ring) {
+  return segmentsOf([...ring, ring[0]]).reduce((best, [[ax, az], [bx, bz]]) => {
+    const [ex, ez] = [bx - ax, bz - az];
+    const cross = dx * ez - dz * ex;
+    if (Math.abs(cross) < 1e-9) return best;
+    const t = ((ax - cx) * ez - (az - cz) * ex) / cross;
+    const s = ((ax - cx) * dz - (az - cz) * dx) / cross;
+    return t > 0 && s >= 0 && s <= 1 ? Math.min(best, t) : best;
+  }, Infinity);
+}
+
+function treeHit([cx, cz], [dx, dz], { x, z, radius }) {
+  const [rx, rz] = [x - cx, z - cz];
+  const along = rx * dx + rz * dz;
+  const side = Math.abs(rx * dz - rz * dx);
+  return along > 0 && side < radius ? along - Math.sqrt(radius * radius - side * side) : Infinity;
+}
+
+const higher = (best, t, h, color) => (t < Infinity && h / t > best.rise ? { t, h, rise: h / t, color } : best);
+const NONE = Object.freeze({ t: 0, h: 0, rise: 0, color: 0x000000 });
+
+function skylineTexture(texture, centre, solids, trees, { bins, reach }) {
+  const data = texture.image.data;
+  for (let bin = 0; bin < bins; bin += 1) {
+    const angle = ((bin + 0.5) / bins) * TAU - Math.PI;
+    const dir = [Math.cos(angle), Math.sin(angle)];
+    const near = trees.reduce((best, tree) => higher(best, treeHit(centre, dir, tree), tree.height, 0), NONE);
+    const far = solids.reduce((best, solid) => higher(best, Math.min(rayHit(centre, dir, solid.ring), reach), solid.height, solid.tone), NONE);
+    const color = new THREE.Color(far.color);
+    data.set([near.t, near.h, far.t, far.h].map(half), bin * 4);
+    data.set([color.r, color.g, color.b, 1].map(half), (bins + bin) * 4);
+  }
+  texture.needsUpdate = true;
+}
+
+const FULL = 255;
+const FORMATS = Object.freeze({ 1: THREE.RedFormat, 2: THREE.RGFormat, 4: THREE.RGBAFormat });
+const channelsOf = ({ soft, hard }) => (hard ? 4 : soft ? 2 : 1);
+
+function shoreTexel(x, z, { rings, edges }, { reach, soft, hard }, softs) {
+  const inside = rings.findIndex((ring) => insideRing(x, z, ring));
+  if (inside < 0) return null;
+  const gapTo = (segments) => segments.reduce((least, [a, b]) => Math.min(least, distanceToSegment(x, z, a, b)), Infinity);
+  const near = Math.round(Math.min(1, Math.min(...edges.map(gapTo)) / reach) * FULL);
+  if (!soft && !hard) return [near];
+  const softNear = soft && softs.includes(inside) ? Math.round(Math.min(1, gapTo(edges[inside]) / soft.reach) * FULL) : FULL;
+  if (!hard) return [near, softNear];
+  return [near, softNear, softs.includes(inside) ? 0 : FULL, FULL];
+}
+
+function shoreTexture(rings, shore, softs) {
+  const { cell } = shore;
+  const channels = channelsOf(shore);
+  const xs = rings.flat().map(([x]) => x);
+  const zs = rings.flat().map(([, z]) => z);
+  const [minX, minZ] = [Math.min(...xs) - cell, Math.min(...zs) - cell];
+  const [width, height] = [Math.ceil((Math.max(...xs) - minX) / cell) + 2, Math.ceil((Math.max(...zs) - minZ) / cell) + 2];
+  const data = new Uint8Array(width * height * channels);
+  const banks = { rings, edges: rings.map((ring) => segmentsOf([...ring, ring[0]])) };
+  for (let row = 0; row < height; row += 1) {
+    for (let col = 0; col < width; col += 1) {
+      const texel = shoreTexel(minX + (col + 0.5) * cell, minZ + (row + 0.5) * cell, banks, shore, softs);
+      if (texel) data.set(texel, (row * width + col) * channels);
+    }
+  }
+  return { texture: blankTexture(data, width, height, FORMATS[channels]), frame: [minX, minZ, width * cell, height * cell] };
+}
+
+const treeOf = (plants, fallback) => ({ x, z, scale = 1, look }) => {
+  const manifest = plants?.[look?.kit]?.manifest;
+  return { x, z, height: (manifest?.height ?? fallback.height) * scale, radius: (manifest ? manifest.reach * 0.5 : fallback.radius) * scale };
+};
+
+export function aimMirror(uniforms, mirror, { buildings, trees, plants }) {
+  const rings = pondRingsOf(CITY.venue).map(openRing);
+  if (rings.length === 0) return;
+  const main = rings.reduce((best, ring) => (Math.abs(ringArea(ring)) > Math.abs(ringArea(best)) ? ring : best));
+  const centre = [main.reduce((sum, [x]) => sum + x, 0) / main.length, main.reduce((sum, [, z]) => sum + z, 0) / main.length];
+  const close = ({ x, z }) => Math.hypot(x - centre[0], z - centre[1]) < mirror.reach;
+  const solids = buildings.map((building) => ({ ring: building.ring, height: storeyLift(building)(building.levels * CITY.levelHeight), tone: building.tone ?? mirror.wall }));
+  skylineTexture(uniforms.uMirrorSky.value, centre, solids, trees.filter(close).map(treeOf(plants, mirror.treeSize)), mirror);
+  const shore = shoreTexture(rings, mirror.shore, CITY.pondWater?.soft ?? []);
+  uniforms.uMirrorShore.value = shore.texture;
+  uniforms.uMirrorFrame.value.set(...shore.frame);
+  uniforms.uMirrorCentre.value.set(...centre);
+}
+import { CITY } from "./cityConfig.js";
+import { pondRingsOf } from "./pondConfig.js";
+
+const closed = (ring) => [...ring, ring[0]];
+
+export function withPondWater(plan) {
+  if (!CITY.pondWater) return plan;
+  const soft = CITY.pondWater.soft ?? [];
+  const ponds = pondRingsOf(CITY.venue).map((ring, index) => ({ kind: "water", name: `${CITY.pondWater.name}${index + 1}`, ring: closed(ring), ...(soft.includes(index) ? { soft: true } : {}) }));
+  return { ...plan, areas: [...plan.areas, ...ponds] };
+}
+import * as THREE from "three";
+import { extendShader, injectAfter } from "../shaderInject.js";
+import { tintedCopy } from "./paving.js";
+import { PROMENADE as P } from "./qijiaochuanBanks.js";
+
+const f = (value) => value.toFixed(4);
+const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
+const WHITE = 0xffffff;
+
+const WALK_HEAD = `
+attribute vec2 aWalk;
+attribute float aWalkEnd;
+varying vec2 vWalk;
+varying float vWalkEnd;
+`;
+
+const WALK_FRAGMENT_HEAD = `
+varying vec2 vWalk;
+varying float vWalkEnd;
+float walkHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float walkNoise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 blend = smoothstep(0.0, 1.0, fract(p));
+  return mix(mix(walkHash(cell), walkHash(cell + vec2(1.0, 0.0)), blend.x), mix(walkHash(cell + vec2(0.0, 1.0)), walkHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
+}
+`;
+
+const chevronPart = (motif, look) =>
+  motif?.kind === "chevron"
+    ? `
+  vec2 brickMid = (id + 0.5) * vec2(${f(look.brick[0])}, ${f(look.brick[1])});
+  float across = brickMid.y - ${f(P.walk.from)};
+  float width = vWalkEnd - ${f(P.walk.from)};
+  float fromEdge = min(across, width - across);
+  float stair = floor(abs(across - width * 0.5) / ${f(look.brick[1])}) * ${f(motif.slant)};
+  float band = abs(mod(brickMid.x + stair, ${f(motif.period)}) - ${f(motif.period / 2)});
+  float light = max(step(fromEdge, ${f(motif.edge)}), step(band, ${f(motif.band / 2)}));
+  tone = mix(tone, ${v3(motif.light)} * mix(0.94, 1.05, walkHash(id + 5.0)), light);`
+    : "";
+
+const panelPart = (motif) =>
+  motif?.kind === "panels"
+    ? `
+  float acrossAt = vWalk.y - ${f(P.walk.from)};
+  float widthAt = vWalkEnd - ${f(P.walk.from)};
+  float edgeBand = step(min(acrossAt, widthAt - acrossAt), ${f(motif.edge)});
+  vec2 fromCentre = vec2(mod(vWalk.x, ${f(motif.every)}) - ${f(motif.every / 2)}, vWalk.y - (${f(P.walk.from)} + vWalkEnd) * 0.5);
+  float square = step(max(abs(fromCentre.x), abs(fromCentre.y)), ${f(motif.panel / 2)});
+  float frame = square * (1.0 - step(max(abs(fromCentre.x), abs(fromCentre.y)), ${f(motif.panel / 2 - motif.border)}));
+  float diamond = step(abs(fromCentre.x) + abs(fromCentre.y), ${f(motif.panel * 0.42)});
+  tone = mix(tone, ${v3(motif.field)} * mix(0.9, 1.08, walkHash(floor(fromCentre * 6.0))), square);
+  tone = mix(tone, ${v3(motif.diamond)} * mix(0.9, 1.08, walkHash(floor(fromCentre * 5.0) + 3.0)), diamond * square);
+  tone = mix(tone, ${v3(motif.frameTone)}, frame);
+  vec2 stripeAt = vec2(mod(vWalk.x + ${f(motif.every / 2)}, ${f(motif.every)}) - ${f(motif.every / 2)}, fromCentre.y);
+  float stripes = step(abs(stripeAt.x), ${f(motif.stripes.span / 2)}) * step(abs(stripeAt.y), ${f(motif.stripes.length / 2)}) * step(fract(stripeAt.x / ${f(motif.stripes.pitch)}), ${f(motif.stripes.share)});
+  tone = mix(tone, ${v3(motif.stripes.tone)}, stripes * (1.0 - square));
+  tone = mix(tone, ${v3(motif.edgeTone)} * mix(0.88, 1.08, walkHash(floor(vWalk * 9.0))), edgeBand * (1.0 - square));`
+    : "";
+
+const mottlePart = (look) =>
+  look.mottle
+    ? `
+  float mottle = walkNoise(vWalk * ${f(look.mottle.scale)}) * 0.6 + walkNoise(vWalk * ${f(look.mottle.scale * 3.1)} + 7.0) * 0.4;
+  tone = mix(tone, ${v3(look.mottle.tone)}, smoothstep(0.45, 0.85, mottle) * ${f(look.mottle.share)});`
+    : "";
+
+const walkBody = (look) => `
+{
+  vec2 cellAt = vec2(vWalk.x / ${f(look.brick[0])}, vWalk.y / ${f(look.brick[1])});
+  cellAt.x += 0.5 * mod(floor(cellAt.y), 2.0);
+  vec2 inCell = fract(cellAt);
+  vec2 id = floor(cellAt);
+  float near = 1.0 - smoothstep(${f(P.pavingLook.fade[0])}, ${f(P.pavingLook.fade[1])}, length(vViewPosition));
+  vec3 tone = mix(${v3(look.tones[0])}, ${v3(look.tones[1])}, step(${f(look.dark)}, walkHash(id)));
+  tone *= mix(0.92, 1.06, walkHash(id + 11.0));
+  ${chevronPart(look.motif, look)}
+  ${panelPart(look.motif)}
+  ${mottlePart(look)}
+  float mortar = max(max(step(inCell.x, ${f(look.mortar)}), step(1.0 - ${f(look.mortar)}, inCell.x)), max(step(inCell.y, ${f(look.mortar)}), step(1.0 - ${f(look.mortar)}, inCell.y)));
+  vec3 far = mix(${v3(look.tones[0])}, ${v3(look.tones[1])}, 0.5);
+  diffuseColor.rgb *= mix(mix(far, tone, 0.5), tone, near) * ${f(P.pavingLook.gain)};
+  vec2 toEdge = min(inCell, 1.0 - inCell) * vec2(${f(look.brick[0])}, ${f(look.brick[1])});
+  float rim = 1.0 - smoothstep(0.0, ${f(P.pavingLook.bevel.width)}, min(toEdge.x, toEdge.y));
+  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.bevel.depth)} * rim * near;
+  float grime = smoothstep(0.35, 0.8, walkNoise(vWalk * ${f(P.pavingLook.grime.scale)}));
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${v3(P.pavingLook.grime.tone)} * 1.6, mortar * near * mix(0.4, 1.0, grime) * ${f(P.pavingLook.grime.share)});
+  float acrossMid = abs(vWalk.y - (${f(P.walk.from)} + vWalkEnd) * 0.5) / max(vWalkEnd - ${f(P.walk.from)}, 0.01);
+  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.scuff.depth)} * (1.0 - smoothstep(0.0, ${f(P.pavingLook.scuff.reach)}, acrossMid)) * walkNoise(vWalk * ${f(P.pavingLook.scuff.scale)} + 17.0);
+  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.mortarDepth)} * mortar * near;
+  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.stain.depth)} * smoothstep(0.6, 0.95, walkHash(floor(vWalk * ${f(P.pavingLook.stain.scale)})));
+}
+`;
+
+function pavingMaterial(concrete, id) {
+  const look = P.paving[id];
+  const base = tintedCopy(concrete, WHITE);
+  return extendShader(base, `promenade-walk-${id}`, (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", WALK_HEAD), "#include <begin_vertex>", "vWalk = aWalk;\nvWalkEnd = aWalkEnd;");
+    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", WALK_FRAGMENT_HEAD), "#include <color_fragment>", walkBody(look));
+  });
+}
+
+function barMaterial(id) {
+  const look = P.bars[id];
+  const base = new THREE.MeshStandardMaterial({ color: look.color, roughness: look.roughness, metalness: look.metalness, side: THREE.DoubleSide });
+  return extendShader(base, `promenade-bars-${id}`, (shader) => {
+    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", WALK_HEAD), "#include <begin_vertex>", "vWalk = aWalk;\nvWalkEnd = aWalkEnd;");
+    shader.fragmentShader = injectAfter(
+      injectAfter(shader.fragmentShader, "#include <common>", WALK_FRAGMENT_HEAD),
+      "#include <clipping_planes_fragment>",
+      `float barFade = smoothstep(${f(P.pavingLook.fade[0])}, ${f(P.pavingLook.fade[1] * 2)}, length(vViewPosition));
+if (fract(vWalk.x / ${f(look.spacing)}) > mix(${f(look.share)}, 0.6, barFade)) discard;`,
+    );
+  });
+}
+
+export function createPromenadeMaterials(concrete) {
+  const paving = Object.fromEntries(Object.keys(P.paving).map((id) => [id, pavingMaterial(concrete, id)]));
+  const bars = Object.fromEntries(Object.keys(P.bars).map((id) => [id, barMaterial(id)]));
+  return { paving, bars, list: [...Object.values(paving), ...Object.values(bars)] };
+}
+import { distanceToSegment } from "./planMath.js";
+import { PROMENADE as P } from "./qijiaochuanBanks.js";
+import { bankSide, styledReachOf } from "./riverReaches.js";
+import { WATERSIDE } from "./watersideConfig.js";
+
+const spot = (frame, s, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
+
+function frameOfBank(bank) {
+  const length = Math.hypot(bank.b[0] - bank.a[0], bank.b[1] - bank.a[1]);
+  return { frame: { origin: bank.a, along: [(bank.b[0] - bank.a[0]) / length, (bank.b[1] - bank.a[1]) / length], out: bank.out }, length };
+}
+
+function roadEdges(frame, length, probe) {
+  const s = length / 2;
+  let near = null;
+  for (let t = 0; t <= P.probeReach; t += P.probeStep) {
+    const onRoad = probe.onRoadSurface(...spot(frame, s, t)) && !probe.onDeck(...spot(frame, s, t));
+    if (onRoad && near === null) near = t;
+    if (!onRoad && near !== null) return { near, far: t };
+  }
+  return { near, far: null };
+}
+
+function walkEnd(style, near) {
+  const { width, fit } = style.walk;
+  if (!fit) return P.walk.from + width;
+  if (near === null || near < fit.min || near > fit.max) return P.walk.from + width;
+  return near;
+}
+
+function vergeOf(style, walkTo, near) {
+  if (!style.verge || near === null) return null;
+  const width = near - walkTo - P.roadCurb.width;
+  return width >= P.verge.least && width <= P.verge.most ? { from: walkTo, to: near - P.roadCurb.width } : null;
+}
+
+const nearGate = (gates, point) => gates.some(({ at, half }) => distanceToSegment(point[0], point[1], at, at) < half + WATERSIDE.rail.gateGap);
+
+const marksIn = (start, length, step) => {
+  const first = Math.ceil(start / step) * step;
+  return Array.from({ length: Math.max(0, Math.floor((start + length - first) / step) + 1) }, (_, index) => first + index * step - start).filter((s) => s >= 0 && s < length);
+};
+
+function walkOpen(frame, length, probe, inPit, walkTo) {
+  const mid = spot(frame, length / 2, (P.walk.from + walkTo) / 2);
+  return !probe.inBuilding(...mid) && !probe.onDeck(...mid) && !inPit(...mid);
+}
+
+function pieceOf(bank, reaches, context) {
+  const reach = styledReachOf(reaches, bank);
+  if (!reach || !bank.rail || bank.sea || bank.sand) return null;
+  const { frame, length } = frameOfBank(bank);
+  if (length === 0) return null;
+  const side = bankSide(reach, bank);
+  const style = P.styles[reach.style];
+  const railed = !nearGate(context.gates, spot(frame, length / 2, P.rail.back)) && !context.probe.inBuilding(...spot(frame, length / 2, P.rail.back));
+  const { near, far } = roadEdges(frame, length, context.probe);
+  const walkTo = walkEnd(style, near);
+  const walk = walkOpen(frame, length, context.probe, context.inPit, walkTo);
+  return { frame, length, start: bank.start, side, style, styleId: reach.style, brush: Boolean(reach.brush), railed, walk, walkTo, verge: walk ? vergeOf(style, walkTo, near) : null, near, edge: far };
+}
+
+function bollardsOf(piece, probe) {
+  if (!piece.style.bollards || piece.edge === null) return [];
+  const { size, step, gap, clearHouse } = P.bollard;
+  const t = piece.edge + gap + size[2] / 2;
+  return marksIn(piece.start, piece.length, step)
+    .map((s) => ({ s, t, at: spot(piece.frame, s + size[0] / 2, t) }))
+    .filter(({ at, s }) => !probe.inBuilding(...at) && !probe.onRoadSurface(...at) && !probe.inBuilding(...spot(piece.frame, s, t + clearHouse)));
+}
+
+function polesOf(piece, probe) {
+  if (piece.edge === null) return [];
+  const t = piece.edge + P.pole.gap;
+  return marksIn(piece.start, piece.length, P.pole.step)
+    .map((s) => ({ at: spot(piece.frame, s, t), index: Math.round((piece.start + s) / P.pole.step), out: piece.frame.out }))
+    .filter(({ at }) => !probe.inBuilding(...at) && !probe.onRoadSurface(...at));
+}
+
+function classicLampsOf(piece) {
+  if (piece.style.lamp !== "classic" || !piece.walk) return [];
+  const t = P.walk.from + P.classicLamp.back;
+  return marksIn(piece.start, piece.length, P.classicLamp.step).map((s) => ({ at: spot(piece.frame, s, t) }));
+}
+
+function armLampsOf(poles, piece) {
+  if (piece.style.lamp !== "arm") return [];
+  return poles.filter(({ index }) => index % P.pole.lampEvery === 0).map(({ at, out }) => ({ at, out, head: [at[0] - out[0] * P.armLamp.reach, at[1] - out[1] * P.armLamp.reach] }));
+}
+
+function obstaclesOf(bollards, poles, classic) {
+  return [
+    ...bollards.map(({ at }) => ({ x: at[0], z: at[1], radius: P.bollard.radius })),
+    ...poles.map(({ at }) => ({ x: at[0], z: at[1], radius: P.pole.radius })),
+    ...classic.map(({ at }) => ({ x: at[0], z: at[1], radius: P.classicLamp.radius })),
+  ];
+}
+
+function lampSpotsOf(arm, classic) {
+  const { drop, share } = P.lampLight;
+  return [...arm.map(({ head }) => ({ x: head[0], z: head[1], y: P.armLamp.height - drop, share })), ...classic.map(({ at }) => ({ x: at[0], z: at[1], y: P.classicLamp.height - drop, share }))];
+}
+
+function waysOf(pieces) {
+  const across = (piece) => (P.walk.from + piece.walkTo) / 2;
+  return pieces.filter((piece) => piece.walk && piece.length >= P.walkWay.minLength).map((piece) => ({ a: spot(piece.frame, 0, across(piece)), b: spot(piece.frame, piece.length, across(piece)), offset: 0 }));
+}
+
+export function planPromenade(waterside, probe, reaches) {
+  if (!reaches || reaches.length === 0) return null;
+  const context = { probe, gates: waterside.gates, inPit: waterside.inPit };
+  const pieces = waterside.banks.map((bank) => pieceOf(bank, reaches, context)).filter(Boolean);
+  if (pieces.length === 0) return null;
+  const bollards = pieces.flatMap((piece) => bollardsOf(piece, probe).map((item) => ({ ...item, piece })));
+  const poles = pieces.flatMap((piece) => polesOf(piece, probe).map((item) => ({ ...item, piece })));
+  const classic = pieces.flatMap(classicLampsOf);
+  const arm = pieces.flatMap((piece) => armLampsOf(poles.filter((pole) => pole.piece === piece), piece));
+  return { pieces, bollards, poles, classic, arm, obstacles: obstaclesOf(bollards, poles, classic), lamps: lampSpotsOf(arm, classic), ways: waysOf(pieces) };
+}
+
+export { spot as promenadeSpot };
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { smallerPath } from "../quality.js";
+
+const loader = new GLTFLoader();
+const asked = new Map();
+
+export function loadProp(path) {
+  if (!asked.has(path)) asked.set(path, loader.loadAsync(smallerPath(path, "props")));
+  return asked.get(path);
+}
 
 const SILVER = 0xb9bfc3;
 const BLACK = 0x2a2c2e;
@@ -563,7 +1011,7 @@ export const QIU_SKINS = list(
   f({ tones: list(C.north.panel, C.porch), lift: 1.5 }),
   skin([C.south.fin, C.south.wall], 0xe6dfd0, PLAIN, 1.25),
   skin([C.south.panel], 0xf2a27c, PLAIN, 1.45),
-  skin([C.end, C.endDark, C.eave], 0xc6b195, FORM, 0.85),
+  skin([C.end, C.endDark, C.eave], 0xdca867, FORM, 1.05),
 );
 
 const LONG = 62.9;
@@ -3746,7 +4194,7 @@ function widened(road, rules) {
   const rule = rules.find(({ start, next }) => near(road.line[0], start) && near(road.line[1], next));
   if (!rule) return [road];
   if (rule.skip) return [];
-  return [{ ...road, ...(rule.width ? { width: rule.width } : {}), ...(rule.laneWidth ? { laneWidth: rule.laneWidth } : {}), ...(rule.travel ? { travel: rule.travel } : {}), ...(rule.line ? { line: rule.line } : {}), ...(rule.noPaint ? { noPaint: true } : {}), ...(rule.laneShift ? { laneShift: rule.laneShift } : {}) }];
+  return [{ ...road, ...(rule.oneway ? { oneway: true, lanes: rule.lanes } : {}), ...(rule.width ? { width: rule.width } : {}), ...(rule.laneWidth ? { laneWidth: rule.laneWidth } : {}), ...(rule.travel ? { travel: rule.travel } : {}), ...(rule.line ? { line: rule.line } : {}), ...(rule.noPaint ? { noPaint: true } : {}), ...(rule.laneShift ? { laneShift: rule.laneShift } : {}) }];
 }
 
 export const withRoadWidths = (plan, rules) => (rules ? { ...plan, roads: plan.roads.flatMap((road) => widened(road, rules)) } : plan);
@@ -4869,7 +5317,7 @@ function shedRoof(item, frame, look, kit) {
   const angle = Math.atan(slope);
   const surface = (v) => item.low + v * slope + R.thick;
   const roof = kit.box("rust", [W + 2 * R.side, R.thick, (D + 2 * R.overhang) / Math.cos(angle)], [W / 2, (item.low + item.high) / 2 + R.thick / 2, D / 2], item.roof, -angle);
-  const junk = item.junk.map((thing) => kit.box(thing.skin ?? "paint", thing.size, [thing.at[0] * W, surface(thing.at[1] * D) + thing.size[1] / 2, thing.at[1] * D], thing.color, -angle));
+  const junk = item.junk.map((thing) => kit.box(thing.skin ?? "paint", thing.size, [thing.at[0] * W, surface(thing.at[1] * D) + thing.size[1] / 2, thing.at[1] * D], thing.color, thing.tilt ?? -angle));
   const tarps = item.tarps.map((tarp) => kit.box("paint", [tarp.width, tarp.drop, 0.02], [tarp.at * W, item.low - tarp.drop / 2 + 0.04, -R.overhang * 0.6], tarp.color, 0.12));
   return [roof, ...junk, ...tarps];
 }
@@ -5425,26 +5873,27 @@ export const SCI_ALLEY = Object.freeze({
     { kind: "alleyBrick", rect: rect(-58, 277, 9, 286.5) },
     { kind: "redPaver", rect: rect(-60.5, 278, -44.6, 299) },
     ...[-41.5, -29.6, -17].map((x) => ({ kind: "redPaver", rect: rect(x, 279.3, x + 1.1, 282.9) })),
-    { kind: "libLight", rect: rect(-50.8, 279.3, -0.2, 279.65) },
+    { kind: "libLight", rect: rect(-50.8, 279.75, -0.2, 280.05) },
     { kind: "planks", rect: rect(-44.4, 283.4, -29.2, 286.3) },
     { kind: "drainGrate", rect: rect(-44.4, 282.95, -8.3, 283.4) },
   ),
   lawns: list(
-    { name: "圖書館南側草帶", ring: ringOf(rect(-50.8, 277.3, -0.2, 279.3)) },
+    { name: "圖書館南側草帶", ring: ringOf(rect(-50.8, 277.3, -0.2, 279.75)) },
     { name: "科航玻璃塔前草地", ring: ringOf(rect(-38.2, 284.1, -35.8, 286.0)) },
     { name: "科航西端草地", ring: ringOf(rect(-43.6, 288.5, -40.2, 299)) },
   ),
   trees: list(
-    tree(-9.4, 278.3, "juniper", 2.5, { squash: 0.95 }), tree(-6.4, 278.2, "juniper", 2.7, { squash: 0.9 }), tree(-3.4, 278.3, "juniper", 2.2, { squash: 0.95 }),
-    tree(-31.6, 278.2, "canopy", 0.85, { dim: 0.4 }), tree(-36.2, 278.3, "canopy", 0.9, { dim: 0.4 }), tree(-41.0, 278.2, "canopy", 0.8, { dim: 0.4 }),
+    tree(-9.4, 278.7, "juniper", 2.5, { squash: 0.95 }), tree(-6.4, 278.7, "juniper", 2.7, { squash: 0.9 }), tree(-3.4, 278.7, "juniper", 2.2, { squash: 0.95 }),
+    tree(-31.6, 278.95, "canopy", 0.62, { dim: 0.32, squash: 0.85 }), tree(-36.2, 278.95, "canopy", 0.8, { dim: 0.32, squash: 0.8 }), tree(-41.0, 278.95, "canopy", 0.8, { dim: 0.4 }),
     tree(-64.6, 272.2, "juniper", 3.4, { squash: 1.05 }), tree(-68.8, 272.4, "juniper", 3.1, { squash: 1.05 }), tree(-117.0, 273.4, "juniper", 3.3, { squash: 1.05 }), tree(-123.2, 273.4, "juniper", 3.0, { squash: 1.05 }),
     tree(-112.3, 260.6, "canopy", 1.75, { dim: 0.4 }),
   ),
   treeSkip: list(...[[-121.8, 274.4], [-113.9, 274.3], [-74.3, 273.5]].map((spot) => ({ at: Object.freeze(spot), radius: 1 }))),
-  roadWidths: list({ start: at(-55.9, 282), next: at(8.6, 280.8), width: 4.2 }),
+  roadWidths: list({ start: at(-55.9, 282), next: at(8.6, 280.8), width: 3.2 }),
   hedges: list({ line: Object.freeze([at(-28.2, 285.1), at(-8.8, 285.1)]), box: Object.freeze({ width: 2.0, height: 0.75 }), tint: DARK }),
   walk: list(rect(-61.5, 288, -39.8, 301), rect(22.7, 288, 28.8, 301)),
   bed: BED,
+  southWall: Object.freeze([at(-51.2, 278.2), at(0.2, 277.9)]),
 });
 const pt = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
@@ -9397,6 +9846,8 @@ const LEAF_BY_CITY = Object.freeze({
   other: leafLook([1.3, 1.65, 1.15], 0, 1),
 });
 
+const IMPOSTOR_LIGHT = Object.freeze({ meilunshan: 0.42, meilun: 0.7 });
+
 export const PLANT_LOOK = Object.freeze({
   barkRoughness: 0.95,
   barkNormal: 1,
@@ -9418,7 +9869,7 @@ export const PLANT_LOOK = Object.freeze({
   impostorAlphaTest: 0.45,
   underside: 0.62,
   tintShare: 0.22,
-  impostorLight: 0.8,
+  impostorLight: IMPOSTOR_LIGHT[ACTIVE_CITY] ?? 0.8,
   decalLift: 0.02,
   decalOpacity: 0.75,
 });
@@ -10886,7 +11337,7 @@ export function nearVehicles(kit, list, kind, { range, castShadow, shadowReach }
 }
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
-import { paintShore } from "./wallShore.js";
+import { paintShore, shorePart } from "./wallShore.js";
 
 const TURN = Math.PI * 2;
 const css = (hex, alpha = 1) => `rgba(${(hex >> 16) & 255}, ${(hex >> 8) & 255}, ${hex & 255}, ${alpha})`;
@@ -11051,7 +11502,7 @@ export function wallArtTexture(art) {
   const row = (index) => ({ left: 0, top: height * index, width: canvas.width, height });
   paintMural(context, row(0), art.mural, seeded(art.seed));
   paintNameplate(context, row(1), art.nameplate, art.nameLength);
-  paintShore(context, row(2), art.shore, seeded(art.seed + 1));
+  Array.from({ length: art.shore.parts }, (_, part) => paintShore(context, row(2 + part), shorePart(art.shore, part), seeded(art.seed + 1 + part)));
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
@@ -11067,6 +11518,11 @@ const placer = (rect, look) => ({
   metre: rect.width / look.length,
   high: rect.height / look.wallHeight,
 });
+
+export function shorePart(look, part) {
+  const span = look.length / look.parts;
+  return { ...look, from: look.from - span * part + look.pad, length: span + look.pad * 2 };
+}
 
 function smooth(context, points) {
   points.slice(1).forEach((to, index) => {
@@ -11090,28 +11546,31 @@ function paintArea(context, f, { color, top, bottom }) {
   context.fill();
 }
 
+function wingLine(context, side, half, lift) {
+  context.moveTo(side * half * 0.06, 0);
+  context.bezierCurveTo(side * half * 0.16, -lift * 0.55, side * half * 0.3, -lift * 0.86, side * half * 0.46, -lift * 0.84);
+  context.bezierCurveTo(side * half * 0.66, -lift * 0.8, side * half * 0.86, -lift * 0.2, side * half, lift * 0.3);
+  context.bezierCurveTo(side * half * 0.8, -lift * 0.14, side * half * 0.66, -lift * 0.5, side * half * 0.48, -lift * 0.52);
+  context.bezierCurveTo(side * half * 0.34, -lift * 0.5, side * half * 0.22, -lift * 0.2, side * half * 0.12, lift * 0.14);
+  context.moveTo(side * half * 0.46, -lift * 0.84);
+  context.lineTo(side * half * 0.6, -lift * 0.42);
+}
+
 function paintGull(context, f, { at: [s, h], span, tilt }, ink) {
-  const half = (span / 2) * f.metre;
-  const lift = (span / 2) * f.high;
-  const wing = (side) => {
-    context.moveTo(0, 0);
-    context.bezierCurveTo(side * half * 0.22, -lift * 0.5, side * half * 0.55, -lift * 0.66, side * half, -lift * 0.3);
-    context.bezierCurveTo(side * half * 0.66, -lift * 0.34, side * half * 0.32, -lift * 0.12, side * half * 0.1, lift * 0.1);
-    [0.36, 0.54, 0.72].forEach((t) => {
-      context.moveTo(side * half * t, -lift * (0.42 + t * 0.1));
-      context.lineTo(side * half * (t + 0.08), -lift * (0.1 + t * 0.3));
-    });
-  };
+  const half = span / 2;
+  const lift = half * ink.rise;
   context.save();
   context.translate(f.toX(s), f.toY(h));
+  context.scale(f.metre, f.high);
   context.rotate(tilt);
-  context.strokeStyle = css(ink.color);
-  context.lineWidth = ink.width * f.high;
+  context.strokeStyle = css(ink.color, ink.alpha);
+  context.lineWidth = ink.width;
   context.beginPath();
-  wing(-1);
-  wing(1);
-  context.moveTo(-half * 0.1, lift * 0.1);
-  context.quadraticCurveTo(0, lift * 0.24, half * 0.22, lift * 0.1);
+  wingLine(context, -1, half, lift);
+  wingLine(context, 1, half, lift);
+  context.moveTo(-half * 0.12, lift * 0.14);
+  context.quadraticCurveTo(0, lift * 0.36, half * 0.3, lift * 0.1);
+  context.quadraticCurveTo(half * 0.1, -lift * 0.06, -half * 0.06, 0);
   context.stroke();
   context.restore();
 }
@@ -11430,22 +11889,22 @@ const POND_MIRROR = Object.freeze({
   soft: 0.05,
   blur: Object.freeze({ taps: 5, spread: 0.014, grain: 0.55, drift: 0.12, jitter: 0.02 }),
   skyPatch: Object.freeze({ dim: 0.3, share: 0.6, scale: 0.32, drift: 0.05 }),
-  calm: 0.35,
+  calm: 0.15,
   roughness: 0.16,
   ripples: Object.freeze([
-    Object.freeze([0.94, 0.34, 5.3, 1.7, 0.012]),
-    Object.freeze([-0.42, 0.91, 8.9, 2.3, 0.016]),
-    Object.freeze([0.21, -0.98, 13.7, 2.9, 0.02]),
-    Object.freeze([-0.83, -0.56, 19.1, 3.4, 0.018]),
-    Object.freeze([0.62, -0.78, 27.3, 4.1, 0.014]),
-    Object.freeze([-0.97, 0.24, 37.9, 4.9, 0.01]),
+    Object.freeze([0.94, 0.34, 5.3, 1.7, 0.006]),
+    Object.freeze([-0.42, 0.91, 8.9, 2.3, 0.008]),
+    Object.freeze([0.21, -0.98, 13.7, 2.9, 0.01]),
+    Object.freeze([-0.83, -0.56, 19.1, 3.4, 0.009]),
+    Object.freeze([0.62, -0.78, 27.3, 4.1, 0.007]),
+    Object.freeze([-0.97, 0.24, 37.9, 4.9, 0.005]),
   ]),
   window: Object.freeze({ from: 0.4, shade: 0.55 }),
   tree: 0x24341f,
   wall: 0xa29e94,
   farShade: 0.6,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
-  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 2.6, color: 0x56654a, share: 0.5 }), hard: Object.freeze({ color: 0x2e3a1c, share: 0.6, sky: 0.6 }) }),
+  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 2.6, color: 0x56654a, share: 0.5 }), hard: Object.freeze({ color: 0x12180a, share: 0.85, sky: 1.5 }) }),
 });
 
 const STYLES = Object.freeze({
@@ -11712,7 +12171,7 @@ export const XUESI_COLORS = f({
   parapet: 0x474a53, roof: 0x8b8982, soffit: 0xa9aaaa, recess: 0x4b4a48, shutter: 0x6b6a66, podium: 0x55534f,
   glass: list(0x7d888d, 0x9aa5a8, 0xb9c1c1, 0x626c70, 0xcdd1d0, 0x9c9482), northGlass: list(0x56626e, 0x6a7782, 0x848f97), skyGlass: list(0x7e95a6, 0x94a8b5, 0x6a8194),
   frame: 0x3a3f43, blade: 0x34373c, planter: 0x62676a, rail: 0x7d8388, steel: 0xa9b6c4, shaft: 0x3a3b41, slat: 0x54555b,
-  canopy: 0xd3e8df, canopyRib: 0x4c6d66, canopyEnd: 0x4a4447, cooler: 0xd9dad6, leaf: 0x4d6a35,
+  canopy: 0xd3e8df, canopyRib: 0x4c6d66, canopyEnd: 0x4a4447, cooler: 0xd9dad6, leaf: 0x4d6a35, tile: 0xe9e7e1, tileLine: 0xb9b7b1,
 });
 
 export const XUESI_HALL = f({
@@ -11770,6 +12229,7 @@ export const XUESI_HALL = f({
     x: pair(-257.6, -235.56), z: pair(-49.7, -39.55), top: 20.6, coping: f({ thick: 0.14, reach: 0.07 }),
     levels: count(3, 1), window: f({ y: pair(1.55, 2.95), pitch: 0.8, east: pair(-42.7, -39.55), south: list(pair(-238.6, -235.56), pair(-248.2, -243.4), pair(-257.0, -252.2)) }),
     lines: list(6.1, 11.2, 14.9), line: 0.035,
+    tiles: f({ thick: 0.15, every: 0.45, line: 0.03 }), bay: f({ x: pair(-255.5, -250.9), top: 3.4, back: -44.4 }),
     canopy: f({ y: 6.4, z: pair(-49.4, -39.4), reach: 1.75, thick: 0.05, ribs: 7, rib: f({ width: 0.09, drop: 0.16 }), beam: pair(6.32, 6.6) }),
   }),
   west: f({ x: -257.95, bars: list(f({ z: pair(-73.6, -58.2), levels: count(5, 1) }), f({ z: pair(-56.8, -50.4), levels: count(5, 1) }), f({ z: pair(-49.0, -40.4), levels: count(3, 1) })) }),
@@ -11940,17 +12400,36 @@ function railings() {
   );
 }
 
+function southBody() {
+  const { x, z, top, tiles, bay } = H.wingSouth;
+  const front = z[1] - tiles.thick;
+  const slices = (depth, color) => [
+    box(x, pair(bay.top, top), depth, color),
+    box(pair(x[0], bay.x[0]), pair(0, bay.top), depth, color),
+    box(pair(bay.x[1], x[1]), pair(0, bay.top), depth, color),
+  ];
+  return [...slices(pair(bay.back, front), C.wall), ...slices(pair(front, z[1]), C.tile), box(x, pair(0, top), pair(z[0], bay.back), C.wall)];
+}
+
+function tileLines(south) {
+  const { x, top, tiles, bay } = H.wingSouth;
+  const rows = Array.from({ length: Math.floor(top / tiles.every) }, (_, index) => tiles.every * (index + 1));
+  const at = (span, y) => pane(south, span, pair(y - tiles.line, y), 0.01, C.tileLine);
+  return rows.flatMap((y) => (y > bay.top ? [at(x, y)] : [at(pair(x[0], bay.x[0]), y), at(pair(bay.x[1], x[1]), y)]));
+}
+
 function southBlock() {
   const { x, z, top, coping, levels, window, lines, line } = H.wingSouth;
   const [east, south] = [faceOf("x", x[1], 1), faceOf("z", z[1], 1)];
   const rows = (level) => lifted(floorAt(level), window.y);
   const wide = ([a, b]) => pair(a - coping.reach, b + coping.reach);
   return {
-    boxes: [box(x, pair(0, top), z, C.wall), box(wide(x), pair(top, top + coping.thick), wide(z), C.coping)],
+    boxes: [...southBody(), box(wide(x), pair(top, top + coping.thick), wide(z), C.coping)],
     quads: [
       ...levels.flatMap((level) => glazing(east, window.east, rows(level), windowSpec(window.pitch, level, C.skyGlass))),
       ...levels.flatMap((level) => window.south.flatMap((span, index) => glazing(south, span, rows(level), windowSpec(window.pitch, level + index * 7, C.skyGlass)))),
       ...lines.map((y) => pane(east, z, pair(y, y + line), 0.01, C.joint)),
+      ...tileLines(south),
     ],
   };
 }
@@ -16862,727 +17341,4 @@ export function standing(scene, clip) {
   const sunk = ground - posed(scene, made(0), () => soleHeight(scene));
   const scale = scene.getObjectByName(hips).parent.getWorldScale(new THREE.Vector3()).x;
   return made(sunk / scale);
-}
-import * as THREE from "three";
-import { PEOPLE } from "../config.js";
-import { injectInstead } from "../shaderInject.js";
-import { masksOf } from "./cast.js";
-import { DOLL } from "./dollConfig.js";
-import { outfitOf } from "./outfit.js";
-import { pairedMap, pairSample, pairUniforms, readBoth } from "./tintPair.js";
-
-const { parts, maxShade, darkest } = PEOPLE.tint;
-const LUMA = Object.freeze([0.2126, 0.7152, 0.0722]);
-const MAP_ANCHOR = "#include <map_fragment>";
-const loader = new THREE.TextureLoader();
-
-export const tintMath = (wornColor, inside = "1.0") => `
-{
-  vec3 covered = ${wornColor};
-  diffuseColor.rgb *= mix( vec3( 1.0 ), tintSkin, ${inside} * ( 1.0 - max( covered.r, max( covered.g, covered.b ) ) ) );
-  vec3 worn = covered * tintOn;
-  float light = dot( diffuseColor.rgb, vec3( ${LUMA.join(", ")} ) );
-  vec3 shade = min( vec3( light ) / tintFrom, vec3( ${maxShade.toFixed(2)} ) );
-  diffuseColor.rgb = mix( diffuseColor.rgb, min( tintTo[ 0 ] * shade.r, vec3( 1.0 ) ), worn.r );
-  diffuseColor.rgb = mix( diffuseColor.rgb, min( tintTo[ 1 ] * shade.g, vec3( 1.0 ) ), worn.g );
-  diffuseColor.rgb = mix( diffuseColor.rgb, min( tintTo[ 2 ] * shade.b, vec3( 1.0 ) ), worn.b );
-}
-`;
-
-export const TINT_DECLARE = `
-uniform vec3 tintTo[${parts.length}];
-uniform vec3 tintFrom;
-uniform vec3 tintOn;
-uniform vec3 tintSkin;
-`;
-
-const APPLY = `${MAP_ANCHOR}\n${tintMath("texture2D( tintMask, vMapUv ).rgb")}`;
-
-function lightOf(hex) {
-  const color = new THREE.Color(hex);
-  return Math.max(darkest, color.r * LUMA[0] + color.g * LUMA[1] + color.b * LUMA[2]);
-}
-
-const masks = new Map();
-
-function sharedMask(file) {
-  if (!masks.has(file)) {
-    masks.set(file, loadMask(file).catch((error) => {
-      masks.delete(file);
-      throw error;
-    }));
-  }
-  return masks.get(file);
-}
-
-async function loadMask(file) {
-  const mask = await loader.loadAsync(PEOPLE.folder + file).catch(() => {
-    throw new Error(`換色遮罩載入失敗：${file}`);
-  });
-  mask.flipY = false;
-  mask.colorSpace = THREE.NoColorSpace;
-  return mask;
-}
-
-export async function loadMasks(entry) {
-  const pairs = await Promise.all(Object.entries(masksOf(entry)).map(async ([name, file]) => [name, await sharedMask(file)]));
-  return Object.freeze(Object.fromEntries(pairs));
-}
-
-export const wearable = (entry) => parts.filter((part) => Object.keys(masksOf(entry)).length > 0 && entry.tint?.[part]);
-
-export const isRecolored = (entry, colors) => Boolean(entry.skinShift) || wearable(entry).some((part) => colors?.[part]);
-
-export function tintUniforms(entry, colors) {
-  const changed = parts.map((part) => (entry.tint?.[part] && colors?.[part] ? 1 : 0));
-  return {
-    tintTo: { value: parts.map((part) => new THREE.Color(colors?.[part] ?? entry.tint?.[part] ?? 0xffffff)) },
-    tintFrom: { value: new THREE.Vector3(...parts.map((part) => lightOf(entry.tint?.[part] ?? 0xffffff))) },
-    tintOn: { value: new THREE.Vector3(...changed) },
-    tintSkin: { value: new THREE.Vector3(...(entry.skinShift ?? [1, 1, 1])) },
-  };
-}
-
-function tinted(source, mask, entry, colors) {
-  const material = source.clone();
-  const uniforms = { ...tintUniforms(entry, colors), tintMask: { value: mask } };
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    shader.fragmentShader = `uniform sampler2D tintMask;\n${TINT_DECLARE}` + injectInstead(shader.fragmentShader, MAP_ANCHOR, APPLY);
-  };
-  material.customProgramCacheKey = () => "people-tint";
-  material.userData = { ...material.userData, tinted: true };
-  return material;
-}
-
-function tintedPair(source, masks, low, entry, colors) {
-  const material = source.clone();
-  const uniforms = { ...tintUniforms(entry, colors), tintMask: { value: masks[source.name] }, ...pairUniforms(low, masks[DOLL.low]) };
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    readBoth(shader);
-    shader.fragmentShader = `uniform sampler2D tintMask;\n${TINT_DECLARE}` + injectInstead(shader.fragmentShader, MAP_ANCHOR, `${pairedMap()}\n${tintMath(`${pairSample("tintMask", "lowMask", "vMapUv")}.rgb`)}`);
-  };
-  material.customProgramCacheKey = () => "people-tint-pair";
-  material.userData = { ...material.userData, tinted: true };
-  return material;
-}
-
-export function dresserFor(character, colors) {
-  if (!isRecolored(character.entry, colors)) return null;
-  const { entry, masks } = character;
-  return ({ geometry, material }) => {
-    const low = outfitOf(geometry)?.find(({ name }) => name === DOLL.low);
-    if (low) return tintedPair(material, masks, low, entry, colors);
-    return masks[material.name] ? tinted(material, masks[material.name], entry, colors) : material;
-  };
-}
-
-export function randomWear(entry, random) {
-  const { colors, recolored } = PEOPLE.tint;
-  return Object.fromEntries(
-    wearable(entry)
-      .filter(() => random() < recolored)
-      .map((part) => [part, colors[part][Math.floor(random() * colors[part].length)]]),
-  );
-}
-import * as THREE from "three";
-import { injectAfter, injectInstead } from "../shaderInject.js";
-import { DOLL } from "./dollConfig.js";
-
-const LOW = "vWearLow";
-const BUMPS = "#include <normal_fragment_maps>";
-export const pairSample = (one, other, uv) => `mix( texture2D( ${one}, ${uv} ), texture2D( ${other}, ${uv} ), step( 0.5, ${LOW} ) )`;
-
-function withBoth(chunk, one, other, uv) {
-  const [first, ...rest] = THREE.ShaderChunk[chunk].split(`texture2D( ${one}, ${uv} )`);
-  if (rest.length === 0) throw new Error(`著色程式 ${chunk} 找不到 ${one}（three.js 版本可能改了名稱）`);
-  return [first, ...rest].join(pairSample(one, other, uv));
-}
-export const pairedMap = () => withBoth("map_fragment", "map", "lowMap", "vMapUv");
-
-export const pairUniforms = (low, mask) => ({ lowMap: { value: low.map }, lowBumps: { value: low.normalMap }, lowMask: { value: mask } });
-
-export function readBoth(shader) {
-  const vertex = injectAfter(shader.vertexShader, "#include <common>", `attribute float ${DOLL.lowMark};\nvarying float ${LOW};`);
-  shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", `${LOW} = ${DOLL.lowMark};`);
-  const head = `uniform sampler2D lowMap;\nuniform sampler2D lowBumps;\nuniform sampler2D lowMask;\nvarying float ${LOW};\n`;
-  shader.fragmentShader = head + injectInstead(shader.fragmentShader, BUMPS, withBoth("normal_fragment_maps", "normalMap", "lowBumps", "vNormalMapUv"));
-}
-import * as THREE from "three";
-import { PEOPLE, UPRIGHT } from "../config.js";
-
-const nameOf = (bone) => THREE.PropertyBinding.sanitizeNodeName(bone);
-const LEGS = Object.freeze(Object.values(PEOPLE.arm.suffix).map((suffix) => Object.freeze(["DEF-thigh", "DEF-shin", "DEF-foot", "DEF-toe"].map((bone) => nameOf(`${bone}${suffix}`)))));
-const hipsName = nameOf(PEOPLE.hips);
-const at = (bone) => bone.getWorldPosition(new THREE.Vector3());
-const turnOf = (bone) => bone.getWorldQuaternion(new THREE.Quaternion());
-
-function setWorldTurn(bone, turn) {
-  bone.quaternion.copy(turnOf(bone.parent).invert().multiply(turn));
-  bone.updateMatrixWorld(true);
-}
-
-function straighten([thigh, shin, foot]) {
-  const [hip, knee, ankle] = [thigh, shin, foot].map(at);
-  const [upper, lower] = [knee.clone().sub(hip), ankle.clone().sub(knee)];
-  const [a, b] = [upper.length(), lower.length()];
-  const bend = upper.angleTo(lower);
-  const wanted = Math.max(Math.min(bend, UPRIGHT.least), bend - UPRIGHT.less);
-  const axis = upper.clone().cross(lower).normalize();
-  const [upperTurn, lowerTurn, footTurn] = [thigh, shin, foot].map(turnOf);
-  const leanOf = (angle) => Math.atan2(b * Math.sin(angle), a + b * Math.cos(angle));
-  const open = leanOf(bend) - leanOf(wanted);
-  const upperBy = new THREE.Quaternion().setFromAxisAngle(axis, open);
-  const lowerBy = new THREE.Quaternion().setFromAxisAngle(axis, open - (bend - wanted));
-  setWorldTurn(thigh, upperBy.multiply(upperTurn));
-  setWorldTurn(shin, lowerBy.multiply(lowerTurn));
-  setWorldTurn(foot, footTurn);
-}
-
-const lowest = (legs) => Math.min(...legs.flatMap(([, , foot, toe]) => [at(toe).y, at(foot).y - UPRIGHT.ankle]));
-
-function frameAt(scene, legs, hips, bones) {
-  scene.updateMatrixWorld(true);
-  const before = lowest(legs);
-  legs.forEach(straighten);
-  const lift = before - lowest(legs);
-  return { turns: bones.map((bone) => bone.quaternion.toArray()), place: hips.position.toArray(), lift };
-}
-
-const smoothed = (values) => values.map((value, index) => (values.at(index - 1) + 2 * value + values[(index + 1) % values.length]) / 4);
-
-export function uprighted(scene, clip) {
-  const bone = (name) => scene.getObjectByName(name);
-  const legs = LEGS.map((names) => names.map(bone));
-  const hips = bone(hipsName);
-  const bones = legs.flatMap((leg) => leg.slice(0, 3));
-  const rest = [hips, ...bones].map((node) => [node, node.quaternion.clone(), node.position.clone()]);
-  const mixer = new THREE.AnimationMixer(scene);
-  const action = mixer.clipAction(clip).play();
-  const frames = Array.from({ length: UPRIGHT.frames }, (_, index) => {
-    action.time = (clip.duration * index) / UPRIGHT.frames;
-    mixer.update(0);
-    return frameAt(scene, legs, hips, bones);
-  });
-  const upward = 1 / hips.parent.getWorldScale(new THREE.Vector3()).y;
-  const up = new THREE.Vector3(0, upward, 0).applyQuaternion(turnOf(hips.parent).invert());
-  mixer.stopAllAction();
-  mixer.uncacheRoot(scene);
-  rest.forEach(([node, turn, place]) => { node.quaternion.copy(turn); node.position.copy(place); });
-  scene.updateMatrixWorld(true);
-  const times = Array.from({ length: UPRIGHT.frames + 1 }, (_, index) => (clip.duration * index) / UPRIGHT.frames);
-  const looped = (list) => [...list, list[0]].flat();
-  const lifts = smoothed(frames.map(({ lift }) => lift));
-  const places = frames.map(({ place }, index) => place.map((value, axis) => value + up.getComponent(axis) * lifts[index]));
-  const renewed = [
-    ...bones.map((node, index) => new THREE.QuaternionKeyframeTrack(`${node.name}.quaternion`, times, looped(frames.map(({ turns }) => turns[index])))),
-    new THREE.VectorKeyframeTrack(`${hipsName}.position`, times, looped(places)),
-  ];
-  const names = new Set(renewed.map(({ name }) => name));
-  return new THREE.AnimationClip(clip.name, clip.duration, [...clip.tracks.filter(({ name }) => !names.has(name)), ...renewed]);
-}
-import * as vision from "@mediapipe/tasks-vision";
-import { measureBody } from "./bodyMeasure.js";
-import { POSE } from "./config.js";
-import { bodyFrom, createPoseLandmarker } from "./landmarkers.js";
-
-export async function startCamera(video) {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: POSE.cameraWidth, height: POSE.cameraHeight, facingMode: "user" },
-    audio: false,
-  });
-  video.srcObject = stream;
-  await video.play();
-}
-
-export function watchFrames(video) {
-  if (!video.requestVideoFrameCallback) return () => true;
-  let fresh = false;
-  const onFrame = () => {
-    fresh = true;
-    video.requestVideoFrameCallback(onFrame);
-  };
-  video.requestVideoFrameCallback(onFrame);
-  return () => {
-    const arrived = fresh;
-    fresh = false;
-    return arrived;
-  };
-}
-
-export async function loadLandmarker() {
-  const fileset = await vision.FilesetResolver.forVisionTasks(POSE.wasmUrl);
-  return createPoseLandmarker(vision, fileset, POSE.modelUrl);
-}
-
-export function seenFrom(found) {
-  return found ? { points: found.points, world: found.world, body: measureBody(found.points, found.world) } : null;
-}
-
-export function readBody(landmarker, video, timeMs) {
-  return seenFrom(bodyFrom(landmarker.detectForVideo(video, timeMs)));
-}
-import { chosenHere } from "./qualityTiers.js";
-
-export * from "./qualityTiers.js";
-
-const CHOSEN = chosenHere();
-
-export const QUALITY = CHOSEN.tier;
-export const CRASHED_TIER = CHOSEN.crashed ?? null;
-export const QUALITY_SOURCE = CHOSEN.source;
-export const TOUCH_FIRST = CHOSEN.coarse;
-
-export const smallerPath = (path, kind, tier = QUALITY) => path.replace(/[^/]*$/, (name) => `${tier.smaller[kind]}${name}`);
-import { AUTO, QUALITY_TIERS } from "./qualityTiers.js";
-
-const AUTO_SOURCES = Object.freeze(["learned", "guess"]);
-const CHOICES = Object.freeze([Object.freeze({ id: AUTO, label: "自動" }), ...QUALITY_TIERS.map(({ tier, label }) => Object.freeze({ id: tier, label }))]);
-
-export const choiceOf = ({ source, tier }) => (AUTO_SOURCES.includes(source) ? AUTO : tier.tier);
-
-export function drawQualityChoices(container, picked, onPick) {
-  container.replaceChildren(
-    ...CHOICES.map(({ id, label }) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-      button.classList.toggle("selected", id === picked);
-      button.setAttribute("aria-pressed", String(id === picked));
-      button.addEventListener("click", () => onPick(id));
-      return button;
-    }),
-  );
-}
-import { LEARNING } from "./config.js";
-import { TIER_ORDER, tierBelow } from "./quality.js";
-
-const MS_PER_SECOND = 1000;
-
-function slowSteps({ fps, costMs }) {
-  const locked = costMs < (LEARNING.idleShare * MS_PER_SECOND) / fps;
-  if (locked || fps >= LEARNING.slowFps) return 0;
-  return fps < LEARNING.verySlowFps ? 2 : 1;
-}
-
-function roomFor(tier, { fps, workMs, costMs }) {
-  const limits = LEARNING.raise[tier];
-  return Boolean(limits) && fps >= limits.fps && workMs <= limits.workMs && costMs <= limits.costMs;
-}
-
-export function judgeTier({ tier, touch, seen, learned, nowMs }) {
-  const drop = tier === "eco" ? 0 : slowSteps(seen);
-  if (drop > 0) return Object.freeze({ tier: tierBelow(tier, drop), avoid: tier, until: nowMs + LEARNING.avoidMs });
-  const higher = TIER_ORDER[TIER_ORDER.indexOf(tier) + 1];
-  const avoided = learned.avoid !== null && nowMs < learned.until && TIER_ORDER.indexOf(higher) >= TIER_ORDER.indexOf(learned.avoid);
-  const allowed = higher && !avoided && !(higher === "max" && touch);
-  return Object.freeze({ ...learned, tier: allowed && roomFor(tier, seen) ? higher : tier });
-}
-
-export const strained = (tier, nowMs) => Object.freeze({ tier: tierBelow(tier, 1), avoid: tier, until: nowMs + LEARNING.avoidMs });
-import { openLoading } from "./boot/loadingScreen.js";
-import { showBackdrop } from "./boot/backdrop.js";
-import { keepChoice, QUALITY, QUALITY_KEY, QUALITY_SOURCE } from "./quality.js";
-import { choiceOf, drawQualityChoices } from "./qualityChoices.js";
-
-const STORAGE_TROUBLE = "這個瀏覽器不允許儲存設定，畫質沒辦法換";
-const byId = (id) => document.getElementById(id);
-
-function reload() {
-  const next = new URL(window.location.href);
-  next.searchParams.delete(QUALITY_KEY);
-  if (next.href === window.location.href) window.location.reload();
-  else window.location.assign(next);
-}
-
-export function createQualityPanel(report, city) {
-  const now = choiceOf({ source: QUALITY_SOURCE, tier: QUALITY });
-
-  function pick(id) {
-    drawQualityChoices(byId("quality-choices"), id, pick);
-    byId("start-button").hidden = id !== now;
-    byId("quality-apply-button").hidden = id === now;
-    byId("quality-apply-button").onclick = () => apply(id);
-  }
-
-  async function apply(id) {
-    if (!keepChoice(id)) return report(STORAGE_TROUBLE);
-    await showBackdrop(city);
-    openLoading(city).building(null);
-    return reload();
-  }
-
-  pick(now);
-}
-const LOW = Object.freeze({ id: "low", tier: "low", label: "流暢", pixelRatio: 1, minFrameMs: 0, samples: 0, occlusion: false, bloom: false, shadows: false, shadowMapSize: 1024, shadowRange: 70, sunAway: 1, crowd: 0.3, walkers: 1, blades: false, fingers: false, pose: "lite", far: Object.freeze({ people: 1, allSimple: false, plants: 1, blades: 1, clutter: 1 }), textures: Object.freeze({ folder: "512", compressed: true }), smaller: Object.freeze({ people: "512/", models: "512/", props: "512/", sky: "1k/", atlas: "" }) });
-const HIGH = Object.freeze({ id: "high", tier: "high", label: "精緻", pixelRatio: 1.25, minFrameMs: 0, samples: 4, occlusion: true, bloom: true, shadows: true, shadowMapSize: 2048, shadowRange: 70, sunAway: 1, crowd: 1, walkers: 1, blades: true, fingers: true, pose: "full", far: Object.freeze({ people: 1, allSimple: false, plants: 1, blades: 1, clutter: 1 }), textures: Object.freeze({ folder: "1k", compressed: false }), smaller: Object.freeze({ people: "", models: "", props: "1k/", sky: "", atlas: "" }) });
-
-const TIERS = Object.freeze({
-  eco: Object.freeze({ ...LOW, tier: "eco", label: "省電", pixelRatio: 0.8, minFrameMs: 29, crowd: 0.15, walkers: 0.5, far: Object.freeze({ ...LOW.far, allSimple: true, clutter: 0.6 }) }),
-  low: LOW,
-  high: HIGH,
-  max: Object.freeze({ ...HIGH, tier: "max", label: "極致", pixelRatio: 1.75, shadowMapSize: 4096, shadowRange: 110, sunAway: 3, far: Object.freeze({ people: 1.75, allSimple: false, plants: 1.6, blades: 1.7, clutter: 1.4 }) }),
-});
-
-const LEAN_SMALLER = Object.freeze({ ...LOW.smaller, atlas: "half/" });
-const LEAN = Object.freeze({
-  eco: Object.freeze({ lean: true }),
-  low: Object.freeze({ lean: true }),
-  high: Object.freeze({ lean: true, textures: LOW.textures, smaller: LEAN_SMALLER, shadowMapSize: 1536 }),
-  max: Object.freeze({ lean: true, textures: LOW.textures, smaller: Object.freeze({ ...LEAN_SMALLER, sky: "" }), pixelRatio: 1.5, shadowMapSize: 2048, shadowRange: 70, sunAway: 1 }),
-});
-
-export const QUALITY_KEY = "quality";
-export const LEARNED_KEY = "qualityLearned";
-export const RUNNING_KEY = "qualityRunning";
-export const AUTO = "auto";
-export const QUALITY_TIERS = Object.freeze(Object.values(TIERS));
-export const TIER_ORDER = Object.freeze(Object.keys(TIERS));
-
-const known = (value) => typeof value === "string" && Object.hasOwn(TIERS, value);
-
-export const tierBelow = (tier, steps = 1) => TIER_ORDER[Math.max(0, TIER_ORDER.indexOf(tier) - steps)];
-export const leanOf = (tier) => (Object.hasOwn(LEAN, tier.tier) ? Object.freeze({ ...tier, ...LEAN[tier.tier] }) : tier);
-
-function askedTier({ forced = null, saved = null, learned = null, coarse }) {
-  if (known(forced)) return { tier: TIERS[forced], source: "address" };
-  if (known(saved) && forced !== AUTO) return { tier: TIERS[saved], source: "manual" };
-  if (known(learned)) return { tier: TIERS[learned], source: "learned" };
-  return { tier: coarse ? TIERS.low : TIERS.high, source: "guess" };
-}
-
-export function chosenTier({ crashed = null, ...asked }) {
-  const chosen = askedTier(asked);
-  if (!known(crashed) || TIER_ORDER.indexOf(chosen.tier.tier) < TIER_ORDER.indexOf(crashed)) return chosen;
-  return { ...chosen, tier: TIERS[tierBelow(crashed)], crashed };
-}
-
-export const tierFor = (asked) => chosenTier(asked).tier;
-
-export const thinned = (items, share) => items.filter((_, index) => Math.floor((index + 1) * share) > Math.floor(index * share));
-
-function stored(key, box = "localStorage") {
-  try {
-    return window[box].getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-export function learnedFrom(text) {
-  try {
-    const { tier = null, avoid = null, until = 0 } = JSON.parse(text) ?? {};
-    return Object.freeze({ tier: known(tier) ? tier : null, avoid: known(avoid) ? avoid : null, until: Number.isFinite(until) ? until : 0 });
-  } catch {
-    return learnedFrom("{}");
-  }
-}
-
-const NOWHERE = Object.freeze({ forced: null, saved: null, learned: null, coarse: false, crashed: null });
-
-function surroundings() {
-  if (typeof window === "undefined") return NOWHERE;
-  return { forced: new URLSearchParams(window.location.search).get(QUALITY_KEY), saved: stored(QUALITY_KEY), learned: learnedFrom(stored(LEARNED_KEY)).tier, coarse: window.matchMedia("(pointer: coarse)").matches, crashed: stored(RUNNING_KEY, "sessionStorage") };
-}
-
-export function chosenHere() {
-  const asked = surroundings();
-  const chosen = chosenTier(asked);
-  return Object.freeze({ ...chosen, tier: asked.coarse ? leanOf(chosen.tier) : chosen.tier, coarse: asked.coarse });
-}
-
-export const learnedNow = () => learnedFrom(stored(LEARNED_KEY));
-
-export function keepLearned(learned) {
-  try {
-    window.localStorage.setItem(LEARNED_KEY, JSON.stringify(learned));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function forgetCrash() {
-  try {
-    window.sessionStorage.removeItem(RUNNING_KEY);
-  } catch {
-  }
-}
-
-export function keepChoice(choice) {
-  try {
-    if (choice === AUTO) [QUALITY_KEY, LEARNED_KEY].forEach((key) => window.localStorage.removeItem(key));
-    else window.localStorage.setItem(QUALITY_KEY, choice);
-    return true;
-  } catch {
-    return false;
-  }
-}
-import { RECORDING } from "./config.js";
-
-const round = (value) => Math.round(value * RECORDING.pointPrecision) / RECORDING.pointPrecision;
-
-function grayFrame(context, video) {
-  context.drawImage(video, 0, 0, RECORDING.width, RECORDING.height);
-  const { data } = context.getImageData(0, 0, RECORDING.width, RECORDING.height);
-  let binary = "";
-  for (let i = 0; i < data.length; i += 4) {
-    binary += String.fromCharCode(Math.round((data[i] + data[i + 1] + data[i + 2]) / 3));
-  }
-  return btoa(binary);
-}
-
-function download(frames) {
-  const payload = { width: RECORDING.width, height: RECORDING.height, frames };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = RECORDING.fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-export function createRecorder(video) {
-  const canvas = document.createElement("canvas");
-  canvas.width = RECORDING.width;
-  canvas.height = RECORDING.height;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  let startMs = null;
-  let frames = [];
-
-  return {
-    isRecording: () => startMs !== null,
-    secondsLeft: (nowMs) => Math.ceil((RECORDING.durationMs - (nowMs - startMs)) / 1000),
-    start(nowMs) {
-      startMs = nowMs;
-      frames = [];
-    },
-    capture(nowMs, seen) {
-      if (startMs === null) return;
-      const points = seen ? seen.points.map((p) => [round(p.x), round(p.y), round(p.z), round(p.visibility)]) : null;
-      const world = seen ? seen.world.map((p) => [round(p.x), round(p.y), round(p.z)]) : null;
-      frames = [...frames, { t: Math.round(nowMs - startMs), gray: grayFrame(context, video), points, world }];
-      if (nowMs - startMs < RECORDING.durationMs) return;
-      download(frames);
-      startMs = null;
-      frames = [];
-    },
-  };
-}
-export const NO_SAMPLES = Object.freeze([]);
-
-export function extend(samples, value, timeMs, windowMs) {
-  const kept = samples.filter((sample) => timeMs - sample.timeMs <= windowMs);
-  return value === null || value === undefined ? kept : [...kept, { timeMs, value }];
-}
-
-const SPREAD_PER_MEDIAN_DEVIATION = 1.4826;
-
-export const spreadAround = (middle, values) => SPREAD_PER_MEDIAN_DEVIATION * median(values.map((value) => Math.abs(value - middle)));
-
-export function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-import { SESSION } from "../config.js";
-import { firstVisit } from "./guide.js";
-import { rememberRun } from "./lastRun.js";
-import { createReadyView } from "./readyView.js";
-import { saveRecord } from "./records.js";
-import { openRecords } from "./recordsView.js";
-import { renderHome, renderSummary, showCheer, showCountdown, showPanel, showPauseReason, showPlay } from "./screens.js";
-import { begin, beginNow, cheering, countDown, countsAsRun, finish, goHome, initialSession, openMenu, pause, resume, tick, toRecord } from "./sessionState.js";
-
-const PANEL_FOR_PHASE = Object.freeze({ home: "home", waiting: "ready", countdown: "countdown", running: null, paused: "pause", summary: "summary" });
-const HOME_BUTTONS = Object.freeze(["summary-home-button", "records-home-button", "guide-close-button"]);
-const byId = (id) => document.getElementById(id);
-const firstAvailable = (items) => items.find((item) => item.available !== false && item.listed !== false).id;
-const goalOf = (goalId) => SESSION.goals.find((goal) => goal.id === goalId);
-
-function closeSession(session) {
-  const record = toRecord(session);
-  const show = (message) => renderSummary(record, session.endReason, message);
-  if (record.steps === 0) return show("這一場沒有偵測到跑步，不列入紀錄。");
-  if (!countsAsRun(record)) return show("不到 1 分鐘，不列入紀錄。");
-  try {
-    saveRecord(record);
-    show("已存進跑步紀錄。");
-  } catch (error) {
-    show(error.message);
-  }
-}
-
-function createDraft() {
-  let works = true;
-  return (session) => {
-    const record = toRecord(session);
-    if (!works || !countsAsRun(record)) return;
-    try {
-      saveRecord(record);
-    } catch {
-      works = false;
-    }
-  };
-}
-
-export function createSessionController({ onBegin, onRetryCamera, onPhase, onRecalibrate, onTimeChange, onMapChange, onPlayChange, onStartChange, opensLater = false, sceneId, playId, starts, startId, goalId, timeId }) {
-  let session = initialSession;
-  let cheered = false;
-  let choice = { sceneId: sceneId ?? firstAvailable(SESSION.scenes), goalId: goalId ?? firstAvailable(SESSION.goals), timeId: timeId ?? SESSION.defaultTime, playId, startId };
-  const scenic = () => choice.playId === "scenic";
-  const keepDraft = createDraft();
-
-  function changed(previous, next) {
-    if (next.phase !== previous.phase) onPhase(next.phase);
-    if (next.phase === "summary") closeSession(next);
-    if (next.phase === "paused") {
-      showPauseReason(next.autoPaused, next.goalAt !== null);
-      if (!scenic()) keepDraft(next);
-    }
-    showPanel(PANEL_FOR_PHASE[next.phase]);
-  }
-  const apply = (next) => {
-    const previous = session;
-    session = next;
-    if (next.phase === "countdown") showCountdown(next.countdownLeft);
-    if (next.phase === "running" && !scenic() && next.series.length > previous.series.length) keepDraft(next);
-    showCheer(cheering(next) && !cheered, next.goal);
-    if (next.phase !== previous.phase || next.autoPaused !== previous.autoPaused) changed(previous, next);
-  };
-  const home = () => { apply(goHome()); showPanel("home"); };
-  const drawReady = createReadyView({ onRetry: onRetryCamera, onSkip: () => apply(countDown(session, true)), onCancel: home });
-  const drawHome = () =>
-    renderHome(choice, (picked) => {
-      if (picked.timeId !== choice.timeId) onTimeChange(picked.timeId);
-      if (picked.startId !== choice.startId) onStartChange(picked.startId);
-      choice = picked;
-      drawHome();
-    }, () => onMapChange(choice.playId), starts);
-  const start = () => {
-    cheered = false;
-    onBegin();
-    rememberRun(choice);
-    const startedAt = new Date().toISOString();
-    apply(scenic() ? beginNow(goalOf(SESSION.scenicGoal), choice.sceneId, startedAt) : begin(goalOf(choice.goalId), choice.sceneId, startedAt));
-  };
-  const pickPlay = (picked) => {
-    choice = { ...choice, playId: picked };
-    onPlayChange(picked);
-    showPlay(picked);
-    drawHome();
-    showPanel(picked === "jog" && firstVisit() ? "guide" : "home");
-  };
-  const end = () => (scenic() ? home() : apply(finish(session, "manual")));
-
-  byId("start-button").addEventListener("click", start);
-  byId("guide-button").addEventListener("click", () => showPanel("guide"));
-  byId("records-button").addEventListener("click", openRecords);
-  byId("resume-button").addEventListener("click", () => apply(resume(session)));
-  byId("menu-button").addEventListener("click", () => apply(openMenu(session)));
-  byId("recalibrate-button").addEventListener("click", () => { onRecalibrate(); apply(resume(session)); });
-  byId("finish-button").addEventListener("click", end);
-  byId("cheer-finish-button").addEventListener("click", end);
-  byId("cheer-more-button").addEventListener("click", () => { cheered = true; });
-  SESSION.plays.forEach((play) => byId(`mode-${play.id}-button`).addEventListener("click", () => pickPlay(play.id)));
-  HOME_BUTTONS.forEach((id) => byId(id).addEventListener("click", home));
-  byId("summary-records-button").addEventListener("click", openRecords);
-  drawHome();
-  showPlay(choice.playId);
-  const openFirst = () => {
-    if (!choice.playId) return showPanel("mode");
-    return showPanel(choice.playId === "jog" && firstVisit() ? "guide" : "home");
-  };
-  if (!opensLater) openFirst();
-
-  return {
-    open: () => { if (opensLater) openFirst(); },
-    start,
-    phase: () => session.phase,
-    stats: () => session,
-    tick: (input) => {
-      if (session.phase === "waiting") drawReady(input);
-      apply(tick(session, input));
-    },
-    togglePause: () => {
-      if (session.phase === "home") start();
-      else apply(session.phase === "running" ? pause(session) : resume(session));
-    },
-    requestPause: () => apply(pause(session)),
-    openMenu: () => (session.phase === "waiting" ? home() : apply(openMenu(session))),
-  };
-}
-import { SESSION } from "../config.js";
-
-export function firstVisit(storage = localStorage, nowIso = new Date().toISOString()) {
-  try {
-    const seen = storage.getItem(SESSION.guideKey) !== null;
-    if (!seen) storage.setItem(SESSION.guideKey, nowIso);
-    return !seen;
-  } catch {
-    return true;
-  }
-}
-import { SESSION } from "./sessionConfig.js";
-
-const has = (list, id) => list.some((item) => item.id === id);
-const isLast = (value) =>
-  value !== null &&
-  typeof value === "object" &&
-  SESSION.scenes.some((scene) => scene.id === value.sceneId && scene.available) &&
-  has(SESSION.plays, value.playId) &&
-  has(SESSION.goals, value.goalId) &&
-  has(SESSION.times, value.timeId);
-
-export function lastRun() {
-  try {
-    const found = JSON.parse(localStorage.getItem(SESSION.lastKey));
-    return isLast(found) ? found : null;
-  } catch {
-    return null;
-  }
-}
-
-export function rememberRun({ sceneId, playId, startId, timeId, goalId }) {
-  try {
-    localStorage.setItem(SESSION.lastKey, JSON.stringify({ sceneId, playId, startId, timeId, goalId }));
-  } catch {
-  }
-}
-
-export function wordsFor({ sceneId, playId, goalId }) {
-  const named = (list, id) => list.find((item) => item.id === id).label;
-  const goal = playId === "jog" ? [named(SESSION.goals, goalId)] : [];
-  return [named(SESSION.scenes, sceneId), named(SESSION.plays, playId), ...goal].join("・");
-}
-const WORDS = Object.freeze({
-  asking: "請允許使用鏡頭",
-  loading: "準備鏡頭中",
-  unseen: "退後到看得到雙肩",
-  close: "再退後一點",
-  moving: "站好，馬上開始",
-  ready: "站好，馬上開始",
-});
-
-const byId = (id) => document.getElementById(id);
-const hasKeys = () => window.matchMedia("(pointer: fine)").matches;
-
-export function createReadyView({ onRetry, onSkip, onCancel }) {
-  let shown = null;
-  byId("ready-retry-button").addEventListener("click", onRetry);
-  byId("ready-skip-button").addEventListener("click", onSkip);
-  byId("ready-cancel-button").addEventListener("click", onCancel);
-
-  return function draw({ camera, trouble, stance }) {
-    const failed = camera === "failed";
-    const words = failed ? trouble.title : WORDS[camera === "on" ? stance : camera];
-    if (words === shown) return;
-    shown = words;
-    byId("ready-title").textContent = words;
-    byId("ready-hint").textContent = failed ? trouble.hint : "";
-    byId("ready-retry-button").hidden = !failed;
-    byId("ready-skip-button").hidden = failed ? !hasKeys() : camera !== "on";
-    byId("ready-skip-button").textContent = failed ? "用方向鍵跑" : "直接開始";
-  };
 }

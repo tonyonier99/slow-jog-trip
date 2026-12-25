@@ -3,12 +3,12 @@ const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)
 const LEAF = 0x35521f;
 const tree = (x, z, kit, scale, squash, dim) => ({ free: true, at: at(x, z), kit, scale, squash, dim });
 
-const conifer = (x, z, high, planted = {}) => [[1, 0.68, 0.32], [0.91, 0.62, 0.28]].map(([share, squash, dim], index) => ({ ...tree(x + index * 0.08, z + index * 0.06, "araucaria", (high * share) / 15, squash, dim), ...planted }));
+const conifer = (x, z, high, planted = {}) => [[1, 0.68, 0.3, "araucaria", 15], [0.8, 0.5, 0.25, "juniper", 5]].map(([share, squash, dim, kit, tall], index) => ({ ...tree(x + index * 0.08, z + index * 0.06, kit, (high * share) / tall, squash, dim), ...planted }));
 const CONIFERS = [[-264.4, 127.4, 20.9], [-264.6, 134.9, 14.6], [-264.2, 153.2, 17.6, { boxed: true }], [-264.4, 157, 13.4], [-264.6, 160.7, 15]].flatMap((spot) => conifer(...spot));
 const WEST_ROW = [
-  tree(-261.0, 169.4, "banyan", 1.25, 0.5, 0.62),
+  tree(-261.6, 168.4, "round", 1.05, 0.62, 0.7), tree(-261.4, 172.0, "round", 0.9, 0.62, 0.75),
   tree(-260.6, 175.8, "canopy", 1.95, 1.0, 0.55), tree(-260.6, 180.6, "canopy", 2.0, 1.0, 0.52), tree(-260.8, 187.1, "round", 2.05, 1.0, 0.55),
-  tree(-261.4, 198.2, "round", 2.2, 1.05, 0.52),
+  tree(-260.5, 202.5, "round", 2.0, 1.0, 0.6),
 ];
 const RAIN_SPOTS = [[-225.9, 228.6, 10.4, 14.5, 3.9], [-208.2, 226.7, 10.7, 12.6, 3.9], [-198.8, 220.6, 11.2, 14.2, 4.6], [-181.6, 224.8, 12, 16, 4.2]];
 const RAIN_TREES = RAIN_SPOTS.map(([x, z, high, wide]) => tree(x, z, "round", (high * 0.93) / 6.7, ((wide * 0.88) / 7.1) * (6.7 / (high * 0.93)), 0.85));

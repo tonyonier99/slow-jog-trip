@@ -1,7 +1,8 @@
-import { beam, box, disc, metricGrid } from "../city/landmarkParts.js";
-import { pointsAlong } from "../city/planMath.js";
+import * as THREE from "three";
+import { beam, box, disc, metricGrid, piece } from "../city/landmarkParts.js";
+import { hash, pointsAlong } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
-import { DORM_HOUSE as HOUSE, DORM_RAIL } from "./dormHouseConfig.js";
+import { DORM_HOUSE as HOUSE, DORM_RAIL, DORM_WALL_STAIN as STAIN } from "./dormHouseConfig.js";
 import { paintKey } from "./venueMaterials.js";
 
 const LOW = QUALITY.id === "low";
@@ -43,6 +44,30 @@ function cooler(a, y) {
     ...[-1, 1].map((side) => box("mqSteel", [bracket, bracket, d + 0.12], [x + side * w * 0.36, y - bracket, front + (d + 0.12) / 2])),
     box(stain.color, [stain.width, stain.drop, 0.012], [x - w * 0.3, y - stain.drop - 0.06, HOUSE.face - 0.006]),
   ];
+}
+
+const between = ([from, to], share) => from + (to - from) * share;
+
+function peelPiece({ size: reach, sides, color, y }, x, seed) {
+  const wide = between(reach, hash(seed, 3));
+  const corners = Array.from({ length: sides }, (_, index) => {
+    const turn = (2 * Math.PI * index) / sides;
+    const far = wide * (0.55 + 0.45 * hash(seed * 17 + index, 5));
+    return new THREE.Vector2(Math.cos(turn) * far, Math.sin(turn) * far * 0.7);
+  });
+  return piece(color, new THREE.ShapeGeometry(new THREE.Shape(corners)).rotateY(Math.PI).translate(x, between(y, hash(seed, 7)), HOUSE.face - 0.004));
+}
+
+function weatherPieces() {
+  const { x, every, width, rows, color, peel } = HOUSE.weather;
+  const count = Math.floor(size(x) / every);
+  const streaks = rows.flatMap(([top, short, long], row) => Array.from({ length: count }, (_, index) => {
+    const seed = row * 131 + index;
+    const drop = between([short, long], hash(seed, 11) ** 2);
+    return box(color, [between(width, hash(seed, 13)), drop, 0.006], [x[0] + every * (index + hash(seed, 17)), top - drop, HOUSE.face - 0.003]);
+  }));
+  const peels = Array.from({ length: Math.floor(size(x) / peel.every) * 2 }, (_, index) => peelPiece(peel, x[0] + (peel.every / 2) * (index + hash(index, 19)), index + 1));
+  return [...streaks, ...peels];
 }
 
 const coolerPieces = () => ["upper", "low"].flatMap((row, index) => HOUSE.coolers[row].flatMap((a) => cooler(a, HOUSE.coolers.lifts[index])));
@@ -91,7 +116,22 @@ const drainPiece = () => box(HOUSE.pipe.color, [HOUSE.pipe.size, HOUSE.pipe.high
 
 export function dormHousePieces() {
   const shell = [...HOUSE.volumes.map(block), ...HOUSE.eaves.map(block), ...HOUSE.copings.map(block), ...shedPieces(), ...windowPieces()];
-  return LOW ? shell : [...shell, ...coolerPieces(), ...postPieces(), ...parapetPieces(), ...stairPieces(), drainPiece()];
+  return LOW ? shell : [...shell, ...weatherPieces(), ...coolerPieces(), ...postPieces(), ...parapetPieces(), ...stairPieces(), drainPiece()];
+}
+
+function wallStainPieces([a, b]) {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  const { every, front, thick, tones, cap, streak } = STAIN;
+  const strip = (color, from, wide, high, out) => {
+    const point = (s) => [a[0] + ux * s - uz * (front + out), cap.y - high / 2, a[1] + uz * s + ux * (front + out)];
+    return beam(paintKey(color), point(from), point(from + wide), [thick, high]);
+  };
+  return Array.from({ length: Math.floor(length / every) - 1 }, (_, index) => {
+    const dice = (salt) => hash(index, salt);
+    const mark = strip(tones[Math.floor(dice(23) * tones.length)], every * (index + dice(29) * 0.6), between(streak.width, dice(31) ** 2), between(streak.drop, dice(37) ** 2), 0.004);
+    return [strip(tones[1], every * index, every, between(cap.high, dice(41)), 0), ...(dice(43) < streak.share ? [mark] : [])];
+  }).flat();
 }
 
 export function dormRailPieces() {
@@ -99,6 +139,7 @@ export function dormRailPieces() {
   const { line: [a, b], every, post, lifts, pipe, foot, high, color } = DORM_RAIL;
   return [
     ...pointsAlong([a, b], every).map(([x, z]) => box(paintKey(color), [post, high, post], [x, foot, z])),
+    ...wallStainPieces([a, b]),
     ...lifts.map((lift) => beam(paintKey(color), [a[0], lift, a[1]], [b[0], lift, b[1]], [pipe, pipe])),
   ];
 }

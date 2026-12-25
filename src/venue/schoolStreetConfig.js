@@ -21,9 +21,9 @@ export const STREET_COLORS = Object.freeze({
   lampHead: 0x8e9396,
   lampArm: 0xd8b545,
   tin: 0xc3c6c6,
-  tinGreen: 0x9ebcbc,
-  tinGreenPale: 0xb4cbc6,
-  tinGreenDull: 0x8aaba9,
+  tinGreen: 0x98c4b4,
+  tinGreenPale: 0xaed2c2,
+  tinGreenDull: 0x86b0a0,
   stoneDrum: 0xd6d8dc,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
@@ -83,7 +83,7 @@ export const LAMP_POST = Object.freeze({ height: 8, yellow: 2.6, radius: Object.
 
 export const UTILITY_BOX = Object.freeze({ size: Object.freeze([0.9, 1.35, 0.45]), radius: 0.55 });
 
-export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 1.2, gain: 1.15, stopEvery: 1, radius: 0.3, worn: Object.freeze({ key: "tinGreen", every: 1.9, step: 0.12, tones: Object.freeze(["tinGreen", "tinGreenPale", "tinGreen", "tinGreenDull"]), salt: 257 }) });
+export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 2.2, gain: 1.15, stopEvery: 1, radius: 0.3, worn: Object.freeze({ key: "tinGreen", every: 1.9, step: 0.12, tones: Object.freeze(["tinGreen", "tinGreenPale", "tinGreen", "tinGreenDull"]), salt: 257 }) });
 
 export const RIB_FENCE = Object.freeze({
   sheet: "tinCream", smooth: 0.02, height: 2.65, pitch: 0.24, profile: Object.freeze([[0, 0], [0.13, 0], [0.15, 0.05], [0.215, 0.05]].map((spot) => Object.freeze(spot))),

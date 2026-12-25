@@ -63,7 +63,7 @@ function lintel({ from, to, top }, index, z) {
   return [box("granite", [width, L.height, L.depth], [centre, low, z]), box("granite", [width, top - low - L.height, L.panel], [centre, low + L.height, z]), ...studs];
 }
 
-const gateRoof = (half, soffit, spec = G.roof) => tiledRoof({ ...spec, half, base: soffit - T.eave.drop, body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit, steps: G.roofSteps });
+const gateRoof = (half, soffit, spec = G.roof) => tiledRoof({ ...spec, half, base: soffit - T.eave.drop + (G.flare ?? 0), body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit, steps: G.roofSteps });
 
 function bayTop({ from, to, top }, index, z) {
   const soffit = top + G.beam.height + (G.bracketBand?.height ?? 0);

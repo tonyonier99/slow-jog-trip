@@ -79,7 +79,9 @@ function pillar({ height, block: [, deep], pillar: spec }) {
 }
 
 function bowl({ height, bowl: spec }) {
-  return [post("bronze", spec.stem[0], spec.stem[1], [0, height, 0], 16), lathe("bronze", spec.profile, [0, height + spec.stem[1], 0])];
+  const { count, reach, radius, high } = spec.legs;
+  const legs = Array.from({ length: count }, (_, index) => (2 * Math.PI * index) / count).map((turn) => post("steel", radius, high, [Math.sin(turn) * reach, height, Math.cos(turn) * reach], 6));
+  return [...legs, lathe("bronze", spec.profile, [0, height + high, 0])];
 }
 
 export function cauldronPieces() {

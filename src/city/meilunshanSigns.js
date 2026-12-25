@@ -1,5 +1,6 @@
 import { ROW_HOUSES } from "./meilunshanRow.js";
 import { PATH_LAMPS } from "./hillLampConfig.js";
+import { CURVE_BOARDS } from "./meilunshanBoards.js";
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const text = (value, ink, share = 1) => Object.freeze({ value, ink, share });
@@ -45,7 +46,7 @@ export const SIGN_FACES = Object.freeze({
 });
 
 export const HILL_SIGNS = list(
-  { id: "accident", at: point(95.7, 56.5), facing: point(0.8, 0.6), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
+  { id: "accident", at: point(92.7, 56.95), facing: point(0.98, -0.17), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
   { id: "slowWalk", at: point(89.8, 53.1), facing: point(0.485, -0.875), size: point(1.5, 1.0), bottom: 1.05, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
   { id: "slow", at: point(90, 43.6), facing: point(0.99, 0.12), size: point(0.6, 0.6), bottom: 1.6, posts: 1, round: true, ground: INK.white, frame: INK.red, rows: Object.freeze([text("慢", INK.black)]) },
   { id: "slowAhead", at: point(60.6, 87.7), facing: point(-0.835, 0.551), size: point(0.55, 1.05), bottom: 1.5, posts: 1, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口", INK.black), text("減速慢行", INK.black)]) },
@@ -56,13 +57,13 @@ export const HILL_SIGNS = list(
   { id: "parkTrail", at: point(74.28, 79.36), facing: point(-0.83, 0.55), size: point(0.42, 1.7), bottom: 0.6, posts: 1, ground: 0x5b3436, frame: INK.white, columns: Object.freeze([text("美崙山公園", INK.white)]) },
   { id: "islandGuide", at: point(-11.2, 46), facing: point(-0.97, 0.24), size: point(1.5, 0.85), bottom: 0.75, posts: 2, ground: 0x2f7d55, frame: 0x2f7d55 },
   { id: "billboard", at: point(-12.4, 145), facing: point(-0.85, 0.53), size: point(6, 2.8), bottom: 1.6, posts: 2, ground: 0xf3d64a, frame: 0x2a62b8, rows: Object.freeze([text("土地買賣 用心守護", INK.navy, 0.9), text("建地・農地・廠房", INK.red, 0.9), text("專人服務 歡迎洽詢", INK.navy, 0.7)]) },
-  { id: "roundA", at: point(88.2, 59.2), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
-  { id: "onewayArrow", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
-  { id: "onewayPlate", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
+  { id: "onewayArrow", at: point(96.2, 81.0), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
+  { id: "onewayPlate", at: point(96.2, 81.0), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
   { id: "islandSign", at: point(103.9, 66.8), facing: point(-0.8, 0.6), size: point(1.3, 0.95), bottom: 0.55, posts: 2, ground: INK.white, frame: 0x2f7d55, panel: Object.freeze({ color: 0x2f7d55, from: 0.8 }) },
   { id: "pavilionBoard", at: point(-66.55, 73.85), facing: point(-0.49, 0.87), size: point(0.34, 1.05), bottom: 0.95, posts: 1, ground: INK.white, frame: 0xd2d3cf },
   { id: "warnC03",at: point(-21.6, 63), facing: point(0, -1), size: point(1.0, 1.0), bottom: 1.5, posts: 1, triangle: true, ground: INK.white, frame: INK.red },
+  ...CURVE_BOARDS,
 );
 
 export const STATUE_SIGN = Object.freeze({
@@ -80,10 +81,12 @@ const SHRINE_LAMPS = Object.freeze([Object.freeze({ ...WOOD_LAMP, at: point(-68.
 const BENCH_SLAB =Object.freeze({ top: 0.09, leg: 0.16, inset: 0.25 });
 const RED_RAIL_CURB = Object.freeze({ height: 0.12, thick: 0.3, sink: 0.25, piece: 1, color: 0xa9aaa5 });
 
+const GUIDE_POST = Object.freeze({ height: 0.8, radius: 0.07, sides: 8, bandOut: 1.05, bands: Object.freeze([Object.freeze([0.4, 0.08]), Object.freeze([0.54, 0.08]), Object.freeze([0.68, 0.08])]) });
+
 export const HILL_PROPS = Object.freeze({
   colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x9a9b96, benchFrame: 0x3b3d3e, tire: 0x1e1e1f, lotPost: 0xe2b524, railing: 0x3e4447, redRail: 0x7d3a2a, stump: 0xb4b4ab, shedDark: 0x2c2621 }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
-  mirrors: list({ at: point(89.8, 58.5), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
+  mirrors: list({ at: point(88.3, 59.1), height: 2.25, radius: 0.42, back: 0x74777a, faces: Object.freeze([point(-0.75, 0.66)]) }, { at: point(89.2, 58.7), height: 2.25, radius: 0.42, back: 0x74777a, faces: Object.freeze([point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
   mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 14, bulge: 0.45 }),
   boxes: list({ at: point(86.7, 59.9), yaw: point(0.933, -0.359), size: Object.freeze([0.6, 0.95, 0.35]), color: "box" }),
   huts: list({ at: point(4.5, -167.5), yaw: point(0.8, 0.6), size: Object.freeze([3.2, 2.3, 2.6]), roof: 0.5, overhang: 0.25, door: Object.freeze({ width: 0.9, height: 1.95, depth: 0.05, color: 0x6f7a7c }) }),
@@ -102,15 +105,14 @@ export const HILL_PROPS = Object.freeze({
     { at: point(-30, -104), facing: point(-0.98, 0.2), scale: 1, base: DEER_BASE, colors: Object.freeze({ body: 0xe6e0d0, back: 0xc39466, base: 0x9c9a94 }), shape: DEER },
     { at: point(-16.9, 79.4), facing: point(0.34, 0.94), scale: 1.15, base: DEER_BASE, colors: Object.freeze({ body: 0xc79a45, back: 0xb3863a, base: 0x8e8b82 }), shape: DEER },
     { at: point(-16.0, 81.6), facing: point(0.9, 0.42), scale: 0.85, base: DEER_BASE, colors: Object.freeze({ body: 0xe9e2cf, back: 0xddd3bb, base: 0x8e8b82 }), shape: DEER },
-    { at: point(-76.5, 66.7), facing: point(-0.81, 0.59), scale: 1, base: Object.freeze([1.1, 0.6, 2.6]), colors: Object.freeze({ body: 0x3d3a33, back: 0x35322c, base: 0x5c5d5b }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
+    { at: point(-77.3, 65.8), facing: point(-0.81, 0.59), scale: 0.9, base: Object.freeze([1.1, 0.6, 2.6]), colors: Object.freeze({ body: 0x3d3a33, back: 0x35322c, base: 0x5c5d5b }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
   ),
   gantries: list({ posts: Object.freeze([point(-67.1, 107.1), point(-67.5, 112.0)]), height: 3.4, post: 0.12, beam: 0.1, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   bollards: list(
-    { from: point(90.8, 68.8), to: point(97.4, 76.6), count: 6, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(102.6, 82.4), via: point(99.4, 78.6), to: point(101.4, 75.6), count: 8, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(93.0, 65.9), to: point(100.4, 64.4), count: 7, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(91.4, 67.9), to: point(92.3, 66.7), count: 2, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    { from: point(96.1, 72.95), to: point(104.4, 82.75), count: 10, ...GUIDE_POST },
+    { from: point(95.45, 72.1), to: point(95.5, 70.7), count: 2, ...GUIDE_POST },
+    { from: point(95.95, 69.75), via: point(97.5, 68.0), to: point(98.9, 66.95), count: 5, ...GUIDE_POST },
   ),
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), blocks: Object.freeze({ size: Object.freeze([0.4, 0.2]), joint: 0.012, recess: 0.015, mortar: 0x6e6f6a, tones: Object.freeze([0.9, 1.07]) }), baluster: Object.freeze({ size: 0.07, height: 0.16, every: 0.2, depth: 0.22 }), cap: Object.freeze({ height: 0.07, thick: 0.22 }) }),
   signals: list({ pole: point(53.9, 93.0), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),

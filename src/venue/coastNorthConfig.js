@@ -43,7 +43,8 @@ const leanAlong = (by) => { const [from, to] = [coastPoint(0, 0), coastPoint(1, 
 export const HOUSE_FRONT_TREES = f(HOUSE_FRONT.map(([s, o, kit, scale, by]) => f({ at: coastPoint(s, o), kit, scale, dim: 0.62, free: true, lean: leanAlong(by) })));
 
 const palm = ([s, o, scale]) => f({ from: coastPoint(s, o), to: coastPoint(s + 0.1, o), count: 1, scale, fullOnly: false });
-export const COAST_NORTH_PALMS = f([[196, -10.6, 0.9], [212, -10.8, 0.95], [234, -10.6, 0.9], [-380, -23, 0.8], [-389, -25, 0.74], [-398, -24, 0.8], [-407, -25, 0.76], [-415.5, -23.5, 0.8], [-427, -25, 0.84]].map(palm));
+export const COAST_NORTH_PALMS = f([[196, -10.6, 0.9], [212, -10.8, 0.95], [234, -10.6, 0.9]].map(palm));
+export const FIFTH_PARK_FANS = f({ spots: f([[-380, -23, 0.72], [-389, -25, 0.66], [-398, -24, 0.72], [-407, -25, 0.68], [-415.5, -23.5, 0.72], [-427, -25, 0.76]].map(([s, o, scale]) => f([...coastPoint(s, o), scale]))) });
 
 const WALL = f({ rises: f([4.6, 6.4, 5.2, 7.6, 4.2, 6]), sets: f([0, 1.4, -0.7, 0.9]), overlap: 0.9 });
 const screen = (from, to, wide, o, grow) => Array.from({ length: Math.round((to - from) / wide) }, (_, index) => {
@@ -53,12 +54,13 @@ const screen = (from, to, wide, o, grow) => Array.from({ length: Math.round((to 
 export const COAST_NORTH_GREENS = f([f({ view: 250, hedges: f(screen(200, 260, 5, -17.6, 1)) }), ...(FULL ? [f({ view: 330, hedges: f(screen(260, 446, 9, -17.6, 1.1)) })] : []), f({ view: 200, hedges: f(screen(-446, -372, 7.4, -37.5, 0.72)) })]);
 
 const BASE = 205;
-export const COAST_NORTH_COLORS = f({ cnWhite: 0xe4e8ee, cnGrey: 0xc3c9d2, cnShade: 0x8d939b, cnPink: 0xcf9f92, cnOrange: 0xb5643c });
+export const COAST_NORTH_COLORS = f({ cnWhite: 0xe4e8ee, cnGrey: 0xc3c9d2, cnShade: 0x8d939b, cnPink: 0xcf9f92, cnRed: 0xa8402c });
 const block = (s, z, top, look = {}) => f({ x: span(BASE - s[1], BASE - s[0]), z: span(...z), top, floor: 3.2, wall: "cnWhite", every: 3.4, wide: 1.7, ...look });
 export const COAST_NORTH_BLOCKS = list(
   block([212, 231], [15, 34], 27, { wall: "cnGrey", bands: true }),
   block([236, 257], [10.8, 30], 32.5, { bands: true }),
-  block([186, 199], [37, 50], 22.5, { panel: "cnOrange" }),
+  block([195.4, 202.2], [38, 58], 27, { floor: 3.35, every: 3, wide: 1.15, inside: "cnRed", tall: 1.3 }),
+  block([202.2, 212], [36, 54], 24, { wall: "cnGrey" }),
   block([262, 284], [12.5, 26], 13, { wall: "cnPink" }),
   block([290, 312], [12.5, 27], 16.2, {}),
   block([320, 346], [12.5, 26], 9.8, { wall: "cnGrey" }),

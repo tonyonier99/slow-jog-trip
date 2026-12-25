@@ -119,6 +119,8 @@ const LEAF_BY_CITY = Object.freeze({
   other: leafLook([1.3, 1.65, 1.15], 0, 1),
 });
 
+const IMPOSTOR_LIGHT = Object.freeze({ meilunshan: 0.42, meilun: 0.7 });
+
 export const PLANT_LOOK = Object.freeze({
   barkRoughness: 0.95,
   barkNormal: 1,
@@ -140,7 +142,7 @@ export const PLANT_LOOK = Object.freeze({
   impostorAlphaTest: 0.45,
   underside: 0.62,
   tintShare: 0.22,
-  impostorLight: 0.8,
+  impostorLight: IMPOSTOR_LIGHT[ACTIVE_CITY] ?? 0.8,
   decalLift: 0.02,
   decalOpacity: 0.75,
 });

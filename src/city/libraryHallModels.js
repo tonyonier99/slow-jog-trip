@@ -1,5 +1,6 @@
 import { LIBRARY_HALL } from "./libraryHallConfig.js";
 import { libraryEastModels } from "./libraryEastFace.js";
+import { librarySouthModels } from "./librarySouthFace.js";
 
 const C = LIBRARY_HALL.colors;
 const pair = (a, b) => Object.freeze([a, b]);
@@ -42,4 +43,4 @@ function westGrounds() {
   ];
 }
 
-export const LIBRARY_HALL_MODELS = list(...westStair(), ...westPorch(), ...westGrounds(), ...libraryEastModels());
+export const LIBRARY_HALL_MODELS = list(...westStair(), ...westPorch(), ...westGrounds(), ...libraryEastModels(), ...librarySouthModels());

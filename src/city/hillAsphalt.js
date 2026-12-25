@@ -1,8 +1,9 @@
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { v3 } from "./hillWeather.js";
 import { QUALITY } from "../quality.js";
-import { junctionGlsl } from "./groundWear.js";
+import { CALM_SPOTS, junctionGlsl } from "./groundWear.js";
 import { CITY } from "./cityConfig.js";
+import { DAPPLE_HEAD, dappleGlsl } from "./hillDapple.js";
 
 const f = (value) => value.toFixed(4);
 
@@ -63,7 +64,8 @@ if (vAcross.y > 0.5) {
   float near = 1.0 - smoothstep(${f(H.fade[0])}, ${f(H.fade[1])}, length(vViewPosition));
   float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luma) * ${v3(H.oxide)}, old * ${f(H.grey)});
-  ${junctionGlsl(CITY.roadJunctions, "hp")}
+  diffuseColor.rgb *= mix(${f(H.streetTone ?? 1)}, 1.0, old);
+  ${junctionGlsl(CALM_SPOTS, "hp")}
   float toEdge = vAcross.y - abs(vAcross.x)${CITY.roadJunctions?.length ? " + (1.0 - junctionCalm) * vAcross.y" : ""};
   float rag = (wearNoise(hp * ${f(H.edge.rag)}) - 0.5) * ${f(H.edge.ragWidth)};
   float alligator = (1.0 - smoothstep(0.0, ${f(H.alligator.line)}, hillCells(hp * ${f(H.alligator.scale)}))) * smoothstep(${f(H.alligator.from)}, ${f(H.alligator.to)}, wearNoise(hp * ${f(H.alligator.patch)} + 3.0) + (1.0 - smoothstep(0.0, ${f(H.alligator.edge)}, toEdge)) * 0.5);
@@ -79,7 +81,7 @@ if (vAcross.y > 0.5) {
   diffuseColor.rgb = mix(diffuseColor.rgb, leaf, litter);
   float moss = smoothstep(0.5, 0.8, wearNoise(hp * ${f(H.moss.scale)} + 77.0)) * max(verge, alligator) * old * clearOut;
   diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(H.moss.color)} * (0.7 + 0.6 * wearNoise(hp * 7.0)), moss * ${f(H.moss.depth)});
-  hillLitter = max(litter, moss);
+  hillLitter = max(litter, moss);${dappleGlsl(H.dapple)}
 }
 `;
 }
@@ -88,7 +90,7 @@ export function withHillAsphalt(material, spec, textures) {
   const leaves = textures.set(spec.leaves.texture).map;
   return extendShader(material, "hill-asphalt", (shader) => {
     shader.uniforms.hillLeaves = { value: leaves };
-    const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}\nfloat hillLitter = 0.0;\nfloat hillSealed = 0.0;`);
+    const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}${spec.dapple ? DAPPLE_HEAD : ""}\nfloat hillLitter = 0.0;\nfloat hillSealed = 0.0;`);
     const shaded = injectAfter(head, "#include <color_fragment>", body(spec));
     shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(spec.leaves.roughness)}, hillLitter);${spec.sealed ? `\nroughnessFactor = mix(roughnessFactor, ${f(spec.sealed.roughness)}, hillSealed);` : ""}${darkGlsl(spec.dark)}`);
   });

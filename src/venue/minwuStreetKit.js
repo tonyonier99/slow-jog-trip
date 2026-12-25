@@ -1,4 +1,5 @@
 import { beam, box, lathe, posed, post } from "../city/landmarkParts.js";
+import { boardPosts } from "./meilunBoards.js";
 import { eighthPieces, eighthStops } from "./eighthStreetKit.js";
 import { minwuBankStops } from "./minwuBankConfig.js";
 
@@ -72,7 +73,7 @@ function wirePieces({ line }) {
 
 export function minwuPieces(kit) {
   if (!kit) return [];
-  return [...kit.floods.flatMap(floodPieces), ...totemPieces(kit.totem), ...guidePieces(kit.guide), ...boardPieces(kit.board), ...kit.flags.flatMap(flagPieces), ...kit.drums.flatMap(drumPieces), ...wirePieces(kit.wire), ...stripedPieces(kit.striped), ...lampPolePieces(kit.lampPole), ...eighthPieces(kit.eighth)];
+  return [...kit.floods.flatMap(floodPieces), ...totemPieces(kit.totem), ...guidePieces(kit.guide), ...boardPieces(kit.board), ...kit.flags.flatMap(flagPieces), ...kit.drums.flatMap(drumPieces), ...wirePieces(kit.wire), ...stripedPieces(kit.striped), ...lampPolePieces(kit.lampPole), ...eighthPieces(kit.eighth), ...boardPosts()];
 }
 
 export function minwuStops(kit) {

@@ -96,7 +96,7 @@ export const LAKE_DRESS = Object.freeze({
   lotus: Object.freeze({ clusters: Object.freeze([Object.freeze([-170, -60]), Object.freeze([-155, -56]), Object.freeze([-178, -72]), Object.freeze([-143, -55.5]), Object.freeze([-192, -76]), Object.freeze([36.5, 241.5]), Object.freeze([44, 244.5]), Object.freeze([38, 249])]), count: 9, radius: Object.freeze([0.2, 0.38]), spread: 1.6, lift: 0.012 }),
 });
 
-const LAKE_TUFT_SKIPS = Object.freeze([Object.freeze([-190, -63, -130, -52]), Object.freeze([-212, -68, -204, -51])]);
+const LAKE_TUFT_SKIPS = Object.freeze([Object.freeze([-192, -71, -130, -52]), Object.freeze([-212, -68, -204, -51])]);
 
 export const SLAB_GRID =Object.freeze({ cell: 3.6, band: 0.8, raise: 0.004, look: "slab", joint: "pebble" });
 

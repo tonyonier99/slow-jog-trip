@@ -113,7 +113,7 @@ function shedRoof(item, frame, look, kit) {
   const angle = Math.atan(slope);
   const surface = (v) => item.low + v * slope + R.thick;
   const roof = kit.box("rust", [W + 2 * R.side, R.thick, (D + 2 * R.overhang) / Math.cos(angle)], [W / 2, (item.low + item.high) / 2 + R.thick / 2, D / 2], item.roof, -angle);
-  const junk = item.junk.map((thing) => kit.box(thing.skin ?? "paint", thing.size, [thing.at[0] * W, surface(thing.at[1] * D) + thing.size[1] / 2, thing.at[1] * D], thing.color, -angle));
+  const junk = item.junk.map((thing) => kit.box(thing.skin ?? "paint", thing.size, [thing.at[0] * W, surface(thing.at[1] * D) + thing.size[1] / 2, thing.at[1] * D], thing.color, thing.tilt ?? -angle));
   const tarps = item.tarps.map((tarp) => kit.box("paint", [tarp.width, tarp.drop, 0.02], [tarp.at * W, item.low - tarp.drop / 2 + 0.04, -R.overhang * 0.6], tarp.color, 0.12));
   return [roof, ...junk, ...tarps];
 }

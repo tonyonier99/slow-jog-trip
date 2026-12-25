@@ -28,6 +28,7 @@ import { tintedCopy } from "../city/paving.js";
 import { buildStreetPaint } from "./streetPaint.js";
 import { farBars } from "./minquanFar.js";
 import { wovenPaving } from "./weavePaving.js";
+import { mosaicPaving } from "./plazaMosaic.js";
 import { GROUND_WEAR } from "../city/groundWearConfig.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -60,6 +61,7 @@ function pavedMaterial(textures, paving) {
   if (ground) return createAreaLook(textures).strip(ground);
   const plain = paverMaterial(textures, tint, texture);
   if (weave) return wovenPaving(plain, weave);
+  if (paving.mosaic) return mosaicPaving(plain, paving.mosaic);
   return strips ? withPaverStrips(plain, paving) : plain;
 }
 

@@ -17,14 +17,39 @@ function holesOf([a, b]) {
 
 const shift = ([a, b]) => [a - X0, b - X0];
 
-function rowPieces(face, bays, { sill, shade, head, foot }) {
+function panesOf({ sill, shade, head }) {
+  if (!shade) return [[sill, head]];
+  return [[sill, shade - WING.shade.lintel], [shade + WING.shade.thick / 2, head]];
+}
+
+function splitBar(face, hole, [low, high]) {
+  const { material, split } = WING.sash;
+  const level = low + (high - low) * split;
+  return LOW || high - low < 0.9 ? [] : [face.pane(material, hole, [level - 0.03, level + 0.03], -WING.reveal + 0.035)];
+}
+
+function rowPieces(face, bays, { sill, shade, head, foot, cap }) {
   const holes = bays.flatMap(holesOf).map(shift);
   const whole = [0, X1 - X0];
-  const panes = shade ? [[sill, shade - WING.shade.thick / 2], [shade + WING.shade.thick / 2, head]] : [[sill, head]];
-  const windows = holes.flatMap((hole) => panes.flatMap((y) => sunkWindow(face, hole, y, { deep: WING.reveal, material: "xyBeam", every: 0.75, gloom: 0.45 })));
-  if (LOW) return [face.pane("xyStone", whole, [foot, head]), ...windows];
-  const wall = [shaded(face.pane("xyStone", whole, [foot, sill]), 0.82, 0.95), ...gapsOf(whole, holes).map((part) => shaded(face.pane("xyStone", part, [sill, head]), 0.95, 0.75))];
-  return [...wall, ...windows];
+  const panes = panesOf({ sill, shade, head });
+  const windows = holes.flatMap((hole) => panes.flatMap((y) => [...sunkWindow(face, hole, y, { deep: WING.reveal, material: "xyStone", every: 0.62, gloom: 0.5, sash: WING.sash.material }), ...splitBar(face, hole, y)]));
+  if (LOW) return [face.pane("xyStone", whole, [foot, cap]), ...windows];
+  const solid = gapsOf([foot, cap], panes).map((part, index) => shaded(face.pane("xyStone", whole, part), index === 0 ? 0.8 : 0.72, index === 0 ? 0.95 : 0.6));
+  const wall = panes.flatMap((y) => gapsOf(whole, holes).map((part) => shaded(face.pane("xyStone", part, y), 0.95, 0.78)));
+  return [...solid, ...wall, ...windows];
+}
+
+function grillePieces(bays) {
+  const { y, every, size, out } = WING.grille;
+  const face = faceOn([X0, FRONT], [X1, FRONT]);
+  const line = (from, to) => beam("xyPipe", [from[0] + X0, from[1], FRONT - out], [to[0] + X0, to[1], FRONT - out], [size, size]);
+  const high = y[1] - y[0];
+  return bays.flatMap(holesOf).map(shift).flatMap(([a, b]) => {
+    const count = Math.floor((b - a) / every);
+    const step = (b - a) / count;
+    const zigzag = Array.from({ length: count }, (_, index) => a + step * index).flatMap((s) => [line([s, y[0]], [s + step, y[0] + high]), line([s + step, y[0]], [s, y[0] + high])]);
+    return [...zigzag, ...y.map((level) => face.pane("xyPipe", [a, b], [level - size, level + size], out))];
+  });
 }
 
 function shadeSlabs(bays, { shade }) {
@@ -58,7 +83,7 @@ function unitPieces([a, b], index) {
 }
 
 function trims() {
-  const { canopy, beams, pier, gutter, rail, lintel } = WING;
+  const { canopy, beams, pier, gutter, rail } = WING;
   const strip = (material, y, out) => block(material, WING.x, y, [FRONT - out, FRONT]);
   const piers = EDGES.slice(1).flatMap((x) => {
     const half = pier.width / 2;
@@ -66,12 +91,12 @@ function trims() {
     return [block("xyBeam", [x - half, Math.min(x + half, X1)], [0, pier.top], [FRONT - pier.out, FRONT]), ...(LOW ? [] : [shaded(face.pane("xyStone", [0.01, pier.width - 0.01], [0, pier.top], 0.004), 0.78, 1)])];
   });
   const bands = beams.map(({ y, out }) => strip("xyBeam", y, out));
-  const base = [...piers, ...bands, strip("xySlab", canopy.y, canopy.out), strip("xyBeam", lintel, 0.02)];
+  const base = [...piers, ...bands, strip("xySlab", canopy.y, canopy.out)];
   if (LOW) return base;
   const along = (y, z, wide) => beam("xyPipe", [X0, y, z], [X1, y, z], [wide, wide]);
   const last = beams[beams.length - 1];
   const parapet = striped(faceOn([X0, FRONT - last.out], [X1, FRONT - last.out]), [0, X1 - X0], last.y, { t: 0.004 });
-  return [...base, ...parapet, along(gutter.y, FRONT - canopy.out, gutter.size), along(rail.y, FRONT - 0.36, rail.size)];
+  return [...base, ...parapet, along(gutter.y, FRONT - canopy.out, gutter.size), along(rail.y, FRONT - 0.56, rail.size), along(rail.y + 0.14, FRONT - 0.56, rail.size)];
 }
 
 export function wingPieces() {
@@ -83,6 +108,6 @@ export function wingPieces() {
     ...trims(),
     ...striped(end, [0, end.length], [0, WING.top]),
     face.lid("xyGrey", [0, X1 - X0], WING.roof, [FRONT - WING.z[1], 0], 1),
-    ...(LOW ? [] : BAYS.flatMap(unitPieces)),
+    ...(LOW ? [] : [...BAYS.flatMap(unitPieces), ...grillePieces(BAYS)]),
   ];
 }

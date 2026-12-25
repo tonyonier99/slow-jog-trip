@@ -142,7 +142,8 @@ function tinSegment([a, b], sheetKey = "tin", tall = null) {
   if (sheetKey === RIB_FENCE.sheet) return ribbedSegment([a, b]);
   const { thick, curb, post: size } = TIN_FENCE;
   const height = tall ?? TIN_FENCE.height;
-  const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
+  const bare = TIN_FENCE.worn.key === sheetKey;
+  const posts = bare ? [] : postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
   return { sheet: tinSheet([a, b], sheetKey, height), frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
 }
 

@@ -45,11 +45,11 @@ export function stripedAround(face, whole, y, holes, windowY, options) {
 
 export const glassFor = (seed) => PANES.dark[Math.floor(hash(Math.round(seed * 100), PANES.salt) * PANES.dark.length)];
 
-function frames(face, [a, b], y, t, every) {
+function frames(face, [a, b], y, t, every, sash = "xySash") {
   const { bar } = PANES;
   const count = Math.max(1, Math.round((b - a) / every));
   const posts = Array.from({ length: count + 1 }, (_, index) => a + bar / 2 + ((b - a - bar) * index) / count);
-  return [...posts.map((s) => face.pane("xySash", [s - bar / 2, s + bar / 2], y, t)), ...[y[0] + bar / 2, y[1] - bar / 2].map((level) => face.pane("xySash", [a, b], [level - bar / 2, level + bar / 2], t))];
+  return [...posts.map((s) => face.pane(sash, [s - bar / 2, s + bar / 2], y, t)), ...[y[0] + bar / 2, y[1] - bar / 2].map((level) => face.pane(sash, [a, b], [level - bar / 2, level + bar / 2], t))];
 }
 
 export function reveal(face, material, [a, b], y, [deep, front]) {
@@ -59,8 +59,8 @@ export function reveal(face, material, [a, b], y, [deep, front]) {
 
 export const shadedFlat = (item, tone) => shaded(item, tone, tone);
 
-export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0, gloom = 1 }) {
+export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0, gloom = 1, sash }) {
   const back = t - deep;
   if (LOW) return [face.pane("glassHotelDark", hole, y, t + PANES.proud)];
-  return [shaded(face.pane(glassFor(hole[0] * 7 + y[0] + seed), hole, y, back), 1, gloom), ...frames(face, hole, y, back + PANES.proud, every), ...reveal(face, material, hole, y, [back, t])];
+  return [shaded(face.pane(glassFor(hole[0] * 7 + y[0] + seed), hole, y, back), 1, gloom), ...frames(face, hole, y, back + PANES.proud, every, sash), ...reveal(face, material, hole, y, [back, t])];
 }

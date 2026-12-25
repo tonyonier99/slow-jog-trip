@@ -1,4 +1,5 @@
 import { MINWU_PALMS } from "./minwuStreetConfig.js";
+import { FIFTH_PARK_FANS } from "./coastNorthConfig.js";
 import { EIGHTH_PALMS } from "./eighthStreetConfig.js";
 import { SIXTH_PALM } from "./sixthStreetConfig.js";
 import { CIVIL_HALL } from "./civilHallConfig.js";
@@ -136,7 +137,7 @@ export const PALM_ROWS = Object.freeze({
   }),
   meilun: Object.freeze({
     coconut: Object.freeze([...COAST_COCONUT_ROWS, ...MINWU_PALMS, SIXTH_PALM, ...EIGHTH_PALMS]),
-    fan: Object.freeze([...COAST_FAN_ROWS.slice(0, 2), row([-115.2, 49.6], [-52.3, 99.0], 0, 1, true), ...COAST_FAN_ROWS.slice(2)]),
+    fan: Object.freeze([...COAST_FAN_ROWS.slice(0, 2), row([-115.2, 49.6], [-52.3, 99.0], 0, 1, true), ...COAST_FAN_ROWS.slice(2), FIFTH_PARK_FANS]),
     fanSeedShift: Object.freeze({ from: 15, add: 4 }),
     jitter: 1.0,
     trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.3, 2.6]), base: 0.24, mid: 0.16, top: 0.13, bark: MEILUN_ROAD_TRUNK.bark }),

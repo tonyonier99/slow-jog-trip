@@ -20,7 +20,7 @@ export const FIFTH_HOTEL_TAKES = f([[-129.5, 116.5], [-126.5, 116.5], [-126.5, 1
 
 const FIFTH_HOTEL_SKIN = list("fhWhite", "fhShade", "fhInner", "fhSoffit", "fhTeal", "fhTealDeep", "fhWood", "fhPink", "fhStone", "fhLattice");
 export const FIFTH_HOTEL_SKINS = f({ fhWhite: f({ texture: null, meters: 1, gain: 0.95, also: f(FIFTH_HOTEL_SKIN.slice(1)) }) });
-export const FIFTH_HOTEL_COLORS = f({ fhWhite: 0xe3ebfb, fhShade: 0x9fabc4, fhInner: 0xb3bfd6, fhSoffit: 0xb9b294, fhTeal: 0x52d8ea, fhTealDeep: 0x38a4c0, fhWood: 0x7a5f4e, fhPink: 0xe0486f, fhStone: 0xd9d8d4, fhIron: 0x23262a, fhDark: 0x1d2226, fhFrame: 0xe6e9ec, fhLattice: 0xe4e8ee });
+export const FIFTH_HOTEL_COLORS = f({ fhWhite: 0xe3ebfb, fhShade: 0x9fabc4, fhInner: 0xb3bfd6, fhSoffit: 0xb9b294, fhTeal: 0x34cfe4, fhTealDeep: 0x38a4c0, fhWood: 0x7a5f4e, fhPink: 0xe0486f, fhStone: 0xd9d8d4, fhIron: 0x23262a, fhDark: 0x1d2226, fhFrame: 0xe6e9ec, fhLattice: 0xe4e8ee });
 
 export const FIFTH_HOTEL = f({
   length: LENGTH, depth: DEPTH, east: EAST, back: BACK,

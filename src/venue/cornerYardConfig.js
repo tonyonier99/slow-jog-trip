@@ -17,7 +17,7 @@ const tree = ([a, o, kit, scale, squash = 1, dim = 0.55, leaf = null]) => f({ at
 const LIME = 0xffff9c;
 const PINE = f([f({ share: 1, squash: 0.78, dim: 0.5, off: 0 }), f({ share: 0.93, squash: 0.74, dim: 0.42, off: 0.12 }), f({ share: 0.85, squash: 0.7, dim: 0.42, off: -0.1 })]);
 const PINES = [[109, -15.6, 1.05], [135, -14.8, 0.86], [156, -14.8, 0.8]].flatMap(([a, o, scale]) => PINE.map(({ share, squash, dim, off }) => [a + off, o + off, "araucaria", scale * share, squash, dim]));
-export const CORNER_YARD_TREES = f([[65.6, -19.2, "round", 1.5, 0.82, 0.5], [71.4, -22.4, "canopy", 1.62, 0.95, 1.5, LIME], ...(FULL ? PINES : [])].map(tree));
+export const CORNER_YARD_TREES = f([[65.6, -19.2, "round", 1.95, 0.68, 0.5], [71.4, -22.4, "canopy", 1.62, 0.95, 1.5, LIME], ...(FULL ? PINES : [])].map(tree));
 
 const LEAF = f({ yellow: f([0x9a8f2c, 0x7f8a30, 0x5d7a2c]), green: f([0x3c5626, 0x4a682c]) });
 const CLUMP = f({ shift: 0.4, scale: f([0.8, 1.2]) });

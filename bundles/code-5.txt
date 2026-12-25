@@ -1,3 +1,888 @@
+import { hash } from "../city/planMath.js";
+import { beam, grid, post } from "../city/landmarkParts.js";
+import { FINE, onWall, solid } from "./cornerKit.js";
+import { ROW_CARTS as C, ROW_FRONTS } from "./rowFrontConfig.js";
+import { bladePieces, boardPieces, eavePieces, fine, frontPieces } from "./rowFrontKit.js";
+import { orangePieces } from "./rowOrange.js";
+import { wallWear } from "./partedKit.js";
+
+function streetFront(front, index) {
+  const items = [
+    ...frontPieces(front, index + 1),
+    ...front.eaves.flatMap(eavePieces),
+    ...front.boards.flatMap(boardPieces),
+    ...front.blades.flatMap(bladePieces),
+    ...wallWear(front.wide, front.top, front.first, index + 301),
+  ];
+  return onWall(items, front.from, front.to);
+}
+
+function domePieces() {
+  const { at, wide, deep, base, high, steps, look } = C.dome;
+  const rows = Array.from({ length: steps + 1 }, (_, index) => (index / steps) * Math.PI).map((turn) => [-deep / 2, deep / 2].map((x) => [at[0] + x, base + Math.sin(turn) ** 0.6 * (high - base), at[1] - Math.cos(turn) * (wide / 2)]));
+  const uv = rows.map((row) => row.map(([x, y]) => [x, y]));
+  const posts = [-1, 1].flatMap((x) => [-1, 1].map((z) => solid("cornerSteel", [at[0] + (x * deep) / 2 - 0.02, at[0] + (x * deep) / 2 + 0.02], [0, base + 0.1], [at[1] + (z * wide) / 2 - 0.02, at[1] + (z * wide) / 2 + 0.02])));
+  const under = rows.map((row) => row.map(([x, y, z]) => [x, y - 0.02, z]));
+  return [grid(look, rows, uv, [0, 1, 0]), grid(look, under, uv, [0, -1, 0]), ...posts, solid("cornerSteel", [at[0] - deep / 2, at[0] + deep / 2], [base - 0.05, base], [at[1] - wide / 2, at[1] + wide / 2]), solid("cornerNavy", [at[0] - 0.4, at[0] + 0.4], [0.08, base - 0.05], [at[1] - 0.8, at[1] + 0.8])];
+}
+
+function tarpPieces({ at: [x, z], size: [w, h, d], look }) {
+  const ring = Array.from({ length: 16 }, (_, index) => (index / 16) * Math.PI * 2);
+  const level = (share, reach, salt) => [...ring, 0].map((turn, index) => {
+    const square = 1 / Math.max(Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn)));
+    const far = Math.min(square, 1.25) * reach * (1 + (hash(index % 16, salt) - 0.5) * 0.08);
+    return [x + (Math.cos(turn) * far * w) / 2, h * share + (hash(index % 16, salt + 1) - 0.5) * 0.06, z + (Math.sin(turn) * far * d) / 2];
+  });
+  const rows = [level(0.04, 1.08, 1), level(0.55, 1.0, 3), level(0.95, 0.92, 5), level(1.02, 0.4, 7), level(1.05, 0.01, 9)];
+  return rows.slice(1).flatMap((row, step) => row.slice(1).map((_, index) => {
+    const middle = (index + 0.5) / 16 * Math.PI * 2;
+    return grid(look, [[rows[step][index], rows[step][index + 1]], [row[index], row[index + 1]]], [[[0, 0], [1, 0]], [[0, 1], [1, 1]]], step < 2 ? [Math.cos(middle), 0.2, Math.sin(middle)] : [0, 1, 0]);
+  }));
+}
+
+function umbrellaPieces({ at: [x, z], radius, high, look }) {
+  const ribs = Array.from({ length: 8 }, (_, index) => (index / 8) * Math.PI * 2);
+  return [
+    post("cornerSteel", 0.022, high, [x, 0, z], 6),
+    post("cornerGrey", 0.24, 0.12, [x, 0, z], 10),
+    post(look, radius, 0.42, [x, high - 0.32, z], 8, 0.04),
+    post(look, radius, 0.12, [x, high - 0.44, z], 8, radius),
+    ...fine(() => ribs.map((turn) => beam("cornerIron", [x, high - 0.6, z], [x + Math.cos(turn) * radius * 0.7, high - 0.26, z + Math.sin(turn) * radius * 0.7], [0.015, 0.015]))),
+  ];
+}
+
+const cartPieces = () => [...domePieces(), ...tarpPieces(C.tarp), ...(FINE ? C.crates.flatMap(tarpPieces) : []), ...C.umbrellas.flatMap(umbrellaPieces)];
+
+export const rowFrontPieces = () => [...ROW_FRONTS.flatMap(streetFront), ...orangePieces(), ...cartPieces()];
+const look = (tint, extra = {}) => Object.freeze({ tint, roughness: 0.85, metalness: 0, weather: null, ...extra });
+const stucco = (tint, gain = 1.2) => look(tint, { texture: "white_stucco_02", meters: 2.6, gain });
+const tile = (tint, gain = 1.5) => look(tint, { texture: "tw_small_tile", meters: 0.8, gain });
+
+const tar = (tint) => look(tint, { roughness: 0.95, texture: "asphalt_02", meters: 3, gain: 1.25, flat: true });
+
+export const ROW_LOOK = Object.freeze({
+  rowLavender: tile(0xb9a3ad, 1.75),
+  rowSand: tile(0xb8a98e, 1.6),
+  rowPaver: tile(0x8c8880, 1.5),
+  rowOrange: stucco(0xd97a1e, 1.3),
+  rowOrangeDeep: stucco(0xb8621a, 1.2),
+  rowCream: stucco(0xd9cdb0),
+  rowWhite: stucco(0xdedcd4, 1.25),
+  rowMauve: stucco(0xa89388),
+  rowBrick: stucco(0x9a5a34, 1.1),
+  rowAsphalt: tar(0x77777a),
+  rowAsphaltOld: tar(0xa3a29e),
+  ...Object.fromEntries(Object.entries({
+    rowDuct: 0xb9c0c8, rowTealBar: 0x2d5b56, rowClaw: 0xe39a1c, rowNeon: 0x7ddc4a, rowPink: 0xc04c84, rowTarpBlue: 0x38689a, rowTarpDeep: 0x1d3a60,
+    rowEave: 0x7c8488, rowEaveDark: 0x4e5254, rowYellow: 0xe0b020, rowGreenAwning: 0x3f8a4a, rowAwningRed: 0xa8402c, rowAqua: 0x9fc4c8, rowLeaf: 0x3c5524, rowLeafDark: 0x293f19, rowLid: 0x3d3f41, rowLeafPale: 0x6d8439, rowMint: 0xbfd6cf, rowTileDark: 0x6d696a, rowTilePale: 0xaeaaa3,
+  }).map(([key, tint]) => [key, look(tint)])),
+});
+import { FINE, cheek, cooler, lengthOf, lid, onWall, pane, rod, sign, signBox, solid, wallWith, windowIn } from "./cornerKit.js";
+import { ORANGE as O } from "./rowFrontConfig.js";
+import { bladePieces, eavePieces, endCheek, fine, groundShops, laundry, storeyBay, topPieces } from "./rowFrontKit.js";
+import { loft } from "./westParts.js";
+import { beam } from "../city/landmarkParts.js";
+
+const MAIN = lengthOf(O.main.from, O.main.to);
+const BEVEL = lengthOf(O.bevel.from, O.bevel.to);
+const floorsFrom = (first) => Array.from({ length: O.floors - first + 1 }, (_, index) => O.first + (first - 2 + index) * O.storey);
+const roofOf = (long) => topPieces({ wall: O.wall, wide: long, top: O.top, attic: O.attic });
+
+function mainFace() {
+  const { tube, piers, mainBay } = O;
+  const holes = floorsFrom(2).map((floor) => ({ s: mainBay.s, y: [floor + 0.95, floor + 2.45] }));
+  return [
+    ...wallWith(O.wall, [0, MAIN], [O.first, O.top], holes),
+    ...floorsFrom(2).flatMap((floor, index) => storeyBay({ ...mainBay, salt: 900 + index }, floor, O.storey, O.wall)),
+    ...piers.map(({ s, out }) => solid(O.wall, s, [O.first, O.top], [0, out])),
+    rod(tube.look, tube.radius, O.top - tube.from, [tube.s, tube.from, tube.t], FINE ? 20 : 10),
+    ...fine(() => tube.bands.map((y) => rod("cornerSteel", tube.radius + 0.03, 0.06, [tube.s, y, tube.t], 20))),
+    ...roofOf(MAIN),
+    ...endCheek(O.wall, 0, O.first, O.top, -1),
+  ];
+}
+
+function apronPieces(floor) {
+  const { plan, low, high, thick } = O.bays;
+  const [bottom, top] = [floor + low, floor + high];
+  const parts = plan.slice(1).map((to, index) => [plan[index], to]);
+  return [
+    ...parts.map(([a, b]) => loft(O.wall, [[a[0], a[1]], [b[0], b[1]], [b[0], b[1] - thick], [a[0], a[1] - thick]], ([s, t]) => [s, top, t], ([s, t]) => [s, bottom, t])),
+    loft(O.deepLook, plan, ([s, t]) => [s, floor + 0.05, t], ([s, t]) => [s, bottom, t]),
+  ];
+}
+
+function recessPieces(floor) {
+  const { s, deep } = O.bays;
+  const y = [floor, floor + O.storey - 0.2];
+  const reach = [-deep, 0];
+  return [
+    pane(O.deepLook, s, y, -deep),
+    lid("cornerGrey", s, y[0], reach, 1),
+    lid(O.deepLook, s, y[1], reach, -1),
+    cheek(O.wall, s[0], y, reach, 1),
+    cheek(O.wall, s[1], y, reach, -1),
+    ...[[s[0] + 0.4, s[0] + 3.4], [s[0] + 4.2, s[1] - 0.5]].flatMap((door) => [pane("cornerGlass", door, [floor + 0.4, floor + 2.3], -deep + 0.03), ...fine(() => [door[0], (door[0] + door[1]) / 2, door[1] - 0.06].map((at) => solid("cornerAlu", [at, at + 0.06], [floor + 0.4, floor + 2.3], [-deep + 0.03, -deep + 0.09])))]),
+  ];
+}
+
+function bevelFace() {
+  const { band, bays, coolers, laundry: cloth } = O;
+  const floors = floorsFrom(3);
+  return [
+    ...wallWith(O.wall, [0, BEVEL], [O.first, O.top], [band, ...floors.map((floor) => ({ s: bays.s, y: [floor, floor + O.storey - 0.2] }))]),
+    ...windowIn({ ...band, transom: 0, flat: true }, O.wall),
+    ...floors.flatMap((floor) => [...recessPieces(floor), ...apronPieces(floor)]),
+    ...fine(() => [...coolers.flatMap((spot) => cooler(spot, { size: [0.95, 0.66, 0.4], plain: true })), ...laundry(cloth.s, cloth.y, cloth.t, 77)]),
+    ...roofOf(BEVEL),
+  ];
+}
+
+function shopFace(long, shops, board, eave, seed) {
+  return [
+    ...groundShops({ wall: "rowWhite", wide: long, first: O.first, shops, boards: [{ name: board.name }] }, seed),
+    ...signBox(board.name, board.s, board.y, board.t),
+    ...eavePieces({ ...eave, look: "rowEave" }),
+  ];
+}
+
+function extras() {
+  const { pillar, forRent } = O;
+  return [
+    solid(pillar.look, pillar.s, [0.06, 2.9], [-0.25, 0.12]),
+    sign("yellow", forRent.s, forRent.y, forRent.t),
+    ...fine(() => [solid("cornerIron", [forRent.s[0], forRent.s[1]], [forRent.y[0] - 0.02, forRent.y[1] + 0.02], [forRent.t - 0.05, forRent.t - 0.01]), ...forRent.s.map((s) => solid("cornerIron", [s - 0.02, s + 0.02], [0.06, forRent.y[0]], [forRent.t - 0.05, forRent.t]))]),
+  ];
+}
+
+function sideFace() {
+  const long = lengthOf(O.side.from, O.side.to);
+  return [...wallWith(O.wall, [0, long], [0, O.top], [])];
+}
+
+export function orangePieces() {
+  const { strut, hang } = O;
+  return [
+    ...onWall([...mainFace(), ...shopFace(MAIN, O.shops.main, O.sideSign, O.eaves.main, 41), ...bladePieces(hang), beam(strut.look, [strut.s, strut.y[0], strut.t[0]], [strut.s, strut.y[1], strut.t[1]], [0.09, 0.09])], O.main.from, O.main.to),
+    ...onWall([...bevelFace(), ...shopFace(BEVEL, O.shops.bevel, O.sign, O.eaves.bevel, 43), ...extras()], O.bevel.from, O.bevel.to),
+    ...onWall(sideFace(), O.side.from, O.side.to),
+  ];
+}
+const list = (...items) => Object.freeze(items);
+const art = (value) => Object.freeze(value);
+const cell = (box, fields) => art({ box: list(...box), wear: 0.35, ...fields });
+
+export const ROW_GLOW = art({ glow: 1.6, day: 0.3 });
+
+const NIGHT = list("#1a1024", "#120c1c");
+const WHITE = list("#eceae4", "#dfdcd4");
+
+export const ROW_ARTS = art({
+  claw: cell([0, 0, 1400, 230], { make: "lightbox", lay: "claw", back: NIGHT, title: "星夜娃娃屋", font: "round", ink: "#f7e3b8", rim: "#7a2f78", shade: "#e27ab8", sub: "24小時選物販賣機", wear: 0.2 }),
+  clawSide: cell([0, 230, 1400, 230], { make: "lightbox", lay: "planets", back: NIGHT, title: "娃娃屋", font: "round", ink: "#f7e3b8", rim: "#7a2f78", shade: "#e27ab8", wear: 0.25 }),
+  prizes: cell([1400, 0, 324, 300], { make: "lightbox", lay: "prizes", back: list("#5a4a3c", "#2e2620"), wear: 0.1 }),
+  deck: cell([1400, 300, 324, 160], { make: "metal", lay: "deck", back: list("#e8a01e", "#d08512"), wear: 0.15 }),
+  topper: cell([1724, 0, 324, 100], { make: "lightbox", lay: "topper", back: list("#e8a01e", "#c9500f"), title: "選物販賣機", font: "plain", ink: "#fff3c4", rim: "#7a2208", wear: 0.15 }),
+  flag: cell([1724, 100, 120, 360], { make: "cloth", lay: "flag", back: list("#dfe4ea", "#c3ccd8"), title: "營業中", font: "plain", ink: "#5a6f92", wear: 0.4 }),
+  menuGlow: cell([1844, 100, 204, 360], { make: "lightbox", lay: "columns", back: list("#1c120a", "#120c08"), ink: "#f0a83a", wear: 0.2 }),
+  supper: cell([0, 460, 1400, 220], { make: "lightbox", lay: "supper", back: WHITE, title: "夜貓子宵夜", font: "black", ink: "#26231f", mark: "#c23a30", sub: "炸物・滷味・鍋燒麵", wear: 0.4 }),
+  supperSide: cell([1400, 460, 648, 220], { make: "lightbox", lay: "line", back: list("#dfe5e4", "#cfd6d6"), title: "滷味", font: "black", ink: "#9aa6aa", wear: 0.7 }),
+  tea: cell([0, 680, 1100, 220], { make: "board", lay: "line", back: list("#dcc5c0", "#d2b8b2"), title: "冬木茶飲", font: "soft", ink: "#5a4a48", wear: 0.45, tall: 0.62 }),
+  roast: cell([1100, 680, 948, 290], { make: "lightbox", lay: "line", back: list("#c0283a", "#a92032"), title: "燒臘便當", font: "black", ink: "#f2dfe0", wear: 0.5, frame: "#e9d9d6", tall: 0.8 }),
+  orangeBoard: cell([0, 900, 260, 330], { make: "metal", lay: "shape", back: list("#e08a24", "#cf7414"), photo: "noodle", title: "鍋燒", font: "plain", ink: "#4a2408", wear: 0.4 }),
+  yellow: cell([260, 900, 200, 160], { make: "board", lay: "line", back: list("#e8b820", "#d9a512"), title: "出租", font: "black", ink: "#2a1c08", wear: 0.5 }),
+  blue: cell([460, 900, 640, 200], { make: "lightbox", lay: "line", back: list("#2f5fae", "#27529a"), title: "影印包膜", font: "black", ink: "#e6ecf4", wear: 0.55 }),
+  pale: cell([460, 1100, 640, 200], { make: "lightbox", lay: "line", back: list("#e6e7e6", "#d6d8d8"), title: "機車出租", font: "black", ink: "#3a4c86", wear: 0.6 }),
+  redWide: cell([1100, 970, 640, 200], { make: "lightbox", lay: "line", back: list("#c43a30", "#ad2c25"), title: "牛排館", font: "black", ink: "#f6e8d8", wear: 0.5 }),
+  menuA: cell([1740, 970, 308, 460], { make: "board", lay: "menu", back: list("#f0e7d2", "#e4d8bd"), title: "菜單", font: "black", ink: "#8a2a1e", photos: list("chicken", "rice", "beef"), wear: 0.35 }),
+  stallWarm: cell([0, 1300, 700, 330], { make: "lightbox", lay: "stall", back: list("#6a4a26", "#30200f"), warm: "255,190,96", photos: list("chicken", "noodle", "rice", "beef"), wear: 0.1 }),
+  stallCool: cell([0, 1630, 700, 330], { make: "lightbox", lay: "stall", back: list("#4a4a44", "#232320"), warm: "226,232,220", photos: list("tea", "ice"), wear: 0.1 }),
+  shutter: cell([700, 1300, 640, 420], { make: "tin", lay: "shutter", back: list("#4a3d3a", "#3a2f2d"), wear: 0.7 }),
+  shutterPale: cell([700, 1720, 640, 320], { make: "tin", lay: "shutter", back: list("#a9aba8", "#96989a"), wear: 0.8 }),
+  bladeRed: cell([1740, 1430, 150, 610], { make: "lightbox", lay: "column", back: list("#b52a3a", "#9c2030"), title: "自助餐館", font: "black", ink: "#f4dfe0", wear: 0.5 }),
+  bladeBlue: cell([1890, 1430, 150, 610], { make: "lightbox", lay: "column", back: list("#2a57a8", "#214790"), title: "套房出租", font: "black", ink: "#e8edf4", wear: 0.5 }),
+  bladeWhite: cell([1340, 1430, 200, 610], { make: "lightbox", lay: "column", back: WHITE, title: "麵食館", font: "black", ink: "#b8342a", wear: 0.55 }),
+  bladeYellow: cell([1540, 1430, 200, 610], { make: "lightbox", lay: "column", back: list("#e9c02c", "#dcae1c"), title: "早餐", font: "round", ink: "#b02a1a", wear: 0.5 }),
+  notice: cell([1100, 1170, 640, 130], { make: "cloth", lay: "line", back: list("#d6dce2", "#c6ced8"), title: "歡迎學生", font: "plain", ink: "#3a5a9c", wear: 0.6 }),
+});
+import { hash } from "../city/planMath.js";
+import { photoOf } from "../city/signs/signFonts.js";
+import { partOf, writeColumn, writeLine } from "../city/signs/signText.js";
+
+const WIDE = Object.freeze({ stretch: Object.freeze([0.6, 1.6]) });
+const spanBox = (box, x0, y0, x1, y1) => partOf(box, [x0, y0, x1, y1]);
+const penOf = (art, mono) => (mono ? { mono } : { ink: art.ink, rim: art.rim, shade: art.shade });
+
+function rect(ctx, tone, box) {
+  ctx.fillStyle = tone;
+  ctx.fillRect(...box);
+}
+
+function glowAt(ctx, tone, [cx, cy], radius, alpha) {
+  const fill = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+  fill.addColorStop(0, `rgba(${tone},${alpha})`);
+  fill.addColorStop(1, `rgba(${tone},0)`);
+  rect(ctx, fill, [cx - radius, cy - radius, radius * 2, radius * 2]);
+}
+
+function photoIn(ctx, name, [x, y, w, h], round = 0.08) {
+  const photo = photoOf(name);
+  if (!photo) return;
+  const crop = Math.min(photo.size, (photo.size * h) / w);
+  const wide = Math.min(photo.size, (photo.size * w) / h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(w, h) * round);
+  ctx.clip();
+  ctx.drawImage(photo.image, photo.x + (photo.size - wide) / 2, photo.y + (photo.size - crop) / 2, wide, crop, x, y, w, h);
+  ctx.restore();
+}
+
+function stars(ctx, [x, y, w, h], count, seed) {
+  for (let index = 0; index < count; index += 1) {
+    const size = 1 + hash(index, seed) * 2.4;
+    rect(ctx, `rgba(255,246,214,${(0.3 + hash(index, seed + 1) * 0.6).toFixed(2)})`, [x + hash(index, seed + 2) * w, y + hash(index, seed + 3) * h, size, size]);
+  }
+}
+
+function clouds(ctx, [x, y, w, h], seed) {
+  for (let index = 0; index < 34; index += 1) {
+    const [cx, size] = [x + hash(index, seed) * w, h * (0.1 + hash(index, seed + 1) * 0.13)];
+    ctx.fillStyle = index % 3 ? "#8fa8dc" : "#c9d4f0";
+    ctx.beginPath();
+    ctx.ellipse(cx, y + h * 1.02, size * 2.6, size, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function planet(ctx, [cx, cy], radius, [body, dark, ring]) {
+  const ball = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.4, radius * 0.1, cx, cy, radius);
+  ball.addColorStop(0, "#fff6ea");
+  ball.addColorStop(0.35, body);
+  ball.addColorStop(1, dark);
+  ctx.fillStyle = ball;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+  if (!ring) return;
+  ctx.strokeStyle = ring;
+  ctx.lineWidth = radius * 0.18;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, radius * 1.5, radius * 0.42, -0.3, -0.35, Math.PI + 0.35);
+  ctx.stroke();
+}
+
+const PLANETS = Object.freeze([
+  Object.freeze(["#e88ab4", "#7c2a5c", "#f4cfe0"]), Object.freeze(["#8fc7a0", "#2b5f48", null]), Object.freeze(["#e0b45c", "#7a4a18", "#f4e2b0"]),
+  Object.freeze(["#8aa8e0", "#2c3f86", null]), Object.freeze(["#d87068", "#7a2430", "#f0c8b8"]), Object.freeze(["#b795dc", "#4a2c80", null]),
+]);
+
+function planetRow(ctx, box, from, to, count, seed) {
+  const [x, y, w, h] = box;
+  Array.from({ length: count }, (_, index) => index).forEach((index) => {
+    const share = from + ((to - from) * (index + 0.5)) / count;
+    planet(ctx, [x + w * share, y + h * (0.42 + (hash(index, seed) - 0.5) * 0.24)], h * (0.17 + hash(index, seed + 1) * 0.11), PLANETS[(index + seed) % PLANETS.length]);
+  });
+}
+
+function plume(ctx, [x, y, w, h]) {
+  const fill = ctx.createLinearGradient(0, y, 0, y + h);
+  fill.addColorStop(0, "#f2a6d0");
+  fill.addColorStop(1, "#8b4aa0");
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, h * 0.36);
+  ctx.fill();
+}
+
+function claw(ctx, art, box, mono) {
+  if (!mono) {
+    stars(ctx, box, 90, 11);
+    clouds(ctx, box, 21);
+    plume(ctx, spanBox(box, 0.03, 0.06, 0.74, 0.68));
+    planetRow(ctx, box, 0.77, 0.99, 3, 31);
+  }
+  writeLine(ctx, art.title, art.font, spanBox(box, 0.045, 0.02, 0.725, 0.74), penOf(art, mono), WIDE);
+  writeLine(ctx, art.sub, "plain", spanBox(box, 0.14, 0.72, 0.62, 0.93), mono ? { mono } : { ink: "#fff6dc", rim: "#3a2a6a" }, WIDE);
+}
+
+function planets(ctx, art, box, mono) {
+  if (!mono) {
+    stars(ctx, box, 90, 41);
+    clouds(ctx, box, 51);
+    planetRow(ctx, box, 0.02, 0.52, 6, 61);
+    plume(ctx, spanBox(box, 0.56, 0.12, 0.96, 0.7));
+  }
+  writeLine(ctx, art.title, art.font, spanBox(box, 0.58, 0.08, 0.94, 0.76), penOf(art, mono), WIDE);
+}
+
+function prizes(ctx, art, box, mono) {
+  if (mono) return;
+  const [x, y, w, h] = box;
+  const tones = ["214,120,150", "226,186,96", "128,164,206", "150,190,130", "228,224,212", "196,110,70", "150,120,180"];
+  glowAt(ctx, "255,232,180", [x + w * 0.5, y], h * 0.75, 0.75);
+  for (let index = 0; index < 54; index += 1) {
+    const level = Math.floor(index / 18);
+    const spot = [x + hash(index, 71) * w, y + h * (0.6 + level * 0.16 + hash(index, 72) * 0.1)];
+    glowAt(ctx, tones[index % tones.length], spot, h * (0.1 + hash(index, 73) * 0.08), 0.95);
+    glowAt(ctx, "255,250,235", [spot[0] - h * 0.02, spot[1] - h * 0.03], h * 0.045, 0.5);
+  }
+  ctx.strokeStyle = "rgba(226,226,220,0.85)";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.56, y);
+  ctx.lineTo(x + w * 0.56, y + h * 0.2);
+  [-1, 0, 1].forEach((side) => {
+    ctx.moveTo(x + w * 0.56, y + h * 0.2);
+    ctx.quadraticCurveTo(x + w * (0.56 + side * 0.1), y + h * 0.26, x + w * (0.56 + side * 0.05), y + h * 0.4);
+  });
+  ctx.stroke();
+  rect(ctx, "rgba(210,230,240,0.10)", [x + w * 0.06, y, w * 0.16, h]);
+}
+
+function deck(ctx, art, box, mono) {
+  if (mono) return;
+  rect(ctx, "#2b2622", spanBox(box, 0.07, 0.42, 0.42, 0.92));
+  rect(ctx, "#3a332c", spanBox(box, 0.1, 0.5, 0.39, 0.62));
+  rect(ctx, "#c2362c", spanBox(box, 0.5, 0.1, 0.93, 0.34));
+  [["#d23a34", 0.56], ["#e8d23a", 0.7], ["#4aa05a", 0.84]].forEach(([tone, u]) => {
+    ctx.fillStyle = tone;
+    ctx.beginPath();
+    ctx.arc(box[0] + box[2] * u, box[1] + box[3] * 0.62, box[3] * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  photoIn(ctx, "ice", spanBox(box, 0.1, 0.08, 0.4, 0.36));
+}
+
+const topper = (ctx, art, box, mono) => writeLine(ctx, art.title, art.font, spanBox(box, 0.08, 0.14, 0.92, 0.86), penOf(art, mono), WIDE);
+
+function flag(ctx, art, box, mono) {
+  if (!mono) rect(ctx, "rgba(90,111,146,0.5)", spanBox(box, 0, 0.02, 1, 0.1));
+  writeColumn(ctx, art.title, art.font, spanBox(box, 0.2, 0.16, 0.8, 0.86), mono ? { mono } : { ink: art.ink });
+}
+
+function columns(ctx, art, box, mono) {
+  if (mono) return;
+  [0.08, 0.56].forEach((from, side) => {
+    for (let row = 0; row < 15; row += 1) {
+      const wide = 0.2 + hash(row, 81 + side) * 0.16;
+      rect(ctx, row % 4 === 3 ? "#7a3f14" : art.ink, spanBox(box, from, 0.04 + row * 0.063, from + wide, 0.04 + row * 0.063 + 0.036));
+    }
+  });
+}
+
+function supper(ctx, art, box, mono) {
+  const [x, y, w, h] = box;
+  if (!mono) {
+    ctx.strokeStyle = art.mark;
+    ctx.lineCap = "round";
+    [[0.3, 0.09, 0], [0.2, 0.07, 1.1], [0.1, 0.06, 2.3]].forEach(([radius, thick, turn]) => {
+      ctx.lineWidth = h * thick;
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.2, y + h * 0.5, h * radius * 1.25, h * radius, -0.2, turn, turn + 4.6);
+      ctx.stroke();
+    });
+  }
+  writeLine(ctx, [...art.title].join(" "), art.font, spanBox(box, 0.29, 0.1, 0.94, 0.72), penOf(art, mono), WIDE);
+  writeLine(ctx, art.sub, "plain", spanBox(box, 0.34, 0.75, 0.86, 0.92), mono ? { mono } : { ink: "#4a4640" }, WIDE);
+}
+
+function line(ctx, art, box, mono) {
+  if (art.frame && !mono) {
+    ctx.strokeStyle = art.frame;
+    ctx.lineWidth = box[3] * 0.05;
+    ctx.strokeRect(...spanBox(box, 0.015, 0.04, 0.985, 0.96));
+  }
+  const tall = (art.tall ?? 0.72) / 2;
+  writeLine(ctx, art.title, art.font, spanBox(box, 0.08, 0.5 - tall, 0.92, 0.5 + tall), penOf(art, mono), WIDE);
+}
+
+function shape(ctx, art, box, mono) {
+  if (!mono) photoIn(ctx, art.photo, spanBox(box, 0.1, 0.1, 0.9, 0.62), 0.5);
+  writeLine(ctx, art.title, art.font, spanBox(box, 0.12, 0.68, 0.88, 0.94), penOf(art, mono), WIDE);
+}
+
+function menu(ctx, art, box, mono) {
+  if (mono) return;
+  writeLine(ctx, "招牌", art.font, spanBox(box, 0.1, 0.03, 0.9, 0.15), { ink: art.ink }, WIDE);
+  art.photos.forEach((name, row) => {
+    photoIn(ctx, name, spanBox(box, 0.07, 0.18 + row * 0.27, 0.5, 0.42 + row * 0.27));
+    [0, 1, 2, 3].forEach((bar) => rect(ctx, bar === 0 ? "#6a2a1c" : "rgba(60,44,34,0.55)", spanBox(box, 0.56, 0.2 + row * 0.27 + bar * 0.055, 0.72 + hash(row * 4 + bar, 91) * 0.2, 0.225 + row * 0.27 + bar * 0.055)));
+  });
+}
+
+function stall(ctx, art, box, mono) {
+  if (mono) return;
+  const [x, y, w, h] = box;
+  [0.18, 0.5, 0.82].forEach((u) => glowAt(ctx, art.warm, [x + w * u, y + h * 0.1], h * 0.7, 0.55));
+  [0.34, 0.52].forEach((v, shelf) => {
+    rect(ctx, "rgba(20,14,8,0.6)", spanBox(box, 0.02, v, 0.98, v + 0.025));
+    for (let index = 0; index < 26; index += 1) {
+      const tall = 0.06 + hash(index, 95 + shelf) * 0.09;
+      const tone = 90 + Math.round(hash(index, 97 + shelf) * 120);
+      rect(ctx, `rgba(${tone},${Math.round(tone * 0.82)},${Math.round(tone * 0.6)},0.7)`, spanBox(box, 0.03 + index * 0.0365, v - tall, 0.055 + index * 0.0365, v));
+    }
+  });
+  rect(ctx, "rgba(150,146,136,0.75)", spanBox(box, 0, 0.74, 1, 0.79));
+  rect(ctx, "rgba(56,46,38,0.85)", spanBox(box, 0, 0.79, 1, 1));
+  art.photos.forEach((name, index) => photoIn(ctx, name, spanBox(box, 0.06 + index * 0.235, 0.6, 0.23 + index * 0.235, 0.74), 0.3));
+}
+
+function shutter(ctx, art, box, mono) {
+  if (mono) return;
+  for (let row = 0; row < 34; row += 1) {
+    rect(ctx, "rgba(0,0,0,0.32)", spanBox(box, 0, row / 34, 1, row / 34 + 0.006));
+    rect(ctx, "rgba(255,255,255,0.09)", spanBox(box, 0, row / 34 + 0.008, 1, row / 34 + 0.014));
+  }
+}
+
+const column = (ctx, art, box, mono) => writeColumn(ctx, art.title, art.font, spanBox(box, 0.12, 0.06, 0.88, 0.94), mono ? { mono } : { ink: art.ink });
+
+export const ROW_LAYS = Object.freeze({ claw, planets, prizes, deck, topper, flag, columns, supper, line, shape, menu, stall, shutter, column });
+import { hash } from "../city/planMath.js";
+import { beam, box, grid, piece, post } from "../city/landmarkParts.js";
+import { metricShape } from "./courtSurface.js";
+import { CAMPUS_CORNER as C, ROW_ROAD as R, ROW_WILD } from "./rowStreetConfig.js";
+import { NORTH_KIT, NORTH_SITES } from "./northSideConfig.js";
+import { fine } from "./rowFrontKit.js";
+import { tuftPieces, wildLine } from "./wildPlants.js";
+
+function gratePieces([x, z]) {
+  const [w, d] = R.grate.size;
+  const step = d / R.grate.bars;
+  return [box("cornerNight", [w, 0.01, d], [x, R.lift, z]), ...fine(() => Array.from({ length: R.grate.bars }, (_, index) => box("cornerSteel", [w, 0.012, step * 0.45], [x, R.lift + 0.008, z - d / 2 + step * (index + 0.5)])))];
+}
+
+const lidPieces = ([x, z, radius]) => [post("cornerGrey", radius + 0.05, 0.012, [x, R.lift, z], 20), post("rowLid", radius, 0.018, [x, R.lift, z], 20), ...fine(() => [-0.5, 0, 0.5].map((share) => box("cornerDark", [radius * 1.5, 0.004, 0.03], [x, R.lift + 0.018, z + radius * share])))];
+
+export const rowStreetPieces = () => [
+  ...fine(() => R.patches.map(({ look, ring }) => piece(look, metricShape(ring, R.lift, 1)))),
+  ...R.lids.flatMap(lidPieces), ...R.grates.flatMap(gratePieces),
+  ...fine(() => ROW_WILD.flatMap(wildLine)),
+];
+
+function slabMarks() {
+  const { x, z, top, every, levels, look } = C.seams;
+  const uprights = Array.from({ length: Math.floor((z[1] - z[0]) / every) }, (_, index) => z[0] + (index + 1) * every);
+  return [
+    ...uprights.map((at) => box(look, [0.012, top, 0.025], [x - 0.004, 0, at])),
+    ...levels.map((y) => box(look, [0.012, 0.03, z[1] - z[0]], [x - 0.004, y, (z[0] + z[1]) / 2])),
+    ...C.streaks.map(([at, low, high, wide]) => box(look, [0.008, high - low, wide], [x - 0.002, low, at])),
+  ];
+}
+
+function glassPieces() {
+  const { x, z, y, columns, rows, look, bar } = C.glass;
+  const [wide, tall] = [z[1] - z[0], y[1] - y[0]];
+  return [
+    box(look, [0.08, tall, wide], [x, y[0], (z[0] + z[1]) / 2]), box(look, [1.4, tall, 0.08], [x + 0.7, y[0], z[0]]),
+    ...Array.from({ length: columns + 1 }, (_, index) => box(bar, [0.06, tall, 0.06], [x - 0.06, y[0], z[0] + (wide * index) / columns])),
+    ...Array.from({ length: rows + 1 }, (_, index) => box(bar, [0.05, 0.06, wide], [x - 0.06, y[0] + (tall * index) / rows, (z[0] + z[1]) / 2])),
+  ];
+}
+
+function stairPieces() {
+  const { x, z, floors, high, look, flight } = C.stairs;
+  return floors.flatMap((floor) => [
+    box(look, [x[1] - x[0], high, 0.05], [(x[0] + x[1]) / 2, floor + 0.05, z]),
+    beam(flight, [x[0], floor + 0.1, z - 0.12], [x[1], floor + high * 0.7, z - 0.12], [0.2, 0.22]),
+  ]);
+}
+
+const inside = (ring, [x, z]) => ring.reduce((odd, [ax, az], index) => {
+  const [bx, bz] = ring[(index + ring.length - 1) % ring.length];
+  return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !odd : odd;
+}, false);
+
+function tilePieces() {
+  const { x, z, size, share, looks, lift } = C.tiles;
+  const ring = NORTH_SITES.flatMap(({ northSides = [] }) => northSides).find(({ part }) => part === "corner").plaza.ring;
+  const [columns, rows] = [Math.floor((x[1] - x[0]) / size), Math.floor((z[1] - z[0]) / size)];
+  const y = NORTH_KIT.walkLift + lift;
+  return Array.from({ length: columns * rows }, (_, index) => index).filter((index) => hash(index, 61) < share).map((index) => ({ index, a: x[0] + (index % columns) * size, b: z[0] + Math.floor(index / columns) * size })).filter(({ a, b }) => inside(ring, [a, b]) && inside(ring, [a + size, b + size]))
+    .map(({ index, a, b }) => grid(looks[Math.floor(hash(index, 63) * looks.length)], [[[a, y, b], [a + size * 0.94, y, b]], [[a, y, b + size * 0.94], [a + size * 0.94, y, b + size * 0.94]]], [[[0, 0], [1, 0]], [[0, 1], [1, 1]]], [0, 1, 0]));
+}
+
+function potPieces([x, z, grow], order) {
+  const { radius, high, look, size } = C.pot;
+  return [post(look, radius * 0.75 * grow, high * grow, [x, 0, z], 12, radius * grow), ...tuftPieces([x, high * grow - 0.04, z], { ...size, reach: size.reach * grow, high: size.high * grow }, 700 + order)];
+}
+
+export const campusCornerPieces = () => [...slabMarks(), ...glassPieces(), ...stairPieces(), ...fine(tilePieces), ...C.pots.flatMap(potPieces)];
+import { QUALITY } from "../quality.js";
+
+const at = (x, z) => Object.freeze([x, z]);
+const span = (from, to) => Object.freeze([from, to]);
+const spec = (value) => Object.freeze(value);
+const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
+const patch = (look, ...points) => ({ look, ring: Object.freeze(points.map(([x, z]) => at(x, z))) });
+
+export const ROW_ROAD = spec({
+  lift: 0.052,
+  patches: list(
+    patch("rowAsphaltOld", [-291.9, -38.5], [-290.2, -38.7], [-290.5, -49.2], [-292.1, -49.0]),
+    patch("rowAsphalt", [-289.9, -14], [-288.4, -14.1], [-288.7, -26.3], [-290.2, -26.2]),
+    patch("rowAsphalt", [-293.7, -8], [-291.8, -8.2], [-292.1, -24], [-293.8, -23.8]),
+    patch("rowAsphalt", [-292.7, -60.5], [-291.3, -60.4], [-292.4, -76], [-293.8, -75.8]),
+    patch("rowAsphaltOld", [-290.0, -58.6], [-289.4, -58.6], [-291.3, -93], [-291.9, -93]),
+  ),
+  lids: list([-291.1, -36.2, 0.36], [-290.6, -52.8, 0.33], [-292.9, -31.6, 0.33], [-289.6, -13.5, 0.36], [-292.6, -66, 0.33], [-289.6, -40.9, 0.24]),
+  grates: list([-287.6, -31.6], [-287.5, -25.2], [-287.4, -19.8], [-287.3, -5], [-288.7, -62.5], [-289.4, -76], [-290, -88]), grate: spec({ size: at(0.42, 0.75), bars: 7 }),
+});
+
+const FERN = spec({ blades: 7, reach: 0.6, high: 0.5 });
+const GRASS = spec({ blades: 6, reach: 0.42, high: 0.55 });
+export const ROW_WILD = list(
+  { from: at(-289.9, -96.8), to: at(-287.7, -53), lift: 0.5, every: 1.0, spread: 0.28, size: FERN },
+  { from: at(-286.4, -51.7), to: at(-286.2, -46.1), lift: 0.92, every: 0.34, spread: 0.3, size: FERN },
+  { from: at(-285.4, -51.4), to: at(-285.2, -45.8), lift: 1.35, every: 0.5, spread: 0.25, size: GRASS },
+  { from: at(-285.5, -22), to: at(-284.3, 11.6), lift: 0.34, every: 0.85, spread: 0.35, size: GRASS },
+);
+
+const bush = (x, z, long, scale) => spec({ line: list(at(x, z), at(x + long * 0.051, z + long)), scale, lift: scale * 0.5, tint: 0xb9c68c });
+const BUSHES = list(
+  bush(-289.6, -94.5, 1.6, 0.95), bush(-289.1, -85.4, 1.1, 1.2), bush(-288.6, -75.6, 1.3, 1.15), bush(-288.0, -64.6, 1.8, 0.95), bush(-287.55, -54.9, 1.0, 1.0),
+  bush(-286.25, -51.2, 1.3, 1.5), bush(-286.15, -47.8, 1.0, 1.75), bush(-284.85, -11.8, 1.0, 1.0), bush(-284.4, 6.4, 1.1, 1.05),
+);
+export const ROW_BUSHES = QUALITY.id === "low" ? list() : BUSHES;
+
+export const CAMPUS_CORNER = spec({
+  seams: spec({ x: -277.3, z: span(-102.5, -97.4), top: 17.4, every: 1.7, levels: list(4.2, 8.1, 12.0, 15.6), look: "rowSand" }),
+  streaks: list([-101.9, 13.2, 17.4, 0.16], [-100.6, 14.6, 17.4, 0.1], [-99.2, 11.8, 17.4, 0.2], [-98.0, 15.1, 17.4, 0.12]),
+  glass: spec({ x: -276.2, z: span(-105.1, -103.0), y: span(0.4, 17.2), columns: 3, rows: 9, look: "rowMint", bar: "cornerAlu" }),
+  stairs: spec({ x: span(-279.6, -277.4), z: -97.72, floors: list(4.1, 8.0, 11.9), high: 3.1, look: "cornerNight", flight: "cornerGrey" }),
+  tiles: spec({ x: span(-287, -273.6), z: span(-109.2, -98), size: 0.3, share: 0.25, looks: list("rowTileDark", "rowTilePale"), lift: 0.012 }),
+  pots: list([-282.4, -106.6, 1], [-282.1, -105.5, 0.85], [-281.9, -104.3, 1.1], [-281.7, -103.2, 0.9], [-281.5, -102.0, 1.15], [-281.4, -100.8, 0.95], [-279.9, -98.7, 1], [-276.4, -98.7, 0.9]),
+  pot: spec({ radius: 0.27, high: 0.4, look: "cornerGrey", size: spec({ blades: 12, reach: 0.42, high: 0.5 }) }),
+});
+import { glsl, glslVec3 } from "./groundFrame.js";
+
+export function agingGlsl(aging) {
+  if (!aging) return "";
+  const { tone, pool, drag, rim } = aging;
+  return `
+  {
+    float agedField = texNoise(vGround / ${glsl(tone.meters)} + 53.0) * 0.6 + texNoise(vGround / ${glsl(tone.fineMeters)} + 31.0) * 0.4;
+    diffuseColor.rgb *= mix(${glslVec3(tone.deep)}, ${glslVec3(tone.pale)}, smoothstep(${glsl(tone.from)}, ${glsl(tone.to)}, agedField));
+    float agedPool = texNoise(vGround / ${glsl(pool.meters)} + 91.0) * 0.7 + texNoise(vGround / ${glsl(pool.fineMeters)} + 17.0) * 0.3;
+    float agedWet = smoothstep(${glsl(pool.level)}, ${glsl(pool.level + pool.soft)}, agedPool);
+    float agedEdge = smoothstep(${glsl(pool.level - pool.soft)}, ${glsl(pool.level)}, agedPool) * (1.0 - agedWet);
+    diffuseColor.rgb *= 1.0 - ${glsl(pool.depth)} * agedWet;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(pool.silt)}, agedEdge);
+    float agedDrag = texNoise(vec2(rubberAlong(rubberUW) / ${glsl(drag.length)}, rubberOff / ${glsl(drag.width)}) + 7.0);
+    diffuseColor.rgb *= 1.0 + ${glsl(drag.depth)} * (smoothstep(${glsl(drag.from)}, ${glsl(drag.to)}, agedDrag) - 0.5) * 2.0;
+    diffuseColor.rgb *= 1.0 - ${glsl(rim.depth)} * (1.0 - smoothstep(0.0, ${glsl(rim.width)}, abs(rubberOff) + (texNoise(vGround / 0.8) - 0.5) * ${glsl(rim.ragged)}));
+  }`;
+}
+
+export const agingKey = (aging) => (aging ? "-aged" : "");
+import * as THREE from "three";
+import { extendShader, injectAfter } from "../shaderInject.js";
+import { BOX_GLSL, FRAME_GLSL, frameUniforms, glsl, glslVec3 } from "./groundFrame.js";
+import { RUBBER_LOOK } from "./groundLookConfig.js";
+import { agingGlsl, agingKey } from "./rubberAging.js";
+import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
+import { FLOOD_NIGHT } from "./venueFloods.js";
+
+const { worn, stride, patch, stain, dust, scuff, spikes, puddle, grain, bendRadius } = RUBBER_LOOK;
+
+const FUNCTIONS = `uniform float uFloodNight;
+${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
+uniform vec2 uRubberLane;
+uniform float uRubberDust;
+float rubberWet;
+float rubberDust;
+float rubberAlong(vec2 uw) {
+  float straightHalf = uVenueTrack.x;
+  if (abs(uw.x) <= straightHalf) return uw.y < 0.0 ? uw.x + straightHalf : 5000.0 - uw.x;
+  float side = sign(uw.x);
+  vec2 away = vec2(side * (uw.x - side * straightHalf), uw.y);
+  return 2000.0 * side + atan(away.y, away.x) * ${glsl(bendRadius)};
+}`;
+
+const zoneOf = ([from, to, depth]) => `smoothstep(${glsl(from - spikes.ramp)}, ${glsl(from)}, rubberRun) * (1.0 - smoothstep(${glsl(to)}, ${glsl(to + spikes.ramp)}, rubberRun)) * ${glsl(depth)}`;
+
+const SPIKES = `
+  {
+    float rubberRun = rubberUW.y < 0.0 ? rubberAlong(rubberUW) : -100.0;
+    float rubberZone = max(${spikes.zones.map(zoneOf).join(", 0.0) + max(")}, 0.0) * rubberOn;
+    vec2 rubberSpikeAt = vGround / ${glsl(spikes.meters)};
+    float rubberSpikeNear = 1.0 - smoothstep(${glsl(spikes.fade[0])}, ${glsl(spikes.fade[1])}, length(fwidth(rubberSpikeAt)));
+    float rubberSpike = smoothstep(${glsl(spikes.from)}, ${glsl(spikes.to)}, texNoise(rubberSpikeAt + 29.0)) * rubberSpikeNear;
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(spikes.scuffTint)}, rubberZone * ${glsl(spikes.scuffShare)} * (0.4 + 0.6 * rubberStride));
+    diffuseColor.rgb *= 1.0 - rubberZone * rubberSpike * ${glsl(spikes.depth)};
+  }`;
+
+const PUDDLES = `
+  {
+    float rubberPool = texNoise(vGround / ${glsl(puddle.meters)} + 77.0) * 0.75 + texNoise(vGround / ${glsl(puddle.fineMeters)} + 5.0) * 0.25;
+    float rubberRing = 1.0 - smoothstep(0.0, ${glsl(puddle.ring)} + fwidth(rubberPool), abs(rubberPool - ${glsl(puddle.level)}));
+    float rubberSilt = smoothstep(${glsl(puddle.level)}, ${glsl(puddle.level + 0.04)}, rubberPool);
+    diffuseColor.rgb *= mix(1.0, mix(${glsl(puddle.silt)}, ${glsl(puddle.ringLift)}, rubberRing), max(rubberSilt, rubberRing) * ${glsl(puddle.share)});
+  }`;
+
+const SHADE = `
+{
+  vec2 rubberUW = venueLocal(vGround);
+  float rubberOff = venueRim(rubberUW);
+  float rubberOn = step(0.0, rubberOff) * step(rubberOff, uRubberLane.y) * step(0.5, uRubberLane.x);
+  vec3 rubberBase = diffuseColor.rgb;
+  float rubberBreak = venueNoise(vGround / ${glsl(worn.breakMeters)}) * 0.6 + venueNoise(vGround / ${glsl(worn.breakMeters * 0.3)}) * 0.4;
+  float rubberInner = 1.0 - smoothstep(${glsl(worn.lanes[0])}, ${glsl(worn.lanes[1])}, rubberOff);
+  float rubberLane = fract(rubberOff / max(uRubberLane.x, 0.001));
+  float rubberStride = 1.0 - smoothstep(${glsl(stride.half)}, ${glsl(stride.half + stride.soft)}, abs(rubberLane - ${glsl(stride.centre)}));
+  float rubberWorn = clamp(rubberInner * (0.5 + 0.5 * rubberBreak) * ${glsl(worn.depth)} + rubberStride * ${glsl(stride.depth)} * (0.4 + 0.6 * rubberBreak), 0.0, 1.0) * rubberOn;
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(worn.tint)}, rubberWorn);
+  vec2 rubberGrid = vec2(rubberAlong(rubberUW) / ${glsl(patch.along)}, rubberOff / max(uRubberLane.x, 0.001));
+  vec2 rubberCell = floor(rubberGrid);
+  float rubberPick = step(${glsl(1 - patch.share)}, venueHash(rubberCell + 7.0)) * rubberOn;
+  vec2 rubberLow = vec2(${glsl(patch.inset)}) + vec2(venueHash(rubberCell + 3.0), 0.0) * 0.3;
+  vec2 rubberHigh = vec2(1.0 - ${glsl(patch.inset)}) - vec2(venueHash(rubberCell + 5.0), 0.0) * 0.3;
+  float rubberPatch = rubberPick * venueBox(fract(rubberGrid), rubberLow, rubberHigh);
+  diffuseColor.rgb = mix(diffuseColor.rgb, rubberBase * ${glslVec3(patch.tint)}, rubberPatch);
+  float rubberField = venueNoise(vGround / ${glsl(stain.meters)}) * 0.7 + venueNoise(vGround / ${glsl(stain.fineMeters)}) * 0.3;
+  rubberWet = smoothstep(${glsl(stain.from)}, ${glsl(stain.to)}, rubberField) * (1.0 - rubberPatch);
+  diffuseColor.rgb *= mix(1.0, ${glsl(stain.tint)}, rubberWet);
+  float rubberSun = texNoise(vGround / ${glsl(dust.meters)} + 21.0) * 0.6 + texNoise(vGround / ${glsl(dust.fineMeters)} + 9.0) * 0.4;
+  rubberDust = smoothstep(${glsl(dust.from)}, ${glsl(dust.to)}, rubberSun) * uRubberDust;
+  float rubberGrey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(rubberGrey) * ${glsl(dust.lift)} + ${glslVec3(dust.color)}, rubberDust);
+  diffuseColor.rgb *= 1.0 + ${glsl(grain.mottleDepth)} * (texNoise(vGround / ${glsl(grain.mottleMeters)} + 47.0) - 0.5) * 2.0;
+  diffuseColor.rgb *= 1.0 + ${glsl(grain.depth)} * (texNoise(vGround / ${glsl(grain.meters)} + 37.0) - 0.5) * 2.0;
+  float rubberScuff = smoothstep(${glsl(scuff.from)}, ${glsl(scuff.to)}, texNoise(vGround / ${glsl(scuff.meters)} + 4.0));
+  diffuseColor.rgb *= 1.0 - ${glsl(scuff.depth)} * rubberScuff;
+${SPIKES}${PUDDLES}
+`;
+
+const grainOf = (shade, detail) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(detail)});`;
+
+const lookKey = (shade, detail, aging) => `venue-rubber-look-${shade.join(",")}${detail === RUBBER_LOOK.detail ? "" : `-detail${detail}`}${agingKey(aging)}`;
+
+const FLOOD_GLARE = `reflectedLight.directSpecular *= mix(1.0, ${glsl(RUBBER_LOOK.floodSpecular)}, uFloodNight) * ${glsl(RUBBER_LOOK.sheen.direct)};
+reflectedLight.indirectSpecular *= ${glsl(RUBBER_LOOK.sheen.indirect)};`;
+
+const ROUGH = `roughnessFactor = min(1.0, roughnessFactor * mix(1.0, ${glsl(stain.roughness)}, rubberWet) + rubberDust * ${glsl(dust.roughness)});`;
+
+export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade, dustDepth = dust.depth, detail = RUBBER_LOOK.detail, aging = null }) {
+  const uniforms = { ...frameUniforms(track), uRubberDust: { value: dustDepth }, uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform, uFloodNight: FLOOD_NIGHT };
+  return extendShader(material, lookKey(shade, detail, aging), (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    const head = injectAfter(shader.fragmentShader, "#include <common>", FUNCTIONS);
+    const grained = injectAfter(head, "#include <map_fragment>", grainOf(shade, detail));
+    const shaded = injectAfter(injectAfter(grained, "#include <color_fragment>", `${SHADE}${agingGlsl(aging)}\n}`), "#include <roughnessmap_fragment>", ROUGH);
+    shader.fragmentShader = injectAfter(shaded, "#include <lights_fragment_end>", FLOOD_GLARE);
+  });
+}
+import { RUBBER_LOOK } from "./groundLookConfig.js";
+
+const BYTE = 255;
+const toLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+const toSrgb = (value) => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+const channels = (hex) => [(hex >> 16) & BYTE, (hex >> 8) & BYTE, hex & BYTE].map((value) => value / BYTE);
+
+export function rubberShadeOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look && look.surfaces.includes(surfaceName) ? look.shade : RUBBER_LOOK.shade;
+}
+
+export function rubberTone(hex, shade) {
+  const [r, g, b] = channels(hex).map((value, index) => Math.round(Math.min(1, toSrgb(toLinear(value) * shade[index])) * BYTE));
+  return (r << 16) | (g << 8) | b;
+}
+
+export function rubberDetailOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look?.detail !== undefined && look.surfaces.includes(surfaceName) ? look.detail : RUBBER_LOOK.detail;
+}
+
+export function rubberAgingOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look && look.surfaces.includes(surfaceName) ? look.aging ?? null : null;
+}
+
+export function rubberDustOf(venueId, surfaceName) {
+  const look = RUBBER_LOOK.venues[venueId];
+  return look && look.surfaces.includes(surfaceName) ? look.dust : RUBBER_LOOK.dust.depth;
+}
+import { glsl, glslVec3 } from "./groundFrame.js";
+import { SAND_BED } from "./fieldWearConfig.js";
+import { KIT } from "./venueKitConfig.js";
+
+const [LENGTH, WIDTH] = KIT.longJump.pit;
+const { wet, rake, churn, prints, crust, pebbles, spill } = SAND_BED;
+const [CELL_X, CELL_Z] = prints.cell;
+
+const HEAD = `
+vec4 sandRand(vec2 cell) { return texelFetch(uNoiseTexture, ivec2(mod(cell, 256.0)), 0); }
+float sandEdgeAt(vec2 p) { return min(min(p.x, ${glsl(LENGTH)} - p.x), ${glsl(WIDTH / 2)} - abs(p.y)); }
+float sandChurn(vec2 p) {
+  float n = (texNoise(p / ${glsl(churn.noiseMeters)} + 3.0) - 0.5) * ${glsl(churn.jitter * 2)};
+  float along = smoothstep(${glsl(churn.from)}, ${glsl(churn.from + churn.ramp)}, p.x + n) * (1.0 - smoothstep(${glsl(churn.to - churn.ramp)}, ${glsl(churn.to)}, p.x + n));
+  return along * (1.0 - smoothstep(${glsl(churn.half * churn.core)}, ${glsl(churn.half)}, abs(p.y) + n));
+}
+float sandPath(vec2 p) {
+  float lane = 1.0 - smoothstep(${glsl(prints.path.width * 0.5)}, ${glsl(prints.path.width)}, abs(p.x - ${glsl(churn.to - 1.2)} + p.y * ${glsl(prints.path.across)}));
+  return lane * step(0.0, p.y);
+}
+float sandRake(vec2 p) {
+  float stroke = floor(p.x / ${glsl(rake.stroke)});
+  float skew = (sandRand(vec2(stroke, 91.0)).x - 0.5) * ${glsl(rake.skew)};
+  float q = (p.y + (p.x - stroke * ${glsl(rake.stroke)}) * skew) / ${glsl(rake.pitch)};
+  float near = 1.0 - smoothstep(${glsl(rake.fade[0])}, ${glsl(rake.fade[1])}, fwidth(q));
+  return (0.5 + 0.5 * cos(q * 6.28318)) * near;
+}
+vec2 sandPrint(vec2 p, float share) {
+  vec2 size = vec2(${glsl(CELL_X)}, ${glsl(CELL_Z)});
+  vec2 cell = floor(p / size);
+  vec4 r = sandRand(cell + vec2(17.0, 5.0));
+  if (r.x > share) return vec2(0.0);
+  vec2 centre = (cell + 0.5 + (r.yz - 0.5) * ${glsl(prints.jitter)}) * size;
+  float turn = (r.w - 0.5) * ${glsl(prints.turn)} + (r.y > 0.5 ? 0.0 : 3.14159);
+  vec2 d = p - centre;
+  vec2 q = vec2(cos(turn) * d.x + sin(turn) * d.y, -sin(turn) * d.x + cos(turn) * d.y);
+  float toe = length((q - vec2(${glsl(prints.toe)}, 0.0)) / vec2(${glsl(prints.length * 0.55)}, ${glsl(prints.width)}));
+  float heel = length((q + vec2(${glsl(prints.heel)}, 0.0)) / vec2(${glsl(prints.length * 0.4)}, ${glsl(prints.width * 0.85)}));
+  float shape = min(toe, heel);
+  float dent = 1.0 - smoothstep(0.35, 1.0, shape);
+  float lip = exp(-pow((shape - 1.1) / ${glsl(prints.lipWidth / prints.width)}, 2.0));
+  return vec2(dent, lip);
+}
+float sandPrintShare(vec2 p) {
+  return max(max(sandChurn(p) * ${glsl(prints.share.churn)}, sandPath(p) * ${glsl(prints.share.path)}), ${glsl(prints.share.rest)});
+}`;
+
+const COLOUR = `
+{
+  vec2 sandAt = vWeatherUv * uSandMeters;
+  float sandEdge = sandEdgeAt(sandAt);
+  float sandOut = -sandEdge;
+  if (sandOut > 0.0) {
+    float sandKeep = (1.0 - smoothstep(0.0, ${glsl(spill.reach)}, sandOut)) * (0.6 + 0.4 * sandChurn(vec2(sandAt.x, sign(sandAt.y) * 0.6)));
+    if (texNoise(sandAt / ${glsl(spill.coarse)}) * ${glsl(1 - spill.fineShare)} + texNoise(sandAt / ${glsl(spill.meters)}) * ${glsl(spill.fineShare)} < 1.0 - sandKeep) discard;
+    diffuseColor.rgb *= ${glslVec3(spill.tint)};
+  }
+  float sandStir = sandChurn(sandAt);
+  float sandNear = 1.0 - smoothstep(${glsl(prints.fade[0])}, ${glsl(prints.fade[1])}, length(fwidth(sandAt / ${glsl(CELL_X)})));
+  vec2 sandFoot = sandPrint(sandAt, sandPrintShare(sandAt)) * sandNear;
+  float sandWet = (1.0 - smoothstep(0.0, ${glsl(wet.reach)}, max(sandEdge, 0.0))) * (0.55 + 0.45 * texNoise(sandAt / ${glsl(wet.noiseMeters)} + 7.0));
+  sandWet = max(sandWet, sandFoot.x * ${glsl(wet.under)});
+  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(wet.tint)}, sandWet);
+  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(prints.inside)}, sandFoot.x);
+  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(prints.rim)}, sandFoot.y);
+  diffuseColor.rgb *= 1.0 - ${glsl(rake.shade)} * (1.0 - sandRake(sandAt)) * (1.0 - sandStir) * step(0.0, sandEdge);
+  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(churn.tint)} * (1.0 + ${glsl(churn.shade)} * (texNoise(sandAt / ${glsl(churn.lumpMeters * 3)}) - 0.5) * 2.0), sandStir);
+  float sandCrust = smoothstep(${glsl(crust.from)}, ${glsl(crust.to)}, texNoise(sandAt / ${glsl(crust.meters)} + 23.0)) * (1.0 - sandStir) * (1.0 - sandWet);
+  diffuseColor.rgb *= mix(1.0, ${glsl(crust.lift)}, sandCrust);
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${glslVec3(pebbles.tint)} * (0.7 + 0.6 * texNoise(sandAt * 90.0)), smoothstep(${glsl(pebbles.from)}, ${glsl(pebbles.to)}, texNoise(sandAt / ${glsl(pebbles.meters)} + 41.0)));
+  weatherWorn = sandWet;
+}`;
+
+const HEIGHT = `
+{
+  vec2 sandAt = vWeatherUv * uSandMeters;
+  float sandInside = step(0.0, sandEdgeAt(sandAt));
+  float sandStir = sandChurn(sandAt);
+  vec2 sandFoot = sandPrint(sandAt, sandPrintShare(sandAt));
+  weatherHeight += sandInside * ((sandRake(sandAt) - 0.5) * ${glsl(rake.depth)} * (1.0 - sandStir) + (texNoise(sandAt / ${glsl(churn.lumpMeters)}) - 0.5) * ${glsl(churn.lumpDepth)} * sandStir);
+  weatherHeight += (-sandFoot.x * ${glsl(prints.depth)} + sandFoot.y * ${glsl(prints.lip)}) * weatherNear;
+}`;
+
+const ROUGH = `
+roughnessFactor = clamp(roughnessFactor - ${glsl(wet.rough)} * weatherWorn, 0.05, 1.0);`;
+
+export const sandWear = (meters) => Object.freeze({ id: "sandbed", uv: true, uniforms: { uSandMeters: { value: meters } }, head: `\nuniform float uSandMeters;${HEAD}`, colour: COLOUR, height: HEIGHT, rough: ROUGH });
+import { box } from "../city/landmarkParts.js";
+import { QUALITY } from "../quality.js";
+import { ARCADE_BLOCK } from "./schoolBlocksConfig.js";
+import { archFill, faceBox, facePipe, facesOf, framedWindow, louverWindow, stations } from "./schoolFaces.js";
+import { hexFacePieces } from "./schoolHex.js";
+import { JAR_ARCHES } from "./scienceFrontConfig.js";
+import { eaveWingAttic, eaveWingFace, eaveWingTins, jarExtras, jarFace } from "./scienceFront.js";
+
+const louvers = (face, u, floors = ARCADE_BLOCK.floors, base = 0) => floors.map((floor) => louverWindow(face, [u, floor + ARCADE_BLOCK.window.sill], ARCADE_BLOCK.window, base)).flat();
+
+function baysOf([from, to], every) {
+  const { pier } = ARCADE_BLOCK;
+  const piers = stations(from, to, every).map((u) => Math.min(to - pier / 2, Math.max(from + pier / 2, u)));
+  return { piers, bays: piers.slice(1).map((u, index) => [piers[index] + pier / 2, u - pier / 2]) };
+}
+
+const segmentsNow = () => (QUALITY.id === "low" ? ARCADE_BLOCK.arch.lowSegments : ARCADE_BLOCK.arch.segments);
+const middle = ([left, right]) => (left + right) / 2;
+
+function gridFloor(face, u, floor) {
+  const { window, cooler, infill } = ARCADE_BLOCK.grid;
+  return [
+    ...framedWindow(face, [u, floor + window.sill], window, infill),
+    faceBox(cooler.material, face, [u - cooler.width / 2, u + cooler.width / 2], [floor + cooler.low, floor + cooler.high], [infill, infill + cooler.out]),
+  ];
+}
+
+function gridColumns(face, [from, to], [low, high]) {
+  const { grid, out } = ARCADE_BLOCK;
+  const piers = stations(from, to, grid.every);
+  return [
+    faceBox(grid.wall, face, [from, to], [low, high], [0, grid.infill]),
+    ...piers.map((u) => faceBox(grid.pier, face, [u - grid.column / 2, u + grid.column / 2], [low, high], [0, out])),
+    ...piers.slice(1).map((u, index) => middle([piers[index], u])).flatMap((u) => grid.rows.filter((floor) => floor >= low && floor < high).flatMap((floor) => gridFloor(face, u, floor))),
+    ...grid.slabs.filter((floor) => floor > low && floor < high).map((floor) => faceBox(grid.slab.material, face, [from, to], [floor - grid.slab.half, floor + grid.slab.half], [0, out])),
+  ];
+}
+
+function atticPieces(depth) {
+  const { attic } = ARCADE_BLOCK.grid;
+  if (!attic) return [];
+  const deep = depth - attic.back;
+  return [eaveWingAttic(deep), ...(attic.campusFace ? atticBack(facesOf(0, deep).campus, attic.span, [ARCADE_BLOCK.height, ARCADE_BLOCK.height + attic.rise]) : [])];
+}
+
+function atticBack(face, [left, right], [low, top]) {
+  const { coping } = ARCADE_BLOCK.grid.attic;
+  return [...gridColumns(face, [left, right], [low, top]), faceBox("arcCoping", face, [left - coping, right + coping], [top, top + coping], [0, ARCADE_BLOCK.out + coping])];
+}
+
+const SEGMENT_FACES = Object.freeze({ eaves: eaveWingFace, jars: (face, [from, to]) => jarFace(face, to - from, JAR_ARCHES.height) });
+
+function roadFace(face, length, parts) {
+  return parts.flatMap((part, index) => SEGMENT_FACES[part.kind](face, [index === 0 ? 0 : parts[index - 1].to, part.to ?? length], part));
+}
+
+function longFace(face, length) {
+  const { height, pier, out, arch, pipes } = ARCADE_BLOCK;
+  const { piers, bays } = baysOf([0, length], ARCADE_BLOCK.every);
+  return [
+    faceBox("arcCoping", face, [0, length], [arch.top, height], [0, out]),
+    ...piers.map((u) => faceBox("arcBeige", face, [u - pier / 2, u + pier / 2], [0, arch.top], [0, out])),
+    ...bays.flatMap((span) => archFill("arcBeige", face, span, arch.top, segmentsNow(), [0, out])),
+    ...bays.flatMap((span) => louvers(face, middle(span))),
+    ...piers.filter((_, index) => index % pipes.every === 1).map((u) => facePipe("pipe", face, u, [pipes.low, arch.top], { radius: pipes.radius, out: out + pipes.out })),
+  ];
+}
+
+function endFace(face, depth, height) {
+  const { endWindows } = ARCADE_BLOCK;
+  const columns = Array.from({ length: endWindows }, (_, index) => (depth * (index + 1)) / (endWindows + 1));
+  return [faceBox("arcBeige", face, [0, depth], [0, height], [0, ARCADE_BLOCK.window.proud / 2]), ...columns.flatMap((u) => louvers(face, u))];
+}
+
+export function arcadePieces(length, depth, part) {
+  const { out } = ARCADE_BLOCK;
+  const face = facesOf(length, depth);
+  const parts = ARCADE_BLOCK.road[part];
+  const gridded = parts.some(({ kind }) => kind === "eaves");
+  const height = gridded ? ARCADE_BLOCK.height : JAR_ARCHES.height;
+  const body = depth - (ARCADE_BLOCK.hex?.corridor.deep ?? 0);
+  return [
+    ...(gridded ? [...eaveWingTins(), ...atticPieces(depth)] : []),
+    box("arcBay", [length, height, body], [length / 2, 0, body / 2]),
+    box("arcCoping", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
+    ...roadFace(face.road, length, parts),
+    ...(ARCADE_BLOCK.hex ? hexFacePieces(face.campus, length, depth, { ...ARCADE_BLOCK.hex, ...(ARCADE_BLOCK.hex.parts?.[part] ?? {}) }) : longFace(face.campus, length)),
+    ...endFace(face.south, depth, height),
+    ...endFace(face.north, depth, height),
+    ...(gridded ? [] : jarExtras(face.road, length, depth)),
+  ];
+}
 import { FIFTH_HOTEL_SKINS } from "./fifthHotelConfig.js";
 
 const span = (from, to) => Object.freeze([from, to]);
@@ -78,9 +963,6 @@ export const BLOCK_COLORS = Object.freeze({
   hallSoffit: 0xd2cdbd,
   hallBrick: 0x8e6a5c,
   hallGlobe: 0xe8dfc4,
-  walkGrey: 0x8b8a84,
-  walkRust: 0x4c3329,
-  walkWood: 0x6a5642,
   vineDark: 0x3a5229,
   vineOlive: 0x6d7a45,
   lampBlack: 0x24282a,
@@ -1615,6 +2497,7 @@ import { corridorCloseUps } from "./schoolCloseUp.js";
 import { SCHOOL_BARS, SCHOOL_BARS_DARK, SCHOOL_FINE, SCHOOL_LATTICE, SCHOOL_PAINT } from "./schoolFrontConfig.js";
 import { coarseBlocks, hiddenBeyond, splitFine, veiled } from "./schoolFine.js";
 import { northShopSigns } from "./northShopSign.js";
+import { meilunBoards } from "./meilunBoards.js";
 import { ARCADE_BLOCK, ARCADE_NAME, BLOCK_COLORS, BLOCK_SKINS } from "./schoolBlocksConfig.js";
 import { hexNameMesh } from "./schoolHex.js";
 import { cornerNames } from "./cornerHall.js";
@@ -1629,8 +2512,7 @@ import { STREET_COLORS } from "./schoolStreetConfig.js";
 import { plantHedges } from "../city/plantPlanting.js";
 import { QUALITY } from "../quality.js";
 import { bermPieces, gatePierPieces } from "./schoolCoastWall.js";
-import { plazaLampPieces, walkwayPieces, walkwayVineRuns } from "./coastPergola.js";
-import { WALKWAY } from "./coastPergolaConfig.js";
+import { plazaLampPieces } from "./coastPergola.js";
 import { leafCardMesh } from "./leafCards.js";
 import { PLANT_KITS } from "../city/treeConfig.js";
 import { seatMosaicMaterial } from "./seatMosaic.js";
@@ -1698,13 +2580,6 @@ function mosaicMeshes(pieces) {
   return [mesh];
 }
 
-function walkwayVines(school, plants) {
-  const kit = plants?.[PLANT_KITS.hedge];
-  if (!kit || QUALITY.id === "low") return [];
-  const runs = (school.walkways ?? []).flatMap(walkwayVineRuns);
-  return runs.length > 0 ? [hiddenBeyond(leafCardMesh(runs, kit), WALKWAY.vines.view)] : [];
-}
-
 function hallVines(school, plants) {
   const kit = plants?.[PLANT_KITS.hedge];
   if (!kit || QUALITY.id === "low") return [];
@@ -1716,9 +2591,9 @@ export function buildSchoolFront(venueId, textures, plants) {
   const group = new THREE.Group();
   const school = schoolOf(venueId);
   if (!school) return group;
-  const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...(school.posts ?? []).flatMap(postPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces), ...(school.flags ?? []).flatMap(flagStandPieces), ...(school.walkways ?? []).flatMap(walkwayPieces), ...(school.berms ?? []).flatMap(bermPieces), ...(school.plazaLamps ?? []).flatMap(plazaLampPieces), ...(school.gatePiers ?? []).flatMap(gatePierPieces), ...(school.lawnKerbs ? lawnKerbPieces(venueId) : []), ...facadePieces(venueId), ...bowFacadePieces(venueId), ...courtPieces(venueId), ...(school.crossing ? gateCrossingPieces() : [])];
+  const pieces = [...school.halls.flatMap(hallPieces), ...school.huts.flatMap(hutPieces), ...school.pillars.flatMap(pillarPieces), ...(school.posts ?? []).flatMap(postPieces), ...school.fences.flatMap(fencePieces), ...school.parked.flatMap(parkedPieces), ...(school.signs ?? []).flatMap(signPieces), ...(school.flags ?? []).flatMap(flagStandPieces), ...(school.berms ?? []).flatMap(bermPieces), ...(school.plazaLamps ?? []).flatMap(plazaLampPieces), ...(school.gatePiers ?? []).flatMap(gatePierPieces), ...(school.lawnKerbs ? lawnKerbPieces(venueId) : []), ...facadePieces(venueId), ...bowFacadePieces(venueId), ...courtPieces(venueId), ...(school.crossing ? gateCrossingPieces() : [])];
   const special = new Set([BARS, BARS_DARK, LATTICE, ROAD_WALL.mosaic.material]);
-  group.add(...paintMeshes(pieces.filter((item) => !special.has(item.material)), textures, venueId), ...mosaicMeshes(pieces.filter((item) => item.material === ROAD_WALL.mosaic.material)), ...buildSchoolStreet(venueId, textures, { propsMerged: Boolean(SCHOOL_FINE[venueId]?.streetMerged) }), barsMesh(pieces.filter((item) => item.material === BARS)), ...darkBarsMeshes(pieces), ...latticeMeshes(pieces),...flagCloths(school.flags ?? []), ...facadeNames(venueId), ...bowNameMeshes(venueId), ...hexNames(school), ...cornerNames(school), ...northShopSigns(venueId), ...walkwayVines(school, plants), ...hallVines(school, plants), ...corridorCloseUps(venueId, textures), ...(school.crossing ? [gateCrossingLights()] : []), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
+  group.add(...paintMeshes(pieces.filter((item) => !special.has(item.material)), textures, venueId), ...mosaicMeshes(pieces.filter((item) => item.material === ROAD_WALL.mosaic.material)), ...buildSchoolStreet(venueId, textures, { propsMerged: Boolean(SCHOOL_FINE[venueId]?.streetMerged) }), barsMesh(pieces.filter((item) => item.material === BARS)), ...darkBarsMeshes(pieces), ...latticeMeshes(pieces),...flagCloths(school.flags ?? []), ...facadeNames(venueId), ...bowNameMeshes(venueId), ...hexNames(school), ...cornerNames(school), ...northShopSigns(venueId), ...meilunBoards(venueId), ...hallVines(school, plants), ...corridorCloseUps(venueId, textures), ...(school.crossing ? [gateCrossingLights()] : []), ...(QUALITY.id === "low" ? [] : plantHedges(plants, hedgeRuns(venueId))));
   return group;
 }
 import { DORM_AT, DORM_NAMES, DORM_SOLIDS } from "./dormRowConfig.js";
@@ -1986,8 +2861,7 @@ import { courtStops } from "./schoolCourtConfig.js";
 import { bowStops } from "./schoolBowStops.js";
 import { flagStops } from "./schoolYard.js";
 import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
-import { walkwayPosts } from "./coastPergola.js";
-import { PLAZA_LAMP, WALKWAY } from "./coastPergolaConfig.js";
+import { PLAZA_LAMP } from "./coastPergolaConfig.js";
 import { gateCrossingStops, keptStreetStop } from "./gateCrossingPlan.js";
 
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -2060,7 +2934,7 @@ export function schoolSolids(venueId) {
 
 export function schoolObstacles(venueId) {
   const school = schoolOf(venueId);
-  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.walkways ?? []).flatMap(walkwayPosts).map(([x, , z]) => circle([x, z], WALKWAY.stop)), ...(school.flags ?? []).flatMap(flagStops), ...(school.plazaLamps ?? []).map((at) => circle(at, PLAZA_LAMP.stop)), ...(school.gatePiers ?? []).map(({ at }) => circle(at, SCHOOL_FENCE.gatePier.radius)), ...(school.crossing ? [...schoolStreetObstacles(venueId).filter(keptStreetStop), ...gateCrossingStops()] : schoolStreetObstacles(venueId))] : [];
+  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.flags ?? []).flatMap(flagStops), ...(school.plazaLamps ?? []).map((at) => circle(at, PLAZA_LAMP.stop)), ...(school.gatePiers ?? []).map(({ at }) => circle(at, SCHOOL_FENCE.gatePier.radius)), ...(school.crossing ? [...schoolStreetObstacles(venueId).filter(keptStreetStop), ...gateCrossingStops()] : schoolStreetObstacles(venueId))] : [];
 }
 import { QUALITY } from "../quality.js";
 import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
@@ -2082,7 +2956,6 @@ import { poolDeckPieces } from "./poolDeck.js";
 import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
 import { laneSidePieces } from "./laneSide.js";
 import { eighthFlatsPieces, eighthTowerPieces } from "./eighthHomes.js";
-import { eighthSchoolPieces } from "./eighthSchool.js";
 import { cornerYardPieces } from "./cornerYard.js";
 import { seventhPieces } from "./seventhStreetKit.js";
 import { xinyiBackPieces } from "./xinyiBack.js";
@@ -2285,7 +3158,6 @@ const BUILDERS = Object.freeze({
   xinyiBack: () => xinyiBackPieces(),
   eighthTower: () => eighthTowerPieces(),
   eighthFlats: () => eighthFlatsPieces(),
-  eighthSchool: () => eighthSchoolPieces(),
   cornerHall: () => cornerHallPieces(),
   cornerYard: () => cornerYardPieces(),
   seventh: () => seventhPieces(),
@@ -2823,7 +3695,8 @@ function tinSegment([a, b], sheetKey = "tin", tall = null) {
   if (sheetKey === RIB_FENCE.sheet) return ribbedSegment([a, b]);
   const { thick, curb, post: size } = TIN_FENCE;
   const height = tall ?? TIN_FENCE.height;
-  const posts = postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
+  const bare = TIN_FENCE.worn.key === sheetKey;
+  const posts = bare ? [] : postsAlong([a, b], TIN_FENCE.postEvery).map(([x, z]) => box("tinPost", [size, height + curb[1], size], [x, 0, z]));
   return { sheet: tinSheet([a, b], sheetKey, height), frame: [beam("pitCurb", [a[0], curb[1] / 2, a[1]], [b[0], curb[1] / 2, b[1]], curb), ...posts] };
 }
 
@@ -2874,9 +3747,9 @@ export const STREET_COLORS = Object.freeze({
   lampHead: 0x8e9396,
   lampArm: 0xd8b545,
   tin: 0xc3c6c6,
-  tinGreen: 0x9ebcbc,
-  tinGreenPale: 0xb4cbc6,
-  tinGreenDull: 0x8aaba9,
+  tinGreen: 0x98c4b4,
+  tinGreenPale: 0xaed2c2,
+  tinGreenDull: 0x86b0a0,
   stoneDrum: 0xd6d8dc,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
@@ -2936,7 +3809,7 @@ export const LAMP_POST = Object.freeze({ height: 8, yellow: 2.6, radius: Object.
 
 export const UTILITY_BOX = Object.freeze({ size: Object.freeze([0.9, 1.35, 0.45]), radius: 0.55 });
 
-export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 1.2, gain: 1.15, stopEvery: 1, radius: 0.3, worn: Object.freeze({ key: "tinGreen", every: 1.9, step: 0.12, tones: Object.freeze(["tinGreen", "tinGreenPale", "tinGreen", "tinGreenDull"]), salt: 257 }) });
+export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.freeze([0.3, 0.15]), postEvery: 2.6, post: 0.07, meters: 2.2, gain: 1.15, stopEvery: 1, radius: 0.3, worn: Object.freeze({ key: "tinGreen", every: 1.9, step: 0.12, tones: Object.freeze(["tinGreen", "tinGreenPale", "tinGreen", "tinGreenDull"]), salt: 257 }) });
 
 export const RIB_FENCE = Object.freeze({
   sheet: "tinCream", smooth: 0.02, height: 2.65, pitch: 0.24, profile: Object.freeze([[0, 0], [0.13, 0], [0.15, 0.05], [0.215, 0.05]].map((spot) => Object.freeze(spot))),
@@ -3243,11 +4116,12 @@ function postSolids() {
 }
 
 export function sciAlleySite() {
-  const { bed: [west, north, east, south], hedges, view } = SCI_ALLEY;
+  const { bed: [west, north, east, south], hedges, view, southWall } = SCI_ALLEY;
   return Object.freeze({
     view,
     stepPads: list(lobbyPads()),
     solids: list([box([west, east], [north, south]), ...postSolids()]),
+    edgeStops: list([southWall]),
     hedges: list(hedges.map((hedge) => ({ ...hedge, scale: 1, lift: 0 }))),
   });
 }
@@ -7609,6 +8483,7 @@ export function tealHallPieces() {
     block(wall.material, [0, length], [0, wall.top], [0, depth]),
     block("concrete", inside[0], [wall.top, glass.y[1]], inside[1]),
     block("concrete", [0, length], [glass.y[1], roof], [0, depth]),
+    ...(LOW ? [] : [onSide(SIDES[0], HALL.ground.material, HALL.ground.s, HALL.ground.y, [0, HALL.ground.proud])]),
     ...SIDES.flatMap((side) => [...wallSide(side), ...glassSide(side), ...bandSide(side)]),
   ];
 }
@@ -7622,9 +8497,10 @@ export const TEAL_HALL = Object.freeze({
   length: MINWU_TEAL.length,
   depth: MINWU_TEAL.depth,
   wall: Object.freeze({ top: 3.1, material: "fhWhite", seams: Object.freeze([1.9, 2.5]), seam: Object.freeze([0.03, 0.012]), sill: Object.freeze([0.12, 0.1]) }),
-  glass: Object.freeze({ y: span(3.2, 5.5), inset: 0.18, core: 3.2, every: 1.58, lowEvery: 4.2, transom: 4.7, post: Object.freeze([0.07, 0.1]), pier: Object.freeze([0.2, 0.16]), pierEvery: 3, tones: Object.freeze(["glassHotelBlue", "glassHotelSky", "glassHotel", "glassHotelSky"]) }),
+  glass: Object.freeze({ y: span(3.2, 5.5), inset: 0.18, core: 3.2, every: 1.58, lowEvery: 4.2, transom: 4.7, post: Object.freeze([0.07, 0.1]), pier: Object.freeze([0.11, 0.12]), pierEvery: 3, tones: Object.freeze(["glassHotelDark", "glassHotelBlue", "glassHotelDark", "glassHotel", "glassHotelDark"]) }),
   eave: Object.freeze({ y: span(5.5, 5.65), out: 0.32, material: "steel" }),
   band: Object.freeze({ y: span(5.65, 8), out: 0.22, thick: 0.18, material: "fhTeal", seamEvery: 3.5 }),
+  ground: Object.freeze({ s: span(0.4, 8.6), y: span(0.9, 2.65), proud: 0.02, material: "glassHotelDark" }),
   roof: 6.9,
 });
 import * as THREE from "three";
@@ -8862,10 +9738,10 @@ export const VENUE_LOOK = Object.freeze({
   cone: look(0xe2571f, 0.6),
   sand: textured("sand_01", 0xc7ad84, 1.6),
   rubber: look(0x4a4744, 0.9),
-  bronze: look(0x7a5836, 0.6, 0.25),
+  bronze: look(0x57422f, 0.5, 0.45),
   whitewash: textured("white_stucco_02", 0xcfccc3, 2),
   drumRed: look(0x6e3424, 0.8),
-  whiteBrick: textured("whitewashed_brick", 0xf6f8ff, 2, 1.35),
+  whiteBrick: textured("whitewashed_brick", 0xf6f8ff, 2, 1.7),
   archDark: look(0x2b2a28, 0.95),
   lamp: Object.freeze({ tint: 0xf4f1e6, roughness: 0.4, metalness: 0, glow: 0.2, aimedGlow: 6 }),
   brickRed: textured("brick_wall_001", 0xe07a58, 1.6),
@@ -8986,18 +9862,18 @@ export const KIT = Object.freeze({
     stair: Object.freeze({ run: 8.2, width: 2.2, count: 28, proud: 0.1, inset: 0.05 }),
     pillar: Object.freeze({ width: 1.8, proud: 0.35, foot: 0.25, slabs: 7, groove: 0.07, inset: 0.06 }),
     bowl: Object.freeze({
-      stem: Object.freeze([0.4, 1]),
-      profile: Object.freeze([[0.2, 0], [0.45, 0.12], [0.7, 0.16], [0.75, 0.24], [0.95, 0.3], [1, 0.5], [1.12, 0.74], [1.16, 0.9], [1.08, 0.94]]),
+      legs: Object.freeze({ count: 8, reach: 0.52, radius: 0.045, high: 0.95 }),
+      profile: Object.freeze([[0.3, 0], [0.55, 0.06], [0.62, 0.16], [0.7, 0.2], [0.72, 0.36], [0.86, 0.42], [0.88, 0.58], [0.98, 0.64], [1.01, 0.84], [0.94, 0.88]]),
     }),
     arches: Object.freeze([
       Object.freeze({ at: 2.6, width: 0.75, height: 3.9 }),
       Object.freeze({ at: 4.4, width: 0.75, height: 3 }),
       Object.freeze({ at: 6.2, width: 0.65, height: 1.6 }),
     ]),
-    doors: Object.freeze({ at: 0.35, size: Object.freeze([0.95, 1.95]), sills: Object.freeze([0.05, 2.65]), material: "whitewash" }),
-    windows: Object.freeze({ size: Object.freeze([0.72, 0.34]), acrosses: Object.freeze([-1.4, 1.5]), sills: Object.freeze([1, 2.9, 4.9]), material: "drumRed" }),
+    doors: Object.freeze({ at: 0.35, size: Object.freeze([0.95, 1.95]), sills: Object.freeze([0.05, 2.65]), material: "shutterWarm" }),
+    windows: Object.freeze({ size: Object.freeze([0.72, 0.34]), acrosses: Object.freeze([-1.4, 1.5]), sills: Object.freeze([1, 2.9, 4.6]), material: "archDark" }),
     archProud: 0.01,
-    rail: Object.freeze({ height: 0.95, bar: 0.06, posts: 8, inset: 0.1 }),
+    rail: Object.freeze({ height: 0.95, bar: 0.04, posts: 5, inset: 0.1 }),
     stops: Object.freeze({ radius: 1.25, spots: Object.freeze([[0, -1.4], [0, 1.4], [2.3, 1.45], [4.5, 1.45], [6.7, 1.45], [8.5, 1.45]].map((spot) => Object.freeze(spot))) }),
   }),
 });
@@ -12759,11 +13635,11 @@ export const WEST_STREET_SOLIDS = Object.freeze([
 
 const tree = (x, z, kit, scale, dim, squash = 1) => Object.freeze({ free: true, at: at(x, z), kit, scale, squash, dim });
 const ARAUCARIA_HIGH = 15;
-const CONIFER_PAIR = Object.freeze([[1, 0.68], [0.91, 0.62]]);
-const conifer = (z, high, dim, planted = {}) => CONIFER_PAIR.map(([share, squash]) => Object.freeze({ ...tree(-264.4, z, "araucaria", (high * share) / ARAUCARIA_HIGH, dim, squash), ...planted }));
+const CONIFER_PAIR = Object.freeze([[1, 0.68, "araucaria", ARAUCARIA_HIGH], [0.8, 0.5, "juniper", 5]]);
+const conifer = (z, high, dim, planted = {}) => CONIFER_PAIR.map(([share, squash, kit, tall]) => Object.freeze({ ...tree(-264.4, z, kit, (high * share) / tall, dim, squash), ...planted }));
 const PLANTED = Object.freeze({ boxed: true });
 export const WEST_TREES = Object.freeze([
-  ...conifer(123.2, 23, 0.3), ...conifer(131.2, 18.2, 0.3), ...conifer(138.7, 15.4, 0.32, PLANTED), ...conifer(143, 16.2, 0.28, PLANTED), ...conifer(164.4, 16.8, 0.3), ...conifer(168.4, 13.5, 0.32),
+  ...conifer(123.2, 23, 0.3), ...conifer(131.2, 18.2, 0.3), ...conifer(138.7, 15.4, 0.32, PLANTED), ...conifer(143, 16.2, 0.28, PLANTED), ...conifer(164.4, 16.8, 0.3),
   tree(-249, 228.6, "banyan", 1.6, 0.42),
   tree(-251.5, 223.4, "round", 2.0, 0.42, 1.2),
   tree(-243.6, 232.2, "banyan", 1.6, 0.42),
@@ -13537,14 +14413,15 @@ export const backPoint = (x, z) => f([round(ORIGIN[0] + ALONG[0] * x - ALONG[1] 
 const line = (...points) => f(points.map(([x, z]) => backPoint(x, z)));
 
 export const XINYI_COLORS = f({
-  xyStone: 0xd3d2c0,
+  xyStone: 0xdad1b2,
   xyStoneShade: 0xb0ae9f,
   xyGroove: 0x6c6a62,
   xyGrey: 0xc6cacb,
   xyGreyShade: 0xa3a8a9,
   xyMoss: 0x7d8078,
-  xyBeam: 0xd0cfbf,
-  xySlab: 0xdddccd,
+  xyBeam: 0xe2e0d4,
+  xySlab: 0xe4e4dc,
+  xyBronze: 0x6a6456,
   xySash: 0xd2d0c6,
   xyVoid: 0x262726,
   xyBoard: 0xd9dbd8,
@@ -13569,7 +14446,7 @@ export const STRIPES = f({ pitch: 0.33, groove: 0.016, proud: 0.004, tone: span(
 export const PANES = f({ dark: list("glassHotelDark", "glassHotelDark", "glassHotel"), bar: 0.065, proud: 0.03, salt: 29 });
 
 export const TOWER = f({
-  x: span(6.15, 13.95),
+  x: span(0.2, 7.4),
   z: span(-5.6, 3),
   top: 17.95,
   roof: 17.2,
@@ -13577,7 +14454,7 @@ export const TOWER = f({
   recess: 0.42,
   reveal: 0.14,
   bands: spans([4.64, 7.65], [9.15, 11.05], [12.6, 13.95], [15.55, 17.95]),
-  holes: spans([6.7, 9.45], [10.1, 12.75]),
+  holes: spans([0.75, 3.35], [3.9, 6.45]),
   floors: list(
     f({ y: span(13.95, 15.55), pier: 0.47, window: span(14.0, 14.62), kind: "glass" }),
     f({ y: span(11.05, 12.6), pier: 0.44, window: span(11.1, 11.68), kind: "board" }),
@@ -13590,40 +14467,41 @@ export const TOWER = f({
   bars: f({ every: 0.13, width: 0.045, rails: 0.05 }),
   sidePanes: f({ from: 1, wallFrom: 13.6, windows: spans([14.4, 15.4]), width: 1.4 }),
   pipes: list(
-    f({ from: list(13.75, 0, -5.68), to: list(13.75, 6.9, -5.68), size: 0.13 }),
-    f({ from: list(13.3, 0.9, -5.68), to: list(13.3, 5.0, -5.68), size: 0.08 }),
-    f({ from: list(6.2, 2.36, -5.66), to: list(14.2, 2.36, -5.66), size: 0.1 }),
-    f({ from: list(9.72, 2.7, -5.5), to: list(13.3, 2.7, -5.5), size: 0.06 }),
-    f({ from: list(9.72, 1.0, -5.5), to: list(9.72, 2.7, -5.5), size: 0.06 }),
-    f({ from: list(13.95, 0, -5.45), to: list(13.95, 13.4, -5.45), size: 0.11 }),
+    f({ from: list(7.2, 0, -5.68), to: list(7.2, 6.9, -5.68), size: 0.13 }),
+    f({ from: list(6.75, 0.9, -5.68), to: list(6.75, 5.0, -5.68), size: 0.08 }),
+    f({ from: list(-0.35, 2.36, -5.66), to: list(7.65, 2.36, -5.66), size: 0.1 }),
+    f({ from: list(3.17, 2.7, -5.5), to: list(6.75, 2.7, -5.5), size: 0.06 }),
+    f({ from: list(3.17, 1.0, -5.5), to: list(3.17, 2.7, -5.5), size: 0.06 }),
+    f({ from: list(7.4, 0, -5.45), to: list(7.4, 13.4, -5.45), size: 0.11 }),
   ),
-  wires: list(f({ from: list(13.6, 5.6, -5.9), to: list(2, 8.6, -5.9) }), f({ from: list(13.6, 6.1, -5.9), to: list(2, 6.4, -5.9) })),
+  wires: list(f({ from: list(7.05, 5.6, -5.9), to: list(-4.55, 8.6, -5.9) }), f({ from: list(7.05, 6.1, -5.9), to: list(-4.55, 6.4, -5.9) })),
 });
 
 export const WING = f({
-  x: span(13.95, 56.55),
+  x: span(7.4, 56.55),
   z: span(-4.2, 0.6),
-  top: 15.1,
-  roof: 14.42,
-  first: 17.2,
-  bay: 4,
-  pier: f({ width: 0.62, out: 0.5, top: 13.1 }),
-  mid: 0.32,
-  inset: 0.1,
+  top: 16.2,
+  roof: 15.5,
+  first: 8.92,
+  bay: 3.34,
+  pier: f({ width: 0.56, out: 0.5, top: 14.7 }),
+  mid: 0.36,
+  inset: 0.16,
   reveal: 0.46,
   floors: list(
-    f({ sill: 3.25, shade: 4.84, head: 5.73, foot: 2.4 }),
-    f({ sill: 6.9, shade: 8.45, head: 9.4, foot: 6.28 }),
-    f({ sill: 10.55, shade: 12.1, head: 13.05, foot: 9.95 }),
+    f({ sill: 4.5, shade: 5.88, head: 6.6, foot: 3.9, cap: 7.35 }),
+    f({ sill: 8.2, shade: 9.58, head: 10.3, foot: 7.62, cap: 11.05 }),
+    f({ sill: 11.9, shade: 13.28, head: 14, foot: 11.32, cap: 14.7 }),
   ),
-  ground: f({ sill: 0.35, shade: null, head: 1.5, foot: 0 }),
-  shade: f({ thick: 0.2, out: 0.95, under: 0.42 }),
-  beams: list(f({ y: span(5.73, 6.28), out: 0.62 }), f({ y: span(9.4, 9.95), out: 0.62 }), f({ y: span(13.05, 15.1), out: 0.66 })),
-  canopy: f({ y: span(1.95, 2.4), out: 0.75 }),
-  lintel: span(1.5, 1.95),
-  gutter: f({ y: 2.52, size: 0.12 }),
-  rail: f({ y: 0.92, size: 0.05 }),
-  units: f({ size: list(0.9, 0.66, 0.34), fan: 0.25, slats: 4, slat: 0.022, at: 0.6, ground: 0.42, rows: list(f({ y: 1.28, out: 0.08 }), f({ y: 2.5, out: 0.8 }), f({ y: 6.3, out: 0.66 }), f({ y: 9.97, out: 0.66 })), bare: list([6, 1], [7, 1], [9, 1], [7, 2], [2, 0], [9, 0], [10, 0]) }),
+  ground: f({ sill: 1.05, shade: null, head: 3.3, foot: 0, cap: 3.6 }),
+  shade: f({ thick: 0.14, out: 0.42, under: 0.42, lintel: 0.4 }),
+  beams: list(f({ y: span(7.35, 7.62), out: 0.72 }), f({ y: span(11.05, 11.32), out: 0.72 }), f({ y: span(14.7, 16.2), out: 0.95 })),
+  canopy: f({ y: span(3.6, 3.9), out: 0.72 }),
+  gutter: f({ y: 3.98, size: 0.14 }),
+  rail: f({ y: 2.28, size: 0.06 }),
+  sash: f({ material: "xyBronze", split: 0.66 }),
+  grille: f({ y: span(1.05, 2.05), every: 0.3, size: 0.02, out: 0.06 }),
+  units: f({ size: list(0.92, 0.74, 0.36), fan: 0.27, slats: 4, slat: 0.022, at: 0.64, ground: 0.06, rows: list(f({ y: 2.1, out: 0.52 }), f({ y: 4.22, out: 0.3 }), f({ y: 7.74, out: 0.3 }), f({ y: 11.5, out: 0.3 })), bare: list([9, 1], [9, 2], [12, 2], [2, 2], [3, 1], [3, 2], [3, 0], [1, 0]) }),
 });
 
 export const LIBRARY = f({
@@ -13674,7 +14552,7 @@ export const XINYI_RING = line([0, 4.6], [0, 8.71], [55.4, 8.52], [56.55, 0], [6
 
 const tree = (x, z, kit, scale, dim, squash = null) => f({ at: backPoint(x, z), kit, scale, dim, free: true, ...(squash ? { squash } : {}) });
 export const XINYI_TREES = list(
-  tree(17.6, -9.2, "round", 1.62, 0.42),
+  tree(18.1, -10.9, "spread", 1.15, 0.5),
   tree(27.8, -9.4, "spread", 1.2, 0.45),
   tree(33.5, -8.9, "canopy", 1.3, 0.45),
   tree(39.6, -9.3, "spread", 0.78, 0.6),
@@ -13786,11 +14664,11 @@ export function stripedAround(face, whole, y, holes, windowY, options) {
 
 export const glassFor = (seed) => PANES.dark[Math.floor(hash(Math.round(seed * 100), PANES.salt) * PANES.dark.length)];
 
-function frames(face, [a, b], y, t, every) {
+function frames(face, [a, b], y, t, every, sash = "xySash") {
   const { bar } = PANES;
   const count = Math.max(1, Math.round((b - a) / every));
   const posts = Array.from({ length: count + 1 }, (_, index) => a + bar / 2 + ((b - a - bar) * index) / count);
-  return [...posts.map((s) => face.pane("xySash", [s - bar / 2, s + bar / 2], y, t)), ...[y[0] + bar / 2, y[1] - bar / 2].map((level) => face.pane("xySash", [a, b], [level - bar / 2, level + bar / 2], t))];
+  return [...posts.map((s) => face.pane(sash, [s - bar / 2, s + bar / 2], y, t)), ...[y[0] + bar / 2, y[1] - bar / 2].map((level) => face.pane(sash, [a, b], [level - bar / 2, level + bar / 2], t))];
 }
 
 export function reveal(face, material, [a, b], y, [deep, front]) {
@@ -13800,10 +14678,10 @@ export function reveal(face, material, [a, b], y, [deep, front]) {
 
 export const shadedFlat = (item, tone) => shaded(item, tone, tone);
 
-export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0, gloom = 1 }) {
+export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0, gloom = 1, sash }) {
   const back = t - deep;
   if (LOW) return [face.pane("glassHotelDark", hole, y, t + PANES.proud)];
-  return [shaded(face.pane(glassFor(hole[0] * 7 + y[0] + seed), hole, y, back), 1, gloom), ...frames(face, hole, y, back + PANES.proud, every), ...reveal(face, material, hole, y, [back, t])];
+  return [shaded(face.pane(glassFor(hole[0] * 7 + y[0] + seed), hole, y, back), 1, gloom), ...frames(face, hole, y, back + PANES.proud, every, sash), ...reveal(face, material, hole, y, [back, t])];
 }
 import { beam } from "../city/landmarkParts.js";
 import { PANES, TOWER } from "./xinyiBackConfig.js";
@@ -13910,14 +14788,39 @@ function holesOf([a, b]) {
 
 const shift = ([a, b]) => [a - X0, b - X0];
 
-function rowPieces(face, bays, { sill, shade, head, foot }) {
+function panesOf({ sill, shade, head }) {
+  if (!shade) return [[sill, head]];
+  return [[sill, shade - WING.shade.lintel], [shade + WING.shade.thick / 2, head]];
+}
+
+function splitBar(face, hole, [low, high]) {
+  const { material, split } = WING.sash;
+  const level = low + (high - low) * split;
+  return LOW || high - low < 0.9 ? [] : [face.pane(material, hole, [level - 0.03, level + 0.03], -WING.reveal + 0.035)];
+}
+
+function rowPieces(face, bays, { sill, shade, head, foot, cap }) {
   const holes = bays.flatMap(holesOf).map(shift);
   const whole = [0, X1 - X0];
-  const panes = shade ? [[sill, shade - WING.shade.thick / 2], [shade + WING.shade.thick / 2, head]] : [[sill, head]];
-  const windows = holes.flatMap((hole) => panes.flatMap((y) => sunkWindow(face, hole, y, { deep: WING.reveal, material: "xyBeam", every: 0.75, gloom: 0.45 })));
-  if (LOW) return [face.pane("xyStone", whole, [foot, head]), ...windows];
-  const wall = [shaded(face.pane("xyStone", whole, [foot, sill]), 0.82, 0.95), ...gapsOf(whole, holes).map((part) => shaded(face.pane("xyStone", part, [sill, head]), 0.95, 0.75))];
-  return [...wall, ...windows];
+  const panes = panesOf({ sill, shade, head });
+  const windows = holes.flatMap((hole) => panes.flatMap((y) => [...sunkWindow(face, hole, y, { deep: WING.reveal, material: "xyStone", every: 0.62, gloom: 0.5, sash: WING.sash.material }), ...splitBar(face, hole, y)]));
+  if (LOW) return [face.pane("xyStone", whole, [foot, cap]), ...windows];
+  const solid = gapsOf([foot, cap], panes).map((part, index) => shaded(face.pane("xyStone", whole, part), index === 0 ? 0.8 : 0.72, index === 0 ? 0.95 : 0.6));
+  const wall = panes.flatMap((y) => gapsOf(whole, holes).map((part) => shaded(face.pane("xyStone", part, y), 0.95, 0.78)));
+  return [...solid, ...wall, ...windows];
+}
+
+function grillePieces(bays) {
+  const { y, every, size, out } = WING.grille;
+  const face = faceOn([X0, FRONT], [X1, FRONT]);
+  const line = (from, to) => beam("xyPipe", [from[0] + X0, from[1], FRONT - out], [to[0] + X0, to[1], FRONT - out], [size, size]);
+  const high = y[1] - y[0];
+  return bays.flatMap(holesOf).map(shift).flatMap(([a, b]) => {
+    const count = Math.floor((b - a) / every);
+    const step = (b - a) / count;
+    const zigzag = Array.from({ length: count }, (_, index) => a + step * index).flatMap((s) => [line([s, y[0]], [s + step, y[0] + high]), line([s + step, y[0]], [s, y[0] + high])]);
+    return [...zigzag, ...y.map((level) => face.pane("xyPipe", [a, b], [level - size, level + size], out))];
+  });
 }
 
 function shadeSlabs(bays, { shade }) {
@@ -13951,7 +14854,7 @@ function unitPieces([a, b], index) {
 }
 
 function trims() {
-  const { canopy, beams, pier, gutter, rail, lintel } = WING;
+  const { canopy, beams, pier, gutter, rail } = WING;
   const strip = (material, y, out) => block(material, WING.x, y, [FRONT - out, FRONT]);
   const piers = EDGES.slice(1).flatMap((x) => {
     const half = pier.width / 2;
@@ -13959,12 +14862,12 @@ function trims() {
     return [block("xyBeam", [x - half, Math.min(x + half, X1)], [0, pier.top], [FRONT - pier.out, FRONT]), ...(LOW ? [] : [shaded(face.pane("xyStone", [0.01, pier.width - 0.01], [0, pier.top], 0.004), 0.78, 1)])];
   });
   const bands = beams.map(({ y, out }) => strip("xyBeam", y, out));
-  const base = [...piers, ...bands, strip("xySlab", canopy.y, canopy.out), strip("xyBeam", lintel, 0.02)];
+  const base = [...piers, ...bands, strip("xySlab", canopy.y, canopy.out)];
   if (LOW) return base;
   const along = (y, z, wide) => beam("xyPipe", [X0, y, z], [X1, y, z], [wide, wide]);
   const last = beams[beams.length - 1];
   const parapet = striped(faceOn([X0, FRONT - last.out], [X1, FRONT - last.out]), [0, X1 - X0], last.y, { t: 0.004 });
-  return [...base, ...parapet, along(gutter.y, FRONT - canopy.out, gutter.size), along(rail.y, FRONT - 0.36, rail.size)];
+  return [...base, ...parapet, along(gutter.y, FRONT - canopy.out, gutter.size), along(rail.y, FRONT - 0.56, rail.size), along(rail.y + 0.14, FRONT - 0.56, rail.size)];
 }
 
 export function wingPieces() {
@@ -13976,7 +14879,7 @@ export function wingPieces() {
     ...trims(),
     ...striped(end, [0, end.length], [0, WING.top]),
     face.lid("xyGrey", [0, X1 - X0], WING.roof, [FRONT - WING.z[1], 0], 1),
-    ...(LOW ? [] : BAYS.flatMap(unitPieces)),
+    ...(LOW ? [] : [...BAYS.flatMap(unitPieces), ...grillePieces(BAYS)]),
   ];
 }
 import { hash } from "../city/planMath.js";
@@ -14296,12 +15199,12 @@ const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)
 const LEAF = 0x35521f;
 const tree = (x, z, kit, scale, squash, dim) => ({ free: true, at: at(x, z), kit, scale, squash, dim });
 
-const conifer = (x, z, high, planted = {}) => [[1, 0.68, 0.32], [0.91, 0.62, 0.28]].map(([share, squash, dim], index) => ({ ...tree(x + index * 0.08, z + index * 0.06, "araucaria", (high * share) / 15, squash, dim), ...planted }));
+const conifer = (x, z, high, planted = {}) => [[1, 0.68, 0.3, "araucaria", 15], [0.8, 0.5, 0.25, "juniper", 5]].map(([share, squash, dim, kit, tall], index) => ({ ...tree(x + index * 0.08, z + index * 0.06, kit, (high * share) / tall, squash, dim), ...planted }));
 const CONIFERS = [[-264.4, 127.4, 20.9], [-264.6, 134.9, 14.6], [-264.2, 153.2, 17.6, { boxed: true }], [-264.4, 157, 13.4], [-264.6, 160.7, 15]].flatMap((spot) => conifer(...spot));
 const WEST_ROW = [
-  tree(-261.0, 169.4, "banyan", 1.25, 0.5, 0.62),
+  tree(-261.6, 168.4, "round", 1.05, 0.62, 0.7), tree(-261.4, 172.0, "round", 0.9, 0.62, 0.75),
   tree(-260.6, 175.8, "canopy", 1.95, 1.0, 0.55), tree(-260.6, 180.6, "canopy", 2.0, 1.0, 0.52), tree(-260.8, 187.1, "round", 2.05, 1.0, 0.55),
-  tree(-261.4, 198.2, "round", 2.2, 1.05, 0.52),
+  tree(-260.5, 202.5, "round", 2.0, 1.0, 0.6),
 ];
 const RAIN_SPOTS = [[-225.9, 228.6, 10.4, 14.5, 3.9], [-208.2, 226.7, 10.7, 12.6, 3.9], [-198.8, 220.6, 11.2, 14.2, 4.6], [-181.6, 224.8, 12, 16, 4.2]];
 const RAIN_TREES = RAIN_SPOTS.map(([x, z, high, wide]) => tree(x, z, "round", (high * 0.93) / 6.7, ((wide * 0.88) / 7.1) * (6.7 / (high * 0.93)), 0.85));

@@ -29,6 +29,7 @@ function streetOffsets(profile, rule) {
   return [...edges, ...centre];
 }
 
+const freeAt = (marks, mid) => (marks.lineFree ?? []).some((ring) => insideRing(...mid, ring));
 const quietAt = (marks, mid) => (marks.quiet ?? []).some((ring) => insideRing(...mid, ring));
 
 function paintRoad(entry, marks, probe, strips) {
@@ -37,7 +38,7 @@ function paintRoad(entry, marks, probe, strips) {
   const y = profile.lift + ROAD_DETAIL.lineLift;
   offsets.forEach(({ offset, width, yellow, keep }) => {
     offsetPieces(road.line, offset, marks.step).forEach((piece) => {
-      if (probe.inCarriageway(...piece.mid, index) || (keep && !keep(piece.mid)) || (yellow && quietAt(marks, piece.mid))) return;
+      if (probe.inCarriageway(...piece.mid, index) || (keep && !keep(piece.mid)) || (yellow && quietAt(marks, piece.mid)) || (!yellow && freeAt(marks, piece.mid))) return;
       (yellow ? strips.yellow : strips.white).quad(piece.a, piece.b, width, y);
     });
   });
@@ -68,6 +69,12 @@ function gridBox(grid, rule, probe, strip, liftOf) {
   }
 }
 
+function draped(strip, a, b, width, y, { piece, cap = 0 }) {
+  const count = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / piece));
+  const at = (k) => [a[0] + ((b[0] - a[0]) * k) / count, a[1] + ((b[1] - a[1]) * k) / count];
+  Array.from({ length: count }, (_, k) => strip.quad(at(k), at(k + 1), width, y, cap));
+}
+
 function crossings(ring, origin, along, normal, c) {
   const side = ([x, z]) => (x - origin[0]) * normal[0] + (z - origin[1]) * normal[1] - c;
   const hits = ring.flatMap((a, index) => {
@@ -83,14 +90,31 @@ function crossings(ring, origin, along, normal, c) {
 function hatchArea(hatch, rule, probe, strip, liftOf) {
   const road = probe.drivableRoadAt(...hatch.road);
   const y = Math.max(liftOf(road?.index), hatch.floor) + ROAD_DETAIL.lineLift;
-  const { ring, across } = hatch;
-  ring.forEach((a, index) => strip.quad(a, ring[(index + 1) % ring.length], rule.outline, y, rule.outline / 2));
+  const { ring, across, edges = ring.map((_, index) => index) } = hatch;
+  edges.forEach((index) => draped(strip, ring[index], ring[(index + 1) % ring.length], rule.outline, y, { piece: rule.piece, cap: rule.outline / 2 }));
   const normal = [-across[1], across[0]];
   const reach = ring.map(([x, z]) => (x - ring[0][0]) * normal[0] + (z - ring[0][1]) * normal[1]);
   for (let c = Math.min(...reach) + rule.spacing / 2; c < Math.max(...reach); c += rule.spacing) {
     const hits = crossings(ring, ring[0], across, normal, c);
-    for (let k = 0; k + 1 < hits.length; k += 2) strip.quad(hits[k], hits[k + 1], rule.width, y);
+    for (let k = 0; k + 1 < hits.length; k += 2) draped(strip, hits[k], hits[k + 1], rule.width, y, { piece: rule.piece });
   }
+}
+
+const yellowBox = (box, rule, probe, strip, liftOf) => box.across.forEach((across, index) => hatchArea({ ...box, across, edges: index === 0 ? undefined : [] }, rule, probe, strip, liftOf));
+
+function strokeLine({ path, width, worn, road, floor }, piece, probe, strip, liftOf) {
+  const y = Math.max(liftOf(probe.drivableRoadAt(...road)?.index), floor) + ROAD_DETAIL.lineLift;
+  path.slice(1).reduce((from, to, index) => {
+    const a = path[index];
+    const length = Math.hypot(to[0] - a[0], to[1] - a[1]);
+    const at = (s) => [a[0] + ((to[0] - a[0]) * (s - from)) / length, a[1] + ((to[1] - a[1]) * (s - from)) / length];
+    const cuts = worn.map((span) => span.map((s) => Math.min(from + length, Math.max(from, s)))).filter(([p, q]) => q > p);
+    [[from, from], ...cuts].forEach(([, p], k) => {
+      const q = cuts[k]?.[0] ?? from + length;
+      if (q > p) draped(strip, at(p), at(q), width, y, { piece });
+    });
+    return from + length;
+  }, 0);
 }
 
 function wordMesh(word, look, probe, liftOf) {
@@ -114,7 +138,9 @@ export function markedRoads(roads, probe, marks, wear) {
   const liftOf = (index) => lifts.get(index) ?? 0;
   roads.filter(({ profile }) => profile.drivable).forEach((entry) => paintRoad(entry, marks, probe, strips));
   marks.grids.forEach((grid) => gridBox(grid, marks.grid, probe, strips.yellow, liftOf));
-  (marks.hatches ?? []).forEach((hatch) => hatchArea(hatch, marks.hatch, probe, strips.white, liftOf));
+  (marks.yellowBoxes ?? []).forEach((box) => yellowBox(box, { ...marks.yellowBox, piece: marks.piece }, probe, strips.yellow, liftOf));
+  (marks.hatches ?? []).forEach((hatch) => hatchArea(hatch, { ...marks.hatch, piece: marks.piece }, probe, strips.white, liftOf));
+  (marks.strokes ?? []).forEach((stroke) => strokeLine(stroke, marks.piece, probe, strips.white, liftOf));
   if (marks.stalls) stallLines(marks.stalls).forEach(([a, b, ink, lift, line]) => strips[ink].quad(a, b, line ?? marks.stalls.line, lift ?? marks.stalls.lift, (line ?? marks.stalls.line) / 2));
   return {
     white: strips.white,

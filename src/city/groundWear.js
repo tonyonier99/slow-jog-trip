@@ -103,10 +103,12 @@ export function junctionGlsl(junctions, at) {
   return ["float junctionCalm = 1.0;", ...terms].join("\n  ");
 }
 
+export const CALM_SPOTS = CITY.roadJunctions ? Object.freeze([...CITY.roadJunctions, ...(CITY.roadCalm ?? [])]) : undefined;
+
 const TRACK_BODY = `
 if (vAcross.y > 0.5) {
   vec2 wp = vWearPos.xz;
-  ${junctionGlsl(CITY.roadJunctions, "wp")}
+  ${junctionGlsl(CALM_SPOTS, "wp")}
   float roadHalf = vAcross.y;
   float lane = roadHalf * 2.0 > ${f(T.twoWay)} ? roadHalf * 0.5 : 0.0;
   float side = abs(vAcross.x) + (wearNoise(wp * ${f(T.wanderScale)}) - 0.5) * ${f(T.wander)} * 2.0;

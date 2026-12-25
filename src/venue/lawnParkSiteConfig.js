@@ -8,21 +8,17 @@ const turn = (degrees) => (degrees * Math.PI) / 180;
 
 const ROSE_ROWS = Object.freeze([0.75, 1.75, 2.75]);
 const shifted = (points, by) => ring(...points.map(([x, z]) => [Math.max(21, x - by), z]));
-const ROSE_GREEN = 0x7f8a58;
+const ROSE_GREEN = 0xc4c79c;
 const BUSH_GREEN = 0xb0ab4a;
 
 export const PARK = Object.freeze({
   view: 95,
   seat: Object.freeze({ look: "concrete", width: 0.42, height: 0.46, courses: 3, groove: 0.025, step: turn(15) }),
   seats: list(
-    { at: at(57.9, 218.2), radius: 2.5, from: turn(172), to: turn(352) },
-    { at: at(42.6, 219.3), radius: 3, from: turn(196), to: turn(338) },
-    { at: at(36.4, 219.8), radius: 3.1, from: turn(190), to: turn(330) },
     { at: at(73.6, 219), radius: 2.7, from: turn(180), to: turn(345) },
   ),
   slab: Object.freeze({ look: "parkSlab", thick: 0.07, jitter: 0.02 }),
   slabs: list(
-    { line: ring([44.4, 208.4], [45.7, 211.4], [47.4, 214.9], [48.4, 217.4], [50.2, 226], [51.6, 236], [53.6, 246], [57.4, 262.4]), size: at(1.5, 0.66), every: 0.88 },
     { line: ring([46.2, 234.4], [47.3, 232.9], [48.7, 231.9], [50.2, 231.2], [51.0, 230.9]), size: at(1.15, 0.3), every: 0.46 },
     { line: ring([-95.4, 222], [-94.9, 226], [-94.2, 233.9]), size: at(1.25, 0.6), every: 0.95, look: "concrete" },
     { line: ring([-90.6, 237], [-84, 237.6], [-77.2, 238.6]), size: at(0.5, 0.9), every: 1.3, look: "concrete" },

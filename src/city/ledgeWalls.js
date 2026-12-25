@@ -7,6 +7,7 @@ import { bumpGlsl, WEATHER_PARS, withSurfaceGrime } from "./hillWeather.js";
 import { RAIL_SKIN, VERGE_FLOOR, WALL_SKIN, WALL_WEATHER } from "./meilunshanWeather.js";
 import { withHillFloor } from "./hillFloor.js";
 import { wallArtTexture } from "./wallArt.js";
+import { skirtGeometry, toned } from "./ledgeSkirt.js";
 
 const top = (sample) => Math.max(sample.high, sample.low);
 const foot = (sample, sink) => Math.min(sample.high, sample.low) - sink;
@@ -143,6 +144,9 @@ function flatGeometry(edges, span, lift, keep = () => true) {
   return geometry;
 }
 
+const tinted = (material) => Object.assign(material, { vertexColors: true });
+const copingGeometry = (edges, look) => mergeGeometries([toned(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, GROUND.terraceWall.thickness], look.coping), look.colors.white), ...(look.skirts ?? []).map(skirtGeometry)]);
+
 export function buildLedgeWalls(edges, look, rail, textures) {
   const group = new THREE.Group();
   const wall = wallGeometry(edges);
@@ -150,7 +154,7 @@ export function buildLedgeWalls(edges, look, rail, textures) {
   const { thickness, fill, fillLift } = GROUND.terraceWall;
   const meshes = [
     new THREE.Mesh(wall, mosaicMaterial(look, textures)),
-    new THREE.Mesh(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, thickness], look.coping), grimed(fixedMaterial(look.colors.white), RAIL_SKIN.coping, textures)),
+    new THREE.Mesh(copingGeometry(edges, look), grimed(tinted(fixedMaterial(0xffffff)), RAIL_SKIN.coping, textures)),
     new THREE.Mesh(flatGeometry(edges, [thickness, fill], fillLift, raised), refixed(withHillFloor(fixedMaterial(look.fillTint, 1), VERGE_FLOOR, textures))),
   ];
   const { posts, bars } = railGeometries(edges, rail, look.coping);

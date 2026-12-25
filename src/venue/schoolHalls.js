@@ -18,7 +18,6 @@ import { poolDeckPieces } from "./poolDeck.js";
 import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
 import { laneSidePieces } from "./laneSide.js";
 import { eighthFlatsPieces, eighthTowerPieces } from "./eighthHomes.js";
-import { eighthSchoolPieces } from "./eighthSchool.js";
 import { cornerYardPieces } from "./cornerYard.js";
 import { seventhPieces } from "./seventhStreetKit.js";
 import { xinyiBackPieces } from "./xinyiBack.js";
@@ -221,7 +220,6 @@ const BUILDERS = Object.freeze({
   xinyiBack: () => xinyiBackPieces(),
   eighthTower: () => eighthTowerPieces(),
   eighthFlats: () => eighthFlatsPieces(),
-  eighthSchool: () => eighthSchoolPieces(),
   cornerHall: () => cornerHallPieces(),
   cornerYard: () => cornerYardPieces(),
   seventh: () => seventhPieces(),

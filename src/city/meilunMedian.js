@@ -35,10 +35,10 @@ export const MINQUAN_WIDTHS = Object.freeze([widthRule([-144.5, 38.6], [-127.6, 
 
 export const MINQUAN_BARE = Object.freeze([slab(-104, 418, -5, 5), slab(-113, 108, 9, 27), slab(-113, 60, -26, -9), ...SCHOOL_BARE].map((ring) => Object.freeze({ ring })).concat(NORTH_BARE));
 const SEEDS = Object.freeze({
-  high: [[127, 35], [243, 3], [309, 2], [333, 4], [335, -7], [590, -1], [615, -1], [635, -1], [650, 1], [1521, 6], [1529, 13], [1547, -1], [1751, 1], [1770, 4], [1779, -3], [1816, -1], [1836, -73], [1868, -21], [1871, 21], [2087, -188]],
+  high: [[127, 35], [244, 2], [310, 2], [334, 4], [336, -7], [591, -1], [616, -1], [636, -1], [651, 1], [1522, 6], [1530, 13], [1548, -1], [1752, 1], [1771, 4], [1780, -3], [1817, -1], [1837, -73], [1869, -21], [1872, 21], [2088, -188]],
   low: [[115, 12], [1186, 6], [1216, -1], [1384, -2], [1423, -1], [1465, 2], [1468, -2], [1564, 13], [1569, -84]],
 });
-const PICKS = Object.freeze({ high: [[243, -1], [335, 2], [1044, 2]], low: [[716, 2]] });
+const PICKS = Object.freeze({ high: [[336, 2], [1045, 2]], low: [[716, 2]] });
 const shiftsOf = (table) => Object.freeze(table[QUALITY.id === "low" ? "low" : "high"].map(([from, add]) => Object.freeze({ from, add })));
 export const MEILUN_TREE_SEEDS = shiftsOf(SEEDS);
 export const MEILUN_TREE_PICKS = shiftsOf(PICKS);

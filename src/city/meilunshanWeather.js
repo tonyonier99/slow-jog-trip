@@ -33,7 +33,7 @@ export const WALL_SKIN = Object.freeze({
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
   relief: Object.freeze({ plaster: 0, pebble: 0.6, stone: 0.6, grout: -0.3 }),
   aged: Object.freeze({
-    joint: Object.freeze({ every: 10, width: 0.02, depth: 0.35, relief: 0.4, runWidth: 0.14, runReach: 1.1, runDepth: 0.3 }),
+    joint: Object.freeze({ artFade: 1.0, every: 10, width: 0.02, depth: 0.35, relief: 0.4, runWidth: 0.14, runReach: 1.1, runDepth: 0.3 }),
     edge: Object.freeze({ scale: 5, patch: 0.6, from: 0.62, reach: 0.035, color: 0x8e8b83, relief: -0.5 }),
     damp: Object.freeze({ height: 0.4, rag: 0.3, patch: 0.3, from: 0.35, depth: 0.22, roughness: 0.32 }),
     plain: Object.freeze({ columns: 2.4, from: 0.45, reach: 1.2, depth: 0.32 }),
@@ -41,9 +41,18 @@ export const WALL_SKIN = Object.freeze({
 });
 
 
+const LANE_DAPPLE = Object.freeze({
+  line: Object.freeze([pair(-7.3, 89.5), pair(-11.7, 81.5), pair(-16.5, 72), pair(-18.3, 61.3), pair(-16.8, 47.6), pair(-16, 27.9), pair(-11.8, -29.7), pair(-6.8, -58.2)]),
+  reach: 5, blend: 1.5, lean: pair(0.8, 0.6), stretch: 1.5, scales: Object.freeze([1.3, 3.4, 8]), gap: 0.5, patch: 0.13, swing: 0.26, soft: 0.07, shade: Object.freeze([0.3, 0.32, 0.37]),
+});
+
+export const HILL_HAZE = Object.freeze({ meters: 9000, most: 0.8, tint: 0x8ba0bb, tintShare: 0.65, dim: 0.72, foot: 0.12, footRise: 320 });
+
 export const HILL_ASPHALT = Object.freeze({
+  dapple: LANE_DAPPLE,
   narrow: pair(2.6, 3.4),
   street: 0.55,
+  streetTone: 0.3,
   fade: pair(14, 40),
   grey: 0.35,
   oxide: 0xaaaaa6,
@@ -106,7 +115,7 @@ export const PROP_SKINS = Object.freeze({
   concrete: Object.freeze({ ...SURFACE_GRIME, roughness: 0.85, metalness: 0 }),
   wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.8, mean: 0.29, depth: 0.4, relief: 0.2, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45), bump: Object.freeze({ depth: 0.07, fade: pair(1.5, 3) }) }),
   stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.35, relief: 0.3 }, { roughness: 0.78, metalness: 0, topMoss: 0.45, bump: Object.freeze({ depth: 0.2, fade: pair(1.5, 3) }) }),
-  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 2.4, mean: 0.19, depth: 0.9, relief: 0.6 }, { roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
+  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 3.2, mean: 0.19, depth: 0.9, relief: 0.6 }, { roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
   parapet: skin("props-parapet", RAIL_GRIME, { roughness: 0.88, metalness: 0, topMoss: 0.4, weather: calmer(0.45), bump: Object.freeze({ depth: 0.15, fade: pair(3, 9) }) }),
   roof: skin("props-roof", { texture: "painted_metal_004", tile: 2.4, mean: 0.45, depth: 0.1, relief: 0 }, { roughness: 0.6, metalness: 0.2, topMoss: 0.2, weather: calmer(0.3), bump: Object.freeze({ depth: 0, fade: pair(1.5, 3) }) }),
   metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3), bump: Object.freeze({ depth: 0.1, fade: pair(1.5, 3) }) }),

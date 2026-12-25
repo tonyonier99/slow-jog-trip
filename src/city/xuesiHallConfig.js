@@ -8,7 +8,7 @@ export const XUESI_COLORS = f({
   parapet: 0x474a53, roof: 0x8b8982, soffit: 0xa9aaaa, recess: 0x4b4a48, shutter: 0x6b6a66, podium: 0x55534f,
   glass: list(0x7d888d, 0x9aa5a8, 0xb9c1c1, 0x626c70, 0xcdd1d0, 0x9c9482), northGlass: list(0x56626e, 0x6a7782, 0x848f97), skyGlass: list(0x7e95a6, 0x94a8b5, 0x6a8194),
   frame: 0x3a3f43, blade: 0x34373c, planter: 0x62676a, rail: 0x7d8388, steel: 0xa9b6c4, shaft: 0x3a3b41, slat: 0x54555b,
-  canopy: 0xd3e8df, canopyRib: 0x4c6d66, canopyEnd: 0x4a4447, cooler: 0xd9dad6, leaf: 0x4d6a35,
+  canopy: 0xd3e8df, canopyRib: 0x4c6d66, canopyEnd: 0x4a4447, cooler: 0xd9dad6, leaf: 0x4d6a35, tile: 0xe9e7e1, tileLine: 0xb9b7b1,
 });
 
 export const XUESI_HALL = f({
@@ -66,6 +66,7 @@ export const XUESI_HALL = f({
     x: pair(-257.6, -235.56), z: pair(-49.7, -39.55), top: 20.6, coping: f({ thick: 0.14, reach: 0.07 }),
     levels: count(3, 1), window: f({ y: pair(1.55, 2.95), pitch: 0.8, east: pair(-42.7, -39.55), south: list(pair(-238.6, -235.56), pair(-248.2, -243.4), pair(-257.0, -252.2)) }),
     lines: list(6.1, 11.2, 14.9), line: 0.035,
+    tiles: f({ thick: 0.15, every: 0.45, line: 0.03 }), bay: f({ x: pair(-255.5, -250.9), top: 3.4, back: -44.4 }),
     canopy: f({ y: 6.4, z: pair(-49.4, -39.4), reach: 1.75, thick: 0.05, ribs: 7, rib: f({ width: 0.09, drop: 0.16 }), beam: pair(6.32, 6.6) }),
   }),
   west: f({ x: -257.95, bars: list(f({ z: pair(-73.6, -58.2), levels: count(5, 1) }), f({ z: pair(-56.8, -50.4), levels: count(5, 1) }), f({ z: pair(-49.0, -40.4), levels: count(3, 1) })) }),

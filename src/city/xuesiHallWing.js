@@ -89,17 +89,36 @@ function railings() {
   );
 }
 
+function southBody() {
+  const { x, z, top, tiles, bay } = H.wingSouth;
+  const front = z[1] - tiles.thick;
+  const slices = (depth, color) => [
+    box(x, pair(bay.top, top), depth, color),
+    box(pair(x[0], bay.x[0]), pair(0, bay.top), depth, color),
+    box(pair(bay.x[1], x[1]), pair(0, bay.top), depth, color),
+  ];
+  return [...slices(pair(bay.back, front), C.wall), ...slices(pair(front, z[1]), C.tile), box(x, pair(0, top), pair(z[0], bay.back), C.wall)];
+}
+
+function tileLines(south) {
+  const { x, top, tiles, bay } = H.wingSouth;
+  const rows = Array.from({ length: Math.floor(top / tiles.every) }, (_, index) => tiles.every * (index + 1));
+  const at = (span, y) => pane(south, span, pair(y - tiles.line, y), 0.01, C.tileLine);
+  return rows.flatMap((y) => (y > bay.top ? [at(x, y)] : [at(pair(x[0], bay.x[0]), y), at(pair(bay.x[1], x[1]), y)]));
+}
+
 function southBlock() {
   const { x, z, top, coping, levels, window, lines, line } = H.wingSouth;
   const [east, south] = [faceOf("x", x[1], 1), faceOf("z", z[1], 1)];
   const rows = (level) => lifted(floorAt(level), window.y);
   const wide = ([a, b]) => pair(a - coping.reach, b + coping.reach);
   return {
-    boxes: [box(x, pair(0, top), z, C.wall), box(wide(x), pair(top, top + coping.thick), wide(z), C.coping)],
+    boxes: [...southBody(), box(wide(x), pair(top, top + coping.thick), wide(z), C.coping)],
     quads: [
       ...levels.flatMap((level) => glazing(east, window.east, rows(level), windowSpec(window.pitch, level, C.skyGlass))),
       ...levels.flatMap((level) => window.south.flatMap((span, index) => glazing(south, span, rows(level), windowSpec(window.pitch, level + index * 7, C.skyGlass)))),
       ...lines.map((y) => pane(east, z, pair(y, y + line), 0.01, C.joint)),
+      ...tileLines(south),
     ],
   };
 }

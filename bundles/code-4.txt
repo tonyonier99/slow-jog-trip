@@ -1,3 +1,617 @@
+import { QUALITY } from "../quality.js";
+import { hash } from "../city/planMath.js";
+import { faceOn, platePiece } from "./laneHomes.js";
+import { junctionPieces } from "./fifthJunction.js";
+import { BRICK, FAR_FLATS, fifthLocal } from "./fifthCornerConfig.js";
+import { around, block, facesOf, lifted, mid, ringOf } from "./seventhParts.js";
+
+const LOW = QUALITY.id === "low";
+const PANES = ["glassHotelDark", "glassHotelDark", "glassHotel", "glassHotelTeal"];
+const glassAt = (seed) => PANES[Math.floor(hash(seed, 1201) * PANES.length)];
+const marks = ([from, to], every) => { const count = Math.max(1, Math.round((to - from) / every)); return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count); };
+
+function sunkWindow(face, hole, y, seed) {
+  const { recess, mullion } = BRICK;
+  const glass = face.pane(glassAt(seed), hole, y, LOW ? 0.02 : 0.03);
+  if (LOW) return [glass];
+  const rim = [[hole[0] - 0.08, hole[0]], [hole[1], hole[1] + 0.08]].map((edge) => face.pane("bkBand", edge, [y[0] - 0.08, y[1] + 0.08], recess * 0.4));
+  const bars = marks(hole, mullion).map((at) => face.pane("bkFrame", around(at, 0.06), y, 0.06));
+  return [glass, ...rim, ...bars, face.pane("bkFrame", hole, [y[1] - 0.12, y[1]], 0.07), face.pane("bkBand", hole, [y[0] - 0.1, y[0]], recess * 0.4)];
+}
+
+function brickFace(from, to, flip = false) {
+  const { rows, repeat, base, top, storey, sill, tall } = BRICK;
+  const face = faceOn(from, to);
+  const runs = Math.max(1, Math.round(face.length / repeat));
+  const place = ([a, b]) => (flip ? [face.length - b, face.length - a] : [a, b]);
+  const holes = Array.from({ length: runs }, (_, run) => rows.flatMap(([row, windows]) => windows.map((window) => ({ row, hole: place(window.map((at) => at * Math.min(1, face.length / runs / repeat) + (run * face.length) / runs)) })))).flat();
+  return [face.pane("bkRed", [0, face.length], [base, top]), ...holes.flatMap(({ row, hole }, index) => sunkWindow(face, hole, lifted([sill, sill + tall], base + row * storey), index))];
+}
+
+function arcadeSide(from, to) {
+  const { base, open, pier } = BRICK;
+  const face = faceOn(from, to);
+  const inner = (at, t) => face.pane("bkGrey", around(at, pier.wide), [0, open], t);
+  const stops = marks([pier.wide / 2, face.length - pier.wide / 2], pier.every);
+  return [face.pane("bkGrey", [0, face.length], [open, base], 0.12), face.lid("bkGrey", [0, face.length], base, [0, 0.12], 1), ...stops.map((at) => inner(at, 0.12)), ...stops.flatMap((at) => [[at - pier.wide / 2, -1], [at + pier.wide / 2, 1]].map(([edge, side]) => face.cheek("bkGreyDeep", edge, [0, open], [-pier.wide, 0.12], side)))];
+}
+
+const shrink = ([from, to], by) => [from + by, to - by];
+function bodyPieces({ x, z }, sides) {
+  const { top, open, pier, coping } = BRICK;
+  const core = facesOf({ x: shrink(x, sides.both ? pier.back : 0.5), z: [z[0] + pier.back, z[1] - 0.5] });
+  return [platePiece("concrete", ringOf({ x, z }), top - 0.5, 1), platePiece("bkSoffit", ringOf({ x, z }), open, -1), ...core.map((face) => face.pane("bkDark", [0, face.length], [0, open])), block("bkGrey", [x[0] - coping.out, x[1] + coping.out], [top, top + coping.high], around(z[0], 0.3))];
+}
+
+function brickPieces() {
+  const { leg, wing } = BRICK;
+  const legFront = [[leg.x[0], 0], [leg.x[1], 0]];
+  const legRoad = [[leg.x[1], 0], [leg.x[1], leg.z[1]]];
+  const legRear = [[leg.x[1], leg.z[1]], [leg.x[0], leg.z[1]]];
+  const legInner = [[leg.x[0], leg.z[1]], [leg.x[0], wing.z[1]]];
+  const wingFront = [[wing.x[0], wing.z[0]], [wing.x[1], wing.z[0]]];
+  const wingRear = [[wing.x[1], wing.z[1]], [wing.x[0], wing.z[1]]];
+  const wingEnd = [[wing.x[0], wing.z[1]], [wing.x[0], wing.z[0]]];
+  const all = [legFront, legRoad, legRear, legInner, wingFront, wingRear, wingEnd];
+  const near = new Set([legFront, wingFront]);
+  return [...all.flatMap((line) => [...brickFace(...line, near.has(line)), ...arcadeSide(...line)]), ...bodyPieces(leg, { both: true }), ...bodyPieces(wing, {})];
+}
+
+function towerPieces() {
+  const { x, z, top, slot } = BRICK.tower;
+  const faces = facesOf({ x, z });
+  const front = faces[0];
+  const hole = slot.x.map((at) => at - x[0]);
+  const rungs = LOW ? [] : marks(slot.y, slot.every).map((level) => front.pane("bkFrame", hole, around(level, 0.1), 0.05));
+  return [...faces.map((face) => face.pane("bkGrey", [0, face.length], [0, top])), platePiece("concrete", ringOf({ x, z }), top, 1), front.pane("glassHotelSky", hole, slot.y, 0.03), ...rungs, ...hole.map((at) => front.pane("bkFrame", around(at, 0.1), slot.y, 0.05)), front.pane("bkDark", [hole[0] - 0.4, hole[1] + 0.4], [0, 2.6], 0.03)];
+}
+
+function flatFace(face, seed) {
+  const { floors, storey, base, window, band } = FAR_FLATS;
+  const stops = marks([window.every / 2, face.length - window.every / 2], window.every);
+  return Array.from({ length: floors }, (_, floor) => base + floor * storey).flatMap((level, floor) => [
+    face.pane("ftPale", [0, face.length], around(level, band), 0.03),
+    ...stops.map((at, index) => face.pane(glassAt(seed + floor * 9 + index), around(at, window.wide), lifted(window.y, level), 0.03)),
+  ]);
+}
+
+function flatPieces() {
+  const { x, z, top, tower } = FAR_FLATS;
+  const faces = facesOf({ x, z });
+  const stair = block("ftBrown", tower.x, [0, tower.top], [z[0] - tower.out, z[0] + 4]);
+  const slits = LOW ? [] : Array.from({ length: 7 }, (_, index) => 4 + index * 3.05).map((level) => block("bkDark", around(mid(tower.x), 1), [level, level + 1], [z[0] - tower.out - 0.03, z[0] - tower.out]));
+  return [...faces.map((face) => face.pane("ftTan", [0, face.length], [0, top])), platePiece("concrete", ringOf({ x, z }), top - 0.4, 1), stair, ...slits, ...faces.slice(0, LOW ? 2 : 4).flatMap((face, index) => flatFace(face, index * 100))];
+}
+
+export const fifthCornerPieces = () => [...brickPieces(), ...towerPieces(), ...flatPieces(), ...junctionPieces(fifthLocal)];
+import { JUNCTION, JUNCTION_COLORS } from "./fifthJunctionConfig.js";
+import { minwuPoint } from "./minwuStreetConfig.js";
+
+const f = Object.freeze;
+const span = (from, to) => f([from, to]);
+const spans = (...items) => f(items.map((item) => f(item)));
+const list = (...items) => f(items);
+const WEST = 224;
+const FRONT_T = -22;
+const local = (x, z) => minwuPoint(WEST - x, FRONT_T - z);
+const rect = ([x0, x1], [z0, z1]) => f([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((point) => f(point)));
+const ringAt = (corners) => f([...corners, corners[0]].map(([x, z]) => local(x, z)));
+
+export const BRICK_NAME = "民權五街口紅磚樓";
+export const FAR_FLATS_NAME = "民權路口南側磚色大樓";
+const LEG = f({ x: span(55, 69.4), z: span(0, 33) });
+const WING = f({ x: span(12, 55), z: span(1.2, 16) });
+const FLATS = f({ x: span(87.6, 114.4), z: span(52, 67) });
+export const FIFTH_CORNER_AT = f({ at: local(0, 0), toward: local(100, 0) });
+export const fifthLocal = ([s, t]) => [WEST - s, FRONT_T - t];
+const around = ([s, t, r]) => { const [x, z] = fifthLocal([s, t]); return rect([x - r, x + r], [z - r, z + r]); };
+export const FIFTH_CORNER_SOLIDS = list(rect(LEG.x, LEG.z), rect(WING.x, WING.z), rect(FLATS.x, FLATS.z), ...JUNCTION.stops.map(around));
+export const FIFTH_CORNER_RINGS = f({
+  brick: ringAt([[12, 1.2], [55, 1.2], [55, 0], [69.4, 0], [69.4, 33], [55, 33], [55, 16], [12, 16]]),
+  flats: ringAt(rect(FLATS.x, FLATS.z)),
+});
+export const FIFTH_CORNER_GONE = list(f([-178.6, 109.5]), f([-196, 125]));
+
+export const FIFTH_CORNER_TILES = list("bkRed", "bkBand", "ftTan", "ftBrown");
+export const FIFTH_CORNER_COLORS = f({ ...JUNCTION_COLORS, bkRed: 0x7c594d, bkBand: 0x644840, ftTan: 0xa8806c, ftBrown: 0x7d4a38, bkGrey: 0xd6dae4, bkGreyDeep: 0x9a9ea6, bkSoffit: 0x8c8f94, bkDark: 0x2c3034, bkFrame: 0x3b4046, ftPale: 0xcdb9ab });
+
+export const BRICK = f({
+  leg: LEG, wing: WING,
+  base: 6.4, open: 5.2, top: 22.9, storey: 4,
+  rows: spans([0, spans([0.74, 1.5], [3.2, 6.1], [7.2, 10])], [1, spans([0.74, 3.7], [4.7, 7.7], [9.2, 10])], [2, spans([0.74, 3.7], [4.7, 5.4], [7.2, 10])], [3, spans([0.74, 2.3], [4.4, 6], [8.4, 10])]),
+  repeat: 10.8, sill: 1.15, tall: 1.55, recess: 0.18, mullion: 1.45,
+  tower: f({ x: span(50.4, 59.2), z: span(-0.8, 7), top: 27, slot: f({ x: span(54.4, 56.1), y: span(3.4, 21), every: 2 }) }),
+  pier: f({ wide: 0.9, every: 5.4, back: 5.5 }),
+  coping: f({ out: 0.08, high: 0.3 }),
+});
+
+export const FAR_FLATS = f({ x: FLATS.x, z: FLATS.z, floors: 8, storey: 3.05, base: 1, top: 25.8, tower: f({ x: span(94.6, 101.6), out: 0.8, top: 27.6 }), window: f({ every: 3.3, wide: 1.9, y: span(0.9, 2.2) }), band: 0.75 });
+import { hash } from "../city/planMath.js";
+import { QUALITY } from "../quality.js";
+import { faceOn, platePiece } from "./laneHomes.js";
+import { FIFTH_HOTEL as HOTEL } from "./fifthHotelConfig.js";
+import { around, block, facesOf, lifted, mid, ringOf, size } from "./seventhParts.js";
+
+const LOW = QUALITY.id === "low";
+const SALT = 977;
+const PANES = ["glassHotelDark", "glassHotelDark", "glassHotelBlue", "glassHotelDark", "glassHotelSky"];
+const glassAt = (seed) => PANES[Math.floor(hash(seed, SALT) * PANES.length)];
+const marks = ([from, to], every) => { const count = Math.max(1, Math.round((to - from) / every)); return Array.from({ length: count + 1 }, (_, index) => from + ((to - from) * index) / count); };
+const share = ([from, to], [a, b]) => [from + (to - from) * a, from + (to - from) * b];
+const baysOf = () => { const edges = marks([0, HOTEL.length], HOTEL.length / HOTEL.bays); return edges.slice(1).map((to, index) => [edges[index], to]); };
+
+const slantOf = ([a, b], extra = 0) => faceOn([a, -HOTEL.far - extra], [b, -HOTEL.near - extra]);
+const footOf = ([a, b], extra = 0) => [[a, 0], [a, -HOTEL.far - extra], [b, -HOTEL.near - extra], [b, 0]];
+
+function roomPieces(bay, level, seed) {
+  const { window, wood } = HOTEL;
+  const wall = faceOn([bay[0], 0], [bay[1], 0]);
+  const hole = share([0, wall.length], window.share);
+  const y = lifted(window.y, level);
+  const panes = [wall.pane(glassAt(seed), hole, y, 0.02)];
+  if (LOW) return panes;
+  const uprights = [hole[0], mid(hole), hole[1]].map((at) => wall.pane("fhFrame", around(at, window.frame), y, 0.05));
+  return [...panes, ...uprights, wall.pane("fhFrame", hole, around(y[1], window.frame), 0.05), wall.pane("fhWood", share([0, wall.length], wood.share), lifted(wood.y, level), 0.05)];
+}
+
+function railPieces(bay, level) {
+  const { panel, grille, near, far } = HOTEL;
+  const [x, y] = [bay[1], lifted(grille.y, level)];
+  const cheek = faceOn([x, -near], [x, -far]);
+  const bars = marks([0.05, cheek.length - 0.05], grille.every).map((at) => cheek.pane("fhIron", around(at, grille.bar), y, 0));
+  return [...bars, ...y.map((edge) => cheek.pane("fhIron", [0, cheek.length], around(edge, grille.bar), 0.005)), cheek.pane("fhWhite", [0, cheek.length], [level + panel[0], level + 0.08], 0.01)];
+}
+
+function slatPieces(bay, level) {
+  const { slats, storey, panel, soffit } = HOTEL;
+  if (bay[0] < slats.from) return [];
+  return slats.at.map((at) => block("fhWhite", around(bay[0] + at, slats.wide), [level + panel[1] - 0.1, level + storey - soffit], [-HOTEL.far - slats.deep, -HOTEL.far]));
+}
+
+function balconyPieces(bay, level, seed) {
+  const { panel, storey, soffit } = HOTEL;
+  const face = slantOf(bay);
+  const y = lifted(panel, level);
+  const front = [face.pane("fhWhite", [0, face.length], y), ...roomPieces(bay, level, seed)];
+  const foot = footOf(bay);
+  const base = [...front, platePiece("fhSoffit", foot, y[0], -1)];
+  if (LOW) return base;
+  const inside = faceOn([bay[1], -HOTEL.near + 0.14], [bay[0], -HOTEL.far + 0.14]);
+  return [...base, inside.pane("fhShade", [0, inside.length], y), face.lid("fhWhite", [0, face.length], y[1], [-0.14, 0], 1), platePiece("fhShade", foot, level, 1), ...railPieces(bay, level), ...slatPieces(bay, level), block("fhSoffit", bay, [level + storey - soffit, level + storey - 0.13], [-HOTEL.far, 0])];
+}
+
+const finPieces = (x) => [faceOn([x, 0], [x, -HOTEL.far]), faceOn([x, -HOTEL.far], [x, 0])].map((face) => face.pane("fhWhite", [0, face.length], [HOTEL.floors[0], HOTEL.roof.y[0]], 0.06)).concat(block("fhWhite", around(x, 0.12), [HOTEL.floors[0], HOTEL.roof.y[0]], [-HOTEL.far - 0.02, -HOTEL.far]));
+
+function roofPieces(bay) {
+  const { roof: { y, out } } = HOTEL;
+  const face = slantOf(bay, out);
+  const foot = footOf(bay, out);
+  const cheek = faceOn([bay[1], -HOTEL.near - out], [bay[1], -HOTEL.far - out]);
+  return [face.pane("fhTeal", [0, face.length], y), cheek.pane("fhWhite", [0, cheek.length], y), platePiece("fhSoffit", foot, y[0], -1), platePiece("fhShade", foot, y[1], 1)];
+}
+
+const onPodium = (bay) => bay[1] < HOTEL.podium.x[1];
+function frontPieces() {
+  const bays = baysOf();
+  const rooms = bays.flatMap((bay, index) => HOTEL.floors.flatMap((level, floor) => (floor === 0 && onPodium(bay) ? roomPieces(bay, level, index * 7 + floor) : balconyPieces(bay, level, index * 7 + floor))));
+  return [...rooms, ...bays.flatMap(roofPieces), ...(LOW ? [] : bays.flatMap((bay) => finPieces(bay[1])))];
+}
+
+function glazedRun(face, hole, y, every, frame) {
+  const stops = marks(hole, LOW ? every * 3 : every);
+  const panes = stops.slice(1).map((to, index) => face.pane(glassAt(index * 13 + Math.round(hole[0])), [stops[index], to], y, 0.01));
+  if (LOW) return panes;
+  return [...panes, ...stops.map((at) => face.pane(frame, around(at, HOTEL.ribbon.frame), y, 0.05)), ...[y[0], y[0] + size(y) * 0.68, y[1]].map((level) => face.pane(frame, hole, around(level, HOTEL.ribbon.frame), 0.05))];
+}
+
+function ribbonPieces() {
+  const { ribbon, podium, length, ground } = HOTEL;
+  const from = podium.x[1];
+  const face = faceOn([from, ribbon.z], [length, ribbon.z]);
+  const piers = marks([0, face.length], ribbon.pier).map((at) => block("fhWhite", around(from + at, ribbon.dark), [0, ribbon.y[1]], [ribbon.z - 0.06, ribbon.z + 0.3]));
+  return [
+    face.pane("fhWhite", [0, face.length], [ribbon.y[1], ribbon.white[1]]), face.pane("fhWhite", [0, face.length], [ribbon.white[0], ribbon.y[0]]),
+    ...glazedRun(face, [0, face.length], ribbon.y, ribbon.every, "fhFrame"),
+    faceOn([from, 2.4], [length, 2.4]).pane("fhDark", [0, face.length], [0, ground]), face.lid("fhDark", [0, face.length], ground, [-3.3, 0], -1), ...piers,
+  ];
+}
+
+function podiumPieces() {
+  const { x, z, top, cope, glass, pier } = HOTEL.podium;
+  const faces = facesOf({ x, z });
+  const front = faces[0];
+  const hole = glass.x.map((at) => at - x[0]);
+  const holes = [[0, front.length, [0, glass.y[0]]], [0, front.length, [glass.y[1], top]], [0, hole[0], glass.y], [hole[1], front.length, glass.y]];
+  const deep = faceOn([x[0], z[0] + 0.25], [x[1], z[0] + 0.25]);
+  const cut = [[pier.x[0], z[0] - 0.05], [pier.x[1], z[0] - 0.05]];
+  const lean = faceOn(...cut);
+  return [
+    ...holes.map(([from, to, y]) => front.pane("fhWhite", [from, to], y)), ...glazedRun(deep, hole, glass.y, glass.every, "fhIron"), front.lid("fhWhite", hole, glass.y[0], [-0.25, 0], 1), front.lid("fhShade", hole, glass.y[1], [-0.25, 0], -1),
+    faces[1].pane("fhWhite", [0, faces[1].length], [0, top]), faces[3].pane("fhWhite", [0, faces[3].length], [0, top]), block("fhWhite", [x[0] - 0.05, x[1] + 0.05], [top, top + cope], [z[0] - 0.05, z[0] + 0.25]),
+    platePiece("fhShade", ringOf({ x, z }), top - 0.3, 1), lean.pane("fhWhite", [0, lean.length], [0, top])
+  ];
+}
+
+function porchPieces() {
+  const { x, z, y, soffit, inset, posts, beam } = HOTEL.porch;
+  const under = [[x[0] + inset, x[1] - inset], [z[0] + inset, z[1]]];
+  const legs = posts.x.flatMap((px) => posts.z.map((pz) => block("fhStone", around(px, posts.size), [0, y[0]], around(pz, posts.size))));
+  const beams = posts.x.map((px) => block("fhSoffit", around(px, beam), [y[0] - soffit - 0.12, y[0]], under[1]));
+  const door = faceOn([x[0], HOTEL.ribbon.z + 1.6], [x[1], HOTEL.ribbon.z + 1.6]);
+  return [block("fhTeal", x, y, z), block("fhSoffit", under[0], [y[0] - soffit, y[0]], under[1]), ...legs, ...(LOW ? [] : [...beams, block("fhTealDeep", [x[0] + 1.6, x[1] - 1.6], [y[0] + 0.25, y[1] - 0.25], [z[0] - 0.05, z[0]])]), door.pane("fhDark", [0, door.length], [0, y[0]])];
+}
+
+function tankPieces() {
+  const { x, z, y, every, bar } = HOTEL.tank;
+  const faces = facesOf({ x, z });
+  const skin = faces.map((face) => face.pane("fhLattice", [0, face.length], y));
+  if (LOW) return skin;
+  return [...skin, ...faces.slice(0, 2).flatMap((face) => [...marks([0, face.length], every).map((at) => face.pane("fhFrame", around(at, bar), y, 0.05)), ...marks(y, every).map((level) => face.pane("fhFrame", [0, face.length], around(level, bar), 0.06))])];
+}
+
+function seaPieces() {
+  const { east, end, floors, roof, length, stair, storey } = HOTEL;
+  const face = faceOn([length, 0], [length, east.z[1]]);
+  const stops = marks([0, stair.z[0]], end.every);
+  const cells = stops.slice(1).flatMap((to, index) => floors.flatMap((level) => {
+    const hole = [stops[index] + end.side, to - end.side];
+    const glass = face.pane(glassAt(index * 17 + Math.round(level)), hole, [level + end.rail, level + end.hole[1]], 0.02);
+    return LOW ? [glass] : [glass, block("fhWhite", [length, length + end.deep], [level - 0.15, level + end.rail], [stops[index] + 0.1, to - 0.1]), block("fhWhite", [length, length + end.deep], [level, level + storey - 0.15], around(to, 0.16))];
+  }));
+  return [face.pane("fhWhite", [0, face.length], [2.2, roof.y[0]]), face.pane("fhWhite", [0, face.length], [0, 2.2]), block("fhTeal", [length, length + end.deep + 0.2], roof.y, [0, stair.z[0]]), ...cells, block("fhPink", stair.x, [0, stair.top], stair.z)];
+}
+
+function plainFace(from, to) {
+  const { back2, floors, roof } = HOTEL;
+  const face = faceOn(from, to);
+  const stops = LOW ? [] : marks([0, face.length], back2.every).slice(1).map((at) => at - face.length / (Math.max(1, Math.round(face.length / back2.every)) * 2));
+  return [face.pane("fhWhite", [0, face.length], [0, roof.y[0]]), face.pane("fhTeal", [0, face.length], roof.y, 0.1), ...stops.flatMap((at, index) => [3.2, ...floors].map((level) => face.pane(glassAt(index * 5 + Math.round(level)), around(at, back2.wide), lifted(back2.y, level), 0.02)))];
+}
+
+function shellPieces() {
+  const { length, depth, east, back, roof, hut } = HOTEL;
+  const loop = [[0, back.z[1]], [0, 0]];
+  const rear = [[length, east.z[1]], [east.x[0], east.z[1]], [east.x[0], depth], [back.x[1], depth], [back.x[1], back.z[1]], [0, back.z[1]]];
+  const cabin = facesOf(hut).map((face) => face.pane("fhWhite", [0, face.length], [roof.y[0], hut.top]));
+  const front = faceOn([0, 0], [length, 0]);
+  return [plainFace(...loop), ...rear.slice(1).map((to, index) => plainFace(rear[index], to))].flat().concat(cabin, platePiece("fhShade", ringOf(hut), hut.top, 1), front.pane("fhInner", [0, front.length], [2.2, roof.y[0]]), platePiece("concrete", [[0, 0], [length, 0], ...rear], roof.y[1] - 0.5, 1));
+}
+
+export const fifthHotelPieces = () => [...shellPieces(), ...frontPieces(), ...ribbonPieces(), ...podiumPieces(), ...porchPieces(), ...tankPieces(), ...seaPieces()];
+import { minwuPoint } from "./minwuStreetConfig.js";
+
+const f = Object.freeze;
+const span = (from, to) => f([from, to]);
+const list = (...items) => f(items);
+const WEST = 95.7;
+const WALL_T = -32.3;
+
+export const FIFTH_HOTEL_NAME = "民權五街飯店";
+export const FIFTH_HOTEL_AT = f({ at: minwuPoint(WEST, WALL_T), toward: minwuPoint(26, WALL_T) });
+const LENGTH = 69.7;
+const DEPTH = 15;
+const EAST = f({ x: span(52, LENGTH), z: span(DEPTH, 31) });
+const BACK = f({ x: span(0, 17), z: span(DEPTH, 66) });
+const PODIUM = f({ x: span(-3, 32.6), z: span(-5.5, 0) });
+const rect = ({ x, z }) => f([[x[0], z[0]], [x[1], z[0]], [x[1], z[1]], [x[0], z[1]]].map((point) => f(point)));
+export const FIFTH_HOTEL_SOLIDS = list(rect({ x: span(0, LENGTH), z: span(-0.7, DEPTH) }), rect(EAST), rect(BACK), rect(PODIUM));
+export const FIFTH_HOTEL_RING = f([...[[LENGTH, 0], [0, 0], [0, 66], [17, 66], [17, DEPTH], [52, DEPTH], [52, 31], [LENGTH, 31], [LENGTH, 0]].map(([x, z]) => minwuPoint(WEST - x, WALL_T - z))]);
+export const FIFTH_HOTEL_TAKES = f([[-129.5, 116.5], [-126.5, 116.5], [-126.5, 119.5], [-129.5, 119.5], [-129.5, 116.5]].map((point) => f(point)));
+
+const FIFTH_HOTEL_SKIN = list("fhWhite", "fhShade", "fhInner", "fhSoffit", "fhTeal", "fhTealDeep", "fhWood", "fhPink", "fhStone", "fhLattice");
+export const FIFTH_HOTEL_SKINS = f({ fhWhite: f({ texture: null, meters: 1, gain: 0.95, also: f(FIFTH_HOTEL_SKIN.slice(1)) }) });
+export const FIFTH_HOTEL_COLORS = f({ fhWhite: 0xe3ebfb, fhShade: 0x9fabc4, fhInner: 0xb3bfd6, fhSoffit: 0xb9b294, fhTeal: 0x34cfe4, fhTealDeep: 0x38a4c0, fhWood: 0x7a5f4e, fhPink: 0xe0486f, fhStone: 0xd9d8d4, fhIron: 0x23262a, fhDark: 0x1d2226, fhFrame: 0xe6e9ec, fhLattice: 0xe4e8ee });
+
+export const FIFTH_HOTEL = f({
+  length: LENGTH, depth: DEPTH, east: EAST, back: BACK,
+  bays: 17,
+  near: 1.5, far: 0.4,
+  floors: list(6.55, 9.9, 13.25), storey: 3.35,
+  panel: span(-0.22, 1.45),
+  soffit: 0.18,
+  roof: f({ y: span(16.6, 18.5), out: 0.4 }),
+  window: f({ share: span(0.34, 0.74), y: span(0.1, 2.78), frame: 0.07 }),
+  wood: f({ share: span(0.02, 0.36), y: span(2.7, 2.9) }),
+  slats: f({ at: list(0.2, 0.42, 0.64), wide: 0.1, deep: 0.06, from: 34 }),
+  grille: f({ y: span(0.12, 1.35), every: 0.2, bar: 0.035 }),
+  ribbon: f({ z: -0.9, y: span(3.4, 5.3), white: span(2.2, 6.6), every: 1.35, pier: 5.4, frame: 0.08, dark: 0.35 }),
+  podium: f({ ...PODIUM, top: 6.95, cope: 0.18, glass: f({ x: span(11.6, 31.6), y: span(3.8, 5.15), every: 1.6 }), pier: f({ x: span(31.2, 33.4), lean: 0.8 }), weeds: 0 }),
+  porch: f({ x: span(32.8, 41.1), z: span(-15.7, -0.9), y: span(3.1, 4.1), soffit: 0.32, inset: 0.3, posts: f({ size: 0.7, x: list(34.2, 39.7), z: list(-13.6, -8.4) }), beam: 0.5 }),
+  tank: f({ x: span(27.4, 32.1), z: span(4, 8.7), y: span(18, 23.8), every: 0.6, bar: 0.05 }),
+  stair: f({ x: span(LENGTH - 1.4, LENGTH + 1.2), z: span(27.2, 31.4), top: 20.2 }),
+  hut: f({ x: span(3, 12), z: span(24, 36), top: 21.4 }),
+  end: f({ every: 4, deep: 0.9, hole: span(0.55, 2.75), side: 0.35, rail: 1.05 }),
+  back2: f({ every: 4.2, wide: 2.2, y: span(0.9, 2.3) }),
+  ground: 2.2,
+});
+import * as THREE from "three";
+import { beam, box, disc, metricGrid, piece, posed, post } from "../city/landmarkParts.js";
+import { QUALITY } from "../quality.js";
+import { JUNCTION } from "./fifthJunctionConfig.js";
+
+const LOW = QUALITY.id === "low";
+const placed = (pieces, [x, z]) => pieces.map((item) => posed(item, { yaw: 0, at: [x, 0, z] }));
+
+const DIGITS = [[-0.5, 0.42, 0.1, 0.58], [-0.5, 0.36, 0.42, 0.1], [-0.2, 0, 0.1, 0.8], [0.08, 0, 0.1, 1], [0.38, 0, 0.1, 1], [0.08, 0, 0.4, 0.1], [0.08, 0.9, 0.4, 0.1]];
+function speedPieces() {
+  const { high, radius, ring, pole, plate } = JUNCTION.speed;
+  const size = radius * 0.86;
+  const ink = LOW ? [] : DIGITS.map(([left, low, wide, tall]) => box("jxInk", [wide * size, tall * size, 0.01], [-(left + wide / 2) * size, high + (low - 0.5) * size, -0.075]));
+  return [post("jxPole", pole, high + radius, [0, 0, 0], 8), disc("jxRed", radius, 0.03, [0, high, -0.05], 24), disc("jxWhite", radius - ring, 0.02, [0, high, -0.06], 24), ...ink, box("jxPale", [plate[0], plate[1], 0.02], [0, high - radius - plate[1] - 0.06, -0.05])];
+}
+
+function chevronPieces() {
+  const { size: [wide, tall, deep], stripes } = JUNCTION.chevron;
+  const step = tall / stripes;
+  const bands = Array.from({ length: stripes }, (_, index) => index * step).map((low) => metricGrid("jxYellow", [[[-wide / 2, low, -deep / 2 - 0.01], [wide / 2, Math.max(0, low - step * 0.6), -deep / 2 - 0.01]], [[-wide / 2, low + step * 0.55, -deep / 2 - 0.01], [wide / 2, Math.max(0, low - step * 0.05), -deep / 2 - 0.01]]], [0, 0, -1]));
+  return [box("jxBox", [wide, tall, deep], [0, 0, 0]), ...bands];
+}
+
+function cabinetPieces() {
+  const { size: [wide, tall, deep] } = JUNCTION.cabinet;
+  return [box("jxPale", [wide, tall, deep], [0, 0, 0]), ...[0.2, 0.62].map((share) => box("jxRed", [wide * 0.5, tall * 0.24, 0.02], [0, tall * share, -deep / 2 - 0.01]))];
+}
+
+function namePieces() {
+  const { high, yellow, radius, plates } = JUNCTION.names;
+  return [post("jxPole", radius, high, [0, 0, 0], 10, radius * 0.7), post("jxYellow", radius + 0.012, yellow, [0, 0, 0], 10), ...plates.flatMap(([wide, tall, low]) => [box("jxGreen", [wide, tall, 0.04], [0, low, -0.1]), box("jxWhite", [wide - 0.14, 0.03, 0.05], [0, low + tall * 0.24, -0.1])])];
+}
+
+function canPieces() {
+  const { s, t, high, every } = JUNCTION.can;
+  const [wide, deep] = [s[1] - s[0], t[1] - t[0]];
+  const ribs = LOW ? [] : Array.from({ length: Math.round(wide / every) }, (_, index) => box("jxCanDark", [every * 0.4, high - 0.3, 0.05], [-wide / 2 + (index + 0.5) * every, 0.15, -deep / 2 - 0.01]));
+  return [box("jxCan", [wide, high, deep], [0, 0, 0]), ...ribs, box("jxWhite", [1.3, 0.6, 0.06], [-wide * 0.3, high * 0.62, -deep / 2 - 0.03])];
+}
+
+const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+function pavilionRoof() {
+  const { roof, ridge, finial } = JUNCTION.pavilion;
+  const at = ([half, y], [sx, sz]) => [half * sx, y, half * sz];
+  const sides = CORNERS.map((from, index) => [from, CORNERS[(index + 1) % 4]]);
+  const slopes = sides.map(([from, to]) => metricGrid("jxRoof", roof.map((ring) => [at(ring, from), at(ring, to)]), [from[0] + to[0], 1, from[1] + to[1]]));
+  const hips = CORNERS.flatMap((corner) => roof.slice(2).map((ring, index) => beam("jxRidge", at(roof[index + 1], corner), at(ring, corner), [ridge, ridge])));
+  const top = roof.at(-1)[1];
+  const [half, y] = roof[0];
+  return [...slopes, ...hips, box("jxRidge", [finial[0], finial[1], finial[0]], [0, top - 0.05, 0]), box("jxPale", [half * 2 - 0.2, 0.12, half * 2 - 0.2], [0, y - 0.1, 0])];
+}
+
+function pavilionPieces() {
+  const { base, step, post: [wide, tall], inset } = JUNCTION.pavilion;
+  const posts = CORNERS.flatMap(([sx, sz]) => [[sx, sz], [sx, sz * 0.33]]).map(([sx, sz]) => box("jxRoof", [wide, tall, wide], [sx * inset, base[1], sz * inset]));
+  const rails = [-1, 1].map((side) => box("jxRoof", [0.18, 0.75, inset * 2], [side * inset, base[1], 0]));
+  return [box("jxPale", [base[0], base[1], base[0]], [0, 0, 0]), ...[-1, 1].map((side) => box("jxPale", [step[0], step[1], step[2]], [0, 0, side * (base[0] + step[2]) / 2])), ...posts, ...rails, ...pavilionRoof()];
+}
+
+function tabletPieces() {
+  const { base, slab: [wide, tall, deep] } = JUNCTION.tablet;
+  const top = piece("jxStone", new THREE.CylinderGeometry(wide / 2, wide / 2, deep, 16).rotateZ(Math.PI / 2).translate(0, base[1] + tall - wide / 2, 0));
+  return [box("jxPale", [base[2], base[1], base[0]], [0, 0, 0]), box("jxStone", [deep, tall - wide / 2, wide], [0, base[1], 0]), top];
+}
+
+function boardPieces() {
+  const { size: [wide, tall, thick], low } = JUNCTION.board;
+  return [box("jxWhite", [thick, tall, wide], [0, low, 0]), ...[-1, 1].map((side) => box("jxPole", [0.06, low + tall, 0.06], [-0.05, 0, side * wide * 0.4]))];
+}
+
+function kioskPieces() {
+  const { size: [wide, tall, deep], cap, panel } = JUNCTION.kiosk;
+  const faces = [[0, -deep / 2 - 0.01, panel[0], 0.02], [-wide / 2 - 0.01, 0, 0.02, panel[0]], [wide / 2 + 0.01, 0, 0.02, panel[0]]];
+  return [box("jxBlue", [wide, tall, deep], [0, 0, 0]), box("jxWhite", [wide + 0.2, cap, deep + 0.2], [0, tall, 0]), ...faces.flatMap(([x, z, w, d]) => [box("jxWhite", [w, panel[1], d], [x, 1.1, z]), box("jxWhite", [w, 0.45, d], [x, 0.3, z])])];
+}
+
+function curvePieces() {
+  const { rings, sides } = JUNCTION.curve;
+  return rings.map(([radius, high]) => piece("jxRoof", new THREE.CylinderGeometry(radius, radius, high, sides, 1).translate(0, high / 2, 0)));
+}
+
+export function junctionPieces(at) {
+  const { speed, chevron, cabinet, pole, bollards, names, disc: back, can, pavilion, tablet, board, kiosk, curve } = JUNCTION;
+  const { wall } = curve;
+  const centre = ([a, b]) => (a + b) / 2;
+  return [
+    ...placed(speedPieces(), at(speed.at)), ...placed(chevronPieces(), at(chevron.at)), ...placed(cabinetPieces(), at(cabinet.at)),
+    ...placed([post("jxPale", pole.radius, pole.high, [0, 0, 0], 10, pole.radius * 0.65)], at(pole.at)),
+    ...bollards.flatMap((spot) => placed([post("jxYellow", 0.045, 0.8, [0, 0, 0], 8)], at(spot))),
+    ...placed(namePieces(), at(names.at)), ...placed([post("jxPole", 0.035, back.high, [0, 0, 0], 8), disc("jxStone", back.radius, 0.03, [0, back.high, 0.05], 8)], at(back.at)),
+    ...placed(canPieces(), at([centre(can.s), centre(can.t)])), ...placed(pavilionPieces(), at(pavilion.at)), ...placed(tabletPieces(), at(tablet.at)), ...placed(boardPieces(), at(board.at)),
+    ...placed(kioskPieces(), at(kiosk.at)), ...placed(curvePieces(), at(curve.centre)), ...placed([box("jxRoof", [wall.s[1] - wall.s[0], wall.high, wall.thick], [0, 0, 0])], at([centre(wall.s), wall.t])),
+  ];
+}
+import { QUALITY } from "../quality.js";
+import { slab } from "../city/minquanFrame.js";
+import { minwuPoint } from "./minwuStreetConfig.js";
+
+const f = Object.freeze;
+const list = (...items) => f(items.map((item) => f(item)));
+const FULL = QUALITY.id !== "low";
+
+export const JUNCTION_COLORS = f({ jxRed: 0xc4302b, jxWhite: 0xeef0f0, jxInk: 0x1c1d1f, jxPole: 0xa9adac, jxYellow: 0xe8b820, jxGreen: 0x2f8a72, jxBox: 0x23262a, jxCan: 0xa84a40, jxCanDark: 0x8a3a32, jxBlue: 0x2f7fb8, jxRoof: 0xe9ebec, jxRidge: 0xa8453c, jxStone: 0x7d8080, jxPale: 0xd9dbd8 });
+
+export const JUNCTION = f({
+  speed: f({ at: f([154.3, 24.4]), high: 2.55, radius: 0.33, ring: 0.075, pole: 0.04, plate: f([0.24, 0.55]) }),
+  chevron: f({ at: f([156, 23.9]), size: f([0.72, 1.35, 0.5]), stripes: 5 }),
+  cabinet: f({ at: f([155, 21.1]), size: f([0.58, 1.2, 0.4]) }),
+  pole: f({ at: f([155.2, 20.3]), high: 9.5, radius: 0.16 }),
+  bollards: list([154.1, 24.4], [154.6, 23.9]),
+  names: f({ at: f([143, 19.4]), high: 7.2, yellow: 2.7, radius: 0.09, plates: list([1.45, 0.36, 4.95], [1.05, 0.34, 4.35]) }),
+  disc: f({ at: f([140.3, 18.2]), high: 1.9, radius: 0.3 }),
+  can: f({ s: f([171.4, 177.6]), t: f([11.6, 14]), high: 2.6, every: 0.28 }),
+  pavilion: f({ at: f([-22.4, 27.8]), base: f([7.4, 0.55]), step: f([3.2, 0.28, 0.9]), post: f([0.34, 3.5]), inset: 2.6, roof: list([4.2, 4.05], [4.1, 4.25], [2.7, 4.75], [1.5, 5.4], [0.55, 5.95]), finial: f([0.5, 0.45]), ridge: 0.16 }),
+  tablet: f({ at: f([-15, -4.6]), base: f([1.5, 0.3, 0.8]), slab: f([1, 1.5, 0.3]) }),
+  board: f({ at: f([-17, 7.5]), size: f([1.4, 0.8, 0.05]), low: 0.75 }),
+  kiosk: f({ at: f([13.6, 12]), size: f([1.15, 2.1, 1.15]), cap: 0.16, panel: f([0.8, 0.7]) }),
+  curve: f({ wall: f({ s: f([17.2, 22]), t: 11.4, high: 1.95, thick: 0.25 }), centre: f([17.4, 13]), rings: list([1.7, 1.25], [2.4, 0.85], [3.1, 0.45]), sides: 14 }),
+  stops: list([154.3, 24.4, 0.2], [156, 23.9, 0.45], [155, 21.1, 0.35], [155.2, 20.3, 0.3], [143, 19.4, 0.25], [140.3, 18.2, 0.2], [-22.4, 27.8, 3.8], [-15, -4.6, 0.8], [-17, 7.5, 0.6], [13.6, 12, 0.7], [17.4, 13, 2.4]),
+});
+
+export const JUNCTION_SIGNAL = f({ at: f([-141.4, 9.6]), yaw: -0.667 });
+export const JUNCTION_MINT = f({ from: slab(-103, -103, -11.3, 11.3)[0], to: slab(-103, -103, -11.3, 11.3)[2], width: 4.2, tone: "wornMint" });
+export const JUNCTION_PATCH = f({ ring: f([[42, -9.75], [42, -12.4], [4, -13.6], [4, -9.75]].map(([s, t]) => minwuPoint(s, t))), tint: 0x7c7f84 });
+export const JUNCTION_LOT = slab(-114, -96, -36.5, -16);
+
+const LIME = 0xffe650;
+const tree = ([s, t, kit, scale, squash, dim, leaf = null]) => f({ at: minwuPoint(s, t), kit, scale, squash, dim, free: true, ...(leaf ? { leaf } : {}) });
+const TREES = [
+  [49.5, 12.6, "round", 1.05, 1, 0.45], [38.6, 13.2, "round", 1.25, 1, 0.42], [36, 9.4, "canopy", 0.9, 0.75, 2.8, LIME], [26.8, 12.2, "round", 1.05, 1, 0.45], [47.4, 9.4, "canopy", 0.8, 0.72, 2.8, LIME],
+  [62, 11.8, "canopy", 0.76, 0.72, 2.8, LIME], [76, 12.6, "canopy", 0.8, 0.72, 2.8, LIME], [84.4, 15, "round", 0.85, 1, 0.45], [106, 11.5, "canopy", 0.95, 0.75, 2.8, LIME],
+];
+export const JUNCTION_TREES = f(FULL ? TREES.map(tree) : []);
+import * as THREE from "three";
+import { NO_WIDTH, acrossOf } from "./lineSides.js";
+
+const cross = ([ax, az], [bx, bz], [cx, cz]) => (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+
+export function createFlat(tile = 1) {
+  const positions = [];
+  const uvs = [];
+  const acrosses = [];
+  const corner = ({ at: [x, z], across, spot = [x, z] }, lift) => {
+    positions.push(x, lift, z);
+    uvs.push(spot[0] / tile, spot[1] / tile);
+    acrosses.push(across[0], across[1], across[2]);
+  };
+  const plain = (at) => ({ at, across: NO_WIDTH });
+  const triangle = (a, b, c, lift) => (cross(a.at, b.at, c.at) < 0 ? [a, b, c] : [a, c, b]).forEach((point) => corner(point, lift));
+  const flat = {
+    quad(corners, lift, spots = corners) {
+      const across = acrossOf(corners);
+      const [a, b, c, d] = corners.map((at, index) => ({ at, across: across[index], spot: spots[index] }));
+      triangle(a, b, c, lift);
+      triangle(a, c, d, lift);
+      return flat;
+    },
+    band(inner, outer, lift) {
+      inner.forEach((point, index) => {
+        const next = (index + 1) % inner.length;
+        flat.quad([point, outer[index], outer[next], inner[next]], lift);
+      });
+      return flat;
+    },
+    path(points, width, lift) {
+      points.slice(1).forEach((to, index) => {
+        const from = points[index];
+        const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        if (length === 0) return;
+        const side = [((to[1] - from[1]) / length) * (width / 2), (-(to[0] - from[0]) / length) * (width / 2)];
+        flat.quad([[from[0] + side[0], from[1] + side[1]], [to[0] + side[0], to[1] + side[1]], [to[0] - side[0], to[1] - side[1]], [from[0] - side[0], from[1] - side[1]]], lift);
+      });
+      return flat;
+    },
+    fan(centre, rim, lift) {
+      rim.forEach((point, index) => triangle(plain(centre), plain(point), plain(rim[(index + 1) % rim.length]), lift));
+      return flat;
+    },
+    geometry() {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geometry.setAttribute("across", new THREE.Float32BufferAttribute(acrosses, 3));
+      geometry.computeVertexNormals();
+      return geometry;
+    },
+    mesh(material) {
+      const mesh = new THREE.Mesh(flat.geometry(), material);
+      mesh.receiveShadow = true;
+      return mesh;
+    },
+  };
+  return flat;
+}
+import { beam, box, post, posed } from "../city/landmarkParts.js";
+import { FLOOD_TOWER } from "./standDetailConfig.js";
+import { KIT } from "./venueKitConfig.js";
+import { paintKey } from "./venueMaterials.js";
+
+const DEG = Math.PI / 180;
+
+function lampBank() {
+  const { lamps, frame } = FLOOD_TOWER;
+  const [width, height, glass] = lamps.size;
+  const [pitchX, pitchY] = [width + lamps.gap, height + lamps.gap];
+  const [spanX, spanY] = [lamps.columns * pitchX, lamps.rows * pitchY];
+  const cells = Array.from({ length: lamps.columns * lamps.rows }, (_, index) => {
+    const [column, row] = [index % lamps.columns, Math.floor(index / lamps.columns)];
+    const [x, y] = [(column - (lamps.columns - 1) / 2) * pitchX, (row - lamps.rows / 2) * pitchY + lamps.gap / 2];
+    return [box(paintKey(lamps.color), [width + lamps.gap / 2, height + lamps.gap / 2, lamps.housing], [x, y - lamps.gap / 4, -lamps.housing / 2]), box("lamp", [width, height, glass], [x, y, glass / 2])];
+  });
+  return [...cells.flat(), box("steel", [spanX + frame, spanY + frame, frame], [0, -spanY / 2 - frame / 2, -lamps.housing - frame / 2])];
+}
+
+export function floodTowerPieces(item = {}) {
+  const height = item.height ?? KIT.lightPole.height;
+  const { pole, arm, lamps, tipDeg } = FLOOD_TOWER;
+  const girth = item.girth ?? 1;
+  const spanX = lamps.columns * (lamps.size[0] + lamps.gap);
+  const armLevel = height - (lamps.rows * (lamps.size[1] + lamps.gap)) / 2 - arm.drop;
+  const [footing, rise] = FLOOD_TOWER.plinth;
+  const { size, lift, color } = FLOOD_TOWER.cabinet;
+  return [
+    box("concrete", [footing * girth, rise, footing * girth], [0, 0, 0]),
+    box(paintKey(color), size, [0, lift, -(pole.base + size[2] / 2)]),
+    post("steel", pole.base * girth, armLevel, [0, 0, 0], pole.sides, pole.top * girth),
+    beam("steel", [-spanX / 2, armLevel, 0], [spanX / 2, armLevel, 0], [arm.thick, arm.thick]),
+    beam("steel", [0, armLevel, 0], [0, armLevel, arm.reach], [arm.thick, arm.thick]),
+    ...lampBank().map((item) => posed(item, { tip: tipDeg * DEG, at: [0, height, arm.reach] })),
+  ];
+}
+// 圖集取自 Poly Haven periwinkle_plant、flower_gazania（CC0）。
+import { ROSE_CURVE } from "../city/lawnParkConfig.js";
+import { CIVIL_WALK } from "./civilHallConfig.js";
+
+const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(point)));
+
+export const FLOWER_LOOK = Object.freeze({
+  atlas: "assets/models/flower_bed/flowers.webp",
+  grid: Object.freeze([4, 2]),
+  flowers: Object.freeze([0, 0, 1, 1, 2, 3]),
+  leaves: Object.freeze([4, 5, 6, 7]),
+  leafSize: Object.freeze([0.12, 0.2]),
+  flowerKind: Object.freeze({ size: Object.freeze([0.06, 0.1]), density: 18 }),
+  leafHeight: Object.freeze([0.04, 0.34]),
+  flowerHeight: Object.freeze([0.26, 0.4]),
+  leafTilt: Object.freeze([0.2, 0.9]),
+  flowerTilt: Object.freeze([1.1, 1.45]),
+  leafDensity: 36,
+  alphaTest: 0.45,
+  roughness: 0.8,
+  salt: 31,
+});
+
+const bed = (points, extra = {}) => Object.freeze({ ring: points, lift: 0, cluster: "main", ...extra });
+
+const ROSES = Object.freeze({
+  leaf: Object.freeze({ density: 70, sizes: Object.freeze([0.14, 0.26]), heights: Object.freeze([0.06, 0.95]) }),
+  flowers: Object.freeze({ density: 3, size: Object.freeze([0.07, 0.12]), heights: Object.freeze([0.6, 1.02]) }),
+});
+
+const GOLDEN = Object.freeze({ density: 45, size: Object.freeze([0.12, 0.22]), heights: Object.freeze([0.85, 1.4]), cells: Object.freeze([2, 3]) });
+const MAGENTA = Object.freeze({ density: 60, size: Object.freeze([0.14, 0.24]), heights: Object.freeze([0.3, 0.9]), cells: Object.freeze([0, 1]) });
+const yardBed = (points, lift, flowers) => bed(points, { lift, cluster: "renyan", view: 120, leaf: Object.freeze({ density: 20 }), flowers });
+
+const BUSH_FLOWERS = Object.freeze({ leaf: Object.freeze({ density: 3 }), flowers: Object.freeze({ density: 60, size: Object.freeze([0.08, 0.14]), heights: Object.freeze([0.75, 1.5]), cells: Object.freeze([2, 3]), tint: Object.freeze([0.95, 1.55, 0.9]) }) });
+const SMALL_BUSH = Object.freeze({ ...BUSH_FLOWERS, flowers: Object.freeze({ ...BUSH_FLOWERS.flowers, heights: Object.freeze([0.45, 0.85]) }) });
+
+const IXORA = Object.freeze({
+  atlas: "assets/flowers/ixora/flowers.webp", grid: Object.freeze([1, 1]), cluster: "civilWalk", view: 70,
+  leaf: Object.freeze({ density: 0 }),
+  flowers: Object.freeze({ density: 34, size: Object.freeze([0.09, 0.15]), heights: Object.freeze([0.5, 0.64]), tilts: Object.freeze([0.3, 0.85]), cells: Object.freeze([0]), tint: Object.freeze([1.05, 0.42, 0.4]) }),
+});
+const box = ([x0, x1], [z0, z1]) => ring([x0, z0], [x1, z0], [x1, z1], [x0, z1]);
+
+export const FLOWER_BEDS = Object.freeze({
+  fengchia: Object.freeze([
+    ...CIVIL_WALK.flowers.map(({ x, z }) => bed(box(x, z), IXORA)),
+    bed(ring([52.4, 231.2], [57.6, 230.6], [57.8, 234.2], [53.2, 234.4]), BUSH_FLOWERS),
+    bed(ring(...ROSE_CURVE, [20.9, 263.8]), ROSES),
+    bed(ring([33, 255.2], [47.5, 254.6], [47.5, 256.8], [33, 257.4])),
+    bed(ring([-270.3, 251.8], [-269.6, 251.8], [-269.5, 257.6], [-270.2, 257.6]), { lift: 0.5, cluster: "westGate", view: 115, flowers: Object.freeze({ size: Object.freeze([0.11, 0.16]), density: 50 }) }),
+    yardBed(ring([-40, 199.8], [-23.4, 199.8], [-23.4, 202.2], [-40, 202.2]), 2.05, GOLDEN),
+    yardBed(ring([-46.8, 186.2], [-41.2, 186.2], [-41.2, 188.2], [-46.8, 188.2]), 1.4, MAGENTA),
+    yardBed(ring([-35.8, 186.2], [-30.2, 186.2], [-30.2, 188.2], [-35.8, 188.2]), 1.4, MAGENTA),
+    bed(ring([43.8, 231.1], [46, 231.3], [46, 232], [43.8, 231.9]), SMALL_BUSH),
+  ]),
+});
 import * as THREE from "three";
 import { QUALITY } from "../quality.js";
 import { hash, insideRing } from "../city/planMath.js";
@@ -4313,7 +4927,7 @@ const EAST_CUT = 44;
 const FACE = -3.6;
 const CUT = Object.freeze({ lane: at(5.2, FACE), street: at(0, 1.6) });
 const INNER = Object.freeze({ z: -1, lane: at(6.28, -1), street: at(0, 5.28) });
-const EAST_RING = list(CUT.lane, at(32.8, FACE), at(32.84, 14.65), at(29.88, 14.37), at(25.7, 16.52), at(20.95, 15.64), at(17.88, 18.05), at(17.76, 20.74), at(15.18, 29.23), at(15.15, EAST_CUT), at(3.2, EAST_CUT), at(3.1, 29.21), at(0.64, 20.09), CUT.street);
+const EAST_RING = list(CUT.lane, at(32.8, FACE), at(32.84, 14.65), at(29.88, 14.37), at(25.7, 16.52), at(20.95, 15.64), at(17.88, 18.05), at(17.76, 20.74), at(15.18, 30.6), at(15.15, EAST_CUT), at(3.2, EAST_CUT), at(1.9, 30.6), CUT.street);
 const LANE_ROWS = Array.from({ length: 7 }, (_, index) => [4.75 + index * 3.35, 6.3 + index * 3.35]);
 const fromCut = (holes) => holes.map(([a, b]) => [a - CUT.lane[0], b - CUT.lane[0]]);
 const LANE_HOLES = fromCut([[9.3, 11.6], [13.6, 16.4], [20.8, 23.4], [26.5, 28.7], [31, 32]]);
@@ -4327,8 +4941,8 @@ export const LANE_EAST = Object.freeze({
   roof: 27.7,
   tile: "laneTile",
   soffit: 3.25,
-  recess: 3.68,
-  plain: Object.freeze({ from: 2, to: -1, ground: LOW_WINDOW, rows: EAST_ROWS }),
+  recess: 0,
+  plain: Object.freeze({ from: 2, to: -2, ground: LOW_WINDOW, rows: EAST_ROWS }),
   walls: list(
     wall("laneRose", CUT.lane, [32.8, FACE], [3.47, EAST_TOP], LANE_ROWS.map((y, level) => row(y, LANE_HOLES, 0.45, level === 0 ? { louvers: list(0, 3) } : { louvers: list(0, 1, 3, 4), slat: "laneSlat" }))),
     wall("laneRose", [32.8, FACE], [32.84, 14.65], [0, EAST_TOP], LANE_ROWS.map((y) => row(y, END_HOLES, 0.2, { glass: "glassHotelCurtain" }))),
@@ -4991,21 +5605,17 @@ const turn = (degrees) => (degrees * Math.PI) / 180;
 
 const ROSE_ROWS = Object.freeze([0.75, 1.75, 2.75]);
 const shifted = (points, by) => ring(...points.map(([x, z]) => [Math.max(21, x - by), z]));
-const ROSE_GREEN = 0x7f8a58;
+const ROSE_GREEN = 0xc4c79c;
 const BUSH_GREEN = 0xb0ab4a;
 
 export const PARK = Object.freeze({
   view: 95,
   seat: Object.freeze({ look: "concrete", width: 0.42, height: 0.46, courses: 3, groove: 0.025, step: turn(15) }),
   seats: list(
-    { at: at(57.9, 218.2), radius: 2.5, from: turn(172), to: turn(352) },
-    { at: at(42.6, 219.3), radius: 3, from: turn(196), to: turn(338) },
-    { at: at(36.4, 219.8), radius: 3.1, from: turn(190), to: turn(330) },
     { at: at(73.6, 219), radius: 2.7, from: turn(180), to: turn(345) },
   ),
   slab: Object.freeze({ look: "parkSlab", thick: 0.07, jitter: 0.02 }),
   slabs: list(
-    { line: ring([44.4, 208.4], [45.7, 211.4], [47.4, 214.9], [48.4, 217.4], [50.2, 226], [51.6, 236], [53.6, 246], [57.4, 262.4]), size: at(1.5, 0.66), every: 0.88 },
     { line: ring([46.2, 234.4], [47.3, 232.9], [48.7, 231.9], [50.2, 231.2], [51.0, 230.9]), size: at(1.15, 0.3), every: 0.46 },
     { line: ring([-95.4, 222], [-94.9, 226], [-94.2, 233.9]), size: at(1.25, 0.6), every: 0.95, look: "concrete" },
     { line: ring([-90.6, 237], [-84, 237.6], [-77.2, 238.6]), size: at(0.5, 0.9), every: 1.3, look: "concrete" },
@@ -5111,6 +5721,7 @@ export const LEAF_CARD_STYLES = Object.freeze({
   riverEdge: style({ ...WOODS_LEAF, tint: 0x73845a, face: { step: 0.5, row: 0.46, size: pair(0.6, 1.2), out: pair(-0.35, 0.65), tilt: pair(-0.3, 0.5), turn: 0.8 }, patch: { along: 1.6, up: 1.1, shades: pair(0.45, 1.2), jitter: 0.35 }, salt: 73 }),
   riverDeep: style({ ...WOODS_LEAF, tint: 0x5c6f42, face: { step: 0.95, row: 0.85, size: pair(1.5, 2.4), out: pair(-0.4, 0.8), tilt: pair(-0.3, 0.4), turn: 0.6 }, salt: 79 }),
   laneHedge: style({ ...YARD_LEAF, tint: 0x587234, face: { ...YARD_LEAF.face, step: 0.17, row: 0.17, size: pair(0.32, 0.55) }, top: { ...YARD_LEAF.top, step: 0.17, across: 4, size: pair(0.36, 0.6), tint: 0x7f7f3c }, salt: 71 }),
+  laneIxora: style({ ...YARD_LEAF, tint: 0x7f9a44, face: { ...YARD_LEAF.face, step: 0.17, row: 0.17, size: pair(0.32, 0.55) }, top: { ...YARD_LEAF.top, step: 0.17, across: 4, size: pair(0.36, 0.6), tint: 0x8c8038 }, salt: 97 }),
   lotHedge: style({ ...YARD_LEAF, tint: 0x8a8f33, face: { ...YARD_LEAF.face, step: 0.17, row: 0.17, size: pair(0.32, 0.55) }, top: { ...YARD_LEAF.top, step: 0.17, across: 4, size: pair(0.36, 0.6), tint: 0xc3bd42 }, salt: 89 }),
   vineMound: style({ ...WOODS_LEAF, tint: 0x84966a, face: { step: 0.36, row: 0.34, size: pair(0.45, 0.95), out: pair(-0.3, 0.55), tilt: pair(-0.3, 0.5), turn: 0.8 }, patch: { along: 1.3, up: 0.9, shades: pair(0.5, 1.25), jitter: 0.35 }, normalLift: 2.4, salt: 97 }),
   vineThatch: style({ ...WOODS_LEAF, tint: 0xdcb887, face: { step: 0.26, row: 0.4, size: pair(0.3, 0.6), out: pair(-0.2, 0.5), tilt: pair(-0.2, 0.3), turn: 0.4 }, hang: { share: 0.95, edge: "bottom", size: pair(0.3, 0.5), stretch: 3.4, out: pair(0, 0.4), drop: pair(0.1, 1.1) }, patch: { along: 0.8, up: 1.2, shades: pair(0.6, 1.2), jitter: 0.25 }, normalLift: 2.4, salt: 101 }),
@@ -5168,17 +5779,6 @@ export const LEAF_CARD_STYLES = Object.freeze({
     patch: { along: 0.8, up: 0.45, shades: pair(0.35, 1.25), jitter: 0.35 },
     normalLift: 0.35,
     salt: 47,
-  }),
-  walkVine: style({
-    core: 0,
-    cells: LEAF_CARD_ATLAS.vineCells,
-    tint: 0x55692f,
-    face: { step: 0.36, row: 0.3, size: pair(0.38, 0.72), out: pair(-0.12, 0.3), tilt: pair(-0.3, 0.3), turn: 0.7 },
-    top: { step: 0.45, across: 2, size: pair(0.6, 1.0), rise: pair(-0.1, 0.35), turn: 1.4 },
-    hang: { share: 0.85, edge: "bottom", size: pair(0.22, 0.46), stretch: 3.8, out: pair(-0.1, 0.24), drop: pair(-0.1, 1.7) },
-    patch: { along: 2.2, up: 0.6, shades: pair(0.4, 1.2), jitter: 0.35 },
-    normalLift: 0.7,
-    salt: 59,
   }),
   deckVine: style({
     core: 0,
@@ -6184,6 +6784,139 @@ export function buildMedianTufts(walk, dress) {
   if (dress.leaves) group.add(buildLitter([dress.leaves, { ...dress.leaves, ...dress.leaves.thin }].flatMap(leafSpots), dress.leaves.look));
   return group;
 }
+import * as THREE from "three";
+import { QUALITY } from "../quality.js";
+import { maskSurface, paint } from "../city/signs/signSheet.js";
+import { partOf } from "../city/signs/signText.js";
+import { beam, post } from "../city/landmarkParts.js";
+import { BOARD_ARTS, BOARD_SHEET as S, BOARDS, FENCE_POST, TOWARD_ROAD } from "./meilunBoardsConfig.js";
+import { hiddenBeyond } from "./schoolFine.js";
+
+function write(ctx, { text, box, ink, weight }, area, mono) {
+  const [x, y, w, h] = partOf(area, box);
+  ctx.save();
+  ctx.fillStyle = mono ? "#fff" : ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `${weight} ${h * S.fill}px ${S.family}`;
+  ctx.fillText(text, x + w / 2, y + h / 2, w);
+  ctx.restore();
+}
+
+const drawLines = (ctx, art, area, mono) => art.lines.forEach((line) => write(ctx, line, area, mono));
+
+function sheetTexture() {
+  const scale = S.scale[QUALITY.id] ?? S.scale.high;
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = S.base.map((side) => side * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const mask = maskSurface(scale);
+  Object.values(BOARD_ARTS).forEach((art, index) => paint(ctx, mask, { ...art, draw: drawLines }, art.box, S.seed + index, scale));
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = S.anisotropy;
+  return texture;
+}
+
+function panel({ art, from, to, y }) {
+  const [x, top, w, h] = BOARD_ARTS[art].box;
+  const [wide, tall] = S.base;
+  const [u0, u1, v0, v1] = [(x + S.bleed) / wide, (x + w - S.bleed) / wide, 1 - (top + h - S.bleed) / tall, 1 - (top + S.bleed) / tall];
+  const points = [[from, y[0]], [to, y[0]], [to, y[1]], [from, y[1]]].map(([[px, pz], level]) => [px, level, pz]);
+  const uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const order = [0, 1, 2, 0, 2, 3];
+  return { position: order.flatMap((index) => points[index]), uv: order.flatMap((index) => uvs[index]) };
+}
+
+function groupMesh(boards, material) {
+  const parts = boards.map(panel);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(parts.flatMap(({ position }) => position), 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(parts.flatMap(({ uv }) => uv), 2));
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
+  return hiddenBeyond(mesh, S.view);
+}
+
+export function meilunBoards(venueId) {
+  if (venueId !== "meilun") return [];
+  const material = new THREE.MeshStandardMaterial({ map: sheetTexture(), roughness: 0.6, metalness: 0 });
+  const names = [...new Set(BOARDS.map(({ group }) => group))];
+  return names.map((name) => groupMesh(BOARDS.filter(({ group }) => group === name), material));
+}
+
+export function boardPosts() {
+  const { at: [x, z], high, radius, plates } = FENCE_POST;
+  const [nx, nz] = TOWARD_ROAD;
+  const backs = plates.map(({ wide, y }) => beam("poleGrey", [x + nx * 0.05 - (nz * wide) / 2, (y[0] + y[1]) / 2, z + nz * 0.05 + (nx * wide) / 2], [x + nx * 0.05 + (nz * wide) / 2, (y[0] + y[1]) / 2, z + nz * 0.05 - (nx * wide) / 2], [0.02, y[1] - y[0]]));
+  return [post("poleGrey", radius, high, [x, 0, z], 8), ...backs];
+}
+import { eighthPoint } from "./eighthStreetConfig.js";
+import { PLAZA_GATE } from "./eighthPlazaConfig.js";
+import { DORM_AT, YARD_PLATE } from "./dormRowConfig.js";
+import { FIFTH_HOTEL, FIFTH_HOTEL_AT } from "./fifthHotelConfig.js";
+import { MINWU_KIT, minwuPoint } from "./minwuStreetConfig.js";
+import { PARK_BOARD } from "./parkLawnConfig.js";
+
+const list = (...items) => Object.freeze(items);
+const spec = (fields) => Object.freeze(fields);
+const words = (ink) => (text, box, weight = 700) => spec({ text, box: list(...box), ink, weight });
+const column = (ink) => (text, [x0, x1], [y0, y1], weight = 700) => [...text].map((char, index, all) => spec({ text: char, box: list(x0, y0 + ((y1 - y0) * index) / all.length, x1, y0 + ((y1 - y0) * (index + 1)) / all.length), ink, weight }));
+const [white, dark, blue, red] = ["#f3f6fa", "#3a3d3f", "#26508c", "#b02a2a"].map(words);
+const hotelInk = words("#14607e");
+const whiteColumn = column("#f7ece6");
+const WHITE_BACK = list("#eceeec", "#dcdfdd");
+
+export const BOARD_SHEET = spec({ base: list(1024, 1024), scale: spec({ high: 1, low: 0.5 }), bleed: 3, anisotropy: 8, seed: 7300, view: 130, proud: 0.03, fill: 0.86, family: '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif' });
+
+export const BOARD_ARTS = spec({
+  exit: spec({ box: list(0, 0, 420, 122), make: "metal", back: list("#1f62b4", "#1a549c"), wear: 0.25, lines: list(white("出口", [0.04, 0.1, 0.52, 0.9], 900), white("限高", [0.58, 0.08, 0.96, 0.48]), white("2.1公尺", [0.56, 0.54, 0.98, 0.92])) }),
+  gate: spec({ box: list(0, 130, 220, 396), make: "metal", back: list("#b32a2c", "#9c2326"), wear: 0.25, lines: list(...whiteColumn("訪客請至警衛室", [0.68, 0.92], [0.06, 0.9]), ...whiteColumn("登記換證再入校", [0.39, 0.63], [0.06, 0.9]), ...whiteColumn("車輛減速慢行", [0.1, 0.34], [0.06, 0.78])) }),
+  wall: spec({ box: list(430, 0, 590, 112), make: "metal", back: WHITE_BACK, wear: 0.55, lines: list(dark("老屋整修中　請勿進入", [0.05, 0.14, 0.95, 0.62], 900), red("牆面老舊　停車請保持距離", [0.12, 0.66, 0.88, 0.92])) }),
+  track: spec({ box: list(230, 130, 790, 216), make: "metal", back: WHITE_BACK, wear: 0.4, lines: list(blue("運動場邊　請減速慢行", [0.05, 0.12, 0.95, 0.6], 900), dark("晨跑民眾多　行車禮讓行人", [0.12, 0.66, 0.88, 0.92])) }),
+  guide: spec({ box: list(230, 354, 480, 270), make: "metal", back: list("#1f8069", "#196f5b"), wear: 0.2, lines: list(white("市區", [0.1, 0.1, 0.46, 0.5], 900), white("↑", [0.58, 0.08, 0.9, 0.52], 900), white("海濱步道", [0.06, 0.58, 0.6, 0.9]), white("↶", [0.66, 0.56, 0.92, 0.92], 900)) }),
+  totem: spec({ box: list(720, 354, 110, 330), make: "metal", back: list("#a9adaf", "#989c9e"), wear: 0.3, lines: list(...column("#25282a")("運動場入口", [0.14, 0.86], [0.04, 0.8]), blue("→", [0.1, 0.82, 0.9, 0.98], 900)) }),
+  sea: spec({ box: list(840, 354, 180, 210), make: "metal", back: WHITE_BACK, wear: 0.35, lines: list(red("注意風浪", [0.06, 0.06, 0.94, 0.34], 900), dark("請勿下海戲水", [0.06, 0.4, 0.94, 0.58]), dark("垃圾請帶走", [0.06, 0.62, 0.94, 0.78]), dark("夜間留意路況", [0.06, 0.8, 0.94, 0.95])) }),
+  works: spec({ box: list(230, 634, 260, 250), make: "metal", back: WHITE_BACK, wear: 0.5, lines: list(red("施工告示", [0.1, 0.06, 0.9, 0.34], 900), dark("圍籬內整修中", [0.07, 0.42, 0.93, 0.6]), dark("非工作人員請勿進入", [0.05, 0.66, 0.95, 0.8]), dark("造成不便敬請見諒", [0.05, 0.82, 0.95, 0.94])) }),
+  tag: spec({ box: list(500, 634, 180, 130), make: "metal", back: WHITE_BACK, wear: 0.5, lines: list(blue("出入口", [0.1, 0.1, 0.9, 0.5], 900), blue("請勿停車", [0.08, 0.56, 0.92, 0.9])) }),
+  hotel: spec({ box: list(230, 900, 450, 56), make: "metal", back: list("#3fb4c6", "#38a9bc"), wear: 0.12, lines: list(...[..."海濱大飯店"].map((char, index) => hotelInk(char, [0.2 + index * 0.13, 0.06, 0.31 + index * 0.13, 0.94], 900))) }),
+  wash: spec({ box: list(690, 700, 330, 250), make: "metal", back: list("#a8222c", "#921d26"), wear: 0.3, lines: list(white("手工洗車", [0.06, 0.14, 0.94, 0.6], 900), white("外觀・內裝", [0.18, 0.68, 0.82, 0.88])) }),
+});
+
+function face(art, group, { at, facing: [nx, nz], wide, y, out = 0.03 }) {
+  const end = (side) => list(at[0] + nx * out + (nz * side * wide) / 2, at[1] + nz * out - (nx * side * wide) / 2);
+  return spec({ art, group, from: end(-1), to: end(1), y: list(...y) });
+}
+const bothSides = (art, group, { facing: [nx, nz], ...rest }) => [face(art, group, { facing: [nx, nz], ...rest }), face(art, group, { facing: [-nx, -nz], ...rest })];
+const frameOf = ({ at, toward }) => { const far = Math.hypot(toward[0] - at[0], toward[1] - at[1]); const [ux, uz] = [(toward[0] - at[0]) / far, (toward[1] - at[1]) / far]; return { along: [ux, uz], inward: [-uz, ux], point: (x, z) => [at[0] + ux * x - uz * z, at[1] + uz * x + ux * z] }; };
+const turned = (yaw) => [Math.sin(yaw), Math.cos(yaw)];
+const roadward = (yaw) => [Math.cos(yaw), -Math.sin(yaw)];
+
+const { sign, u } = PLAZA_GATE;
+const gateAt = (s) => eighthPoint(s, u + sign.out + 0.06);
+const dorm = frameOf(DORM_AT);
+const lane = frameOf({ at: [253.9, -302.6], toward: [274.7, -327.8] });
+const hotel = frameOf(FIFTH_HOTEL_AT);
+const { porch } = FIFTH_HOTEL;
+const { guide, totem, board } = MINWU_KIT;
+const hang = roadward(guide.yaw);
+export const TOWARD_ROAD = [0.6187, -0.7857];
+
+export const FENCE_POST = spec({ at: minwuPoint(38.2, -15.75), high: 2.35, radius: 0.035, plates: list(spec({ art: "works", wide: 0.78, y: list(1.55, 2.3) }), spec({ art: "tag", wide: 0.42, y: list(1.08, 1.38) })) });
+export const BOARDS = list(
+  spec({ art: "exit", group: "plaza", from: gateAt(sign.s[0]), to: gateAt(sign.s[1]), y: sign.y }),
+  ...bothSides("gate", "school", { at: [113.75, -274.7], facing: turned(-0.73), wide: 1.02, y: [1.54, 3.26], out: 0.045 }),
+  face("wall", "school", { at: dorm.point((YARD_PLATE.x[0] + YARD_PLATE.x[1]) / 2, YARD_PLATE.z - 0.05), facing: dorm.inward.map((value) => -value), wide: YARD_PLATE.x[1] - YARD_PLATE.x[0] - 0.06, y: [YARD_PLATE.y[0] + 0.03, YARD_PLATE.y[1] - 0.03], out: 0.02 }),
+  face("track", "minwu", { at: board.at, facing: roadward(board.yaw), wide: 3.9, y: [0.74, 1.76], out: 0.045 }),
+  face("guide", "minwu", { at: [guide.at[0] + hang[0] * 2.2, guide.at[1] + hang[1] * 2.2], facing: turned(guide.yaw).map((value) => -value), wide: 2.3, y: [4.88, 6.12], out: 0.16 }),
+  face("totem", "minwu", { at: totem.at, facing: roadward(totem.yaw), wide: 0.46, y: [0.24, 1.55], out: 0.1 }),
+  face("hotel", "minwu", { at: hotel.point((porch.x[0] + porch.x[1]) / 2, porch.z[0]), facing: hotel.inward.map((value) => -value), wide: porch.x[1] - porch.x[0] - 3.2, y: [porch.y[0] + 0.25, porch.y[1] - 0.25], out: 0.07 }),
+  ...FENCE_POST.plates.map(({ art, wide, y }) => face(art, "minwu", { at: FENCE_POST.at, facing: TOWARD_ROAD, wide, y, out: 0.07 })),
+  face("sea", "park", { at: PARK_BOARD.at, facing: turned(PARK_BOARD.yaw), wide: 0.58, y: [1.17, 1.9], out: 0.11 }),
+  ...bothSides("wash", "lane", { at: lane.point(23.2, -4.25), facing: lane.along, wide: 0.96, y: [3.53, 4.22], out: 0.07 }),
+);
 import { COAST_GREENS } from "./coastGreensConfig.js";
 import { MINQUAN_GREENS } from "./minquanGreens.js";
 import { coastPoint } from "./coastLine.js";
@@ -6191,6 +6924,7 @@ import { MINWU_GREENS } from "./minwuStreetConfig.js";
 import { CORNER_YARD_GREENS } from "./cornerYardConfig.js";
 import { SEVENTH_GREENS, SEVENTH_LOW_HEDGE } from "./seventhStreetConfig.js";
 import { DORM_GREENS } from "./dormHouseConfig.js";
+import { EIGHTH_IVY } from "./eighthIvyConfig.js";
 import { SIXTH_GREENS } from "./sixthStreetConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -6247,6 +6981,7 @@ export const MEILUN_CAMPUS_SITES = list(
   ...SEVENTH_GREENS,
   ...SEVENTH_LOW_HEDGE,
   ...CORNER_YARD_GREENS,
+  ...EIGHTH_IVY,
 );
 import { QUALITY } from "../quality.js";
 import { COAST_PARKED } from "./coastRoadConfig.js";
@@ -6681,7 +7416,7 @@ export const MINQUAN_HALL_TONES = Object.freeze({
   mqTable: 0x6b4a36, mqSolar: 0x27405f, mqEave: 0x9c4a44, mqCoping: 0xc79a8e, mqLedge: 0xc4c0b6, mqLedgeDim: 0xb5b1a7,
   mqPane: 0xaebdc0, mqPanePale: 0xcfd3cf, mqPaneDeep: 0x9fb0b4, mqFrame: 0xe4e3dc, mqPaneTeal: 0x5fa093, mqPaneDark: 0x4c565a,
   mqCooler: 0xdcdcd6, mqGrill: 0x8c9294, mqStain: 0xb7ab98, mqPost: 0xb4b8b8, mqSoffit: 0xb9b8b0, mqTin: 0x8d463f,
-  mqTrim: 0xa8413b, mqEdge: 0xcfd0ca, mqRailDark: 0x5d5a55, mqStair: 0xc3c5c1, mqPipe: 0x7fa3b5, mqStucco: 0xd9d4c7,
+  mqTrim: 0xa8413b, mqEdge: 0xcfd0ca, mqRailDark: 0x5d5a55, mqStair: 0xc3c5c1, mqPipe: 0x7fa3b5, mqStucco: 0xd9d4c7, mqStuccoWorn: 0xa8a092,
   mqBrick: 0xb4614f, mqPink: 0xc9b0a8, mqSteel: 0x9aa1a6, mqRock: 0xaeaea6,
 });
 import { beam, box, posed, post } from "../city/landmarkParts.js";
@@ -6997,7 +7732,9 @@ export const MINWU_BEDS = f({
 const run = (cards, tint) => ([from, to, t, width, height]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift: 0 }), scale: 1, lift: 0, tint, cards, out: f([-0.6187, 0.7857]) });
 const weeds = run("dryWeed", 0xc2ab62);
 const WEEDS = [[[20, 43, 7.1, 0.7, 0.35]], [[53, 74, 7.3, 0.8, 0.32]], [[79, 104, 7.3, 0.9, 0.3]]];
-export const MINWU_GREENS = f(FULL ? WEEDS.map((group) => f({ view: 40, hedges: f(group.map(weeds)) })).concat(COAST_NORTH_GREENS) : COAST_NORTH_GREENS);
+const FENCE_WEEDS = [[27, 33.5, -15.75, 0.5, 0.42], [35, 44.6, -15.75, 0.5, 0.5], [55.6, 58.2, -15.6, 0.7, 0.75], [73.4, 76.2, -15.6, 0.7, 0.8], [91.5, 95, -15.7, 0.6, 0.55]];
+const fenceWeed = ([from, to, t, width, height]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift: 0 }), scale: 1, lift: 0, tint: 0x4f6b2c, cards: "coastShrub", out: f([0.6187, -0.7857]) });
+export const MINWU_GREENS = f(FULL ? [f({ view: 60, hedges: f(FENCE_WEEDS.map(fenceWeed)) }), ...WEEDS.map((group) => f({ view: 40, hedges: f(group.map(weeds)) }))].concat(COAST_NORTH_GREENS) : COAST_NORTH_GREENS);
 
 const PALMS = [[94.4, 16], [86.4, 16], [79.7, 16], [58.4, 16.4], [51.6, 16.2], [44.4, 12.6], [25.7, 15]];
 export const MINWU_PALMS = f(PALMS.map(([s, t]) => f({ from: minwuPoint(s, t), to: minwuPoint(s + 0.1, t), count: 1, scale: 1.3, fullOnly: false, style: "date" })));
@@ -7007,6 +7744,7 @@ export const MINWU_TEAL_GONE = minwuPoint(35, -18.3);
 export const MINWU_SIGNAL = minwuPoint(8, 8.2);
 export const MINWU_PORCH_NEAR = minwuPoint(59.5, -28);
 import { beam, box, lathe, posed, post } from "../city/landmarkParts.js";
+import { boardPosts } from "./meilunBoards.js";
 import { eighthPieces, eighthStops } from "./eighthStreetKit.js";
 import { minwuBankStops } from "./minwuBankConfig.js";
 
@@ -7080,7 +7818,7 @@ function wirePieces({ line }) {
 
 export function minwuPieces(kit) {
   if (!kit) return [];
-  return [...kit.floods.flatMap(floodPieces), ...totemPieces(kit.totem), ...guidePieces(kit.guide), ...boardPieces(kit.board), ...kit.flags.flatMap(flagPieces), ...kit.drums.flatMap(drumPieces), ...wirePieces(kit.wire), ...stripedPieces(kit.striped), ...lampPolePieces(kit.lampPole), ...eighthPieces(kit.eighth)];
+  return [...kit.floods.flatMap(floodPieces), ...totemPieces(kit.totem), ...guidePieces(kit.guide), ...boardPieces(kit.board), ...kit.flags.flatMap(flagPieces), ...kit.drums.flatMap(drumPieces), ...wirePieces(kit.wire), ...stripedPieces(kit.striped), ...lampPolePieces(kit.lampPole), ...eighthPieces(kit.eighth), ...boardPosts()];
 }
 
 export function minwuStops(kit) {
@@ -7770,11 +8508,12 @@ export const MOS_GATE = Object.freeze({
   south: 15.5,
   steps: Object.freeze({ count: 5, rise: 0.14, run: 0.55, from: 4.05, nose: 0.03, left: -3.72, lip: 0.045, riser: "mosRiser" }),
   plaza: Object.freeze({ cell: 0.6, major: 4, majorLine: 0.24, skin: 0.02, thick: 0.01, look: "mosSett" }),
-  inner: Object.freeze({ count: 4, rise: 0.14, run: 0.36, front: -0.8, back: -6.5 }),
+  inner: Object.freeze({ count: 4, rise: 0.14, run: 0.36, front: -0.8, back: -6.5, band: 0.1, skin: 0.006 }),
+  guard: Object.freeze({ z: pair(-3.0, -1.2), y: pair(0.95, 2.35), frame: 0.07, sill: 0.16, out: 0.06 }),
   walkable: true,
   edgeStop: Object.freeze({ every: 0.8, radius: 0.3 }),
-  walls: Object.freeze({ door: 8.2 }),
-  shutter: Object.freeze({ z: -3.4, box: pair(0.5, 0.55), guide: 0.14, skirt: 0.35, column: 0.5 }),
+  walls: Object.freeze({ door: 8.8 }),
+  shutter: Object.freeze({ z: -3.4, box: pair(0.5, 0.55), guide: 0.14, skirt: 0.35, column: 0.4 }),
   slats: Object.freeze({ every: 0.8, deep: 0.36, tall: 0.12, from: -0.4, to: -4.9 }),
   bridge: Object.freeze({ depth: 5.0, low: 4.3, beam: 0.65, glass: 2.9, cap: 0.6, over: 0.3, inset: 0.35, mullion: 1.25, bar: 0.06, transom: 0.05, transomAt: 0.62 }),
   canopy: Object.freeze({
@@ -8005,16 +8744,42 @@ export function groundPieces() {
 }
 import { box } from "../city/landmarkParts.js";
 import { HALF, INNER_TOP, L, M, PLAZA_TOP } from "./mosGateKit.js";
+import { slab, tileFloor, tileRiser } from "./mosParts.js";
 
 function innerSteps() {
   const { count, rise, run, front, back } = M.inner;
   const steps = Array.from({ length: count }, (_, step) => box(L.step, [M.gap, PLAZA_TOP + rise * (step + 1), run], [0, 0, front - run * (step + 0.5)]));
-  const noses = Array.from({ length: count }, (_, step) => box(L.joint, [M.gap, 0.05, 0.02], [0, PLAZA_TOP + rise * (step + 1) - 0.06, front - run * step + 0.005]));
   const inside = front - run * count;
   return [
     ...steps,
-    ...noses,
     box(L.step, [M.gap, INNER_TOP, inside - back], [0, 0, (inside + back) / 2]),
+  ];
+}
+
+function innerTiles() {
+  const { count, rise, run, front, back, band, skin } = M.inner;
+  const x = [-HALF, HALF];
+  const treads = Array.from({ length: count }, (_, step) => ({ z: front - run * step, y: PLAZA_TOP + rise * (step + 1) }));
+  return [
+    ...treads.flatMap(({ z, y }) => [
+      tileFloor(M.plaza.look, x, [z - run, z - band], y + skin),
+      tileFloor(L.inlay, x, [z - band, z + skin], y + skin),
+      tileRiser(M.steps.riser, x, [y - rise, y], z + skin),
+    ]),
+    tileFloor(M.plaza.look, x, [back, front - run * count], INNER_TOP + skin),
+  ];
+}
+
+function guardWindow() {
+  const { z, y, frame, sill, out } = M.guard;
+  const face = HALF - M.sides.wall;
+  const [low, high] = y.map((value) => INNER_TOP + value);
+  const mid = (z[0] + z[1]) / 2;
+  return [
+    slab(L.hole, [face - out / 2, face], [low, high], z),
+    ...[z[0], mid, z[1]].map((at) => slab(L.white, [face - out, face], [low, high], [at - frame / 2, at + frame / 2])),
+    slab(L.white, [face - out, face], [high, high + frame], [z[0] - frame / 2, z[1] + frame / 2]),
+    slab(L.concrete, [face - sill, face], [low - frame, low], [z[0] - frame, z[1] + frame]),
   ];
 }
 
@@ -8044,7 +8809,7 @@ function slats() {
 }
 
 export function innerPieces() {
-  return [...innerSteps(), ...shutter(), ...sideFaces(), ...slats()];
+  return [...innerSteps(), ...innerTiles(), ...guardWindow(), ...shutter(), ...sideFaces(), ...slats()];
 }
 import * as THREE from "three";
 import { piece } from "../city/landmarkParts.js";
@@ -9471,11 +10236,10 @@ export const MOS_BED = spec({
 });
 const tree = (x, z, kit, scale, extra = {}) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, dim: 0.7, boxed: true, ...extra });
 
-const GATE = Object.freeze([tree(-285.6, -48.1, "canopy", 1.35)]);
+const GATE = Object.freeze([tree(-285.2, -49.2, "spread", 0.92, { dim: 0.95, squash: 0.6 })]);
 const NORTH = Object.freeze([[-287.85, -59.5, 1.0], [-288.45, -71.0, 1.1], [-289.2, -86.0, 1.0]].map(([x, z, scale]) => tree(x, z, "spread", scale * 0.85)));
 const SOUTH = Object.freeze([[-284.7, -15.9, 1.0], [-284.35, -6.0, 0.95], [-284.0, 4.5, 1.0]].map(([x, z, scale]) => tree(x, z, "spread", scale * 0.85)));
 const INSIDE = Object.freeze([
-  tree(-253.6, -37.9, "canopy", 1.2, { dim: 0.6 }),
   tree(-264.6, 6.5, "canopy", 0.85, { dim: 0.85, free: true }),
   tree(-274.4, 20.6, "canopy", 1.35, { dim: 0.95, squash: 0.62, free: true }),
   tree(-255.4, 13.6, "canopy", 1.9, { dim: 0.5, squash: 1.2, free: true }),
@@ -9749,7 +10513,7 @@ export const HOSPITAL_FRONT = f({
   ribbons: list(f({ x: span(426, 441), y: span(5.2, 8.1) }), f({ x: span(426, 441), y: span(9.5, 11.7) })), mullion: 1.5,
   canopy: f({ x: span(424, 444), z: span(56.4, 62), y: span(3.5, 4.7), posts: f([425, 431, 437, 443]), door: f({ x: span(429, 439), high: 3.2 }) }),
 });
-export const HOSPITAL_REAR = f({ x: span(417, 447), z: span(82, 96), top: 28, rows: f([19, 22.8, 26].map((y) => span(y - 0.8, y + 0.8))), every: 3 });
+export const HOSPITAL_REAR = f({ x: span(417, 437.5), z: span(82, 83), top: 28, rows: f([19, 22.8, 26].map((y) => span(y - 0.8, y + 0.8))), every: 3 });
 export const HOSPITAL_YARD = f({
   shelter: f({ x: span(437.4, 442.4), z: span(15.8, 17.6), high: 2.65, roof: 0.14, post: 0.09, back: span(0.5, 2.2) }),
   fence: f({ z: 17.4, x: span(433, 436.6), y: span(0.35, 1.2) }), sign: f({ x: span(447.6, 448.2), z: span(15.2, 16.3), y: span(0, 2.7) }),
@@ -11133,6 +11897,7 @@ export function batterParts(segment, style, normal) {
   });
 }
 import { MINWU_PALMS } from "./minwuStreetConfig.js";
+import { FIFTH_PARK_FANS } from "./coastNorthConfig.js";
 import { EIGHTH_PALMS } from "./eighthStreetConfig.js";
 import { SIXTH_PALM } from "./sixthStreetConfig.js";
 import { CIVIL_HALL } from "./civilHallConfig.js";
@@ -11270,7 +12035,7 @@ export const PALM_ROWS = Object.freeze({
   }),
   meilun: Object.freeze({
     coconut: Object.freeze([...COAST_COCONUT_ROWS, ...MINWU_PALMS, SIXTH_PALM, ...EIGHTH_PALMS]),
-    fan: Object.freeze([...COAST_FAN_ROWS.slice(0, 2), row([-115.2, 49.6], [-52.3, 99.0], 0, 1, true), ...COAST_FAN_ROWS.slice(2)]),
+    fan: Object.freeze([...COAST_FAN_ROWS.slice(0, 2), row([-115.2, 49.6], [-52.3, 99.0], 0, 1, true), ...COAST_FAN_ROWS.slice(2), FIFTH_PARK_FANS]),
     fanSeedShift: Object.freeze({ from: 15, add: 4 }),
     jitter: 1.0,
     trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.3, 2.6]), base: 0.24, mid: 0.16, top: 0.13, bark: MEILUN_ROAD_TRUNK.bark }),
@@ -12221,6 +12986,57 @@ export function plazaModelGroup(site) {
   partsReady().then((parts) => used.forEach((kind) => parts[kind].forEach((part) => group.add(instanced(part, site[kind].map(spotOf))))));
   return group;
 }
+import { extendShader, injectAfter } from "../shaderInject.js";
+
+const f = (value) => value.toFixed(4);
+const v2 = (list) => `vec2(${list.map(f).join(", ")})`;
+const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
+
+const HEAD = `
+varying vec2 vMosaicAt;
+vec2 mosaicHash(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+vec2 mosaicStone(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 nearest = vec2(8.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 spot = cell + vec2(float(x), float(y));
+    float away = length(spot + mosaicHash(spot) - p);
+    nearest = away < nearest.x ? vec2(away, nearest.x) : vec2(nearest.x, min(nearest.y, away));
+  }
+  return nearest;
+}
+`;
+
+const bodyOf = ({ at, along, side, cell, band, stone, gap, light, joint, dark, trim, every, phase, fade, stripe }) => `
+{
+  vec2 off = vMosaicAt - ${v2(at)};
+  vec2 local = vec2(dot(off, ${v2(along)}), dot(off, ${v2(side)}));
+  vec2 inCell = mod(local, ${v2(cell)});
+  vec2 id = floor(local / ${v2(cell)});
+  vec2 soft = max(fwidth(local), vec2(0.001));
+  vec2 rim = min(inCell, ${v2(cell)} - inCell);
+  vec2 cover = smoothstep(vec2(${f(band / 2)}) - soft, vec2(${f(band / 2)}) + soft, rim);
+  float inside = cover.x * cover.y;
+  float near = 1.0 - smoothstep(${f(fade[0])}, ${f(fade[1])}, length(vViewPosition));
+  vec2 stones = mosaicStone(local / ${f(stone)});
+  float crack = 1.0 - smoothstep(${f(gap * 0.4)}, ${f(gap)}, stones.y - stones.x);
+  float darkCell = 1.0 - step(0.5, mod(id.x + id.y * 2.0 + ${f(phase)}, ${f(every)}));
+  vec3 plain = ${v3(light)} * mix(0.9, 1.06, mosaicHash(id + 3.0).x);
+  vec3 pebble = mix(plain * 0.8, mix(plain, ${v3(joint)}, crack), near);
+  vec3 slate = ${v3(dark)} * mix(0.85, 1.12, mosaicHash(id + 9.0).y);
+  float grit = dot(diffuseColor.rgb, vec3(0.333)) / max(dot(diffuse, vec3(0.333)), 0.001);
+  vec3 tone = mix(${v3(trim)}, mix(pebble, slate, darkCell), inside);
+  float painted = step(abs(local.y - ${f(stripe.side)}), ${f(stripe.half)}) * step(local.x, ${f(stripe.until)});
+  tone = mix(tone, ${v3(stripe.color)}, painted * 0.75);
+  diffuseColor.rgb = tone * mix(1.0, clamp(grit * 2.2, 0.75, 1.2), 0.45);
+}`;
+
+export const mosaicPaving = (material, mosaic) => extendShader(material, `plaza-mosaic-${JSON.stringify(mosaic)}`, (shader) => {
+  const vertex = injectAfter(shader.vertexShader, "#include <common>", "varying vec2 vMosaicAt;");
+  shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", "vMosaicAt = (modelMatrix * vec4(position, 1.0)).xz;");
+  const fragment = injectAfter(shader.fragmentShader, "#include <common>", HEAD);
+  shader.fragmentShader = injectAfter(fragment, "#include <map_fragment>", bodyOf(mosaic));
+});
 import { beam, box, metricGrid } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { POOL_ROOF } from "./poolCoastConfig.js";
@@ -14728,889 +15544,4 @@ const endPieces = ({ wall, wide: long, first, top }) => [...endCheek(wall, 0, fi
 
 export function frontPieces(front, seed) {
   return [...groundShops(front, seed), ...upperPieces(front, seed), ...topPieces(front), ...endPieces(front)];
-}
-import { hash } from "../city/planMath.js";
-import { beam, grid, post } from "../city/landmarkParts.js";
-import { FINE, onWall, solid } from "./cornerKit.js";
-import { ROW_CARTS as C, ROW_FRONTS } from "./rowFrontConfig.js";
-import { bladePieces, boardPieces, eavePieces, fine, frontPieces } from "./rowFrontKit.js";
-import { orangePieces } from "./rowOrange.js";
-import { wallWear } from "./partedKit.js";
-
-function streetFront(front, index) {
-  const items = [
-    ...frontPieces(front, index + 1),
-    ...front.eaves.flatMap(eavePieces),
-    ...front.boards.flatMap(boardPieces),
-    ...front.blades.flatMap(bladePieces),
-    ...wallWear(front.wide, front.top, front.first, index + 301),
-  ];
-  return onWall(items, front.from, front.to);
-}
-
-function domePieces() {
-  const { at, wide, deep, base, high, steps, look } = C.dome;
-  const rows = Array.from({ length: steps + 1 }, (_, index) => (index / steps) * Math.PI).map((turn) => [-deep / 2, deep / 2].map((x) => [at[0] + x, base + Math.sin(turn) ** 0.6 * (high - base), at[1] - Math.cos(turn) * (wide / 2)]));
-  const uv = rows.map((row) => row.map(([x, y]) => [x, y]));
-  const posts = [-1, 1].flatMap((x) => [-1, 1].map((z) => solid("cornerSteel", [at[0] + (x * deep) / 2 - 0.02, at[0] + (x * deep) / 2 + 0.02], [0, base + 0.1], [at[1] + (z * wide) / 2 - 0.02, at[1] + (z * wide) / 2 + 0.02])));
-  const under = rows.map((row) => row.map(([x, y, z]) => [x, y - 0.02, z]));
-  return [grid(look, rows, uv, [0, 1, 0]), grid(look, under, uv, [0, -1, 0]), ...posts, solid("cornerSteel", [at[0] - deep / 2, at[0] + deep / 2], [base - 0.05, base], [at[1] - wide / 2, at[1] + wide / 2]), solid("cornerNavy", [at[0] - 0.4, at[0] + 0.4], [0.08, base - 0.05], [at[1] - 0.8, at[1] + 0.8])];
-}
-
-function tarpPieces({ at: [x, z], size: [w, h, d], look }) {
-  const ring = Array.from({ length: 16 }, (_, index) => (index / 16) * Math.PI * 2);
-  const level = (share, reach, salt) => [...ring, 0].map((turn, index) => {
-    const square = 1 / Math.max(Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn)));
-    const far = Math.min(square, 1.25) * reach * (1 + (hash(index % 16, salt) - 0.5) * 0.08);
-    return [x + (Math.cos(turn) * far * w) / 2, h * share + (hash(index % 16, salt + 1) - 0.5) * 0.06, z + (Math.sin(turn) * far * d) / 2];
-  });
-  const rows = [level(0.04, 1.08, 1), level(0.55, 1.0, 3), level(0.95, 0.92, 5), level(1.02, 0.4, 7), level(1.05, 0.01, 9)];
-  return rows.slice(1).flatMap((row, step) => row.slice(1).map((_, index) => {
-    const middle = (index + 0.5) / 16 * Math.PI * 2;
-    return grid(look, [[rows[step][index], rows[step][index + 1]], [row[index], row[index + 1]]], [[[0, 0], [1, 0]], [[0, 1], [1, 1]]], step < 2 ? [Math.cos(middle), 0.2, Math.sin(middle)] : [0, 1, 0]);
-  }));
-}
-
-function umbrellaPieces({ at: [x, z], radius, high, look }) {
-  const ribs = Array.from({ length: 8 }, (_, index) => (index / 8) * Math.PI * 2);
-  return [
-    post("cornerSteel", 0.022, high, [x, 0, z], 6),
-    post("cornerGrey", 0.24, 0.12, [x, 0, z], 10),
-    post(look, radius, 0.42, [x, high - 0.32, z], 8, 0.04),
-    post(look, radius, 0.12, [x, high - 0.44, z], 8, radius),
-    ...fine(() => ribs.map((turn) => beam("cornerIron", [x, high - 0.6, z], [x + Math.cos(turn) * radius * 0.7, high - 0.26, z + Math.sin(turn) * radius * 0.7], [0.015, 0.015]))),
-  ];
-}
-
-const cartPieces = () => [...domePieces(), ...tarpPieces(C.tarp), ...(FINE ? C.crates.flatMap(tarpPieces) : []), ...C.umbrellas.flatMap(umbrellaPieces)];
-
-export const rowFrontPieces = () => [...ROW_FRONTS.flatMap(streetFront), ...orangePieces(), ...cartPieces()];
-const look = (tint, extra = {}) => Object.freeze({ tint, roughness: 0.85, metalness: 0, weather: null, ...extra });
-const stucco = (tint, gain = 1.2) => look(tint, { texture: "white_stucco_02", meters: 2.6, gain });
-const tile = (tint, gain = 1.5) => look(tint, { texture: "tw_small_tile", meters: 0.8, gain });
-
-const tar = (tint) => look(tint, { roughness: 0.95, texture: "asphalt_02", meters: 3, gain: 1.25, flat: true });
-
-export const ROW_LOOK = Object.freeze({
-  rowLavender: tile(0xb9a3ad, 1.75),
-  rowSand: tile(0xb8a98e, 1.6),
-  rowPaver: tile(0x8c8880, 1.5),
-  rowOrange: stucco(0xd97a1e, 1.3),
-  rowOrangeDeep: stucco(0xb8621a, 1.2),
-  rowCream: stucco(0xd9cdb0),
-  rowWhite: stucco(0xdedcd4, 1.25),
-  rowMauve: stucco(0xa89388),
-  rowBrick: stucco(0x9a5a34, 1.1),
-  rowAsphalt: tar(0x77777a),
-  rowAsphaltOld: tar(0xa3a29e),
-  ...Object.fromEntries(Object.entries({
-    rowDuct: 0xb9c0c8, rowTealBar: 0x2d5b56, rowClaw: 0xe39a1c, rowNeon: 0x7ddc4a, rowPink: 0xc04c84, rowTarpBlue: 0x38689a, rowTarpDeep: 0x1d3a60,
-    rowEave: 0x7c8488, rowEaveDark: 0x4e5254, rowYellow: 0xe0b020, rowGreenAwning: 0x3f8a4a, rowAwningRed: 0xa8402c, rowAqua: 0x9fc4c8, rowLeaf: 0x3c5524, rowLeafDark: 0x293f19, rowLid: 0x3d3f41, rowLeafPale: 0x6d8439, rowMint: 0xbfd6cf, rowTileDark: 0x6d696a, rowTilePale: 0xaeaaa3,
-  }).map(([key, tint]) => [key, look(tint)])),
-});
-import { FINE, cheek, cooler, lengthOf, lid, onWall, pane, rod, sign, signBox, solid, wallWith, windowIn } from "./cornerKit.js";
-import { ORANGE as O } from "./rowFrontConfig.js";
-import { bladePieces, eavePieces, endCheek, fine, groundShops, laundry, storeyBay, topPieces } from "./rowFrontKit.js";
-import { loft } from "./westParts.js";
-import { beam } from "../city/landmarkParts.js";
-
-const MAIN = lengthOf(O.main.from, O.main.to);
-const BEVEL = lengthOf(O.bevel.from, O.bevel.to);
-const floorsFrom = (first) => Array.from({ length: O.floors - first + 1 }, (_, index) => O.first + (first - 2 + index) * O.storey);
-const roofOf = (long) => topPieces({ wall: O.wall, wide: long, top: O.top, attic: O.attic });
-
-function mainFace() {
-  const { tube, piers, mainBay } = O;
-  const holes = floorsFrom(2).map((floor) => ({ s: mainBay.s, y: [floor + 0.95, floor + 2.45] }));
-  return [
-    ...wallWith(O.wall, [0, MAIN], [O.first, O.top], holes),
-    ...floorsFrom(2).flatMap((floor, index) => storeyBay({ ...mainBay, salt: 900 + index }, floor, O.storey, O.wall)),
-    ...piers.map(({ s, out }) => solid(O.wall, s, [O.first, O.top], [0, out])),
-    rod(tube.look, tube.radius, O.top - tube.from, [tube.s, tube.from, tube.t], FINE ? 20 : 10),
-    ...fine(() => tube.bands.map((y) => rod("cornerSteel", tube.radius + 0.03, 0.06, [tube.s, y, tube.t], 20))),
-    ...roofOf(MAIN),
-    ...endCheek(O.wall, 0, O.first, O.top, -1),
-  ];
-}
-
-function apronPieces(floor) {
-  const { plan, low, high, thick } = O.bays;
-  const [bottom, top] = [floor + low, floor + high];
-  const parts = plan.slice(1).map((to, index) => [plan[index], to]);
-  return [
-    ...parts.map(([a, b]) => loft(O.wall, [[a[0], a[1]], [b[0], b[1]], [b[0], b[1] - thick], [a[0], a[1] - thick]], ([s, t]) => [s, top, t], ([s, t]) => [s, bottom, t])),
-    loft(O.deepLook, plan, ([s, t]) => [s, floor + 0.05, t], ([s, t]) => [s, bottom, t]),
-  ];
-}
-
-function recessPieces(floor) {
-  const { s, deep } = O.bays;
-  const y = [floor, floor + O.storey - 0.2];
-  const reach = [-deep, 0];
-  return [
-    pane(O.deepLook, s, y, -deep),
-    lid("cornerGrey", s, y[0], reach, 1),
-    lid(O.deepLook, s, y[1], reach, -1),
-    cheek(O.wall, s[0], y, reach, 1),
-    cheek(O.wall, s[1], y, reach, -1),
-    ...[[s[0] + 0.4, s[0] + 3.4], [s[0] + 4.2, s[1] - 0.5]].flatMap((door) => [pane("cornerGlass", door, [floor + 0.4, floor + 2.3], -deep + 0.03), ...fine(() => [door[0], (door[0] + door[1]) / 2, door[1] - 0.06].map((at) => solid("cornerAlu", [at, at + 0.06], [floor + 0.4, floor + 2.3], [-deep + 0.03, -deep + 0.09])))]),
-  ];
-}
-
-function bevelFace() {
-  const { band, bays, coolers, laundry: cloth } = O;
-  const floors = floorsFrom(3);
-  return [
-    ...wallWith(O.wall, [0, BEVEL], [O.first, O.top], [band, ...floors.map((floor) => ({ s: bays.s, y: [floor, floor + O.storey - 0.2] }))]),
-    ...windowIn({ ...band, transom: 0, flat: true }, O.wall),
-    ...floors.flatMap((floor) => [...recessPieces(floor), ...apronPieces(floor)]),
-    ...fine(() => [...coolers.flatMap((spot) => cooler(spot, { size: [0.95, 0.66, 0.4], plain: true })), ...laundry(cloth.s, cloth.y, cloth.t, 77)]),
-    ...roofOf(BEVEL),
-  ];
-}
-
-function shopFace(long, shops, board, eave, seed) {
-  return [
-    ...groundShops({ wall: "rowWhite", wide: long, first: O.first, shops, boards: [{ name: board.name }] }, seed),
-    ...signBox(board.name, board.s, board.y, board.t),
-    ...eavePieces({ ...eave, look: "rowEave" }),
-  ];
-}
-
-function extras() {
-  const { pillar, forRent } = O;
-  return [
-    solid(pillar.look, pillar.s, [0.06, 2.9], [-0.25, 0.12]),
-    sign("yellow", forRent.s, forRent.y, forRent.t),
-    ...fine(() => [solid("cornerIron", [forRent.s[0], forRent.s[1]], [forRent.y[0] - 0.02, forRent.y[1] + 0.02], [forRent.t - 0.05, forRent.t - 0.01]), ...forRent.s.map((s) => solid("cornerIron", [s - 0.02, s + 0.02], [0.06, forRent.y[0]], [forRent.t - 0.05, forRent.t]))]),
-  ];
-}
-
-function sideFace() {
-  const long = lengthOf(O.side.from, O.side.to);
-  return [...wallWith(O.wall, [0, long], [0, O.top], [])];
-}
-
-export function orangePieces() {
-  const { strut, hang } = O;
-  return [
-    ...onWall([...mainFace(), ...shopFace(MAIN, O.shops.main, O.sideSign, O.eaves.main, 41), ...bladePieces(hang), beam(strut.look, [strut.s, strut.y[0], strut.t[0]], [strut.s, strut.y[1], strut.t[1]], [0.09, 0.09])], O.main.from, O.main.to),
-    ...onWall([...bevelFace(), ...shopFace(BEVEL, O.shops.bevel, O.sign, O.eaves.bevel, 43), ...extras()], O.bevel.from, O.bevel.to),
-    ...onWall(sideFace(), O.side.from, O.side.to),
-  ];
-}
-const list = (...items) => Object.freeze(items);
-const art = (value) => Object.freeze(value);
-const cell = (box, fields) => art({ box: list(...box), wear: 0.35, ...fields });
-
-export const ROW_GLOW = art({ glow: 1.6, day: 0.3 });
-
-const NIGHT = list("#1a1024", "#120c1c");
-const WHITE = list("#eceae4", "#dfdcd4");
-
-export const ROW_ARTS = art({
-  claw: cell([0, 0, 1400, 230], { make: "lightbox", lay: "claw", back: NIGHT, title: "星夜娃娃屋", font: "round", ink: "#f7e3b8", rim: "#7a2f78", shade: "#e27ab8", sub: "24小時選物販賣機", wear: 0.2 }),
-  clawSide: cell([0, 230, 1400, 230], { make: "lightbox", lay: "planets", back: NIGHT, title: "娃娃屋", font: "round", ink: "#f7e3b8", rim: "#7a2f78", shade: "#e27ab8", wear: 0.25 }),
-  prizes: cell([1400, 0, 324, 300], { make: "lightbox", lay: "prizes", back: list("#5a4a3c", "#2e2620"), wear: 0.1 }),
-  deck: cell([1400, 300, 324, 160], { make: "metal", lay: "deck", back: list("#e8a01e", "#d08512"), wear: 0.15 }),
-  topper: cell([1724, 0, 324, 100], { make: "lightbox", lay: "topper", back: list("#e8a01e", "#c9500f"), title: "選物販賣機", font: "plain", ink: "#fff3c4", rim: "#7a2208", wear: 0.15 }),
-  flag: cell([1724, 100, 120, 360], { make: "cloth", lay: "flag", back: list("#dfe4ea", "#c3ccd8"), title: "營業中", font: "plain", ink: "#5a6f92", wear: 0.4 }),
-  menuGlow: cell([1844, 100, 204, 360], { make: "lightbox", lay: "columns", back: list("#1c120a", "#120c08"), ink: "#f0a83a", wear: 0.2 }),
-  supper: cell([0, 460, 1400, 220], { make: "lightbox", lay: "supper", back: WHITE, title: "夜貓子宵夜", font: "black", ink: "#26231f", mark: "#c23a30", sub: "炸物・滷味・鍋燒麵", wear: 0.4 }),
-  supperSide: cell([1400, 460, 648, 220], { make: "lightbox", lay: "line", back: list("#dfe5e4", "#cfd6d6"), title: "滷味", font: "black", ink: "#9aa6aa", wear: 0.7 }),
-  tea: cell([0, 680, 1100, 220], { make: "board", lay: "line", back: list("#dcc5c0", "#d2b8b2"), title: "冬木茶飲", font: "soft", ink: "#5a4a48", wear: 0.45, tall: 0.62 }),
-  roast: cell([1100, 680, 948, 290], { make: "lightbox", lay: "line", back: list("#c0283a", "#a92032"), title: "燒臘便當", font: "black", ink: "#f2dfe0", wear: 0.5, frame: "#e9d9d6", tall: 0.8 }),
-  orangeBoard: cell([0, 900, 260, 330], { make: "metal", lay: "shape", back: list("#e08a24", "#cf7414"), photo: "noodle", title: "鍋燒", font: "plain", ink: "#4a2408", wear: 0.4 }),
-  yellow: cell([260, 900, 200, 160], { make: "board", lay: "line", back: list("#e8b820", "#d9a512"), title: "出租", font: "black", ink: "#2a1c08", wear: 0.5 }),
-  blue: cell([460, 900, 640, 200], { make: "lightbox", lay: "line", back: list("#2f5fae", "#27529a"), title: "影印包膜", font: "black", ink: "#e6ecf4", wear: 0.55 }),
-  pale: cell([460, 1100, 640, 200], { make: "lightbox", lay: "line", back: list("#e6e7e6", "#d6d8d8"), title: "機車出租", font: "black", ink: "#3a4c86", wear: 0.6 }),
-  redWide: cell([1100, 970, 640, 200], { make: "lightbox", lay: "line", back: list("#c43a30", "#ad2c25"), title: "牛排館", font: "black", ink: "#f6e8d8", wear: 0.5 }),
-  menuA: cell([1740, 970, 308, 460], { make: "board", lay: "menu", back: list("#f0e7d2", "#e4d8bd"), title: "菜單", font: "black", ink: "#8a2a1e", photos: list("chicken", "rice", "beef"), wear: 0.35 }),
-  stallWarm: cell([0, 1300, 700, 330], { make: "lightbox", lay: "stall", back: list("#6a4a26", "#30200f"), warm: "255,190,96", photos: list("chicken", "noodle", "rice", "beef"), wear: 0.1 }),
-  stallCool: cell([0, 1630, 700, 330], { make: "lightbox", lay: "stall", back: list("#4a4a44", "#232320"), warm: "226,232,220", photos: list("tea", "ice"), wear: 0.1 }),
-  shutter: cell([700, 1300, 640, 420], { make: "tin", lay: "shutter", back: list("#4a3d3a", "#3a2f2d"), wear: 0.7 }),
-  shutterPale: cell([700, 1720, 640, 320], { make: "tin", lay: "shutter", back: list("#a9aba8", "#96989a"), wear: 0.8 }),
-  bladeRed: cell([1740, 1430, 150, 610], { make: "lightbox", lay: "column", back: list("#b52a3a", "#9c2030"), title: "自助餐館", font: "black", ink: "#f4dfe0", wear: 0.5 }),
-  bladeBlue: cell([1890, 1430, 150, 610], { make: "lightbox", lay: "column", back: list("#2a57a8", "#214790"), title: "套房出租", font: "black", ink: "#e8edf4", wear: 0.5 }),
-  bladeWhite: cell([1340, 1430, 200, 610], { make: "lightbox", lay: "column", back: WHITE, title: "麵食館", font: "black", ink: "#b8342a", wear: 0.55 }),
-  bladeYellow: cell([1540, 1430, 200, 610], { make: "lightbox", lay: "column", back: list("#e9c02c", "#dcae1c"), title: "早餐", font: "round", ink: "#b02a1a", wear: 0.5 }),
-  notice: cell([1100, 1170, 640, 130], { make: "cloth", lay: "line", back: list("#d6dce2", "#c6ced8"), title: "歡迎學生", font: "plain", ink: "#3a5a9c", wear: 0.6 }),
-});
-import { hash } from "../city/planMath.js";
-import { photoOf } from "../city/signs/signFonts.js";
-import { partOf, writeColumn, writeLine } from "../city/signs/signText.js";
-
-const WIDE = Object.freeze({ stretch: Object.freeze([0.6, 1.6]) });
-const spanBox = (box, x0, y0, x1, y1) => partOf(box, [x0, y0, x1, y1]);
-const penOf = (art, mono) => (mono ? { mono } : { ink: art.ink, rim: art.rim, shade: art.shade });
-
-function rect(ctx, tone, box) {
-  ctx.fillStyle = tone;
-  ctx.fillRect(...box);
-}
-
-function glowAt(ctx, tone, [cx, cy], radius, alpha) {
-  const fill = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-  fill.addColorStop(0, `rgba(${tone},${alpha})`);
-  fill.addColorStop(1, `rgba(${tone},0)`);
-  rect(ctx, fill, [cx - radius, cy - radius, radius * 2, radius * 2]);
-}
-
-function photoIn(ctx, name, [x, y, w, h], round = 0.08) {
-  const photo = photoOf(name);
-  if (!photo) return;
-  const crop = Math.min(photo.size, (photo.size * h) / w);
-  const wide = Math.min(photo.size, (photo.size * w) / h);
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, Math.min(w, h) * round);
-  ctx.clip();
-  ctx.drawImage(photo.image, photo.x + (photo.size - wide) / 2, photo.y + (photo.size - crop) / 2, wide, crop, x, y, w, h);
-  ctx.restore();
-}
-
-function stars(ctx, [x, y, w, h], count, seed) {
-  for (let index = 0; index < count; index += 1) {
-    const size = 1 + hash(index, seed) * 2.4;
-    rect(ctx, `rgba(255,246,214,${(0.3 + hash(index, seed + 1) * 0.6).toFixed(2)})`, [x + hash(index, seed + 2) * w, y + hash(index, seed + 3) * h, size, size]);
-  }
-}
-
-function clouds(ctx, [x, y, w, h], seed) {
-  for (let index = 0; index < 34; index += 1) {
-    const [cx, size] = [x + hash(index, seed) * w, h * (0.1 + hash(index, seed + 1) * 0.13)];
-    ctx.fillStyle = index % 3 ? "#8fa8dc" : "#c9d4f0";
-    ctx.beginPath();
-    ctx.ellipse(cx, y + h * 1.02, size * 2.6, size, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function planet(ctx, [cx, cy], radius, [body, dark, ring]) {
-  const ball = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.4, radius * 0.1, cx, cy, radius);
-  ball.addColorStop(0, "#fff6ea");
-  ball.addColorStop(0.35, body);
-  ball.addColorStop(1, dark);
-  ctx.fillStyle = ball;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fill();
-  if (!ring) return;
-  ctx.strokeStyle = ring;
-  ctx.lineWidth = radius * 0.18;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, radius * 1.5, radius * 0.42, -0.3, -0.35, Math.PI + 0.35);
-  ctx.stroke();
-}
-
-const PLANETS = Object.freeze([
-  Object.freeze(["#e88ab4", "#7c2a5c", "#f4cfe0"]), Object.freeze(["#8fc7a0", "#2b5f48", null]), Object.freeze(["#e0b45c", "#7a4a18", "#f4e2b0"]),
-  Object.freeze(["#8aa8e0", "#2c3f86", null]), Object.freeze(["#d87068", "#7a2430", "#f0c8b8"]), Object.freeze(["#b795dc", "#4a2c80", null]),
-]);
-
-function planetRow(ctx, box, from, to, count, seed) {
-  const [x, y, w, h] = box;
-  Array.from({ length: count }, (_, index) => index).forEach((index) => {
-    const share = from + ((to - from) * (index + 0.5)) / count;
-    planet(ctx, [x + w * share, y + h * (0.42 + (hash(index, seed) - 0.5) * 0.24)], h * (0.17 + hash(index, seed + 1) * 0.11), PLANETS[(index + seed) % PLANETS.length]);
-  });
-}
-
-function plume(ctx, [x, y, w, h]) {
-  const fill = ctx.createLinearGradient(0, y, 0, y + h);
-  fill.addColorStop(0, "#f2a6d0");
-  fill.addColorStop(1, "#8b4aa0");
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, h * 0.36);
-  ctx.fill();
-}
-
-function claw(ctx, art, box, mono) {
-  if (!mono) {
-    stars(ctx, box, 90, 11);
-    clouds(ctx, box, 21);
-    plume(ctx, spanBox(box, 0.03, 0.06, 0.74, 0.68));
-    planetRow(ctx, box, 0.77, 0.99, 3, 31);
-  }
-  writeLine(ctx, art.title, art.font, spanBox(box, 0.045, 0.02, 0.725, 0.74), penOf(art, mono), WIDE);
-  writeLine(ctx, art.sub, "plain", spanBox(box, 0.14, 0.72, 0.62, 0.93), mono ? { mono } : { ink: "#fff6dc", rim: "#3a2a6a" }, WIDE);
-}
-
-function planets(ctx, art, box, mono) {
-  if (!mono) {
-    stars(ctx, box, 90, 41);
-    clouds(ctx, box, 51);
-    planetRow(ctx, box, 0.02, 0.52, 6, 61);
-    plume(ctx, spanBox(box, 0.56, 0.12, 0.96, 0.7));
-  }
-  writeLine(ctx, art.title, art.font, spanBox(box, 0.58, 0.08, 0.94, 0.76), penOf(art, mono), WIDE);
-}
-
-function prizes(ctx, art, box, mono) {
-  if (mono) return;
-  const [x, y, w, h] = box;
-  const tones = ["214,120,150", "226,186,96", "128,164,206", "150,190,130", "228,224,212", "196,110,70", "150,120,180"];
-  glowAt(ctx, "255,232,180", [x + w * 0.5, y], h * 0.75, 0.75);
-  for (let index = 0; index < 54; index += 1) {
-    const level = Math.floor(index / 18);
-    const spot = [x + hash(index, 71) * w, y + h * (0.6 + level * 0.16 + hash(index, 72) * 0.1)];
-    glowAt(ctx, tones[index % tones.length], spot, h * (0.1 + hash(index, 73) * 0.08), 0.95);
-    glowAt(ctx, "255,250,235", [spot[0] - h * 0.02, spot[1] - h * 0.03], h * 0.045, 0.5);
-  }
-  ctx.strokeStyle = "rgba(226,226,220,0.85)";
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(x + w * 0.56, y);
-  ctx.lineTo(x + w * 0.56, y + h * 0.2);
-  [-1, 0, 1].forEach((side) => {
-    ctx.moveTo(x + w * 0.56, y + h * 0.2);
-    ctx.quadraticCurveTo(x + w * (0.56 + side * 0.1), y + h * 0.26, x + w * (0.56 + side * 0.05), y + h * 0.4);
-  });
-  ctx.stroke();
-  rect(ctx, "rgba(210,230,240,0.10)", [x + w * 0.06, y, w * 0.16, h]);
-}
-
-function deck(ctx, art, box, mono) {
-  if (mono) return;
-  rect(ctx, "#2b2622", spanBox(box, 0.07, 0.42, 0.42, 0.92));
-  rect(ctx, "#3a332c", spanBox(box, 0.1, 0.5, 0.39, 0.62));
-  rect(ctx, "#c2362c", spanBox(box, 0.5, 0.1, 0.93, 0.34));
-  [["#d23a34", 0.56], ["#e8d23a", 0.7], ["#4aa05a", 0.84]].forEach(([tone, u]) => {
-    ctx.fillStyle = tone;
-    ctx.beginPath();
-    ctx.arc(box[0] + box[2] * u, box[1] + box[3] * 0.62, box[3] * 0.1, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  photoIn(ctx, "ice", spanBox(box, 0.1, 0.08, 0.4, 0.36));
-}
-
-const topper = (ctx, art, box, mono) => writeLine(ctx, art.title, art.font, spanBox(box, 0.08, 0.14, 0.92, 0.86), penOf(art, mono), WIDE);
-
-function flag(ctx, art, box, mono) {
-  if (!mono) rect(ctx, "rgba(90,111,146,0.5)", spanBox(box, 0, 0.02, 1, 0.1));
-  writeColumn(ctx, art.title, art.font, spanBox(box, 0.2, 0.16, 0.8, 0.86), mono ? { mono } : { ink: art.ink });
-}
-
-function columns(ctx, art, box, mono) {
-  if (mono) return;
-  [0.08, 0.56].forEach((from, side) => {
-    for (let row = 0; row < 15; row += 1) {
-      const wide = 0.2 + hash(row, 81 + side) * 0.16;
-      rect(ctx, row % 4 === 3 ? "#7a3f14" : art.ink, spanBox(box, from, 0.04 + row * 0.063, from + wide, 0.04 + row * 0.063 + 0.036));
-    }
-  });
-}
-
-function supper(ctx, art, box, mono) {
-  const [x, y, w, h] = box;
-  if (!mono) {
-    ctx.strokeStyle = art.mark;
-    ctx.lineCap = "round";
-    [[0.3, 0.09, 0], [0.2, 0.07, 1.1], [0.1, 0.06, 2.3]].forEach(([radius, thick, turn]) => {
-      ctx.lineWidth = h * thick;
-      ctx.beginPath();
-      ctx.ellipse(x + w * 0.2, y + h * 0.5, h * radius * 1.25, h * radius, -0.2, turn, turn + 4.6);
-      ctx.stroke();
-    });
-  }
-  writeLine(ctx, [...art.title].join(" "), art.font, spanBox(box, 0.29, 0.1, 0.94, 0.72), penOf(art, mono), WIDE);
-  writeLine(ctx, art.sub, "plain", spanBox(box, 0.34, 0.75, 0.86, 0.92), mono ? { mono } : { ink: "#4a4640" }, WIDE);
-}
-
-function line(ctx, art, box, mono) {
-  if (art.frame && !mono) {
-    ctx.strokeStyle = art.frame;
-    ctx.lineWidth = box[3] * 0.05;
-    ctx.strokeRect(...spanBox(box, 0.015, 0.04, 0.985, 0.96));
-  }
-  const tall = (art.tall ?? 0.72) / 2;
-  writeLine(ctx, art.title, art.font, spanBox(box, 0.08, 0.5 - tall, 0.92, 0.5 + tall), penOf(art, mono), WIDE);
-}
-
-function shape(ctx, art, box, mono) {
-  if (!mono) photoIn(ctx, art.photo, spanBox(box, 0.1, 0.1, 0.9, 0.62), 0.5);
-  writeLine(ctx, art.title, art.font, spanBox(box, 0.12, 0.68, 0.88, 0.94), penOf(art, mono), WIDE);
-}
-
-function menu(ctx, art, box, mono) {
-  if (mono) return;
-  writeLine(ctx, "招牌", art.font, spanBox(box, 0.1, 0.03, 0.9, 0.15), { ink: art.ink }, WIDE);
-  art.photos.forEach((name, row) => {
-    photoIn(ctx, name, spanBox(box, 0.07, 0.18 + row * 0.27, 0.5, 0.42 + row * 0.27));
-    [0, 1, 2, 3].forEach((bar) => rect(ctx, bar === 0 ? "#6a2a1c" : "rgba(60,44,34,0.55)", spanBox(box, 0.56, 0.2 + row * 0.27 + bar * 0.055, 0.72 + hash(row * 4 + bar, 91) * 0.2, 0.225 + row * 0.27 + bar * 0.055)));
-  });
-}
-
-function stall(ctx, art, box, mono) {
-  if (mono) return;
-  const [x, y, w, h] = box;
-  [0.18, 0.5, 0.82].forEach((u) => glowAt(ctx, art.warm, [x + w * u, y + h * 0.1], h * 0.7, 0.55));
-  [0.34, 0.52].forEach((v, shelf) => {
-    rect(ctx, "rgba(20,14,8,0.6)", spanBox(box, 0.02, v, 0.98, v + 0.025));
-    for (let index = 0; index < 26; index += 1) {
-      const tall = 0.06 + hash(index, 95 + shelf) * 0.09;
-      const tone = 90 + Math.round(hash(index, 97 + shelf) * 120);
-      rect(ctx, `rgba(${tone},${Math.round(tone * 0.82)},${Math.round(tone * 0.6)},0.7)`, spanBox(box, 0.03 + index * 0.0365, v - tall, 0.055 + index * 0.0365, v));
-    }
-  });
-  rect(ctx, "rgba(150,146,136,0.75)", spanBox(box, 0, 0.74, 1, 0.79));
-  rect(ctx, "rgba(56,46,38,0.85)", spanBox(box, 0, 0.79, 1, 1));
-  art.photos.forEach((name, index) => photoIn(ctx, name, spanBox(box, 0.06 + index * 0.235, 0.6, 0.23 + index * 0.235, 0.74), 0.3));
-}
-
-function shutter(ctx, art, box, mono) {
-  if (mono) return;
-  for (let row = 0; row < 34; row += 1) {
-    rect(ctx, "rgba(0,0,0,0.32)", spanBox(box, 0, row / 34, 1, row / 34 + 0.006));
-    rect(ctx, "rgba(255,255,255,0.09)", spanBox(box, 0, row / 34 + 0.008, 1, row / 34 + 0.014));
-  }
-}
-
-const column = (ctx, art, box, mono) => writeColumn(ctx, art.title, art.font, spanBox(box, 0.12, 0.06, 0.88, 0.94), mono ? { mono } : { ink: art.ink });
-
-export const ROW_LAYS = Object.freeze({ claw, planets, prizes, deck, topper, flag, columns, supper, line, shape, menu, stall, shutter, column });
-import { hash } from "../city/planMath.js";
-import { beam, box, grid, piece, post } from "../city/landmarkParts.js";
-import { metricShape } from "./courtSurface.js";
-import { CAMPUS_CORNER as C, ROW_ROAD as R, ROW_WILD } from "./rowStreetConfig.js";
-import { NORTH_KIT, NORTH_SITES } from "./northSideConfig.js";
-import { fine } from "./rowFrontKit.js";
-import { tuftPieces, wildLine } from "./wildPlants.js";
-
-function gratePieces([x, z]) {
-  const [w, d] = R.grate.size;
-  const step = d / R.grate.bars;
-  return [box("cornerNight", [w, 0.01, d], [x, R.lift, z]), ...fine(() => Array.from({ length: R.grate.bars }, (_, index) => box("cornerSteel", [w, 0.012, step * 0.45], [x, R.lift + 0.008, z - d / 2 + step * (index + 0.5)])))];
-}
-
-const lidPieces = ([x, z, radius]) => [post("cornerGrey", radius + 0.05, 0.012, [x, R.lift, z], 20), post("rowLid", radius, 0.018, [x, R.lift, z], 20), ...fine(() => [-0.5, 0, 0.5].map((share) => box("cornerDark", [radius * 1.5, 0.004, 0.03], [x, R.lift + 0.018, z + radius * share])))];
-
-export const rowStreetPieces = () => [
-  ...fine(() => R.patches.map(({ look, ring }) => piece(look, metricShape(ring, R.lift, 1)))),
-  ...R.lids.flatMap(lidPieces), ...R.grates.flatMap(gratePieces),
-  ...fine(() => ROW_WILD.flatMap(wildLine)),
-];
-
-function slabMarks() {
-  const { x, z, top, every, levels, look } = C.seams;
-  const uprights = Array.from({ length: Math.floor((z[1] - z[0]) / every) }, (_, index) => z[0] + (index + 1) * every);
-  return [
-    ...uprights.map((at) => box(look, [0.012, top, 0.025], [x - 0.004, 0, at])),
-    ...levels.map((y) => box(look, [0.012, 0.03, z[1] - z[0]], [x - 0.004, y, (z[0] + z[1]) / 2])),
-    ...C.streaks.map(([at, low, high, wide]) => box(look, [0.008, high - low, wide], [x - 0.002, low, at])),
-  ];
-}
-
-function glassPieces() {
-  const { x, z, y, columns, rows, look, bar } = C.glass;
-  const [wide, tall] = [z[1] - z[0], y[1] - y[0]];
-  return [
-    box(look, [0.08, tall, wide], [x, y[0], (z[0] + z[1]) / 2]), box(look, [1.4, tall, 0.08], [x + 0.7, y[0], z[0]]),
-    ...Array.from({ length: columns + 1 }, (_, index) => box(bar, [0.06, tall, 0.06], [x - 0.06, y[0], z[0] + (wide * index) / columns])),
-    ...Array.from({ length: rows + 1 }, (_, index) => box(bar, [0.05, 0.06, wide], [x - 0.06, y[0] + (tall * index) / rows, (z[0] + z[1]) / 2])),
-  ];
-}
-
-function stairPieces() {
-  const { x, z, floors, high, look, flight } = C.stairs;
-  return floors.flatMap((floor) => [
-    box(look, [x[1] - x[0], high, 0.05], [(x[0] + x[1]) / 2, floor + 0.05, z]),
-    beam(flight, [x[0], floor + 0.1, z - 0.12], [x[1], floor + high * 0.7, z - 0.12], [0.2, 0.22]),
-  ]);
-}
-
-const inside = (ring, [x, z]) => ring.reduce((odd, [ax, az], index) => {
-  const [bx, bz] = ring[(index + ring.length - 1) % ring.length];
-  return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !odd : odd;
-}, false);
-
-function tilePieces() {
-  const { x, z, size, share, looks, lift } = C.tiles;
-  const ring = NORTH_SITES.flatMap(({ northSides = [] }) => northSides).find(({ part }) => part === "corner").plaza.ring;
-  const [columns, rows] = [Math.floor((x[1] - x[0]) / size), Math.floor((z[1] - z[0]) / size)];
-  const y = NORTH_KIT.walkLift + lift;
-  return Array.from({ length: columns * rows }, (_, index) => index).filter((index) => hash(index, 61) < share).map((index) => ({ index, a: x[0] + (index % columns) * size, b: z[0] + Math.floor(index / columns) * size })).filter(({ a, b }) => inside(ring, [a, b]) && inside(ring, [a + size, b + size]))
-    .map(({ index, a, b }) => grid(looks[Math.floor(hash(index, 63) * looks.length)], [[[a, y, b], [a + size * 0.94, y, b]], [[a, y, b + size * 0.94], [a + size * 0.94, y, b + size * 0.94]]], [[[0, 0], [1, 0]], [[0, 1], [1, 1]]], [0, 1, 0]));
-}
-
-function potPieces([x, z, grow], order) {
-  const { radius, high, look, size } = C.pot;
-  return [post(look, radius * 0.75 * grow, high * grow, [x, 0, z], 12, radius * grow), ...tuftPieces([x, high * grow - 0.04, z], { ...size, reach: size.reach * grow, high: size.high * grow }, 700 + order)];
-}
-
-export const campusCornerPieces = () => [...slabMarks(), ...glassPieces(), ...stairPieces(), ...fine(tilePieces), ...C.pots.flatMap(potPieces)];
-import { QUALITY } from "../quality.js";
-
-const at = (x, z) => Object.freeze([x, z]);
-const span = (from, to) => Object.freeze([from, to]);
-const spec = (value) => Object.freeze(value);
-const list = (...items) => Object.freeze(items.map((item) => (typeof item === "object" ? Object.freeze(item) : item)));
-const patch = (look, ...points) => ({ look, ring: Object.freeze(points.map(([x, z]) => at(x, z))) });
-
-export const ROW_ROAD = spec({
-  lift: 0.052,
-  patches: list(
-    patch("rowAsphaltOld", [-291.9, -38.5], [-290.2, -38.7], [-290.5, -49.2], [-292.1, -49.0]),
-    patch("rowAsphalt", [-289.9, -14], [-288.4, -14.1], [-288.7, -26.3], [-290.2, -26.2]),
-    patch("rowAsphalt", [-293.7, -8], [-291.8, -8.2], [-292.1, -24], [-293.8, -23.8]),
-    patch("rowAsphalt", [-292.7, -60.5], [-291.3, -60.4], [-292.4, -76], [-293.8, -75.8]),
-    patch("rowAsphaltOld", [-290.0, -58.6], [-289.4, -58.6], [-291.3, -93], [-291.9, -93]),
-  ),
-  lids: list([-291.1, -36.2, 0.36], [-290.6, -52.8, 0.33], [-292.9, -31.6, 0.33], [-289.6, -13.5, 0.36], [-292.6, -66, 0.33], [-289.6, -40.9, 0.24]),
-  grates: list([-287.6, -31.6], [-287.5, -25.2], [-287.4, -19.8], [-287.3, -5], [-288.7, -62.5], [-289.4, -76], [-290, -88]), grate: spec({ size: at(0.42, 0.75), bars: 7 }),
-});
-
-const FERN = spec({ blades: 7, reach: 0.6, high: 0.5 });
-const GRASS = spec({ blades: 6, reach: 0.42, high: 0.55 });
-export const ROW_WILD = list(
-  { from: at(-289.9, -96.8), to: at(-287.7, -53), lift: 0.5, every: 1.0, spread: 0.28, size: FERN },
-  { from: at(-286.4, -51.7), to: at(-286.2, -46.1), lift: 0.92, every: 0.34, spread: 0.3, size: FERN },
-  { from: at(-285.4, -51.4), to: at(-285.2, -45.8), lift: 1.35, every: 0.5, spread: 0.25, size: GRASS },
-  { from: at(-285.5, -22), to: at(-284.3, 11.6), lift: 0.34, every: 0.85, spread: 0.35, size: GRASS },
-);
-
-const bush = (x, z, long, scale) => spec({ line: list(at(x, z), at(x + long * 0.051, z + long)), scale, lift: scale * 0.5, tint: 0xb9c68c });
-const BUSHES = list(
-  bush(-289.6, -94.5, 1.6, 0.95), bush(-289.1, -85.4, 1.1, 1.2), bush(-288.6, -75.6, 1.3, 1.15), bush(-288.0, -64.6, 1.8, 0.95), bush(-287.55, -54.9, 1.0, 1.0),
-  bush(-286.25, -51.2, 1.3, 1.5), bush(-286.15, -47.8, 1.0, 1.75), bush(-284.85, -11.8, 1.0, 1.0), bush(-284.4, 6.4, 1.1, 1.05),
-);
-export const ROW_BUSHES = QUALITY.id === "low" ? list() : BUSHES;
-
-export const CAMPUS_CORNER = spec({
-  seams: spec({ x: -277.3, z: span(-102.5, -97.4), top: 17.4, every: 1.7, levels: list(4.2, 8.1, 12.0, 15.6), look: "rowSand" }),
-  streaks: list([-101.9, 13.2, 17.4, 0.16], [-100.6, 14.6, 17.4, 0.1], [-99.2, 11.8, 17.4, 0.2], [-98.0, 15.1, 17.4, 0.12]),
-  glass: spec({ x: -276.2, z: span(-105.1, -103.0), y: span(0.4, 17.2), columns: 3, rows: 9, look: "rowMint", bar: "cornerAlu" }),
-  stairs: spec({ x: span(-279.6, -277.4), z: -97.72, floors: list(4.1, 8.0, 11.9), high: 3.1, look: "cornerNight", flight: "cornerGrey" }),
-  tiles: spec({ x: span(-287, -273.6), z: span(-109.2, -98), size: 0.3, share: 0.25, looks: list("rowTileDark", "rowTilePale"), lift: 0.012 }),
-  pots: list([-282.4, -106.6, 1], [-282.1, -105.5, 0.85], [-281.9, -104.3, 1.1], [-281.7, -103.2, 0.9], [-281.5, -102.0, 1.15], [-281.4, -100.8, 0.95], [-279.9, -98.7, 1], [-276.4, -98.7, 0.9]),
-  pot: spec({ radius: 0.27, high: 0.4, look: "cornerGrey", size: spec({ blades: 12, reach: 0.42, high: 0.5 }) }),
-});
-import { glsl, glslVec3 } from "./groundFrame.js";
-
-export function agingGlsl(aging) {
-  if (!aging) return "";
-  const { tone, pool, drag, rim } = aging;
-  return `
-  {
-    float agedField = texNoise(vGround / ${glsl(tone.meters)} + 53.0) * 0.6 + texNoise(vGround / ${glsl(tone.fineMeters)} + 31.0) * 0.4;
-    diffuseColor.rgb *= mix(${glslVec3(tone.deep)}, ${glslVec3(tone.pale)}, smoothstep(${glsl(tone.from)}, ${glsl(tone.to)}, agedField));
-    float agedPool = texNoise(vGround / ${glsl(pool.meters)} + 91.0) * 0.7 + texNoise(vGround / ${glsl(pool.fineMeters)} + 17.0) * 0.3;
-    float agedWet = smoothstep(${glsl(pool.level)}, ${glsl(pool.level + pool.soft)}, agedPool);
-    float agedEdge = smoothstep(${glsl(pool.level - pool.soft)}, ${glsl(pool.level)}, agedPool) * (1.0 - agedWet);
-    diffuseColor.rgb *= 1.0 - ${glsl(pool.depth)} * agedWet;
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(pool.silt)}, agedEdge);
-    float agedDrag = texNoise(vec2(rubberAlong(rubberUW) / ${glsl(drag.length)}, rubberOff / ${glsl(drag.width)}) + 7.0);
-    diffuseColor.rgb *= 1.0 + ${glsl(drag.depth)} * (smoothstep(${glsl(drag.from)}, ${glsl(drag.to)}, agedDrag) - 0.5) * 2.0;
-    diffuseColor.rgb *= 1.0 - ${glsl(rim.depth)} * (1.0 - smoothstep(0.0, ${glsl(rim.width)}, abs(rubberOff) + (texNoise(vGround / 0.8) - 0.5) * ${glsl(rim.ragged)}));
-  }`;
-}
-
-export const agingKey = (aging) => (aging ? "-aged" : "");
-import * as THREE from "three";
-import { extendShader, injectAfter } from "../shaderInject.js";
-import { BOX_GLSL, FRAME_GLSL, frameUniforms, glsl, glslVec3 } from "./groundFrame.js";
-import { RUBBER_LOOK } from "./groundLookConfig.js";
-import { agingGlsl, agingKey } from "./rubberAging.js";
-import { NOISE_TEXTURE_GLSL, noiseUniform } from "./noiseTexture.js";
-import { FLOOD_NIGHT } from "./venueFloods.js";
-
-const { worn, stride, patch, stain, dust, scuff, spikes, puddle, grain, bendRadius } = RUBBER_LOOK;
-
-const FUNCTIONS = `uniform float uFloodNight;
-${FRAME_GLSL}${BOX_GLSL}${NOISE_TEXTURE_GLSL}
-uniform vec2 uRubberLane;
-uniform float uRubberDust;
-float rubberWet;
-float rubberDust;
-float rubberAlong(vec2 uw) {
-  float straightHalf = uVenueTrack.x;
-  if (abs(uw.x) <= straightHalf) return uw.y < 0.0 ? uw.x + straightHalf : 5000.0 - uw.x;
-  float side = sign(uw.x);
-  vec2 away = vec2(side * (uw.x - side * straightHalf), uw.y);
-  return 2000.0 * side + atan(away.y, away.x) * ${glsl(bendRadius)};
-}`;
-
-const zoneOf = ([from, to, depth]) => `smoothstep(${glsl(from - spikes.ramp)}, ${glsl(from)}, rubberRun) * (1.0 - smoothstep(${glsl(to)}, ${glsl(to + spikes.ramp)}, rubberRun)) * ${glsl(depth)}`;
-
-const SPIKES = `
-  {
-    float rubberRun = rubberUW.y < 0.0 ? rubberAlong(rubberUW) : -100.0;
-    float rubberZone = max(${spikes.zones.map(zoneOf).join(", 0.0) + max(")}, 0.0) * rubberOn;
-    vec2 rubberSpikeAt = vGround / ${glsl(spikes.meters)};
-    float rubberSpikeNear = 1.0 - smoothstep(${glsl(spikes.fade[0])}, ${glsl(spikes.fade[1])}, length(fwidth(rubberSpikeAt)));
-    float rubberSpike = smoothstep(${glsl(spikes.from)}, ${glsl(spikes.to)}, texNoise(rubberSpikeAt + 29.0)) * rubberSpikeNear;
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(spikes.scuffTint)}, rubberZone * ${glsl(spikes.scuffShare)} * (0.4 + 0.6 * rubberStride));
-    diffuseColor.rgb *= 1.0 - rubberZone * rubberSpike * ${glsl(spikes.depth)};
-  }`;
-
-const PUDDLES = `
-  {
-    float rubberPool = texNoise(vGround / ${glsl(puddle.meters)} + 77.0) * 0.75 + texNoise(vGround / ${glsl(puddle.fineMeters)} + 5.0) * 0.25;
-    float rubberRing = 1.0 - smoothstep(0.0, ${glsl(puddle.ring)} + fwidth(rubberPool), abs(rubberPool - ${glsl(puddle.level)}));
-    float rubberSilt = smoothstep(${glsl(puddle.level)}, ${glsl(puddle.level + 0.04)}, rubberPool);
-    diffuseColor.rgb *= mix(1.0, mix(${glsl(puddle.silt)}, ${glsl(puddle.ringLift)}, rubberRing), max(rubberSilt, rubberRing) * ${glsl(puddle.share)});
-  }`;
-
-const SHADE = `
-{
-  vec2 rubberUW = venueLocal(vGround);
-  float rubberOff = venueRim(rubberUW);
-  float rubberOn = step(0.0, rubberOff) * step(rubberOff, uRubberLane.y) * step(0.5, uRubberLane.x);
-  vec3 rubberBase = diffuseColor.rgb;
-  float rubberBreak = venueNoise(vGround / ${glsl(worn.breakMeters)}) * 0.6 + venueNoise(vGround / ${glsl(worn.breakMeters * 0.3)}) * 0.4;
-  float rubberInner = 1.0 - smoothstep(${glsl(worn.lanes[0])}, ${glsl(worn.lanes[1])}, rubberOff);
-  float rubberLane = fract(rubberOff / max(uRubberLane.x, 0.001));
-  float rubberStride = 1.0 - smoothstep(${glsl(stride.half)}, ${glsl(stride.half + stride.soft)}, abs(rubberLane - ${glsl(stride.centre)}));
-  float rubberWorn = clamp(rubberInner * (0.5 + 0.5 * rubberBreak) * ${glsl(worn.depth)} + rubberStride * ${glsl(stride.depth)} * (0.4 + 0.6 * rubberBreak), 0.0, 1.0) * rubberOn;
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${glslVec3(worn.tint)}, rubberWorn);
-  vec2 rubberGrid = vec2(rubberAlong(rubberUW) / ${glsl(patch.along)}, rubberOff / max(uRubberLane.x, 0.001));
-  vec2 rubberCell = floor(rubberGrid);
-  float rubberPick = step(${glsl(1 - patch.share)}, venueHash(rubberCell + 7.0)) * rubberOn;
-  vec2 rubberLow = vec2(${glsl(patch.inset)}) + vec2(venueHash(rubberCell + 3.0), 0.0) * 0.3;
-  vec2 rubberHigh = vec2(1.0 - ${glsl(patch.inset)}) - vec2(venueHash(rubberCell + 5.0), 0.0) * 0.3;
-  float rubberPatch = rubberPick * venueBox(fract(rubberGrid), rubberLow, rubberHigh);
-  diffuseColor.rgb = mix(diffuseColor.rgb, rubberBase * ${glslVec3(patch.tint)}, rubberPatch);
-  float rubberField = venueNoise(vGround / ${glsl(stain.meters)}) * 0.7 + venueNoise(vGround / ${glsl(stain.fineMeters)}) * 0.3;
-  rubberWet = smoothstep(${glsl(stain.from)}, ${glsl(stain.to)}, rubberField) * (1.0 - rubberPatch);
-  diffuseColor.rgb *= mix(1.0, ${glsl(stain.tint)}, rubberWet);
-  float rubberSun = texNoise(vGround / ${glsl(dust.meters)} + 21.0) * 0.6 + texNoise(vGround / ${glsl(dust.fineMeters)} + 9.0) * 0.4;
-  rubberDust = smoothstep(${glsl(dust.from)}, ${glsl(dust.to)}, rubberSun) * uRubberDust;
-  float rubberGrey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(rubberGrey) * ${glsl(dust.lift)} + ${glslVec3(dust.color)}, rubberDust);
-  diffuseColor.rgb *= 1.0 + ${glsl(grain.mottleDepth)} * (texNoise(vGround / ${glsl(grain.mottleMeters)} + 47.0) - 0.5) * 2.0;
-  diffuseColor.rgb *= 1.0 + ${glsl(grain.depth)} * (texNoise(vGround / ${glsl(grain.meters)} + 37.0) - 0.5) * 2.0;
-  float rubberScuff = smoothstep(${glsl(scuff.from)}, ${glsl(scuff.to)}, texNoise(vGround / ${glsl(scuff.meters)} + 4.0));
-  diffuseColor.rgb *= 1.0 - ${glsl(scuff.depth)} * rubberScuff;
-${SPIKES}${PUDDLES}
-`;
-
-const grainOf = (shade, detail) => `diffuseColor.rgb = diffuse * ${glslVec3(shade)} * mix(1.0, dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(RUBBER_LOOK.meanLuma)}, ${glsl(detail)});`;
-
-const lookKey = (shade, detail, aging) => `venue-rubber-look-${shade.join(",")}${detail === RUBBER_LOOK.detail ? "" : `-detail${detail}`}${agingKey(aging)}`;
-
-const FLOOD_GLARE = `reflectedLight.directSpecular *= mix(1.0, ${glsl(RUBBER_LOOK.floodSpecular)}, uFloodNight) * ${glsl(RUBBER_LOOK.sheen.direct)};
-reflectedLight.indirectSpecular *= ${glsl(RUBBER_LOOK.sheen.indirect)};`;
-
-const ROUGH = `roughnessFactor = min(1.0, roughnessFactor * mix(1.0, ${glsl(stain.roughness)}, rubberWet) + rubberDust * ${glsl(dust.roughness)});`;
-
-export function withRubberLook(material, track, { lanes, shade = RUBBER_LOOK.shade, dustDepth = dust.depth, detail = RUBBER_LOOK.detail, aging = null }) {
-  const uniforms = { ...frameUniforms(track), uRubberDust: { value: dustDepth }, uRubberLane: { value: new THREE.Vector2(lanes ? track.laneWidth : 0, track.width) }, uNoiseTexture: noiseUniform, uFloodNight: FLOOD_NIGHT };
-  return extendShader(material, lookKey(shade, detail, aging), (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    const head = injectAfter(shader.fragmentShader, "#include <common>", FUNCTIONS);
-    const grained = injectAfter(head, "#include <map_fragment>", grainOf(shade, detail));
-    const shaded = injectAfter(injectAfter(grained, "#include <color_fragment>", `${SHADE}${agingGlsl(aging)}\n}`), "#include <roughnessmap_fragment>", ROUGH);
-    shader.fragmentShader = injectAfter(shaded, "#include <lights_fragment_end>", FLOOD_GLARE);
-  });
-}
-import { RUBBER_LOOK } from "./groundLookConfig.js";
-
-const BYTE = 255;
-const toLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-const toSrgb = (value) => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
-const channels = (hex) => [(hex >> 16) & BYTE, (hex >> 8) & BYTE, hex & BYTE].map((value) => value / BYTE);
-
-export function rubberShadeOf(venueId, surfaceName) {
-  const look = RUBBER_LOOK.venues[venueId];
-  return look && look.surfaces.includes(surfaceName) ? look.shade : RUBBER_LOOK.shade;
-}
-
-export function rubberTone(hex, shade) {
-  const [r, g, b] = channels(hex).map((value, index) => Math.round(Math.min(1, toSrgb(toLinear(value) * shade[index])) * BYTE));
-  return (r << 16) | (g << 8) | b;
-}
-
-export function rubberDetailOf(venueId, surfaceName) {
-  const look = RUBBER_LOOK.venues[venueId];
-  return look?.detail !== undefined && look.surfaces.includes(surfaceName) ? look.detail : RUBBER_LOOK.detail;
-}
-
-export function rubberAgingOf(venueId, surfaceName) {
-  const look = RUBBER_LOOK.venues[venueId];
-  return look && look.surfaces.includes(surfaceName) ? look.aging ?? null : null;
-}
-
-export function rubberDustOf(venueId, surfaceName) {
-  const look = RUBBER_LOOK.venues[venueId];
-  return look && look.surfaces.includes(surfaceName) ? look.dust : RUBBER_LOOK.dust.depth;
-}
-import { glsl, glslVec3 } from "./groundFrame.js";
-import { SAND_BED } from "./fieldWearConfig.js";
-import { KIT } from "./venueKitConfig.js";
-
-const [LENGTH, WIDTH] = KIT.longJump.pit;
-const { wet, rake, churn, prints, crust, pebbles, spill } = SAND_BED;
-const [CELL_X, CELL_Z] = prints.cell;
-
-const HEAD = `
-vec4 sandRand(vec2 cell) { return texelFetch(uNoiseTexture, ivec2(mod(cell, 256.0)), 0); }
-float sandEdgeAt(vec2 p) { return min(min(p.x, ${glsl(LENGTH)} - p.x), ${glsl(WIDTH / 2)} - abs(p.y)); }
-float sandChurn(vec2 p) {
-  float n = (texNoise(p / ${glsl(churn.noiseMeters)} + 3.0) - 0.5) * ${glsl(churn.jitter * 2)};
-  float along = smoothstep(${glsl(churn.from)}, ${glsl(churn.from + churn.ramp)}, p.x + n) * (1.0 - smoothstep(${glsl(churn.to - churn.ramp)}, ${glsl(churn.to)}, p.x + n));
-  return along * (1.0 - smoothstep(${glsl(churn.half * churn.core)}, ${glsl(churn.half)}, abs(p.y) + n));
-}
-float sandPath(vec2 p) {
-  float lane = 1.0 - smoothstep(${glsl(prints.path.width * 0.5)}, ${glsl(prints.path.width)}, abs(p.x - ${glsl(churn.to - 1.2)} + p.y * ${glsl(prints.path.across)}));
-  return lane * step(0.0, p.y);
-}
-float sandRake(vec2 p) {
-  float stroke = floor(p.x / ${glsl(rake.stroke)});
-  float skew = (sandRand(vec2(stroke, 91.0)).x - 0.5) * ${glsl(rake.skew)};
-  float q = (p.y + (p.x - stroke * ${glsl(rake.stroke)}) * skew) / ${glsl(rake.pitch)};
-  float near = 1.0 - smoothstep(${glsl(rake.fade[0])}, ${glsl(rake.fade[1])}, fwidth(q));
-  return (0.5 + 0.5 * cos(q * 6.28318)) * near;
-}
-vec2 sandPrint(vec2 p, float share) {
-  vec2 size = vec2(${glsl(CELL_X)}, ${glsl(CELL_Z)});
-  vec2 cell = floor(p / size);
-  vec4 r = sandRand(cell + vec2(17.0, 5.0));
-  if (r.x > share) return vec2(0.0);
-  vec2 centre = (cell + 0.5 + (r.yz - 0.5) * ${glsl(prints.jitter)}) * size;
-  float turn = (r.w - 0.5) * ${glsl(prints.turn)} + (r.y > 0.5 ? 0.0 : 3.14159);
-  vec2 d = p - centre;
-  vec2 q = vec2(cos(turn) * d.x + sin(turn) * d.y, -sin(turn) * d.x + cos(turn) * d.y);
-  float toe = length((q - vec2(${glsl(prints.toe)}, 0.0)) / vec2(${glsl(prints.length * 0.55)}, ${glsl(prints.width)}));
-  float heel = length((q + vec2(${glsl(prints.heel)}, 0.0)) / vec2(${glsl(prints.length * 0.4)}, ${glsl(prints.width * 0.85)}));
-  float shape = min(toe, heel);
-  float dent = 1.0 - smoothstep(0.35, 1.0, shape);
-  float lip = exp(-pow((shape - 1.1) / ${glsl(prints.lipWidth / prints.width)}, 2.0));
-  return vec2(dent, lip);
-}
-float sandPrintShare(vec2 p) {
-  return max(max(sandChurn(p) * ${glsl(prints.share.churn)}, sandPath(p) * ${glsl(prints.share.path)}), ${glsl(prints.share.rest)});
-}`;
-
-const COLOUR = `
-{
-  vec2 sandAt = vWeatherUv * uSandMeters;
-  float sandEdge = sandEdgeAt(sandAt);
-  float sandOut = -sandEdge;
-  if (sandOut > 0.0) {
-    float sandKeep = (1.0 - smoothstep(0.0, ${glsl(spill.reach)}, sandOut)) * (0.6 + 0.4 * sandChurn(vec2(sandAt.x, sign(sandAt.y) * 0.6)));
-    if (texNoise(sandAt / ${glsl(spill.coarse)}) * ${glsl(1 - spill.fineShare)} + texNoise(sandAt / ${glsl(spill.meters)}) * ${glsl(spill.fineShare)} < 1.0 - sandKeep) discard;
-    diffuseColor.rgb *= ${glslVec3(spill.tint)};
-  }
-  float sandStir = sandChurn(sandAt);
-  float sandNear = 1.0 - smoothstep(${glsl(prints.fade[0])}, ${glsl(prints.fade[1])}, length(fwidth(sandAt / ${glsl(CELL_X)})));
-  vec2 sandFoot = sandPrint(sandAt, sandPrintShare(sandAt)) * sandNear;
-  float sandWet = (1.0 - smoothstep(0.0, ${glsl(wet.reach)}, max(sandEdge, 0.0))) * (0.55 + 0.45 * texNoise(sandAt / ${glsl(wet.noiseMeters)} + 7.0));
-  sandWet = max(sandWet, sandFoot.x * ${glsl(wet.under)});
-  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(wet.tint)}, sandWet);
-  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(prints.inside)}, sandFoot.x);
-  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(prints.rim)}, sandFoot.y);
-  diffuseColor.rgb *= 1.0 - ${glsl(rake.shade)} * (1.0 - sandRake(sandAt)) * (1.0 - sandStir) * step(0.0, sandEdge);
-  diffuseColor.rgb *= mix(vec3(1.0), ${glslVec3(churn.tint)} * (1.0 + ${glsl(churn.shade)} * (texNoise(sandAt / ${glsl(churn.lumpMeters * 3)}) - 0.5) * 2.0), sandStir);
-  float sandCrust = smoothstep(${glsl(crust.from)}, ${glsl(crust.to)}, texNoise(sandAt / ${glsl(crust.meters)} + 23.0)) * (1.0 - sandStir) * (1.0 - sandWet);
-  diffuseColor.rgb *= mix(1.0, ${glsl(crust.lift)}, sandCrust);
-  diffuseColor.rgb = mix(diffuseColor.rgb, ${glslVec3(pebbles.tint)} * (0.7 + 0.6 * texNoise(sandAt * 90.0)), smoothstep(${glsl(pebbles.from)}, ${glsl(pebbles.to)}, texNoise(sandAt / ${glsl(pebbles.meters)} + 41.0)));
-  weatherWorn = sandWet;
-}`;
-
-const HEIGHT = `
-{
-  vec2 sandAt = vWeatherUv * uSandMeters;
-  float sandInside = step(0.0, sandEdgeAt(sandAt));
-  float sandStir = sandChurn(sandAt);
-  vec2 sandFoot = sandPrint(sandAt, sandPrintShare(sandAt));
-  weatherHeight += sandInside * ((sandRake(sandAt) - 0.5) * ${glsl(rake.depth)} * (1.0 - sandStir) + (texNoise(sandAt / ${glsl(churn.lumpMeters)}) - 0.5) * ${glsl(churn.lumpDepth)} * sandStir);
-  weatherHeight += (-sandFoot.x * ${glsl(prints.depth)} + sandFoot.y * ${glsl(prints.lip)}) * weatherNear;
-}`;
-
-const ROUGH = `
-roughnessFactor = clamp(roughnessFactor - ${glsl(wet.rough)} * weatherWorn, 0.05, 1.0);`;
-
-export const sandWear = (meters) => Object.freeze({ id: "sandbed", uv: true, uniforms: { uSandMeters: { value: meters } }, head: `\nuniform float uSandMeters;${HEAD}`, colour: COLOUR, height: HEIGHT, rough: ROUGH });
-import { box } from "../city/landmarkParts.js";
-import { QUALITY } from "../quality.js";
-import { ARCADE_BLOCK } from "./schoolBlocksConfig.js";
-import { archFill, faceBox, facePipe, facesOf, framedWindow, louverWindow, stations } from "./schoolFaces.js";
-import { hexFacePieces } from "./schoolHex.js";
-import { JAR_ARCHES } from "./scienceFrontConfig.js";
-import { eaveWingAttic, eaveWingFace, eaveWingTins, jarExtras, jarFace } from "./scienceFront.js";
-
-const louvers = (face, u, floors = ARCADE_BLOCK.floors, base = 0) => floors.map((floor) => louverWindow(face, [u, floor + ARCADE_BLOCK.window.sill], ARCADE_BLOCK.window, base)).flat();
-
-function baysOf([from, to], every) {
-  const { pier } = ARCADE_BLOCK;
-  const piers = stations(from, to, every).map((u) => Math.min(to - pier / 2, Math.max(from + pier / 2, u)));
-  return { piers, bays: piers.slice(1).map((u, index) => [piers[index] + pier / 2, u - pier / 2]) };
-}
-
-const segmentsNow = () => (QUALITY.id === "low" ? ARCADE_BLOCK.arch.lowSegments : ARCADE_BLOCK.arch.segments);
-const middle = ([left, right]) => (left + right) / 2;
-
-function gridFloor(face, u, floor) {
-  const { window, cooler, infill } = ARCADE_BLOCK.grid;
-  return [
-    ...framedWindow(face, [u, floor + window.sill], window, infill),
-    faceBox(cooler.material, face, [u - cooler.width / 2, u + cooler.width / 2], [floor + cooler.low, floor + cooler.high], [infill, infill + cooler.out]),
-  ];
-}
-
-function gridColumns(face, [from, to], [low, high]) {
-  const { grid, out } = ARCADE_BLOCK;
-  const piers = stations(from, to, grid.every);
-  return [
-    faceBox(grid.wall, face, [from, to], [low, high], [0, grid.infill]),
-    ...piers.map((u) => faceBox(grid.pier, face, [u - grid.column / 2, u + grid.column / 2], [low, high], [0, out])),
-    ...piers.slice(1).map((u, index) => middle([piers[index], u])).flatMap((u) => grid.rows.filter((floor) => floor >= low && floor < high).flatMap((floor) => gridFloor(face, u, floor))),
-    ...grid.slabs.filter((floor) => floor > low && floor < high).map((floor) => faceBox(grid.slab.material, face, [from, to], [floor - grid.slab.half, floor + grid.slab.half], [0, out])),
-  ];
-}
-
-function atticPieces(depth) {
-  const { attic } = ARCADE_BLOCK.grid;
-  if (!attic) return [];
-  const deep = depth - attic.back;
-  return [eaveWingAttic(deep), ...(attic.campusFace ? atticBack(facesOf(0, deep).campus, attic.span, [ARCADE_BLOCK.height, ARCADE_BLOCK.height + attic.rise]) : [])];
-}
-
-function atticBack(face, [left, right], [low, top]) {
-  const { coping } = ARCADE_BLOCK.grid.attic;
-  return [...gridColumns(face, [left, right], [low, top]), faceBox("arcCoping", face, [left - coping, right + coping], [top, top + coping], [0, ARCADE_BLOCK.out + coping])];
-}
-
-const SEGMENT_FACES = Object.freeze({ eaves: eaveWingFace, jars: (face, [from, to]) => jarFace(face, to - from, JAR_ARCHES.height) });
-
-function roadFace(face, length, parts) {
-  return parts.flatMap((part, index) => SEGMENT_FACES[part.kind](face, [index === 0 ? 0 : parts[index - 1].to, part.to ?? length], part));
-}
-
-function longFace(face, length) {
-  const { height, pier, out, arch, pipes } = ARCADE_BLOCK;
-  const { piers, bays } = baysOf([0, length], ARCADE_BLOCK.every);
-  return [
-    faceBox("arcCoping", face, [0, length], [arch.top, height], [0, out]),
-    ...piers.map((u) => faceBox("arcBeige", face, [u - pier / 2, u + pier / 2], [0, arch.top], [0, out])),
-    ...bays.flatMap((span) => archFill("arcBeige", face, span, arch.top, segmentsNow(), [0, out])),
-    ...bays.flatMap((span) => louvers(face, middle(span))),
-    ...piers.filter((_, index) => index % pipes.every === 1).map((u) => facePipe("pipe", face, u, [pipes.low, arch.top], { radius: pipes.radius, out: out + pipes.out })),
-  ];
-}
-
-function endFace(face, depth, height) {
-  const { endWindows } = ARCADE_BLOCK;
-  const columns = Array.from({ length: endWindows }, (_, index) => (depth * (index + 1)) / (endWindows + 1));
-  return [faceBox("arcBeige", face, [0, depth], [0, height], [0, ARCADE_BLOCK.window.proud / 2]), ...columns.flatMap((u) => louvers(face, u))];
-}
-
-export function arcadePieces(length, depth, part) {
-  const { out } = ARCADE_BLOCK;
-  const face = facesOf(length, depth);
-  const parts = ARCADE_BLOCK.road[part];
-  const gridded = parts.some(({ kind }) => kind === "eaves");
-  const height = gridded ? ARCADE_BLOCK.height : JAR_ARCHES.height;
-  const body = depth - (ARCADE_BLOCK.hex?.corridor.deep ?? 0);
-  return [
-    ...(gridded ? [...eaveWingTins(), ...atticPieces(depth)] : []),
-    box("arcBay", [length, height, body], [length / 2, 0, body / 2]),
-    box("arcCoping", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
-    ...roadFace(face.road, length, parts),
-    ...(ARCADE_BLOCK.hex ? hexFacePieces(face.campus, length, depth, { ...ARCADE_BLOCK.hex, ...(ARCADE_BLOCK.hex.parts?.[part] ?? {}) }) : longFace(face.campus, length)),
-    ...endFace(face.south, depth, height),
-    ...endFace(face.north, depth, height),
-    ...(gridded ? [] : jarExtras(face.road, length, depth)),
-  ];
 }

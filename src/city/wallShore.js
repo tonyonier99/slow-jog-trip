@@ -8,6 +8,11 @@ const placer = (rect, look) => ({
   high: rect.height / look.wallHeight,
 });
 
+export function shorePart(look, part) {
+  const span = look.length / look.parts;
+  return { ...look, from: look.from - span * part + look.pad, length: span + look.pad * 2 };
+}
+
 function smooth(context, points) {
   points.slice(1).forEach((to, index) => {
     const from = points[index];
@@ -30,28 +35,31 @@ function paintArea(context, f, { color, top, bottom }) {
   context.fill();
 }
 
+function wingLine(context, side, half, lift) {
+  context.moveTo(side * half * 0.06, 0);
+  context.bezierCurveTo(side * half * 0.16, -lift * 0.55, side * half * 0.3, -lift * 0.86, side * half * 0.46, -lift * 0.84);
+  context.bezierCurveTo(side * half * 0.66, -lift * 0.8, side * half * 0.86, -lift * 0.2, side * half, lift * 0.3);
+  context.bezierCurveTo(side * half * 0.8, -lift * 0.14, side * half * 0.66, -lift * 0.5, side * half * 0.48, -lift * 0.52);
+  context.bezierCurveTo(side * half * 0.34, -lift * 0.5, side * half * 0.22, -lift * 0.2, side * half * 0.12, lift * 0.14);
+  context.moveTo(side * half * 0.46, -lift * 0.84);
+  context.lineTo(side * half * 0.6, -lift * 0.42);
+}
+
 function paintGull(context, f, { at: [s, h], span, tilt }, ink) {
-  const half = (span / 2) * f.metre;
-  const lift = (span / 2) * f.high;
-  const wing = (side) => {
-    context.moveTo(0, 0);
-    context.bezierCurveTo(side * half * 0.22, -lift * 0.5, side * half * 0.55, -lift * 0.66, side * half, -lift * 0.3);
-    context.bezierCurveTo(side * half * 0.66, -lift * 0.34, side * half * 0.32, -lift * 0.12, side * half * 0.1, lift * 0.1);
-    [0.36, 0.54, 0.72].forEach((t) => {
-      context.moveTo(side * half * t, -lift * (0.42 + t * 0.1));
-      context.lineTo(side * half * (t + 0.08), -lift * (0.1 + t * 0.3));
-    });
-  };
+  const half = span / 2;
+  const lift = half * ink.rise;
   context.save();
   context.translate(f.toX(s), f.toY(h));
+  context.scale(f.metre, f.high);
   context.rotate(tilt);
-  context.strokeStyle = css(ink.color);
-  context.lineWidth = ink.width * f.high;
+  context.strokeStyle = css(ink.color, ink.alpha);
+  context.lineWidth = ink.width;
   context.beginPath();
-  wing(-1);
-  wing(1);
-  context.moveTo(-half * 0.1, lift * 0.1);
-  context.quadraticCurveTo(0, lift * 0.24, half * 0.22, lift * 0.1);
+  wingLine(context, -1, half, lift);
+  wingLine(context, 1, half, lift);
+  context.moveTo(-half * 0.12, lift * 0.14);
+  context.quadraticCurveTo(0, lift * 0.36, half * 0.3, lift * 0.1);
+  context.quadraticCurveTo(half * 0.1, -lift * 0.06, -half * 0.06, 0);
   context.stroke();
   context.restore();
 }

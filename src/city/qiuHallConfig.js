@@ -21,7 +21,7 @@ export const QIU_SKINS = list(
   f({ tones: list(C.north.panel, C.porch), lift: 1.5 }),
   skin([C.south.fin, C.south.wall], 0xe6dfd0, PLAIN, 1.25),
   skin([C.south.panel], 0xf2a27c, PLAIN, 1.45),
-  skin([C.end, C.endDark, C.eave], 0xc6b195, FORM, 0.85),
+  skin([C.end, C.endDark, C.eave], 0xdca867, FORM, 1.05),
 );
 
 const LONG = 62.9;

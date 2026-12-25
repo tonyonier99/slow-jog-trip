@@ -8,17 +8,17 @@ const conifer = (x, z, high) => tree(x, z, "araucaria", high / 15, 0.56);
 export const ROSE_CURVE = ring([20.8, 238.6], [22.4, 243], [24.3, 250], [25.1, 254], [25.3, 257.8], [24.9, 261], [23.9, 263.8]);
 
 const LAWNS = Object.freeze({
-  business: ring([20.8, 207.8], [88.6, 207.0], [88.8, 262.8], [31.8, 263.6], [31.4, 255], [30.2, 248], [27.8, 241], [24.4, 235], [20.9, 231.8]),
+  business: ring([20.8, 213.0], [88.6, 212.4], [88.8, 262.8], [31.8, 263.6], [31.4, 255], [30.2, 248], [27.8, 241], [24.4, 235], [20.9, 231.8]),
   eastQiu: ring([-71.6, 264.6], [-71.4, 262.4], [-70.2, 260.6], [-68, 259.7], [-62.5, 259.5], [-62.5, 274.3], [-78.4, 274.3], [-76.6, 270.4], [-73.4, 267.4]),
   westQiu: ring([-124.5, 254.6], [-113.6, 254.6], [-111.6, 256.4], [-108.4, 260], [-107.2, 263], [-106.9, 274.3], [-124.5, 274.3]),
   hostel: ring([-94, 113.4], [-134, 113.8], [-138.2, 115.4], [-155.6, 123.4], [-155.6, 143.2], [-94, 140.8]),
 });
 
 const BANYANS = list(
-  { at: at(52.3, 215.6), scale: 0.95, high: 7.6, base: 3.4, radius: 3.6 },
-  { at: at(58.4, 219.0), scale: 1.35, high: 10, base: 3.8, radius: 5.4 },
-  { at: at(44.4, 217.6), scale: 1.35, high: 10, base: 3.9, radius: 5.4 },
-  { at: at(35.2, 219.6), scale: 1.8, high: 13, base: 4.3, radius: 8 },
+  { at: at(52.3, 215.6), scale: 0.95, high: 7.6, base: 3.4, radius: 3.6, gone: true },
+  { at: at(58.4, 219.0), scale: 1.35, high: 10, base: 3.8, radius: 5.4, gone: true },
+  { at: at(44.4, 217.6), scale: 1.35, high: 10, base: 3.9, radius: 5.4, gone: true },
+  { at: at(33.5, 219.6), scale: 1.45, high: 11, base: 4.0, radius: 6.4 },
   { at: at(73.6, 219.4), scale: 1.5, high: 11, base: 4, radius: 6.4 },
 );
 const RENYAN_CROWNS = list(
@@ -44,7 +44,7 @@ const crownOf = ({ at: spot, high, base, radius }) => ({ at: spot, y: at(base, h
 
 export const LAWN_PARK = Object.freeze({
   crownView: 58,
-  crowns: Object.freeze([BANYANS, RENYAN_CROWNS, WEST_CROWNS, HOSTEL_CROWNS].map((group) => list(...group.map(crownOf)))),
+  crowns: Object.freeze([BANYANS.filter(({ gone }) => !gone), RENYAN_CROWNS, WEST_CROWNS, HOSTEL_CROWNS].map((group) => list(...group.map(crownOf)))),
   lawns: list(
     { name: "商學北側大草坪", ring: LAWNS.business },
     { name: "丘逢甲東側草坪", ring: LAWNS.eastQiu },
@@ -70,7 +70,7 @@ export const LAWN_PARK = Object.freeze({
     ...[...BANYANS, ...HOSTEL_CROWNS].map(banyanOf),
     ...RENYAN_CROWNS.map((spec) => Object.freeze({ ...banyanOf(spec), boxed: true })),
     ...WEST_CROWNS.map(({ at: [x, z], scale }) => tree(x, z, "round", scale, 0.55)),
-    tree(42.2, 232.2, "canopy", 0.6, 0.5, { stake: true, squash: 0.7 }),
+    tree(42.2, 232.2, "spread", 0.3, 0.5, { stake: true, squash: 0.8 }),
     tree(-131.4, 115.4, "round", 1.55, 0.55, { squash: 0.85 }),
     tree(-136.2, 116.6, "round", 1.75, 0.55, { squash: 0.85 }),
     tree(-140.6, 118.8, "round", 1.6, 0.55, { squash: 0.85 }),
@@ -80,6 +80,7 @@ export const LAWN_PARK = Object.freeze({
     tree(-121.8, 96.2, "round", 1.9, 0.58, { squash: 0.8 }),
   ),
   treeSkip: list(
+    ...BANYANS.filter(({ gone }) => gone).map((spot) => ({ at: spot.at, radius: 0.5 })),
     ...[[26.9, 222.5], [21.1, 243.8], [24.7, 242.4], [46.2, 252], [-67.6, 259.3], [-101.4, 233.6], [-80.7, 234.3]].map((spot) => ({ at: at(...spot), radius: 1.2 })),
   ),
   treeSeedShifts: list({ from: 33, add: -1 }, { from: 36, add: -1 }, { from: 58, add: 14 }),
@@ -91,8 +92,8 @@ export const LAWN_PARK = Object.freeze({
     { rect: Object.freeze([-190, 60, -92, 145]), dim: 0.5 },
   ),
   zones: Object.freeze([
-    { kind: "lawnPave", rect: [20.5, 200.8, 95, 210], only: "paving" },
-    { kind: "lawnPave", rect: [20.5, 200.8, 95, 210], only: "ground" },
+    { kind: "lawnPave", rect: [20.5, 200.8, 95, 213], only: "paving" },
+    { kind: "lawnPave", rect: [20.5, 200.8, 95, 213], only: "ground" },
     { kind: "pathPlain", rect: [20.5, 214, 88.7, 226], only: "paving" },
     { kind: "roseHerring", rect: [20.2, 230, 95, 271.5] },
     { kind: "westHerring", rect: [-112, 243.5, -56, 268] },

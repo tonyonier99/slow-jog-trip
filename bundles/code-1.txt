@@ -2320,10 +2320,12 @@ export function junctionGlsl(junctions, at) {
   return ["float junctionCalm = 1.0;", ...terms].join("\n  ");
 }
 
+export const CALM_SPOTS = CITY.roadJunctions ? Object.freeze([...CITY.roadJunctions, ...(CITY.roadCalm ?? [])]) : undefined;
+
 const TRACK_BODY = `
 if (vAcross.y > 0.5) {
   vec2 wp = vWearPos.xz;
-  ${junctionGlsl(CITY.roadJunctions, "wp")}
+  ${junctionGlsl(CALM_SPOTS, "wp")}
   float roadHalf = vAcross.y;
   float lane = roadHalf * 2.0 > ${f(T.twoWay)} ? roadHalf * 0.5 : 0.0;
   float side = abs(vAcross.x) + (wearNoise(wp * ${f(T.wanderScale)}) - 0.5) * ${f(T.wander)} * 2.0;
@@ -2529,8 +2531,9 @@ export const GYM_LAWNS = f([f({ kind: "lawn", name: "體育館前草地", ring: 
 import { extendShader, injectAfter } from "../shaderInject.js";
 import { v3 } from "./hillWeather.js";
 import { QUALITY } from "../quality.js";
-import { junctionGlsl } from "./groundWear.js";
+import { CALM_SPOTS, junctionGlsl } from "./groundWear.js";
 import { CITY } from "./cityConfig.js";
+import { DAPPLE_HEAD, dappleGlsl } from "./hillDapple.js";
 
 const f = (value) => value.toFixed(4);
 
@@ -2591,7 +2594,8 @@ if (vAcross.y > 0.5) {
   float near = 1.0 - smoothstep(${f(H.fade[0])}, ${f(H.fade[1])}, length(vViewPosition));
   float luma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luma) * ${v3(H.oxide)}, old * ${f(H.grey)});
-  ${junctionGlsl(CITY.roadJunctions, "hp")}
+  diffuseColor.rgb *= mix(${f(H.streetTone ?? 1)}, 1.0, old);
+  ${junctionGlsl(CALM_SPOTS, "hp")}
   float toEdge = vAcross.y - abs(vAcross.x)${CITY.roadJunctions?.length ? " + (1.0 - junctionCalm) * vAcross.y" : ""};
   float rag = (wearNoise(hp * ${f(H.edge.rag)}) - 0.5) * ${f(H.edge.ragWidth)};
   float alligator = (1.0 - smoothstep(0.0, ${f(H.alligator.line)}, hillCells(hp * ${f(H.alligator.scale)}))) * smoothstep(${f(H.alligator.from)}, ${f(H.alligator.to)}, wearNoise(hp * ${f(H.alligator.patch)} + 3.0) + (1.0 - smoothstep(0.0, ${f(H.alligator.edge)}, toEdge)) * 0.5);
@@ -2607,7 +2611,7 @@ if (vAcross.y > 0.5) {
   diffuseColor.rgb = mix(diffuseColor.rgb, leaf, litter);
   float moss = smoothstep(0.5, 0.8, wearNoise(hp * ${f(H.moss.scale)} + 77.0)) * max(verge, alligator) * old * clearOut;
   diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(H.moss.color)} * (0.7 + 0.6 * wearNoise(hp * 7.0)), moss * ${f(H.moss.depth)});
-  hillLitter = max(litter, moss);
+  hillLitter = max(litter, moss);${dappleGlsl(H.dapple)}
 }
 `;
 }
@@ -2616,10 +2620,34 @@ export function withHillAsphalt(material, spec, textures) {
   const leaves = textures.set(spec.leaves.texture).map;
   return extendShader(material, "hill-asphalt", (shader) => {
     shader.uniforms.hillLeaves = { value: leaves };
-    const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}\nfloat hillLitter = 0.0;\nfloat hillSealed = 0.0;`);
+    const head = injectAfter(shader.fragmentShader, "#include <common>", `${HEAD}${spec.dapple ? DAPPLE_HEAD : ""}\nfloat hillLitter = 0.0;\nfloat hillSealed = 0.0;`);
     const shaded = injectAfter(head, "#include <color_fragment>", body(spec));
     shader.fragmentShader = injectAfter(shaded, "#include <roughnessmap_fragment>", `roughnessFactor = mix(roughnessFactor, ${f(spec.leaves.roughness)}, hillLitter);${spec.sealed ? `\nroughnessFactor = mix(roughnessFactor, ${f(spec.sealed.roughness)}, hillSealed);` : ""}${darkGlsl(spec.dark)}`);
   });
+}
+const f = (value) => value.toFixed(4);
+const at = ([x, z]) => `vec2(${f(x)}, ${f(z)})`;
+
+export const DAPPLE_HEAD = `
+float dappleReach(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); }
+`;
+
+export function dappleGlsl(D) {
+  if (!D) return "";
+  const reach = D.line.slice(1).map((to, index) => `lane = min(lane, dappleReach(hp, ${at(D.line[index])}, ${at(to)}));`).join("\n    ");
+  const [cx, cz] = D.lean;
+  return `
+  {
+    float lane = 1000.0;
+    ${reach}
+    float under = 1.0 - smoothstep(${f(D.reach - D.blend)}, ${f(D.reach)}, lane);
+    vec2 drift = vec2(dot(hp, vec2(${f(cx)}, ${f(cz)})) / ${f(D.stretch)}, dot(hp, vec2(${f(-cz)}, ${f(cx)})));
+    drift += (vec2(wearNoise(hp * 0.8), wearNoise(hp * 0.8 + 19.0)) - 0.5) * 0.45;
+    float leafy = 0.46 * wearNoise(drift * ${f(D.scales[0])} + 5.0) + 0.32 * wearNoise(drift * ${f(D.scales[1])} + 31.0) + 0.22 * wearNoise(drift * ${f(D.scales[2])} + 47.0);
+    float gap = ${f(D.gap)} + (wearNoise(hp * ${f(D.patch)} + 83.0) - 0.5) * ${f(D.swing)};
+    float lit = smoothstep(gap - ${f(D.soft)}, gap + ${f(D.soft)}, leafy);
+    diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(${D.shade.map(f).join(", ")}), vec3(1.0), lit), under);
+  }`;
 }
 import * as THREE from "three";
 
@@ -2923,7 +2951,7 @@ function mirrorParts(mirror, look, colors) {
   mirror.faces.forEach((facing) => {
     const centre = offsetAlong(mirror.at, facing, arm);
     pieces.push(painted(placed(new THREE.BoxGeometry(look.post.radius, look.post.radius, arm), offsetAlong(mirror.at, facing, arm / 2), top, facing), colors.pole));
-    pieces.push(painted(placed(new THREE.CylinderGeometry(mirror.radius + rim, mirror.radius + rim, depth, sides).rotateX(Math.PI / 2), centre, top, facing), colors.mirrorRim));
+    pieces.push(painted(placed(new THREE.CylinderGeometry(mirror.radius + rim, mirror.radius + rim, depth, sides).rotateX(Math.PI / 2), centre, top, facing), mirror.back ?? colors.mirrorRim));
     pieces.push(painted(placed(mirrorFace(mirror.radius, look), centre, top, facing), colors.mirror));
   });
   return pieces;
@@ -3307,6 +3335,7 @@ function streetOffsets(profile, rule) {
   return [...edges, ...centre];
 }
 
+const freeAt = (marks, mid) => (marks.lineFree ?? []).some((ring) => insideRing(...mid, ring));
 const quietAt = (marks, mid) => (marks.quiet ?? []).some((ring) => insideRing(...mid, ring));
 
 function paintRoad(entry, marks, probe, strips) {
@@ -3315,7 +3344,7 @@ function paintRoad(entry, marks, probe, strips) {
   const y = profile.lift + ROAD_DETAIL.lineLift;
   offsets.forEach(({ offset, width, yellow, keep }) => {
     offsetPieces(road.line, offset, marks.step).forEach((piece) => {
-      if (probe.inCarriageway(...piece.mid, index) || (keep && !keep(piece.mid)) || (yellow && quietAt(marks, piece.mid))) return;
+      if (probe.inCarriageway(...piece.mid, index) || (keep && !keep(piece.mid)) || (yellow && quietAt(marks, piece.mid)) || (!yellow && freeAt(marks, piece.mid))) return;
       (yellow ? strips.yellow : strips.white).quad(piece.a, piece.b, width, y);
     });
   });
@@ -3346,6 +3375,12 @@ function gridBox(grid, rule, probe, strip, liftOf) {
   }
 }
 
+function draped(strip, a, b, width, y, { piece, cap = 0 }) {
+  const count = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / piece));
+  const at = (k) => [a[0] + ((b[0] - a[0]) * k) / count, a[1] + ((b[1] - a[1]) * k) / count];
+  Array.from({ length: count }, (_, k) => strip.quad(at(k), at(k + 1), width, y, cap));
+}
+
 function crossings(ring, origin, along, normal, c) {
   const side = ([x, z]) => (x - origin[0]) * normal[0] + (z - origin[1]) * normal[1] - c;
   const hits = ring.flatMap((a, index) => {
@@ -3361,14 +3396,31 @@ function crossings(ring, origin, along, normal, c) {
 function hatchArea(hatch, rule, probe, strip, liftOf) {
   const road = probe.drivableRoadAt(...hatch.road);
   const y = Math.max(liftOf(road?.index), hatch.floor) + ROAD_DETAIL.lineLift;
-  const { ring, across } = hatch;
-  ring.forEach((a, index) => strip.quad(a, ring[(index + 1) % ring.length], rule.outline, y, rule.outline / 2));
+  const { ring, across, edges = ring.map((_, index) => index) } = hatch;
+  edges.forEach((index) => draped(strip, ring[index], ring[(index + 1) % ring.length], rule.outline, y, { piece: rule.piece, cap: rule.outline / 2 }));
   const normal = [-across[1], across[0]];
   const reach = ring.map(([x, z]) => (x - ring[0][0]) * normal[0] + (z - ring[0][1]) * normal[1]);
   for (let c = Math.min(...reach) + rule.spacing / 2; c < Math.max(...reach); c += rule.spacing) {
     const hits = crossings(ring, ring[0], across, normal, c);
-    for (let k = 0; k + 1 < hits.length; k += 2) strip.quad(hits[k], hits[k + 1], rule.width, y);
+    for (let k = 0; k + 1 < hits.length; k += 2) draped(strip, hits[k], hits[k + 1], rule.width, y, { piece: rule.piece });
   }
+}
+
+const yellowBox = (box, rule, probe, strip, liftOf) => box.across.forEach((across, index) => hatchArea({ ...box, across, edges: index === 0 ? undefined : [] }, rule, probe, strip, liftOf));
+
+function strokeLine({ path, width, worn, road, floor }, piece, probe, strip, liftOf) {
+  const y = Math.max(liftOf(probe.drivableRoadAt(...road)?.index), floor) + ROAD_DETAIL.lineLift;
+  path.slice(1).reduce((from, to, index) => {
+    const a = path[index];
+    const length = Math.hypot(to[0] - a[0], to[1] - a[1]);
+    const at = (s) => [a[0] + ((to[0] - a[0]) * (s - from)) / length, a[1] + ((to[1] - a[1]) * (s - from)) / length];
+    const cuts = worn.map((span) => span.map((s) => Math.min(from + length, Math.max(from, s)))).filter(([p, q]) => q > p);
+    [[from, from], ...cuts].forEach(([, p], k) => {
+      const q = cuts[k]?.[0] ?? from + length;
+      if (q > p) draped(strip, at(p), at(q), width, y, { piece });
+    });
+    return from + length;
+  }, 0);
 }
 
 function wordMesh(word, look, probe, liftOf) {
@@ -3392,7 +3444,9 @@ export function markedRoads(roads, probe, marks, wear) {
   const liftOf = (index) => lifts.get(index) ?? 0;
   roads.filter(({ profile }) => profile.drivable).forEach((entry) => paintRoad(entry, marks, probe, strips));
   marks.grids.forEach((grid) => gridBox(grid, marks.grid, probe, strips.yellow, liftOf));
-  (marks.hatches ?? []).forEach((hatch) => hatchArea(hatch, marks.hatch, probe, strips.white, liftOf));
+  (marks.yellowBoxes ?? []).forEach((box) => yellowBox(box, { ...marks.yellowBox, piece: marks.piece }, probe, strips.yellow, liftOf));
+  (marks.hatches ?? []).forEach((hatch) => hatchArea(hatch, { ...marks.hatch, piece: marks.piece }, probe, strips.white, liftOf));
+  (marks.strokes ?? []).forEach((stroke) => strokeLine(stroke, marks.piece, probe, strips.white, liftOf));
   if (marks.stalls) stallLines(marks.stalls).forEach(([a, b, ink, lift, line]) => strips[ink].quad(a, b, line ?? marks.stalls.line, lift ?? marks.stalls.lift, (line ?? marks.stalls.line) / 2));
   return {
     white: strips.white,
@@ -8295,7 +8349,7 @@ function lintel({ from, to, top }, index, z) {
   return [box("granite", [width, L.height, L.depth], [centre, low, z]), box("granite", [width, top - low - L.height, L.panel], [centre, low + L.height, z]), ...studs];
 }
 
-const gateRoof = (half, soffit, spec = G.roof) => tiledRoof({ ...spec, half, base: soffit - T.eave.drop, body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit, steps: G.roofSteps });
+const gateRoof = (half, soffit, spec = G.roof) => tiledRoof({ ...spec, half, base: soffit - T.eave.drop + (G.flare ?? 0), body: [half[0] - G.roofOver, half[1] - G.roofOver], soffit, steps: G.roofSteps });
 
 function bayTop({ from, to, top }, index, z) {
   const soffit = top + G.beam.height + (G.bracketBand?.height ?? 0);
@@ -8363,7 +8417,7 @@ export const PALACE_HALL = Object.freeze({
   entry: Object.freeze({ bay: 2, wallBack: 0.12, recess: 2.0, opening: both([1.7, 2.7]), proud: 0.04, leaf: both([0.42, 2.3, 0.08]), leafAt: 0.42, innerPost: 0.8, innerAt: 0.98, window: Object.freeze({ bays: both([0, 1]), size: both([1.5, 0.5]), sill: 1.35, frame: 0.09, proud: 0.05 }) }),
   sideBays: Object.freeze({ count: 4, window: both([1.5, 0.95]), sill: 1.5, frame: 0.08, proud: 0.05 }),
   lintelPaint: Object.freeze({ height: 0.75, depth: 0.34, every: 1.25, panel: both([0.8, 0.62, 0.03]) }),
-  bracketSets: Object.freeze({ every: 0.72, drop: 0.22, back: 0.3, arm: 0.16, fill: 0.8, bead: 0.42, beads: both(["plaster", "green", "plaster"]), tiers: both([both(["green", 0.34, 0.18]), both(["bracketRed", 0.46, 0.32]), both(["green", 0.58, 0.46])]) }),
+  bracketSets: Object.freeze({ every: 0.72, drop: 0.22, back: 0.3, arm: 0.16, fill: 0.8, bead: 0.42, beads: both(["green", "plaster", "green"]), tiers: both([both(["green", 0.34, 0.18]), both(["bracketRed", 0.46, 0.32]), both(["green", 0.58, 0.46])]) }),
   risingWall: Object.freeze({ run: 6.5, rise: 1.5, inset: 0.2, height: 0.85, below: 1.1, body: 0.12, rail: 0.13, thick: 0.18, post: 0.24, posts: 4 }),
   walk: Object.freeze({ pin: both([-9.5, -8.5, 15, 17]), toe: 11, flank: 1.6, ground: 0.45, edge: 0.3 }),
   column: 0.25,
@@ -8388,7 +8442,7 @@ export const PALACE_HALL = Object.freeze({
   }),
   paint: Object.freeze({
     roof: Object.freeze({ kawara: "glazeTile", tile: "glazeTile", lacquer: "bracketRed", white: "glazeEdge", plaster: "gableBlue" }),
-    gateRoof: Object.freeze({ kawara: "clayTile", tile: "clayTile", granite: "gatePost" }),
+    gateRoof: Object.freeze({ kawara: "clayTile", tile: "green", white: "green", lacquer: "bracketRed", granite: "gatePost" }),
     carving: Object.freeze({ lacquer: "green" }),
     stone: Object.freeze({ lacquer: "plaster", stone: "plaster", granite: "gatePost" }),
     base: "plaster",
@@ -8407,12 +8461,13 @@ export const PALACE_GATE = Object.freeze({
   lintels: Object.freeze({ height: 0.45, depth: 0.6, panel: 0.3, drop: both([0.9, 1.7, 0.9]) }),
   heights: both([4.6, 6, 4.6]),
   beam: Object.freeze({ height: 0.7, depth: 0.5 }),
-  roofOver: 0.5,
-  roofHalfDepth: 1.1,
-  roof: Object.freeze({ kind: "hip", rise: 1.5, curve: 0.5, lift: 0.45 }),
+  roofOver: 0.75,
+  roofHalfDepth: 1.5,
+  flare: 0.4,
+  roof: Object.freeze({ kind: "hip", rise: 0.95, curve: 0.6, lift: 1.0 }),
   roofSteps: both([5, 10]),
-  bracketBand: Object.freeze({ height: 0.42, depth: 0.95, material: "soffit", block: both([0.16, 0.22, 0.14]), every: 0.38 }),
-  skirt: Object.freeze({ bay: 1, gap: 1.0, rise: 0.55, halfDepth: 1.35, over: 0.25 }),
+  bracketBand: Object.freeze({ height: 0.42, depth: 0.95, material: "bracketRed", block: both([0.16, 0.22, 0.14]), every: 0.38 }),
+  skirt: Object.freeze({ bay: 1, gap: 1.45, rise: 0.6, halfDepth: 1.75, over: 0.5 }),
   studs: Object.freeze({ every: 0.55, size: both([0.09, 0.05]) }),
 });
 
@@ -9735,17 +9790,17 @@ const conifer = (x, z, high) => tree(x, z, "araucaria", high / 15, 0.56);
 export const ROSE_CURVE = ring([20.8, 238.6], [22.4, 243], [24.3, 250], [25.1, 254], [25.3, 257.8], [24.9, 261], [23.9, 263.8]);
 
 const LAWNS = Object.freeze({
-  business: ring([20.8, 207.8], [88.6, 207.0], [88.8, 262.8], [31.8, 263.6], [31.4, 255], [30.2, 248], [27.8, 241], [24.4, 235], [20.9, 231.8]),
+  business: ring([20.8, 213.0], [88.6, 212.4], [88.8, 262.8], [31.8, 263.6], [31.4, 255], [30.2, 248], [27.8, 241], [24.4, 235], [20.9, 231.8]),
   eastQiu: ring([-71.6, 264.6], [-71.4, 262.4], [-70.2, 260.6], [-68, 259.7], [-62.5, 259.5], [-62.5, 274.3], [-78.4, 274.3], [-76.6, 270.4], [-73.4, 267.4]),
   westQiu: ring([-124.5, 254.6], [-113.6, 254.6], [-111.6, 256.4], [-108.4, 260], [-107.2, 263], [-106.9, 274.3], [-124.5, 274.3]),
   hostel: ring([-94, 113.4], [-134, 113.8], [-138.2, 115.4], [-155.6, 123.4], [-155.6, 143.2], [-94, 140.8]),
 });
 
 const BANYANS = list(
-  { at: at(52.3, 215.6), scale: 0.95, high: 7.6, base: 3.4, radius: 3.6 },
-  { at: at(58.4, 219.0), scale: 1.35, high: 10, base: 3.8, radius: 5.4 },
-  { at: at(44.4, 217.6), scale: 1.35, high: 10, base: 3.9, radius: 5.4 },
-  { at: at(35.2, 219.6), scale: 1.8, high: 13, base: 4.3, radius: 8 },
+  { at: at(52.3, 215.6), scale: 0.95, high: 7.6, base: 3.4, radius: 3.6, gone: true },
+  { at: at(58.4, 219.0), scale: 1.35, high: 10, base: 3.8, radius: 5.4, gone: true },
+  { at: at(44.4, 217.6), scale: 1.35, high: 10, base: 3.9, radius: 5.4, gone: true },
+  { at: at(33.5, 219.6), scale: 1.45, high: 11, base: 4.0, radius: 6.4 },
   { at: at(73.6, 219.4), scale: 1.5, high: 11, base: 4, radius: 6.4 },
 );
 const RENYAN_CROWNS = list(
@@ -9771,7 +9826,7 @@ const crownOf = ({ at: spot, high, base, radius }) => ({ at: spot, y: at(base, h
 
 export const LAWN_PARK = Object.freeze({
   crownView: 58,
-  crowns: Object.freeze([BANYANS, RENYAN_CROWNS, WEST_CROWNS, HOSTEL_CROWNS].map((group) => list(...group.map(crownOf)))),
+  crowns: Object.freeze([BANYANS.filter(({ gone }) => !gone), RENYAN_CROWNS, WEST_CROWNS, HOSTEL_CROWNS].map((group) => list(...group.map(crownOf)))),
   lawns: list(
     { name: "商學北側大草坪", ring: LAWNS.business },
     { name: "丘逢甲東側草坪", ring: LAWNS.eastQiu },
@@ -9797,7 +9852,7 @@ export const LAWN_PARK = Object.freeze({
     ...[...BANYANS, ...HOSTEL_CROWNS].map(banyanOf),
     ...RENYAN_CROWNS.map((spec) => Object.freeze({ ...banyanOf(spec), boxed: true })),
     ...WEST_CROWNS.map(({ at: [x, z], scale }) => tree(x, z, "round", scale, 0.55)),
-    tree(42.2, 232.2, "canopy", 0.6, 0.5, { stake: true, squash: 0.7 }),
+    tree(42.2, 232.2, "spread", 0.3, 0.5, { stake: true, squash: 0.8 }),
     tree(-131.4, 115.4, "round", 1.55, 0.55, { squash: 0.85 }),
     tree(-136.2, 116.6, "round", 1.75, 0.55, { squash: 0.85 }),
     tree(-140.6, 118.8, "round", 1.6, 0.55, { squash: 0.85 }),
@@ -9807,6 +9862,7 @@ export const LAWN_PARK = Object.freeze({
     tree(-121.8, 96.2, "round", 1.9, 0.58, { squash: 0.8 }),
   ),
   treeSkip: list(
+    ...BANYANS.filter(({ gone }) => gone).map((spot) => ({ at: spot.at, radius: 0.5 })),
     ...[[26.9, 222.5], [21.1, 243.8], [24.7, 242.4], [46.2, 252], [-67.6, 259.3], [-101.4, 233.6], [-80.7, 234.3]].map((spot) => ({ at: at(...spot), radius: 1.2 })),
   ),
   treeSeedShifts: list({ from: 33, add: -1 }, { from: 36, add: -1 }, { from: 58, add: 14 }),
@@ -9818,8 +9874,8 @@ export const LAWN_PARK = Object.freeze({
     { rect: Object.freeze([-190, 60, -92, 145]), dim: 0.5 },
   ),
   zones: Object.freeze([
-    { kind: "lawnPave", rect: [20.5, 200.8, 95, 210], only: "paving" },
-    { kind: "lawnPave", rect: [20.5, 200.8, 95, 210], only: "ground" },
+    { kind: "lawnPave", rect: [20.5, 200.8, 95, 213], only: "paving" },
+    { kind: "lawnPave", rect: [20.5, 200.8, 95, 213], only: "ground" },
     { kind: "pathPlain", rect: [20.5, 214, 88.7, 226], only: "paving" },
     { kind: "roseHerring", rect: [20.2, 230, 95, 271.5] },
     { kind: "westHerring", rect: [-112, 243.5, -56, 268] },
@@ -9993,12 +10049,30 @@ function artTone(A, sink, row, period, gain = 1) {
     tone = art * ${f(gain)} * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
 }
 
+function shoreTone(A, sink, row) {
+  const { length, parts, pad, gain } = A.shore;
+  const span = length / parts;
+  return `
+    float seen = clamp( ( vMosaic.y - ${f(sink)} ) / max( vMosaic.z - ${f(sink)}, 0.3 ), 0.004, 0.996 );
+    float part = min( floor( vMosaic.x / ${f(span)} ), ${f(parts - 1)} );
+    vec2 sheet = vec2( ( vMosaic.x - part * ${f(span)} + ${f(pad)} ) / ${f(span + pad * 2)}, ( ${f(A.rows - 1 - row)} - part + seen ) / ${f(A.rows)} );
+    vec2 flow = vec2( vMosaic.x / ${f(span + pad * 2)}, seen / ${f(A.rows)} );
+    vec3 art = textureGrad( wallArt, sheet, dFdx( flow ), dFdy( flow ) ).rgb;
+    vec2 shard = vMosaic.xy / ${f(A.shore.shards.size)};
+    float crisp = 1.0 - smoothstep( 0.3, 0.9, length( fwidth( shard ) ) );
+    float fleck = mosaicHash( floor( shard + 0.35 * mosaicNoise( shard * 0.7 ) ) );
+    art = mix( art * ( 1.0 + ( fleck - 0.5 ) * ${f(A.shore.shards.depth)} * crisp ), ${rgb(A.shore.ground)}, step( ${f(1 - A.shore.shards.pale)}, fleck ) * crisp * ${f(A.shore.shards.mix)} );
+    float blotch = mosaicNoise( vMosaic.xy / ${f(A.shore.shards.blotch)} ) * 0.6 + mosaicNoise( vMosaic.xy / ${f(A.shore.shards.blotch * 0.4)} + 9.0 ) * 0.4;
+    art = mix( art, ${rgb(A.shore.ground)}, ${f(A.shore.shards.wash)} * smoothstep( 0.35, 0.75, blotch ) * smoothstep( 0.12, 0.3, dot( art, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );
+    tone = art * ${f(gain)} * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
+}
+
 const artStyles = (K, sink) =>
   K.art
     ? `
   else if ( style == 8 ) { ${artTone(K.art, sink, 1, K.art.nameLength, K.art.nameplate.gain)} }
   else if ( style == 9 ) { ${artTone(K.art, sink, 0, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)};${K.art.mural.grout ? ` groutTone = ${rgb(K.art.mural.grout.color)}; groutMix = ${f(K.art.mural.grout.mix)};` : ""} }
-  else if ( style == 10 ) { ${artTone(K.art, sink, 2, K.art.shore.length, K.art.shore.gain)}
+  else if ( style == 10 ) { ${shoreTone(K.art, sink, 2)}
     square = ${f(K.art.shore.tiles.share)} * ( 1.0 - smoothstep( ${f(K.art.shore.tiles.below[0])}, ${f(K.art.shore.tiles.below[1])}, dot( art, vec3( 0.2126, 0.7152, 0.0722 ) ) ) ); tileSize = ${f(K.art.shore.tiles.size)}; }`
     : "";
 
@@ -10032,7 +10106,8 @@ function agedTone(A, sink) {
     float fromTop = vMosaic.z - vMosaic.y;
     float jointAt = abs( mod( vMosaic.x + ${f(J.every / 2)}, ${f(J.every)} ) - ${f(J.every / 2)} );
     float joint = ( 1.0 - smoothstep( ${f(J.width * 0.5)}, ${f(J.width)}, jointAt ) ) * ( 1.0 - plain );
-    float jointRun = ( 1.0 - smoothstep( 0.0, ${f(J.runWidth)}, jointAt ) ) * exp( -max( fromTop, 0.0 ) / ${f(J.runReach)} ) * ( 1.0 - plain );
+    joint *= 1.0 - ${f(J.artFade)} * step( 9.5, vMosaic.w );
+    float jointRun = ( 1.0 - smoothstep( 0.0, ${f(J.runWidth)}, jointAt ) ) * exp( -max( fromTop, 0.0 ) / ${f(J.runReach)} ) * ( 1.0 - plain ) * ( 1.0 - ${f(J.artFade)} * step( 9.5, vMosaic.w ) );
     tone *= 1.0 - ${f(J.depth)} * joint - ${f(J.runDepth)} * jointRun * mosaicNoise( vec2( vMosaic.x * 9.0, vMosaic.y * 0.8 ) );
     hwRelief -= joint * ${f(J.relief)};
     float chipNoise = mosaicNoise( vMosaic.xy * ${f(E.scale)} ) * 0.65 + mosaicNoise( vMosaic.xy * ${f(E.scale * 3.7)} + 4.0 ) * 0.35;
@@ -10081,6 +10156,54 @@ export function mosaicColor(look, skin, weather, sink) {
   diffuseColor.rgb *= tone;
 }`;
 }
+import { BufferGeometry, Color, Float32BufferAttribute } from "three";
+import { groundAt } from "./groundHeight.js";
+
+const lengthOf = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+function densified(path, step) {
+  return path.slice(1).reduce((list, to, index) => {
+    const from = path[index];
+    const count = Math.max(1, Math.round(lengthOf(from, to) / step));
+    return [...list, ...Array.from({ length: count }, (_, k) => [from[0] + ((to[0] - from[0]) * (k + 1)) / count, from[1] + ((to[1] - from[1]) * (k + 1)) / count])];
+  }, [path[0]]);
+}
+
+function outwardAt(points, index, side) {
+  const [a, b] = [points[Math.max(0, index - 1)], points[Math.min(points.length - 1, index + 1)]];
+  const length = lengthOf(a, b);
+  return [(side * (b[1] - a[1])) / length, (-side * (b[0] - a[0])) / length];
+}
+
+function sizes(points, taper) {
+  const reach = points.slice(1).reduce((list, point, index) => [...list, list[index] + lengthOf(points[index], point)], [0]);
+  const total = reach.at(-1);
+  return reach.map((at) => {
+    const t = Math.min(1, at / taper[0], (total - at) / taper[1]);
+    return t * t * (3 - 2 * t);
+  });
+}
+
+function skirtRow(point, outward, size, { out, rise, sink, profile }) {
+  const base = Math.max(...profile.map(([away]) => groundAt(point[0] + outward[0] * out * away, point[1] + outward[1] * out * away)));
+  return profile.flatMap(([away, up]) => [point[0] + outward[0] * out * size * away, base - sink + (sink + rise) * size * up, point[1] + outward[1] * out * size * away]);
+}
+
+export function toned(geometry, hex) {
+  const color = new Color(hex).toArray();
+  return geometry.setAttribute("color", new Float32BufferAttribute(Array.from({ length: geometry.attributes.position.count }, () => color).flat(), 3));
+}
+
+export function skirtGeometry(skirt) {
+  const points = densified(skirt.path, skirt.step);
+  const share = sizes(points, skirt.taper);
+  const positions = points.flatMap((point, index) => skirtRow(point, outwardAt(points, index, skirt.side), share[index], skirt));
+  const across = skirt.profile.length;
+  const faces = points.slice(1).flatMap((_, row) => Array.from({ length: across - 1 }, (__, k) => [row * across + k, (row + 1) * across + k, (row + 1) * across + k + 1, row * across + k, (row + 1) * across + k + 1, row * across + k + 1]).flat());
+  const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(positions, 3)).setIndex(faces);
+  geometry.computeVertexNormals();
+  return toned(geometry.toNonIndexed(), skirt.tone);
+}
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GROUND } from "./groundConfig.js";
@@ -10090,6 +10213,7 @@ import { bumpGlsl, WEATHER_PARS, withSurfaceGrime } from "./hillWeather.js";
 import { RAIL_SKIN, VERGE_FLOOR, WALL_SKIN, WALL_WEATHER } from "./meilunshanWeather.js";
 import { withHillFloor } from "./hillFloor.js";
 import { wallArtTexture } from "./wallArt.js";
+import { skirtGeometry, toned } from "./ledgeSkirt.js";
 
 const top = (sample) => Math.max(sample.high, sample.low);
 const foot = (sample, sink) => Math.min(sample.high, sample.low) - sink;
@@ -10226,6 +10350,9 @@ function flatGeometry(edges, span, lift, keep = () => true) {
   return geometry;
 }
 
+const tinted = (material) => Object.assign(material, { vertexColors: true });
+const copingGeometry = (edges, look) => mergeGeometries([toned(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, GROUND.terraceWall.thickness], look.coping), look.colors.white), ...(look.skirts ?? []).map(skirtGeometry)]);
+
 export function buildLedgeWalls(edges, look, rail, textures) {
   const group = new THREE.Group();
   const wall = wallGeometry(edges);
@@ -10233,7 +10360,7 @@ export function buildLedgeWalls(edges, look, rail, textures) {
   const { thickness, fill, fillLift } = GROUND.terraceWall;
   const meshes = [
     new THREE.Mesh(wall, mosaicMaterial(look, textures)),
-    new THREE.Mesh(flatGeometry(edges.filter((edge) => edge.coping !== false), [0, thickness], look.coping), grimed(fixedMaterial(look.colors.white), RAIL_SKIN.coping, textures)),
+    new THREE.Mesh(copingGeometry(edges, look), grimed(tinted(fixedMaterial(0xffffff)), RAIL_SKIN.coping, textures)),
     new THREE.Mesh(flatGeometry(edges, [thickness, fill], fillLift, raised), refixed(withHillFloor(fixedMaterial(look.fillTint, 1), VERGE_FLOOR, textures))),
   ];
   const { posts, bars } = railGeometries(edges, rail, look.coping);
@@ -10580,6 +10707,7 @@ export const LIBRARY_HALL = Object.freeze({
 });
 import { LIBRARY_HALL } from "./libraryHallConfig.js";
 import { libraryEastModels } from "./libraryEastFace.js";
+import { librarySouthModels } from "./librarySouthFace.js";
 
 const C = LIBRARY_HALL.colors;
 const pair = (a, b) => Object.freeze([a, b]);
@@ -10622,7 +10750,78 @@ function westGrounds() {
   ];
 }
 
-export const LIBRARY_HALL_MODELS = list(...westStair(), ...westPorch(), ...westGrounds(), ...libraryEastModels());
+export const LIBRARY_HALL_MODELS = list(...westStair(), ...westPorch(), ...westGrounds(), ...libraryEastModels(), ...librarySouthModels());
+const pair = (a, b) => Object.freeze([a, b]);
+const list = (...items) => Object.freeze(items);
+const f = (spec) => Object.freeze(spec);
+
+export const LIB_SOUTH = f({
+  near: pair(-25, 277.4),
+  span: pair(-26.6, 25.4),
+  face: 0.45,
+  piers: f({ at: list(-26.2, -18.9, -10.7, -2.5, 5.7, 10.3, 17.7, 25.0), width: 0.75, reach: 0.35, top: 14.6 }),
+  base: f({ top: 0.8, out: 0.85 }),
+  slope: f({ y: pair(0.8, 1.4), t: pair(0.82, 0.5), pitch: 1.8, bar: 0.06 }),
+  recess: f({ y: pair(1.4, 1.8), t: 0.5 }),
+  band: f({ y: pair(1.8, 2.2), reach: 0.2 }),
+  brow: f({ y: pair(3.9, 4.02), reach: 0.7 }),
+  slabs: list(pair(7.6, 7.95), pair(11.3, 11.65), pair(14.4, 14.8)),
+  tiers: list(
+    f({ y: pair(2.2, 3.9), rows: 1, pitch: 1.9, tone: "low" }),
+    f({ y: pair(4.02, 7.6), rows: 2, pitch: 1.9, tone: "low" }),
+    f({ y: pair(7.95, 11.3), rows: 2, pitch: 1.9, tone: "high" }),
+    f({ y: pair(11.65, 14.4), rows: 2, pitch: 1.9, tone: "high" }),
+  ),
+  bar: 0.08,
+  tower: f({ span: pair(6.1, 9.95), y: pair(0.25, 14.4), reach: 0.25, cols: 4, rows: 14 }),
+  colors: f({ concrete: 0x8f867b, base: 0x7d7166, slope: 0x8fa39d, bar: 0x8b9190, recess: 0x26292a, brow: 0x9aa0a0, low: 0x2e383d, high: 0x55666f, tower: 0x34393d }),
+});
+import { LIB_SOUTH } from "./librarySouthConfig.js";
+
+const S = LIB_SOUTH;
+const C = S.colors;
+const pair = (a, b) => Object.freeze([a, b]);
+const box = (span, y, out, color) => ({ kind: "panel", near: S.near, span, y, out, color, fixed: true });
+const grid = (span, y, front, spec) => ({ kind: "grid", near: S.near, span, y, out: pair(front - 0.06, front), barColor: C.bar, bar: S.bar, fixed: true, ...spec });
+const flat = ([s0, s1], [y0, y1], [t0, t1], color) => ({ points: [[s0, y0, t0], [s1, y0, t0], [s1, y1, t1], [s0, y1, t1]], color });
+const colsFor = ([s0, s1], pitch) => Math.max(1, Math.round((s1 - s0) / pitch));
+
+const half = S.piers.width / 2;
+const bays = S.piers.at.slice(1).map((at, index) => pair(S.piers.at[index] + half, at - half));
+const isTower = ([s0]) => Math.abs(s0 - S.tower.span[0]) < half;
+
+function slopeGlass(bay) {
+  const { y, t, pitch, bar } = S.slope;
+  const count = colsFor(bay, pitch);
+  const step = (bay[1] - bay[0]) / count;
+  const ribs = Array.from({ length: count - 1 }, (_, index) => bay[0] + step * (index + 1));
+  const lifted = t.map((value) => value + 0.03);
+  return { kind: "quads", near: S.near, span: pair(0, 0), fixed: true, quads: [flat(bay, y, t, C.slope), ...ribs.map((s) => flat([s - bar / 2, s + bar / 2], y, lifted, C.bar))] };
+}
+
+const glassBay = (bay) => [
+  ...S.tiers.map(({ y, rows, pitch, tone }) => grid(bay, y, S.face, { glass: C[tone], cols: colsFor(bay, pitch), rows })),
+  box(bay, S.brow.y, pair(S.face, S.face + S.brow.reach), C.brow),
+  box(bay, S.band.y, pair(0, S.face + S.band.reach), C.concrete),
+  box(bay, S.recess.y, pair(0, S.recess.t), C.recess),
+  slopeGlass(bay),
+  box(bay, pair(0, S.base.top), pair(0, S.base.out), C.base),
+];
+
+const towerBay = () => [
+  box(S.tower.span, pair(0, S.tower.y[0]), pair(0, S.face + S.tower.reach), C.base),
+  grid(S.tower.span, S.tower.y, S.face + S.tower.reach, { glass: C.tower, cols: S.tower.cols, rows: S.tower.rows, bar: S.bar / 2 }),
+];
+
+export function librarySouthModels() {
+  const { at, reach, top } = S.piers;
+  return [
+    box(S.span, pair(S.recess.y[1], top), pair(0, S.face - 0.1), C.recess),
+    ...at.map((s) => box(pair(s - half, s + half), pair(0, top), pair(0, S.face + reach), C.concrete)),
+    ...S.slabs.map((y) => box(S.span, y, pair(0, S.face + 0.12), C.concrete)),
+    ...bays.flatMap((bay) => (isTower(bay) ? towerBay() : glassBay(bay))),
+  ];
+}
 import { CARS, CITY } from "./cityConfig.js";
 import { yawOf } from "./furniturePlacement.js";
 import { hash } from "./planMath.js";
@@ -11121,10 +11320,10 @@ export const MINQUAN_WIDTHS = Object.freeze([widthRule([-144.5, 38.6], [-127.6, 
 
 export const MINQUAN_BARE = Object.freeze([slab(-104, 418, -5, 5), slab(-113, 108, 9, 27), slab(-113, 60, -26, -9), ...SCHOOL_BARE].map((ring) => Object.freeze({ ring })).concat(NORTH_BARE));
 const SEEDS = Object.freeze({
-  high: [[127, 35], [243, 3], [309, 2], [333, 4], [335, -7], [590, -1], [615, -1], [635, -1], [650, 1], [1521, 6], [1529, 13], [1547, -1], [1751, 1], [1770, 4], [1779, -3], [1816, -1], [1836, -73], [1868, -21], [1871, 21], [2087, -188]],
+  high: [[127, 35], [244, 2], [310, 2], [334, 4], [336, -7], [591, -1], [616, -1], [636, -1], [651, 1], [1522, 6], [1530, 13], [1548, -1], [1752, 1], [1771, 4], [1780, -3], [1817, -1], [1837, -73], [1869, -21], [1872, 21], [2088, -188]],
   low: [[115, 12], [1186, 6], [1216, -1], [1384, -2], [1423, -1], [1465, 2], [1468, -2], [1564, 13], [1569, -84]],
 });
-const PICKS = Object.freeze({ high: [[243, -1], [335, 2], [1044, 2]], low: [[716, 2]] });
+const PICKS = Object.freeze({ high: [[336, 2], [1045, 2]], low: [[716, 2]] });
 const shiftsOf = (table) => Object.freeze(table[QUALITY.id === "low" ? "low" : "high"].map(([from, add]) => Object.freeze({ from, add })));
 export const MEILUN_TREE_SEEDS = shiftsOf(SEEDS);
 export const MEILUN_TREE_PICKS = shiftsOf(PICKS);
@@ -11187,11 +11386,13 @@ const NAMEPLATE = Object.freeze({
 });
 
 const area = (color, top, bottom) => Object.freeze({ color, top: Object.freeze(top), bottom: Object.freeze(bottom) });
-const TONES = Object.freeze({ slate: 0x4a525d, mint: 0x9db5ad, blue: 0x8496cc, peach: 0xd6bb9d, rock: 0x87918e, dark: 0x4d5659, white: 0xe6e3dc });
+const TONES = Object.freeze({ slate: 0x4a525d, mint: 0x9db5ad, teal: 0x7d9c98, blue: 0x8496cc, peach: 0xd6bb9d, rock: 0x87918e, dark: 0x4d5659, white: 0xe6e3dc });
 const SHORE = Object.freeze({
   gain: 0.78,
   from: 61.06,
   length: 70.78,
+  parts: 2,
+  pad: 1,
   wallHeight: 2.2,
   ground: 0xdedad1,
   areas: Object.freeze([
@@ -11199,26 +11400,28 @@ const SHORE = Object.freeze({
     area(TONES.slate, [[-12.6, 0.97], [-9.4, 0.96], [-7.23, 0.84], [-1.33, 0.68], [1.33, 0.6], [4.93, 0.47], [9.25, 0.41], [13.0, 0.35], [16.55, 0.18], [21.0, 0]], [[-12.6, -0.1], [21.0, -0.1]]),
     area(TONES.white, [[-13, 0.36], [-9.4, 0.34], [-7, 0.17], [-4.6, 0]], [[-13, -0.1], [-4.6, -0.1]]),
     area(TONES.blue, [[8.0, 0.47], [13.0, 0.53], [16.9, 0.56], [21.0, 0.59], [23.86, 0.57], [26.72, 0.5]], [[8.0, 0.45], [13.0, 0.42], [16.9, 0.4], [21.0, 0.4], [23.86, 0.43], [26.72, 0.49]]),
-    area(TONES.peach, [[22.81, 1.1], [23.56, 0.72], [25.06, 0.64], [27.17, 0.62], [29.27, 1.1], [36, 1.1], [44, 1.1], [52, 1.1], [57, 1.1]], [[22.81, 1.0], [23.56, 0.6], [25.36, 0.3], [28.5, 0.24], [32.3, 0.12], [40, 0.12], [46, 0.6], [52, 0.78], [57, 1.0]]),
+    area(TONES.peach, [[22.81, 1.1], [23.56, 0.72], [25.06, 0.64], [27.17, 0.62], [29.27, 1.1], [36, 1.1], [44, 1.1], [52, 1.1], [56.5, 1.1], [59, 1.1]], [[22.81, 1.0], [23.56, 0.6], [25.36, 0.3], [28.5, 0.24], [32.3, 0.12], [40, 0.12], [46, 0.6], [52, 0.8], [56.5, 0.86], [59, 1.0]]),
     area(TONES.peach, [[23.26, 1.1], [32.28, 1.1]], [[23.26, 0.7], [27.17, 0.56], [32.28, 0.5]]),
     area(TONES.mint, [[25.36, 1.1], [28.67, 1.1]], [[25.36, 0.98], [26.87, 0.72], [28.67, 0.96]]),
     area(TONES.rock, [[31.38, 0.84], [32.88, 1.1], [38.89, 1.1], [40.1, 0.86]], [[31.38, 0.8], [32.58, 0.6], [34.68, 0.48], [37.09, 0.4], [40.1, 0.8]]),
-    area(TONES.white, [[27.17, 0.3], [30.17, 0.42], [33.78, 0.46], [38.29, 0.36], [42, 0.42], [47, 0.66], [52, 0.8], [57, 1.1], [61, 1.1]], [[27.17, 0.28], [30.17, 0.16], [33.78, 0.14], [38.29, 0.06], [42, 0.12], [47, 0.42], [52, 0.44], [57, 0.46], [61, 0.46]]),
+    area(TONES.white, [[27.17, 0.3], [30.17, 0.42], [33.78, 0.46], [38.29, 0.36], [42, 0.42], [47, 0.66], [52, 0.8], [57, 1.1], [61, 1.1]], [[27.17, 0.28], [30.17, 0.16], [33.78, 0.14], [38.29, 0.06], [42, 0.12], [47, 0.36], [52, 0.42], [57, 0.52], [61, 0.58]]),
     area(TONES.dark, [[35.29, 0.9], [38.29, 0.98], [41.9, 0.78], [45.8, 0.74], [49, 0.62]], [[35.29, 0.88], [38.29, 0.72], [41.9, 0.6], [45.8, 0.64], [49, 0.6]]),
-    area(TONES.dark, [[40.5, 0.1], [44, 0.3], [48, 0.43], [53, 0.46], [61, 0.47]], [[40.5, 0.06], [44, 0.1], [48, 0.28], [53, 0.3], [61, 0.3]]),
-    area(TONES.mint, [[43, 0.1], [48, 0.28], [53, 0.3], [61, 0.3]], [[43, 0], [48, 0.1], [53, 0.1], [61, 0.1]]),
+    area(TONES.slate, [[45, 0.04], [50.5, 0.17], [56, 0.1], [58.5, -0.05]], [[45, -0.1], [58.5, -0.1]]),
+    area(TONES.dark, [[40.5, 0.1], [44, 0.3], [48, 0.4], [50.5, 0.43], [56, 0.56], [61.1, 0.63]], [[40.5, 0.06], [44, 0.1], [48, 0.2], [50.5, 0.22], [56, 0.33], [61.1, 0.42]]),
+    area(TONES.teal, [[48.5, 0.2], [50.5, 0.23], [56, 0.34], [61.1, 0.43]], [[48.5, 0.19], [50.5, 0.16], [56, 0.09], [58.5, -0.05], [61.1, -0.1]]),
   ]),
   chips: Object.freeze({ count: 5200, size: pair(0.008, 0.022), shades: Object.freeze([0xf4f2ec, 0x9a9c98, 0xc8c2b4, 0x6f7678]), alpha: 0.42 }),
   gulls: Object.freeze({
-    ink: Object.freeze({ color: 0x4a4b49, width: 0.018 }),
+    ink: Object.freeze({ color: 0x5a5b58, alpha: 0.85, width: 0.018, rise: 0.42 }),
     birds: Object.freeze([Object.freeze({ at: pair(21.3, 0.72), span: 1.6, tilt: -0.1 }), Object.freeze({ at: pair(23.1, 0.74), span: 1.25, tilt: 0.08 })]),
   }),
+  shards: Object.freeze({ size: 0.028, depth: 0.22, pale: 0.24, mix: 0.6, blotch: 0.05, wash: 0.3 }),
   tiles: Object.freeze({ size: 0.055, share: 0.8, below: pair(0.12, 0.2) }),
 });
 
 export const WALL_ART = Object.freeze({
-  pixels: Object.freeze({ high: Object.freeze([4096, 1536]), low: Object.freeze([2048, 768]) }),
-  rows: 3,
+  pixels: Object.freeze({ high: Object.freeze([4096, 2048]), low: Object.freeze([2048, 1024]) }),
+  rows: 4,
   shore: SHORE,
   anisotropy: 8,
   seed: 140,
@@ -11227,12 +11430,29 @@ export const WALL_ART = Object.freeze({
   nameLength: 6.2,
   grain: 0.5,
 });
+const pair = (a, b) => Object.freeze([a, b]);
+const row = (value, ink, share = 1) => Object.freeze({ value, ink, share });
+const INK = Object.freeze({ navy: 0x1f3f86, red: 0xb8322f, white: 0xe9e8e2, yellow: 0xf0d35a, sky: 0x5b86c4, cream: 0xe6e2d2, orange: 0xc9793a });
+
+const LINE = Object.freeze({ from: pair(-35.5, 164.8), to: pair(-45, 173.4), facing: pair(-0.76, -0.65) });
+const spot = (share) => pair(LINE.from[0] + (LINE.to[0] - LINE.from[0]) * share, LINE.from[1] + (LINE.to[1] - LINE.from[1]) * share);
+const board = (id, share, size, bottom, look) => Object.freeze({ id, at: spot(share), facing: LINE.facing, size: pair(...size), bottom, posts: 2, ...look });
+
+export const CURVE_BOARDS = Object.freeze([
+  board("curveA", 0.0, [3.0, 1.6], 1.2, { ground: INK.orange, frame: INK.cream, rows: Object.freeze([row("平安順行", INK.cream)]) }),
+  board("curveB", 0.26, [3.8, 3.1], 0.9, { ground: INK.sky, frame: INK.white, rows: Object.freeze([row("山腳下好宅", INK.white, 1.1), row("二房・三房・車位", INK.yellow, 0.8), row("歡迎預約看屋", INK.white, 0.7)]) }),
+  board("curveC", 0.58, [3.8, 2.9], 0.9, { ground: INK.white, frame: INK.sky, panel: Object.freeze({ color: INK.sky, from: 0.68 }), rows: Object.freeze([row("日日水電行", INK.navy, 1.1), row("修繕・安裝・估價", INK.red, 0.8), row("隨叫隨到", INK.white, 0.8)]) }),
+  board("curveD", 0.92, [4.0, 2.9], 0.9, { ground: INK.white, frame: INK.navy, rows: Object.freeze([row("溪畔農地 便宜賣", INK.navy, 1), row("地主自售", INK.red, 1), row("意者請洽", INK.navy, 0.7)]) }),
+  board("curveE", 0.94, [3.9, 2.1], 4.1, { ground: INK.yellow, frame: INK.white, rows: Object.freeze([row("後山早餐坊", INK.red, 1.1), row("前方三百公尺", INK.navy, 0.8)]) }),
+  Object.freeze({ id: "bendNotice", at: pair(-9.3, 55.4), facing: pair(-0.65, -0.76), size: pair(1.5, 1.05), bottom: 0.9, posts: 2, ground: INK.white, frame: INK.cream, rows: Object.freeze([row("園區步道整理中", INK.navy), row("請小心慢行", INK.navy, 0.8)]) }),
+]);
 import { QUALITY } from "../quality.js";
 import { BANYAN_ISLAND, C28_YARD, MEILUNSHAN_GROUND, NORTH_BEND_EDGE, NORTH_CURVE_EDGE, START_SLOPE, STATUE, WEDGE_EDGE, XINXING_SOUTH } from "./meilunshanLook.js";
 import { SHRINE } from "./meilunshanShrine.js";
 import { SHRINE_GROVES, SHRINE_ROWS, SHRINE_SHADE, SHRINE_TREES, SHRINE_ZONE } from "./meilunshanShrineWoods.js";
 import { ROADSIDE, XINXING_DITCH } from "./meilunshanRoadside.js";
 import { ROW_POT_ROWS } from "./meilunshanRow.js";
+import { BEND_TREE_SKIP, NEAR_CLEARINGS, NEAR_TREES } from "./meilunshanNearTrees.js";
 import { HILL_LITTER, HILL_THICKET, HILL_WILD_SHRUBS } from "./hillThicketConfig.js";
 
 const range = (low, high) => Object.freeze([low, high]);
@@ -11289,10 +11509,11 @@ const STATUE_BACK = ring([59.8, 67.9], [66.9, 63.1], [71.8, 59.6], [72.4, 55.8],
 
 const ISLAND_EDGE = ring(...BANYAN_ISLAND.base);
 const ISLAND_ROWS = Object.freeze([
-  Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 1.8, lift: 0, spacing: 0.8, scale: range(0.5, 0.75), mix: Object.freeze({ fern: 2, shrub: 1 }), herbScale: range(0.6, 1.0) }),
-  Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 4.5, lift: 0, spacing: 2.2, scale: range(1.6, 2.4) }),
+  Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 1.2, lift: 0, spacing: 1.6, scale: range(0.35, 0.5), mix: Object.freeze({ fern: 1 }), herbScale: range(0.4, 0.7) }),
 ]);
-const HILL_ISLAND_TREES = Object.freeze([[-9.3, 39.9, 0.95, 0.4], [-9.0, 42.6, 1.15, 2.1], [-3.2, 38.6, 0.7, 4.0], [-2.4, 45.6, 0.65, 5.2]].map(([x, z, scale, yaw]) => Object.freeze({ at: Object.freeze([x, z]), kit: "canopy", scale, yaw })));
+const HILL_ISLAND_TREES = Object.freeze([[-9.3, 39.9, 0.95, 0.4], [-9.0, 42.6, 1.15, 2.1], [-3.2, 38.6, 0.7, 4.0], [-2.4, 45.6, 0.65, 5.2]].map(([x, z, scale, yaw]) => Object.freeze({ at: Object.freeze([x, z]), kit: "spread", scale, yaw })));
+const ONEWAY_WOODS = Object.freeze([[100.2, 90.2, "round", 1.05, 0.6], [103.0, 94.6, "canopy", 1.0, 2.4], [106.9, 97.4, "round", 1.15, 4.1], [109.3, 102.6, "tall", 0.95, 1.2], [113.4, 105.3, "canopy", 1.1, 5.0], [115.6, 110.8, "round", 1.1, 3.3], [120.1, 113.4, "tall", 1.0, 0.2]].map(([x, z, kit, scale, yaw]) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw })));
+const ONEWAY_ROWS = Object.freeze([[0, 1.1, range(0.9, 1.3)], [1.6, 1.5, range(1.5, 2.2)]].map(([offset, spacing, scale]) => Object.freeze({ line: ring([100.4, 87.2], [119.8, 110.1]), side: 1, offset, lift: 0, spacing, scale })));
 const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), ...HILL_ISLAND_TREES]);
 
 const ZONES = Object.freeze([
@@ -11318,15 +11539,15 @@ const BEND_HUG = Object.freeze([0, 1, 2].map((index) => Object.freeze({ from: NO
 const LOWER_LANE = ring([-86.1, 92.5], [-64.9, 130]);
 const openLine = (from, to, trees) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), along: range(0, 1), trees, shrubs: 0, shrubScale: 1 });
 const C13_SIGHT = Object.freeze({ from: Object.freeze([-75.1, 112]), to: SHRINE.paifang, along: range(0.05, 0.85), trees: 6, crowns: 7, shrubs: 0, shrubScale: 1 });
-const C18_HORSE_SIGHT = Object.freeze({ from: Object.freeze([-73.6, 77.3]), to: Object.freeze([-76.5, 66.7]), along: range(0.1, 0.95), trees: 2.5, shrubs: 3, shrubScale: 0.3 });
+const C18_HORSE_SIGHT = Object.freeze({ from: Object.freeze([-73.6, 77.3]), to: Object.freeze([-77.3, 65.8]), along: range(0.1, 0.95), trees: 2.5, shrubs: 3, shrubScale: 0.3 });
 const C13_SKIP_STEPS = Object.freeze([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]);
 const C13_SKIP_RADIUS = 5;
 const sightPoint = (t) => Object.freeze(C13_SIGHT.from.map((value, index) => value + (C13_SIGHT.to[index] - value) * t));
-export const C13_TREE_SKIP = Object.freeze(C13_SKIP_STEPS.map((t) => Object.freeze({ at: sightPoint(t), radius: C13_SKIP_RADIUS })));
+export const C13_TREE_SKIP = Object.freeze([...C13_SKIP_STEPS.map((t) => Object.freeze({ at: sightPoint(t), radius: C13_SKIP_RADIUS })), BEND_TREE_SKIP]);
 const WALL_CLEAR = Object.freeze([1, 2, 3].map((index) => openLine(WEDGE_EDGE[index], WEDGE_EDGE[index + 1], 3.6)));
 const LANE_SKY = Object.freeze({ line: ring([-14, 84], [-17, 72], [-18, 61], [-17, 48], [-16, 28], [-15.6, 14], [-12, -30], [-11, -36], [-7, -58]), trees: 5.6, crowns: 6 });
 const LANE_SKY_LINES = Object.freeze(LANE_SKY.line.slice(1).map((to, index) => Object.freeze({ ...openLine(LANE_SKY.line[index], to, LANE_SKY.trees), crowns: LANE_SKY.crowns })));
-const OPEN_LINES = Object.freeze([...LANE_SKY_LINES, openLine([-88, 89], [-62, 135], 7), openLine([-58.1, 163.3], [-68.8, 156.9], 10.5), openLine([-68.8, 156.9], [-89.4, 128.8], 10.5), C13_SIGHT, C18_HORSE_SIGHT, openLine([-66, 42], [-86, 57], 3.4)]);
+const OPEN_LINES = Object.freeze([...LANE_SKY_LINES, Object.freeze({ ...openLine([-88, 89], [-62, 135], 7), crowns: 8 }), openLine([-58.1, 163.3], [-68.8, 156.9], 10.5), openLine([-68.8, 156.9], [-89.4, 128.8], 10.5), C13_SIGHT, C18_HORSE_SIGHT, openLine([-66, 42], [-86, 57], 3.4)]);
 const BRICK_BEDS = ROADSIDE.runs.filter((run) => run.kind === "brickBed");
 const HEDGE_ROWS = Object.freeze([
   Object.freeze({ line: LOWER_LANE, side: -1, offset: 3.8, lift: 0, spacing: 0.9, scale: range(0.5, 0.7) }),
@@ -11387,12 +11608,13 @@ export const FOREST = Object.freeze({
     Object.freeze({ at: Object.freeze([-67.8, 71.4]), radius: 3.6 }),
     Object.freeze({ at: Object.freeze([-10.4, 21.3]), radius: 2.4 }),
     ...CAMERA_CLEARINGS,
+    ...NEAR_CLEARINGS,
   ]),
   bare: Object.freeze([XINXING_SOUTH.ring]),
   groves: Object.freeze([ROW_BACK, STATUE_BACK, ...SHRINE_GROVES]),
   shade: SHRINE_SHADE,
-  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...SHRINE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
-  specimens: Object.freeze([...ISLAND_TREES, ...EAST_TREES, ...WALL_TREES, ...SHRINE_TREES]),
+  rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...ONEWAY_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...SHRINE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
+  specimens: Object.freeze([...ISLAND_TREES, ...ONEWAY_WOODS, ...EAST_TREES, ...WALL_TREES, ...SHRINE_TREES, ...NEAR_TREES]),
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.75, 1.1), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,
@@ -11421,7 +11643,7 @@ export const FOREST = Object.freeze({
 
 const HILL_IMPOSTOR_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, strength: 0.85 });
 
-export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 12, shrubMesh: 9, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6, bark: HILL_IMPOSTOR_BARK }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
+export const HILL_PLANT_MESH = Object.freeze({ high: Object.freeze({ treeMesh: 12, shrubMesh: 9, fade: 0.8, impostorSoft: Object.freeze({ reach: 2, normalLod: 2.5, from: 0.25, to: 0.6, bark: HILL_IMPOSTOR_BARK, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }), low: Object.freeze({ impostorSoft: Object.freeze({ reach: 2.5, normalLod: 2.5, from: 0.25, to: 0.6, detail: Object.freeze({ scale: 0.9, depth: 0.45, edge: 0.55 }) }) }) });
 
 const cell = (u0, v0, u1, v1) => Object.freeze([u0, v0, u1, v1]);
 export const FLOWER_SPRAY = Object.freeze({
@@ -11459,6 +11681,7 @@ const WEDGE_TIP = Object.freeze({
   arc: line([93.96, 51.85], [94.65, 52.01], [95.23, 52.41], [95.62, 53.01], [95.75, 53.7], [95.62, 54.39], [95.23, 54.99], [94.71, 55.36]),
   ends: Object.freeze([Object.freeze({ at: point(95.75, 53.7), flat: 4, reach: 12, rise: 1.5, inset: 0.45 })]),
 });
+const TIP_SKIRT = Object.freeze({ path: line([92.0, 51.76], ...WEDGE_TIP.arc, [93.4, 55.99]), side: 1, step: 0.5, taper: point(2.4, 3.2), out: 0.45, rise: 0.24, tone: 0x9f9c93, sink: 0.25, profile: Object.freeze([point(0, 1), point(0.18, 0.86), point(0.45, 0.62), point(0.78, 0.5), point(1, 0)]) });
 const TIP_BARE = Object.freeze([0, 1, 2, 3, 4]);
 const MURAL_FROM = point(39.5, 90.83);
 const XINXING_SMOOTH = Object.freeze({ window: 10, from: 60, ramp: 8 });
@@ -11543,6 +11766,7 @@ export const MOSAIC_WALL = Object.freeze({
   tiles: Object.freeze({ broken: 0.045, square: 0.1 }),
   grout: 0.012,
   coping: 0.12,
+  skirts: Object.freeze([TIP_SKIRT]),
   colors: Object.freeze({
     white: 0xdedbd2,
     ink: 0x2a2b2d,
@@ -11685,6 +11909,7 @@ export const HOUSE_PLINTH = Object.freeze({ white_planks_clean: Object.freeze({ 
 export const HILL_NIGHT =Object.freeze({ sunIntensity: 0.6, environment: 0.06, sunColor: 0x9db0d8 });
 import { ROADSIDE } from "./meilunshanRoadside.js";
 const point = (x, z) => Object.freeze([x, z]);
+const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 
 const HILL_ROAD = line([111.8, 54.5], [94.8, 47.7], [75.2, 50], [13.4, 97.5], [4.6, 98], [-2.9, 93.7], [-7.3, 89.5], [-11.7, 81.5], [-16.5, 72], [-18.3, 61.3], [-16.8, 47.6], [-16, 27.9], [-11.8, -29.7], [-11.1, -35.6], [-6.8, -58.2], [-1.7, -66.3], [1, -73.8], [9.3, -111.5], [14.9, -142.9], [14, -162.4]);
@@ -11705,29 +11930,41 @@ const LOT_STALLS = Object.freeze({
   ]),
 });
 
-const ONEWAY_ARROW = Object.freeze({ text: "↑", at: point(93.9, 72.3), toward: point(0.6465, 0.763), across: 1.75, length: 3.2, width: 0.9 });
+const ONEWAY_ARROW = Object.freeze([line([101.48, 82.52], [104.32, 85.88]), line([103.55, 85.62], [104.58, 86.19]), line([104.19, 85.08], [104.58, 86.19])].map((path) => Object.freeze({ path, width: 0.2, worn: list(), road: point(95, 72), floor: 0.04 })));
 
 export const ROAD_MARKS = Object.freeze({
   stalls: LOT_STALLS,
   white: 0xe8e6df,
   yellow: 0xd9a628,
   step: 4,
+  piece: 1,
   lane: Object.freeze({ width: 0.1, inset: 0.3, along: HILL_ROAD, reach: 3 }),
   street: Object.freeze({ edge: Object.freeze({ width: 0.12, inset: 0.25 }), centre: Object.freeze({ width: 0.1, gap: 0.12 }) }),
   grid: Object.freeze({ width: 0.12, spacing: 1.6 }),
   grids: Object.freeze([
-    Object.freeze({ road: point(87.7, 65.1), length: 15, width: 6 }),
     Object.freeze({ road: point(-45.5, 161.1), length: 11, width: 6 }),
   ]),
-  words: Object.freeze([Object.freeze({ text: "慢", at: point(101.6, 81.7), toward: point(0.6465, 0.763), across: 1.75, length: 1.5, width: 1.5 }), ONEWAY_ARROW]),
-  hatch: Object.freeze({ width: 0.42, spacing: 1.05, outline: 0.15 }),
-  hatches: Object.freeze([Object.freeze({ ring: line([90.3, 68.2], [103.2, 83.4], [109.8, 85.7], [105.55, 79.7], [100.9, 70.3], [101.0, 64.2], [96.4, 65.1], [92.0, 66.0]), across: point(0.966, 0.259), road: point(95, 72), floor: 0.04 })]),
-  quiet: Object.freeze([line([87.1, 68.2], [90.9, 65.0], [112.9, 91.0], [109.1, 94.2])]),
+  words: Object.freeze([Object.freeze({ text: "慢", at: point(95.33, 74.1), toward: point(0.6465, 0.763), across: 1.0, length: 1.9, width: 1.4 })]),
+  yellowBox: Object.freeze({ width: 0.12, spacing: 1.9, outline: 0.17 }),
+  yellowBoxes: list({ ring: line([88.3, 69.2], [98.0, 63.5], [95.0, 57.1], [84.9, 62.7]), across: list(point(0.932, 0.362), point(0.362, -0.932)), road: point(91, 63.6), floor: 0.04 }),
+  hatch: Object.freeze({ width: 0.21, spacing: 0.57, outline: 0.15 }),
+  hatches: list({
+    ring: line([95.35, 72.2], [95.9, 72.95], [104.6, 83.2], [109.8, 85.7], [105.55, 79.7], [101.0, 70.3], [101.0, 65.3], [98.9, 66.7], [97.4, 67.85], [96.2, 69.2], [95.45, 70.4], [95.2, 71.4]),
+    edges: Object.freeze([0, 1, 6, 7, 8, 9, 10, 11]),
+    across: point(0.146, -0.989),
+    road: point(95, 72),
+    floor: 0.04,
+  }),
+  lineFree: Object.freeze([line([91.6, 65.7], [93.15, 64.4], [111.2, 85.8], [109.7, 87.1]), line([73.4, 69.4], [86.0, 61.1], [104.2, 53.2], [104.9, 54.8], [86.7, 62.9], [74.2, 70.9]), line([89, 49.2], [95.2, 48.4], [107, 53.0], [104, 53.2], [98, 53.8], [94, 51.9], [89, 51.7])]),
+  strokes: list(...ONEWAY_ARROW, { path: line([74.07, 69.9], [82.2, 63.5], [95.3, 56.55], [97.6, 55.65], [99.6, 54.95]), width: 0.12, worn: list(), road: point(91, 63.6), floor: 0.075 }, { path: line([89, 50.42], [91.6, 50.2], [93.8, 50.3], [95.2, 50.65], [96.2, 51.35], [96.9, 52.3], [97.15, 53.3]), width: 0.17, worn: list(point(5.6, 5.85), point(8.6, 8.7)), road: point(94.8, 48.5), floor: 0.062 }),
+  quiet: Object.freeze([line([87.1, 68.2], [90.9, 65.0], [112.9, 91.0], [109.1, 94.2]), line([84.2, 62.0], [94.6, 57.4], [108.5, 51.5], [111.5, 58.5], [98.0, 63.5], [88.3, 69.2])]),
   word: Object.freeze({ font: '"PingFang TC", "Heiti TC", "Noto Sans CJK TC", sans-serif', ink: 0xe8e6df, alphaTest: 0.4, lift: 0.014 }),
 });
 
 const junction = (x, z, radius) => Object.freeze({ at: point(x, z), radius });
 export const ROAD_JUNCTIONS = Object.freeze([junction(87.7, 65.1, 10), junction(111.8, 54.5, 10), junction(-27.8, 147.7, 10), junction(-58.1, 163.3, 10), junction(7.3, -180.8, 5), junction(-1.7, -66.3, 5), junction(-11.8, -29.7, 5), junction(-91.2, 83.5, 5), junction(-16.8, 47.6, 5), junction(-11.7, 81.5, 5), junction(-98.9, -44.6, 5), junction(-92.9, -88.9, 5), junction(14.0, -162.4, 5), junction(13.3, -175.6, 5)]);
+
+export const ROAD_CALM = Object.freeze([junction(98.5, 74, 9), junction(104, 81.5, 9), junction(97.5, 56, 9)]);
 
 export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 40, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008, auto: Object.freeze({ touch: 0.5, apart: 6, radius: 5, shape: Object.freeze({ sides: 16, rings: Object.freeze([0.5, 1]) }) }) });
 
@@ -11758,6 +11995,23 @@ export const VERGE = Object.freeze({
   area: line([112, 50], [50, 86], [-28, 144], [-60, 160], [-125, 90], [-125, -175], [40, -200], [120, -30]),
   skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(101, 52.5), radius: 7.5 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 }), Object.freeze({ at: point(-82, 98), radius: 14 }), Object.freeze({ at: point(-70, 118), radius: 18 })]),
 });
+const tree = (x, z, kit, scale, yaw) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw });
+
+const HAND_TREE = Object.freeze({ ...tree(82.4, 53.0, "canopy", 1.25, 0.9), dim: 0.75 });
+
+const LANE_TREES = Object.freeze([
+  Object.freeze({ ...tree(-22.8, 26.3, "spread", 1.45, 2.1), dim: 0.7 }),
+  Object.freeze({ ...tree(-25.0, 36.7, "spread", 1.5, 4.4), dim: 0.7 }),
+  tree(-6.8, 9.2, "tall", 1.25, 0.6),
+  tree(-5.0, 12.4, "tall", 1.1, 3.4),
+]);
+
+const RIVER_TREE = tree(-74.3, 161.2, "spread", 1.4, 1.3);
+
+export const NEAR_TREES = Object.freeze([HAND_TREE, ...LANE_TREES, RIVER_TREE]);
+export const BEND_TREE_SKIP = Object.freeze({ at: Object.freeze([-14.6, 56.4]), radius: 1 });
+const BEND_VIEW = Object.freeze({ at: Object.freeze([-12.6, 57.4]), radius: 3.8 });
+export const NEAR_CLEARINGS = Object.freeze([...LANE_TREES.map(({ at }) => Object.freeze({ at, radius: 3 })), BEND_VIEW]);
 import { QUALITY } from "../quality.js";
 import { HILL_LOT } from "./meilunshanLook.js";
 
@@ -11796,7 +12050,7 @@ export const ROADSIDE = Object.freeze({
   kinds: Object.freeze({
     planter: Object.freeze({ shape: "box", width: 0.7, height: 0.55, color: PLANTER_BODY, roughness: 0.9, soil: 0x3b2f22, trim: PLANTER_TRIM, segment: Object.freeze({ step: 0.45, on: 4, off: 2 }) }),
     brickBed: Object.freeze({ shape: "box", width: 0.9, height: 0.45, color: 0x9b4e3c, roughness: 0.9, soil: 0x3b2f22 }),
-    rubbleWall: Object.freeze({ shape: "box", width: 0.5, height: 0.55, color: 0x66655f, roughness: 0.92, skin: "rubble" }),
+    rubbleWall: Object.freeze({ shape: "box", width: 0.5, height: 0.45, color: 0x5f564a, roughness: 0.92, skin: "rubble" }),
     ditchBank: Object.freeze({ shape: "box", width: 0.4, height: 0.6, color: 0x6f6c63, roughness: 0.95, skin: "stone" }),
     parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0x8f8b80, roughness: 0.85, ...(QUALITY.id === "high" ? { skin: "parapet" } : {}) }),
     curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
@@ -11833,7 +12087,9 @@ const SHRINE_LOT_POLE_FREE = Object.freeze([-92, 92, -50, 138]);
 const UPPER_LANE_POLE_FREE = Object.freeze([Object.freeze([-30, 58, 4, 102]), Object.freeze([-25, -42, -2, 27])]);
 export const HILL_POLE_FREE = Object.freeze([Object.freeze([-25, 25, -5, 60]), Object.freeze([0, 88, 16, 99]), Object.freeze([51, 89, 59, 98]), Object.freeze([38, 67, 48, 77]), Object.freeze([-60, -185, 40, -40]), Object.freeze([-90, -95, -40, -20]), Object.freeze([-117, 51, -86.4, 82.6]), SHRINE_LOT_POLE_FREE, ...UPPER_LANE_POLE_FREE]);
 
-export const NARROW_LANES = Object.freeze([Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);
+export const NARROW_LANES = Object.freeze([
+  Object.freeze({ start: point(87.7, 65.1), next: point(109.9, 91.3), oneway: true, lanes: 2, laneShift: Object.freeze({ car: 1.0, bike: 1.6 }) }),
+  Object.freeze({ start: point(-92.9, -88.9), next: point(-79.9, -88.5), width: 3.6 }), Object.freeze({ start: point(-98.9, -44.6), next: point(-93.3, -78.7), width: 3.6 })]);
 import { FIN_WALL, GLASS_FRONT, WRECK_JUNK, YARD_FRONT } from "./meilunshanRowFronts.js";
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
@@ -11951,8 +12207,18 @@ export const YARD_FRONT = list(
   ...LAUNDRY.map(([u, wide, tall, color]) => block("paint", [wide, tall, 0.05], [u, 2.03 - tall / 2, -0.8], color)),
 );
 
-const plank = (u, v, size, color) => ({ at: Object.freeze([u, v]), size: Object.freeze(size), color, skin: "plank" });
-export const WRECK_JUNK = list(plank(0.2, 0.15, [1.9, 0.08, 0.14], 0x9a8f80), plank(0.55, 0.3, [0.14, 0.1, 2.1], 0x6f5a48), plank(0.75, 0.55, [1.5, 0.12, 0.2], 0xb9b4a6), plank(0.35, 0.7, [0.18, 0.16, 1.7], 0x7a3038), plank(0.6, 0.12, [1.1, 0.5, 0.06], 0xd5d6d2));
+const plank = (u, v, size, color, tilt) => ({ at: Object.freeze([u, v]), size: Object.freeze(size), color, skin: "plank", ...(tilt === undefined ? {} : { tilt }) });
+const WRECK_POLES = [
+  plank(0.7, 0.1, [0.05, 1.0, 0.06], 0xcfcabb, 1.0),
+  plank(0.8, 0.05, [0.06, 1.2, 0.05], 0x8c3a3a, -1.1),
+  plank(0.87, 0.12, [0.05, 0.9, 0.07], 0xd8d4c8, 1.2),
+  plank(0.95, 0.06, [0.05, 1.1, 0.05], 0x77685a, -0.8),
+  plank(1.0, 0.1, [0.06, 0.8, 0.05], 0x8c3a3a, 0.9),
+  plank(0.78, 0.16, [0.7, 0.4, 0.04], 0xdad9d2, 1.15),
+  plank(0.93, 0.18, [0.55, 0.35, 0.04], 0xb9c2c4, -1.0),
+  plank(0.85, 0.02, [1.0, 0.05, 0.08], 0xb9b4a6, 0.2),
+];
+export const WRECK_JUNK = list(plank(0.2, 0.15, [1.9, 0.08, 0.14], 0x9a8f80), plank(0.55, 0.3, [0.14, 0.1, 2.1], 0x6f5a48), plank(0.75, 0.55, [1.5, 0.12, 0.2], 0xb9b4a6), plank(0.35, 0.7, [0.18, 0.16, 1.7], 0x7a3038), plank(0.6, 0.12, [1.1, 0.5, 0.06], 0xd5d6d2), ...WRECK_POLES);
 import { LOT_SLAB, OLD_LOT_SLAB, PLAZA_SLAB } from "./meilunshanWeather.js";
 
 const point = (x, z) => Object.freeze([x, z]);
@@ -12014,7 +12280,7 @@ export const SHRINE_ZONE = Object.freeze({ name: "shrineEdge", ring: ring([-79, 
 
 const tree = (x, z, kit, scale, yaw = 0) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw });
 export const SHRINE_TREES = Object.freeze([
-  Object.freeze({ ...tree(-83, 74.2, "spread", 0.95, 0.4), dim: 0.42, squash: 0.82 }),
+  Object.freeze({ ...tree(-83, 74.2, "hill_pine", 1.05, 0.4), dim: 0.6, squash: 0.82 }),
   tree(-86.6, 76.2, "tall", 0.42, 1.1),
   Object.freeze({ ...tree(-72.4, 63.6, "canopy", 1.45, 2.0), dim: 0.45 }),
   tree(-68.6, 66.4, "round", 1.35, 0.6),
@@ -12050,7 +12316,7 @@ export const SHRINE_LEAF_WALLS = Object.freeze([
   wall(ring([-60.4, 69.8], [-57.6, 76.4], [-56.9, 83.6], [-58.9, 95.0], [-51.8, 107.2], [-57.6, 121.6]), "woodsDeep", 8.0, 2.4, LOT_SIDE),
   wall(ring([-78.6, 48.0], [-73.6, 44.1], [-67.0, 38.9]), "woodsEdge", 3.0, 1.4, PATH_SIDE),
   wall(ring([-85.0, 78.9], [-87.6, 84.0], [-82.1, 92.4]), "laneHedge", 0.35, 0.7, LANE_SIDE, 0.4),
-  wall(LANE_WEST, "laneHedge", 0.75, 0.9, LANE_SIDE),
+  wall(LANE_WEST, "laneIxora", 0.75, 0.9, LANE_SIDE),
   wall(HILL_LOT.hedge, "lotHedge", 0.75, 0.9, Object.freeze([-1, 0])),
   wall(ring([74.77, 81.31], [74.5, 79.93], [76.56, 78.22], [79.11, 76.78], [81.22, 75.15], [83.33, 74.96]), "vineMound", 2.6, 1.1, ROAD_NORTH),
   wall(ring([75.55, 82.0], [75.61, 80.16], [78.11, 78.16], [81.11, 76.42], [83.65, 76.18]), "vineMound", 2.8, 1.4, ROAD_NORTH, 2.0),
@@ -12058,7 +12324,7 @@ export const SHRINE_LEAF_WALLS = Object.freeze([
   wall(ring([74.55, 81.22], [77.36, 84.51]), "vineMound", 5.2, 1.4, LAND_WEST),
   wall(ring([83.77, 75.15], [85.91, 78.88]), "vineMound", 5.6, 1.4, LAND_EAST),
   wall(ring([75.22, 81.26], [75.83, 79.54], [77.94, 77.91], [80.0, 77.15]), "vineThatch", 1.9, 0.9, ROAD_NORTH, 4.9),
-  wall(ring([-42.55, 166.55], [-59.2, 169.4]), "riverEdge", 3.6, 1.6, SOUTH_SIDE),
+  wall(ring([-53.5, 168.4], [-59.2, 169.4]), "riverEdge", 3.6, 1.6, SOUTH_SIDE),
   wall(ring([-59.2, 169.4], [-73.03, 161.44], [-83.5, 147.97], [-94.47, 132.37], [-124.2, 97.4]), "riverEdge", 3.6, 1.6, RIVER_SIDE),
   wall(ring([-61.5, 172.2], [-74.8, 163.34], [-85.6, 149.5], [-96.6, 133.86], [-126.2, 98.8]), "riverDeep", 9.0, 3.0, RIVER_SIDE),
   wall(ring([-61.33, 155.45], [-65.12, 153.44], [-74.43, 141.31], [-85.27, 125.9]), "laneHedge", 0.6, 0.9, BANK_SIDE, 0.4),
@@ -12088,6 +12354,7 @@ export const SHRINE_SHADE = Object.freeze([
 ]);
 import { ROW_HOUSES } from "./meilunshanRow.js";
 import { PATH_LAMPS } from "./hillLampConfig.js";
+import { CURVE_BOARDS } from "./meilunshanBoards.js";
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const text = (value, ink, share = 1) => Object.freeze({ value, ink, share });
@@ -12133,7 +12400,7 @@ export const SIGN_FACES = Object.freeze({
 });
 
 export const HILL_SIGNS = list(
-  { id: "accident", at: point(95.7, 56.5), facing: point(0.8, 0.6), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
+  { id: "accident", at: point(92.7, 56.95), facing: point(0.98, -0.17), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
   { id: "slowWalk", at: point(89.8, 53.1), facing: point(0.485, -0.875), size: point(1.5, 1.0), bottom: 1.05, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
   { id: "slow", at: point(90, 43.6), facing: point(0.99, 0.12), size: point(0.6, 0.6), bottom: 1.6, posts: 1, round: true, ground: INK.white, frame: INK.red, rows: Object.freeze([text("慢", INK.black)]) },
   { id: "slowAhead", at: point(60.6, 87.7), facing: point(-0.835, 0.551), size: point(0.55, 1.05), bottom: 1.5, posts: 1, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口", INK.black), text("減速慢行", INK.black)]) },
@@ -12144,13 +12411,13 @@ export const HILL_SIGNS = list(
   { id: "parkTrail", at: point(74.28, 79.36), facing: point(-0.83, 0.55), size: point(0.42, 1.7), bottom: 0.6, posts: 1, ground: 0x5b3436, frame: INK.white, columns: Object.freeze([text("美崙山公園", INK.white)]) },
   { id: "islandGuide", at: point(-11.2, 46), facing: point(-0.97, 0.24), size: point(1.5, 0.85), bottom: 0.75, posts: 2, ground: 0x2f7d55, frame: 0x2f7d55 },
   { id: "billboard", at: point(-12.4, 145), facing: point(-0.85, 0.53), size: point(6, 2.8), bottom: 1.6, posts: 2, ground: 0xf3d64a, frame: 0x2a62b8, rows: Object.freeze([text("土地買賣 用心守護", INK.navy, 0.9), text("建地・農地・廠房", INK.red, 0.9), text("專人服務 歡迎洽詢", INK.navy, 0.7)]) },
-  { id: "roundA", at: point(88.2, 59.2), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
-  { id: "onewayArrow", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
-  { id: "onewayPlate", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
+  { id: "onewayArrow", at: point(96.2, 81.0), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
+  { id: "onewayPlate", at: point(96.2, 81.0), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
   { id: "islandSign", at: point(103.9, 66.8), facing: point(-0.8, 0.6), size: point(1.3, 0.95), bottom: 0.55, posts: 2, ground: INK.white, frame: 0x2f7d55, panel: Object.freeze({ color: 0x2f7d55, from: 0.8 }) },
   { id: "pavilionBoard", at: point(-66.55, 73.85), facing: point(-0.49, 0.87), size: point(0.34, 1.05), bottom: 0.95, posts: 1, ground: INK.white, frame: 0xd2d3cf },
   { id: "warnC03",at: point(-21.6, 63), facing: point(0, -1), size: point(1.0, 1.0), bottom: 1.5, posts: 1, triangle: true, ground: INK.white, frame: INK.red },
+  ...CURVE_BOARDS,
 );
 
 export const STATUE_SIGN = Object.freeze({
@@ -12168,10 +12435,12 @@ const SHRINE_LAMPS = Object.freeze([Object.freeze({ ...WOOD_LAMP, at: point(-68.
 const BENCH_SLAB =Object.freeze({ top: 0.09, leg: 0.16, inset: 0.25 });
 const RED_RAIL_CURB = Object.freeze({ height: 0.12, thick: 0.3, sink: 0.25, piece: 1, color: 0xa9aaa5 });
 
+const GUIDE_POST = Object.freeze({ height: 0.8, radius: 0.07, sides: 8, bandOut: 1.05, bands: Object.freeze([Object.freeze([0.4, 0.08]), Object.freeze([0.54, 0.08]), Object.freeze([0.68, 0.08])]) });
+
 export const HILL_PROPS = Object.freeze({
   colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x9a9b96, benchFrame: 0x3b3d3e, tire: 0x1e1e1f, lotPost: 0xe2b524, railing: 0x3e4447, redRail: 0x7d3a2a, stump: 0xb4b4ab, shedDark: 0x2c2621 }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
-  mirrors: list({ at: point(89.8, 58.5), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
+  mirrors: list({ at: point(88.3, 59.1), height: 2.25, radius: 0.42, back: 0x74777a, faces: Object.freeze([point(-0.75, 0.66)]) }, { at: point(89.2, 58.7), height: 2.25, radius: 0.42, back: 0x74777a, faces: Object.freeze([point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
   mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 14, bulge: 0.45 }),
   boxes: list({ at: point(86.7, 59.9), yaw: point(0.933, -0.359), size: Object.freeze([0.6, 0.95, 0.35]), color: "box" }),
   huts: list({ at: point(4.5, -167.5), yaw: point(0.8, 0.6), size: Object.freeze([3.2, 2.3, 2.6]), roof: 0.5, overhang: 0.25, door: Object.freeze({ width: 0.9, height: 1.95, depth: 0.05, color: 0x6f7a7c }) }),
@@ -12190,15 +12459,14 @@ export const HILL_PROPS = Object.freeze({
     { at: point(-30, -104), facing: point(-0.98, 0.2), scale: 1, base: DEER_BASE, colors: Object.freeze({ body: 0xe6e0d0, back: 0xc39466, base: 0x9c9a94 }), shape: DEER },
     { at: point(-16.9, 79.4), facing: point(0.34, 0.94), scale: 1.15, base: DEER_BASE, colors: Object.freeze({ body: 0xc79a45, back: 0xb3863a, base: 0x8e8b82 }), shape: DEER },
     { at: point(-16.0, 81.6), facing: point(0.9, 0.42), scale: 0.85, base: DEER_BASE, colors: Object.freeze({ body: 0xe9e2cf, back: 0xddd3bb, base: 0x8e8b82 }), shape: DEER },
-    { at: point(-76.5, 66.7), facing: point(-0.81, 0.59), scale: 1, base: Object.freeze([1.1, 0.6, 2.6]), colors: Object.freeze({ body: 0x3d3a33, back: 0x35322c, base: 0x5c5d5b }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
+    { at: point(-77.3, 65.8), facing: point(-0.81, 0.59), scale: 0.9, base: Object.freeze([1.1, 0.6, 2.6]), colors: Object.freeze({ body: 0x3d3a33, back: 0x35322c, base: 0x5c5d5b }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
   ),
   gantries: list({ posts: Object.freeze([point(-67.1, 107.1), point(-67.5, 112.0)]), height: 3.4, post: 0.12, beam: 0.1, sink: 0.3 }),
   slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   bollards: list(
-    { from: point(90.8, 68.8), to: point(97.4, 76.6), count: 6, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(102.6, 82.4), via: point(99.4, 78.6), to: point(101.4, 75.6), count: 8, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(93.0, 65.9), to: point(100.4, 64.4), count: 7, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
-    { from: point(91.4, 67.9), to: point(92.3, 66.7), count: 2, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
+    { from: point(96.1, 72.95), to: point(104.4, 82.75), count: 10, ...GUIDE_POST },
+    { from: point(95.45, 72.1), to: point(95.5, 70.7), count: 2, ...GUIDE_POST },
+    { from: point(95.95, 69.75), via: point(97.5, 68.0), to: point(98.9, 66.95), count: 5, ...GUIDE_POST },
   ),
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), blocks: Object.freeze({ size: Object.freeze([0.4, 0.2]), joint: 0.012, recess: 0.015, mortar: 0x6e6f6a, tones: Object.freeze([0.9, 1.07]) }), baluster: Object.freeze({ size: 0.07, height: 0.16, every: 0.2, depth: 0.22 }), cap: Object.freeze({ height: 0.07, thick: 0.22 }) }),
   signals: list({ pole: point(53.9, 93.0), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
@@ -12252,7 +12520,7 @@ export const WALL_SKIN = Object.freeze({
   bump: Object.freeze({ depth: 0.5, fade: pair(5, 14) }),
   relief: Object.freeze({ plaster: 0, pebble: 0.6, stone: 0.6, grout: -0.3 }),
   aged: Object.freeze({
-    joint: Object.freeze({ every: 10, width: 0.02, depth: 0.35, relief: 0.4, runWidth: 0.14, runReach: 1.1, runDepth: 0.3 }),
+    joint: Object.freeze({ artFade: 1.0, every: 10, width: 0.02, depth: 0.35, relief: 0.4, runWidth: 0.14, runReach: 1.1, runDepth: 0.3 }),
     edge: Object.freeze({ scale: 5, patch: 0.6, from: 0.62, reach: 0.035, color: 0x8e8b83, relief: -0.5 }),
     damp: Object.freeze({ height: 0.4, rag: 0.3, patch: 0.3, from: 0.35, depth: 0.22, roughness: 0.32 }),
     plain: Object.freeze({ columns: 2.4, from: 0.45, reach: 1.2, depth: 0.32 }),
@@ -12260,9 +12528,18 @@ export const WALL_SKIN = Object.freeze({
 });
 
 
+const LANE_DAPPLE = Object.freeze({
+  line: Object.freeze([pair(-7.3, 89.5), pair(-11.7, 81.5), pair(-16.5, 72), pair(-18.3, 61.3), pair(-16.8, 47.6), pair(-16, 27.9), pair(-11.8, -29.7), pair(-6.8, -58.2)]),
+  reach: 5, blend: 1.5, lean: pair(0.8, 0.6), stretch: 1.5, scales: Object.freeze([1.3, 3.4, 8]), gap: 0.5, patch: 0.13, swing: 0.26, soft: 0.07, shade: Object.freeze([0.3, 0.32, 0.37]),
+});
+
+export const HILL_HAZE = Object.freeze({ meters: 9000, most: 0.8, tint: 0x8ba0bb, tintShare: 0.65, dim: 0.72, foot: 0.12, footRise: 320 });
+
 export const HILL_ASPHALT = Object.freeze({
+  dapple: LANE_DAPPLE,
   narrow: pair(2.6, 3.4),
   street: 0.55,
+  streetTone: 0.3,
   fade: pair(14, 40),
   grey: 0.35,
   oxide: 0xaaaaa6,
@@ -12325,7 +12602,7 @@ export const PROP_SKINS = Object.freeze({
   concrete: Object.freeze({ ...SURFACE_GRIME, roughness: 0.85, metalness: 0 }),
   wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.8, mean: 0.29, depth: 0.4, relief: 0.2, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45), bump: Object.freeze({ depth: 0.07, fade: pair(1.5, 3) }) }),
   stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.35, relief: 0.3 }, { roughness: 0.78, metalness: 0, topMoss: 0.45, bump: Object.freeze({ depth: 0.2, fade: pair(1.5, 3) }) }),
-  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 2.4, mean: 0.19, depth: 0.9, relief: 0.6 }, { roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
+  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 3.2, mean: 0.19, depth: 0.9, relief: 0.6 }, { roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
   parapet: skin("props-parapet", RAIL_GRIME, { roughness: 0.88, metalness: 0, topMoss: 0.4, weather: calmer(0.45), bump: Object.freeze({ depth: 0.15, fade: pair(3, 9) }) }),
   roof: skin("props-roof", { texture: "painted_metal_004", tile: 2.4, mean: 0.45, depth: 0.1, relief: 0 }, { roughness: 0.6, metalness: 0.2, topMoss: 0.2, weather: calmer(0.3), bump: Object.freeze({ depth: 0, fade: pair(1.5, 3) }) }),
   metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3), bump: Object.freeze({ depth: 0.1, fade: pair(1.5, 3) }) }),
@@ -15969,458 +16246,10 @@ const ring = (...points) => Object.freeze(points.map((point) => Object.freeze(po
 
 export const PONDS = Object.freeze({
   fengchia: Object.freeze([
-    ring([-186.7, -54.6], [-188.4, -70.4], [-196.9, -70.4], [-197.2, -79.9], [-168.2, -80.4], [-162.6, -68.9], [-163.6, -68.9], [-165.2, -62.8], [-162.4, -61.2], [-158.7, -58.2], [-155.8, -58.8], [-152.0, -59.0], [-147.8, -57.4], [-141.8, -57.8], [-138.5, -62.5], [-136.9, -62.5], [-132.7, -59.6], [-132.5, -55.9], [-133.4, -52.6], [-140.8, -53.8], [-177.5, -53.5]),
+    ring([-191.2, -53.4], [-191.2, -62.3], [-189.0, -62.3], [-188.8, -70.4], [-196.9, -70.4], [-197.2, -79.9], [-168.2, -80.4], [-162.6, -68.9], [-163.6, -68.9], [-165.2, -62.8], [-162.4, -61.2], [-158.7, -58.2], [-155.8, -58.8], [-152.0, -59.0], [-147.8, -57.4], [-141.8, -57.8], [-138.5, -62.5], [-136.9, -62.5], [-132.7, -59.6], [-132.5, -55.9], [-133.4, -52.6], [-140.8, -53.8], [-177.5, -53.5]),
     ring([-211.5, -66.9], [-205.1, -67.0], [-205.0, -63.4], [-204.8, -60.1], [-204.6, -51.8], [-211.4, -51.6]),
     ring([35.6, 239.6], [34.8, 242.6], [34.8, 246], [35.4, 250.2], [38.2, 252.8], [42.6, 252.4], [47.8, 251.4], [47.8, 239.8]),
   ]),
 });
 
 export const pondRingsOf = (venueId) => PONDS[venueId] ?? [];
-import * as THREE from "three";
-import { storeyLift } from "./storeyLift.js";
-import { CITY } from "./cityConfig.js";
-import { pondRingsOf } from "./pondConfig.js";
-import { distanceToSegment, insideRing, openRing, ringArea, segmentsOf } from "./planMath.js";
-
-const TAU = Math.PI * 2;
-const half = (value) => THREE.DataUtils.toHalfFloat(value);
-const glsl = (value) => value.toFixed(4);
-const glslColor = (hex) => new THREE.Color(hex).toArray().map(glsl).join(", ");
-
-export const MIRROR_VERTEX = Object.freeze({ head: "varying vec3 vMirrorWorld;", body: "vMirrorWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;" });
-
-export const mirrorHead = () => `varying vec3 vMirrorWorld;
-uniform sampler2D uMirrorSky;
-uniform sampler2D uMirrorShore;
-uniform vec4 uMirrorFrame;
-uniform vec2 uMirrorCentre;
-float mirrorHard = 0.0;
-float mirrorHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float mirrorNoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 blend = smoothstep(0.0, 1.0, fract(p));
-  return mix(mix(mirrorHash(cell), mirrorHash(cell + vec2(1.0, 0.0)), blend.x), mix(mirrorHash(cell + vec2(0.0, 1.0)), mirrorHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
-}`;
-
-const softShallow = (soft) => (soft ? `
-  float softNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.g);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(soft.color)}), softNear * ${glsl(soft.share)});` : "");
-const hardTint = (hard) => (hard ? `
-  mirrorHard = mirrorShoreAt.b;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(hard.color)}), mirrorHard * ${glsl(hard.share)});` : "");
-export const mirrorShallow = ({ shore }) => `{
-  vec4 mirrorShoreAt = texture2D(uMirrorShore, (vMirrorWorld.xz - uMirrorFrame.xy) / uMirrorFrame.zw);
-  float shoreNear = 1.0 - smoothstep(0.0, 1.0, mirrorShoreAt.r);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${glslColor(shore.color)}), shoreNear * ${glsl(shore.share)});${softShallow(shore.soft)}${hardTint(shore.hard)}
-}`;
-const hardSky = (hard) => (hard ? `\n  reflectedLight.indirectSpecular *= mix(1.0, ${glsl(hard.sky)}, mirrorHard);` : "");
-
-const hitOf = (t, h, soft) => `step(0.01, ${h}) * (1.0 - smoothstep(-${glsl(soft)}, ${glsl(soft)}, mirrorSlope - (${h} - vMirrorWorld.y) / max(${t} - mirrorShift, 1.0)))`;
-
-const rippleLine = ([dx, dz, frequency, speed, height]) => `mirrorRipple += vec2(${glsl(dx)}, ${glsl(dz)}) * ${glsl(height)} * cos(dot(vec2(${glsl(dx)}, ${glsl(dz)}), vMirrorWorld.xz) * ${glsl(frequency)} + uWaterTime * ${glsl(speed)});`;
-
-const tapLine = (index, { taps, spread }) => `mirrorTap(mirrorBase + ${glsl(taps > 1 ? (index / (taps - 1) - 0.5) * 2 * spread : 0)}, mirrorRay, mirrorCover, mirrorSum);`;
-
-const tapFunction = ({ soft, tree, window, farShade }, storey) => `void mirrorTap(float mirrorU, vec3 mirrorRay, inout float mirrorCover, inout vec3 mirrorSum) {
-  float mirrorAz = (mirrorU - 0.5) * ${glsl(TAU)};
-  vec4 mirrorLayers = texture2D(uMirrorSky, vec2(mirrorU, 0.25));
-  vec3 mirrorFar = texture2D(uMirrorSky, vec2(mirrorU, 0.75)).rgb * ${glsl(farShade)};
-  float mirrorShift = dot(vMirrorWorld.xz - uMirrorCentre, vec2(cos(mirrorAz), sin(mirrorAz)));
-  float mirrorSlope = mirrorRay.y / max(length(mirrorRay.xz), 0.0001);
-  float nearHit = ${hitOf("mirrorLayers.x", "mirrorLayers.y", soft)};
-  float farHit = ${hitOf("mirrorLayers.z", "mirrorLayers.w", soft)};
-  float mirrorFloor = fract(((mirrorLayers.w - vMirrorWorld.y) - mirrorSlope * max(mirrorLayers.z - mirrorShift, 1.0)) / ${glsl(storey)});
-  vec3 mirrorColor = mix(mirrorFar * mix(1.0, ${glsl(window.shade)}, step(${glsl(window.from)}, mirrorFloor)), vec3(${glslColor(tree)}), nearHit);
-  float mirrorHit = max(nearHit, farHit);
-  mirrorCover += mirrorHit;
-  mirrorSum += mirrorColor * mirrorHit;
-}`;
-
-export const mirrorTapHead = (mirror, storey) => tapFunction(mirror, storey);
-
-export const mirrorReflect = ({ light, share, calm, ripples, blur, skyPatch, shore }) => `{
-  vec3 mirrorView = normalize(vMirrorWorld - cameraPosition);
-  vec2 mirrorRipple = vec2(0.0);
-  ${ripples.map(rippleLine).join("\n  ")}
-  vec3 mirrorNormal = normalize(mix(vec3(0.0, 1.0, 0.0), inverseTransformDirection(normal, viewMatrix), ${glsl(calm)}) + vec3(mirrorRipple.x, 0.0, mirrorRipple.y));
-  vec3 mirrorRay = reflect(mirrorView, mirrorNormal);
-  float mirrorWobble = (mirrorNoise(vMirrorWorld.xz * ${glsl(blur.grain)} + vec2(uWaterTime * ${glsl(blur.drift)})) - 0.5) * ${glsl(blur.jitter)};
-  float mirrorBase = atan(mirrorRay.z, mirrorRay.x) / ${glsl(TAU)} + 0.5 + mirrorWobble;
-  float mirrorCover = 0.0;
-  vec3 mirrorSum = vec3(0.0);
-  ${Array.from({ length: blur.taps }, (_, index) => tapLine(index, blur)).join("\n  ")}
-  vec3 mirrorColor = mirrorSum / max(mirrorCover, 0.0001);
-  mirrorCover /= ${glsl(blur.taps)};
-  float mirrorFresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(-mirrorView, mirrorNormal), 0.0, 1.0), 5.0);
-  float mirrorPatch = mix(${glsl(1 - skyPatch.share)}, 1.0, mirrorNoise(vMirrorWorld.xz * ${glsl(skyPatch.scale)} + vec2(uWaterTime * ${glsl(skyPatch.drift)}, 0.0)));
-  vec3 mirrorSkyPart = reflectedLight.indirectSpecular * mirrorPatch * ${glsl(skyPatch.dim)};
-  reflectedLight.indirectSpecular = mix(mirrorSkyPart, mirrorColor * mirrorPatch * iblIrradiance * ${glsl(light)} * mirrorFresnel, mirrorCover * ${glsl(share)});${hardSky(shore.hard)}
-}`;
-
-function blankTexture(data, width, height, format) {
-  const texture = new THREE.DataTexture(data, width, height, format, data instanceof Uint16Array ? THREE.HalfFloatType : THREE.UnsignedByteType);
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-export function createMirrorUniforms(mirror) {
-  return {
-    uMirrorSky: { value: blankTexture(new Uint16Array(mirror.bins * 2 * 4), mirror.bins, 2, THREE.RGBAFormat) },
-    uMirrorShore: { value: blankTexture(new Uint8Array(4), 1, 1, THREE.RedFormat) },
-    uMirrorFrame: { value: new THREE.Vector4(0, 0, 1, 1) },
-    uMirrorCentre: { value: new THREE.Vector2() },
-  };
-}
-
-function rayHit([cx, cz], [dx, dz], ring) {
-  return segmentsOf([...ring, ring[0]]).reduce((best, [[ax, az], [bx, bz]]) => {
-    const [ex, ez] = [bx - ax, bz - az];
-    const cross = dx * ez - dz * ex;
-    if (Math.abs(cross) < 1e-9) return best;
-    const t = ((ax - cx) * ez - (az - cz) * ex) / cross;
-    const s = ((ax - cx) * dz - (az - cz) * dx) / cross;
-    return t > 0 && s >= 0 && s <= 1 ? Math.min(best, t) : best;
-  }, Infinity);
-}
-
-function treeHit([cx, cz], [dx, dz], { x, z, radius }) {
-  const [rx, rz] = [x - cx, z - cz];
-  const along = rx * dx + rz * dz;
-  const side = Math.abs(rx * dz - rz * dx);
-  return along > 0 && side < radius ? along - Math.sqrt(radius * radius - side * side) : Infinity;
-}
-
-const higher = (best, t, h, color) => (t < Infinity && h / t > best.rise ? { t, h, rise: h / t, color } : best);
-const NONE = Object.freeze({ t: 0, h: 0, rise: 0, color: 0x000000 });
-
-function skylineTexture(texture, centre, solids, trees, { bins, reach }) {
-  const data = texture.image.data;
-  for (let bin = 0; bin < bins; bin += 1) {
-    const angle = ((bin + 0.5) / bins) * TAU - Math.PI;
-    const dir = [Math.cos(angle), Math.sin(angle)];
-    const near = trees.reduce((best, tree) => higher(best, treeHit(centre, dir, tree), tree.height, 0), NONE);
-    const far = solids.reduce((best, solid) => higher(best, Math.min(rayHit(centre, dir, solid.ring), reach), solid.height, solid.tone), NONE);
-    const color = new THREE.Color(far.color);
-    data.set([near.t, near.h, far.t, far.h].map(half), bin * 4);
-    data.set([color.r, color.g, color.b, 1].map(half), (bins + bin) * 4);
-  }
-  texture.needsUpdate = true;
-}
-
-const FULL = 255;
-const FORMATS = Object.freeze({ 1: THREE.RedFormat, 2: THREE.RGFormat, 4: THREE.RGBAFormat });
-const channelsOf = ({ soft, hard }) => (hard ? 4 : soft ? 2 : 1);
-
-function shoreTexel(x, z, { rings, edges }, { reach, soft, hard }, softs) {
-  const inside = rings.findIndex((ring) => insideRing(x, z, ring));
-  if (inside < 0) return null;
-  const gapTo = (segments) => segments.reduce((least, [a, b]) => Math.min(least, distanceToSegment(x, z, a, b)), Infinity);
-  const near = Math.round(Math.min(1, Math.min(...edges.map(gapTo)) / reach) * FULL);
-  if (!soft && !hard) return [near];
-  const softNear = soft && softs.includes(inside) ? Math.round(Math.min(1, gapTo(edges[inside]) / soft.reach) * FULL) : FULL;
-  if (!hard) return [near, softNear];
-  return [near, softNear, softs.includes(inside) ? 0 : FULL, FULL];
-}
-
-function shoreTexture(rings, shore, softs) {
-  const { cell } = shore;
-  const channels = channelsOf(shore);
-  const xs = rings.flat().map(([x]) => x);
-  const zs = rings.flat().map(([, z]) => z);
-  const [minX, minZ] = [Math.min(...xs) - cell, Math.min(...zs) - cell];
-  const [width, height] = [Math.ceil((Math.max(...xs) - minX) / cell) + 2, Math.ceil((Math.max(...zs) - minZ) / cell) + 2];
-  const data = new Uint8Array(width * height * channels);
-  const banks = { rings, edges: rings.map((ring) => segmentsOf([...ring, ring[0]])) };
-  for (let row = 0; row < height; row += 1) {
-    for (let col = 0; col < width; col += 1) {
-      const texel = shoreTexel(minX + (col + 0.5) * cell, minZ + (row + 0.5) * cell, banks, shore, softs);
-      if (texel) data.set(texel, (row * width + col) * channels);
-    }
-  }
-  return { texture: blankTexture(data, width, height, FORMATS[channels]), frame: [minX, minZ, width * cell, height * cell] };
-}
-
-const treeOf = (plants, fallback) => ({ x, z, scale = 1, look }) => {
-  const manifest = plants?.[look?.kit]?.manifest;
-  return { x, z, height: (manifest?.height ?? fallback.height) * scale, radius: (manifest ? manifest.reach * 0.5 : fallback.radius) * scale };
-};
-
-export function aimMirror(uniforms, mirror, { buildings, trees, plants }) {
-  const rings = pondRingsOf(CITY.venue).map(openRing);
-  if (rings.length === 0) return;
-  const main = rings.reduce((best, ring) => (Math.abs(ringArea(ring)) > Math.abs(ringArea(best)) ? ring : best));
-  const centre = [main.reduce((sum, [x]) => sum + x, 0) / main.length, main.reduce((sum, [, z]) => sum + z, 0) / main.length];
-  const close = ({ x, z }) => Math.hypot(x - centre[0], z - centre[1]) < mirror.reach;
-  const solids = buildings.map((building) => ({ ring: building.ring, height: storeyLift(building)(building.levels * CITY.levelHeight), tone: building.tone ?? mirror.wall }));
-  skylineTexture(uniforms.uMirrorSky.value, centre, solids, trees.filter(close).map(treeOf(plants, mirror.treeSize)), mirror);
-  const shore = shoreTexture(rings, mirror.shore, CITY.pondWater?.soft ?? []);
-  uniforms.uMirrorShore.value = shore.texture;
-  uniforms.uMirrorFrame.value.set(...shore.frame);
-  uniforms.uMirrorCentre.value.set(...centre);
-}
-import { CITY } from "./cityConfig.js";
-import { pondRingsOf } from "./pondConfig.js";
-
-const closed = (ring) => [...ring, ring[0]];
-
-export function withPondWater(plan) {
-  if (!CITY.pondWater) return plan;
-  const soft = CITY.pondWater.soft ?? [];
-  const ponds = pondRingsOf(CITY.venue).map((ring, index) => ({ kind: "water", name: `${CITY.pondWater.name}${index + 1}`, ring: closed(ring), ...(soft.includes(index) ? { soft: true } : {}) }));
-  return { ...plan, areas: [...plan.areas, ...ponds] };
-}
-import * as THREE from "three";
-import { extendShader, injectAfter } from "../shaderInject.js";
-import { tintedCopy } from "./paving.js";
-import { PROMENADE as P } from "./qijiaochuanBanks.js";
-
-const f = (value) => value.toFixed(4);
-const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
-const WHITE = 0xffffff;
-
-const WALK_HEAD = `
-attribute vec2 aWalk;
-attribute float aWalkEnd;
-varying vec2 vWalk;
-varying float vWalkEnd;
-`;
-
-const WALK_FRAGMENT_HEAD = `
-varying vec2 vWalk;
-varying float vWalkEnd;
-float walkHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float walkNoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 blend = smoothstep(0.0, 1.0, fract(p));
-  return mix(mix(walkHash(cell), walkHash(cell + vec2(1.0, 0.0)), blend.x), mix(walkHash(cell + vec2(0.0, 1.0)), walkHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
-}
-`;
-
-const chevronPart = (motif, look) =>
-  motif?.kind === "chevron"
-    ? `
-  vec2 brickMid = (id + 0.5) * vec2(${f(look.brick[0])}, ${f(look.brick[1])});
-  float across = brickMid.y - ${f(P.walk.from)};
-  float width = vWalkEnd - ${f(P.walk.from)};
-  float fromEdge = min(across, width - across);
-  float stair = floor(abs(across - width * 0.5) / ${f(look.brick[1])}) * ${f(motif.slant)};
-  float band = abs(mod(brickMid.x + stair, ${f(motif.period)}) - ${f(motif.period / 2)});
-  float light = max(step(fromEdge, ${f(motif.edge)}), step(band, ${f(motif.band / 2)}));
-  tone = mix(tone, ${v3(motif.light)} * mix(0.94, 1.05, walkHash(id + 5.0)), light);`
-    : "";
-
-const panelPart = (motif) =>
-  motif?.kind === "panels"
-    ? `
-  float acrossAt = vWalk.y - ${f(P.walk.from)};
-  float widthAt = vWalkEnd - ${f(P.walk.from)};
-  float edgeBand = step(min(acrossAt, widthAt - acrossAt), ${f(motif.edge)});
-  vec2 fromCentre = vec2(mod(vWalk.x, ${f(motif.every)}) - ${f(motif.every / 2)}, vWalk.y - (${f(P.walk.from)} + vWalkEnd) * 0.5);
-  float square = step(max(abs(fromCentre.x), abs(fromCentre.y)), ${f(motif.panel / 2)});
-  float frame = square * (1.0 - step(max(abs(fromCentre.x), abs(fromCentre.y)), ${f(motif.panel / 2 - motif.border)}));
-  float diamond = step(abs(fromCentre.x) + abs(fromCentre.y), ${f(motif.panel * 0.42)});
-  tone = mix(tone, ${v3(motif.field)} * mix(0.9, 1.08, walkHash(floor(fromCentre * 6.0))), square);
-  tone = mix(tone, ${v3(motif.diamond)} * mix(0.9, 1.08, walkHash(floor(fromCentre * 5.0) + 3.0)), diamond * square);
-  tone = mix(tone, ${v3(motif.frameTone)}, frame);
-  vec2 stripeAt = vec2(mod(vWalk.x + ${f(motif.every / 2)}, ${f(motif.every)}) - ${f(motif.every / 2)}, fromCentre.y);
-  float stripes = step(abs(stripeAt.x), ${f(motif.stripes.span / 2)}) * step(abs(stripeAt.y), ${f(motif.stripes.length / 2)}) * step(fract(stripeAt.x / ${f(motif.stripes.pitch)}), ${f(motif.stripes.share)});
-  tone = mix(tone, ${v3(motif.stripes.tone)}, stripes * (1.0 - square));
-  tone = mix(tone, ${v3(motif.edgeTone)} * mix(0.88, 1.08, walkHash(floor(vWalk * 9.0))), edgeBand * (1.0 - square));`
-    : "";
-
-const mottlePart = (look) =>
-  look.mottle
-    ? `
-  float mottle = walkNoise(vWalk * ${f(look.mottle.scale)}) * 0.6 + walkNoise(vWalk * ${f(look.mottle.scale * 3.1)} + 7.0) * 0.4;
-  tone = mix(tone, ${v3(look.mottle.tone)}, smoothstep(0.45, 0.85, mottle) * ${f(look.mottle.share)});`
-    : "";
-
-const walkBody = (look) => `
-{
-  vec2 cellAt = vec2(vWalk.x / ${f(look.brick[0])}, vWalk.y / ${f(look.brick[1])});
-  cellAt.x += 0.5 * mod(floor(cellAt.y), 2.0);
-  vec2 inCell = fract(cellAt);
-  vec2 id = floor(cellAt);
-  float near = 1.0 - smoothstep(${f(P.pavingLook.fade[0])}, ${f(P.pavingLook.fade[1])}, length(vViewPosition));
-  vec3 tone = mix(${v3(look.tones[0])}, ${v3(look.tones[1])}, step(${f(look.dark)}, walkHash(id)));
-  tone *= mix(0.92, 1.06, walkHash(id + 11.0));
-  ${chevronPart(look.motif, look)}
-  ${panelPart(look.motif)}
-  ${mottlePart(look)}
-  float mortar = max(max(step(inCell.x, ${f(look.mortar)}), step(1.0 - ${f(look.mortar)}, inCell.x)), max(step(inCell.y, ${f(look.mortar)}), step(1.0 - ${f(look.mortar)}, inCell.y)));
-  vec3 far = mix(${v3(look.tones[0])}, ${v3(look.tones[1])}, 0.5);
-  diffuseColor.rgb *= mix(mix(far, tone, 0.5), tone, near) * ${f(P.pavingLook.gain)};
-  vec2 toEdge = min(inCell, 1.0 - inCell) * vec2(${f(look.brick[0])}, ${f(look.brick[1])});
-  float rim = 1.0 - smoothstep(0.0, ${f(P.pavingLook.bevel.width)}, min(toEdge.x, toEdge.y));
-  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.bevel.depth)} * rim * near;
-  float grime = smoothstep(0.35, 0.8, walkNoise(vWalk * ${f(P.pavingLook.grime.scale)}));
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${v3(P.pavingLook.grime.tone)} * 1.6, mortar * near * mix(0.4, 1.0, grime) * ${f(P.pavingLook.grime.share)});
-  float acrossMid = abs(vWalk.y - (${f(P.walk.from)} + vWalkEnd) * 0.5) / max(vWalkEnd - ${f(P.walk.from)}, 0.01);
-  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.scuff.depth)} * (1.0 - smoothstep(0.0, ${f(P.pavingLook.scuff.reach)}, acrossMid)) * walkNoise(vWalk * ${f(P.pavingLook.scuff.scale)} + 17.0);
-  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.mortarDepth)} * mortar * near;
-  diffuseColor.rgb *= 1.0 - ${f(P.pavingLook.stain.depth)} * smoothstep(0.6, 0.95, walkHash(floor(vWalk * ${f(P.pavingLook.stain.scale)})));
-}
-`;
-
-function pavingMaterial(concrete, id) {
-  const look = P.paving[id];
-  const base = tintedCopy(concrete, WHITE);
-  return extendShader(base, `promenade-walk-${id}`, (shader) => {
-    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", WALK_HEAD), "#include <begin_vertex>", "vWalk = aWalk;\nvWalkEnd = aWalkEnd;");
-    shader.fragmentShader = injectAfter(injectAfter(shader.fragmentShader, "#include <common>", WALK_FRAGMENT_HEAD), "#include <color_fragment>", walkBody(look));
-  });
-}
-
-function barMaterial(id) {
-  const look = P.bars[id];
-  const base = new THREE.MeshStandardMaterial({ color: look.color, roughness: look.roughness, metalness: look.metalness, side: THREE.DoubleSide });
-  return extendShader(base, `promenade-bars-${id}`, (shader) => {
-    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", WALK_HEAD), "#include <begin_vertex>", "vWalk = aWalk;\nvWalkEnd = aWalkEnd;");
-    shader.fragmentShader = injectAfter(
-      injectAfter(shader.fragmentShader, "#include <common>", WALK_FRAGMENT_HEAD),
-      "#include <clipping_planes_fragment>",
-      `float barFade = smoothstep(${f(P.pavingLook.fade[0])}, ${f(P.pavingLook.fade[1] * 2)}, length(vViewPosition));
-if (fract(vWalk.x / ${f(look.spacing)}) > mix(${f(look.share)}, 0.6, barFade)) discard;`,
-    );
-  });
-}
-
-export function createPromenadeMaterials(concrete) {
-  const paving = Object.fromEntries(Object.keys(P.paving).map((id) => [id, pavingMaterial(concrete, id)]));
-  const bars = Object.fromEntries(Object.keys(P.bars).map((id) => [id, barMaterial(id)]));
-  return { paving, bars, list: [...Object.values(paving), ...Object.values(bars)] };
-}
-import { distanceToSegment } from "./planMath.js";
-import { PROMENADE as P } from "./qijiaochuanBanks.js";
-import { bankSide, styledReachOf } from "./riverReaches.js";
-import { WATERSIDE } from "./watersideConfig.js";
-
-const spot = (frame, s, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
-
-function frameOfBank(bank) {
-  const length = Math.hypot(bank.b[0] - bank.a[0], bank.b[1] - bank.a[1]);
-  return { frame: { origin: bank.a, along: [(bank.b[0] - bank.a[0]) / length, (bank.b[1] - bank.a[1]) / length], out: bank.out }, length };
-}
-
-function roadEdges(frame, length, probe) {
-  const s = length / 2;
-  let near = null;
-  for (let t = 0; t <= P.probeReach; t += P.probeStep) {
-    const onRoad = probe.onRoadSurface(...spot(frame, s, t)) && !probe.onDeck(...spot(frame, s, t));
-    if (onRoad && near === null) near = t;
-    if (!onRoad && near !== null) return { near, far: t };
-  }
-  return { near, far: null };
-}
-
-function walkEnd(style, near) {
-  const { width, fit } = style.walk;
-  if (!fit) return P.walk.from + width;
-  if (near === null || near < fit.min || near > fit.max) return P.walk.from + width;
-  return near;
-}
-
-function vergeOf(style, walkTo, near) {
-  if (!style.verge || near === null) return null;
-  const width = near - walkTo - P.roadCurb.width;
-  return width >= P.verge.least && width <= P.verge.most ? { from: walkTo, to: near - P.roadCurb.width } : null;
-}
-
-const nearGate = (gates, point) => gates.some(({ at, half }) => distanceToSegment(point[0], point[1], at, at) < half + WATERSIDE.rail.gateGap);
-
-const marksIn = (start, length, step) => {
-  const first = Math.ceil(start / step) * step;
-  return Array.from({ length: Math.max(0, Math.floor((start + length - first) / step) + 1) }, (_, index) => first + index * step - start).filter((s) => s >= 0 && s < length);
-};
-
-function walkOpen(frame, length, probe, inPit, walkTo) {
-  const mid = spot(frame, length / 2, (P.walk.from + walkTo) / 2);
-  return !probe.inBuilding(...mid) && !probe.onDeck(...mid) && !inPit(...mid);
-}
-
-function pieceOf(bank, reaches, context) {
-  const reach = styledReachOf(reaches, bank);
-  if (!reach || !bank.rail || bank.sea || bank.sand) return null;
-  const { frame, length } = frameOfBank(bank);
-  if (length === 0) return null;
-  const side = bankSide(reach, bank);
-  const style = P.styles[reach.style];
-  const railed = !nearGate(context.gates, spot(frame, length / 2, P.rail.back)) && !context.probe.inBuilding(...spot(frame, length / 2, P.rail.back));
-  const { near, far } = roadEdges(frame, length, context.probe);
-  const walkTo = walkEnd(style, near);
-  const walk = walkOpen(frame, length, context.probe, context.inPit, walkTo);
-  return { frame, length, start: bank.start, side, style, styleId: reach.style, brush: Boolean(reach.brush), railed, walk, walkTo, verge: walk ? vergeOf(style, walkTo, near) : null, near, edge: far };
-}
-
-function bollardsOf(piece, probe) {
-  if (!piece.style.bollards || piece.edge === null) return [];
-  const { size, step, gap, clearHouse } = P.bollard;
-  const t = piece.edge + gap + size[2] / 2;
-  return marksIn(piece.start, piece.length, step)
-    .map((s) => ({ s, t, at: spot(piece.frame, s + size[0] / 2, t) }))
-    .filter(({ at, s }) => !probe.inBuilding(...at) && !probe.onRoadSurface(...at) && !probe.inBuilding(...spot(piece.frame, s, t + clearHouse)));
-}
-
-function polesOf(piece, probe) {
-  if (piece.edge === null) return [];
-  const t = piece.edge + P.pole.gap;
-  return marksIn(piece.start, piece.length, P.pole.step)
-    .map((s) => ({ at: spot(piece.frame, s, t), index: Math.round((piece.start + s) / P.pole.step), out: piece.frame.out }))
-    .filter(({ at }) => !probe.inBuilding(...at) && !probe.onRoadSurface(...at));
-}
-
-function classicLampsOf(piece) {
-  if (piece.style.lamp !== "classic" || !piece.walk) return [];
-  const t = P.walk.from + P.classicLamp.back;
-  return marksIn(piece.start, piece.length, P.classicLamp.step).map((s) => ({ at: spot(piece.frame, s, t) }));
-}
-
-function armLampsOf(poles, piece) {
-  if (piece.style.lamp !== "arm") return [];
-  return poles.filter(({ index }) => index % P.pole.lampEvery === 0).map(({ at, out }) => ({ at, out, head: [at[0] - out[0] * P.armLamp.reach, at[1] - out[1] * P.armLamp.reach] }));
-}
-
-function obstaclesOf(bollards, poles, classic) {
-  return [
-    ...bollards.map(({ at }) => ({ x: at[0], z: at[1], radius: P.bollard.radius })),
-    ...poles.map(({ at }) => ({ x: at[0], z: at[1], radius: P.pole.radius })),
-    ...classic.map(({ at }) => ({ x: at[0], z: at[1], radius: P.classicLamp.radius })),
-  ];
-}
-
-function lampSpotsOf(arm, classic) {
-  const { drop, share } = P.lampLight;
-  return [...arm.map(({ head }) => ({ x: head[0], z: head[1], y: P.armLamp.height - drop, share })), ...classic.map(({ at }) => ({ x: at[0], z: at[1], y: P.classicLamp.height - drop, share }))];
-}
-
-function waysOf(pieces) {
-  const across = (piece) => (P.walk.from + piece.walkTo) / 2;
-  return pieces.filter((piece) => piece.walk && piece.length >= P.walkWay.minLength).map((piece) => ({ a: spot(piece.frame, 0, across(piece)), b: spot(piece.frame, piece.length, across(piece)), offset: 0 }));
-}
-
-export function planPromenade(waterside, probe, reaches) {
-  if (!reaches || reaches.length === 0) return null;
-  const context = { probe, gates: waterside.gates, inPit: waterside.inPit };
-  const pieces = waterside.banks.map((bank) => pieceOf(bank, reaches, context)).filter(Boolean);
-  if (pieces.length === 0) return null;
-  const bollards = pieces.flatMap((piece) => bollardsOf(piece, probe).map((item) => ({ ...item, piece })));
-  const poles = pieces.flatMap((piece) => polesOf(piece, probe).map((item) => ({ ...item, piece })));
-  const classic = pieces.flatMap(classicLampsOf);
-  const arm = pieces.flatMap((piece) => armLampsOf(poles.filter((pole) => pole.piece === piece), piece));
-  return { pieces, bollards, poles, classic, arm, obstacles: obstaclesOf(bollards, poles, classic), lamps: lampSpotsOf(arm, classic), ways: waysOf(pieces) };
-}
-
-export { spot as promenadeSpot };
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { smallerPath } from "../quality.js";
-
-const loader = new GLTFLoader();
-const asked = new Map();
-
-export function loadProp(path) {
-  if (!asked.has(path)) asked.set(path, loader.loadAsync(smallerPath(path, "props")));
-  return asked.get(path);
-}

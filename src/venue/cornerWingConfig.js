@@ -3,15 +3,15 @@ const span = (from, to) => f([from, to]);
 const list = (...items) => f(items.map((item) => f(item)));
 
 export const CREAM = f({
-  x: span(-14.1, 6.15), z: span(-1, 6), top: 9.9, cope: f({ y: span(9.35, 9.9), out: 0.32 }), sill: f({ y: 7.75, out: 0.6, thick: 0.16 }),
+  x: span(-14.1, 0.2), z: span(-1, 6), top: 9.9, cope: f({ y: span(9.35, 9.9), out: 0.32 }), sill: f({ y: 7.75, out: 0.6, thick: 0.16 }),
   rows: list(
-    f({ y: span(4.15, 6.4), holes: list(span(-13.6, -11.4), span(-10.7, -6.1), span(-5.2, -1.4), span(-0.4, 2.4), span(3.2, 5.6)) }),
-    f({ y: span(8.1, 9.2), holes: list(span(-13.6, -11.9), span(-4.8, -2.4), span(0.4, 2.8), span(3.4, 5.6)) }),
-    f({ y: span(0.9, 2.3), holes: list(span(-12.8, -8.4), span(-6.8, -2.4), span(1, 5.4)) }),
+    f({ y: span(4.15, 6.4), holes: list(span(-13.6, -11.4), span(-10.7, -6.1), span(-5.2, -1.4)) }),
+    f({ y: span(8.1, 9.2), holes: list(span(-13.6, -11.9), span(-4.8, -2.4)) }),
+    f({ y: span(0.9, 2.3), holes: list(span(-12.8, -8.4), span(-6.8, -2.4)) }),
   ),
   bay: f({ x: span(-11.9, -5.8), z: span(-2.1, 5), y: span(8.7, 13), hole: f({ x: span(-10.2, -7), y: span(10.3, 12) }) }),
   window: f({ rim: 0.1, bar: 0.03, every: 0.24, sash: 0.92, deep: 0.16, cage: 0.12 }),
-  pipes: list(span(-1.1, 0.12), span(2.9, 0.1), span(-5.6, 0.09)), awning: f({ x: span(2.2, 6.1), y: span(3.1, 3.5), out: 1.1 }),
+  pipes: list(span(-1.1, 0.12), span(-5.6, 0.09)), awning: f({ x: span(2.2, 6.1), y: span(3.1, 3.5), out: 1.1 }),
 });
 export const DARK = f({
   x: span(59.8, 71.4), z: span(-4.8, 11.2), top: 17.7, bend: 67.25, back: 0.45,

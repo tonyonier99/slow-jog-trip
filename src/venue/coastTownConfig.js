@@ -66,8 +66,10 @@ const CORNER_SOLIDS = list(
   list(at(6.2, -1.8), at(4.3, -2.9), at(4.1, -2.7), at(6, -1.6)),
 );
 
-const HOME_DEEP = 20;
-const HOME_ROWS = [[4.4, 6.3], [7.7, 9.6], [10.9, 12.5]];
+const HOME_FLOOR = 4.1;
+const HOME_TOP = 13.4;
+const HOME_ROWS = [[6.2, 8.1], [10.5, 12.4]];
+const HOME_RING = list(at(0, 0.9), at(9.9, 0.9), at(12.8, 5), at(0, 14.1));
 export const COAST_HOMES = f({
   at: coastPoint(200, 10.6),
   toward: coastPoint(155, 10.6),
@@ -82,24 +84,25 @@ export const COAST_HOMES = f({
     roof: f({ y: span(3.62, 3.9), over: 0.3, thick: 0.06, material: "hutRust" }),
   }),
   home: f({
-    x: span(0, 16),
-    z: span(0.9, HOME_DEEP),
-    floor: 3.4,
-    top: 13.6,
+    ring: HOME_RING,
+    floor: HOME_FLOOR,
+    top: HOME_TOP,
     walls: list(
-      wall("homeWhite", [0, 0.9], [16, 0.9], [3.4, 13.6], list(...HOME_ROWS.map((y) => row(y, [[1.2, 3.4], [5.4, 6.8], [9.2, 11], [12.6, 14.8]], 0.3)))),
-      wall("homeWhite", [16, 0.9], [16, HOME_DEEP], [3.4, 13.6], list(...HOME_ROWS.map((y) => row(y, [[1.6, 2.8], [6, 7.2], [11.5, 14]], 0.3)))),
-      wall("homeWhite", [16, HOME_DEEP], [0, HOME_DEEP], [0, 13.6], list(...HOME_ROWS.map((y) => row(y, [[2, 4], [8, 10]], 0.2)))),
-      wall("homeWhite", [0, HOME_DEEP], [0, 0.9], [3.4, 13.6], list(...HOME_ROWS.map((y) => row(y, [[4, 5.6], [11, 12.6]], 0.2)))),
-      wall("homeShade", [0, 9], [16, 9], [0, 3.4], list(row([0.1, 2.4], [[2, 4.4], [9, 10.2]], 0.2))),
-      wall("homeShade", [16, 9], [16, HOME_DEEP], [0, 3.4]),
-      wall("homeShade", [0, HOME_DEEP], [0, 9], [0, 3.4]),
+      wall("homeWhite", HOME_RING[0], HOME_RING[1], [HOME_FLOOR, HOME_TOP], list(...HOME_ROWS.map((y) => row(y, [[1, 2.8], [4.4, 5.8], [7.4, 9]], 0.3)))),
+      wall("homeWhite", HOME_RING[1], HOME_RING[2], [HOME_FLOOR, HOME_TOP], list(...HOME_ROWS.map((y) => row(y, [[1.2, 2.3]], 0.3)))),
+      wall("homeWhite", HOME_RING[2], HOME_RING[3], [0, HOME_TOP], list(...HOME_ROWS.map((y) => row(y, [[2, 3.4], [8, 10]], 0.2)))),
+      wall("homeWhite", HOME_RING[3], HOME_RING[0], [HOME_FLOOR, HOME_TOP], list(...HOME_ROWS.map((y) => row(y, [[3, 4.6], [8, 9.6]], 0.2)))),
+      wall("homeShade", [0, 9], [9.9, 7.2], [0, HOME_FLOOR], list(row([0.1, 2.4], [[2, 4.4], [6.6, 7.8]], 0.2))),
+      wall("homeShade", [9.9, 7.2], HOME_RING[2], [0, HOME_FLOOR]),
+      wall("homeShade", HOME_RING[3], [0, 9], [0, HOME_FLOOR]),
     ),
-    columns: f({ size: 0.5, xs: list(0.3, 5.6, 10.6, 15.7), zs: list(1.2, 6.4), material: "homeWhite" }),
-    roof: f({ y: 13, thick: 0.12, material: "concrete" }),
+    hoods: f({ wall: list(HOME_RING[1], HOME_RING[2]), s: span(0.9, 2.6), tops: f(HOME_ROWS.map(([, top]) => top)), rise: 0.16, out: 0.55, thick: 0.14, material: "homeWhite" }),
+    rail: f({ high: 0.9, bar: 0.05, material: "homeShade" }),
+    columns: f({ size: 0.5, spots: list(at(0.3, 1.2), at(5, 1.2), at(9.5, 1.3), at(0.3, 6.4), at(11.6, 5)), material: "homeWhite" }),
+    roof: f({ y: HOME_TOP - 0.1, material: "concrete" }),
   }),
 });
-const HOMES_SOLIDS = list(rect(COAST_HOMES.hut.x, COAST_HOMES.hut.z), rect(COAST_HOMES.home.x, span(9, HOME_DEEP)), rect(COAST_HOMES.gate.x, span(-0.1, 0.1)));
+const HOMES_SOLIDS = list(rect(COAST_HOMES.hut.x, COAST_HOMES.hut.z), list(at(0, 9), at(9.9, 7.2), at(12.8, 5), at(0, 14.1)), rect(COAST_HOMES.gate.x, span(-0.1, 0.1)));
 
 export const TOWN_HALLS = list(
   f({ kind: "cornerHall", at: CORNER_HALL.at, toward: CORNER_HALL.toward, solids: CORNER_SOLIDS }),

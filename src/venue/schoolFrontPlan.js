@@ -3,8 +3,7 @@ import { courtStops } from "./schoolCourtConfig.js";
 import { bowStops } from "./schoolBowStops.js";
 import { flagStops } from "./schoolYard.js";
 import { GATE_PILLAR, GATE_POST, GUARD_HUT, PARKED_GATE, SCHOOL_FENCE, SCHOOL_FRONT, SCHOOL_SIGN } from "./schoolFrontConfig.js";
-import { walkwayPosts } from "./coastPergola.js";
-import { PLAZA_LAMP, WALKWAY } from "./coastPergolaConfig.js";
+import { PLAZA_LAMP } from "./coastPergolaConfig.js";
 import { gateCrossingStops, keptStreetStop } from "./gateCrossingPlan.js";
 
 const circle = ([x, z], radius) => ({ x, z, radius });
@@ -77,5 +76,5 @@ export function schoolSolids(venueId) {
 
 export function schoolObstacles(venueId) {
   const school = schoolOf(venueId);
-  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.walkways ?? []).flatMap(walkwayPosts).map(([x, , z]) => circle([x, z], WALKWAY.stop)), ...(school.flags ?? []).flatMap(flagStops), ...(school.plazaLamps ?? []).map((at) => circle(at, PLAZA_LAMP.stop)), ...(school.gatePiers ?? []).map(({ at }) => circle(at, SCHOOL_FENCE.gatePier.radius)), ...(school.crossing ? [...schoolStreetObstacles(venueId).filter(keptStreetStop), ...gateCrossingStops()] : schoolStreetObstacles(venueId))] : [];
+  return school ? [...(school.stops ?? []).map(({ at, radius }) => circle(at, radius)), ...[...courtStops(venueId), ...bowStops(venueId)].map(({ at, radius }) => circle(at, radius)), ...school.fences.flatMap(fenceStops), ...school.pillars.flatMap(pillarStops), ...(school.posts ?? []).map((post) => circle(post.at, GATE_POST.radius)), ...school.parked.flatMap(parkedStops), ...(school.signs ?? []).map((sign) => circle(sign.at, SCHOOL_SIGN.radius)), ...(school.flags ?? []).flatMap(flagStops), ...(school.plazaLamps ?? []).map((at) => circle(at, PLAZA_LAMP.stop)), ...(school.gatePiers ?? []).map(({ at }) => circle(at, SCHOOL_FENCE.gatePier.radius)), ...(school.crossing ? [...schoolStreetObstacles(venueId).filter(keptStreetStop), ...gateCrossingStops()] : schoolStreetObstacles(venueId))] : [];
 }
