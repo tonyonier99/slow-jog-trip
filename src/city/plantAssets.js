@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { PLANT_KITS, PLANT_LOD, PLANT_LOOK } from "./treeConfig.js";
+import { PLANT_KITS, PLANT_LOD, PLANT_LOOK, PLANT_TIER } from "./treeConfig.js";
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { QUALITY, smallerPath } from "../quality.js";
-import { CITY_BARK, loadBarkTextures, smoothBark } from "./barkLook.js";
+import { CITY_BARK, barkSlimOf, loadBarkTextures, smoothBark } from "./barkLook.js";
+import { slimWood } from "./trunkSlim.js";
 
 const MESH_FILES = Object.freeze({ bark: "bark.jpg", barkNormal: "bark_nor.jpg", leaves: "leaves.webp" });
 const FAR_FILES = Object.freeze({ impostor: "impostor.webp", impostorNormal: "impostor_nor.webp", shadow: "shadow.webp" });
@@ -72,10 +73,16 @@ const kitIds = () => [...new Set([...PLANT_KITS.street, PLANT_KITS.grand.kit, PL
 
 const needsMesh = (id) => id === PLANT_KITS.hedge || (id === PLANT_KITS.shrub ? PLANT_LOD.shrubMesh > 0 : PLANT_LOD.treeMesh > 0);
 
+function slimmed(meshes, share) {
+  if (share === 0) return meshes;
+  const uv = meshes.mid?.getAttribute("uv");
+  return { ...meshes, bark: slimWood(meshes.bark, share), ...(uv ? { mid: slimWood(meshes.mid, share, (index) => uv.getX(index) > PLANT_TIER.solidFrom) } : {}) };
+}
+
 function withCityBark(kit, barkTextures) {
   if (!kit.meshes.bark || (!kit.manifest.solidBark && !CITY_BARK)) return kit;
   const bark = kit.manifest.solidBark ? kit.meshes.bark : smoothBark(kit.meshes.bark, kit.manifest.id);
-  return { ...kit, meshes: { ...kit.meshes, bark }, textures: { ...kit.textures, ...barkTextures } };
+  return { ...kit, meshes: slimmed({ ...kit.meshes, bark }, barkSlimOf(kit.manifest.id)), textures: { ...kit.textures, ...barkTextures } };
 }
 
 export async function loadPlantKits() {

@@ -40,7 +40,8 @@ ${JOINTS}  col *= mix(1.0, mix(1.0 - tone, 1.0 + tone, finHash(vec2(floor(x), ro
 }
 `;
 
-const { rooms: ROOMS, photo: { campus: PANE } } = FACADE_LOOK;
+const { openPane: OPEN } = CAMPUS_SCAN;
+const { rooms: ROOMS, photo: { campus: PANE, homes: HOMES } } = FACADE_LOOK;
 const PANE_HEAD = `
 ${ROOM_PANE}
 void finPane(vec2 at, inout vec3 tone) {
@@ -51,6 +52,17 @@ void finPane(vec2 at, inout vec3 tone) {
   facadeRoom = pane.seen;
   facadeAwake = pane.awake;
   tone = roomBlind(tone, pane.blind, at.y);
+}
+vec3 openRoom(vec2 at) {
+  vec2 size = vec2(${f(PANE.wide)}, ${f(CITY.levelHeight)});
+  vec2 id = floor(at / size);
+  float seed = roomHash(id + floor(vFinNormal.xz * 3.0 + 0.5) * 17.0);
+  vec3 from = vec3(at - id * size, 0.0);
+  vec3 room = vec3(size, ${f(PANE.depth)});
+  vec3 hit = roomExit(from, vRoomRay, vec3(0.0), room);
+  vec2 lamp = abs(fract(hit.xz / vec2(${OPEN.lamp.slice(0, 2).map(f).join(", ")})) - 0.5) * vec2(${OPEN.lamp.slice(0, 2).map(f).join(", ")});
+  float lit = step(size.y - 0.01, hit.y) * (1.0 - smoothstep(${f(OPEN.lamp[2])}, ${f(OPEN.lamp[2] + 0.03)}, lamp.x)) * (1.0 - smoothstep(${f(OPEN.lamp[3])}, ${f(OPEN.lamp[3] + 0.03)}, lamp.y));
+  return ${f(OPEN.lamp[4])} * lit + roomPhoto(from, vec3(0.0), room, floor(roomHash(vec2(seed, 7.0)) * ${f(HOMES.count)}), seed < 0.5 ? -1.0 : 1.0);
 }`;
 const { darkPane: DARK } = CAMPUS_SCAN;
 const DARK_CASE = CAMPUS_SCANNED ? `
@@ -63,10 +75,17 @@ const DARK_CASE = CAMPUS_SCANNED ? `
       facadeMirror = ${f(DARK.mirror)} * (1.0 - darkBar);
       diffuseColor.rgb = mix(diffuse * vColor.rgb * ${f(PANE.level)} * mix(${DARK.tone.map(f).join(", ")}, finHash(floor(darkAt) + 5.3)), ${v3(DARK.barColor)}, darkBar);
     }` : "";
+const OPEN_CASE = CAMPUS_SCANNED ? `
+    if (${OPEN.tones.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ")}) {
+      diffuseColor.rgb = diffuse * vColor.rgb * ${f(PANE.level)};
+      facadeRoom = openRoom(vec2(-finUv.x, finUv.y)) * ${f(OPEN.see)};
+      facadeGlass = 1.0;
+      facadeMirror = ${f(OPEN.mirror)};
+    }` : "";
 const PANE_CASE = ROOMS ? `if (vFacade.x < -0.5) {
     diffuseColor.rgb = diffuse * vColor.rgb * ${f(PANE.level)};
     finPlain = true;
-    finPane(vec2(-finUv.x, finUv.y), diffuseColor.rgb);${DARK_CASE}
+    finPane(vec2(-finUv.x, finUv.y), diffuseColor.rgb);${DARK_CASE}${OPEN_CASE}
   } else ` : "";
 
 const matchOf = (finish) => finish.colors.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");

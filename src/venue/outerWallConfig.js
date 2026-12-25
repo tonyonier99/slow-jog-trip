@@ -91,6 +91,6 @@ export const WALL_TREES = list(
   tree(-220, 236, "banyan", 2.2),
   tree(-214, 230, "banyan", 2.1),
   tree(-237.5, 248.5, "banyan", 2.0),
-  Object.freeze({ ...tree(-267, 258.1, "round", 1.85), dim: 0.85, squash: 1.15, free: true }),
+  Object.freeze({ ...tree(-268.3, 258.6, "canopy", 1.4), dim: 1, leaf: 0xfff0a0, squash: 0.88, free: true, boxed: true }),
   ...SOUTH_TREES.slice(0, SOUTH_TREE_SWAP),
 );

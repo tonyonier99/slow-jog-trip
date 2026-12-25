@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { grimeGlsl } from "./hillWeather.js";
+import { stoneCellsGlsl } from "./stoneCells.js";
 
 const f = (value) => value.toFixed(4);
 const rgb = (hex) => `vec3( ${new THREE.Color(hex).toArray().map(f).join(", ")} )`;
@@ -79,7 +80,17 @@ function rubbleTone(K) {
     plain = 1.0;`;
 }
 
+function masonryStones(M) {
+  return `
+    float up = vMosaic.y;
+    vec3 rock = texture2D( ${M.texture ? "wallMasonry" : "wallStone"}, vMosaic.xy / ${f(M.sizes[0])} ).rgb;
+    tone = ${rgb(M.tint)} * mix( 1.0, hwLuma( rock ) / ${f(M.stones.grainMean)}, ${f(M.stones.grain)} ) * mix( ${f(M.patch[0])}, ${f(M.patch[1])}, mosaicNoise( vMosaic.xy / ${f(M.patchScale)} ) );
+    hwRelief = 0.0;
+    ${stoneCellsGlsl(M.stones, { spot: "vMosaic.xy", target: "tone", relief: "hwRelief" })}`;
+}
+
 function masonryCourse(M) {
+  if (M.stones) return masonryStones(M);
   return `
     float up = vMosaic.y;
     float lane = up / ${f(M.course)} + ${f(M.tilt)} * mosaicNoise( vec2( vMosaic.x / ${f(M.wander)}, 1.0 ) );

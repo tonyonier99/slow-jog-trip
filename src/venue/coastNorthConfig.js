@@ -20,8 +20,8 @@ const mark = (kind, from, to, width, extra = {}) => ({ kind, from: coastPoint(..
 const line = (o, width, tone = null, [from, to] = [156, NORTH.end - 6]) => mark("line", [from, o], [to, o], width, { tone });
 const PITCH = 6.6;
 const row = (from, count, o, parked) => Object.entries(parked).map(([park, filled]) => mark("loose", [from, o], [from + PITCH * count, o], 2, { pitch: PITCH, filled, park }));
-const HOME_CARS = [...row(139, 6, 4.9, { roadSuv: [1], paleSedan: [2], darkSedan: [4] }), ...row(139, 6, -5.7, { roadSedan: [0], paleSedan: [3], roadSuv: [4], darkSedan: [5] })];
-const NEAR_CARS = [...HOME_CARS, ...row(180, 9, NORTH.bayIn, { roadSuv: [0], darkSedan: [2], roadSedan: [4], paleSedan: [6] }), ...row(186, 9, NORTH.bayPark, { darkSedan: [0, 4], minwuRed: [2], roadSuv: [6] })];
+const HOME_CARS = [...row(139, 6, 4.9, { roadSuv: [1], paleSedan: [2] }), ...row(167.7, 1.1, 4.9, { darkSedan: [0] }), ...row(177, 1.1, 4.9, { creamHatch: [0] }), ...row(139, 6, -5.7, { roadSedan: [0], paleSedan: [3], roadSuv: [4], darkSedan: [5] })];
+const NEAR_CARS = [...HOME_CARS, ...row(180, 9, NORTH.bayIn, { roadSuv: [1], darkSedan: [2], roadSedan: [4], paleSedan: [6] }), ...row(186, 9, NORTH.bayPark, { darkSedan: [0, 4], minwuRed: [2], roadSuv: [6] })];
 const FAR_CARS = [...row(246, 14, NORTH.bayIn, { roadSuv: [0, 7], darkSedan: [3, 9], paleSedan: [5, 12] }), ...row(250, 14, NORTH.bayPark, { roadSedan: [1, 8], darkSedan: [4, 11], paleSedan: [6] })];
 export const COAST_NORTH_MARKS = list(line(NORTH.yellow - NORTH.gap / 2, 0.13, "coastAmber"), line(NORTH.yellow + NORTH.gap / 2, 0.13, "coastAmber"), line(NORTH.inner, 0.15), line(NORTH.park, 0.15), ...NEAR_CARS, ...(FULL ? FAR_CARS : []));
 

@@ -4,14 +4,25 @@ import { QUALITY } from "../quality.js";
 import { JUNCTION } from "./fifthJunctionConfig.js";
 
 const LOW = QUALITY.id === "low";
-const placed = (pieces, [x, z]) => pieces.map((item) => posed(item, { yaw: 0, at: [x, 0, z] }));
+const placed = (pieces, [x, z], yaw = 0) => pieces.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 
 const DIGITS = [[-0.5, 0.42, 0.1, 0.58], [-0.5, 0.36, 0.42, 0.1], [-0.2, 0, 0.1, 0.8], [0.08, 0, 0.1, 1], [0.38, 0, 0.1, 1], [0.08, 0, 0.4, 0.1], [0.08, 0.9, 0.4, 0.1]];
-function speedPieces() {
-  const { high, radius, ring, pole, plate } = JUNCTION.speed;
+function speedDisc({ high, radius, ring, pole }) {
   const size = radius * 0.86;
   const ink = LOW ? [] : DIGITS.map(([left, low, wide, tall]) => box("jxInk", [wide * size, tall * size, 0.01], [-(left + wide / 2) * size, high + (low - 0.5) * size, -0.075]));
-  return [post("jxPole", pole, high + radius, [0, 0, 0], 8), disc("jxRed", radius, 0.03, [0, high, -0.05], 24), disc("jxWhite", radius - ring, 0.02, [0, high, -0.06], 24), ...ink, box("jxPale", [plate[0], plate[1], 0.02], [0, high - radius - plate[1] - 0.06, -0.05])];
+  return [post("jxPole", pole, high + radius, [0, 0, 0], 8), disc("jxRed", radius, 0.03, [0, high, -0.05], 24), disc("jxWhite", radius - ring, 0.02, [0, high, -0.06], 24), ...ink];
+}
+
+function speedPieces() {
+  const { high, radius, plate } = JUNCTION.speed;
+  return [...speedDisc(JUNCTION.speed), box("jxPale", [plate[0], plate[1], 0.02], [0, high - radius - plate[1] - 0.06, -0.05])];
+}
+
+function warnedPieces() {
+  const { high, pole, diamond: { half, y, rim } } = JUNCTION.warned;
+  const board = (material, reach, z) => posed(box(material, [reach * Math.SQRT2, reach * Math.SQRT2, 0.02], [0, -reach / Math.SQRT2, 0]), { tilt: Math.PI / 4, at: [0, y, z] });
+  const arrow = [box("jxInk", [0.07, 0.34, 0.01], [0, y - 0.2, -0.085]), box("jxInk", [0.2, 0.07, 0.01], [0.06, y + 0.08, -0.085])];
+  return [...speedDisc(JUNCTION.warned), post("jxPole", pole, y - high, [0, high, 0], 8), board("jxWhite", half, -0.05), board("jxOrange", half - rim, -0.065), ...(LOW ? [] : arrow)];
 }
 
 function chevronPieces() {
@@ -80,11 +91,11 @@ function curvePieces() {
 }
 
 export function junctionPieces(at) {
-  const { speed, chevron, cabinet, pole, bollards, names, disc: back, can, pavilion, tablet, board, kiosk, curve } = JUNCTION;
+  const { speed, warned, chevron, cabinet, pole, bollards, names, disc: back, can, pavilion, tablet, board, kiosk, curve } = JUNCTION;
   const { wall } = curve;
   const centre = ([a, b]) => (a + b) / 2;
   return [
-    ...placed(speedPieces(), at(speed.at)), ...placed(chevronPieces(), at(chevron.at)), ...placed(cabinetPieces(), at(cabinet.at)),
+    ...placed(speedPieces(), at(speed.at)), ...placed(warnedPieces(), at(warned.at), warned.yaw), ...placed(chevronPieces(), at(chevron.at)), ...placed(cabinetPieces(), at(cabinet.at)),
     ...placed([post("jxPale", pole.radius, pole.high, [0, 0, 0], 10, pole.radius * 0.65)], at(pole.at)),
     ...bollards.flatMap((spot) => placed([post("jxYellow", 0.045, 0.8, [0, 0, 0], 8)], at(spot))),
     ...placed(namePieces(), at(names.at)), ...placed([post("jxPole", 0.035, back.high, [0, 0, 0], 8), disc("jxStone", back.radius, 0.03, [0, back.high, 0.05], 8)], at(back.at)),

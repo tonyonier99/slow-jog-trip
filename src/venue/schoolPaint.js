@@ -14,13 +14,15 @@ function painted(palette, { material, geometry }) {
   const shade = geometry.getAttribute("shade");
   const copy = geometry.clone();
   if (shade) copy.deleteAttribute("shade");
+  const wash = geometry.getAttribute("wash");
+  if (wash) copy.deleteAttribute("wash");
   copy.computeBoundingBox();
   const { min, max } = copy.boundingBox;
   const position = copy.getAttribute("position");
   const colors = new Float32Array(position.count * 3).map((_, index) => {
     const point = Math.floor(index / 3);
     const share = (position.getY(point) - min.y) / (max.y - min.y || 1);
-    return (low[index % 3] + (top[index % 3] - low[index % 3]) * share) * (shade ? shade.getX(point) : 1);
+    return (low[index % 3] + (top[index % 3] - low[index % 3]) * share) * (shade ? shade.getX(point) : 1) * (wash ? wash.getComponent(point, index % 3) : 1);
   });
   copy.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   return copy;

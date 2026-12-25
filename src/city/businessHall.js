@@ -108,6 +108,15 @@ function southEastModels() {
   ];
 }
 
+function westModels() {
+  const W = H.west;
+  const rows = W.rows.map((kind, index) => ({ y: pair(W.first - index * W.pitch - W.head, W.first - index * W.pitch), holes: W[kind] }));
+  return [
+    cutWall("west", W.span, pair(0, F.parapetTop), H.depth.west, rows),
+    ...rows.flatMap(({ y, holes }) => holes.map((hole) => panes("west", hole, y, W.t, 2, [{ upTo: 1, tints: T.transom }], C.frame))),
+  ];
+}
+
 function eastWindow(y) {
   const { column, sill, head } = H.east;
   const { louver, tiny } = column;
@@ -164,4 +173,4 @@ function roofModels() {
   ];
 }
 
-export const businessHallModels = () => Object.freeze([...southModels(), ...notchModels(), ...southEastModels(), ...eastModels(), ...businessNorthModels(), ...roofModels()]);
+export const businessHallModels = () => Object.freeze([...southModels(), ...notchModels(), ...southEastModels(), ...westModels(), ...eastModels(), ...businessNorthModels(), ...roofModels()]);

@@ -1,6 +1,7 @@
 import { ROW_HOUSES } from "./meilunshanRow.js";
 import { PATH_LAMPS } from "./hillLampConfig.js";
 import { CURVE_BOARDS } from "./meilunshanBoards.js";
+import { EXTRA_STOPS, HILL_EXTRAS } from "./meilunshanExtras.js";
 const point = (x, z) => Object.freeze([x, z]);
 const list = (...items) => Object.freeze(items.map((item) => Object.freeze(item)));
 const text = (value, ink, share = 1) => Object.freeze({ value, ink, share });
@@ -51,16 +52,15 @@ export const HILL_SIGNS = list(
   { id: "slow", at: point(90, 43.6), facing: point(0.99, 0.12), size: point(0.6, 0.6), bottom: 1.6, posts: 1, round: true, ground: INK.white, frame: INK.red, rows: Object.freeze([text("慢", INK.black)]) },
   { id: "slowAhead", at: point(60.6, 87.7), facing: point(-0.835, 0.551), size: point(0.55, 1.05), bottom: 1.5, posts: 1, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口", INK.black), text("減速慢行", INK.black)]) },
   { id: "signalAhead", at: point(53.9, 93.0), facing: point(-0.835, 0.551), size: point(0.5, 1.6), bottom: 1.9, posts: 1, postHeight: 5.4, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口號誌", INK.black)]) },
-  { id: "notice", at: point(-9.4, 20.4), facing: point(-0.6, 0.8), size: point(2.0, 1.3), bottom: 0.7, posts: 2, ground: 0x2f7d55, frame: INK.white, panel: Object.freeze({ color: INK.white, from: 0.42 }) },
+  { id: "notice", at: point(-9.4, 20.4), facing: point(-0.93, 0.37), size: point(1.4, 1.7), bottom: 0.55, posts: 2, ground: 0x2f7d55, frame: INK.white, panel: Object.freeze({ color: INK.white, from: 0.42 }) },
   { id: "banner", at: point(-6.6, 20), facing: point(-0.6, 0.8), size: point(0.62, 1.7), bottom: 0.35, posts: 1, ground: INK.white, frame: 0x2a62b8, panel: Object.freeze({ color: 0x2a62b8, from: 0.78 }) },
-  { id: "islandBoard", at: point(-11.2, 55.2), facing: point(-0.63, -0.77), size: point(1.6, 1.15), bottom: 0.75, posts: 2, ground: INK.white, frame: 0xd2d3cf },
   { id: "parkTrail", at: point(74.28, 79.36), facing: point(-0.83, 0.55), size: point(0.42, 1.7), bottom: 0.6, posts: 1, ground: 0x5b3436, frame: INK.white, columns: Object.freeze([text("美崙山公園", INK.white)]) },
   { id: "islandGuide", at: point(-11.2, 46), facing: point(-0.97, 0.24), size: point(1.5, 0.85), bottom: 0.75, posts: 2, ground: 0x2f7d55, frame: 0x2f7d55 },
   { id: "billboard", at: point(-12.4, 145), facing: point(-0.85, 0.53), size: point(6, 2.8), bottom: 1.6, posts: 2, ground: 0xf3d64a, frame: 0x2a62b8, rows: Object.freeze([text("土地買賣 用心守護", INK.navy, 0.9), text("建地・農地・廠房", INK.red, 0.9), text("專人服務 歡迎洽詢", INK.navy, 0.7)]) },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
   { id: "onewayArrow", at: point(96.2, 81.0), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
   { id: "onewayPlate", at: point(96.2, 81.0), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
-  { id: "islandSign", at: point(103.9, 66.8), facing: point(-0.8, 0.6), size: point(1.3, 0.95), bottom: 0.55, posts: 2, ground: INK.white, frame: 0x2f7d55, panel: Object.freeze({ color: 0x2f7d55, from: 0.8 }) },
+  { id: "islandSign", at: point(103.9, 66.8), facing: point(-0.8, 0.6), size: point(1.9, 1.3), bottom: 0.65, posts: 2, ground: INK.white, frame: 0x2f7d55, panel: Object.freeze({ color: 0x2f7d55, from: 0.8 }) },
   { id: "pavilionBoard", at: point(-66.55, 73.85), facing: point(-0.49, 0.87), size: point(0.34, 1.05), bottom: 0.95, posts: 1, ground: INK.white, frame: 0xd2d3cf },
   { id: "warnC03",at: point(-21.6, 63), facing: point(0, -1), size: point(1.0, 1.0), bottom: 1.5, posts: 1, triangle: true, ground: INK.white, frame: INK.red },
   ...CURVE_BOARDS,
@@ -98,8 +98,8 @@ export const HILL_PROPS = Object.freeze({
   ),
   rocks: list(
     { at: point(8.5, 88.5), size: Object.freeze([1.9, 1.3, 1.5]), sink: 0.35, turn: 0.6, color: 0x86847c },
-    { at: point(106.8, 69.4), size: Object.freeze([5.2, 1.1, 1.3]), sink: 0.2, turn: 0.35, color: 0x7b7e80, detail: 3, bend: 0.7 },
-    { at: point(109.6, 73.6), size: Object.freeze([1.4, 1.2, 1.3]), sink: 0.25, turn: 1.1, color: 0x55524c, detail: 2 },
+    { at: point(110.1, 75.2), size: Object.freeze([1.35, 1.5, 0.9]), sink: 0.2, turn: 0.6, color: 0x4b4945, detail: 2 },
+    { at: point(109.3, 73.6), size: Object.freeze([1.5, 0.55, 0.8]), sink: 0.12, turn: 1.0, color: 0x4b4945, detail: 2 },
   ),
   statues: list(
     { at: point(-30, -104), facing: point(-0.98, 0.2), scale: 1, base: DEER_BASE, colors: Object.freeze({ body: 0xe6e0d0, back: 0xc39466, base: 0x9c9a94 }), shape: DEER },
@@ -108,7 +108,7 @@ export const HILL_PROPS = Object.freeze({
     { at: point(-77.3, 65.8), facing: point(-0.81, 0.59), scale: 0.9, base: Object.freeze([1.1, 0.6, 2.6]), colors: Object.freeze({ body: 0x3d3a33, back: 0x35322c, base: 0x5c5d5b }), shape: HORSE, stop: 1.4, plinth: Object.freeze({ out: 0.12, foot: 0.22, color: 0x9c9a94, lip: 0.06, cap: 0.1 }) },
   ),
   gantries: list({ posts: Object.freeze([point(-67.1, 107.1), point(-67.5, 112.0)]), height: 3.4, post: 0.12, beam: 0.1, sink: 0.3 }),
-  slatBoards: list({ at: point(-11.2, 54.9), facing: point(-0.63, -0.77), size: point(1.5, 1.1), bottom: 0.5, slats: 7, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
+  slatBoards: list({ at: point(-10.2, 56.8), facing: point(-0.63, -0.77), size: point(2.2, 1.55), bottom: 0.7, legs: 0.3, slats: 13, fill: 0.86, depth: 0.05, post: 0.09, sink: 0.3 }),
   bollards: list(
     { from: point(96.1, 72.95), to: point(104.4, 82.75), count: 10, ...GUIDE_POST },
     { from: point(95.45, 72.1), to: point(95.5, 70.7), count: 2, ...GUIDE_POST },
@@ -129,5 +129,7 @@ export const HILL_PROPS = Object.freeze({
   ),
   stumps: list(...[[-72.8, 70.7], [-71.0, 71.9], [-69.3, 73.1], [-68.0, 73.75], [-67.2, 74.2]].map(([x, z]) => ({ at: point(x - 0.25, z + 0.35), radius: 0.17, height: 0.42, sides: 12 }))),
   obstacle: 0.35,
+  extras: HILL_EXTRAS,
+  stops: EXTRA_STOPS,
   rowHouses: ROW_HOUSES,
 });

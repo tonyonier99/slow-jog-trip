@@ -83,4 +83,5 @@ const lamp = (yaw, d) => (s) => Object.freeze({ at: coastRoadPoint(s, d), yaw, c
 export const COAST_LAMPS = list(
   ...[105, 75.8, 48.5, 19.7, -14, -31, -62, -103.5, -142, -182.5, -217.7, -257.2, -294.3, -336].map(lamp(ROADWARD.campus, D.lamp.campus)),
   ...[125, 78, 42, -40, -79, -117, -159, -198.4, -237.5, -277.5, -317, -357].map(lamp(ROADWARD.park, D.lamp.park)),
+  lamp(ROADWARD.campus, 8)(177.9),
 );

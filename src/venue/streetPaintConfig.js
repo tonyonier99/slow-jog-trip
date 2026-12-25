@@ -41,6 +41,7 @@ export const CURB_PARKING = Object.freeze({
     laneTruck: Object.freeze({ pitch: 5.4, vehicle: "car", share: 1, model: "truck", tint: 0xeeefee }),
     laneTeal: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "suv", tint: 0x3f7a80 }),
     laneHatch: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "hatch", tint: 0x1b1d20 }),
+    creamHatch: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "hatch", tint: 0xd8cf9c }),
     campusRed: CAMPUS_RED,
     campusBlack: CAMPUS_BLACK,
     roadSedan: Object.freeze({ pitch: 6.3, vehicle: "car", share: 1, models: Object.freeze(["sedan", "hatch", "suv"]), tints: Object.freeze([0xb9bcc0, 0x8f9499]) }),

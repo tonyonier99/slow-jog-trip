@@ -32,7 +32,8 @@ const POND_MIRROR = Object.freeze({
   wall: 0xa29e94,
   farShade: 0.6,
   treeSize: Object.freeze({ height: 7, radius: 3 }),
-  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 2.6, color: 0x56654a, share: 0.5 }), hard: Object.freeze({ color: 0x12180a, share: 0.85, sky: 1.5 }) }),
+  shore: Object.freeze({ cell: 0.5, reach: 1.6, color: 0x5d6446, share: 0.3, soft: Object.freeze({ reach: 2.6, color: 0x56654a, share: 0.5 }), hard: Object.freeze({ color: 0x141c08, share: 0.85, sky: 1.5 }) }),
+  still: Object.freeze({ shell: 45, tall: Object.freeze([0.3, 0.6]), edge: 0.2, bank: Object.freeze([0.2, 0.55]), green: 0x34421d, heaven: 0xc6d2d8, wall: 0x646a5f, share: 0.85, taps: 13, spread: 0.028, ripple: Object.freeze({ from: 3, to: 15, grain: 8, height: 0.11, shade: 0.4 }) }),
 });
 
 const STYLES = Object.freeze({

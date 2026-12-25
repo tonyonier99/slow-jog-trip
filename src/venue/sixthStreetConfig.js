@@ -57,9 +57,10 @@ export const SIXTH_WALLS = list(
 );
 
 const tree = (s, t, kit, scale, squash, dim) => f({ at: sixthPoint(s, t), kit, scale, squash, dim, free: true });
+const yard = (...args) => f({ ...tree(...args), boxed: true });
 export const SIXTH_TREES = f([
-  tree(17.5, 16.5, "banyan", 1.6, 1, 0.42), tree(29.5, 17, "banyan", 1.7, 1, 0.42), tree(41, 15.8, "banyan", 1.45, 1, 0.42), tree(47.5, 10.2, "round", 1.55, 1, 0.42),
-  tree(10.8, 12.8, "round", 0.95, 1, 0.5), ...[[14.5, 14.2, 1.15], [20.5, 15.2, 1.3], [26, 14.4, 1.2], [32.5, 15.2, 1.3], [38.5, 14.4, 1.2], [45, 14.6, 1.25]].map(([s, t, scale]) => tree(s, t, "round", scale, 0.85, 0.3)), tree(27.6, -8.6, "round", 1.55, 1, 0.55),
+  yard(17.5, 16.5, "banyan", 1.9, 0.88, 0.42), yard(29.5, 17, "banyan", 1.95, 0.78, 0.42), yard(41, 15.8, "banyan", 1.45, 1, 0.42), yard(47.5, 10.2, "round", 1.55, 1, 0.42),
+  tree(10.8, 12.8, "round", 0.95, 1, 0.5), ...[[14.5, 14.2, 1.15], [20.5, 15.2, 1.3], [26, 14.4, 1.2], [32.5, 15.2, 1.3], [38.5, 14.4, 1.2], [45, 14.6, 1.25]].map(([s, t, scale]) => yard(s, t, "round", scale, 0.85, 0.3)), tree(27.6, -8.6, "round", 1.85, 0.88, 0.55),
 ]);
 
 const run = (cards, tint, side) => ([from, to, t, width, height, lift = 0]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift }), scale: 1, lift: 0, tint, cards, out: f(FRAME.side.map((value) => value * side)) });

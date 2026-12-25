@@ -41,12 +41,12 @@ import { BAKED_SHADE } from "./bakedShadeConfig.js";
 import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_INSTANCE_SECTORS, HILL_LOT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { C13_TREE_SKIP, FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ASPHALT_WEAR, ROAD_CALM, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
-import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js";
+import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js"; import { DRY_SLOPE_LOOK, HILL_AREAS, ISLAND_FLOOR_LOOK } from "./meilunshanExtras.js";
 import { STREET_JUNCTIONS } from "./roadScanConfig.js";
 import { ROW_GONE } from "./meilunshanRow.js";
 import { SHRINE, SHRINE_LOOKS } from "./meilunshanShrine.js";
 import { SHRINE_LEAF_WALLS, SHRINE_STEP_PATH } from "./meilunshanShrineWoods.js";
-import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HILL_SUN, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
+import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
 import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES, ROADSIDE } from "./meilunshanRoadside.js";
 
 const FENGCHIA_GRASS_TINT = 0xbdb98a;
@@ -429,7 +429,7 @@ export const CITIES = Object.freeze({
     ]),
     paintSkip: Object.freeze([...COAST_PAINT_SKIP, ...JUNCTION_PAINT_SKIP, ...MINWU_PAINT_SKIP, ...SIXTH_PAINT_SKIP, ...EIGHTH_PAINT_SKIP, ...SEVENTH_PAINT_SKIP, ...COAST_NORTH_SKIP]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), Object.freeze({ at: Object.freeze([94.2, 6]), radius: 4 }), ...LOT_VIEW, TOWN_TREE_GAP, ...MINQUAN_BARE, ...MINWU_TREE_GONE]), treeSeedShifts: MEILUN_TREE_SEEDS, treePickShifts: MEILUN_TREE_PICKS, asphaltBand: MINQUAN_ASPHALT,
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), Object.freeze({ at: Object.freeze([94.2, 6]), radius: 4 }), ...LOT_VIEW, TOWN_TREE_GAP, ...MINQUAN_BARE, ...MINWU_TREE_GONE]), treeSeedShifts: MEILUN_TREE_SEEDS, treePickShifts: MEILUN_TREE_PICKS, asphaltBand: MINQUAN_ASPHALT, shadowTileMerge: Object.freeze({ below: 3400, cell: 400 }),
     plantThin: Object.freeze([
       PARK_WOODS_THIN, PARK_LAWN_THIN, Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
       Object.freeze({ keep: 0.3, ring: Object.freeze([[234.4, -153.9], [252, -137.6], [-12, 146.4], [-29.6, 130.1]].map((point) => Object.freeze(point))) }),
@@ -658,12 +658,12 @@ export const CITIES = Object.freeze({
       hillLot: SHRINE_LOOKS.lot,
       shrineLawn: SHRINE_LOOKS.lawn,
       parkBricks: PARK_BRICKS.look,
-      ditch: DITCH_LOOK,
-      islandFloor: Object.freeze({ ...SHRINE_LOOKS.lawn, color: 0x6b6a45, tint: 0x9d9b72 }),
+      ditch: DITCH_LOOK, drySlope: DRY_SLOPE_LOOK,
+      islandFloor: ISLAND_FLOOR_LOOK,
     }),
     areaEdits: WEDGE_AREA_EDITS,
     roadLooks: Object.freeze({ street: STREET_LANES, path: PARK_PATHS.path }),
-    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠涼亭水泥地", ring: SHRINE.pavilionFloor, bare: true }), Object.freeze({ kind: "shrineAsphalt", name: "忠烈祠南側柏油停車場", ring: SHRINE.southLot, bare: true }), Object.freeze({ kind: "hillLot", name: "上山車道旁停車場", ring: HILL_LOT.ring, bare: true }), Object.freeze({ kind: "islandFloor", name: "上山車道岔路草地島", ring: HILL_LOT.island, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true }), DITCH_AREA]),
+    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠涼亭水泥地", ring: SHRINE.pavilionFloor, bare: true }), Object.freeze({ kind: "shrineAsphalt", name: "忠烈祠南側柏油停車場", ring: SHRINE.southLot, bare: true }), Object.freeze({ kind: "hillLot", name: "上山車道旁停車場", ring: HILL_LOT.ring, bare: true }), Object.freeze({ kind: "islandFloor", name: "上山車道岔路草地島", ring: HILL_LOT.island, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true }), DITCH_AREA, ...HILL_AREAS]),
     absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone, C28_YARD.gone, HILL_LOT.gone, ...ROW_GONE]),
     additions: Object.freeze([WAREHOUSE_TRIM.building, C28_YARD.house]),
     poleFree: HILL_POLE_FREE,
@@ -679,7 +679,7 @@ export const CITIES = Object.freeze({
     start: Object.freeze([58.5, 84.4, -56.6]),
     tourRoute: "assets/city/meilunshan/tour.json",
     backdrop: null,
-    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE, sunShade: HILL_SUN,
+    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE,
     ground: MEILUNSHAN_GROUND,
     statue: STATUE,
     forest: FOREST,

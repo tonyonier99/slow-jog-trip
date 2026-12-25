@@ -17,6 +17,8 @@ import { COAST_KIT, COAST_KIT_COLORS } from "./schoolCoastKitConfig.js";
 import { hiddenBeyond } from "./schoolFine.js";
 import { stonePatchMeshes } from "./schoolStreetStones.js";
 import { QUALITY } from "../quality.js";
+import { wornSheet } from "./hlhsTouch.js";
+import { P60_PATCHES } from "./hlhsTouchConfig.js";
 
 
 function conePieces([x, z]) {
@@ -135,7 +137,13 @@ function tinSheet([a, b], sheetKey, height) {
   if (worn.key !== sheetKey) return [sheetOf(a, b, sheetKey, height)];
   const count = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / worn.every));
   const at = (index) => [0, 1].map((axis) => a[axis] + ((b[axis] - a[axis]) * index) / count);
-  return Array.from({ length: count }, (_, index) => sheetOf(at(index), at(index + 1), worn.tones[Math.floor(hash(index, worn.salt) * worn.tones.length)], height + (hash(index, worn.salt + 1) - 0.5) * worn.step));
+  const every = Math.hypot(b[0] - a[0], b[1] - a[1]) / count;
+  return Array.from({ length: count }, (_, index) => {
+    const tall = height + (hash(index, worn.salt + 1) - 0.5) * worn.step;
+    const key = worn.tones[Math.floor(hash(index, worn.salt) * worn.tones.length)];
+    const sheet = sheetOf(at(index), at(index + 1), key, tall);
+    return QUALITY.id === "low" ? [sheet] : [sheet, wornSheet([at(index), at(index + 1)], key, { base: curb[1], high: tall, start: index * every, half: thick / 2 })];
+  }).flat();
 }
 
 function tinSegment([a, b], sheetKey = "tin", tall = null) {
@@ -169,5 +177,5 @@ export function buildSchoolStreet(venueId, textures, { propsMerged = false } = {
   const meshes = propsMerged ? [] : [paintMesh(props, textures, { palette: STREET_COLORS, ...STREET_SKINS.props })];
   if (tins.length > 0) meshes.push(paintMesh(tins.flatMap(({ sheet }) => sheet), textures, { palette: STREET_COLORS, ...STREET_SKINS.tin, meters: TIN_FENCE.meters, gain: TIN_FENCE.gain }));
   const stones = street.coastLamps ? [...stonePatchMeshes(textures), ...coastPropWords().map((words) => hiddenBeyond(words, COAST_KIT.view))] : [];
-  return [...meshes, ...kit, ...stones, ...buildGrassPatches(pits, GRASS_PATCH.plaza, textures), ...(street.minwu ? [minwuBankMesh(textures), ...(QUALITY.id === "low" ? [] : [bambooMesh(textures)])] : [])];
+  return [...meshes, ...kit, ...stones, ...buildGrassPatches(street.coastLamps ? [...pits, ...P60_PATCHES] : pits, GRASS_PATCH.plaza, textures), ...(street.minwu ? [minwuBankMesh(textures), ...(QUALITY.id === "low" ? [] : [bambooMesh(textures)])] : [])];
 }

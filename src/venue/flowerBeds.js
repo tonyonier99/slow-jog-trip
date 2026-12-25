@@ -3,6 +3,7 @@ import { QUALITY } from "../quality.js";
 import { hash, insideRing } from "../city/planMath.js";
 import { loadTexture } from "../city/textureLoad.js";
 import { FLOWER_BEDS, FLOWER_LOOK as LOOK } from "./flowerBedConfig.js";
+import { pushRoseBushes } from "./roseBushes.js";
 import { uploadOnce } from "../leanMemory.js";
 
 const between = ([low, high], t) => low + (high - low) * t;
@@ -21,7 +22,7 @@ function cardCorners([x, y, z], size, yaw, tilt) {
   return [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
 }
 
-function pushCard(out, centre, size, yaw, tilt, { cell, grid }, tint = WHITE) {
+export function pushCard(out, centre, size, yaw, tilt, { cell, grid }, tint = WHITE) {
   const corners = cardCorners(centre, size, yaw, tilt);
   const uv = cellUv(cell, grid);
   [0, 1, 2, 0, 2, 3].forEach((index) => {
@@ -48,7 +49,9 @@ function scatter(out, { ring, lift, grid = LOOK.grid }, bedIndex, { density, siz
 
 function bedGeometry(beds) {
   const out = { position: [], normal: [], uv: [], color: [] };
+  beds.filter(({ bushes }) => bushes).forEach((bed) => pushRoseBushes(out, bed, LOOK));
   beds.forEach((bed, index) => {
+    if (bed.bushes) return;
     const flowers = { ...LOOK.flowerKind, ...(bed.flowers ?? {}) };
     scatter(out, bed, index, { density: LOOK.leafDensity, sizes: LOOK.leafSize, heights: LOOK.leafHeight, tilts: LOOK.leafTilt, cells: LOOK.leaves, salt: LOOK.salt, ...bed.leaf });
     scatter(out, bed, index, { density: flowers.density, sizes: flowers.size, heights: flowers.heights ?? LOOK.flowerHeight, tilts: flowers.tilts ?? LOOK.flowerTilt, cells: flowers.cells ?? LOOK.flowers, salt: LOOK.salt + 10, tint: flowers.tint });

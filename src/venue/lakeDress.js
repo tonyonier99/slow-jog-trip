@@ -77,8 +77,27 @@ function angularStone(size, seed, { squash, rough, detail, stretch }) {
   return faceted;
 }
 
+function smoothStone(size, seed, { squash, rough, detail, stretch }) {
+  const raw = new THREE.IcosahedronGeometry(1, detail);
+  const rock = mergeVertices(raw.deleteAttribute("normal").deleteAttribute("uv"));
+  const position = rock.getAttribute("position");
+  const [sx, sz] = [between(stretch, hash(seed, 12)), between(stretch, hash(seed, 13))];
+  const phases = [17, 18, 19].map((salt) => hash(seed, salt) * Math.PI * 2);
+  for (let index = 0; index < position.count; index += 1) {
+    const [x, y, z] = [position.getX(index), position.getY(index), position.getZ(index)];
+    const bump = 1 + rough * (Math.sin(x * 2.6 + phases[0]) + Math.sin(z * 3.1 + phases[1]) + Math.sin((x + y - z) * 2.2 + phases[2])) / 3;
+    position.setXYZ(index, x * size * sx * bump, y * size * squash * bump, z * size * sz * bump);
+  }
+  rock.computeVertexNormals();
+  const uv = Float32Array.from({ length: position.count * 2 }, (_, at) => (at % 2 === 0 ? position.getX(at >> 1) + position.getY(at >> 1) : position.getZ(at >> 1) + position.getY(at >> 1)));
+  rock.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return rock.toNonIndexed();
+}
+
+const stoneShape = (size, seed, spec) => (spec.smooth ? smoothStone : spec.detail === undefined ? roundStone : angularStone)(size, seed, spec);
+
 function boulder([x, z], size, seed, spec = LAKE_DRESS.stones) {
-  const geometry = spec.detail === undefined ? roundStone(size, seed, spec) : angularStone(size, seed, spec);
+  const geometry = stoneShape(size, seed, spec);
   const material = spec.materials[Math.floor(hash(seed, 15) * spec.materials.length)];
   const tilt = (hash(seed, 16) - 0.5) * spec.tilt;
   return piece(material, geometry.rotateZ(tilt).rotateY(hash(seed, 7) * Math.PI * 2).translate(x, WATER_Y + size * spec.squash * spec.above, z));

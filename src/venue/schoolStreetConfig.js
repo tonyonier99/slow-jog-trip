@@ -24,7 +24,7 @@ export const STREET_COLORS = Object.freeze({
   tinGreen: 0x98c4b4,
   tinGreenPale: 0xaed2c2,
   tinGreenDull: 0x86b0a0,
-  stoneDrum: 0xd6d8dc,
+  stoneDrum: 0xf4f5f5,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
   utilityBox: 0x9fa4a2,

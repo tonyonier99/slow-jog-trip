@@ -3,6 +3,7 @@ import { beam, box, disc, metricGrid, piece } from "../city/landmarkParts.js";
 import { hash, pointsAlong } from "../city/planMath.js";
 import { QUALITY } from "../quality.js";
 import { DORM_HOUSE as HOUSE, DORM_RAIL, DORM_WALL_STAIN as STAIN } from "./dormHouseConfig.js";
+import { BLOCK_STAIN } from "./hlhsTouchConfig.js";
 import { paintKey } from "./venueMaterials.js";
 
 const LOW = QUALITY.id === "low";
@@ -119,10 +120,10 @@ export function dormHousePieces() {
   return LOW ? shell : [...shell, ...weatherPieces(), ...coolerPieces(), ...postPieces(), ...parapetPieces(), ...stairPieces(), drainPiece()];
 }
 
-function wallStainPieces([a, b]) {
+export function wallStainPieces([a, b], look = STAIN) {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-  const { every, front, thick, tones, cap, streak } = STAIN;
+  const { every, front, thick, tones, cap, streak } = look;
   const strip = (color, from, wide, high, out) => {
     const point = (s) => [a[0] + ux * s - uz * (front + out), cap.y - high / 2, a[1] + uz * s + ux * (front + out)];
     return beam(paintKey(color), point(from), point(from + wide), [thick, high]);
@@ -140,6 +141,7 @@ export function dormRailPieces() {
   return [
     ...pointsAlong([a, b], every).map(([x, z]) => box(paintKey(color), [post, high, post], [x, foot, z])),
     ...wallStainPieces([a, b]),
+    ...wallStainPieces(BLOCK_STAIN.line, BLOCK_STAIN.look),
     ...lifts.map((lift) => beam(paintKey(color), [a[0], lift, a[1]], [b[0], lift, b[1]], [pipe, pipe])),
   ];
 }

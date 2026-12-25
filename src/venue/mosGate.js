@@ -37,7 +37,8 @@ export function mosGateStops(spot) {
     ...southStops().map(({ at, radius }) => circle(world(at), radius + M.stop)),
     ...campusStops().map(({ at, radius }) => circle(world(at), radius + M.stop)),
     ...northStops(spot),
-    ...[-1, 1].map((side) => circle(world([side * (HALF - M.shutter.column / 2), M.shutter.z]), M.shutter.column / 2)),
+    ...M.shutter.columns.map((x) => circle(world([x, M.shutter.z]), M.shutter.column / 2)),
+    ...M.guard.stops.map((x) => circle(world([x, M.shutter.z]), M.guard.stop)),
     circle(world(MOS_BED.lamp.at), MOS_BED.lamp.foot.size / 2 + M.stop),
   ];
 }

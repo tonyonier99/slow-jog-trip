@@ -184,7 +184,7 @@ const QUIET = Object.freeze({ ...HOME_DETAIL, balcony: 0, cage: 0, laundry: 0 })
 const pickPlain = (at, look) => Object.freeze({ at: point(...at), kind: "plain", look: Object.freeze(look) });
 const FAR_EAST = Object.freeze({ levels: Object.freeze([3, 3]), wallTextures: one("white_stucco_02"), tones: one(0xe8e5dc), roofColor: 0x9a9c9c, pitchedRoof: null });
 
-const C28_HOME = Object.freeze({ bright: 1, lift: 1.8, windows: false, levels: Object.freeze([1, 1]), wallTextures: one("white_planks_clean"), tones: one(0xe6eef0), roofColor: 0x5d6b63, roofTint: 0x8a9a90, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.6, overhang: 0.6 }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) });
+const C28_HOME = Object.freeze({ bright: 1, lift: 1.8, windows: false, levels: Object.freeze([1, 1]), wallTextures: one("white_planks_clean"), tones: one(0xe6eef0), roofColor: 0x5d6b63, roofTint: 0x8a9a90, pitchedRoof: Object.freeze({ gable: true, inset: 0.3, rise: 1.6, overhang: 0.6, edge: Object.freeze({ color: 0x1f4637, tall: 0.16 }) }), detail: Object.freeze({ ...QUIET, cooler: 0.5, hood: 0 }) });
 
 export const COTTAGE_WINDOWS = Object.freeze({ bay: 4.4, minEdge: 3, width: 1.5, sill: 1.6, height: 1.25, bar: 0.06, proud: 0.05, pane: 0.02, frame: 0xeef0ef, louver: 0xc4c9c9, bank: Object.freeze({ minEdge: 9, count: 4, width: 1.2, pitch: 1.32, sill: 1.55, height: 1.5, at: 0.55 }) });
 

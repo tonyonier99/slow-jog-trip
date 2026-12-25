@@ -6,6 +6,7 @@ import { deerParts } from "./hillDeer.js";
 import { withSurfaceGrime, withUpright } from "./hillWeather.js";
 import { PROP_SKINS } from "./meilunshanWeather.js";
 import { buildRowHouses, rowHouseStops } from "./rowHouses.js";
+import { extraPieces } from "./hillExtras.js";
 
 const yawOf = ([fx, fz]) => Math.atan2(fx, fz);
 const as = (skin) => (geometry) => ({ skin, geometry });
@@ -174,7 +175,8 @@ function slatParts(board, colors) {
   const slats = Array.from({ length: board.slats }, (_, k) => painted(placed(new THREE.BoxGeometry(width, slat * board.fill, board.depth), board.at, bottom + slat * (k + 0.5), board.facing), k % 2 ? colors.slatLight : colors.slatDark));
   const [sx, sz] = [board.facing[1], -board.facing[0]];
   const legs = [-1, 1].map((k) => {
-    const at = [board.at[0] + sx * k * (width / 2 + board.post / 2), board.at[1] + sz * k * (width / 2 + board.post / 2)];
+    const reach = board.legs ?? width / 2 + board.post / 2;
+    const at = [board.at[0] + sx * k * reach, board.at[1] + sz * k * reach];
     const base = groundAt(...at) - board.sink;
     return painted(placed(new THREE.BoxGeometry(board.post, bottom + height - base + board.post, board.post), at, (bottom + height + board.post + base) / 2, board.facing), colors.wood);
   });
@@ -391,6 +393,7 @@ function propPieces(signs, props, look) {
     ...(props.tirePosts ?? []).flatMap((post) => tirePostParts(post, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap((rail) => railingParts(rail, colors)).map(as("metal")),
     ...(props.railings ?? []).flatMap(railCurb).map(as("concrete")),
+    ...extraPieces(props.extras),
     ...(props.stumps ?? []).map((stump) => as("concrete")(painted(new THREE.CylinderGeometry(stump.radius, stump.radius, stump.height, stump.sides).translate(stump.at[0], groundAt(...stump.at) + stump.height / 2, stump.at[1]), colors.stump))),
   ];
 }

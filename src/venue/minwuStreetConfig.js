@@ -61,7 +61,9 @@ export const MINWU_GROUND = f({
 const EVERYWHERE = f([-200, 0, 0, 200]);
 const PLAIN = f({ texture: "concrete_pavement", tint: 0xacc6ea, tile: 2.4 });
 const walk = (from, to, near, far) => ({ path: spots([from, 0], [to, 0]), from: near, to: far, clip: EVERYWHERE, paving: PLAIN, kerb: false, fullOnly: true });
-export const MINWU_WALKS = list(walk(51.4, 128, 9, 12), walk(46.4, 51.4, SECTION.track, 12), walk(76.4, 78.6, SECTION.track, 9), walk(9.4, 18.4, 5.5, 11), { ...walk(4.9, 21, -27, SECTION.hotel - 0.1), lift: 0.06, fullOnly: false });
+const LAWN_PATH = { path: f([[3.8, 127.9], [-1.8, 126.5], [-10.7, 125.8], [-14.5, 124.6]].map((point) => f(point))), from: -1.5, to: 1.5, clip: f([-60, 30, 100, 170]), paving: PLAIN, kerb: false, lift: 0.06, fullOnly: true };
+const LAWN_CLEAR = f({ ring: f([[-6.6, 111.1], [-23, 128.6], [-4.8, 145.7], [11.6, 128.2], [-6.6, 111.1]].map((point) => f(point))) });
+export const MINWU_WALKS = list(walk(51.4, 128, 9, 12), walk(46.4, 51.4, SECTION.track, 12), walk(76.4, 78.6, SECTION.track, 9), walk(9.4, 18.4, 5.5, 11), { ...walk(4.9, 21, -27, SECTION.hotel - 0.1), lift: 0.06, fullOnly: false }, LAWN_PATH);
 
 export const MINWU_FENCE = f({ line: spots([104.4, -16.2], [26, -16.2], [26.2, -39.3]), height: 2.2 });
 export const MINWU_STONES = list(...[[[62.4, 12.4], [51.6, 12.4], "rubble"], [[46.2, 11], [42.4, 11], "rubble"], [[26.4, 12], [13.4, 12], "rubbleHigh"]].map(([from, to, kind]) => ({ line: spots(from, to), kind, fullOnly: true })));
@@ -81,26 +83,26 @@ export const MINWU_KIT = f({
 
 const GHOST = f({ from: 62, t: 10.4, every: 2, counts: f([9, 14, 19]) });
 export const MINWU_GHOSTS = f(GHOST.counts.map((count) => f({ from: minwuPoint(GHOST.from, GHOST.t), to: minwuPoint(GHOST.from + (count - 0.5) * GHOST.every, GHOST.t), every: GHOST.every })));
-export const MINWU_TREE_GONE = f(MINWU_GHOSTS.slice(-1).flatMap(({ from, to, every }) => pointsAlong([from, to], every).map(([x, z]) => f({ at: f([x, z]), radius: 0.2 }))));
+export const MINWU_TREE_GONE = f([...MINWU_GHOSTS.slice(-1).flatMap(({ from, to, every }) => pointsAlong([from, to], every).map(([x, z]) => f({ at: f([x, z]), radius: 0.2 }))), LAWN_CLEAR]);
 
 const tree = (s, t, kit, scale, squash, dim, leaf = null) => f({ at: minwuPoint(s, t), kit, scale, squash, dim, free: true, ...(leaf ? { leaf } : {}) });
 const LIME = 0xffe650;
 const YOUNG_SIZE = 0.86;
 const YOUNG = [[102.4, 0.8], [95.4, 0.86], [87.9, 0.8], [81.4, 0.76], [71.4, 0.82], [60.4, 0.8], [54.7, 0.78], [42.2, 1.02], [32.9, 0.8], [29.2, 0.84]];
 const BIG = [
-  tree(66.9, 16, "round", 1.15, 1.08, 0.42), tree(44.5, 17.8, "banyan", 1.22, 1, 0.42), tree(33, 13.8, "round", 1.25, 1, 0.42),
-  tree(22.4, 8.6, "spread", 1.4, 0.75, 0.5), tree(104.4, 16.5, "banyan", 1.05, 1, 0.45), tree(115.5, 15.5, "spread", 1.35, 1, 0.45), tree(127, 13.5, "banyan", 1.15, 1, 0.45),
+  tree(66.9, 16, "round", 1.15, 1.08, 0.42), tree(44.5, 17.8, "banyan", 1.22, 1, 0.42), tree(33, 13.8, "spread", 0.92, 0.8, 0.42),
+  tree(22.4, 8.6, "broadfork", 1.42, 0.68, 0.7), tree(104.4, 16.5, "banyan", 1.05, 1, 0.45), tree(115.5, 15.5, "spread", 1.35, 1, 0.45), tree(127, 13.5, "banyan", 1.15, 1, 0.45),
   ...[[98.5, 21, 1.5], [110, 21.5, 1.45]].map(([s, t, scale]) => tree(s, t, "round", scale, 1, 0.42)),
   tree(91, -17.8, "canopy", 1.35, 1, 0.55),
   ...[[86.2, 1.55, 0.42], [97, 1.7, 0.45], [104.6, 1.6, 0.42], [112.5, 1.5, 0.45]].map(([s, scale, dim]) => tree(s, -18.2, "round", scale, 1, dim)),
 ];
-export const MINWU_TREES = f([...YOUNG.map(([s, scale]) => tree(s, 8.4, "canopy", Math.round(scale * YOUNG_SIZE * 100) / 100, 0.66, 2.8, LIME)), ...BIG]);
+export const MINWU_TREES = f([...YOUNG.map(([s, scale]) => tree(s, 8.4, "broadfork", Math.round(scale * YOUNG_SIZE * 100) / 100, 0.66, 2.8, LIME)), ...BIG]);
 export const MINWU_HOTEL_ROW = f({ from: minwuPoint(134, -16.7), to: minwuPoint(97.5, -16.7) });
 
 const bed = (from, to, every, scale) => f({ from: minwuPoint(...from), to: minwuPoint(...to), every, scale });
 export const MINWU_BEDS = f({
-  front: bed([23, 7.7], [42.6, 7.8], 1.15, 1.55),
-  back: bed([24, 9], [42, 9.2], 1.3, 1.6),
+  front: bed([23, 7.7], [42.6, 7.8], 1.15, 1.2),
+  back: bed([24, 9], [42, 9.2], 1.3, 0.7),
   clump: bed([64, 14.8], [70, 14.8], 1.6, 1.9),
   rear: bed([99, 15.8], [126, 16.4], 1.8, 1.9),
   tuft: bed([50, 7.6], [52.6, 7.9], 0.8, 1.2),

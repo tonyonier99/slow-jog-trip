@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { injectAfter, injectInstead } from "../../shaderInject.js";
 import { PARTS } from "./partConfig.js";
+import { createCrumbs } from "./partCrumbs.js";
 
 const TINT = `#if defined( USE_COLOR )
 	vColor = vec3( 1.0 ) * color.rgb;
@@ -65,13 +66,22 @@ function batchesOf(pieces, material) {
   return FARTHER.reduce((made, level) => [...made, pieces[level].index.count === pieces[level - 1].index.count ? made.at(-1) : batchOf(pieces[level], material)], [first]);
 }
 
+const weightOf = ([mesh, pieces]) => (mesh.geometry.index.count / 3) * pieces.length;
+
+function smallOnes(lists) {
+  const small = [...lists].filter(([, pieces]) => pieces.length > 0).map((entry) => ({ entry, weight: weightOf(entry) })).filter(({ weight }) => weight < PARTS.crumbs.most).sort((a, b) => a.weight - b.weight);
+  const sums = small.reduce((all, { weight }) => [...all, (all.at(-1) ?? 0) + weight], []);
+  return small.filter((_, nth) => sums[nth] <= PARTS.crumbs.total).map(({ entry }) => entry);
+}
+
 const levelAt = (reach, { at: [x, y, z] }, eye) => reach.findIndex((limit) => Math.hypot(x - eye.x, y - (eye.y ?? 0), z - eye.z) < limit);
 
 export function createPartField(stock, reach) {
   const material = partMaterial(stock);
   const batches = new Map(Object.entries(stock.levels).map(([name, pieces]) => [name, batchesOf(pieces, material)]));
   const meshes = new Set([...batches.values()].flat());
-  const group = new THREE.Group().add(...meshes);
+  const crumbs = createCrumbs(material, PARTS.crumbs.total);
+  const group = new THREE.Group().add(...meshes, crumbs.mesh);
   const placed = new Set();
   let last = null;
 
@@ -85,7 +95,10 @@ export function createPartField(stock, reach) {
   function arrange(eye) {
     const lists = new Map([...meshes].map((mesh) => [mesh, []]));
     placed.forEach((piece) => lists.get(batches.get(piece.spot.part)[levelAt(reach, piece.spot, eye)])?.push(piece));
+    const small = smallOnes(lists);
+    small.forEach(([mesh]) => lists.set(mesh, []));
     lists.forEach((pieces, mesh) => fill(mesh, pieces));
+    crumbs.show(small.map(([mesh, pieces]) => [mesh.geometry, pieces]));
   }
 
   return Object.freeze({

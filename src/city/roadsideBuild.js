@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { groundAt } from "./groundHeight.js";
+import { hash } from "./planMath.js";
 import { withSurfaceGrime, withUpright } from "./hillWeather.js";
 import { PROP_SKINS } from "./meilunshanWeather.js";
 
@@ -72,10 +73,12 @@ function boxEnd(out, layers, [p, q]) {
   layers.forEach(({ from, to, color }) => pushQuad(out, [at(p, from), at(q, from), at(q, to), at(p, to)], color));
 }
 
+const ragged = (line, spec, side) => (spec ? line.map((point, index) => ({ ...point, ground: point.ground + (hash(index, spec.salt + side) - 0.5) * 2 * spec.up })) : line);
+
 function boxRun(run, look, config) {
   const out = { positions: [], colors: [] };
-  const step = look.segment?.step ?? config.step;
-  const [inner, outer] = [edgeLine(run, step, -look.width / 2), edgeLine(run, step, look.width / 2)];
+  const step = look.ragged?.step ?? look.segment?.step ?? config.step;
+  const [inner, outer] = [-0.5, 0.5].map((side) => ragged(edgeLine(run, step, look.width * side), look.ragged, side));
   const layers = sideLayers(look, config.sink);
   const total = inner.length - 1;
   inner.slice(1).forEach((b, index) => {

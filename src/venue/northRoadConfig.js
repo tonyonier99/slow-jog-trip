@@ -19,8 +19,8 @@ const FAR_ROW = Array.from({ length: 22 }, (_, index) => [458.5 + index * 6.4, 0
 const TURN = Math.PI / 180;
 const broad = ([a, o, scale, turn], index) => ({ at: spot(a, o), kit: BROAD[index % 2], scale, yaw: Math.PI / 2 - YAW_ALONG + turn * TURN, dim: 0.74, free: true });
 const planted = ([a, o, kit, scale, squash = 1, dim = 0.6]) => ({ at: spot(a, o), kit, scale, squash, dim, free: true, boxed: true });
-const COURT = [[436.5, 24.5, "round", 1.15, 1, 0.95], [442.5, 23.6, "round", 1.25, 1, 0.95], [449, 24.4, "round", 1.15, 1, 0.95], [440, 38, "round", 1.3, 1, 0.9], [447.5, 41, "round", 1.15, 1, 0.9], [436.5, 50, "round", 1.2, 1, 0.8], [401.5, 16.6, "round", 0.9], [408, 17.4, "round", 1], [414, 16.8, "round", 0.85]];
-const WEST = [[444, -22.5, "round", 2.35, 0.95], [440.4, -12.9, "round", 1.15, 0.9], [451, -25, "round", 2.05], [462, -15.2, "round", 1.35], [470, -15.6, "round", 1.55], [480, -15.4, "round", 1.4], [391, -13.4, "round", 0.8]];
+const COURT = [[436.5, 24.5, "round", 1.15, 1, 0.95], [442.5, 23.6, "round", 1.25, 1, 0.95], [449, 24.4, "round", 1.15, 1, 0.95], [440, 38, "round", 1.3, 1, 0.9], [447.5, 41, "round", 1.15, 1, 0.9], [436.5, 50, "round", 1.2, 1, 0.8], [401.5, 16.6, "round", 0.9], [408, 17.4, "round", 1], [414, 16.8, "broadfork", 0.62]];
+const WEST = [[444, -22.5, "round", 2.35, 0.95], [440.4, -12.9, "round", 1.15, 0.9], [451, -25, "round", 2.05], [462, -15.2, "round", 1.35], [470, -15.6, "round", 1.55], [480, -15.4, "round", 1.4], [391, -13.4, "round", 0.8, 0.5]];
 const BESIDE = Array.from({ length: 12 }, (_, index) => [490 + index * 10, index % 2 ? 16 : 16.8, "round", 1.25 + (index % 3) * 0.15]);
 const BESIDE_WEST = Array.from({ length: 12 }, (_, index) => [490 + index * 10, index % 2 ? -14.6 : -15.4, "round", 1.3 + (index % 3) * 0.15]);
 const CLOSE = Array.from({ length: 9 }, (_, index) => [613 + (index % 2) * 5, -15 + index * 4.2, "round", 1.9 + (index % 3) * 0.15, 1.1]);

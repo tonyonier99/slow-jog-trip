@@ -6,7 +6,7 @@ const textured = (texture, tint, meters, roughness = 0.9) => Object.freeze({ tex
 
 export const ROAD_WALL_LOOKS = Object.freeze({
   riverRubble: Object.freeze({ ...textured("cobblestone_floor_08", 0xe0d4bc, 2.3), flat: true, cells: Object.freeze({ perMeter: 6.2, joint: Object.freeze([0.05, 0.2]), mortar: 0x5c5140, shade: 0.35, blur: 5, gain: Object.freeze([0.85, 1.9]) }) }),
-  seatPlaster: Object.freeze({ ...textured("brushed_concrete", 0xf2ebe0, 3.2, 0.92), gain: 3.5 }),
+  seatPlaster: Object.freeze({ ...textured("brushed_concrete", 0xf6f4f0, 3.2, 0.92), gain: 7 }),
   wallPlaster: Object.freeze({ ...textured("brushed_concrete", 0xd3cdbb, 4.1, 0.95), gain: 2.4 }),
   wallGrass: Object.freeze({ ...textured("grass_004", 0x7f9559, 1.6, 1), flat: true }),
   galv: look(0x8f8b80, 0.55, 0.45),
@@ -37,7 +37,7 @@ export const ROAD_WALL = Object.freeze({
     gap: 0.14,
     step: 0.6375,
     fill: Object.freeze({ height: 0.4, material: "riverRubble" }),
-    wave: Object.freeze({ mid: 0.64, swing: 0.085, period: 5.1 }),
+    wave: Object.freeze({ mid: 0.64, swing: 0.1, period: 5.1 }),
     stop: Object.freeze({ every: 1, radius: 0.35 }),
   }),
   mosaic: Object.freeze({ width: Object.freeze([2.3, 2.7]), height: 0.36, lift: 0.36, follow: 0.75, columns: 6, proud: 0.012, material: "seatMosaic" }),
@@ -52,9 +52,9 @@ export const SEAT_MOSAIC = Object.freeze({
   petalChip: 9,
   jitter: 0.3,
   fill: 0.62,
-  grout: 0xaba79f,
+  grout: 0xc9c6be,
   whites: Object.freeze([0xf3f1ec, 0xe9e6df, 0xdedad1, 0xf7f6f2, 0xd3d0c8]),
-  rim: Object.freeze({ color: 0xbdb9b0, width: 3 }),
+  rim: Object.freeze({ color: 0xdad7d0, width: 3 }),
   flower: Object.freeze({ radius: Object.freeze([0.33, 0.4]), petals: 7, petalLength: 1, petalWidth: 0.3, core: 0.26, wobble: 0.14 }),
   palette: Object.freeze({
     purple: Object.freeze([0x7a4fa3, 0x64408c]),

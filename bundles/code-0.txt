@@ -3708,6 +3708,8 @@ const kitBark = (id) => CITY_BARK?.byKit?.[id] ?? {};
 export const barkLookOf = ({ manifest }) => ({ ...BARK_LOOK, ...(kitBark(manifest.id).look ?? {}), ...(manifest.barkLook ?? {}) });
 export const barkKeyOf = ({ manifest }) => (manifest.barkLook || kitBark(manifest.id).look ? `-${manifest.id}` : "");
 
+export const barkSlimOf = (id) => kitBark(id).slim ?? 0;
+
 const f = (value) => value.toFixed(3);
 
 function barkImage(kind, colorSpace) {
@@ -4742,6 +4744,8 @@ function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, see
   buffers.aBright?.push(seed.bright ?? 0);
 }
 
+const EDGE_OUT = 0.02;
+
 function ridgeAxis(building) {
   const facing = building.edges.filter((edge) => edge.faces);
   const longest = (facing.length > 0 ? facing : building.edges).reduce((best, edge) => (edge.length > best.length ? edge : best));
@@ -4849,6 +4853,19 @@ function faceNormal([a, b, , d], outward) {
   return cross.map((value) => (value * sign) / length);
 }
 
+function pushEaveEdge(puts, [outA, outB, innerB, innerA], normal) {
+  const low = (point) => [point[0], point[1] - puts.edgeTall, point[2]];
+  const flat = [normal[0], 0, normal[1]];
+  [[low(outA), low(outB), outB, outA]].forEach((quad) => QUAD.forEach((corner) => puts.edge(quad[corner], flat)));
+  const span = Math.hypot(outB[0] - outA[0], outB[2] - outA[2]);
+  const side = [(outB[0] - outA[0]) / span, 0, (outB[2] - outA[2]) / span];
+  [[outB, innerB, 1], [innerA, outA, -1]].forEach(([from, to, sign]) => {
+    const push = (point) => [point[0] + side[0] * sign * EDGE_OUT, point[1], point[2] + side[2] * sign * EDGE_OUT];
+    const quad = [low(push(from)), low(push(to)), push(to), push(from)];
+    QUAD.forEach((corner) => puts.edge(quad[corner], side.map((value) => value * sign)));
+  });
+}
+
 function pushEave(puts, [a, b, innerB, innerA], normal, facing, overhang) {
   const run = Math.abs((innerA[0] - a[0]) * normal[0] + (innerA[2] - a[2]) * normal[1]);
   if (run === 0) return;
@@ -4857,6 +4874,7 @@ function pushEave(puts, [a, b, innerB, innerA], normal, facing, overhang) {
   const top = [out(a), out(b), b, a];
   const under = [a, b, out(b), out(a)];
   QUAD.forEach((corner) => puts.roof(top[corner], facing));
+  if (puts.edge) pushEaveEdge(puts, [out(a), out(b), innerB, innerA], normal);
   QUAD.forEach((corner) => puts.wall(under[corner], facing.map((value) => -value)));
 }
 
@@ -4942,12 +4960,12 @@ function pushRoof(buffers, tiled, building, seed) {
     pushCap(plain, building.ring, building.levels * CITY.levelHeight);
     return;
   }
-  const { inset, rise, gable, overhang, hip } = roofOf(building);
+  const { inset, rise, gable, overhang, hip, edge } = roofOf(building);
   const [cx, cz] = building.center;
   const ridge = gable ? gableRidge(building) : hip ? hipRidge(building) : building.ring.map(([x, z]) => [x + (cx - x) * inset, z + (cz - z) * inset]);
   const base = wallTop(building);
   const { roof, wall } = roofPuts(buffers, tiled, building, seed, plain);
-  pushSlopes({ roof, wall }, building, ridge, base, rise, overhang);
+  pushSlopes({ roof, wall, ...(edge ? { edge: wallPut(buffers, new THREE.Color(edge.color), seed), edgeTall: edge.tall } : {}) }, building, ridge, base, rise, overhang);
   pushCap(roof, ridge, base + rise);
 }
 
@@ -5308,6 +5326,15 @@ function southEastModels() {
   ];
 }
 
+function westModels() {
+  const W = H.west;
+  const rows = W.rows.map((kind, index) => ({ y: pair(W.first - index * W.pitch - W.head, W.first - index * W.pitch), holes: W[kind] }));
+  return [
+    cutWall("west", W.span, pair(0, F.parapetTop), H.depth.west, rows),
+    ...rows.flatMap(({ y, holes }) => holes.map((hole) => panes("west", hole, y, W.t, 2, [{ upTo: 1, tints: T.transom }], C.frame))),
+  ];
+}
+
 function eastWindow(y) {
   const { column, sill, head } = H.east;
   const { louver, tiny } = column;
@@ -5364,7 +5391,7 @@ function roofModels() {
   ];
 }
 
-export const businessHallModels = () => Object.freeze([...southModels(), ...notchModels(), ...southEastModels(), ...eastModels(), ...businessNorthModels(), ...roofModels()]);
+export const businessHallModels = () => Object.freeze([...southModels(), ...notchModels(), ...southEastModels(), ...westModels(), ...eastModels(), ...businessNorthModels(), ...roofModels()]);
 const at = (x, z) => Object.freeze([x, z]);
 const pair = (a, b) => Object.freeze([a, b]);
 const list = (...items) => Object.freeze(items);
@@ -5379,7 +5406,7 @@ const floors = (from, to) => Object.freeze(Array.from({ length: to - from + 1 },
 const ROOF = floorOf(12);
 const PARAPET_TOP = ROOF + 0.68;
 
-const DEPTH = Object.freeze({ south: 0.95, east: 1.2, north: 1.2 });
+const DEPTH = Object.freeze({ west: 0.4, south: 0.95, east: 1.2, north: 1.2 });
 
 const WALL = 0xdad9d3;
 const BLOCK = 0xb9c4bd;
@@ -5437,6 +5464,7 @@ export const BUSINESS_HALL = Object.freeze({
   }),
   faces: Object.freeze({
     south: Object.freeze({ near: at(52.2, 300.0), axis: 0, sign: 1 }),
+    west: Object.freeze({ near: at(29.0, 287.25), axis: 1, sign: 1 }),
     notch: Object.freeze({ near: at(79.55, 295.5), axis: 0, sign: 1 }),
     southEast: Object.freeze({ near: at(86.2, 300.0), axis: 0, sign: 1 }),
     east: Object.freeze({ near: at(88.35, 290.2), axis: 1, sign: -1 }),
@@ -5450,7 +5478,7 @@ export const BUSINESS_HALL = Object.freeze({
   edgeWindows: list(
     blank(52.2, 300.0, DEPTH.south), blank(86.2, 300.0, DEPTH.south), blank(88.35, 290.2, DEPTH.east), blank(84.7, 276.15, DEPTH.east),
     blank(51.8, 273.6, DEPTH.north), blank(30.9, 274.5, DEPTH.north), blank(72.55, 272.62, DEPTH.north), blank(79.4, 272.21, DEPTH.north),
-    blank(86.45, 280.4), blank(83.7, 297.75), blank(79.55, 295.5), blank(75.4, 297.75), blank(74.3, 276.47), blank(79.6, 280.4),
+    blank(29.0, 287.25, DEPTH.west), blank(86.45, 280.4), blank(83.7, 297.75), blank(79.55, 295.5), blank(75.4, 297.75), blank(74.3, 276.47), blank(79.6, 280.4),
   ),
   south: Object.freeze({
     span: pair(29.0, 75.4),
@@ -5470,6 +5498,12 @@ export const BUSINESS_HALL = Object.freeze({
     towers: Object.freeze({ at: list(68.2, 69.4, 70.6, 71.8), y: 3.55, size: list(0.9, 1.25, 0.4), fan: Object.freeze({ radius: 0.24, shift: -0.1, count: 2, proud: 0.01, color: 0x4b4c4a }) }),
     pipes: list(30.2, 46.8),
     pipe: Object.freeze({ size: 0.12, out: pair(0.0, 0.16) }),
+  }),
+  west: Object.freeze({
+    span: pair(274.5, 300.0), t: -0.22, first: 42.6, pitch: 2.6, head: 1.05,
+    rows: list("small", "small", "small", "small", "wide", "wide", "small", "small"),
+    small: list(pair(276.6, 278.1), pair(280.6, 282.6), pair(287.4, 288.9), pair(292.2, 294.2)),
+    wide: list(pair(276.5, 279.5), pair(280.3, 282.9), pair(287.2, 290.2), pair(291.9, 294.5)),
   }),
   notch: Object.freeze({
     span: pair(75.4, 83.7),
@@ -5655,7 +5689,7 @@ import { BUSINESS_HALL } from "./businessHallConfig.js";
 const H = BUSINESS_HALL;
 const C = H.colors;
 const FRAME_BAR = 0.07;
-const NORTHERN = Object.freeze(["north", "northEast"]);
+const NORTHERN = Object.freeze(["north", "northEast", "west"]);
 const shaded = (face, lit, north) => (NORTHERN.includes(face) ? north : lit);
 export const wallOf = (face) => shaded(face, C.wall, C.wallNorth);
 export const ledgeOf = (face) => shaded(face, C.ledge, C.ledgeNorth);
@@ -5919,7 +5953,8 @@ ${JOINTS}  col *= mix(1.0, mix(1.0 - tone, 1.0 + tone, finHash(vec2(floor(x), ro
 }
 `;
 
-const { rooms: ROOMS, photo: { campus: PANE } } = FACADE_LOOK;
+const { openPane: OPEN } = CAMPUS_SCAN;
+const { rooms: ROOMS, photo: { campus: PANE, homes: HOMES } } = FACADE_LOOK;
 const PANE_HEAD = `
 ${ROOM_PANE}
 void finPane(vec2 at, inout vec3 tone) {
@@ -5930,6 +5965,17 @@ void finPane(vec2 at, inout vec3 tone) {
   facadeRoom = pane.seen;
   facadeAwake = pane.awake;
   tone = roomBlind(tone, pane.blind, at.y);
+}
+vec3 openRoom(vec2 at) {
+  vec2 size = vec2(${f(PANE.wide)}, ${f(CITY.levelHeight)});
+  vec2 id = floor(at / size);
+  float seed = roomHash(id + floor(vFinNormal.xz * 3.0 + 0.5) * 17.0);
+  vec3 from = vec3(at - id * size, 0.0);
+  vec3 room = vec3(size, ${f(PANE.depth)});
+  vec3 hit = roomExit(from, vRoomRay, vec3(0.0), room);
+  vec2 lamp = abs(fract(hit.xz / vec2(${OPEN.lamp.slice(0, 2).map(f).join(", ")})) - 0.5) * vec2(${OPEN.lamp.slice(0, 2).map(f).join(", ")});
+  float lit = step(size.y - 0.01, hit.y) * (1.0 - smoothstep(${f(OPEN.lamp[2])}, ${f(OPEN.lamp[2] + 0.03)}, lamp.x)) * (1.0 - smoothstep(${f(OPEN.lamp[3])}, ${f(OPEN.lamp[3] + 0.03)}, lamp.y));
+  return ${f(OPEN.lamp[4])} * lit + roomPhoto(from, vec3(0.0), room, floor(roomHash(vec2(seed, 7.0)) * ${f(HOMES.count)}), seed < 0.5 ? -1.0 : 1.0);
 }`;
 const { darkPane: DARK } = CAMPUS_SCAN;
 const DARK_CASE = CAMPUS_SCANNED ? `
@@ -5942,10 +5988,17 @@ const DARK_CASE = CAMPUS_SCANNED ? `
       facadeMirror = ${f(DARK.mirror)} * (1.0 - darkBar);
       diffuseColor.rgb = mix(diffuse * vColor.rgb * ${f(PANE.level)} * mix(${DARK.tone.map(f).join(", ")}, finHash(floor(darkAt) + 5.3)), ${v3(DARK.barColor)}, darkBar);
     }` : "";
+const OPEN_CASE = CAMPUS_SCANNED ? `
+    if (${OPEN.tones.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ")}) {
+      diffuseColor.rgb = diffuse * vColor.rgb * ${f(PANE.level)};
+      facadeRoom = openRoom(vec2(-finUv.x, finUv.y)) * ${f(OPEN.see)};
+      facadeGlass = 1.0;
+      facadeMirror = ${f(OPEN.mirror)};
+    }` : "";
 const PANE_CASE = ROOMS ? `if (vFacade.x < -0.5) {
     diffuseColor.rgb = diffuse * vColor.rgb * ${f(PANE.level)};
     finPlain = true;
-    finPane(vec2(-finUv.x, finUv.y), diffuseColor.rgb);${DARK_CASE}
+    finPane(vec2(-finUv.x, finUv.y), diffuseColor.rgb);${DARK_CASE}${OPEN_CASE}
   } else ` : "";
 
 const matchOf = (finish) => finish.colors.map((hex) => `distance(vColor.rgb, ${v3(hex)}) < 0.002`).join(" || ");
@@ -6524,6 +6577,7 @@ import { SCI_PORCH_RING, SCI_RING } from "./sciAeroModels.js";
 import { CAMPUS_LEVELS, lifted, liftSpec, recNorth } from "./campusMassConfig.js";
 import { LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
 import { CIVIL_HALL_MODELS } from "./civilHallModels.js";
+import { LIB_SOUTH } from "./librarySouthConfig.js";
 import { BUSINESS_HALL } from "./businessHallConfig.js";
 import { businessHallModels } from "./businessHall.js";
 import { businessAnnexModels } from "./businessHallNorth.js";
@@ -6623,7 +6677,7 @@ export const HALL_LOOKS = Object.freeze({
   ]),
 });
 
-const GLASS_TINTS = Object.freeze([0x5f7682, 0x55666f, 0x353d43, 0x5c6870, 0x6f8290, 0x2e383d, 0x3f494e, 0x34393d, 0x2f383d]);
+const GLASS_TINTS = Object.freeze([0x5f7682, 0x55666f, 0x353d43, 0x5c6870, 0x6f8290, 0x2e383d, 0x3f494e, 0x34393d, 0x2f383d, LIB_SOUTH.colors.low]);
 const finish = (colors, spec) => Object.freeze({ colors: Object.freeze(colors), joint: 0.006, grout: 0.62, tone: 0.14, streak: 0.16, ...spec });
 const stone = (colors, rise) => finish(colors, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise, dirt: 0.25, nosing: Object.freeze({ height: 0.035, color: 0x55524d }) });
 const ENG_NO_NOSING = Object.freeze({ height: 0, color: ENG_COLORS.clipGreen });
@@ -7581,6 +7635,7 @@ export function partLooks(looks) {
 }
 import { CITY } from "./cityConfig.js";
 import { NEAR } from "./nearSurfaceConfig.js";
+import { LIB_SOUTH } from "./librarySouthConfig.js";
 import { SCI_COLORS } from "./sciAeroConfig.js";
 
 const f = Object.freeze;
@@ -7601,6 +7656,7 @@ export const CAMPUS_SCAN = f({
   leak: 6,
   soil: 7,
   darkPane: f({ tones: SCI_COLORS.dark, see: 0.06, tone: f([1.9, 2.7]), mirror: 1, panel: f([2.4, 0.9]), bar: 0.012, barColor: 0x59615f }),
+  openPane: f({ tones: f([LIB_SOUTH.colors.low]), see: 1, mirror: 0.1, lamp: f([2.1, 1.5, 0.6, 0.06, 1.3]) }),
   fade: f([0.012, 0.06]),
   wall: f({ broad: 0.7, fine: 0.35, streak: 0.5, reach: 1.5, run: 0.4, dirt: 0x77705f, foot: 0.55, footShare: 0.5, footColor: 0x8a8272 }),
   paver: f({ bevel: 0.008, groove: 1.1, tilt: 0.034, soot: 0.16, reach: 0.02, seam: 0.92, wobble: f([-0.0025, 0.003]), spread: f([0.84, 1.13]), soil: 0.85, moss: 0x4b4f39, mossFrom: f([0.51, 0.6]), mossShare: 0.6, stone: 0.28 }),
@@ -7923,9 +7979,9 @@ const LAWN_INNER_TREES = Object.freeze([
   tree(-170, 66, "round", 1.6),
 ]);
 
-const SCIENCE_CYPRESS = Object.freeze({ squash: 0.62, dim: 0.5 });
+const SCIENCE_UPRIGHT = Object.freeze({ squash: 0.46, dim: 0.62, share: 0.56 });
 const SCIENCE_TREES = Object.freeze([
-  ...[[-176, 14, 2.5], [-171.5, 14.4, 2.75], [-167.3, 13.8, 3.2], [-160.8, 14.6, 2.75], [-156.1, 14.2, 3.0], [-151, 14.6, 3.15], [-146.6, 14.2, 3.05], [-137.6, 14, 2.75]].map(([x, z, scale]) => Object.freeze({ ...tree(x, z, "juniper", scale), ...SCIENCE_CYPRESS })),
+  ...[[-176, 14, 2.5], [-171.5, 14.4, 2.75], [-167.3, 13.8, 3.2], [-160.8, 14.6, 2.75], [-156.1, 14.2, 3.0], [-151, 14.6, 3.15], [-146.6, 14.2, 3.05], [-137.6, 14, 2.75]].map(([x, z, scale]) => Object.freeze({ ...tree(x, z, "canopy", scale * SCIENCE_UPRIGHT.share), squash: SCIENCE_UPRIGHT.squash, dim: SCIENCE_UPRIGHT.dim })),
   tree(-142.2, 23.9, "araucaria", 1.1),
   ...[[-163.3, -39.6, 0.8], [-139.4, -38.2, 0.85], [-134.5, -39.2, 0.75]].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
 ]);
@@ -7934,7 +7990,7 @@ const PHOTO_TREES = Object.freeze([
   tree(57.5, 215.5, "banyan", 0.8),
   ...TWIN_GROUNDS.trees,
   ...SCIENCE_TREES,
-  ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
+  ...[-70.4, -65.9, -61.4].map((z) => Object.freeze({ ...young(-212.9, z, 1.2), kit: "staked", squash: 0.6 })),
   ...recHallTrees(),
   ...civilTrees().map(pitted),
 ]);
@@ -8163,12 +8219,12 @@ import { BAKED_SHADE } from "./bakedShadeConfig.js";
 import { BIG_TILES, C28_YARD, HILL_CAR_TILT, HILL_INSTANCE_SECTORS, HILL_LOT, HILL_NIGHT, HILL_SHADOW_FAR, HILL_VEHICLE_LEVELS, HOUSE_AGE, HOUSE_KIT_SPLIT, HOUSE_PLINTH, HOUSE_SIDING_GAIN, HOUSE_SIDING_TILE, HOUSE_SIDING_TURN, MEILUNSHAN_GROUND, PARK_BRICKS, ROAD_APRONS, START_SLOPE, STATUE, STREET_LANES, WAREHOUSE_TRIM, WEDGE_AREA_EDITS, WEDGE_SHOULDER } from "./meilunshanLook.js";
 import { C13_TREE_SKIP, FLOWER_SPRAY, FOREST, HILL_PLANT_MESH } from "./meilunshanForest.js";
 import { ASPHALT_WEAR, ROAD_CALM, ROAD_JUNCTIONS, JUNCTION_PATCH, ROAD_MARKS, VERGE } from "./meilunshanMarks.js";
-import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js";
+import { HILL_PROPS, HILL_SIGNS, SIGN_FACES } from "./meilunshanSigns.js"; import { DRY_SLOPE_LOOK, HILL_AREAS, ISLAND_FLOOR_LOOK } from "./meilunshanExtras.js";
 import { STREET_JUNCTIONS } from "./roadScanConfig.js";
 import { ROW_GONE } from "./meilunshanRow.js";
 import { SHRINE, SHRINE_LOOKS } from "./meilunshanShrine.js";
 import { SHRINE_LEAF_WALLS, SHRINE_STEP_PATH } from "./meilunshanShrineWoods.js";
-import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HILL_SUN, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
+import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
 import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES, ROADSIDE } from "./meilunshanRoadside.js";
 
 const FENGCHIA_GRASS_TINT = 0xbdb98a;
@@ -8551,7 +8607,7 @@ export const CITIES = Object.freeze({
     ]),
     paintSkip: Object.freeze([...COAST_PAINT_SKIP, ...JUNCTION_PAINT_SKIP, ...MINWU_PAINT_SKIP, ...SIXTH_PAINT_SKIP, ...EIGHTH_PAINT_SKIP, ...SEVENTH_PAINT_SKIP, ...COAST_NORTH_SKIP]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), Object.freeze({ at: Object.freeze([94.2, 6]), radius: 4 }), ...LOT_VIEW, TOWN_TREE_GAP, ...MINQUAN_BARE, ...MINWU_TREE_GONE]), treeSeedShifts: MEILUN_TREE_SEEDS, treePickShifts: MEILUN_TREE_PICKS, asphaltBand: MINQUAN_ASPHALT,
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), Object.freeze({ at: Object.freeze([94.2, 6]), radius: 4 }), ...LOT_VIEW, TOWN_TREE_GAP, ...MINQUAN_BARE, ...MINWU_TREE_GONE]), treeSeedShifts: MEILUN_TREE_SEEDS, treePickShifts: MEILUN_TREE_PICKS, asphaltBand: MINQUAN_ASPHALT, shadowTileMerge: Object.freeze({ below: 3400, cell: 400 }),
     plantThin: Object.freeze([
       PARK_WOODS_THIN, PARK_LAWN_THIN, Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
       Object.freeze({ keep: 0.3, ring: Object.freeze([[234.4, -153.9], [252, -137.6], [-12, 146.4], [-29.6, 130.1]].map((point) => Object.freeze(point))) }),
@@ -8780,12 +8836,12 @@ export const CITIES = Object.freeze({
       hillLot: SHRINE_LOOKS.lot,
       shrineLawn: SHRINE_LOOKS.lawn,
       parkBricks: PARK_BRICKS.look,
-      ditch: DITCH_LOOK,
-      islandFloor: Object.freeze({ ...SHRINE_LOOKS.lawn, color: 0x6b6a45, tint: 0x9d9b72 }),
+      ditch: DITCH_LOOK, drySlope: DRY_SLOPE_LOOK,
+      islandFloor: ISLAND_FLOOR_LOOK,
     }),
     areaEdits: WEDGE_AREA_EDITS,
     roadLooks: Object.freeze({ street: STREET_LANES, path: PARK_PATHS.path }),
-    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠涼亭水泥地", ring: SHRINE.pavilionFloor, bare: true }), Object.freeze({ kind: "shrineAsphalt", name: "忠烈祠南側柏油停車場", ring: SHRINE.southLot, bare: true }), Object.freeze({ kind: "hillLot", name: "上山車道旁停車場", ring: HILL_LOT.ring, bare: true }), Object.freeze({ kind: "islandFloor", name: "上山車道岔路草地島", ring: HILL_LOT.island, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true }), DITCH_AREA]),
+    extraAreas: Object.freeze([Object.freeze({ kind: "plaza", name: "忠烈祠廣場", ring: SHRINE.plaza, bare: true }), Object.freeze({ kind: "shrineLot", name: "忠烈祠停車場", ring: SHRINE.parking, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠下停車場", ring: SHRINE.lowerLot, bare: true }), Object.freeze({ kind: "shrineOldLot", name: "忠烈祠涼亭水泥地", ring: SHRINE.pavilionFloor, bare: true }), Object.freeze({ kind: "shrineAsphalt", name: "忠烈祠南側柏油停車場", ring: SHRINE.southLot, bare: true }), Object.freeze({ kind: "hillLot", name: "上山車道旁停車場", ring: HILL_LOT.ring, bare: true }), Object.freeze({ kind: "islandFloor", name: "上山車道岔路草地島", ring: HILL_LOT.island, bare: true }), Object.freeze({ kind: "shrineLawn", name: "忠烈祠東南草坡", ring: SHRINE.lawn, bare: true }), Object.freeze({ kind: "shoulder", name: "新興路北側路肩", ring: WEDGE_SHOULDER, bare: true }), Object.freeze({ kind: "parkBricks", name: "楔形地紅磚鋪面", ring: PARK_BRICKS.ring, bare: true }), DITCH_AREA, ...HILL_AREAS]),
     absent: Object.freeze([SHRINE.paifang, ...START_SLOPE.gone, WAREHOUSE_TRIM.gone, C28_YARD.gone, HILL_LOT.gone, ...ROW_GONE]),
     additions: Object.freeze([WAREHOUSE_TRIM.building, C28_YARD.house]),
     poleFree: HILL_POLE_FREE,
@@ -8801,7 +8857,7 @@ export const CITIES = Object.freeze({
     start: Object.freeze([58.5, 84.4, -56.6]),
     tourRoute: "assets/city/meilunshan/tour.json",
     backdrop: null,
-    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE, sunShade: HILL_SUN,
+    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE,
     ground: MEILUNSHAN_GROUND,
     statue: STATUE,
     forest: FOREST,
@@ -9035,6 +9091,7 @@ export function findStart(plan, collision) {
 }
 import { CITIES } from "./cities.js";
 import { QUALITY } from "../quality.js";
+import { sunShadeOf } from "./sunShadeConfig.js";
 
 export { CITIES };
 export const DEFAULT_CITY = "fengchia";
@@ -9046,6 +9103,7 @@ export const CITY = Object.freeze({
   planUrl: `assets/city/${ACTIVE_CITY}/plan.json`,
   mapUrl: `assets/city/${ACTIVE_CITY}/map.svg`,
   attribution: "© OpenStreetMap contributors",
+  sunShade: sunShadeOf(ACTIVE_CITY),
   tileSize: 150,
   tileSplitFloor: 12000,
   wallTileTiers: Object.freeze(["high", "low"]),
@@ -11155,6 +11213,15 @@ export function batchedEntries(entries) {
   });
   return [...groups.values()].flatMap(batchOf);
 }
+const LINE_X = -264.4;
+const pine = (z, high, reach, { tone = "green", bole = 3.1 } = {}) => Object.freeze({ at: Object.freeze([LINE_X, z]), high, reach, tone, bole });
+export const PINES = Object.freeze([
+  pine(127.8, 19, 2.7), pine(135.2, 15.4, 1.8), pine(152.7, 15.6, 3.7, { bole: 4.4 }), pine(156.9, 12.8, 2.5, { tone: "rust" }), pine(159.7, 14.4, 2.6),
+  pine(122.6, 21.2, 2.9), pine(131.6, 17.8, 2.2), pine(141.4, 15.6, 3.3, { bole: 4.6 }), pine(146.6, 14.2, 3, { bole: 4.8 }), pine(164.1, 16.2, 2),
+]);
+
+const placeholder = ({ at }) => Object.freeze({ free: true, boxed: true, ghost: true, at, kit: "juniper", scale: 1 });
+export const pineStandIns = (from, to) => PINES.slice(from, to).flatMap((spot) => [placeholder(spot), placeholder(spot)]);
 
 const ROUND = 10;
 const rounded = ([x, z]) => [Math.round(x * ROUND) / ROUND, Math.round(z * ROUND) / ROUND];
@@ -14139,2411 +14206,3 @@ function flag({ at, high, lamp }) {
 }
 
 export const yardModels = () => [...G.kidneys.outlines.flatMap(kidney), ...pots(), ...brickYard(), quads(G.crescents.shapes.flatMap(crescent)), slope(G.curb.lines.flatMap(curbLine)), ...G.flags.flatMap(flag)];
-import { CITY } from "./cityConfig.js";
-
-const ON = CITY.brightWalls === true;
-const brightOf = (building) => building.named?.bright ?? building.district?.bright;
-const liftLook = (building) => building.named?.lift ?? building.district?.lift ?? 1;
-
-export const BRIGHT_KEY = ON ? "-bright" : "";
-export const BRIGHT_VERTEX_HEAD = ON ? "attribute float aBright;\nvarying float vBright;" : "";
-export const BRIGHT_VERTEX_BODY = ON ? "vBright = aBright;" : "";
-export const BRIGHT_FRAGMENT_HEAD = ON ? "varying float vBright;" : "";
-export const BRIGHT_KEEP = ON ? "kept = mix(kept, wallLuma, vBright);" : "";
-export const brightBuffers = () => (ON ? { aBright: [] } : {});
-export const brightSizes = (buffers) => (buffers.aBright ? { aBright: 1 } : {});
-export const liftOf = (building) => (ON ? liftLook(building) : 1);
-export const brightSeed = (seed, building) => (ON && brightOf(building) ? { ...seed, bright: brightOf(building) } : seed);
-import * as THREE from "three";
-import { CITY, DETAIL, FACADE } from "./cityConfig.js";
-import { createDetailBuffers, detailMesh, frameOf, pushBox, pushPanel, tiledMeshes } from "./detailBuffers.js";
-import { STYLE, roofOf } from "./districts/index.js";
-import { pushExtras } from "./facadeExtras.js";
-import { pushCoolerFace, pushHood, pushRoofExtras, pushTankOnHut } from "./facadeKit.js";
-import { createDetailOut } from "./detailOut.js";
-import { hasArcade } from "./arcade.js";
-import { createLabelSheet } from "./labels.js";
-import { baysOf, windowRect } from "./facadeLayout.js";
-import { ROW, rowBays, rowOpening } from "./rowLayout.js";
-import { hash, insideRing } from "./planMath.js";
-import { QUALITY } from "../quality.js";
-import { rampOf } from "./rampRoof.js";
-import { createSignGlowMaterial } from "./signGlow.js";
-import { createKitBuffers, hinted, houseMesh } from "./houseKitParts.js";
-import { splitByFacing } from "./kitSplit.js";
-import { kitAwning, kitBalcony, kitHomeFront, kitPipe, kitShopFront, kitTank, kitWindow } from "./houseKitDress.js";
-import { HOUSE_KIT } from "./houseKitConfig.js";
-import { pushGroundKit } from "./groundKit.js";
-import { pushStreetSigns } from "./streetSigns.js";
-import { pushRooftop } from "./rooftopKit.js";
-import { liftMarked, markOf, storeyLift } from "./storeyLift.js";
-import { edgeOpening, isBlankEdge } from "./edgeWindows.js";
-import { pushCampusModels } from "./campusModels.js";
-import { pushOldTown } from "./oldTownKit.js";
-import { dressEdge, dressWindow, partsFor } from "./houseParts/houseWalls.js";
-
-const FULL = QUALITY.id === "high";
-
-const tone = (hex) => new THREE.Color(hex);
-const COLORS = Object.freeze({
-  lightFrame: tone(DETAIL.colors.lightFrame),
-  darkFrame: tone(DETAIL.colors.darkFrame),
-  unit: tone(DETAIL.colors.unit),
-  metal: tone(DETAIL.colors.metal),
-  pipe: tone(DETAIL.colors.pipe),
-  concrete: tone(DETAIL.colors.concrete),
-  steel: tone(DETAIL.colors.steel),
-  shutters: DETAIL.colors.shutters.map(tone),
-  awnings: DETAIL.colors.awnings.map(tone),
-});
-const TRIM = Object.freeze({
-  coolerPlate: 0.04,
-  cageRail: 0.03,
-  julietOverhang: 0.1,
-  balconyUnit: Object.freeze({ from: 0.4, to: 1.2, height: 0.6, front: 0.25, back: 0.6 }),
-  awningStandoff: 0.02,
-  awningUnderShade: 0.6,
-  valanceThick: 0.02,
-  hutDoor: 0.01,
-});
-const pick = (list, index, salt) => list[Math.floor(hash(index, salt) * list.length)];
-const HOOD_ROLL = DETAIL.hood.skip;
-
-function traitsOf(building) {
-  const share = { ...CITY.detail, ...(building.district?.detail ?? {}), ...(building.named?.detail ?? {}) };
-  const canopies = (building.named?.canopies ?? building.district?.canopies)?.map(tone);
-  return {
-    share,
-    awnings: canopies ?? COLORS.awnings,
-    hood: FULL && hash(building.index, 36) < (share.hood ?? 0) ? pick(canopies ?? COLORS.awnings, building.index, 37) : null,
-    frame: building.opening.lightFrame ? COLORS.lightFrame : COLORS.darkFrame,
-    lightFrame: building.opening.lightFrame,
-    balcony: building.levels >= DETAIL.balcony.fromLevels && hash(building.index, 31) < share.balcony,
-    cage: hash(building.index, 32) < share.cage,
-    juliet: hash(building.index, 33) < share.juliet,
-    shutter: hash(building.index, 34) < share.shutter ? pick(COLORS.shutters, building.index, 35) : null,
-    wall: tone(building.tone),
-    parts: partsFor(building),
-  };
-}
-
-function pushFrame(buffers, frame, rect, color) {
-  const { thick, depth, sillDepth, sillDrop, mullion } = DETAIL.frame;
-  pushBox(buffers, frame, [rect.left - thick, rect.right + thick], [rect.high, rect.high + thick], [0, depth], color);
-  pushBox(buffers, frame, [rect.left - thick * 2, rect.right + thick * 2], [rect.low - sillDrop, rect.low], [0, sillDepth], color);
-  pushBox(buffers, frame, [rect.left - thick, rect.left], [rect.low, rect.high], [0, depth], color);
-  pushBox(buffers, frame, [rect.right, rect.right + thick], [rect.low, rect.high], [0, depth], color);
-  const middle = (rect.left + rect.right) / 2;
-  pushBox(buffers, frame, [middle - mullion, middle + mullion], [rect.low, rect.high], [0, depth / 2], color);
-}
-
-function pushCooler(buffers, frame, rect) {
-  const { width, height, depth, gap, drop } = DETAIL.cooler;
-  const top = rect.low - drop;
-  pushBox(buffers, frame, [rect.right - width, rect.right], [top - height, top], [gap, gap + depth], COLORS.unit);
-  if (FULL) pushCoolerFace(buffers, frame, [rect.right - width, rect.right], [top - height, top], gap + depth);
-  pushBox(buffers, frame, [rect.right - width, rect.right], [top - height - TRIM.coolerPlate, top - height], [0, gap + depth], COLORS.metal);
-}
-
-function pushBars(buffers, frame, [from, to], [low, high], offset, count, color) {
-  const { bar } = DETAIL.cage;
-  pushBox(buffers, frame, [from, to], [high - bar, high], [offset - bar, offset], color);
-  pushBox(buffers, frame, [from, to], [low, low + bar], [offset - bar, offset], color);
-  for (let index = 0; index <= count; index += 1) {
-    const at = from + ((to - from - bar) * index) / count;
-    pushBox(buffers, frame, [at, at + bar], [low, high], [offset - bar, offset], color);
-  }
-}
-
-function pushCage(buffers, frame, rect) {
-  const { depth, bars, margin } = DETAIL.cage;
-  const span = [rect.left - margin, rect.right + margin];
-  pushBars(buffers, frame, span, [rect.low - margin, rect.high + margin], depth, bars, COLORS.metal);
-  pushBox(buffers, frame, span, [rect.low - margin - TRIM.cageRail, rect.low - margin], [0, depth], COLORS.metal);
-  pushBox(buffers, frame, span, [rect.high + margin, rect.high + margin + TRIM.cageRail], [0, depth], COLORS.metal);
-}
-
-function pushShutters(buffers, frame, rect, color) {
-  const { width, depth } = DETAIL.shutter;
-  const edge = DETAIL.frame.thick;
-  pushBox(buffers, frame, [rect.left - edge - width, rect.left - edge], [rect.low, rect.high], [0, depth], color);
-  pushBox(buffers, frame, [rect.right + edge, rect.right + edge + width], [rect.low, rect.high], [0, depth], color);
-}
-
-function pushWindow(buffers, frame, rect, traits, roll) {
-  if (buffers.kit && traits.parts) return dressWindow(buffers.kit, frame, rect, traits, roll);
-  if (buffers.kit) return kitWindow(buffers.kit, frame, rect, traits, roll);
-  pushFrame(buffers, frame, rect, traits.frame);
-  if (traits.shutter) pushShutters(buffers, frame, rect, traits.shutter);
-  if (traits.juliet) pushBars(buffers, frame, [rect.left - TRIM.julietOverhang, rect.right + TRIM.julietOverhang], [rect.low, rect.low + DETAIL.juliet.height], DETAIL.juliet.depth, DETAIL.juliet.bars, COLORS.darkFrame);
-  if (traits.hood && roll > HOOD_ROLL) pushHood(buffers, frame, rect, traits.hood);
-  if (traits.cage && roll < traits.share.cageBays) pushCage(buffers, frame, rect);
-  else if (!traits.balcony && roll > 1 - traits.share.cooler) pushCooler(buffers, frame, rect);
-}
-
-function pushBalcony(buffers, frame, length, storey, traits, seed) {
-  if (buffers.kit) return kitBalcony(buffers.kit, frame, length, storey, traits, seed);
-  const { depth, slab, rail, panel, inset } = DETAIL.balcony;
-  const floor = storey * CITY.levelHeight;
-  const span = [inset, length - inset];
-  pushBox(buffers, frame, span, [floor - slab, floor], [0, depth], COLORS.concrete);
-  pushBox(buffers, frame, span, [floor, floor + rail], [depth - panel, depth], traits.wall);
-  pushBox(buffers, frame, [inset, inset + panel], [floor, floor + rail], [0, depth], traits.wall);
-  pushBox(buffers, frame, [length - inset - panel, length - inset], [floor, floor + rail], [0, depth], traits.wall);
-  const unit = TRIM.balconyUnit;
-  pushBox(buffers, frame, [inset + unit.from, inset + unit.to], [floor, floor + unit.height], [unit.front, unit.back], COLORS.unit);
-}
-
-function pushAwning(buffers, edge, frame, color) {
-  if (buffers.kit) return kitAwning(buffers.kit, edge, frame, color);
-  const { top, drop, reach, valance, inset } = DETAIL.awning;
-  const at = (s, y, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, y, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
-  const [from, to] = [inset, edge.length - inset];
-  const tilt = Math.hypot(drop, reach);
-  const normal = [(frame.out[0] * drop) / tilt, reach / tilt, (frame.out[1] * drop) / tilt];
-  const off = TRIM.awningStandoff;
-  pushPanel(buffers, [at(from, top, off), at(to, top, off), at(to, top - drop, reach), at(from, top - drop, reach)], normal, color);
-  pushPanel(buffers, [at(from, top - drop, reach), at(to, top - drop, reach), at(to, top, off), at(from, top, off)], normal.map((value) => -value), color.clone().multiplyScalar(TRIM.awningUnderShade));
-  pushBox(buffers, frame, [from, to], [top - drop - valance, top - drop], [reach - TRIM.valanceThick, reach], color);
-}
-
-function pushBlades(buffers, building, edge, frame) {
-  const { share, thick, out, from, reach, colors } = ROW.blade;
-  const target = buffers.glow ?? buffers;
-  const top = from + (building.levels * CITY.levelHeight - from) * reach;
-  if (building.levels < 2 || !edge.shop) return;
-  const width = edge.length / edge.rowUnits;
-  for (let unit = 0; unit < edge.rowUnits; unit += 1) {
-    if (hash(building.index * 7 + unit, 90) >= share) continue;
-    const at = unit * width + thick * 2;
-    pushBox(target, frame, [at, at + thick], [from, top], out, tone(pick(colors, building.index + unit, 91)));
-  }
-}
-
-function pushArcadeLamps(buffers, edge, frame) {
-  const { every, size, color } = ROW.arcadeLamps;
-  const count = Math.floor(edge.length / every);
-  const depth = CITY.arcade.depth;
-  for (let index = 0; index < count; index += 1) {
-    const at = (index + 0.5) * every;
-    pushBox(buffers, frame, [at - size[0] / 2, at + size[0] / 2], [CITY.arcade.clear - size[1], CITY.arcade.clear - 0.01], [-depth / 2 - size[2] / 2, -depth / 2 + size[2] / 2], tone(color));
-  }
-}
-
-function pushShopGlow(buffers, edge, frame) {
-  const { bay, gap, low, high, inset, color } = ROW.shopGlow;
-  const count = Math.max(1, Math.floor(edge.length / bay));
-  const pitch = edge.length / count;
-  const back = -CITY.arcade.depth + inset;
-  for (let index = 0; index < count; index += 1) {
-    pushBox(buffers, frame, [index * pitch + gap / 2, (index + 1) * pitch - gap / 2], [low, high], [back, back + 0.02], tone(color));
-  }
-}
-
-function pushEdge(buffers, building, edge, edgeIndex, traits) {
-  const bays = rowBays(edge.length, edge.rowUnits ?? 0) ?? baysOf(edge.length);
-  if (bays.count < 1) return;
-  const frame = frameOf(edge);
-  if (FULL && edge.rowUnits && !buffers.kit) pushBlades(buffers, building, edge, frame);
-  const opening = edgeOpening(building, edge);
-  for (let storey = 1; storey < Math.min(building.levels, DETAIL.frameLevels); storey += 1) {
-    if (building.district?.windows === false || building.named?.windows === false || isBlankEdge(building, edge)) continue;
-    for (let bay = 0; bay < bays.count; bay += 1) pushWindow(buffers, frame, windowRect(bay, storey, bays, rowOpening(opening, bay, bays, building.variant)), traits, hash(building.index * 13 + bay, storey + 40 + edgeIndex));
-    if (traits.balcony && edge.length >= DETAIL.balcony.minLength) pushBalcony(buffers, frame, edge.length, storey, traits, building.index * 31 + storey);
-  }
-  const arcade = CITY.arcade?.streets ? hasArcade(edge) : Boolean(CITY.arcade) && edge.length >= CITY.arcade.minLength;
-  const grounded = Boolean(buffers.kit) && pushGroundKit(buffers.kit, building, edge, arcade);
-  if (arcade && buffers.glow && ROW?.arcadeLamps) pushArcadeLamps(buffers.glow, edge, frame);
-  if (arcade && buffers.shopGlow && !grounded && building.named?.signs !== false) pushShopGlow(buffers.shopGlow, edge, frame);
-  if (edge.shop && !arcade && hash(building.index, 50 + edgeIndex) < traits.share.awning) pushAwning(buffers, edge, frame, pick(traits.awnings, building.index, 51 + edgeIndex));
-  if (buffers.kit && building.named?.signs !== false) pushStreetSigns(buffers.kit, building, edge, frame, arcade);
-  if (buffers.kit && !grounded && STYLE.districts.length === 0) pushKitFront(buffers.kit, building, edge, frame, arcade);
-}
-
-const FRONTS = new WeakMap();
-
-function frontOf(building) {
-  if (!FRONTS.has(building)) {
-    const open = building.edges.filter((edge) => edge.faces || edge.open);
-    const longest = (best, edge) => (edge.length > (best?.length ?? 0) ? edge : best);
-    FRONTS.set(building, building.edges.filter((edge) => edge.faces).reduce(longest, null) ?? open.reduce(longest, null));
-  }
-  return FRONTS.get(building);
-}
-
-function pushKitFront(kit, building, edge, frame, arcade) {
-  if (arcade || (!edge.faces && frontOf(building) !== edge)) return;
-  if (edge.shop) kitShopFront(kit, building, edge, frame);
-  else if (HOUSE_KIT.homeUses.includes(building.use)) kitHomeFront(kit, building, edge, frame);
-}
-
-function pushRoofKit(buffers, building, share) {
-  const pitched = roofOf(building) !== null;
-  const [x, z] = building.center;
-  if (pitched || !insideRing(x, z, building.ring)) return;
-  if (buffers.kit && pushRooftop(buffers.kit, building, share)) return;
-  if (hinted(buffers, roofTin(building), () => pushRoofExtras(buffers, building, share))) return;
-  const { hut } = DETAIL.roof;
-  if (building.district?.roofKit === false || hash(building.index, 60) > DETAIL.roof.share) return;
-  const roof = building.levels * CITY.levelHeight;
-  const frame = { origin: [x, z], along: [1, 0], out: [0, 1] };
-  pushBox(buffers, frame, [-hut[0] / 2, hut[0] / 2], [roof, roof + hut[1]], [-hut[2] / 2, hut[2] / 2], COLORS.concrete);
-  pushBox(buffers, frame, [-hut[0] / 2, hut[0] / 2], [roof, roof + hut[1]], [-hut[2] / 2, -hut[2] / 2 + TRIM.hutDoor], COLORS.concrete);
-  if (share.tank && buffers.kit) kitTank(buffers.kit, [x, z], roof + hut[1]);
-  else if (share.tank) pushTankOnHut(buffers, [x, z], roof + hut[1], COLORS.steel);
-}
-
-const roofTin = (building) => (hash(building.index, HOUSE_KIT.salts.rust) < HOUSE_KIT.shed.rustShare ? HOUSE_KIT.shed.rustTile : HOUSE_KIT.shed.wallTile);
-
-function pushPipe(buffers, building) {
-  if (buffers.kit) return kitPipe(buffers.kit, building);
-  const edge = building.edges.find((candidate) => candidate.faces && !isBlankEdge(building, candidate));
-  if (!edge) return;
-  const { inset, size } = DETAIL.pipe;
-  pushBox(buffers, frameOf(edge), [inset, inset + size], [0, building.levels * CITY.levelHeight], [0, size], COLORS.pipe);
-}
-
-function pushWear(kit, building) {
-  building.edges.forEach((edge, index) => {
-    const open = Boolean(edge.shop) || Boolean(edge.arcade) || hasArcade(edge);
-    dressEdge(kit, frameOf(edge), { length: edge.length, roof: building.levels * CITY.levelHeight, levelHeight: CITY.levelHeight, levels: building.levels, front: Boolean(edge.faces) && !isBlankEdge(building, edge), open, seed: building.index * 19 + index });
-  });
-}
-
-export function createDetailMaterial() {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: DETAIL.roughness, metalness: DETAIL.metalness });
-}
-
-const dressed = (edge, building) => edge.faces || (FULL && CITY.openSides === true && Boolean(building.named) && edge.open);
-
-const positionsOf = (buffers) => [buffers, buffers.glow, buffers.shopGlow, buffers.kit, ...buffers.tiled.values()].filter(Boolean).map((part) => part.position);
-
-function pushBuilding(buffers, building) {
-  if (building.named?.ownFaces) {
-    pushCampusModels(buffers, building, building.named.fine ?? []);
-    return;
-  }
-  if (!building.storeys) {
-    pushPlainBuilding(buffers, building);
-    return;
-  }
-  const marks = markOf(positionsOf(buffers));
-  pushPlainBuilding(buffers, building);
-  liftMarked(positionsOf(buffers), marks, storeyLift(building));
-}
-
-function pushPlainBuilding(buffers, building) {
-  if (building.named?.cladOver) return;
-  if ((!FULL && building.named?.lowDetail === false) || rampOf(building)) return;
-  const traits = traitsOf(building);
-  building.edges.forEach((edge, edgeIndex) => {
-    if (dressed(edge, building) && edge.length >= FACADE.bay) pushEdge(buffers, building, edge, edgeIndex, traits);
-  });
-  if (buffers.kit && traits.parts) pushWear(buffers.kit, building);
-  else if (building.district?.roofKit !== false) pushPipe(buffers, building);
-  pushExtras(buffers, building, traits.balcony);
-  pushRoofKit(buffers, building, traits.share);
-  if (FULL && buffers.kit && building.named?.oldTown) pushOldTown(buffers.kit, building);
-}
-
-const inside = ([x, z], [x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
-const named = (buildings, split) => !split.names || buildings.some((building) => split.names.includes(building.name));
-const placed = (buildings, split) => !split.within || buildings.some((building) => split.within.some((box) => inside(building.center, box)));
-const splitFor = (buildings) => (CITY.kitSplit && named(buildings, CITY.kitSplit) && placed(buildings, CITY.kitSplit) ? CITY.kitSplit : null);
-
-export function startFacadeDetail(buildings, material, labels, probe, roofs, house = null) {
-  const sheet = createLabelSheet();
-  const obstacles = [];
-  const kit = house ? { kit: createKitBuffers(house), hints: [] } : {};
-  const buffers = { ...createDetailBuffers(), ...createDetailOut(sheet, labels, obstacles, probe), ...(ROW?.blade?.glow ? { glow: createDetailBuffers() } : {}), ...(ROW?.shopGlow ? { shopGlow: createDetailBuffers() } : {}), ...kit };
-  let next = 0;
-  return {
-    advance(deadline) {
-      do {
-        if (next < buildings.length) pushBuilding(buffers, buildings[next]);
-        next += 1;
-      } while (next < buildings.length && performance.now() < deadline);
-      return next >= buildings.length;
-    },
-    finish() {
-      const group = new THREE.Group();
-      group.add(...(house ? splitByFacing(houseMesh(buffers, house.material), splitFor(buildings)) : [detailMesh(buffers, material)]), ...tiledMeshes(buffers, roofs));
-      if (buffers.glow?.position.length > 0) group.add(detailMesh(buffers.glow, createSignGlowMaterial(ROW.blade.glow)));
-      if (buffers.shopGlow?.position.length > 0) group.add(detailMesh(buffers.shopGlow, createSignGlowMaterial(ROW.shopGlow.material)));
-      if (labels && !sheet.isEmpty()) group.add(sheet.mesh(labels.material));
-      return { object: group, obstacles, dress: buffers.kit?.dress ?? [] };
-    },
-  };
-}
-
-export function buildFacadeDetail(buildings, material, labels, probe, roofs) {
-  const job = startFacadeDetail(buildings, material, labels, probe, roofs);
-  job.advance(Infinity);
-  return job.finish().object;
-}
-import { isBlankEdge } from "./edgeWindows.js";
-import * as THREE from "three";
-import { CITY, DETAIL, EXTRAS } from "./cityConfig.js";
-import { STYLE, roofOf } from "./districts/index.js";
-import { frameOf, pushBox } from "./detailBuffers.js";
-import { hinted } from "./houseKitParts.js";
-import { HOUSE_KIT } from "./houseKitConfig.js";
-import { hash } from "./planMath.js";
-import { solidSpans } from "./groundLayout.js";
-
-const tone = (hex) => new THREE.Color(hex);
-const CLOTHES = EXTRAS.laundry.colors.map(tone);
-const TRIM = tone(EXTRAS.trimColor);
-const PLINTH = tone(EXTRAS.plinth.color);
-const ROD = tone(EXTRAS.laundry.rodColor);
-const LEAF = tone(EXTRAS.plant.leaf);
-const POT = tone(EXTRAS.plant.potColor);
-const AERIAL = tone(EXTRAS.aerial.color);
-
-const isFlat = (building) => roofOf(building) === null;
-
-function pushParapet(buffers, frame, edge, building) {
-  const { height, out, back } = EXTRAS.parapet;
-  const roof = building.levels * CITY.levelHeight;
-  pushBox(buffers, frame, [-out, edge.length + out], [roof - height / 2, roof + height], [-back, out], TRIM);
-}
-
-function pushBands(buffers, frame, edge, building) {
-  const { height, out } = EXTRAS.band;
-  for (let storey = 1; storey < building.levels; storey += 1) {
-    const at = storey * CITY.levelHeight;
-    pushBox(buffers, frame, [0, edge.length], [at - height, at], [0, out], TRIM);
-  }
-}
-
-function pushLaundry(buffers, frame, edge, building, storey) {
-  const { rodHeight, rod, width, gap, drop, thick } = EXTRAS.laundry;
-  const depth = DETAIL.balcony.depth - EXTRAS.laundry.inset;
-  const floor = storey * CITY.levelHeight;
-  const from = DETAIL.balcony.inset + 1.6;
-  const count = Math.min(EXTRAS.laundry.most, Math.floor((edge.length - from - 1) / (width + gap)));
-  if (count < 2) return;
-  pushBox(buffers, frame, [from - 0.2, from + count * (width + gap)], [floor + rodHeight, floor + rodHeight + rod], [depth, depth + rod], ROD);
-  for (let index = 0; index < count; index += 1) {
-    const roll = hash(building.index * 17 + index, storey + 70);
-    if (roll < EXTRAS.laundry.skip) continue;
-    const at = from + index * (width + gap);
-    const length = drop * (0.6 + 0.4 * hash(building.index + index, storey + 71));
-    pushBox(buffers, frame, [at, at + width * (0.7 + 0.3 * roll)], [floor + rodHeight - length, floor + rodHeight], [depth, depth + thick], CLOTHES[Math.floor(roll * CLOTHES.length)]);
-  }
-}
-
-function pushPlants(buffers, frame, edge, building, storey) {
-  const { size, pot } = EXTRAS.plant;
-  const floor = storey * CITY.levelHeight + DETAIL.balcony.rail;
-  const depth = DETAIL.balcony.depth;
-  const at = edge.length - DETAIL.balcony.inset - 0.5 - hash(building.index, storey + 80) * 1.5;
-  pushBox(buffers, frame, [at, at + size], [floor, floor + pot], [depth - size, depth], POT);
-  pushBox(buffers, frame, [at - 0.05, at + size + 0.05], [floor + pot, floor + pot + size * 1.3], [depth - size - 0.05, depth + 0.05], LEAF);
-}
-
-function pushAerial(buffers, building) {
-  const { height, thick, arm, arms } = EXTRAS.aerial;
-  const [x, z] = building.ring[0];
-  const [cx, cz] = building.center;
-  const frame = { origin: [x + (cx - x) * 0.25, z + (cz - z) * 0.25], along: [1, 0], out: [0, 1] };
-  const roof = building.levels * CITY.levelHeight;
-  pushBox(buffers, frame, [0, thick], [roof, roof + height], [0, thick], AERIAL);
-  for (let index = 0; index < arms; index += 1) {
-    const at = roof + height - 0.15 - index * 0.28;
-    pushBox(buffers, frame, [-arm / 2, arm / 2], [at, at + thick / 2], [0, thick / 2], AERIAL);
-  }
-}
-
-export function pushExtras(buffers, building, balcony) {
-  if (STYLE.pushExtras(buffers, building)) return;
-  const flat = isFlat(building);
-  const banded = hash(building.index, 90) < EXTRAS.band.share;
-  building.edges.forEach((edge) => {
-    const frame = frameOf(edge);
-    if (flat) hinted(buffers, HOUSE_KIT.roof.copingTile, () => pushParapet(buffers, frame, edge, building));
-    if (!edge.faces) return;
-    const spans = buffers.kit ? solidSpans(building, edge) : [[0, edge.length]];
-    hinted(buffers, HOUSE_KIT.plinth.tile, () => spans.forEach((span) => pushBox(buffers, frame, span, [0, EXTRAS.plinth.height], [0, EXTRAS.plinth.out], PLINTH)));
-    if (banded && !balcony && !isBlankEdge(building, edge)) pushBands(buffers, frame, edge, building);
-    if (!balcony || edge.length < DETAIL.balcony.minLength) return;
-    for (let storey = 1; storey < building.levels; storey += 1) {
-      if (hash(building.index, storey + 91) < CITY.detail.laundry) pushLaundry(buffers, frame, edge, building, storey);
-      if (hash(building.index, storey + 92) < EXTRAS.plant.share) pushPlants(buffers, frame, edge, building, storey);
-    }
-  });
-  if (flat && hash(building.index, 93) < EXTRAS.aerial.share) pushAerial(buffers, building);
-}
-import * as THREE from "three";
-import { FACADE } from "./cityConfig.js";
-
-const { grille: G } = FACADE;
-const f = (value) => value.toFixed(3);
-const vec3Of = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
-const AVERAGE = f(G.bar / G.every + G.bar / G.rail);
-
-export const GRILLE = `
-{
-  float barX = step(fract(vWall.x / ${f(G.every)}), ${f(G.bar / G.every)});
-  float barY = step(fract(vWall.y / ${f(G.rail)}), ${f(G.bar / G.rail)});
-  float far = smoothstep(${f(G.near)}, ${f(G.far)}, length(vRoomRay));
-  float bars = mix(max(barX, barY), ${AVERAGE}, far);
-  vec3 grilleTone = mix(${vec3Of(G.light)}, ${vec3Of(G.rust)}, step(${f(1 - G.rustShare)}, fhash(vec2(vSeed, 21.0))));
-  fill = mix(fill, grilleTone, upper * step(${f(1 - G.share)}, pick) * step(mod(vWindow.z, 4.0), 1.5) * bars);
-}
-`;
-import * as THREE from "three";
-import { CITY, DETAIL } from "./cityConfig.js";
-import { frameOf, pushBox, pushPanel, pushSolidBox } from "./detailBuffers.js";
-import { hash, insideRing } from "./planMath.js";
-import { QUALITY } from "../quality.js";
-
-const tone = (hex) => new THREE.Color(hex);
-const GRILLE = tone(DETAIL.grille.color);
-const FULL = QUALITY.id === "high";
-const between = ([low, high], share) => low + (high - low) * share;
-const pickTone = (list, index, salt) => tone(list[Math.floor(hash(index, salt) * list.length)]);
-const pointOf = (frame) => (s, y, t) => [frame.origin[0] + frame.along[0] * s + frame.out[0] * t, y, frame.origin[1] + frame.along[1] * s + frame.out[1] * t];
-
-export function pushHood(buffers, frame, rect, color) {
-  const { rise, reach, drop, margin, lip, underShade } = DETAIL.hood;
-  const at = pointOf(frame);
-  const [from, to, top] = [rect.left - margin, rect.right + margin, rect.high + rise];
-  const tilt = Math.hypot(drop, reach);
-  const normal = [(frame.out[0] * drop) / tilt, reach / tilt, (frame.out[1] * drop) / tilt];
-  pushPanel(buffers, [at(from, top, 0), at(to, top, 0), at(to, top - drop, reach), at(from, top - drop, reach)], normal, color);
-  pushPanel(buffers, [at(from, top - drop, reach), at(to, top - drop, reach), at(to, top, 0), at(from, top, 0)], normal.map((value) => -value), color.clone().multiplyScalar(underShade));
-  pushBox(buffers, frame, [from, to], [top - drop - lip, top - drop], [reach - lip, reach], color);
-}
-
-export function pushCoolerFace(buffers, frame, [from, to], [low, high], front) {
-  const { inset, proud } = DETAIL.grille;
-  pushBox(buffers, frame, [from + inset, to - inset - (to - from) * 0.25], [low + inset, high - inset], [front, front + proud], GRILLE);
-}
-
-function pushRoundTank(buffers, [x, z], base, color) {
-  const { radius, height, legs, leg } = DETAIL.roundTank;
-  const sides = FULL ? DETAIL.roundTank.sides : DETAIL.roundTank.lowSides;
-  const ring = Array.from({ length: sides }, (_, index) => (index / sides) * Math.PI * 2);
-  const rim = (angle, y) => [x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius];
-  const [low, high] = [base + legs, base + legs + height];
-  ring.forEach((angle, index) => {
-    const next = ring[(index + 1) % sides];
-    const mid = (angle + next) / 2 + (index === sides - 1 ? Math.PI : 0);
-    pushPanel(buffers, [rim(angle, low), rim(next, low), rim(next, high), rim(angle, high)], [Math.cos(mid), 0, Math.sin(mid)], color);
-    pushPanel(buffers, [rim(angle, high), rim(next, high), [x, high + radius * 0.25, z], [x, high + radius * 0.25, z]], [0, 1, 0], color);
-  });
-  const frame = { origin: [x, z], along: [1, 0], out: [0, 1] };
-  [-1, 1].forEach((side) => pushBox(buffers, frame, [side * radius * 0.6 - leg, side * radius * 0.6 + leg], [base, low], [-radius * 0.7, radius * 0.7], color.clone().multiplyScalar(0.55)));
-}
-
-function shedSpan(building, edge) {
-  const { along, deep, inset } = DETAIL.shed;
-  const frame = frameOf(edge);
-  const length = edge.length * between(along, hash(building.index, 81));
-  const start = (edge.length - length) * hash(building.index, 82);
-  const span = { frame, s: [start + inset, start + length - inset], t: [-inset - between(deep, hash(building.index, 83)), -inset] };
-  const at = pointOf(frame);
-  const corners = [[span.s[0], span.t[0]], [span.s[1], span.t[0]], [span.s[1], span.t[1]], [span.s[0], span.t[1]]];
-  const inside = corners.every(([s, t]) => {
-    const [x, , z] = at(s, 0, t);
-    return insideRing(x, z, building.ring);
-  });
-  return inside && span.s[1] - span.s[0] > DETAIL.shed.minLength ? span : null;
-}
-
-function pushShed(buffers, building, roof, sheds) {
-  const edge = building.edges.reduce((best, item) => (item.length > best.length ? item : best));
-  const span = shedSpan(building, edge);
-  if (!span) return;
-  const { height, rise, overhang } = DETAIL.shed;
-  const { frame, s, t } = span;
-  const at = pointOf(frame);
-  pushSolidBox(buffers, frame, s, [roof, roof + height], t, pickTone(sheds.walls, building.index, 84));
-  const color = pickTone(sheds.roofs, building.index, 85);
-  const [s0, s1, t0, t1, eave] = [s[0] - overhang, s[1] + overhang, t[0] - overhang, t[1] + overhang, roof + height];
-  const ridge = (t0 + t1) / 2;
-  const slope = Math.hypot(rise, (t1 - t0) / 2);
-  const up = (sign) => [frame.out[0] * sign * (rise / slope), ((t1 - t0) / 2) / slope, frame.out[1] * sign * (rise / slope)];
-  pushPanel(buffers, [at(s0, eave, t1), at(s1, eave, t1), at(s1, eave + rise, ridge), at(s0, eave + rise, ridge)], up(1), color);
-  pushPanel(buffers, [at(s0, eave, t0), at(s1, eave, t0), at(s1, eave + rise, ridge), at(s0, eave + rise, ridge)], up(-1), color);
-  [s[0], s[1]].forEach((end, index) => {
-    const side = index === 0 ? -1 : 1;
-    const normal = [frame.along[0] * side, 0, frame.along[1] * side];
-    pushPanel(buffers, [at(end, eave, t[0]), at(end, eave, t[1]), at(end, eave + rise, ridge), at(end, eave + rise, ridge)], normal, pickTone(sheds.walls, building.index, 84));
-  });
-}
-
-export function pushRoofExtras(buffers, building, share) {
-  if (building.levels < DETAIL.shed.minLevels) return false;
-  const roof = building.levels * CITY.levelHeight;
-  const sheds = building.named?.sheds;
-  const shed = FULL && Boolean(sheds) && hash(building.index, 86) < (share.shed ?? 0);
-  if (shed) pushShed(buffers, building, roof, sheds);
-  return shed;
-}
-
-export function pushTankOnHut(buffers, [x, z], base, color) {
-  pushRoundTank(buffers, [x, z], base, color);
-}
-import { CITY, FACADE } from "./cityConfig.js";
-import { hash } from "./planMath.js";
-
-const lerp = ([low, high], share) => low + (high - low) * share;
-
-export function windowOf(index, look = CITY) {
-  return { wide: lerp(look.windowWide, hash(index, 21)), tall: lerp(look.windowTall, hash(index, 22)), lightFrame: hash(index, 23) >= 0.5 };
-}
-
-export function baysOf(length) {
-  const count = Math.floor(length / FACADE.bay);
-  return { count, width: count > 0 ? length / count : 0 };
-}
-
-export function windowRect(bay, storey, bays, opening) {
-  const left = (bay + 0.5 - opening.wide / 2) * bays.width;
-  const low = (storey + FACADE.sillShare) * CITY.levelHeight;
-  return { left, right: left + opening.wide * bays.width, low, high: low + opening.tall * CITY.levelHeight };
-}
-import { QUALITY, smallerPath } from "../quality.js";
-
-const SHRINK = QUALITY.lean ? 2 : 1;
-
-export const FACADE_LOOK = Object.freeze({
-  rooms: QUALITY.id === "high",
-  photo: Object.freeze({
-    url: smallerPath("assets/rooms/rooms.webp", "atlas"),
-    homes: Object.freeze({ count: 12, columns: 4, lines: 3, band: Object.freeze([1, 2560 / 3520]), pixels: 512 / SHRINK }),
-    shops: Object.freeze({ count: 8, picks: Object.freeze([1, 2, 3, 5, 7]), columns: 2, lines: 4, band: Object.freeze([2560 / 3520, 0]), pixels: 1024 / SHRINK }),
-    pitch: Object.freeze([-80, 70]),
-    eye: 1.45,
-    centre: 0.06,
-    day: 0.3,
-    night: 1.25,
-    glassTone: 0.35,
-    blurriest: 5,
-    ground: Object.freeze({ lod: 5, edge: 0.35, ceiling: 3, mirror: 0.3, mirrorLod: 2.5, tile: 0.6, joint: 0.006, jointShade: 0.72 }),
-    front: Object.freeze({ depth: 5, day: Object.freeze([0.22, 0.75]), night: Object.freeze([0.03, 1.5]), tone: 0.03, rough: 0.05 }),
-    venue: Object.freeze({ blind: 0.3, mirror: 0.55 }),
-    campus: Object.freeze({ level: 0.9, wide: 4.2, depth: 6, see: 0.9, mirror: 0.85, blind: 0.4, drop: Object.freeze([0.15, 0.85]), blindTone: 0xb9b6ab, awake: 0.45 }),
-  }),
-  room: Object.freeze({
-    depth: 4.2,
-    spill: 0.9,
-    ceiling: 2.75,
-    dayLight: 0.07,
-    nightLight: 1.5,
-    backFade: 0.45,
-    sideShade: 0.72,
-    floorShade: 0.55,
-    ceilingTone: 0.85,
-    furnitureTone: 0x3a342d,
-    furnitureHeight: Object.freeze([0.75, 1.9]),
-    furnitureHalfWidth: Object.freeze([0.35, 1.3]),
-    tubeEvery: 1.6,
-    tubeHalf: 0.05,
-    tubeGlow: 3,
-    walls: Object.freeze([0xe8e4da, 0xd9d4c6, 0xcfd5d6, 0xe9dcc4, 0xc7c2b6, 0xf0eee8]),
-    floors: Object.freeze([0x8d8478, 0x6e5a45, 0xa7a39a, 0x5c5f61]),
-  }),
-  glass: Object.freeze({
-    clear: Object.freeze([0x3c4246, 0x3a4040, 0x40454a]),
-    coated: Object.freeze([0x6f8a94, 0x7d8a80, 0x8a9098]),
-    coatedShare: 0.3,
-    coatedRoom: 0.35,
-    roughness: Object.freeze([0.02, 0.14]),
-    tilt: 0.04,
-    frameRoughness: 0.45,
-  }),
-  recess: Object.freeze({
-    on: QUALITY.id === "high",
-    home: 0.25,
-    shop: 0.2,
-    door: 0.3,
-    soffit: 0.5,
-    sill: 1.08,
-    side: 0.74,
-    sunShadow: 0.55,
-    glassShadow: 0.5,
-    slab: Object.freeze({ share: 0.045, lift: 1.1, shadow: 0.05, shadowDepth: 0.35 }),
-    spill: Object.freeze({ reach: 0.55, strength: 0.6 }),
-  }),
-  weather: Object.freeze({
-    dripDepth: 0.32,
-    dripReach: 1.6,
-    dripColumns: 7,
-    topDepth: 0.28,
-    topReach: 2.4,
-    patchDepth: 0.09,
-    patchMeters: 11,
-    soffitShade: 0.68,
-    ledgeDirt: 0.25,
-    streakDepth: 0.22,
-    streakColumns: 4,
-    seamShade: 0.82,
-    seamHeight: 0.025,
-  }),
-});
-import * as THREE from "three";
-import { injectAfter as after, injectBefore as before } from "../shaderInject.js";
-import { CITY, FACADE } from "./cityConfig.js";
-import { districtTextures } from "./districts/index.js";
-import { GLASS_METAL, GLASS_MIRROR, GLASS_MIRROR_KEY, GLASS_NORMAL, GLASS_PICK, GLASS_ROUGH, ROOM_FRAGMENT_HEAD, ROOM_LOOK, ROOM_VERTEX_BODY, ROOM_VERTEX_HEAD, roomGlow } from "./facadeRooms.js";
-import { FACADE_LOOK } from "./facadeLookConfig.js";
-import { CLAD_FLAT, CLAD_HEAD, CLAD_KEEP, CLAD_KEY, CLAD_TRIM, CLAD_WALL } from "./houseClad.js";
-import { nearFinished, nearHeaded, nearUniform } from "./nearSurface.js";
-import { METAL_HEAD, METAL_NEAR, metalPatch, metalUniforms } from "./metalScan.js";
-import { METAL_SCANNED } from "./metalScanConfig.js";
-import { NEAR } from "./nearSurfaceConfig.js";
-import { FACADE_NIGHT, FACADE_SPILL } from "./facadeNight.js";
-import { SILL_DRIPS, TRIM_WEATHER, WALL_PATCH } from "./facadeWeather.js";
-import { GRILLE } from "./facadeGrille.js";
-import { houseWearOf } from "./houseWear.js";
-import { RECESS_GLASS, RECESS_HEAD, RECESS_SHADE, RECESS_SHIFT, RECESS_SLAB, recessGlow } from "./facadeRecess.js";
-import { VARY_ALBEDO, VARY_BAND, VARY_BASE, VARY_FILL, VARY_FRAME, VARY_KEY, VARY_LUMA_OF, VARY_MIRROR, VARY_PANE } from "./facadeVary.js";
-import { GROUND_FRAGMENT_HEAD, GROUND_GATE, GROUND_KEY, GROUND_PAINT, GROUND_VERTEX_BODY, GROUND_VERTEX_HEAD } from "./groundShader.js";
-import { AGE_SILL, houseAgeOf } from "./houseAge.js";
-import { BRIGHT_FRAGMENT_HEAD, BRIGHT_KEEP, BRIGHT_KEY, BRIGHT_VERTEX_BODY, BRIGHT_VERTEX_HEAD } from "./facadeBright.js";
-import { ROOF_LOOK, ROW_GLOW, ROW_GROUND, ROW_HEAD, ROW_HOME, ROW_KEY, ROW_SHUTTER, ROW_SHUTTER_TONE, ROW_SIGN, ROW_UNIT, ROW_WALL, ROW_WINDOW } from "./facadeRows.js";
-
-const glslColor = (hex) => `vec3(${new THREE.Color(hex).toArray().map((part) => part.toFixed(3)).join(", ")})`;
-const SHOP_TONES = FACADE.shopTones.map(glslColor);
-const [KNEE, CAP] = VARY_ALBEDO ?? [FACADE.albedoKnee, FACADE.albedoCap];
-
-const NEAR_WALLS = Boolean(CITY.houseClad) && NEAR.on;
-const VERTEX_HEAD = `
-uniform float uTile;
-attribute vec3 aFacade;
-attribute float aSeed;
-attribute vec3 aWindow;
-varying vec3 vWindow;
-varying vec2 vWall;
-varying vec3 vFacade;
-varying float vSeed;
-${ROOM_VERTEX_HEAD}
-${GROUND_VERTEX_HEAD}
-${BRIGHT_VERTEX_HEAD}
-`;
-
-const VERTEX_TILE = `
-vMapUv *= uTile;
-vNormalMapUv *= uTile;
-vRoughnessMapUv *= uTile;
-`;
-
-const VERTEX_BODY = `
-vWall = uv;
-vFacade = aFacade;
-vSeed = aSeed;
-vWindow = aWindow;
-${ROOM_VERTEX_BODY}
-${GROUND_VERTEX_BODY}
-${BRIGHT_VERTEX_BODY}
-`;
-
-const FRAGMENT_HEAD = `
-#define FACADE_STYLE ${CITY.facadeStyle}
-#define PAINTED_TIMBER ${districtTextures().length > 0 ? 0 : 1}
-#define SILL ${FACADE.sillShare.toFixed(2)}
-uniform float uNight;
-uniform float uSpill;
-varying vec3 vWindow;
-varying vec2 vWall;
-varying vec3 vFacade;
-varying float vSeed;
-${BRIGHT_FRAGMENT_HEAD}
-float facadeGlass = 0.0;
-float facadeLit = 0.0;
-const vec3 SHOP_TONES[${SHOP_TONES.length}] = vec3[${SHOP_TONES.length}](${SHOP_TONES.join(", ")});
-float fhash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 blend = smoothstep(0.0, 1.0, fract(p));
-  return mix(mix(fhash(cell), fhash(cell + vec2(1.0, 0.0)), blend.x), mix(fhash(cell + vec2(0.0, 1.0)), fhash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
-}
-${NEAR_WALLS ? METAL_HEAD : ""}
-float inside(float v, float lo, float hi) { return step(lo, v) * step(v, hi); }
-${ROOM_FRAGMENT_HEAD}
-${CLAD_HEAD}
-${ROW_HEAD}
-${GROUND_FRAGMENT_HEAD}
-`;
-
-export const WALL_STREAK = "0.2 * smoothstep(0.58, 0.9, streak)";
-const FRAGMENT_COLOR = `${VARY_BASE}
-${CLAD_TRIM}
-if (vFacade.x > 0.0) {
-  float bays = floor(vFacade.x / ${FACADE.bay.toFixed(2)});
-  ${ROW_UNIT}
-  ${CLAD_WALL}
-  float storey = vWall.y / ${CITY.levelHeight.toFixed(2)};
-  float storeyId = floor(storey);
-  float ly = fract(storey);
-  float grimeBase = smoothstep(0.0, 1.8, vWall.y + (vnoise(vec2(vWall.x * 0.7 + vSeed, 3.0)) - 0.5) * 1.4);
-  diffuseColor.rgb *= mix(0.6, 1.0, grimeBase);
-  float streak = vnoise(vec2(vWall.x * 4.5 + vSeed * 3.0, vWall.y * 0.22));
-  diffuseColor.rgb *= 1.0 - ${WALL_STREAK};
-  diffuseColor.rgb *= 0.88 + 0.22 * vnoise(vWall.xy * 0.3 + vSeed);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.9, 0.8), 0.5 * smoothstep(0.62, 0.95, vnoise(vWall.xy * vec2(0.5, 0.9) + vSeed * 7.0)) * (1.0 - grimeBase * 0.6));
-  ${WALL_PATCH}
-  ${ROW_WALL}
-  if (bays >= 1.0 && storeyId < vFacade.z ${GROUND_GATE}) {
-    float bx = vWall.x / (vFacade.x / bays);
-    float bayId = floor(bx);
-    float lx = fract(bx);
-    float pick = fhash(vec2(bayId + vSeed * 7.0, storeyId + vSeed * 3.0));
-    float wide = vWindow.x;
-    float tall = vWindow.y;
-    ${ROW_WINDOW}
-    vec3 frame = mix(vec3(0.16), vec3(0.78), mod(vWindow.z, 2.0));
-    float ground = step(storeyId, 0.5);
-    float shop = ground * step(0.5, vFacade.y);
-    float left = mix(0.5 - wide / 2.0, 0.05, shop);
-    float right = mix(0.5 + wide / 2.0, 0.95, shop);
-    float low = mix(SILL, 0.03, shop);
-    float high = mix(SILL + tall, 0.72, shop);
-    float door = ground * (1.0 - shop) * step(pick, 0.3);
-    left = mix(left, 0.32, door); right = mix(right, 0.68, door); low = mix(low, 0.0, door); high = mix(high, 0.66, door);
-    ${ROW_GROUND}
-    float opening = inside(lx, left, right) * inside(ly, low, high);
-    facadeOpening = opening;
-    ${RECESS_SHIFT}
-    #if FACADE_STYLE == 2
-    vec3 shopTone = SHOP_TONES[int(fhash(vec2(vSeed, 8.0)) * ${SHOP_TONES.length}.0)];
-    frame = mix(frame, shopTone * ${FACADE.shopTrim.toFixed(2)}, shop);
-    diffuseColor.rgb = mix(diffuseColor.rgb, shopTone * (0.9 + 0.1 * step(0.04, fract(lx * 4.0))), shop * step(ly, ${FACADE.shopTop.toFixed(2)}) * (1.0 - opening));
-    #endif
-    float pane = opening * inside(gx, left + 0.035, right - 0.035) * inside(gy, low + 0.03, high - 0.03);
-    ${VARY_PANE}
-    float shutter = shop * step(pick, 0.3);
-    ${ROW_SHUTTER}
-    ${GLASS_PICK}
-    vec3 shutterColor = ${glslColor(FACADE.shutterTone)} * (0.8 + 0.2 * step(0.5, fract(ly * 24.0)));
-    ${ROW_SHUTTER_TONE}
-    ${NEAR_WALLS && METAL_SCANNED ? `if (shutter * pane > 0.5) {${metalPatch("shutterColor", "(shutterColor / (0.8 + 0.2 * step(0.5, fract(ly * 24.0))))", "shutter", "door", "vWall")}
-    }` : ""}
-    vec3 doorColor = mix(vec3(0.2, 0.16, 0.13), vec3(0.3, 0.33, 0.36), step(0.5, fhash(vec2(vSeed, 4.0))));
-    vec2 paneAt = vec2((gx - left) / (right - left), (gy - low) / (high - low));
-    float shelfRow = floor(paneAt.y * 5.0);
-    vec2 shelfAt = vec2(fract(paneAt.x * 13.0), fract(paneAt.y * 5.0));
-    float stock = fhash(vec2(floor(paneAt.x * 13.0) + bayId * 9.0 + vSeed, shelfRow + storeyId));
-    vec3 goods = mix(vec3(0.55, 0.5, 0.44), 0.45 + 0.3 * cos(6.2831 * (stock + vec3(0.0, 0.33, 0.67))), 0.3);
-    vec3 backWall = mix(vec3(0.5, 0.45, 0.38), vec3(0.38, 0.42, 0.46), fhash(vec2(bayId + vSeed, 5.0)));
-    vec3 interior = mix(backWall * 0.7, goods, inside(shelfAt.x, 0.15, 0.85) * inside(shelfAt.y, 0.08, 0.2 + 0.5 * stock) * step(0.2, stock));
-    interior = mix(interior, vec3(0.12, 0.1, 0.09), step(0.9, shelfAt.y));
-    interior = mix(interior, vec3(0.95, 0.92, 0.82), inside(paneAt.y, 0.9, 0.97));
-    interior *= mix(0.55, 1.0, smoothstep(0.0, 0.25, paneAt.y));
-    glass = mix(glass, interior * 0.42, shop * 0.6);
-    vec3 fill = mix(glass, shutterColor, shutter);
-    fill = mix(fill, doorColor, door);
-    fill *= mix(1.0, 0.45, smoothstep(high - 0.09, high - 0.03, gy));
-    ${RECESS_GLASS}
-    float upper = (1.0 - ground);
-    #if FACADE_STYLE == 2 && PAINTED_TIMBER == 1
-    float timber = upper * step(fhash(vec2(vSeed, 6.0)), 0.45);
-    float beams = max(max(step(lx, 0.035), step(0.965, lx)), max(step(ly, 0.05), step(abs(fract(lx * 2.0 + ly * 1.4) - 0.5), 0.03) * step(ly, low - 0.02)));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.13, 0.09), timber * beams);
-    #endif
-    #if FACADE_STYLE == 1
-    ${GRILLE}
-    #endif
-    float homeWindow = (1.0 - shop) * (1.0 - door);
-    ${ROW_HOME}
-    float drawn = fhash(vec2(bayId + vSeed * 11.0, storeyId * 5.0 + 2.0));
-    float fold = 0.8 + 0.2 * sin(paneAt.x * 70.0 + pick * 20.0);
-    vec3 curtain = mix(vec3(0.8, 0.78, 0.72), vec3(0.58, 0.64, 0.68), fhash(vec2(bayId * 3.0 + vSeed, storeyId))) * fold;
-    float cover = homeWindow * max(step(paneAt.x, drawn * 0.5), step(1.0 - drawn * 0.5 * step(0.4, pick), paneAt.x));
-    fill = mix(fill, curtain * 0.5, cover * 0.9);
-    fill *= 1.0 - 0.5 * homeWindow * smoothstep(0.1, 0.0, paneAt.x);
-    ${VARY_FILL}
-    float mullion = homeWindow * max(step(abs(paneAt.x - 0.5), 0.02), step(abs(paneAt.y - 0.64), 0.016) * step(0.5, pick));
-    fill = mix(fill, frame, mullion);
-    ${ROOM_LOOK}
-    ${VARY_MIRROR}
-    ${GLASS_MIRROR}
-    float sill = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.035, low);
-    float sillShade = upper * inside(lx, left - 0.03, right + 0.03) * inside(ly, low - 0.1, low - 0.035);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.7), sill);
-    diffuseColor.rgb *= 1.0 - 0.22 * sillShade;
-    ${SILL_DRIPS}
-    ${AGE_SILL}
-    ${RECESS_SLAB}
-    ${VARY_BAND}
-    ${ROW_SIGN}
-    vec3 wallTone = diffuseColor.rgb;
-    diffuseColor.rgb = mix(diffuseColor.rgb, frame, opening);
-    ${VARY_FRAME}
-    ${RECESS_SHADE}
-    diffuseColor.rgb = mix(diffuseColor.rgb, fill, pane);
-    diffuseColor.rgb *= mix(1.0, 0.55, shop * inside(ly, 0.75, 0.99));
-    diffuseColor.rgb *= mix(1.0, 0.8, (1.0 - ground) * inside(ly, 0.0, 0.035));
-    facadeGlass = pane * (1.0 - shutter) * (1.0 - door) * (1.0 - 0.7 * cover) * (1.0 - mullion);
-    float awake = mix(step(0.58, fhash(vec2(bayId + vSeed * 5.0, storeyId * 3.0 + 9.0))), step(0.25, pick), shop);
-    facadeLit = facadeGlass * awake;
-    facadeAwake = awake;
-  }
-  ${GROUND_PAINT}
-}
-${ROOF_LOOK}
-${TRIM_WEATHER}
-{
-  float wallLuma = dot(${VARY_LUMA_OF}, vec3(0.2126, 0.7152, 0.0722));
-  float kept = ${KNEE.toFixed(3)} + ${(CAP - KNEE).toFixed(3)} * (1.0 - exp(-max(wallLuma - ${KNEE.toFixed(3)}, 0.0) / ${(CAP - KNEE).toFixed(3)}));
-  ${CLAD_KEEP}
-  ${BRIGHT_KEEP}
-  diffuseColor.rgb *= min(1.0, kept / max(wallLuma, 0.0001));
-}
-`;
-
-const WARM = "vec3(1.0, 0.8, 0.52)";
-const FRAGMENT_GLOW = `${roomGlow(WARM, FACADE.windowGlow.toFixed(2))}\n${recessGlow(WARM)}\n${ROW_GLOW}`;
-
-function plinthOf(name) {
-  const plinth = CITY.facadePlinth?.[name];
-  if (!plinth) return { glsl: "", key: "" };
-  const glsl = `if (vFacade.x > 0.0 && vWall.y < ${plinth.height.toFixed(3)}) diffuseColor.rgb = ${glslColor(plinth.color)} * (${(1 - plinth.mottle).toFixed(3)} + ${plinth.mottle.toFixed(3)} * vnoise(vWall.xy * 2.0 + vSeed));\n`;
-  return { glsl, key: `-plinth-${plinth.height}-${plinth.color}` };
-}
-
-const TURN = "vMapUv = vMapUv.yx;\nvNormalMapUv = vNormalMapUv.yx;\nvRoughnessMapUv = vRoughnessMapUv.yx;\n";
-const turnOf = (name) => (CITY.facadeTurn?.includes(name) ? { glsl: TURN, key: "-turn" } : { glsl: "", key: "" });
-
-const NEAR_PLACED = "nearUv = vWall;\nnearShare = 1.0 - max(facadeGlass, facadeOpening);" + METAL_NEAR;
-const nearWall = (fragment) => (NEAR_WALLS ? nearFinished(nearHeaded(before(fragment, "#include <roughnessmap_fragment>", NEAR_PLACED))) : fragment);
-
-function wallMaterial(textures, name, night, rooms) {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, ...textures.set(name) });
-  const tile = { value: 1 / (CITY.facadeTile?.[name] ?? FACADE.tileMeters[name] ?? FACADE.textureTile) };
-  const plinth = plinthOf(name);
-  const turn = turnOf(name);
-  material.color.setScalar(CITY.facadeGain?.[name] ?? FACADE.gain[name] ?? 1);
-  const wear = houseWearOf(name);
-  const age = houseAgeOf(name);
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uNight = night;
-    shader.uniforms.uRooms = { value: rooms };
-    shader.uniforms.uSpill = FACADE_SPILL;
-    shader.uniforms.uTile = tile;
-    const vertex = after(after(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <uv_vertex>", VERTEX_TILE + turn.glsl);
-    shader.vertexShader = after(vertex, "#include <begin_vertex>", VERTEX_BODY);
-    let fragment = after(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD);
-    fragment = after(fragment, "#include <clipping_planes_pars_fragment>", RECESS_HEAD);
-    fragment = after(fragment, "#include <color_fragment>", plinth.glsl + FRAGMENT_COLOR + wear.glsl + age.glsl);
-    fragment = after(fragment, "#include <roughnessmap_fragment>", GLASS_ROUGH);
-    fragment = after(fragment, "#include <metalnessmap_fragment>", GLASS_METAL);
-    fragment = after(fragment, "#include <normal_fragment_maps>", CLAD_FLAT + GLASS_NORMAL);
-    shader.fragmentShader = nearWall(after(fragment, "#include <emissivemap_fragment>", FRAGMENT_GLOW));
-    if (NEAR_WALLS) {
-      shader.uniforms.uNearGrain = nearUniform(textures);
-      metalUniforms(shader, textures);
-    }
-  };
-  material.customProgramCacheKey = () => `city-facade-${CITY.facadeStyle}-recess-${ROW_KEY}${wear.key}${GROUND_KEY}${age.key}${VARY_KEY}${CLAD_KEY}${BRIGHT_KEY}${plinth.key}${turn.key}${GLASS_MIRROR_KEY}`;
-  return material;
-}
-
-export function createFacadeMaterials(textures) {
-  const night = FACADE_NIGHT;
-  const rooms = FACADE_LOOK.rooms ? textures.single(FACADE_LOOK.photo.url) : null;
-  const lookWalls = (CITY.looks ?? []).flatMap((look) => [look.wall, ...(look.walls ?? [])]).filter(Boolean);
-  const names = [...new Set([...CITY.wallTextures, ...districtTextures(), ...lookWalls])];
-  const materials = Object.fromEntries(names.map((name) => [name, wallMaterial(textures, name, night, rooms)]));
-  return {
-    materials,
-    setNight: (level, spill) => {
-      night.value = level;
-      FACADE_SPILL.value = spill;
-    },
-  };
-}
-export const FACADE_NIGHT = { value: 0 };
-export const FACADE_SPILL = { value: 0 };
-import { CITY } from "./cityConfig.js";
-import { FACADE_LOOK } from "./facadeLookConfig.js";
-import { HOUSE_CLAD } from "./houseCladConfig.js";
-
-const BASE = FACADE_LOOK.recess;
-const MINE = CITY.facadeLook?.recess ?? {};
-const R = { ...BASE, ...MINE, slab: { ...BASE.slab, ...(MINE.slab ?? {}) }, spill: { ...BASE.spill, ...(MINE.spill ?? {}) } };
-const f = (value) => value.toFixed(3);
-const LEVEL = f(CITY.levelHeight);
-const NEAR = R.near ? `float recessNear = smoothstep(${f(R.near[0])}, ${f(R.near[1])}, length(vRoomRay));\nrecessDepth *= recessNear;` : "";
-const PLAIN = `(1.0 - ${f(1 - HOUSE_CLAD.relief)} * cladOn)`;
-const nearOf = (term) => (R.near ? `${term} * recessNear * ${PLAIN}` : `${term} * ${PLAIN}`);
-
-export const RECESS_HEAD = `
-#define RECESS ${R.on ? 1 : 0}
-float facadeSpill = 0.0;
-float facadeSunShadow(vec2 at, float depth, vec4 rect, float bayWidth) {
-  float shade = 0.0;
-  #if RECESS == 1 && NUM_DIR_LIGHTS > 0
-  vec3 faceW = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz);
-  vec3 sunW = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz;
-  vec3 sunF = vec3(dot(sunW, vec3(faceW.z, 0.0, -faceW.x)), sunW.y, dot(sunW, faceW));
-  if (sunF.z > 0.02) {
-    vec2 out2 = at + sunF.xy / sunF.z * depth / vec2(bayWidth, ${LEVEL});
-    shade = 1.0 - inside(out2.x, rect.x, rect.y) * inside(out2.y, rect.z, rect.w);
-  }
-  #endif
-  return shade;
-}
-`;
-
-export const RECESS_SHIFT = `
-float gx = lx;
-float gy = ly;
-float recessDepth = mix(mix(${f(R.home)}, ${f(R.shop)}, shop), ${f(R.door)}, door);
-${NEAR}
-recessDepth *= 1.0 - ${f(1 - HOUSE_CLAD.recess)} * cladOn;
-float bayMeters = vFacade.x / bays;
-#if RECESS == 1
-if (vRoomRay.z > 0.001) {
-  gx += vRoomRay.x / vRoomRay.z * recessDepth / bayMeters;
-  gy += vRoomRay.y / vRoomRay.z * recessDepth / ${LEVEL};
-}
-#endif
-float seenInside = inside(gx, left, right) * inside(gy, low, high);
-float reveal = opening * (1.0 - seenInside);
-float revealShade = mix(mix(${f(R.side)}, ${f(R.soffit)}, step(high, gy)), ${f(R.sill)}, step(gy, low));
-float recessShadow = facadeSunShadow(vec2(gx, gy), recessDepth, vec4(left, right, low, high), bayMeters);
-#if RECESS == 1
-{
-  float outX = max(max(left - lx, lx - right), 0.0) * bayMeters;
-  float outY = max(max(low - ly, ly - high), 0.0) * ${LEVEL};
-  facadeSpill = (1.0 - opening) * exp(-length(vec2(outX, outY)) / ${f(R.spill.reach)});
-}
-#endif
-`;
-
-const reliefOf = (relief) => (relief ? `
-  float pierAt = fract(lx + ${f(relief.pier)});
-  diffuseColor.rgb *= 1.0 + ${nearOf(f(relief.pierLift))} * (1.0 - opening) * step(pierAt, ${f(relief.pier * 2)});
-  diffuseColor.rgb *= 1.0 - ${nearOf(f(relief.pierShade))} * (1.0 - opening) * inside(pierAt, ${f(relief.pier * 2)}, ${f(relief.pier * 2 + relief.pierEdge)});
-  float haloX = max(max(left - lx, lx - right), 0.0) * bayMeters;
-  float haloY = max(max(low - ly, ly - high), 0.0) * ${LEVEL};
-  diffuseColor.rgb *= 1.0 - ${nearOf(f(relief.haloDepth))} * (1.0 - opening) * exp(-length(vec2(haloX, haloY)) / ${f(relief.haloReach)});
-  fill *= ${f(relief.glassDim)} * (1.0 - ${f(relief.headDepth)} * smoothstep(low + (high - low) * ${f(1 - relief.head)}, high, gy));` : "");
-
-export const RECESS_SLAB = `
-#if RECESS == 1
-{${reliefOf(R.relief)}
-  float slabUpper = (1.0 - ground) * step(storeyId, vFacade.z - 0.5);
-  diffuseColor.rgb *= mix(1.0, ${f(R.slab.lift)}, slabUpper * step(ly, ${f(R.slab.share)}));
-  float underSlab = step(storeyId + 1.5, vFacade.z) * smoothstep(1.0 - ${f(R.slab.shadow)}, 1.0, ly);
-  diffuseColor.rgb *= 1.0 - ${f(R.slab.shadowDepth)} * underSlab;
-}
-#endif
-`;
-
-export const RECESS_GLASS = `fill *= 1.0 - ${f(R.glassShadow)} * recessShadow;`;
-
-export const RECESS_SHADE = `
-diffuseColor.rgb = mix(diffuseColor.rgb, wallTone * revealShade * (1.0 - ${f(R.sunShadow)} * recessShadow), reveal);
-`;
-
-export const recessGlow = (warm) => `
-{
-  vec3 warmLight = ${warm};
-#if RECESS == 1
-totalEmissiveRadiance += uSpill * facadeAwake * facadeSpill * diffuseColor.rgb * warmLight * ${f(R.spill.strength)};
-#endif
-}
-`;
-import * as THREE from "three";
-import { CITY } from "./cityConfig.js";
-import { FACADE_LOOK } from "./facadeLookConfig.js";
-import { ROOM_PHOTO, ROOM_RAY_BODY, ROOM_RAY_HEAD } from "./roomPhoto.js";
-
-const { room: ROOM, photo: PHOTO } = FACADE_LOOK;
-const GLASS = { ...FACADE_LOOK.glass, ...(CITY.facadeLook?.glass ?? {}) };
-const f = (value) => value.toFixed(3);
-const vec3Of = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
-const listOf = (name, colors) => `const vec3 ${name}[${colors.length}] = vec3[${colors.length}](${colors.map(vec3Of).join(", ")});`;
-const pickOf = (name, colors, roll) => `${name}[int(min(${roll} * ${colors.length}.0, ${f(colors.length - 1)}))]`;
-
-export const ROOM_VERTEX_HEAD = ROOM_RAY_HEAD;
-
-export const ROOM_VERTEX_BODY = ROOM_RAY_BODY;
-
-export const ROOM_FRAGMENT_HEAD = `
-#define ROOMS ${FACADE_LOOK.rooms ? 1 : 0}
-#if ROOMS == 1
-${ROOM_PHOTO}
-#else
-varying vec3 vRoomRay;
-#endif
-vec3 facadeRoom = vec3(0.0);
-float facadeMirror = 0.0;
-float facadePane = 0.0;
-float facadeAwake = 0.0;
-${listOf("GLASS_CLEAR", GLASS.clear)}
-${listOf("GLASS_COATED", GLASS.coated)}
-`;
-
-export const GLASS_PICK = `
-float frosted = step(0.62, pick) * (1.0 - shop);
-float coated = step(${f(1 - GLASS.coatedShare)}, fhash(vec2(vSeed, 12.0)));
-float paneSeed = fhash(vec2(bayId * 3.1 + vSeed, storeyId * 1.7 + 5.0));
-vec3 clearTone = mix(${pickOf("GLASS_CLEAR", GLASS.clear, "paneSeed")}, ${pickOf("GLASS_COATED", GLASS.coated, "fhash(vec2(vSeed, 13.0))")}, coated);
-vec3 glass = mix(clearTone, vec3(0.62, 0.6, 0.55), frosted * 0.8);
-`;
-
-export const ROOM_LOOK = `
-facadePane = paneSeed;
-facadeMirror = pane * homeWindow * (1.0 - frosted) * (1.0 - cover * 0.9) * (1.0 - mullion);
-#if ROOMS == 1
-{
-  float bayWidth = vFacade.x / bays;
-  float floorAt = storeyId * ${f(CITY.levelHeight)};
-  vec3 lo = vec3((bayId + left) * bayWidth - ${f(ROOM.spill)}, floorAt, 0.0);
-  vec3 hi = vec3((bayId + right) * bayWidth + ${f(ROOM.spill)}, floorAt + max(${f(ROOM.ceiling)}, high * ${f(CITY.levelHeight)} + 0.05), ${f(ROOM.depth)});
-  float roomSeed = bayId * 13.0 + storeyId * 7.0 + vSeed;
-  float roomCell = mix(floor(fhash(vec2(roomSeed, 37.0)) * ${f(PHOTO.homes.count)}), ROOM_SHOPS[int(fhash(vec2(roomSeed, 41.0)) * ${f(PHOTO.shops.picks.length - 0.01)})], shop);
-  vec3 room = roomPhoto(vec3(vWall.x, vWall.y, 0.0), lo, hi, roomCell, mix(-1.0, 1.0, step(0.5, fhash(vec2(roomSeed, 31.0)))));
-  float seen = max(facadeMirror, pane * shop * (1.0 - shutter));
-  facadeRoom = room * seen * mix(1.0, ${f(GLASS.coatedRoom)}, coated);
-  fill *= mix(1.0, ${f(PHOTO.glassTone)}, seen);
-}
-#endif
-`;
-
-const TUNE = CITY.glassMirror;
-export const GLASS_MIRROR = TUNE ? `facadeMirror *= ${f(TUNE.mirror)};` : "";
-export const GLASS_MIRROR_KEY = TUNE ? `-mirror${f(TUNE.mirror)}-${f(TUNE.metal)}` : "";
-const GLASS_BASE_METAL = TUNE ? f(TUNE.metal) : "0.55";
-
-export const GLASS_ROUGH =`roughnessFactor = mix(roughnessFactor, mix(${f(GLASS.roughness[0])}, ${f(GLASS.roughness[1])}, facadePane), facadeGlass);`;
-
-export const GLASS_METAL = `metalnessFactor = mix(mix(metalnessFactor, ${GLASS_BASE_METAL}, facadeGlass), 1.0, facadeMirror);`;
-
-export const GLASS_NORMAL = `
-normal = normalize(mix(normal, nonPerturbedNormal, facadeGlass));
-#if ROOMS == 1
-{
-  vec3 worldFace = (vec4(nonPerturbedNormal, 0.0) * viewMatrix).xyz;
-  vec2 lean = (vec2(fhash(vec2(facadePane, 3.0)), fhash(vec2(facadePane, 9.0))) - 0.5) * ${f(GLASS.tilt * 2)};
-  vec3 tilted = (viewMatrix * vec4(vec3(worldFace.z, 0.0, -worldFace.x) * lean.x + vec3(0.0, lean.y, 0.0), 0.0)).xyz;
-  normal = normalize(normal + tilted * facadeMirror);
-}
-#endif
-`;
-
-export function roomGlow(warm, glow) {
-  return `
-#if ROOMS == 1
-{
-  float roomShown = step(0.0001, dot(facadeRoom, vec3(1.0)));
-  float awakeNight = uNight * facadeAwake;
-  totalEmissiveRadiance += facadeRoom * (${f(PHOTO.day)} * (1.0 - uNight) + awakeNight * ${f(PHOTO.night)} * ${warm});
-  totalEmissiveRadiance += facadeLit * (1.0 - roomShown) * uNight * ${warm} * ${glow};
-}
-#else
-totalEmissiveRadiance += facadeLit * uNight * ${warm} * ${glow};
-#endif
-`;
-}
-import * as THREE from "three";
-import { FACADE } from "./cityConfig.js";
-import { ROOF_PATTERN as P } from "./roofKindConfig.js";
-import { metalPatch } from "./metalScan.js";
-import { METAL_SCANNED } from "./metalScanConfig.js";
-import { CLAD_CODE } from "./houseClad.js";
-import { ROW, ROW_CODE, UNIT_SALT, VARIANT_SALT } from "./rowLayout.js";
-
-const f = (value) => value.toFixed(3);
-const vec3Of = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
-const vec3List = (name, items) => `const vec3 ${name}[${items.length}] = vec3[${items.length}](${items.join(", ")});`;
-const floatList = (name, items) => `const float ${name}[${items.length}] = float[${items.length}](${items.map(f).join(", ")});`;
-
-export const ROW_KEY = ROW ? "rows" : "plain";
-
-function rowHead() {
-  if (!ROW) return "";
-  return `
-${vec3List("ROW_TINTS", ROW.tints.map((tint) => `vec3(${tint.map(f).join(", ")})`))}
-${vec3List("ROW_SHUTTERS", ROW.shutterTones.map(vec3Of))}
-${vec3List("ROW_SIGNS", ROW.sign.colors.map(vec3Of))}
-${floatList("ROW_WIDE", ROW.wide)}
-${floatList("ROW_TALL", ROW.tall)}
-`;
-}
-
-export const ROW_HEAD = `
-#define ROW_RHYTHM ${ROW ? 1 : 0}
-vec3 facadeSign = vec3(0.0);
-${rowHead()}
-`;
-
-const R = ROW ?? { pilaster: {}, garage: {}, sign: { colors: [] }, tints: [], shutterTones: [] };
-
-export const ROW_UNIT = `
-#if ROW_RHYTHM == 1
-float rowCode = mod(floor(vWindow.z + 0.5), ${f(CLAD_CODE)});
-float rowUnits = floor(rowCode / ${f(ROW_CODE.units)});
-float rowVariant = floor(mod(rowCode, ${f(ROW_CODE.units)}) / ${f(ROW_CODE.flags)});
-float rowOn = step(0.5, rowUnits);
-float unitWidth = vFacade.x / max(rowUnits, 1.0);
-float unitId = floor(vWall.x / unitWidth);
-float unitX = fract(vWall.x / unitWidth);
-float unitPick = mod(unitId * ${f(UNIT_SALT)} + rowVariant * ${f(VARIANT_SALT)}, ${f(ROW?.wide.length ?? 1)});
-float unitRoll = fhash(vec2(unitId * 1.7 + vSeed, 41.0));
-if (rowUnits > 1.5) bays = rowUnits * max(1.0, floor(unitWidth / ${f(FACADE.bay)}));
-#endif
-`;
-
-export const ROW_WALL = `
-#if ROW_RHYTHM == 1
-if (rowUnits > 1.5) {
-  if (cladOn < 0.5) diffuseColor.rgb *= ROW_TINTS[int(mod(unitId * 3.0 + rowVariant * 5.0 + floor(vSeed), ${f(R.tints.length)}))];
-  float pilaster = ${f(R.pilaster.width ?? 0)} / unitWidth;
-  if (cladOn < 0.5) diffuseColor.rgb *= mix(1.0, ${f(R.pilaster.shade ?? 1)}, max(step(unitX, pilaster), step(1.0 - pilaster, unitX)));
-}
-#endif
-`;
-
-export const ROW_WINDOW = `
-#if ROW_RHYTHM == 1
-if (rowUnits > 1.5) {
-  int unitSize = int(unitPick + 0.5);
-  wide = min(${f(R.maxWide ?? 1)}, wide * ROW_WIDE[unitSize]);
-  tall = min(${f(R.maxTall ?? 1)}, tall * ROW_TALL[unitSize]);
-}
-#endif
-`;
-
-export const ROW_GROUND = `
-#if ROW_RHYTHM == 1
-float rowFront = step(${f((R.frontFlag ?? 0) * 0.8)}, vFacade.y) * (1.0 - step(0.5, vFacade.y));
-float rowGarage = ground * rowFront * rowOn * step(unitRoll, ${f(R.garage.share ?? 0)});
-left = mix(left, ${f(R.garage.left ?? 0)}, rowGarage);
-right = mix(right, ${f(R.garage.right ?? 0)}, rowGarage);
-low = mix(low, 0.0, rowGarage);
-high = mix(high, ${f(R.garage.high ?? 0)}, rowGarage);
-door *= 1.0 - rowGarage;
-#endif
-`;
-
-export const ROW_SHUTTER = `
-#if ROW_RHYTHM == 1
-shutter = max(mix(shutter, shop * step(unitRoll, ${f(R.shopShutter ?? 0)}), rowOn), rowGarage);
-#endif
-`;
-
-export const ROW_SHUTTER_TONE = `
-#if ROW_RHYTHM == 1
-shutterColor = mix(shutterColor, ROW_SHUTTERS[int(mod(unitId * 2.0 + rowVariant + floor(vSeed * 0.37), ${f(R.shutterTones.length)}))] * (0.8 + 0.2 * step(0.5, fract(ly * 24.0))), rowOn);
-#endif
-`;
-
-export const ROW_HOME = `
-#if ROW_RHYTHM == 1
-homeWindow *= 1.0 - rowGarage;
-#endif
-`;
-
-export const ROW_SIGN = `
-#if ROW_RHYTHM == 1
-{
-  float signWidth = rowUnits > 1.5 ? unitWidth : vFacade.x / max(1.0, floor(vFacade.x / ${f(R.unitTarget ?? 1)} + 0.5));
-  float signId = floor(vWall.x / signWidth);
-  float signX = fract(vWall.x / signWidth);
-  float signOn = rowOn * step(0.5, vFacade.y) * step(0.5, storeyId) * step(storeyId, 1.5) * step(fhash(vec2(signId + vSeed * 3.0, 43.0)), ${f(R.sign.share ?? 0)});
-  float band = inside(ly, ${f(R.sign.low ?? 0)}, ${f(R.sign.high ?? 0)}) * inside(signX, ${f(R.sign.inset ?? 0)}, ${f(1 - (R.sign.inset ?? 0))});
-  float rim = 1.0 - inside(ly, ${f((R.sign.low ?? 0) + (R.sign.rim ?? 0) / 4)}, ${f((R.sign.high ?? 0) - (R.sign.rim ?? 0) / 4)});
-  vec3 signTone = mix(ROW_SIGNS[int(mod(signId * 5.0 + floor(vSeed * 0.61), ${f(R.sign.colors.length)}))], vec3(0.92), rim * 0.7);
-  diffuseColor.rgb = mix(diffuseColor.rgb, signTone, signOn * band);
-  facadeSign = signTone * signOn * band * (1.0 - rim);
-}
-#endif
-`;
-
-export const ROW_GLOW = `
-#if ROW_RHYTHM == 1
-totalEmissiveRadiance += uNight * facadeSign * ${f(R.sign.glow ?? 0)};
-#endif
-`;
-
-const SCANNED_ROOF = `
-#if ROW_RHYTHM == 1
-if (vFacade.x <= 0.0 && vFacade.y < -0.5) {
-  if (-vFacade.y < ${f(P.tile.code + 0.5)}) {${metalPatch("diffuseColor.rgb", "vColor.rgb", "tile", "tile", "vWall")}
-  } else {${metalPatch("diffuseColor.rgb", "vColor.rgb", "box", "tin", "vWall")}
-  }
-}
-#endif
-`;
-
-export const ROOF_LOOK = METAL_SCANNED ? SCANNED_ROOF : `
-#if ROW_RHYTHM == 1
-if (vFacade.x <= 0.0 && vFacade.y < -0.5) {
-  vec3 roofBase = vColor.rgb;
-  float roofShade = 1.0;
-  if (-vFacade.y < ${f(P.tile.code + 0.5)}) {
-    float row = vWall.y / ${f(P.tile.row)};
-    float rowId = floor(row);
-    float column = vWall.x / ${f(P.tile.column)} + 0.5 * mod(rowId, 2.0);
-    float far = clamp(fwidth(row) * 2.0, 0.0, 1.0);
-    float near = 1.0 - ${f(P.tile.lip)} * smoothstep(0.72, 1.0, fract(row)) - ${f(P.tile.seam)} * step(fract(column), 0.06);
-    near *= 1.0 - ${f(P.tile.spread / 2)} + ${f(P.tile.spread)} * fhash(vec2(floor(column), rowId) + vSeed);
-    roofShade = mix(near, ${f(1 - P.tile.lip * 0.14 - P.tile.seam * 0.06)}, far);
-  } else {
-    float rib = vWall.x / ${f(P.metal.rib)};
-    float far = clamp(fwidth(rib) * 1.5, 0.0, 1.0);
-    roofShade = mix(${f(1 - P.metal.depth)} + ${f(P.metal.depth)} * sin(rib * 6.2832), ${f(1 - P.metal.depth)}, far);
-    float rusty = step(fhash(vec2(vSeed, 31.0)), ${f(P.metal.rust.share)}) * smoothstep(0.5, 0.9, vnoise(vec2(vWall.x * 0.6, vWall.y * 2.5) + vSeed));
-    roofBase = mix(roofBase, ${vec3Of(P.metal.rust.color)}, rusty * ${f(P.metal.rust.amount)});
-  }
-  diffuseColor.rgb = roofBase * roofShade;
-}
-#endif
-`;
-import * as THREE from "three";
-import { CITY } from "./cityConfig.js";
-
-const V = CITY.facadeLook?.vary;
-const f = (value) => value.toFixed(3);
-const vec3Of = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
-const roll = (a, b, c) => `fhash(vec2(bayId * ${f(a)} + vSeed * ${f(b)}, storeyId * ${f(c)} + ${f(a + b + c)}))`;
-const SUN_LEFT = "step(0.5, fhash(vec2(vSeed, 51.0)))";
-const FAR = V ? `smoothstep(${f(V.far[0])}, ${f(V.far[1])}, length(vRoomRay))` : "";
-
-export const VARY_KEY = V ? `-vary${V.keepShade ? "-keep" : ""}` : "";
-
-export const VARY_BASE = V?.keepShade ? "vec3 facadeBase = diffuseColor.rgb;" : "";
-export const VARY_LUMA_OF = V?.keepShade ? "facadeBase" : "diffuseColor.rgb";
-export const VARY_ALBEDO = V?.albedo ?? null;
-
-export const VARY_PANE = V ? `pane *= inside(gx, left + ${f(V.frame)}, right - ${f(V.frame)}) * inside(gy, low + ${f(V.frameY)}, high - ${f(V.frameY)});` : "";
-
-const curtainOf = (vary) => `
-  vec3 varyCurtains[${vary.curtains.length}] = vec3[${vary.curtains.length}](${vary.curtains.map(vec3Of).join(", ")});
-  float varyTone = ${roll(2.9, 5.0, 6.1)};
-  vec3 varyCurtain = varyCurtains[int(min(varyTone * ${f(vary.curtains.length)}, ${f(vary.curtains.length - 1)}))];
-  float varyBlind = homeWindow * step(${f(1 - vary.blindShare)}, ${roll(7.3, 17.0, 3.7)});
-  float varyDrop = mix(${f(vary.drop[0])}, ${f(vary.drop[1])}, ${roll(1.7, 23.0, 8.3)});
-  float varyBlindArea = varyBlind * step(1.0 - varyDrop, paneAt.y);
-  float varySlat = mix(${f(vary.slatDark)}, 1.0, step(0.45, fract(paneAt.y * ${f(vary.slats)})));
-  fill = mix(fill, varyCurtain * fold * ${f(vary.curtainShade)}, cover * 0.9);
-  fill = mix(fill, varyCurtain * varySlat * ${f(vary.blindShade)}, varyBlindArea);
-  cover = max(cover, varyBlindArea);`;
-
-const shadeOf = (vary) => `
-  float varyBright = ${roll(4.1, 3.0, 9.7)};
-  fill *= mix(1.0, mix(${f(vary.bright[0])}, ${f(vary.bright[1])}, varyBright), homeWindow * (1.0 - cover));
-  fill *= 1.0 - ${f(vary.slabDepth)} * homeWindow * smoothstep(high - (high - low) * ${f(vary.slabReach)}, high, gy);
-  float varyColumn = mix(right - gx, gx - left, ${SUN_LEFT}) / (right - left);
-  fill *= 1.0 - ${f(vary.columnDepth)} * homeWindow * smoothstep(${f(vary.columnReach)}, 0.0, varyColumn);
-  fill *= mix(1.0, mix(${f(vary.farDark)}, ${f(vary.farLight)}, step(${f(vary.farSplit)}, varyBright)), homeWindow * ${FAR});`;
-
-export const VARY_FILL = V ? `{${curtainOf(V)}${shadeOf(V)}\n}` : "";
-
-export const VARY_MIRROR = V ? `facadeMirror *= mix(${f(V.mirror[0])}, 1.0, ${roll(6.7, 2.0, 4.3)}) * mix(1.0, mix(${f(V.farMirror)}, 1.0, step(${f(V.farSplit)}, ${roll(4.1, 3.0, 9.7)})), ${FAR});` : "";
-
-export const VARY_FRAME = V ? `
-{
-  float varyFrame = seenInside * (1.0 - pane);
-  float varyTop = step(high - ${f(V.frameY)}, gy);
-  float varyBottom = step(gy, low + ${f(V.frameY)});
-  float varyLitSide = mix(step(0.5 * (left + right), gx), step(gx, 0.5 * (left + right)), ${SUN_LEFT});
-  float varySide = mix(${f(V.frameShade)}, ${f(V.frameLit)}, varyLitSide);
-  float varyFace = mix(mix(varySide, ${f(V.frameShade)}, varyTop), ${f(V.frameLit)}, varyBottom);
-  diffuseColor.rgb *= mix(1.0, varyFace, varyFrame);
-}` : "";
-
-export const VARY_BAND = V?.band ? `
-{
-  float varyBandRow = inside(ly, low - ${f(V.band.margin)}, high + ${f(V.band.margin)}) * (1.0 - ground);
-  diffuseColor.rgb *= 1.0 - ${f(V.band.depth)} * varyBandRow * ${FAR};
-  float varySoffit = step(storeyId + 1.5, vFacade.z) * smoothstep(1.0 - ${f(V.band.soffit)}, 1.0, ly);
-  diffuseColor.rgb *= 1.0 - ${f(V.band.soffitDepth)} * varySoffit;
-}` : "";
-import { CITY } from "./cityConfig.js";
-import { FACADE_LOOK } from "./facadeLookConfig.js";
-
-const W = { ...FACADE_LOOK.weather, ...(CITY.facadeLook?.weather ?? {}) };
-const f = (value) => value.toFixed(3);
-const LEVEL = f(CITY.levelHeight);
-
-export const WALL_PATCH = `
-diffuseColor.rgb *= 1.0 + ${f(W.patchDepth)} * (vnoise(vWall.xy / ${f(W.patchMeters)} + vSeed * 2.0) - 0.5) * 2.0;
-if (vFacade.z > 0.5) {
-  float fromTop = max(vFacade.z * ${LEVEL} - vWall.y, 0.0);
-  float topRuns = 0.4 + 0.6 * smoothstep(0.3, 0.8, vnoise(vec2(vWall.x * 2.3 + vSeed * 5.0, 7.0)));
-  diffuseColor.rgb *= 1.0 - ${f(W.topDepth)} * exp(-fromTop / ${f(W.topReach)}) * topRuns;
-}
-`;
-
-export const SILL_DRIPS = `
-{
-  float belowOwn = step(ly, low - 0.035);
-  float sillRise = mix(1.0 + low - ly, low - ly, belowOwn) * ${LEVEL};
-  float hasSill = mix(step(storeyId + 1.5, vFacade.z), 1.0 - ground, belowOwn);
-  float column = inside(lx, left - 0.02, right + 0.02) * (1.0 - inside(ly, low - 0.035, high));
-  float runs = smoothstep(0.45, 0.85, vnoise(vec2(vWall.x * ${f(W.dripColumns)}, storeyId * 3.7 + vSeed)));
-  diffuseColor.rgb *= 1.0 - ${f(W.dripDepth)} * column * hasSill * runs * exp(-sillRise / ${f(W.dripReach)});
-}
-`;
-
-export const TRIM_STREAK = `${f(W.streakDepth)} * upright`;
-
-export const TRIM_WEATHER = `
-else {
-  float faceUp = dot(normalize(vNormal), viewMatrix[1].xyz);
-  diffuseColor.rgb *= mix(1.0, ${f(W.soffitShade)}, step(faceUp, -0.5));
-  diffuseColor.rgb *= 1.0 - ${f(W.ledgeDirt)} * step(0.5, faceUp) * smoothstep(0.35, 0.8, vnoise(vWall.xy * 0.5 + vSeed));
-  float upright = 1.0 - step(0.5, abs(faceUp));
-  diffuseColor.rgb *= 1.0 - ${TRIM_STREAK} * smoothstep(0.5, 0.88, vnoise(vec2(vWall.x * ${f(W.streakColumns)} + vSeed, vWall.y * 0.25)));
-  diffuseColor.rgb *= 1.0 + ${f(W.patchDepth)} * (vnoise(vWall.xy / ${f(W.patchMeters)} + vSeed * 2.0) - 0.5) * 2.0;
-}
-`;
-
-export const FARM_PALMS = Object.freeze({
-  range: 90,
-  kinds: Object.freeze({
-    areca: Object.freeze({
-      card: "frond",
-      seeds: Object.freeze([3]),
-      stem: Object.freeze({ height: 9, base: 0.12, top: 0.09, lean: 0.35, sides: 5, rings: 6, color: 0xb8b8ae, scar: 0.82, uvV: 0.02 }),
-      crown: Object.freeze({ fronds: 8, length: Object.freeze([2.4, 3.0]), elevationDeg: Object.freeze([62, -12]), droop: 0.42, hang: 0.45, segments: 4, jitter: 0.12 }),
-    }),
-    banana: Object.freeze({
-      card: "banana",
-      seeds: Object.freeze([5]),
-      stem: Object.freeze({ height: 2.1, base: 0.15, top: 0.1, lean: 0.05, sides: 6, rings: 3, color: 0x9aa070, scar: 0.9, uvV: 0.015 }),
-      crown: Object.freeze({ fronds: 8, length: Object.freeze([1.9, 2.5]), elevationDeg: Object.freeze([68, 5]), droop: 0.38, hang: 0.12, segments: 4, jitter: 0.16 }),
-    }),
-  }),
-});
-import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { placeInstances } from "./instances.js";
-import { frondGeometry, leafCardMaterial } from "./palmFronds.js";
-import { LEAF_CARDS } from "./palmFrondConfig.js";
-import { FARM_PALMS } from "./farmPalmConfig.js";
-
-const TAU = 2 * Math.PI;
-
-function stemGeometry(stem, card) {
-  const position = [];
-  const normal = [];
-  const uv = [];
-  const color = [];
-  const tint = new THREE.Color(stem.color);
-  for (let ring = 0; ring <= stem.rings; ring += 1) {
-    const share = ring / stem.rings;
-    const radius = stem.base + (stem.top - stem.base) * share;
-    const shade = ring % 2 === 0 ? 1 : stem.scar;
-    for (let side = 0; side <= stem.sides; side += 1) {
-      const angle = (side / stem.sides) * TAU;
-      position.push(Math.cos(angle) * radius + stem.lean * share * share, stem.height * share, Math.sin(angle) * radius);
-      normal.push(Math.cos(angle), 0, Math.sin(angle));
-      uv.push(card.rachisU, stem.uvV);
-      color.push(tint.r * shade, tint.g * shade, tint.b * shade);
-    }
-  }
-  const index = [];
-  const row = stem.sides + 1;
-  for (let ring = 0; ring < stem.rings; ring += 1) {
-    for (let side = 0; side < stem.sides; side += 1) {
-      const [a, b] = [ring * row + side, (ring + 1) * row + side];
-      index.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
-  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
-  geometry.setIndex(index);
-  return geometry;
-}
-
-function template(spec) {
-  const card = LEAF_CARDS[spec.card];
-  const top = [spec.stem.lean, spec.stem.height, 0];
-  const crowns = spec.seeds.map((seed) => ({ top, seed, crown: spec.crown }));
-  const leaves = crowns.map((crown) => frondGeometry([crown], card));
-  return leaves.map((leaf) => ({ geometry: mergeGeometries([stemGeometry(spec.stem, card), leaf]), material: leafCardMaterial(card), tinted: false, loaded: true }));
-}
-
-export function plantFarmPalms(palms) {
-  const group = new THREE.Group();
-  Object.keys(FARM_PALMS.kinds).forEach((kind) => {
-    if (!palms.some((palm) => palm.kind === kind)) return;
-    const pieces = template(FARM_PALMS.kinds[kind]);
-    pieces.forEach((piece, variant) => {
-      const spots = palms.filter((palm) => palm.kind === kind && palm.variant % pieces.length === variant);
-      if (spots.length > 0) group.add(placeInstances([piece], spots, { castShadow: false, range: FARM_PALMS.range }));
-    });
-  });
-  return group;
-}
-import * as THREE from "three";
-import { QUALITY } from "../quality.js";
-import { TREE_LOOK } from "./cityConfig.js";
-import { fieldPlots } from "./cityGeometry.js";
-import { placeInstances } from "./instances.js";
-import { hash, insideRing, openRing, segmentsOf } from "./planMath.js";
-import { CROPS as C, FIELD_LOOK } from "./qijiaochuanLook.js";
-import { createStrip } from "./ribbon.js";
-import { areaTile } from "./areaMaterial.js";
-import { loadTexture } from "./textureLoad.js";
-
-const BUND_KIND = "green";
-const BLADES = 2;
-
-function cardGeometry() {
-  const positions = [];
-  const uvs = [];
-  for (let blade = 0; blade < BLADES; blade += 1) {
-    const angle = (blade / BLADES) * Math.PI;
-    const [x, z] = [Math.cos(angle) / 2, Math.sin(angle) / 2];
-    const corners = [[-x, 0, -z, 0, 0], [x, 0, z, 1, 0], [x, C.tall, z, 1, 1], [-x, C.tall, -z, 0, 1]];
-    [0, 1, 2, 0, 2, 3].forEach((index) => {
-      positions.push(...corners[index].slice(0, 3));
-      uvs.push(...corners[index].slice(3));
-    });
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(positions.map((_, index) => (index % 3 === 1 ? 1 : 0)), 3));
-  return geometry;
-}
-
-function plotBounds(open, along, across) {
-  const u = open.map(([x, z]) => x * along[0] + z * along[1]);
-  const v = open.map(([x, z]) => x * across[0] + z * across[1]);
-  return { u: [Math.min(...u), Math.max(...u)], v: [Math.min(...v), Math.max(...v)] };
-}
-
-function plantsOf({ ring, rows, spacing }, plotIndex) {
-  const open = openRing(ring);
-  const length = Math.hypot(rows[0], rows[1]) || 1;
-  const across = [rows[0] / length, rows[1] / length];
-  const along = [-across[1], across[0]];
-  const bounds = plotBounds(open, along, across);
-  const centre = (FIELD_LOOK.bed.share / 2) * spacing;
-  const plants = [];
-  for (let row = Math.ceil(bounds.v[0] / spacing); row * spacing < bounds.v[1]; row += 1) {
-    for (let u = bounds.u[0], step = 0; u < bounds.u[1]; u += C.along, step += 1) {
-      const key = plotIndex * 100003 + row * 977 + step;
-      if (hash(key, C.salts.skip) < C.skip) continue;
-      const jitter = (hash(key, C.salts.turn) - 0.5) * C.jitter * 2;
-      const [a, v] = [u + jitter, row * spacing + centre];
-      const [x, z] = [along[0] * a + across[0] * v, along[1] * a + across[1] * v];
-      if (insideRing(x, z, open)) plants.push({ x, z, yaw: hash(key, C.salts.turn) * Math.PI * 2, scale: C.size[0] + hash(key, C.salts.size) * (C.size[1] - C.size[0]) });
-    }
-  }
-  return plants;
-}
-
-function cropMaterial() {
-  const { texture } = loadTexture(TREE_LOOK.cards.texture, "菜畦作物");
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({ map: texture, color: C.tint, alphaTest: C.alphaTest, side: THREE.DoubleSide, roughness: 1 });
-}
-
-function buildCrops(plots) {
-  const growing = plots.filter((plot) => C.kinds.includes(plot.kind) && plot.spacing > 0);
-  const plants = growing.flatMap((plot, index) => plantsOf(plot, index));
-  return placeInstances([{ geometry: cardGeometry(), material: cropMaterial(), tinted: false, loaded: true }], plants, { range: C.range[QUALITY.id] });
-}
-
-function buildBunds(plots, look) {
-  const { width, lift, color } = FIELD_LOOK.bund;
-  const strip = createStrip(areaTile(BUND_KIND));
-  plots.filter((plot) => plot.kind !== undefined).forEach(({ ring }) => segmentsOf([...openRing(ring), ring[0]]).forEach(([a, b]) => strip.quad(a, b, width, lift, width / 2)));
-  return strip.isEmpty() ? new THREE.Group() : strip.mesh(look.strip(BUND_KIND, color));
-}
-
-export function buildFieldDress(plan, look) {
-  const plots = fieldPlots(plan);
-  const group = new THREE.Group();
-  group.add(buildCrops(plots), buildBunds(plots, look));
-  return group;
-}
-const f = Object.freeze;
-const list = (items) => f(items.map((item) => f(item)));
-const ring = (...points) => list(points);
-const skip = (x, z) => f({ at: f([x, z]), radius: 1 });
-const tree = (x, z, kit, scale, dim) => f({ at: f([x, z]), kit, scale, dim, free: true });
-
-export const FIELD_GROUNDS = f({
-  courtEdits: f({
-    within: 1,
-    items: list([
-      { at: f([12.1, 86.55]), ring: ring([-33.6, 71.6], [29, 70.7], [29.5, 104], [-33.2, 104.8]) },
-      { at: f([-25.65, 98.9]), sport: "multi", ring: ring([29, 70.7], [60.4, 70.3], [60.55, 80.1], [29.15, 80.5]) },
-      { at: f([5.9, 98.25]), sport: "multi", ring: ring([29.4, 97.1], [60.8, 96.7], [60.9, 103.6], [29.5, 104]) },
-      { at: f([37.8, 81.55]), ring: ring([29.15, 80.5], [60.55, 80.1], [60.8, 96.7], [29.4, 97.1]) },
-      { at: f([-61.9, 85.55]), ring: ring([-88.8, 68.3], [-34, 67.2], [-33.4, 104.8], [-88, 105.4]) },
-      { at: f([77, 83.1]), ring: ring([64.4, 64.9], [94.9, 64.4], [95.1, 82.6], [64.6, 83]) },
-    ]),
-  }),
-  lawns: list([
-    { kind: "lawn", name: "排球場南邊草地", ring: ring([64.6, 83.6], [95.1, 83.2], [95.4, 101], [64.9, 101.5]), bare: true },
-    { kind: "lawn", name: "操場西北草地", ring: ring([-92.8, -36], [-85.4, -39.5], [-91.2, -8.6], [-92.8, -8.6]), bare: true },
-  ]),
-  floors: list([{ kind: "fieldPale", rect: f([-95.2, -8.4, -43.6, 67]) }, { kind: "fieldWalk", rect: f([60.8, 64, 64.5, 104.2]) }]),
-  treeSkip: list([skip(-74, 51.4), skip(-67.4, 55.3), skip(-83.6, 49), skip(-80.9, 55.9), skip(-47.2, 63.5), skip(51.7, 66.3), skip(82.4, 42)]),
-  trees: list([
-    tree(-72.5, 59.5, "round", 2, 0.48),
-    tree(-75.3, 50.8, "banyan", 1.45, 0.5),
-    tree(-82.5, 56, "round", 2.8, 0.48),
-    tree(69.5, 89, "canopy", 1.05, 0.75),
-    tree(77, 93.5, "canopy", 1.2, 0.7),
-    tree(86, 90, "round", 1.3, 0.75),
-    tree(71.5, 97.5, "canopy", 0.95, 0.8),
-    tree(-93.2, 10.6, "spread", 1.6, 0.7),
-    tree(-119.5, 2.5, "round", 3.5, 0.62),
-  ]),
-});
-import { extendShader, injectAfter, injectBefore } from "../shaderInject.js";
-import { FIELDS } from "./cityConfig.js";
-import { FIELD_KINDS as K, FIELD_LOOK as L } from "./qijiaochuanLook.js";
-
-const f = (value) => value.toFixed(4);
-const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
-
-const VERTEX_HEAD = "attribute float fieldKind;\nvarying float vFieldKind;";
-const FRAGMENT_HEAD = `
-varying float vFieldKind;
-float kindHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float kindNoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 blend = smoothstep(0.0, 1.0, fract(p));
-  return mix(mix(kindHash(cell), kindHash(cell + vec2(1.0, 0.0)), blend.x), mix(kindHash(cell + vec2(0.0, 1.0)), kindHash(cell + vec2(1.0, 1.0)), blend.x), blend.y);
-}
-`;
-
-const near = `(1.0 - smoothstep(${f(L.fade[0])}, ${f(L.fade[1])}, distance(vField, cameraPosition.xz)))`;
-const is = (kind) => `abs(vFieldKind - ${f(K[kind])}) < 0.5`;
-
-const BODY = `
-{
-  vec2 rowDir = length(vFieldRow.xy) > 0.001 ? normalize(vFieldRow.xy) : vec2(1.0, 0.0);
-  float rowSpace = max(vFieldRow.z, 0.3);
-  float rowCoord = dot(vField, rowDir) / rowSpace;
-  float rowAt = fract(rowCoord);
-  float detail = ${near} * (1.0 - smoothstep(0.12, 0.35, fwidth(rowCoord)));
-  float mottle = kindNoise(vField / 7.0) * 0.6 + kindNoise(vField / 2.3 + 5.0) * 0.4;
-  float clod = 1.0 + ${f(L.clod.depth)} * (kindNoise(vField / ${f(L.clod.meters)}) - 0.5) * 2.0 * detail;
-  vec3 soil = mix(${v3(L.soil)}, ${v3(L.darkSoil)}, smoothstep(0.3, 0.8, mottle)) * mix(vec3(1.0), vColor.rgb / max(dot(vColor.rgb, vec3(0.3333)), 0.001), 0.35);
-  float ridge = 0.5 + 0.5 * sin(rowCoord * 6.2831853);
-  float furrowShade = mix(1.0, mix(${f(1 - L.furrow.depth)}, 1.06, ridge), detail);
-  if (${is("tilled")}) diffuseColor.rgb = soil * clod * furrowShade;
-  if (${is("beds")}) {
-    float onBed = mix(${f(L.bed.share)}, step(rowAt, ${f(L.bed.share)}), detail);
-    float cover = smoothstep(${f(L.bed.cover[0])}, ${f(L.bed.cover[1])}, kindNoise(vField * 2.6) * 0.7 + kindNoise(vField / 3.0) * 0.3);
-    vec3 crop = ${v3(L.crop)} * (0.75 + 0.5 * kindNoise(vField * 5.0));
-    vec3 bed = mix(soil * clod, crop, cover * onBed);
-    diffuseColor.rgb = mix(bed, soil * 0.7, (1.0 - onBed) * detail);
-  }
-  if (${is("crop")}) diffuseColor.rgb *= mix(1.0, mix(0.72, 1.08, ridge), detail) * (0.9 + 0.2 * kindNoise(vField * 1.7));
-  if (${is("weeds")}) diffuseColor.rgb *= 0.82 + 0.36 * kindNoise(vField * 1.3) * (0.6 + 0.4 * detail);
-  if (${is("fallow")}) {
-    vec3 straw = mix(${v3(L.straw)} * 0.55, diffuseColor.rgb, 0.5);
-    diffuseColor.rgb = mix(soil * clod, straw, smoothstep(0.35, 0.7, kindNoise(vField * 0.9) * 0.6 + mottle * 0.4));
-  }
-  if (${is("stubble")}) {
-    float stubbleRow = smoothstep(0.35, 0.5, abs(fract(dot(vField, rowDir) / ${f(FIELDS.rowSpacing)}) - 0.5));
-    vec3 straw = ${v3(L.straw)} * (0.85 + 0.3 * mottle);
-    diffuseColor.rgb = mix(straw, straw * 0.72, stubbleRow * detail) * clod;
-  }
-}
-`;
-
-export function withFieldKinds(material) {
-  const kinded = extendShader(material, "field-kinds", (shader) => {
-    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", VERTEX_HEAD), "#include <begin_vertex>", "vFieldKind = fieldKind;");
-    shader.fragmentShader = injectBefore(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <roughnessmap_fragment>", BODY);
-  });
-  return Object.assign(kinded, { polygonOffsetFactor: L.offset, polygonOffsetUnits: L.offset });
-}
-import * as THREE from "three";
-import { FIELD_LINES as L } from "./qijiaochuanLook.js";
-
-const QUAD = Object.freeze([0, 1, 2, 0, 2, 3]);
-
-function blocked(probe, x, z) {
-  return Math.abs(x) > L.clip || Math.abs(z) > L.clip || probe.inBuilding(x, z) || probe.inWater(x, z) || probe.onRoadSurface(x, z) || probe.onDeck(x, z);
-}
-
-function openRuns(probe, [a, b]) {
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const count = Math.max(1, Math.ceil(length / L.step));
-  const point = (k) => [a[0] + ((b[0] - a[0]) * k) / count, a[1] + ((b[1] - a[1]) * k) / count];
-  return Array.from({ length: count }, (_, k) => [point(k), point(k + 1)]).filter(([p, q]) => !blocked(probe, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2));
-}
-
-function pushStrip(buffers, [a, b], [t0, t1], lift, color) {
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const [ox, oz] = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
-  const corners = [[a, t0], [b, t0], [b, t1], [a, t1]].map(([p, t]) => [p[0] + ox * t, lift, p[1] + oz * t]);
-  QUAD.forEach((corner) => {
-    buffers.position.push(...corners[corner]);
-    buffers.color.push(color.r, color.g, color.b);
-  });
-}
-
-function pushBands(buffers, segment, kind, roll) {
-  kind.bands.forEach(([t0, t1, hex]) => {
-    const color = new THREE.Color(hex).multiplyScalar(1 + (roll - 0.5) * kind.jitter);
-    pushStrip(buffers, segment, [t0, t1], kind.lift, color);
-  });
-}
-
-function linesMesh(probe) {
-  const buffers = { position: [], color: [] };
-  [[L.ditches, L.ditch], [L.tracks, L.track]].forEach(([ways, kind]) => {
-    ways.forEach(({ line }) => {
-      line.slice(1).forEach((b, index) => openRuns(probe, [line[index], b]).forEach((segment, k) => pushBands(buffers, segment, kind, ((index * 7 + k * 13) % 10) / 10)));
-    });
-  });
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(buffers.position, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(buffers.color, 3));
-  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(buffers.position.map((_, index) => (index % 3 === 1 ? 1 : 0)), 3));
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: L.roughness, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: L.offset, polygonOffsetUnits: L.offset });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
-export function buildFieldLines(probe) {
-  return linesMesh(probe);
-}
-import * as THREE from "three";
-import { injectAfter, injectInstead } from "../shaderInject.js";
-import { FIELDS } from "./cityConfig.js";
-
-const glsl = (value) => value.toFixed(3);
-
-const ROWS = `#include <color_fragment>
-  float fieldRow = mix(0.5, 0.5 + 0.5 * sin(dot(vField, vFieldRow.xy) * ${glsl(Math.PI * 2)} / max(vFieldRow.z, 0.001)), step(0.001, vFieldRow.z));
-  float fieldNear = 1.0 - smoothstep(${glsl(FIELDS.rowFadeNear)}, ${glsl(FIELDS.rowFadeFar)}, distance(vField, cameraPosition.xz));
-  diffuseColor.rgb *= mix(1.0, mix(${glsl(1 - FIELDS.rowDepth)}, 1.08, fieldRow), fieldNear);
-  diffuseColor.rgb *= 1.0 + 0.07 * sin(vField.x * 0.05) * sin(vField.y * 0.043);`;
-
-export function createFieldMaterial() {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = injectAfter(injectAfter(shader.vertexShader, "#include <common>", "varying vec2 vField;\nattribute vec3 fieldRow;\nvarying vec3 vFieldRow;"), "#include <begin_vertex>", "vField = (modelMatrix * vec4(position, 1.0)).xz;\nvFieldRow = fieldRow;");
-    shader.fragmentShader = injectInstead(injectAfter(shader.fragmentShader, "#include <common>", "varying vec2 vField;\nvarying vec3 vFieldRow;"), "#include <color_fragment>", ROWS);
-  };
-  material.customProgramCacheKey = () => "city-fields";
-  return material;
-}
-import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { QUALITY } from "../quality.js";
-import { groundAt } from "./groundHeight.js";
-import { distanceToSegment, hash } from "./planMath.js";
-import { loadTexture } from "./textureLoad.js";
-
-const CROSS = Object.freeze([0, Math.PI / 2]);
-const TURN = Math.PI * 2;
-const between = ([low, high], t) => low + (high - low) * t;
-const nearLine = (x, z, line, reach) => line.some((point, index) => index > 0 && distanceToSegment(x, z, line[index - 1], point) < reach);
-
-function clusterAt(centre, seed, S) {
-  return Array.from({ length: S.cluster.count }, (_, k) => {
-    const salt = seed * S.cluster.count + k;
-    const offset = (axis) => (hash(salt, S.seed + 5 + axis) * 2 - 1) * S.cluster.spread;
-    return { x: centre.x + offset(0), y: centre.y + offset(1), z: centre.z + offset(2), size: between(S.size, hash(salt, S.seed + 2)), yaw: hash(salt, S.seed + 3) * Math.PI, cell: S.cells[Math.floor(hash(salt, S.seed + 4) * S.cells.length)] };
-  });
-}
-
-function flowersOn(shrub, index, S) {
-  const [reach, tall] = [S.shrub.reach * shrub.scale * S.surface, S.shrub.height * shrub.scale];
-  const middle = groundAt(shrub.x, shrub.z) + (shrub.y ?? 0) + tall / 2;
-  return Array.from({ length: S.perShrub[QUALITY.id] }, (_, k) => {
-    const seed = index * S.seedStep + k;
-    const [turn, rise] = [hash(seed, S.seed) * TURN, between(S.rise, hash(seed, S.seed + 1))];
-    const centre = { x: shrub.x + Math.cos(turn) * Math.cos(rise) * reach, z: shrub.z + Math.sin(turn) * Math.cos(rise) * reach, y: middle + Math.sin(rise) * (tall / 2) * S.surface };
-    return clusterAt(centre, seed, S);
-  }).flat();
-}
-
-function cardsOf({ x, y, z, size, yaw, cell }) {
-  return CROSS.map((turn) => {
-    const plane = new THREE.PlaneGeometry(size, size).rotateY(yaw + turn).translate(x, y, z);
-    const uv = plane.getAttribute("uv");
-    for (let index = 0; index < uv.count; index += 1) uv.setXY(index, between([cell[0], cell[2]], uv.getX(index)), between([cell[1], cell[3]], uv.getY(index)));
-    return plane;
-  });
-}
-
-export function buildFlowerSpray(spec, shrubs, report) {
-  const group = new THREE.Group();
-  group.name = "flower-spray";
-  if (!spec || !spec.qualities.includes(QUALITY.id)) return group;
-  const hosts = (shrubs ?? []).filter(({ x, z }) => spec.lines.some((line) => nearLine(x, z, line, spec.near)));
-  const planes = hosts.flatMap((shrub, index) => flowersOn(shrub, index, spec)).flatMap(cardsOf);
-  if (planes.length === 0) return group;
-  const { texture, ready } = loadTexture(spec.atlas, "灌木花");
-  ready.catch((error) => report(error.message));
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshStandardMaterial({ map: texture, color: spec.tint, alphaTest: spec.alphaTest, side: THREE.DoubleSide, roughness: spec.roughness });
-  material.defines = { GROUND_FIXED: "" };
-  group.add(fadedOut(new THREE.Mesh(mergeGeometries(planes), material), spec.hideBeyond?.[QUALITY.id]));
-  return group;
-}
-
-function fadedOut(mesh, beyond) {
-  if (!beyond) return mesh;
-  mesh.geometry.computeBoundingSphere();
-  const centre = mesh.geometry.boundingSphere.center;
-  const lod = new THREE.LOD();
-  lod.position.copy(centre);
-  mesh.position.copy(centre).negate();
-  lod.addLevel(mesh, 0);
-  lod.addLevel(new THREE.Object3D(), beyond);
-  return lod;
-}
-import * as THREE from "three";
-import { FOLIAGE, TREE_LOOK } from "./cityConfig.js";
-import { injectAfter, injectInstead } from "../shaderInject.js";
-import { loadTexture } from "./textureLoad.js";
-
-const glsl = (value) => value.toFixed(3);
-const { sprigs: SPRIGS } = FOLIAGE;
-
-const LEAVES = `#include <color_fragment>
-  vec3 leafAxis = abs(normalize(vLeafUp));
-  vec2 leafFlat = leafAxis.x > leafAxis.y && leafAxis.x > leafAxis.z ? vLeaf.zy : (leafAxis.y > leafAxis.z ? vLeaf.xz : vLeaf.xy);
-  vec4 leafSprig = texture2D(uLeafSprigs, leafFlat / ${glsl(SPRIGS.meters)} + floor(vLeaf.yx * ${glsl(SPRIGS.shuffle)}) * 0.37);
-  float leafClump = texture2D(uLeafSprigs, vLeaf.xz / ${glsl(SPRIGS.clumpMeters)}).a;
-  float leafNear = 1.0 - smoothstep(${glsl(FOLIAGE.gapsFadeNear)}, ${glsl(FOLIAGE.gapsFadeFar)}, length(vViewPosition));
-  if (leafSprig.a < ${glsl(SPRIGS.cut)} * leafNear) discard;
-  float leafDetail = clamp(dot(leafSprig.rgb, vec3(0.2126, 0.7152, 0.0722)) / ${glsl(TREE_LOOK.cards.meanLight)}, ${glsl(SPRIGS.detail[0])}, ${glsl(SPRIGS.detail[1])});
-  diffuseColor.rgb *= mix(1.0, leafDetail, leafNear) * mix(${glsl(1 - FOLIAGE.shade)}, ${glsl(1 + FOLIAGE.shade)}, leafClump);
-  diffuseColor.rgb *= mix(${glsl(FOLIAGE.underside)}, 1.0, smoothstep(-1.0, 0.6, normalize(vLeafUp).y));
-  diffuseColor.rgb *= gl_FrontFacing ? 1.0 : ${glsl(SPRIGS.hollow)};`;
-
-const LEAF_VARYINGS = "varying vec3 vLeaf;\nvarying vec3 vLeafUp;";
-const FRAGMENT_HEAD = `${LEAF_VARYINGS}\nuniform sampler2D uLeafSprigs;`;
-
-let sprigs = null;
-
-export function sprigTexture() {
-  if (sprigs) return sprigs;
-  const loaded = loadTexture(TREE_LOOK.cards.texture, "灌木葉");
-  loaded.texture.colorSpace = THREE.SRGBColorSpace;
-  loaded.texture.wrapS = THREE.RepeatWrapping;
-  loaded.texture.wrapT = THREE.RepeatWrapping;
-  sprigs = loaded.texture;
-  return sprigs;
-}
-
-export function createFoliageMaterial() {
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide });
-  const leafSprigs = { value: sprigTexture() };
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uLeafSprigs = leafSprigs;
-    const vertex = injectAfter(shader.vertexShader, "#include <common>", LEAF_VARYINGS);
-    shader.vertexShader = injectAfter(vertex, "#include <begin_vertex>", "vLeaf = position;\nvLeafUp = normal;");
-    shader.fragmentShader = injectInstead(injectAfter(shader.fragmentShader, "#include <common>", FRAGMENT_HEAD), "#include <color_fragment>", LEAVES);
-  };
-  material.customProgramCacheKey = () => "city-foliage-sprigs";
-  return material;
-}
-
-export function leafBlob(radius, squash = 1) {
-  const geometry = new THREE.IcosahedronGeometry(radius, FOLIAGE.blobDetail);
-  const position = geometry.getAttribute("position");
-  const normals = new Float32Array(position.count * 3);
-  const point = new THREE.Vector3();
-  for (let index = 0; index < position.count; index += 1) {
-    point.fromBufferAttribute(position, index);
-    const bump = 1 + FOLIAGE.bumpiness * Math.sin(point.x * 5.1 + point.y * 3.7) * Math.cos(point.z * 4.3 + point.y * 2.9);
-    position.setXYZ(index, point.x * bump, point.y * bump * squash, point.z * bump);
-    point.normalize().toArray(normals, index * 3);
-  }
-  geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
-  return geometry;
-}
-const CELL = 0.25;
-const SPAN = 64;
-const STEPS_PER_METER = 500;
-const TOP = 0.3;
-const OFFSET = 2048;
-const WIDE = OFFSET * 2;
-
-const keyOf = (column, row) => (Math.floor(column / SPAN) + OFFSET) * WIDE + Math.floor(row / SPAN) + OFFSET;
-const slotOf = (column, row) => (((row % SPAN) + SPAN) % SPAN) * SPAN + (((column % SPAN) + SPAN) % SPAN);
-
-function raiseRow(chunks, row, from, to, steps) {
-  for (let column = from; column <= to; ) {
-    const key = keyOf(column, row);
-    if (!chunks.has(key)) chunks.set(key, new Uint8Array(SPAN * SPAN));
-    const chunk = chunks.get(key);
-    const slot = slotOf(column, row);
-    const run = Math.min(to - column + 1, SPAN - (slot % SPAN));
-    for (let step = slot; step < slot + run; step += 1) if (steps > chunk[step]) chunk[step] = steps;
-    column += run;
-  }
-}
-
-function rowSpan(corners, z) {
-  let [low, high] = [Infinity, -Infinity];
-  for (let index = 0; index < 3; index += 1) {
-    const [a, b] = [corners[index], corners[(index + 1) % 3]];
-    if ((a[2] <= z) === (b[2] <= z)) continue;
-    const x = a[0] + ((b[0] - a[0]) * (z - a[2])) / (b[2] - a[2]);
-    low = Math.min(low, x);
-    high = Math.max(high, x);
-  }
-  return high < low ? null : [low, high];
-}
-
-function layTriangle(chunks, corners) {
-  const [heights, depths] = [corners.map(([, y]) => y), corners.map(([, , z]) => z)];
-  const top = Math.max(...heights);
-  if (top <= 0 || top > TOP || top - Math.min(...heights) > CELL / SPAN) return;
-  const steps = Math.round(top * STEPS_PER_METER);
-  for (let row = Math.ceil(Math.min(...depths) / CELL); row * CELL <= Math.max(...depths); row += 1) {
-    const span = rowSpan(corners, row * CELL);
-    if (!span) continue;
-    raiseRow(chunks, row, Math.ceil(span[0] / CELL), Math.floor(span[1] / CELL), steps);
-  }
-}
-
-function eachTriangle(geometry, visit) {
-  const position = geometry.getAttribute("position");
-  const at = (index) => [position.getX(index), position.getY(index), position.getZ(index)];
-  const count = geometry.index ? geometry.index.count : position.count;
-  const corner = (index) => at(geometry.index ? geometry.index.getX(index) : index);
-  for (let index = 0; index + 2 < count; index += 3) visit([corner(index), corner(index + 1), corner(index + 2)]);
-}
-
-function pavedMeshes(parts) {
-  const found = [];
-  const collect = (node) => node.isMesh && !node.isInstancedMesh && found.push(node);
-  parts.forEach((part) => part.traverse((node) => node.userData.footing && node.traverse(collect)));
-  return [...new Set(found)];
-}
-
-export function footingOf(parts) {
-  const chunks = new Map();
-  pavedMeshes(parts).forEach(({ geometry }) => eachTriangle(geometry, (corners) => layTriangle(chunks, corners)));
-  const read = (column, row) => (chunks.get(keyOf(column, row))?.[slotOf(column, row)] ?? 0) / STEPS_PER_METER;
-  return (x, z) => {
-    const [gx, gz] = [x / CELL, z / CELL];
-    const [column, row] = [Math.floor(gx), Math.floor(gz)];
-    const [fx, fz] = [gx - column, gz - row];
-    const near = read(column, row) * (1 - fx) + read(column + 1, row) * fx;
-    const far = read(column, row + 1) * (1 - fx) + read(column + 1, row + 1) * fx;
-    return near * (1 - fz) + far * fz;
-  };
-}
-import * as THREE from "three";
-import { placeInstances } from "./instances.js";
-import { placeViewedPlants } from "./plantView.js";
-import { fadeBand, leafMaterial } from "./plantMaterials.js";
-import { plantShrubs, plantWoods } from "./plantPlanting.js";
-import { PLANT_KITS, PLANT_LOD } from "./treeConfig.js";
-import { buildUnderstory } from "./understoryCards.js";
-import { buildLitter, buildThicket } from "./hillThicket.js";
-import { SKY } from "../street/streetConfig.js";
-
-function crownTier(kit, placements, range) {
-  const band = fadeBand(range);
-  const parts = [{ geometry: kit.meshes.leaves, material: leafMaterial(kit, band), tinted: false, loaded: true }];
-  if (SKY.shadows) return placeViewedPlants(parts, placements, kit.manifest, range);
-  return placeInstances(parts, placements, { range });
-}
-
-function overheadCrowns(kits, crowns, range) {
-  const ids = [...new Set(crowns.map((item) => item.look.kit))].filter((id) => kits[id]?.meshes?.leaves);
-  return ids.map((id) => crownTier(kits[id], crowns.filter((item) => item.look.kit === id), range));
-}
-
-function solidTrees(kits, forest, { edge, deep }) {
-  const [near, far] = [forest.deep.filter(({ solid }) => solid), forest.deep.filter(({ solid }) => !solid)];
-  const range = (metres) => Math.min(PLANT_LOD.treeMesh, metres);
-  return [...plantWoods(kits, [...forest.edge, ...near], range(edge.meshes), edge.look), ...plantWoods(kits, far, 0)];
-}
-
-function wildShrubs(kits, forest, { wild }) {
-  return wild ? plantWoods(kits, forest.wild, Math.min(PLANT_LOD.shrubMesh, wild.meshes), wild.look) : [];
-}
-
-function trees(kits, forest, config) {
-  if (PLANT_LOD.treeMesh > 0) return [...solidTrees(kits, forest, config), ...wildShrubs(kits, forest, config), ...plantShrubs(kits, forest.shrubs, 1, config.shrub.meshes)];
-  const shrubs = forest.shrubs.map((item) => ({ ...item, look: { kit: PLANT_KITS.shrub } }));
-  return plantWoods(kits, [...forest.edge, ...forest.deep, ...shrubs], 0);
-}
-
-function named(name, children) {
-  const group = new THREE.Group();
-  group.name = name;
-  if (children.length > 0) group.add(...children);
-  return group;
-}
-
-export function buildForest(forest, kits, config) {
-  if (!forest) return named("forest", []);
-  return named("forest", [
-    named("forest-trees", trees(kits, forest, config)),
-    config.thicket ? named("forest-thicket", [buildThicket(forest.thicket, config.thicket)]) : named("forest-herbs", [buildUnderstory(forest.herbs, config.understory, config.herb.range)]),
-    ...(config.litter ? [named("forest-litter", [buildLitter(forest.litter, config.litter)])] : []),
-    named("forest-crowns", overheadCrowns(kits, forest.crowns, config.crown.range)),
-  ]);
-}
-import { ROADS } from "./cityConfig.js";
-import { hash, insideRing, openRing } from "./planMath.js";
-import { ringTester } from "./ringIndex.js";
-import { clearOfFixtures, litterClear, litterSpots, rowsAsThicket, thicketSpots, wildShrubs } from "./hillThicketPlan.js";
-
-const ROUND = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const between = ([low, high], t) => low + (high - low) * t;
-
-function boxOf(ring) {
-  const xs = ring.map(([x]) => x);
-  const zs = ring.map(([, z]) => z);
-  return { ring, inside: ringTester(ring), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
-}
-
-function spread(cells, cols, rows, span, step) {
-  return cells.map((_, index) => {
-    const [col, row] = [index % cols, Math.floor(index / cols)];
-    for (let i = -span; i <= span; i += 1) {
-      const [c, r] = step === 1 ? [col + i, row] : [col, row + i];
-      if (c >= 0 && r >= 0 && c < cols && r < rows && cells[r * cols + c]) return true;
-    }
-    return false;
-  });
-}
-
-function woodsMask(woods, reach, cell) {
-  const boxes = woods.map(boxOf);
-  const [x0, z0] = [Math.min(...boxes.map((box) => box.x0)) - reach, Math.min(...boxes.map((box) => box.z0)) - reach];
-  const cols = Math.ceil((Math.max(...boxes.map((box) => box.x1)) + reach - x0) / cell) + 1;
-  const rows = Math.ceil((Math.max(...boxes.map((box) => box.z1)) + reach - z0) / cell) + 1;
-  const hit = (x, z) => boxes.some((box) => x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1 && box.inside(x, z));
-  const inside = Array.from({ length: cols * rows }, (_, index) => hit(x0 + (index % cols) * cell, z0 + Math.floor(index / cols) * cell));
-  const span = Math.round(reach / cell);
-  const grown = spread(spread(inside, cols, rows, span, 1), cols, rows, span, cols);
-  return (x, z) => {
-    const [col, row] = [Math.round((x - x0) / cell), Math.round((z - z0) / cell)];
-    return col >= 0 && row >= 0 && col < cols && row < rows && grown[row * cols + col];
-  };
-}
-
-function areaTest(plan, forest) {
-  const rings = (kinds) => plan.areas.filter((area) => kinds.includes(area.kind)).map((area) => openRing(area.ring));
-  const [woods, skip] = [rings(forest.woods), rings(forest.skipAreas)];
-  const fringe = woodsMask(woods, forest.woodsReach, forest.maskCell);
-  const [inWoods, inSkip] = [woods.map((ring) => ringTester(ring)), skip.map((ring) => ringTester(ring))];
-  return (x, z) => (inWoods.some((inside) => inside(x, z)) || fringe(x, z)) && !inSkip.some((inside) => inside(x, z));
-}
-
-function groundTest(plan, probe, forest) {
-  const inWoods = areaTest(plan, forest);
-  const near = (x, z, radius, test) => test(x, z) || ROUND.some(([dx, dz]) => test(x + dx * radius, z + dz * radius));
-  const grove = (x, z) => (forest.groves ?? []).some((ring) => insideRing(x, z, ring));
-  const cleared = (x, z) => forest.clearings.some(({ at, radius }) => Math.hypot(x - at[0], z - at[1]) < radius) || (!grove(x, z) && (forest.bare ?? []).some((ring) => insideRing(x, z, ring)));
-  return (x, z) =>
-    (inWoods(x, z) || grove(x, z)) &&
-    !cleared(x, z) &&
-    !probe.inWater(x, z) &&
-    !near(x, z, forest.roadClear, probe.onRoadSurface) &&
-    !near(x, z, forest.buildingClear, probe.inBuilding);
-}
-
-const halfOf = (road, forest) => (road.width ?? ROADS[road.class].width) / 2 + (road.class === "street" ? forest.streetExtra : 0);
-
-function walk(line, spacing, jitter, seed, visit) {
-  let start = 0;
-  line.slice(1).forEach((to, index) => {
-    const from = line[index];
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    if (length === 0) return;
-    const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-    const first = Math.ceil(start / spacing) * spacing - start;
-    for (let s = first; s < length; s += spacing) {
-      const key = seed + Math.round((start + s) * 10);
-      const along = Math.max(0, Math.min(length, s + (hash(key, 1) - 0.5) * spacing * jitter));
-      visit({ x: from[0] + dx * along, z: from[1] + dz * along, dx, dz, key });
-    }
-    start += length;
-  });
-}
-
-function sideRow(roads, forest, row, gap, salt) {
-  const out = [];
-  roads.forEach((road, roadIndex) => {
-    const half = halfOf(road, forest);
-    [-1, 1].forEach((side) => {
-      walk(road.line, row.spacing, row.jitter, roadIndex * 7919 + (side + 1) * 104729 + salt, ({ x, z, dx, dz, key }) => {
-        const offset = half + between(gap, hash(key, salt));
-        const [nx, nz] = [-dz * side, dx * side];
-        out.push({ x: x + nx * offset, z: z + nz * offset, toward: [-nx, -nz], key });
-      });
-    });
-  });
-  return out;
-}
-
-function thinned(points, minGap) {
-  const cells = new Map();
-  const cellOf = (v) => Math.floor(v / minGap);
-  return points.filter(({ x, z }) => {
-    const [cx, cz] = [cellOf(x), cellOf(z)];
-    for (let i = -1; i <= 1; i += 1) for (let k = -1; k <= 1; k += 1) if ((cells.get(`${cx + i},${cz + k}`) ?? []).some(([px, pz]) => Math.hypot(px - x, pz - z) < minGap)) return false;
-    cells.set(`${cx},${cz}`, [...(cells.get(`${cx},${cz}`) ?? []), [x, z]]);
-    return true;
-  });
-}
-
-function weightedPick(weights, t) {
-  const entries = Object.entries(weights);
-  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let left = t * total;
-  return (entries.find(([, weight]) => (left -= weight) < 0) ?? entries.at(-1))[0];
-}
-
-function zoneOf(forest, x, z) {
-  return (forest.zones ?? []).find((zone) => insideRing(x, z, zone.ring)) ?? null;
-}
-
-function trees(points, row, salt, facing, kitsAt, scaleAt = () => row.scale) {
-  return points.map(({ x, z, toward, key, solid }) => ({
-    x,
-    z,
-    ...(solid ? { solid } : {}),
-    scale: between(scaleAt(x, z), hash(key, salt + 2)),
-    yaw: facing ? Math.atan2(toward[0], toward[1]) + (hash(key, salt + 3) - 0.5) * 0.6 : hash(key, salt + 3) * Math.PI * 2,
-    look: { kit: weightedPick(kitsAt(x, z), hash(key, salt + 4)) },
-  }));
-}
-
-function shrubs(points, row, salt) {
-  return points.map(({ x, z, key }) => ({ x, z, scale: between(row.scale, hash(key, salt + 2)), yaw: hash(key, salt + 3) * Math.PI * 2 }));
-}
-
-function herbs(points, forest, salt) {
-  const { herb, understory } = forest;
-  return points.map(({ x, z, key }) => {
-    const broad = hash(key, salt + 5) < herb.broadShare;
-    const cells = broad ? understory.broads : understory.ferns;
-    return { x, z, scale: between(broad ? herb.broad : herb.fern, hash(key, salt + 2)), yaw: hash(key, salt + 3) * Math.PI, layer: cells[Math.floor(hash(key, salt + 6) * cells.length)], tint: understory.tints[Math.floor(hash(key, salt + 7) * understory.tints.length)] };
-  });
-}
-
-function crowns(roads, forest, ok) {
-  const { crown, salt } = forest;
-  const out = [];
-  roads.filter((road) => crown.classes.includes(road.class)).forEach((road, roadIndex) => {
-    const reach = halfOf(road, forest) + forest.edge.gap[1];
-    walk(road.line, crown.spacing, crown.jitter, roadIndex * 6151 + salt.crown, ({ x, z, dx, dz, key }) => {
-      if (!ok(x - dz * reach, z + dx * reach) && !ok(x + dz * reach, z - dx * reach)) return;
-      const zone = zoneOf(forest, x, z);
-      if (hash(key, salt.crown + 5) < (zone?.open ?? crown.open)) return;
-      const kits = zone?.crownKits ?? crown.kits;
-      out.push({ x, z, y: crown.lift, scale: between(crown.scale, hash(key, salt.crown + 2)), yaw: hash(key, salt.crown + 3) * Math.PI * 2, look: { kit: kits[Math.floor(hash(key, salt.crown + 4) * kits.length)] } });
-    });
-  });
-  return thinned(out, crown.spacing * 0.6);
-}
-
-function groveFill(forest, spacing, salt) {
-  const out = [];
-  (spacing ? forest.groves ?? [] : []).forEach((ring, ringIndex) => {
-    const [xs, zs] = [ring.map(([x]) => x), ring.map(([, z]) => z)];
-    for (let x = Math.min(...xs); x <= Math.max(...xs); x += spacing) {
-      for (let z = Math.min(...zs); z <= Math.max(...zs); z += spacing) {
-        const key = salt + ringIndex * 7919 + Math.round(x * 31) * 131 + Math.round(z * 17);
-        const spot = { x: x + (hash(key, 1) - 0.5) * spacing, z: z + (hash(key, 2) - 0.5) * spacing, key };
-        if (insideRing(spot.x, spot.z, ring)) out.push(spot);
-      }
-    }
-  });
-  return out;
-}
-
-const inSegment = (segment, along) => !segment || Math.floor(along / segment.step) % (segment.on + segment.off) < segment.on;
-
-function rowSpots(row, rowIndex) {
-  const out = [];
-  let along = 0;
-  row.line.slice(1).forEach((to, index) => {
-    const from = row.line[index];
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-    for (let s = row.spacing / 2; s < length; s += row.spacing) {
-      const key = rowIndex * 7907 + Math.round((along + s) * 10);
-      if (inSegment(row.segment, along + s)) out.push({ x: from[0] + dx * s + dz * row.side * row.offset, z: from[1] + dz * s - dx * row.side * row.offset, key });
-    }
-    along += length;
-  });
-  return out;
-}
-
-const rowSpotsAll = (rows, salt) => (rows ?? []).flatMap((row, index) => rowSpots(row, index).map((spot) => ({ ...spot, row, kind: weightedPick(row.mix ?? { shrub: 1 }, hash(spot.key, salt + 9)) })));
-
-function rowShrubs(rows, salt) {
-  return rowSpotsAll(rows, salt)
-    .filter(({ kind }) => kind === "shrub")
-    .map(({ x, z, key, row }) => ({ ...shrubs([{ x, z, key }], row, salt)[0], y: row.lift, ...(row.tints ? { tint: row.tints[Math.floor(hash(key, salt + 7) * row.tints.length)] } : {}) }));
-}
-
-function rowHerbs(rows, forest, salt) {
-  const { understory } = forest;
-  return rowSpotsAll(rows, salt)
-    .filter(({ kind }) => kind !== "shrub")
-    .map(({ x, z, key, row, kind }) => {
-      const cells = kind === "broad" ? understory.broads : understory.ferns;
-      return { x, z, y: row.lift, scale: between(row.herbScale, hash(key, salt + 2)), yaw: hash(key, salt + 3) * Math.PI, layer: cells[Math.floor(hash(key, salt + 6) * cells.length)], tint: understory.tints[Math.floor(hash(key, salt + 7) * understory.tints.length)] };
-    });
-}
-
-function deepShrubs(roads, forest, keep) {
-  const row = forest.deepShrub;
-  if (!row) return [];
-  const salt = forest.salt.shrub + 11;
-  const inZone = ({ x, z }) => row.zones.includes(zoneOf(forest, x, z)?.name);
-  return shrubs(keep(row.bands.flatMap((band, index) => sideRow(roads, forest, row, band, salt + index)), row.spacing * 0.5).filter(inZone), row, salt);
-}
-
-function sightOf(line, x, z) {
-  const [dx, dz] = [line.to[0] - line.from[0], line.to[1] - line.from[1]];
-  const span = dx * dx + dz * dz;
-  const along = ((x - line.from[0]) * dx + (z - line.from[1]) * dz) / span;
-  const side = Math.abs((x - line.from[0]) * dz - (z - line.from[1]) * dx) / Math.sqrt(span);
-  return along > line.along[0] && along < line.along[1] ? side : Infinity;
-}
-
-const sightHit = (forest, x, z, reach) => (forest.sightlines ?? []).find((line) => sightOf(line, x, z) < line[reach]) ?? null;
-const clearSight = (forest, list) => list.filter(({ x, z }) => !sightHit(forest, x, z, "trees"));
-const lowSight = (forest, list) =>
-  list.map((item) => {
-    const line = sightHit(forest, item.x, item.z, "shrubs");
-    return line ? { ...item, scale: Math.min(item.scale, line.shrubScale) } : item;
-  });
-
-const specimens = (forest) => (forest.specimens ?? []).map(({ at, kit, scale, yaw, dim, squash }) => ({ x: at[0], z: at[1], scale, yaw, look: { kit }, ...(squash ? { squash } : {}), ...(dim ? { tint: 0xffffff, dim } : {}) }));
-
-const WHITE = 0xffffff;
-const channels = (hex) => [16, 8, 0].map((shift) => (hex >> shift) & 255);
-const dimmed = (hex, dim) => channels(hex).reduce((sum, value) => sum * 256 + Math.round(value * dim), 0);
-
-function toned(forest, list) {
-  return list.map((item) => {
-    const dim = zoneOf(forest, item.x, item.z)?.dims?.[item.look.kit];
-    return dim ? { ...item, tint: item.tint ?? WHITE, dim } : item;
-  });
-}
-
-function shaded(forest, list, tree = false) {
-  if (!forest.shade) return list;
-  return list.map((item) => {
-    const hit = forest.shade.find(({ ring }) => insideRing(item.x, item.z, ring));
-    if (!hit) return item;
-    return tree ? { ...item, tint: item.tint ?? WHITE, dim: item.dim ?? hit.dim } : { ...item, tint: dimmed(item.tint ?? WHITE, hit.dim) };
-  });
-}
-
-function wildPoints(roads, forest, keep) {
-  const { wild } = forest;
-  const { deep } = wild;
-  const inner = deep.bands.flatMap((band, index) => sideRow(roads, forest, deep, band, wild.salt + 5 + index)).filter(({ x, z }) => deep.zones.includes(zoneOf(forest, x, z)?.name));
-  return [...keep(sideRow(roads, forest, wild, wild.gap, wild.salt), wild.spacing * 0.5), ...keep(inner, deep.spacing * 0.5)];
-}
-
-function wildGrowth(roads, forest, { keep, near, spill, onRoad }) {
-  const { thicket, wild, litter } = forest;
-  if (!thicket) return { thicket: [], wild: [], litter: [] };
-  const free = clearOfFixtures(forest.fixtures);
-  const rowOf = (lines, ok, clear = free) => (row, salt) => thinned(sideRow(lines, forest, row, row.gap, salt).filter(({ x, z }) => ok(x, z) && clear(x, z)), row.spacing * 0.45);
-  const groves = keep(groveFill(forest, forest.groveFill?.herb, thicket.salt), forest.herb.spacing * 0.45);
-  const shrubSpots = wild ? wildPoints(roads, forest, keep) : [];
-  return {
-    thicket: shaded(forest, lowSight(forest, [...thicketSpots(thicket, rowOf(roads, near), groves), ...rowsAsThicket(thicket, rowHerbs(forest.rows, forest, forest.salt.shrub + 5), forest.understory.broads)])),
-    wild: shaded(forest, lowSight(forest, wild ? wildShrubs(wild, thicket, shrubSpots, weightedPick) : []), true),
-    litter: litter ? shaded(forest, litterSpots(litter, rowOf(roads.filter((road) => litter.classes.includes(road.class)), spill, litterClear(forest.fixtures)), onRoad)) : [],
-  };
-}
-
-function edgeTests(plan, probe, forest) {
-  const open = { ...forest, roadClear: 0, buildingClear: forest.thicket?.buildingClear ?? forest.buildingClear };
-  return { near: groundTest(plan, probe, open), spill: groundTest(plan, { ...probe, onRoadSurface: () => false }, open), onRoad: probe.onRoadSurface };
-}
-
-export function planForest(plan, probe, forest) {
-  if (!forest) return null;
-  const ok = groundTest(plan, probe, forest);
-  const roads = plan.roads.filter((road) => forest.roads.includes(road.class) && !road.deck);
-  const keep = (points, gap) => thinned(points.filter(({ x, z }) => ok(x, z)), gap);
-  const { edge, deep, shrub, herb, salt } = forest;
-  const edgeSpots = keep(sideRow(roads, forest, edge, edge.gap, salt.edge), edge.spacing * 0.55);
-  const deepSpots = keep(deep.bands.flatMap((band, index) => sideRow(roads, forest, deep, band, salt.deep + index).map((spot) => ({ ...spot, solid: index < (deep.solidBands ?? 0) }))), deep.spacing * 0.6);
-  const kitsOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.[part] ?? row.kits;
-  const scaleOf = (row, part) => (x, z) => zoneOf(forest, x, z)?.scales?.[part] ?? row.scale;
-  const groveRow = forest.groveTrees;
-  const groveSpots = groveRow ? keep(groveFill(forest, groveRow.spacing, salt.edge + 3), groveRow.spacing * 0.6) : [];
-  const edgeTrees = [...clearSight(forest, [...trees(edgeSpots, edge, salt.edge, true, kitsOf(edge, "edge"), scaleOf(edge, "edge")), ...(groveRow ? trees(groveSpots, groveRow, salt.edge + 3, false, () => groveRow.kits) : [])]), ...specimens(forest)];
-  const hedge = forest.hedge ? keep(sideRow(roads, forest, forest.hedge, forest.hedge.gap, salt.hedge), forest.hedge.spacing * 0.5).filter(({ x, z }) => zoneOf(forest, x, z)?.hedge) : [];
-  const roadShrubs = forest.thicket ? [] : [...sideRow(roads, forest, shrub, shrub.gap, salt.shrub), ...groveFill(forest, forest.groveFill?.shrub, salt.shrub)];
-  const roadHerbs = forest.thicket ? [] : [...sideRow(roads, forest, herb, herb.gap, salt.herb), ...groveFill(forest, forest.groveFill?.herb, salt.herb)];
-  const far = forest.deepShrub?.clear ? groundTest(plan, probe, { ...forest, roadClear: forest.deepShrub.clear }) : ok;
-  const keepDeep = (points, gap) => thinned(points.filter(({ x, z }) => far(x, z)), gap);
-  return Object.freeze({
-    ...wildGrowth(roads, forest, { keep, ...edgeTests(plan, probe, forest) }),
-    edge: shaded(forest, toned(forest, edgeTrees), true),
-    deep: shaded(forest, toned(forest, clearSight(forest, trees(deepSpots, deep, salt.deep, false, kitsOf(deep, "deep"), scaleOf(deep, "deep")))), true),
-    shrubs: shaded(forest, lowSight(forest, [...shrubs(keep(roadShrubs, shrub.spacing * 0.5), shrub, salt.shrub), ...deepShrubs(roads, forest, keepDeep), ...shrubs(hedge, forest.hedge ?? shrub, salt.hedge), ...rowShrubs(forest.rows, salt.shrub + 5)]), true),
-    herbs: shaded(forest, [...herbs(keep(roadHerbs, herb.spacing * 0.45), forest, salt.herb), ...(forest.thicket ? [] : rowHerbs(forest.rows, forest, salt.shrub + 5))]),
-    crowns: crowns(roads, forest, ok).filter(({ x, z }) => !sightHit(forest, x, z, "crowns")),
-    obstacles: edgeTrees.map(({ x, z, scale }) => ({ x, z, radius: edge.obstacle * scale })),
-  });
-}
-import * as THREE from "three";
-import { QUALITY } from "../quality.js";
-import { ROADS } from "./cityConfig.js";
-import { groundAt } from "./groundHeight.js";
-import { clearOfFixtures } from "./hillThicketPlan.js";
-import { distanceToSegment, insideRing } from "./planMath.js";
-import { offsetPieces } from "./roadProfile.js";
-
-const f = (value) => value.toFixed(4);
-
-function skipped(x, z, config) {
-  return !insideRing(x, z, config.area) || config.skipNear.some(({ at, radius }) => Math.hypot(x - at[0], z - at[1]) < radius);
-}
-
-const upward = ([a, b, c]) => (b.at[2] - a.at[2]) * (c.at[0] - a.at[0]) - (b.at[0] - a.at[0]) * (c.at[2] - a.at[2]) > 0;
-const folded = (piece, far) => (piece.b[0] - piece.a[0]) * (far.b[0] - far.a[0]) + (piece.b[1] - piece.a[1]) * (far.b[1] - far.a[1]) <= 0;
-
-function onOtherRoad([x, z], others) {
-  return others.some((other) => other.line.some((point, index) => index > 0 && distanceToSegment(x, z, other.line[index - 1], point) < other.half));
-}
-
-const centreOf = (piece, far) => [(piece.mid[0] + far.mid[0]) / 2, (piece.mid[1] + far.mid[1]) / 2];
-
-function keptPieces(road, side, config, others) {
-  const half = (road.width ?? ROADS[road.class].width) / 2;
-  const inner = offsetPieces(road.line, side * (half - config.inner), config.step);
-  const outer = offsetPieces(road.line, side * (half + config.outer), config.step);
-  const own = [{ line: road.line, half }];
-  const free = config.fixtures ? clearOfFixtures(config.fixtures) : () => true;
-  return inner.map((piece, index) => {
-    const far = outer[index];
-    const crossed = config.selfCross && onOtherRoad(centreOf(piece, far), own);
-    const drop = !free(...far.mid) || skipped(...piece.mid, config) || folded(piece, far) || (config.overRoads && onOtherRoad(far.mid, others)) || crossed;
-    return drop ? null : { piece, far };
-  });
-}
-
-function sideBand(road, side, config, out, others) {
-  const lift = ROADS[road.class].lift;
-  const kept = keptPieces(road, side, config, others);
-  kept.forEach((entry, index) => {
-    if (!entry) return;
-    const { piece, far } = entry;
-    const [startEnd, finishEnd] = config.taper ? [!kept[index - 1], !kept[index + 1]] : [false, false];
-    const corner = ([x, z], high, t) => ({ at: [x, high ? groundAt(x, z) + config.lift : groundAt(x, z) + lift + config.lift / 4, z], t });
-    const quad = [corner(piece.a, false, 0), corner(piece.b, false, 0), corner(far.b, true, finishEnd ? 0 : 1), corner(far.a, true, startEnd ? 0 : 1)];
-    (upward(quad) ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).forEach((k) => {
-      out.positions.push(...quad[k].at);
-      out.uvs.push(quad[k].at[0] / config.tile, quad[k].at[2] / config.tile);
-      out.across.push(quad[k].t);
-    });
-  });
-}
-
-function gravelGlsl(config) {
-  const G = config.gravel;
-  if (!G) return "";
-  const tint = new THREE.Color(G.tint).toArray().map(f).join(", ");
-  return `\nfloat vergeGrit = (1.0 - smoothstep(${f(G.reach[0])}, ${f(G.reach[1])}, vVerge + (vergeNoise(vVergeAt * ${f(G.rag)}) - 0.5) * 0.3)) * smoothstep(${f(G.from)}, ${f(G.from + 0.2)}, vergeNoise(vVergeAt * ${f(G.patch)} + 31.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, texture2D(vergeGravel, vVergeAt / ${f(G.tile)}).rgb * vec3(${tint}), vergeGrit * ${f(G.share)});`;
-}
-
-function vergeMaterial(maps, config, gravel) {
-  const n = config.noise;
-  const material = new THREE.MeshStandardMaterial({ map: maps.map, normalMap: maps.normalMap, color: config.tint, roughness: config.roughness, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  material.defines = { GROUND_FIXED: "" };
-  material.customProgramCacheKey = () => "forest-verge";
-  material.onBeforeCompile = (shader) => {
-    if (gravel) shader.uniforms.vergeGravel = { value: gravel };
-    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nattribute float vergeT;\nvarying float vVerge;\nvarying vec2 vVergeAt;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvVerge = vergeT;\nvVergeAt = position.xz;");
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${gravel ? "uniform sampler2D vergeGravel;" : ""}\nvarying float vVerge;\nvarying vec2 vVergeAt;\nfloat vergeNoise(vec2 p) { vec2 i = floor(p); vec2 u = fract(p); u = u * u * (3.0 - 2.0 * u); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453); float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453); return mix(mix(a, b, u.x), mix(c, d, u.x), u.y); }`)
-      .replace("#include <map_fragment>", `#include <map_fragment>\nfloat vergeN = vergeNoise(vVergeAt * ${f(n.coarse)}) * ${f(n.blend)} + vergeNoise(vVergeAt * ${f(n.fine)}) * ${f(1 - n.blend)};\nif (${config.feather ? "1.0 - abs(vVerge * 2.0 - 1.0)" : "vVerge"} + (vergeN - 0.5) * ${f(config.edgeNoise)} < ${f(config.cut)}) discard;\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(${new THREE.Color(config.moss).toArray().map(f).join(", ")}) * ${f(n.mossBoost)}, step(1.0 - ${f(config.mossShare)}, vergeNoise(vVergeAt * ${f(n.moss)} + ${f(n.mossShift)})));${gravelGlsl(config)}`);
-  };
-  return material;
-}
-
-export function buildVerge(plan, config, textures) {
-  const group = new THREE.Group();
-  group.name = "forest-verge";
-  if (!config || !config.qualities.includes(QUALITY.id)) return group;
-  const out = { positions: [], uvs: [], across: [] };
-  const others = config.overRoads ? plan.roads.filter((road) => !road.deck && ROADS[road.class]).map((road) => ({ ...road, half: (road.width ?? ROADS[road.class].width) / 2 })) : [];
-  const own = (road) => others.find((other) => other.line === road.line) ?? road;
-  plan.roads.filter((road) => config.classes.includes(road.class) && !road.deck && !road.steps).forEach((road) => [-1, 1].forEach((side) => sideBand(road, side, config, out, others.filter((other) => other !== own(road)))));
-  if (out.positions.length === 0) return group;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(out.positions, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(out.uvs, 2));
-  geometry.setAttribute("vergeT", new THREE.Float32BufferAttribute(out.across, 1));
-  geometry.computeVertexNormals();
-  group.add(Object.assign(new THREE.Mesh(geometry, vergeMaterial(textures.set(config.texture), config, config.gravel ? textures.set(config.gravel.texture).map : null)), { receiveShadow: true }));
-  return group;
-}
-export const FURNITURE_METAL = Object.freeze({
-  metal: Object.freeze({ color: 0x8d9296, roughness: 0.45, metalness: 0.7 }),
-  darkMetal: Object.freeze({ color: 0x2d3033, roughness: 0.5, metalness: 0.5 }),
-  glowRoughness: 0.4,
-});
-
-export const LAMP_SHAPE = Object.freeze({
-  pole: Object.freeze({ top: 0.07, base: 0.1, sides: 8 }),
-  arm: 0.07,
-  armDrop: 0.05,
-  head: Object.freeze([0.6, 0.1, 0.24]),
-  headBack: 0.2,
-  headDrop: 0.14,
-  light: 0xfff0d0,
-  lightGlow: 0.3,
-});
-
-export const CURVED_LAMP = Object.freeze({ radius: 1.5, segments: 5, head: Object.freeze([0.55, 0.12, 0.22]), headTilt: 0.08 });
-
-export const SIGNAL_SHAPE = Object.freeze({
-  dark: Object.freeze({ color: 0x1b1f20, glow: 0 }),
-  lens: Object.freeze({ radius: 0.13, depth: 0.05, sides: 12, front: 0.14 }),
-  pole: Object.freeze({ top: 0.09, base: 0.11, sides: 8, extra: 0.4 }),
-  arm: Object.freeze({ length: 3.2, thick: 0.09, rise: 0.25 }),
-  housing: Object.freeze({ size: Object.freeze([1.25, 0.42, 0.24]), at: 2.6 }),
-  lamps: Object.freeze([
-    Object.freeze({ color: 0x2fd47a, glow: 1.6, at: 2.2 }),
-    Object.freeze({ color: 0x6b5a1e, glow: 0.05, at: 2.6 }),
-    Object.freeze({ color: 0x6b2420, glow: 0.05, at: 3.0 }),
-  ]),
-});
-
-export const VENDING_SHAPE = Object.freeze({
-  darkRoughness: 0.6,
-  body: Object.freeze({ roughness: 0.4, metalness: 0.2 }),
-  shelf: Object.freeze({ width: 0.84, height: 0.035, depth: 0.03, shift: -0.05, proud: 0.012 }),
-  panel: Object.freeze({ width: 0.86, height: 0.5, depth: 0.02, shift: -0.04, at: 0.68, glow: 0.9 }),
-  coinSlot: Object.freeze({ width: 0.14, height: 0.3, depth: 0.035, shift: 0.4, at: 0.36 }),
-  tray: Object.freeze({ width: 0.6, height: 0.09, depth: 0.035, shift: -0.1, at: 0.12 }),
-  price: Object.freeze({ width: 0.5, height: 0.035, depth: 0.04, shift: -0.1, at: 0.38, glow: 0.5 }),
-});
-
-export const EXPRESSWAY_LOOK = Object.freeze({
-  laneShare: 0.5,
-  parapet: 1,
-  concrete: 0x8b8b88,
-  roughness: 0.9,
-});
-
-export const FURNITURE_PLACING = Object.freeze({
-  seed: Object.freeze({ area: 7919, snap: 3, column: 31, mapped: 104729 }),
-  salt: Object.freeze({ bushSpot: 80, bushYaw: 84, bushScale: 85, bushTint: 86, treeSpot: 90, treeYaw: 5, treeScale: 6, treeTint: 8 }),
-  bushScale: Object.freeze({ least: 0.7, spread: 0.8 }),
-});

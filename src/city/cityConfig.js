@@ -1,5 +1,6 @@
 import { CITIES } from "./cities.js";
 import { QUALITY } from "../quality.js";
+import { sunShadeOf } from "./sunShadeConfig.js";
 
 export { CITIES };
 export const DEFAULT_CITY = "fengchia";
@@ -11,6 +12,7 @@ export const CITY = Object.freeze({
   planUrl: `assets/city/${ACTIVE_CITY}/plan.json`,
   mapUrl: `assets/city/${ACTIVE_CITY}/map.svg`,
   attribution: "© OpenStreetMap contributors",
+  sunShade: sunShadeOf(ACTIVE_CITY),
   tileSize: 150,
   tileSplitFloor: 12000,
   wallTileTiers: Object.freeze(["high", "low"]),

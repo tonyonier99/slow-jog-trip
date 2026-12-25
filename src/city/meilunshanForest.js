@@ -4,7 +4,7 @@ import { SHRINE } from "./meilunshanShrine.js";
 import { SHRINE_GROVES, SHRINE_ROWS, SHRINE_SHADE, SHRINE_TREES, SHRINE_ZONE } from "./meilunshanShrineWoods.js";
 import { ROADSIDE, XINXING_DITCH } from "./meilunshanRoadside.js";
 import { ROW_POT_ROWS } from "./meilunshanRow.js";
-import { BEND_TREE_SKIP, NEAR_CLEARINGS, NEAR_TREES } from "./meilunshanNearTrees.js";
+import { BANK_TREE_SKIP, BEND_TREE_SKIP, FAR_TREES, NEAR_CLEARINGS, NEAR_TREES } from "./meilunshanNearTrees.js";
 import { HILL_LITTER, HILL_THICKET, HILL_WILD_SHRUBS } from "./hillThicketConfig.js";
 
 const range = (low, high) => Object.freeze([low, high]);
@@ -51,7 +51,6 @@ const DITCH_WEEDS = Object.freeze([
 const WALL_BACK_LINE = ring(WEDGE_EDGE[4], WEDGE_EDGE[3], WEDGE_EDGE[2], [76.4, 65.0]);
 const WALL_UNDER = Object.freeze([
   Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 2.4, lift: 0, spacing: 1.1, scale: range(0.4, 0.6), mix: Object.freeze({ fern: 1 }), herbScale: range(0.6, 1.0) }),
-  Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 6.0, lift: 0, spacing: 1.7, scale: range(1.0, 1.6) }),
   Object.freeze({ line: WALL_BACK_LINE, side: 1, offset: 8.0, lift: 0, spacing: 2.2, scale: range(1.6, 2.6) }),
 ]);
 
@@ -64,9 +63,9 @@ const ISLAND_ROWS = Object.freeze([
   Object.freeze({ line: ISLAND_EDGE, side: 1, offset: 1.2, lift: 0, spacing: 1.6, scale: range(0.35, 0.5), mix: Object.freeze({ fern: 1 }), herbScale: range(0.4, 0.7) }),
 ]);
 const HILL_ISLAND_TREES = Object.freeze([[-9.3, 39.9, 0.95, 0.4], [-9.0, 42.6, 1.15, 2.1], [-3.2, 38.6, 0.7, 4.0], [-2.4, 45.6, 0.65, 5.2]].map(([x, z, scale, yaw]) => Object.freeze({ at: Object.freeze([x, z]), kit: "spread", scale, yaw })));
-const ONEWAY_WOODS = Object.freeze([[100.2, 90.2, "round", 1.05, 0.6], [103.0, 94.6, "canopy", 1.0, 2.4], [106.9, 97.4, "round", 1.15, 4.1], [109.3, 102.6, "tall", 0.95, 1.2], [113.4, 105.3, "canopy", 1.1, 5.0], [115.6, 110.8, "round", 1.1, 3.3], [120.1, 113.4, "tall", 1.0, 0.2]].map(([x, z, kit, scale, yaw]) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw })));
-const ONEWAY_ROWS = Object.freeze([[0, 1.1, range(0.9, 1.3)], [1.6, 1.5, range(1.5, 2.2)]].map(([offset, spacing, scale]) => Object.freeze({ line: ring([100.4, 87.2], [119.8, 110.1]), side: 1, offset, lift: 0, spacing, scale })));
-const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([111.5, 69.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), ...HILL_ISLAND_TREES]);
+const ONEWAY_WOODS = Object.freeze([[99.6, 90.9, "canopy", 1.3, 0.6], [102.6, 95.2, "canopy", 1.35, 2.4], [106.9, 97.4, "round", 1.15, 4.1], [109.3, 102.6, "tall", 0.95, 1.2], [113.4, 105.3, "canopy", 1.1, 5.0], [115.6, 110.8, "round", 1.1, 3.3], [120.1, 113.4, "tall", 1.0, 0.2]].map(([x, z, kit, scale, yaw]) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw })));
+const ONEWAY_ROWS = Object.freeze([[1.1, 1.1, range(0.5, 0.75), 0.9], [2.6, 1.5, range(0.9, 1.3), 0.5]].map(([offset, spacing, scale, lift]) => Object.freeze({ line: ring([100.4, 87.2], [119.8, 110.1]), side: -1, offset, lift, spacing, scale })));
+const ISLAND_TREES = Object.freeze([Object.freeze({ at: Object.freeze([112.8, 71.5]), kit: "banyan", scale: 1.2, yaw: 2.2 }), ...HILL_ISLAND_TREES]);
 
 const ZONES = Object.freeze([
   SHRINE_ZONE,
@@ -95,7 +94,7 @@ const C18_HORSE_SIGHT = Object.freeze({ from: Object.freeze([-73.6, 77.3]), to: 
 const C13_SKIP_STEPS = Object.freeze([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]);
 const C13_SKIP_RADIUS = 5;
 const sightPoint = (t) => Object.freeze(C13_SIGHT.from.map((value, index) => value + (C13_SIGHT.to[index] - value) * t));
-export const C13_TREE_SKIP = Object.freeze([...C13_SKIP_STEPS.map((t) => Object.freeze({ at: sightPoint(t), radius: C13_SKIP_RADIUS })), BEND_TREE_SKIP]);
+export const C13_TREE_SKIP = Object.freeze([...C13_SKIP_STEPS.map((t) => Object.freeze({ at: sightPoint(t), radius: C13_SKIP_RADIUS })), BEND_TREE_SKIP, ...BANK_TREE_SKIP]);
 const WALL_CLEAR = Object.freeze([1, 2, 3].map((index) => openLine(WEDGE_EDGE[index], WEDGE_EDGE[index + 1], 3.6)));
 const LANE_SKY = Object.freeze({ line: ring([-14, 84], [-17, 72], [-18, 61], [-17, 48], [-16, 28], [-15.6, 14], [-12, -30], [-11, -36], [-7, -58]), trees: 5.6, crowns: 6 });
 const LANE_SKY_LINES = Object.freeze(LANE_SKY.line.slice(1).map((to, index) => Object.freeze({ ...openLine(LANE_SKY.line[index], to, LANE_SKY.trees), crowns: LANE_SKY.crowns })));
@@ -166,7 +165,7 @@ export const FOREST = Object.freeze({
   groves: Object.freeze([ROW_BACK, STATUE_BACK, ...SHRINE_GROVES]),
   shade: SHRINE_SHADE,
   rows: Object.freeze([...PLANTER_ROWS, ...MOUND_ROWS, YARD_WEEDS, ...WALL_UNDER, ...ISLAND_ROWS, ...ONEWAY_ROWS, ...HEDGE_ROWS, ...DITCH_WEEDS, ...SHRINE_ROWS, ...YARD_BANK_ROWS, ...ROW_POT_ROWS]),
-  specimens: Object.freeze([...ISLAND_TREES, ...ONEWAY_WOODS, ...EAST_TREES, ...WALL_TREES, ...SHRINE_TREES, ...NEAR_TREES]),
+  specimens: Object.freeze([...ISLAND_TREES, ...ONEWAY_WOODS, ...EAST_TREES, ...WALL_TREES, ...SHRINE_TREES, ...NEAR_TREES, ...FAR_TREES]),
   groveFill: Object.freeze({ shrub: HIGH ? 1.7 : 2.6, herb: HIGH ? 1.0 : 2.0 }),
   groveTrees: Object.freeze({ spacing: HIGH ? 3.6 : 4.6, scale: range(0.75, 1.1), kits: Object.freeze({ tall: 3, canopy: 2, round: 1 }) }),
   roadClear: 0.9,

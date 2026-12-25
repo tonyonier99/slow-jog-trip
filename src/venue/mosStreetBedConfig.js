@@ -22,6 +22,7 @@ export const MOS_BED = spec({
     joint: 3.95, braces: list([-7.3, 1.62, 4.5], [-4.02, 0.2, 5.85]), brace: 0.045,
     wrap: spec({ from: 0.6, to: 1.9, stripes: 8, gap: 0.012 }),
     plate: spec({ size: pair(0.42, 0.62), y: 5.4 }),
+    flag: spec({ look: "mosGreen", points: list([-0.12, 5.55], [-1.3, 5.2], [-1.12, 4.15], [-0.12, 4.65]) }),
   }),
   sign: spec({ x: pair(-11.75, -10.6), y: pair(1.5, 3.4), z: pair(5.5, 5.62), blade: 1, legs: 0.9 }),
   lamp: spec({

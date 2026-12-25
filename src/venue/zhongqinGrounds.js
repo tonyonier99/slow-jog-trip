@@ -1,3 +1,4 @@
+import { PINES } from "../city/coniferPair.js";
 import { ZQ, ZQ_COURT, ZQ_HALL, ZQ_POLES } from "../city/zhongqinConfig.js";
 import { ZQ_GROUNDS } from "./zhongqinGroundsConfig.js";
 
@@ -54,7 +55,7 @@ function posts() {
   const open = ZQ.corners.find((spot) => spot.open);
   const { column, inner } = ZQ.corner;
   const under = [0, 0.42, 0.93].map((share) => open.from + share * (inner[1] - column) + column / 2);
-  return [...ZQ.portico.columns.map((x) => [x, ZQ.portico.z]), ...under.map((x) => [x, open.z[1] - column / 2]), [under[0], open.z[0] + column], ...ZQ_POLES.at.map((spot) => spot.at)];
+  return [...ZQ.portico.columns.map((x) => [x, ZQ.portico.z]), ...under.map((x) => [x, open.z[1] - column / 2]), [under[0], open.z[0] + column], ...ZQ_POLES.at.map((spot) => spot.at), ...PINES.map(({ at }) => at)];
 }
 
 export function zhongqinGroundSite() {

@@ -52,8 +52,9 @@ export const TREE_BARK = Object.freeze({
 const MEILUN_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.4, tubes: Object.freeze({ minPiece: 24, bins: 5, rings: 8, sides: 7, radiusShare: 0.6, minRadius: 0.035, tipShare: 0.45, groundTo: 0.3, flare: 0.35, flareSpan: 4, reach: 1.5, childShare: 0.85, trunkMin: 0.15 }) });
 const BARK_RELIEF = Object.freeze({ relief: 1.3, gray: 0.3, foot: Object.freeze({ shade: 0.6, from: -0.05, to: 0.7 }) });
 export const SOLID_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.36, ...BARK_RELIEF });
+const SLIM = 0.26;
 export const BARK_BY_CITY = Object.freeze({
-  meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, byKit: Object.freeze({ canopy: Object.freeze({ look: Object.freeze({ gain: 0.38 }), tubes: Object.freeze({ radiusShare: 0.42 }) }) }) }),
+  meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, byKit: Object.freeze({ canopy: Object.freeze({ slim: SLIM, look: Object.freeze({ gain: 0.38 }), tubes: Object.freeze({ radiusShare: 0.42 }) }), ...Object.fromEntries(["round", "spread", "tiered", "broadfork", "broadbend"].map((id) => [id, Object.freeze({ slim: SLIM })])) }) }),
   fengchia: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, gain: 0.36, tubes: Object.freeze({ ...MEILUN_BARK.tubes, radiusShare: 0.95 }) }),
 });
 

@@ -3,7 +3,7 @@ import { BUSINESS_HALL } from "./businessHallConfig.js";
 const H = BUSINESS_HALL;
 const C = H.colors;
 const FRAME_BAR = 0.07;
-const NORTHERN = Object.freeze(["north", "northEast"]);
+const NORTHERN = Object.freeze(["north", "northEast", "west"]);
 const shaded = (face, lit, north) => (NORTHERN.includes(face) ? north : lit);
 export const wallOf = (face) => shaded(face, C.wall, C.wallNorth);
 export const ledgeOf = (face) => shaded(face, C.ledge, C.ledgeNorth);

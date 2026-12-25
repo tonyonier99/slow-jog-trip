@@ -1,3 +1,4 @@
+import { QUALITY } from "../quality.js";
 import { LAWN_PARK, ROSE_CURVE } from "../city/lawnParkConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -6,7 +7,7 @@ const ring = (...points) => Object.freeze(points.map(([x, z]) => at(x, z)));
 const ringOf = (name) => LAWN_PARK.lawns.find((lawn) => lawn.name === name).ring;
 const turn = (degrees) => (degrees * Math.PI) / 180;
 
-const ROSE_ROWS = Object.freeze([0.75, 1.75, 2.75]);
+const ROSE_ROWS = Object.freeze(QUALITY.id === "low" ? [0.75, 1.75, 2.75] : []);
 const shifted = (points, by) => ring(...points.map(([x, z]) => [Math.max(21, x - by), z]));
 const ROSE_GREEN = 0xc4c79c;
 const BUSH_GREEN = 0xb0ab4a;

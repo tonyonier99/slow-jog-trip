@@ -3,6 +3,7 @@ import { SCI_PORCH_RING, SCI_RING } from "./sciAeroModels.js";
 import { CAMPUS_LEVELS, lifted, liftSpec, recNorth } from "./campusMassConfig.js";
 import { LIB_NORTH, REC_MODELS, STEP_COLORS } from "./campusModelConfig.js";
 import { CIVIL_HALL_MODELS } from "./civilHallModels.js";
+import { LIB_SOUTH } from "./librarySouthConfig.js";
 import { BUSINESS_HALL } from "./businessHallConfig.js";
 import { businessHallModels } from "./businessHall.js";
 import { businessAnnexModels } from "./businessHallNorth.js";
@@ -102,7 +103,7 @@ export const HALL_LOOKS = Object.freeze({
   ]),
 });
 
-const GLASS_TINTS = Object.freeze([0x5f7682, 0x55666f, 0x353d43, 0x5c6870, 0x6f8290, 0x2e383d, 0x3f494e, 0x34393d, 0x2f383d]);
+const GLASS_TINTS = Object.freeze([0x5f7682, 0x55666f, 0x353d43, 0x5c6870, 0x6f8290, 0x2e383d, 0x3f494e, 0x34393d, 0x2f383d, LIB_SOUTH.colors.low]);
 const finish = (colors, spec) => Object.freeze({ colors: Object.freeze(colors), joint: 0.006, grout: 0.62, tone: 0.14, streak: 0.16, ...spec });
 const stone = (colors, rise) => finish(colors, { kind: "stone", size: Object.freeze([0.6, 0.3]), joint: 0.004, grout: 0.7, tone: 0.08, rise, dirt: 0.25, nosing: Object.freeze({ height: 0.035, color: 0x55524d }) });
 const ENG_NO_NOSING = Object.freeze({ height: 0, color: ENG_COLORS.clipGreen });

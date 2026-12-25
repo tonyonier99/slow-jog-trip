@@ -25,9 +25,11 @@ function wrapped(from, to, radius) {
 }
 
 function utilityPole() {
-  const { at: [x, z], base, radius, height, foot, joint, braces, brace, plate } = B.pole;
+  const { at: [x, z], base, radius, height, foot, joint, braces, brace, plate, flag } = B.pole;
   const [wide, tall] = plate.size;
+  const cloth = flag.points.map(([dx, y]) => [x + dx, y, z]);
   return [
+    quadMesh(flag.look, [{ points: cloth, toward: [0, 0, 1] }, { points: cloth, toward: [0, 0, -1] }]),
     box("mosInk", [foot.size, foot.thick, foot.size], [x, base, z]),
     post("mosInk", foot.flare / 2 + radius * 0.4, foot.tall, [x, base + foot.thick, z], 12, radius),
     post("mosInk", radius, height, [x, base, z], 14),

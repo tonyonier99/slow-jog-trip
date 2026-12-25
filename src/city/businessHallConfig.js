@@ -12,7 +12,7 @@ const floors = (from, to) => Object.freeze(Array.from({ length: to - from + 1 },
 const ROOF = floorOf(12);
 const PARAPET_TOP = ROOF + 0.68;
 
-const DEPTH = Object.freeze({ south: 0.95, east: 1.2, north: 1.2 });
+const DEPTH = Object.freeze({ west: 0.4, south: 0.95, east: 1.2, north: 1.2 });
 
 const WALL = 0xdad9d3;
 const BLOCK = 0xb9c4bd;
@@ -70,6 +70,7 @@ export const BUSINESS_HALL = Object.freeze({
   }),
   faces: Object.freeze({
     south: Object.freeze({ near: at(52.2, 300.0), axis: 0, sign: 1 }),
+    west: Object.freeze({ near: at(29.0, 287.25), axis: 1, sign: 1 }),
     notch: Object.freeze({ near: at(79.55, 295.5), axis: 0, sign: 1 }),
     southEast: Object.freeze({ near: at(86.2, 300.0), axis: 0, sign: 1 }),
     east: Object.freeze({ near: at(88.35, 290.2), axis: 1, sign: -1 }),
@@ -83,7 +84,7 @@ export const BUSINESS_HALL = Object.freeze({
   edgeWindows: list(
     blank(52.2, 300.0, DEPTH.south), blank(86.2, 300.0, DEPTH.south), blank(88.35, 290.2, DEPTH.east), blank(84.7, 276.15, DEPTH.east),
     blank(51.8, 273.6, DEPTH.north), blank(30.9, 274.5, DEPTH.north), blank(72.55, 272.62, DEPTH.north), blank(79.4, 272.21, DEPTH.north),
-    blank(86.45, 280.4), blank(83.7, 297.75), blank(79.55, 295.5), blank(75.4, 297.75), blank(74.3, 276.47), blank(79.6, 280.4),
+    blank(29.0, 287.25, DEPTH.west), blank(86.45, 280.4), blank(83.7, 297.75), blank(79.55, 295.5), blank(75.4, 297.75), blank(74.3, 276.47), blank(79.6, 280.4),
   ),
   south: Object.freeze({
     span: pair(29.0, 75.4),
@@ -103,6 +104,12 @@ export const BUSINESS_HALL = Object.freeze({
     towers: Object.freeze({ at: list(68.2, 69.4, 70.6, 71.8), y: 3.55, size: list(0.9, 1.25, 0.4), fan: Object.freeze({ radius: 0.24, shift: -0.1, count: 2, proud: 0.01, color: 0x4b4c4a }) }),
     pipes: list(30.2, 46.8),
     pipe: Object.freeze({ size: 0.12, out: pair(0.0, 0.16) }),
+  }),
+  west: Object.freeze({
+    span: pair(274.5, 300.0), t: -0.22, first: 42.6, pitch: 2.6, head: 1.05,
+    rows: list("small", "small", "small", "small", "wide", "wide", "small", "small"),
+    small: list(pair(276.6, 278.1), pair(280.6, 282.6), pair(287.4, 288.9), pair(292.2, 294.2)),
+    wide: list(pair(276.5, 279.5), pair(280.3, 282.9), pair(287.2, 290.2), pair(291.9, 294.5)),
   }),
   notch: Object.freeze({
     span: pair(75.4, 83.7),

@@ -114,10 +114,10 @@ export const EIGHTH_GREEN = spots([-6, -14], [3, -14], [10.2, -13.2], [12.4, -17
 export const EIGHTH_TOWN_GONE = list([200, -368], [213.7, -368], ...NORTH_GONE);
 
 const treeIn = (point) => ([s, u, kit, scale, squash = 1, dim = 0.62]) => f({ at: point(s, u), kit, scale, squash, dim, free: true });
-const HOSPITAL_TREES = [[-3.4, -7, "round", 1.15, 0.82], [2, -7, "round", 1.25, 0.8], [8.3, -6.9, "round", 1.32, 0.82], [28.8, -6.7, "round", 1.15], [36.4, -6.7, "round", 1.25], [44, -6.7, "round", 1.3], [51.8, -6.7, "round", 1.3], [59.6, -6.7, "round", 1.3, 0.75], [66.4, -6.6, "round", 1.36, 0.74], [92.2, -6.7, "round", 1.05], [98.2, -6.6, "tiered", 0.85], [105.6, -6.6, "tiered", 0.9], [116.4, -7.4, "round", 1.55, 0.5, 1.3], [126.4, -6.7, "spread", 1.15], [137, -6.7, "spread", 1.2]];
-const PLAZA_TREES = [[-2, -18.4, "round", 1.3], [5, -17.4, "canopy", 1.2], [9.6, -21.5, "round", 1.35], [1.4, -24, "round", 1.5]];
+const HOSPITAL_TREES = [[-3.4, -7, "round", 1.15, 0.82], [2, -7, "round", 1.25, 0.8], [8.3, -6.9, "round", 1.32, 0.82], [28.8, -6.7, "round", 1.15], [36.4, -6.7, "round", 1.25], [44, -6.7, "round", 1.3], [51.8, -6.7, "round", 1.3], [59.6, -6.7, "round", 1.3, 0.75], [66.4, -6.6, "round", 1.36, 0.74], [92.2, -6.7, "round", 1.05], [98.2, -6.6, "tiered", 0.85], [106.4, -6.6, "tiered", 1.15, 0.6], [118.7, -6.7, "canopy", 0.86, 0.72, 1.5], [126.4, -6.7, "spread", 1.15], [137, -6.7, "spread", 1.2]];
+const PLAZA_TREES = [[-2, -18.4, "round", 1.3], [5, -17.4, "canopy", 1.2], [9.6, -21.5, "round", 1.35], [1.4, -24, "round", 1.5, 0.6]];
 const SCHOOL_TREES = [[82, 10.6, "round", 1.5], [87.4, 10.2, "canopy", 1.35], [92.4, 11, "round", 1.6], [98, 10.3, "round", 1.45], [103.6, 11, "round", 1.55], [109, 10.6, "canopy", 1.35], [115, 10.4, "round", 1.25, 0.9], [131.6, 9.8, "round", 1.15, 0.9], [138.4, 10.4, "round", 1.3], [149.4, 9.4, "round", 0.7, 0.9]];
-const WEST_TREES = [[-38.6, 11.8, "round", 1.55, 1.05], [-43.6, 12.6, "round", 1.75, 1.05], [-49.4, 13.4, "round", 1.5], [-56, 12.4, "round", 1.45], [-61.2, 9.9, "banyan", 1.7], [-70.4, 9.6, "round", 1.35], [-79, 10, "round", 1.4], [-32, -5.6, "round", 0.95, 1.05]];
+const WEST_TREES = [[-38.6, 11.8, "round", 1.55, 1.05], [-43.6, 12.6, "round", 1.75, 1.05], [-49.4, 13.4, "round", 1.5], [-56, 12.4, "round", 1.45], [-61.2, 9.9, "banyan", 1.7], [-70.4, 9.6, "round", 1.35], [-79, 10, "round", 1.4], [-32, -5.6, "round", 1.15, 0.62]];
 export const EIGHTH_CORNER_TREES = f([[56, -10.2, "round", 0.85], [62.8, -10.2, "round", 0.95], [69, -10.4, "round", 0.85]].map(([s, u, kit, scale]) => f([...eighthPoint(s, u), kit, scale])));
 export const EIGHTH_TREES = f([...[...HOSPITAL_TREES, ...PLAZA_TREES, ...SCHOOL_TREES].map(treeIn(eighthPoint)), ...(FULL ? WEST_TREES.map(treeIn(westPoint)) : [])]);
 const BUSH = f({ shift: 0.35, scale: f([0.7, 1.3]) });
@@ -125,7 +125,7 @@ const shrubs = (from, to, every, scale) => ({ from: eighthPoint(...from), to: ei
 export const EIGHTH_SHRUBS = list(shrubs([84, 11], [113, 10.8], 3.4, 1.15), shrubs([116, 10.6], [124, 10.6], 1.3, 2.2), shrubs([140.6, 9.8], [150, 9.6], 1.6, 1.4), shrubs([-4.6, -14.6], [9.6, -14.2], 1.2, 1.1));
 export const EIGHTH_PALMS = f(FULL ? [[-40.4, 8.3], [-53, 8.2]].map(([s, u]) => f({ from: westPoint(s, u), to: westPoint(s + 0.1, u), count: 1, scale: 1.15, fullOnly: true })).concat(COAST_NORTH_PALMS) : COAST_NORTH_PALMS);
 
-const POLES = f({ east: f([[28, -5.6], [57.6, -5.7], [84.8, -5.4], [109, -6.2], [132, -6.4], [157, -6.6]]), west: f([[-95, -6.6], [-64, -6.6], [-34.7, -6.4]]) });
+const POLES = f({ east: f([[28, -5.6], [57.6, -5.7], [84.8, -5.4], [101, -6.2], [132, -6.4], [157, -6.6]]), west: f([[-95, -6.6], [-64, -6.6], [-34.7, -6.4]]) });
 const SLOTS = f([[-0.8, 9.6], [0, 9.6], [0.8, 9.6], [0, 7.6], [0.2, 6.7]].map((slot) => f(slot)));
 export const EIGHTH_POLES = list({ road: "民權八街", points: spots(...POLES.east), slots: SLOTS, transformers: f([1, 2]) }, { road: "民權八街", points: westSpots(...POLES.west), slots: SLOTS, transformers: f([2]) });
 export const EIGHTH_LAMPS = f([eighthPoint(111, 6.7)]);

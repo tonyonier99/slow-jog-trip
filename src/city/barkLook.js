@@ -14,6 +14,8 @@ const kitBark = (id) => CITY_BARK?.byKit?.[id] ?? {};
 export const barkLookOf = ({ manifest }) => ({ ...BARK_LOOK, ...(kitBark(manifest.id).look ?? {}), ...(manifest.barkLook ?? {}) });
 export const barkKeyOf = ({ manifest }) => (manifest.barkLook || kitBark(manifest.id).look ? `-${manifest.id}` : "");
 
+export const barkSlimOf = (id) => kitBark(id).slim ?? 0;
+
 const f = (value) => value.toFixed(3);
 
 function barkImage(kind, colorSpace) {

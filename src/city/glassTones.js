@@ -15,6 +15,7 @@ import { ADMIN_COLORS, ANNEX_COLORS } from "./adminHallConfig.js";
 import { ARCH_LANG_COLORS } from "./archLangConfig.js";
 import { INNO_COLORS } from "./innoHallConfig.js";
 import { GUEST_COLORS } from "./guestHouseConfig.js";
+import { LIB_SOUTH } from "./librarySouthConfig.js";
 import { LIB_EAST_COLORS } from "./libraryEastConfig.js";
 
 const REC_GLASS = Object.freeze([0x56656c, 0x3e484e]);
@@ -28,7 +29,7 @@ const TONES = [
   Object.values(BUSINESS_HALL.tints), SCIENCE_COLORS.glass, XUESI_COLORS.glass, XUESI_COLORS.northGlass, XUESI_COLORS.skyGlass,
   QIU_COLORS.glass, QIU_COLORS.topGlass, SCI_COLORS.dark, SCI_COLORS.sky, ADMIN_COLORS.glass, ADMIN_COLORS.wingGlass, ADMIN_COLORS.doorGlass, ANNEX_COLORS.glass, ANNEX_COLORS.doorGlass,
   ARCH_LANG_COLORS.glass, ARCH_LANG_COLORS.upper, ARCH_LANG_COLORS.entryGlass, INNO_COLORS.glass, INNO_COLORS.pale, GUEST_COLORS.glass,
-  LIB_EAST_COLORS.sky, LIB_EAST_COLORS.sideGlass, LIB_EAST_COLORS.room, LIB_EAST_COLORS.transomGlass, REC_GLASS,
+  LIB_EAST_COLORS.sky, LIB_EAST_COLORS.sideGlass, LIB_EAST_COLORS.room, LIB_EAST_COLORS.transomGlass, LIB_SOUTH.colors.low, REC_GLASS,
 ].flat(3).filter(Number.isFinite);
 const STEPS = 4095;
 const UPRIGHT = 0.5;

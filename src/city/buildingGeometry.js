@@ -111,6 +111,8 @@ function pushVertex(buffers, [x, y, z], [nx, ny, nz], [u, v], color, facade, see
   buffers.aBright?.push(seed.bright ?? 0);
 }
 
+const EDGE_OUT = 0.02;
+
 function ridgeAxis(building) {
   const facing = building.edges.filter((edge) => edge.faces);
   const longest = (facing.length > 0 ? facing : building.edges).reduce((best, edge) => (edge.length > best.length ? edge : best));
@@ -218,6 +220,19 @@ function faceNormal([a, b, , d], outward) {
   return cross.map((value) => (value * sign) / length);
 }
 
+function pushEaveEdge(puts, [outA, outB, innerB, innerA], normal) {
+  const low = (point) => [point[0], point[1] - puts.edgeTall, point[2]];
+  const flat = [normal[0], 0, normal[1]];
+  [[low(outA), low(outB), outB, outA]].forEach((quad) => QUAD.forEach((corner) => puts.edge(quad[corner], flat)));
+  const span = Math.hypot(outB[0] - outA[0], outB[2] - outA[2]);
+  const side = [(outB[0] - outA[0]) / span, 0, (outB[2] - outA[2]) / span];
+  [[outB, innerB, 1], [innerA, outA, -1]].forEach(([from, to, sign]) => {
+    const push = (point) => [point[0] + side[0] * sign * EDGE_OUT, point[1], point[2] + side[2] * sign * EDGE_OUT];
+    const quad = [low(push(from)), low(push(to)), push(to), push(from)];
+    QUAD.forEach((corner) => puts.edge(quad[corner], side.map((value) => value * sign)));
+  });
+}
+
 function pushEave(puts, [a, b, innerB, innerA], normal, facing, overhang) {
   const run = Math.abs((innerA[0] - a[0]) * normal[0] + (innerA[2] - a[2]) * normal[1]);
   if (run === 0) return;
@@ -226,6 +241,7 @@ function pushEave(puts, [a, b, innerB, innerA], normal, facing, overhang) {
   const top = [out(a), out(b), b, a];
   const under = [a, b, out(b), out(a)];
   QUAD.forEach((corner) => puts.roof(top[corner], facing));
+  if (puts.edge) pushEaveEdge(puts, [out(a), out(b), innerB, innerA], normal);
   QUAD.forEach((corner) => puts.wall(under[corner], facing.map((value) => -value)));
 }
 
@@ -311,12 +327,12 @@ function pushRoof(buffers, tiled, building, seed) {
     pushCap(plain, building.ring, building.levels * CITY.levelHeight);
     return;
   }
-  const { inset, rise, gable, overhang, hip } = roofOf(building);
+  const { inset, rise, gable, overhang, hip, edge } = roofOf(building);
   const [cx, cz] = building.center;
   const ridge = gable ? gableRidge(building) : hip ? hipRidge(building) : building.ring.map(([x, z]) => [x + (cx - x) * inset, z + (cz - z) * inset]);
   const base = wallTop(building);
   const { roof, wall } = roofPuts(buffers, tiled, building, seed, plain);
-  pushSlopes({ roof, wall }, building, ridge, base, rise, overhang);
+  pushSlopes({ roof, wall, ...(edge ? { edge: wallPut(buffers, new THREE.Color(edge.color), seed), edgeTall: edge.tall } : {}) }, building, ridge, base, rise, overhang);
   pushCap(roof, ridge, base + rise);
 }
 

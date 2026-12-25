@@ -1,6 +1,8 @@
 import { beam, box, lathe, posed, post } from "../city/landmarkParts.js";
 import { boardPosts } from "./meilunBoards.js";
 import { eighthPieces, eighthStops } from "./eighthStreetKit.js";
+import { p60Pieces, stoneHead } from "./hlhsTouch.js";
+import { QUALITY } from "../quality.js";
 import { minwuBankStops } from "./minwuBankConfig.js";
 
 const FLOOD = Object.freeze({ radius: 0.075, height: 6.3, head: Object.freeze([0.42, 0.16, 0.5]), out: 0.18, tip: 0.42, sides: 8, stop: 0.2 });
@@ -40,9 +42,16 @@ function boardPieces(spot) {
   return placed([...legs, box("signWhite", [thick, tall, wide], [0, lift, 0])], spot);
 }
 
+const HOTEL_FACING = -0.667;
 const DRUM = Object.freeze({ pillar: 0.9, foot: 2.35, radius: 0.76, rise: 1.02, rings: 8, sides: 18, stop: 0.6 });
+const CARVED = Object.freeze({ foot: 1.95, ahead: 0.45, yaw: HOTEL_FACING + Math.PI });
+function carvedPieces([x, z]) {
+  const [cx, cz] = [x + Math.sin(CARVED.yaw) * CARVED.ahead, z + Math.cos(CARVED.yaw) * CARVED.ahead];
+  return [box("pitCurb", [DRUM.pillar, CARVED.foot, DRUM.pillar], [cx, 0, cz]), stoneHead("stoneDrum", [cx, CARVED.foot, cz], CARVED.yaw)];
+}
 function drumPieces([x, z]) {
   const { pillar, foot, radius, rise, rings, sides } = DRUM;
+  if (QUALITY.id !== "low") return carvedPieces([x, z]);
   const profile = Array.from({ length: rings + 1 }, (_, index) => { const turn = (Math.PI * index) / rings; return [radius * Math.sqrt(Math.sin(turn)), (rise * (1 - Math.cos(turn))) / 2]; });
   return [box("pitCurb", [pillar, foot, pillar], [x, 0, z]), lathe("stoneDrum", profile, [x, foot, z], sides)];
 }
@@ -73,7 +82,7 @@ function wirePieces({ line }) {
 
 export function minwuPieces(kit) {
   if (!kit) return [];
-  return [...kit.floods.flatMap(floodPieces), ...totemPieces(kit.totem), ...guidePieces(kit.guide), ...boardPieces(kit.board), ...kit.flags.flatMap(flagPieces), ...kit.drums.flatMap(drumPieces), ...wirePieces(kit.wire), ...stripedPieces(kit.striped), ...lampPolePieces(kit.lampPole), ...eighthPieces(kit.eighth), ...boardPosts()];
+  return [...kit.floods.flatMap(floodPieces), ...totemPieces(kit.totem), ...guidePieces(kit.guide), ...boardPieces(kit.board), ...kit.flags.flatMap(flagPieces), ...kit.drums.flatMap(drumPieces), ...wirePieces(kit.wire), ...stripedPieces(kit.striped), ...lampPolePieces(kit.lampPole), ...eighthPieces(kit.eighth), ...boardPosts(), ...(QUALITY.id === "low" ? [] : p60Pieces())];
 }
 
 export function minwuStops(kit) {

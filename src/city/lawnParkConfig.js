@@ -81,6 +81,7 @@ export const LAWN_PARK = Object.freeze({
   ),
   treeSkip: list(
     ...BANYANS.filter(({ gone }) => gone).map((spot) => ({ at: spot.at, radius: 0.5 })),
+    { at: at(-46, 211), radius: 0.4 },
     ...[[26.9, 222.5], [21.1, 243.8], [24.7, 242.4], [46.2, 252], [-67.6, 259.3], [-101.4, 233.6], [-80.7, 234.3]].map((spot) => ({ at: at(...spot), radius: 1.2 })),
   ),
   treeSeedShifts: list({ from: 33, add: -1 }, { from: 36, add: -1 }, { from: 58, add: 14 }),

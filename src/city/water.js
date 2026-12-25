@@ -3,6 +3,7 @@ import { injectAfter as after } from "../shaderInject.js";
 import { CITY, RIVER } from "./cityConfig.js";
 import { BANK } from "./watersideConfig.js";
 import { aimMirror, createMirrorUniforms, MIRROR_VERTEX, mirrorHead, mirrorReflect, mirrorShallow, mirrorTapHead } from "./pondMirror.js";
+import { stillHead, stillNormal, stillReflect } from "./stillMirror.js";
 
 const VERTEX_HEAD = "varying vec2 vWaterAt;";
 const VERTEX_BODY = "vWaterAt = (modelMatrix * vec4(transformed, 1.0)).xz;";
@@ -57,7 +58,8 @@ export function createWater() {
 function withMirror(shader, uniforms, skyLine) {
   Object.assign(shader.uniforms, uniforms);
   shader.vertexShader = after(after(shader.vertexShader, "#include <common>", MIRROR_VERTEX.head), "#include <begin_vertex>", MIRROR_VERTEX.body);
-  const headed = after(shader.fragmentShader, "#include <common>", `${mirrorHead()}\n${mirrorTapHead(BANK.mirror, CITY.levelHeight)}`);
+  const headed = after(shader.fragmentShader, "#include <common>", `${mirrorHead()}\n${mirrorTapHead(BANK.mirror, CITY.levelHeight)}\n${stillHead(BANK.mirror)}`);
   const tinted = after(headed, "#include <color_fragment>", mirrorShallow(BANK.mirror));
-  shader.fragmentShader = after(tinted, skyLine, mirrorReflect(BANK.mirror));
+  const calmed = after(tinted, FRAGMENT_BODY, stillNormal);
+  shader.fragmentShader = after(calmed, skyLine, `if (mirrorHard < 1.0) ${mirrorReflect(BANK.mirror)}\n${stillReflect(BANK.mirror)}`);
 }

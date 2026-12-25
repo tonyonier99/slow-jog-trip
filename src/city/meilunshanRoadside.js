@@ -4,7 +4,7 @@ import { HILL_LOT } from "./meilunshanLook.js";
 const point = (x, z) => Object.freeze([x, z]);
 const line = (...points) => Object.freeze(points.map(([x, z]) => point(x, z)));
 
-const XINXING_WEST = line([-45.5, 161.1], [-58.1, 163.3], [-68.8, 156.9], [-78.5, 144.3], [-89.4, 128.8]);
+const XINXING_WEST = Object.freeze([line([-45.5, 161.1], [-58.1, 163.3], [-68.8, 156.9], [-71.1, 153.9]), line([-74.9, 149], [-78.5, 144.3], [-89.4, 128.8])]);
 
 export const XINXING_DITCH = Object.freeze({ line: line([71.6, 75.7], [50.1, 89.9], [28.4, 106.0]), floor: Object.freeze([3.85, 4.55]), bank: 4.75, bankLine: line([42.39, 95.62], [28.4, 106.0]) });
 
@@ -29,6 +29,8 @@ const PLANTER_TRIM = Object.freeze({ cap: Object.freeze({ height: 0.1, lip: 0.1,
 const PLANTER_LINE = line([-17, 72], [-18, 61], [-17, 48], [-16, 28], [-15.6, 14]);
 const PLANTER_NORTH = line([-15.6, 14], [-12, -30], [-11, -36]);
 
+const RAGGED = QUALITY.id === "low" ? null : Object.freeze({ step: 0.42, up: 0.11, salt: 5 });
+
 export const ROADSIDE = Object.freeze({
   batch: true,
   step: 1.5,
@@ -36,17 +38,17 @@ export const ROADSIDE = Object.freeze({
   kinds: Object.freeze({
     planter: Object.freeze({ shape: "box", width: 0.7, height: 0.55, color: PLANTER_BODY, roughness: 0.9, soil: 0x3b2f22, trim: PLANTER_TRIM, segment: Object.freeze({ step: 0.45, on: 4, off: 2 }) }),
     brickBed: Object.freeze({ shape: "box", width: 0.9, height: 0.45, color: 0x9b4e3c, roughness: 0.9, soil: 0x3b2f22 }),
-    rubbleWall: Object.freeze({ shape: "box", width: 0.5, height: 0.45, color: 0x5f564a, roughness: 0.92, skin: "rubble" }),
+    rubbleWall: Object.freeze({ shape: "box", width: 0.5, height: 0.45, ragged: RAGGED, color: 0x7a7264, roughness: 0.92, skin: "rubble" }),
     ditchBank: Object.freeze({ shape: "box", width: 0.4, height: 0.6, color: 0x6f6c63, roughness: 0.95, skin: "stone" }),
     parapet: Object.freeze({ shape: "box", width: 0.22, height: 0.75, color: 0x8f8b80, roughness: 0.85, ...(QUALITY.id === "high" ? { skin: "parapet" } : {}) }),
     curb: Object.freeze({ shape: "box", width: 0.18, height: 0.14, color: 0xb1aea6, roughness: 0.9 }),
-    islandCurb: Object.freeze({ shape: "box", width: 0.2, height: 0.35, color: 0xa9a69e, roughness: 0.9 }),
+    islandCurb: Object.freeze({ shape: "box", width: 0.2, height: 0.42, color: 0x6f6b61, roughness: 0.9 }),
     pipeRail: Object.freeze({ shape: "rail", skin: "metal", post: Object.freeze({ size: 0.07, height: 0.95, spacing: 2.2 }), bars: Object.freeze([0.5, 0.9]), radius: 0.03, sides: 6, color: 0xe6e6e2, roughness: 0.4 }),
     woodRail: Object.freeze({ shape: "rail", skin: "wood", post: Object.freeze({ size: 0.1, height: 0.95, spacing: 2.0 }), bars: Object.freeze([0.45, 0.85]), radius: 0.045, sides: 4, color: 0x8a7660, roughness: 0.85 }),
   }),
   runs: Object.freeze([
     Object.freeze({ kind: "woodRail", side: 1, offset: 4.15, line: line([28.4, 106.0], [5.1, 123.3]) }),
-    Object.freeze({ kind: "woodRail", side: 1, offset: 4.15, line: XINXING_WEST }),
+    ...XINXING_WEST.map((part) => Object.freeze({ kind: "woodRail", side: 1, offset: 4.15, line: part })),
     Object.freeze({ kind: "planter", side: 1, offset: 3.2, line: PLANTER_LINE }),
     Object.freeze({ kind: "planter", side: 1, offset: 3.2, line: PLANTER_NORTH }),
     Object.freeze({ kind: "woodRail", side: 1, offset: 4.4, line: PLANTER_LINE }),

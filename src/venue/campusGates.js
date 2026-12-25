@@ -20,6 +20,7 @@ import { framePieces, kioskPieces, mirrorPieces } from "./gateBits.js";
 import { bollardSpots, canopyColumns, sitesOf } from "./campusGatePlan.js";
 import { metricPlane } from "./chainLink.js";
 import { apronMaterial, createGateMaterials } from "./campusGateLooks.js";
+import { wenhuaPines } from "./wenhuaPines.js";
 import { GROUND_LOW_SKIP, GROUND_SHADELESS, GROUND_VIEW, SIGN_LETTERS } from "./campusGroundsConfig.js";
 import { siteHedgeMeshes } from "./campusGroundsHedges.js";
 import { boxJunctionPieces } from "./boxJunction.js";
@@ -303,7 +304,7 @@ export function buildCampusGates(venueId, textures, plants) {
   const notices = sites.some((site) => site.boards.some((spot) => spot.notice));
   const materials = createGateMaterials(textures, notices, sites.some((site) => site.westGates.length > 0));
   const placed = sites.map((site) => distant(site, materials, textures, plants));
-  group.add(...placed);
+  group.add(...placed, ...wenhuaPines(venueId, plants));
   group.userData.dress = placed.flatMap((lod) => lod.userData.dress);
   return group;
 }

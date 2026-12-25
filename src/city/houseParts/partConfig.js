@@ -10,6 +10,7 @@ export const PARTS = Object.freeze({
   anisotropy: 8,
   reach: Object.freeze({ high: Object.freeze([20, 48, 130]), max: Object.freeze([40, 90, 200]) }),
   room: 48,
+  crumbs: Object.freeze({ most: 1800, total: 11000 }),
   step: 2,
   relief: 1,
 });

@@ -55,9 +55,9 @@ const LAWN_INNER_TREES = Object.freeze([
   tree(-170, 66, "round", 1.6),
 ]);
 
-const SCIENCE_CYPRESS = Object.freeze({ squash: 0.62, dim: 0.5 });
+const SCIENCE_UPRIGHT = Object.freeze({ squash: 0.46, dim: 0.62, share: 0.56 });
 const SCIENCE_TREES = Object.freeze([
-  ...[[-176, 14, 2.5], [-171.5, 14.4, 2.75], [-167.3, 13.8, 3.2], [-160.8, 14.6, 2.75], [-156.1, 14.2, 3.0], [-151, 14.6, 3.15], [-146.6, 14.2, 3.05], [-137.6, 14, 2.75]].map(([x, z, scale]) => Object.freeze({ ...tree(x, z, "juniper", scale), ...SCIENCE_CYPRESS })),
+  ...[[-176, 14, 2.5], [-171.5, 14.4, 2.75], [-167.3, 13.8, 3.2], [-160.8, 14.6, 2.75], [-156.1, 14.2, 3.0], [-151, 14.6, 3.15], [-146.6, 14.2, 3.05], [-137.6, 14, 2.75]].map(([x, z, scale]) => Object.freeze({ ...tree(x, z, "canopy", scale * SCIENCE_UPRIGHT.share), squash: SCIENCE_UPRIGHT.squash, dim: SCIENCE_UPRIGHT.dim })),
   tree(-142.2, 23.9, "araucaria", 1.1),
   ...[[-163.3, -39.6, 0.8], [-139.4, -38.2, 0.85], [-134.5, -39.2, 0.75]].map(([x, z, scale]) => tree(x, z, "araucaria", scale)),
 ]);
@@ -66,7 +66,7 @@ const PHOTO_TREES = Object.freeze([
   tree(57.5, 215.5, "banyan", 0.8),
   ...TWIN_GROUNDS.trees,
   ...SCIENCE_TREES,
-  ...[-228, -221, -214].map((x) => young(x, -70.5, 0.8)),
+  ...[-70.4, -65.9, -61.4].map((z) => Object.freeze({ ...young(-212.9, z, 1.2), kit: "staked", squash: 0.6 })),
   ...recHallTrees(),
   ...civilTrees().map(pitted),
 ]);

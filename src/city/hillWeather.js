@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { STONE_CELL_PARS, stoneCellsGlsl } from "./stoneCells.js";
 
 const f = (value) => value.toFixed(4);
 export const v3 = (hex) => `vec3(${new THREE.Color(hex).toArray().map(f).join(", ")})`;
@@ -37,6 +38,8 @@ export function grimeGlsl(spec, { along, up, fromTop, target, height = up }) {
 export const bumpGlsl = (spec) => `
 normal = hwBump(-vViewPosition, normal, hwRelief * ${f(spec.depth)} * (1.0 - smoothstep(${f(spec.fade[0])}, ${f(spec.fade[1])}, length(vViewPosition))), faceDirection);`;
 
+const surfaceStones = ({ stones }) => (stones ? stoneCellsGlsl(stones, { spot: "mix(vec2(dot(vHwPos.xz, normalize(vec2(-vHwNormal.z, vHwNormal.x) + 0.0001)), vHwPos.y), vHwPos.xz, step(0.7, an.y))", target: "hwTone", relief: "hwRelief" }) : "");
+
 const SURFACE_VERTEX = "vec4 hwWorld = modelMatrix * vec4(transformed, 1.0);\nvHwPos = hwWorld.xyz;\nvHwNormal = normalize(mat3(modelMatrix) * objectNormal);";
 const UPRIGHT = Object.freeze({ attribute: "hwUp", vertexHead: "attribute float hwUp;\nvarying float vHwUp;", vertex: "vHwUp = hwUp;", fragmentHead: "varying float vHwUp;" });
 
@@ -57,7 +60,7 @@ function surfaceBody(spec) {
   vec3 grainTex = texture2D(hwGrain, ${sideUv(spec, "vHwPos.zy")} / ${f(grain.tile)}).rgb * tri.x + texture2D(hwGrain, vHwPos.xz / ${f(grain.tile)}).rgb * tri.y + texture2D(hwGrain, ${sideUv(spec, "vHwPos.xy")} / ${f(grain.tile)}).rgb * tri.z;
   float grainLuma = hwLuma(grainTex) / ${f(grain.mean)};
   vec3 hwTone = diffuseColor.rgb * mix(1.0, grainLuma, ${f(grain.depth)});
-  hwRelief = grainLuma * ${f(grain.relief)};
+  hwRelief = grainLuma * ${f(grain.relief)};${surfaceStones(spec)}
   float hwAlong = vHwPos.x * (1.0 - an.x) + vHwPos.z * an.x;
   ${grimeGlsl(spec.weather, { along: "hwAlong", up: f(spec.zoneless), height: "vHwPos.y", fromTop: f(spec.zoneless), target: "hwTone" })}
   hwTone = mix(hwTone, ${v3(spec.weather.moss.color)}, smoothstep(0.6, 0.85, hwNoise(vHwPos.xz * 1.7)) * smoothstep(0.7, 0.95, an.y) * ${f(spec.topMoss)});
@@ -72,7 +75,7 @@ export function withSurfaceGrime(material, spec, grainMap) {
     const up = spec.grain.upright ? UPRIGHT : { vertexHead: "", vertex: "", fragmentHead: "" };
     shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vHwPos;\nvarying vec3 vHwNormal;\n${up.vertexHead}`).replace("#include <begin_vertex>", `#include <begin_vertex>\n${SURFACE_VERTEX}\n${up.vertex}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vHwPos;\nvarying vec3 vHwNormal;\n${up.fragmentHead}\nuniform sampler2D hwGrain;\n${WEATHER_PARS}`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vHwPos;\nvarying vec3 vHwNormal;\n${up.fragmentHead}\nuniform sampler2D hwGrain;\n${WEATHER_PARS}${spec.stones ? STONE_CELL_PARS : ""}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${surfaceBody(spec)}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${bumpGlsl(spec.bump)}`);
   };

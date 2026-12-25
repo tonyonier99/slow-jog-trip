@@ -27,28 +27,31 @@ function innerTiles() {
 }
 
 function guardWindow() {
-  const { z, y, frame, sill, out } = M.guard;
-  const face = HALF - M.sides.wall;
+  const { x, y, thick, cap, frame, leaf, booth } = M.guard;
+  const z = [M.shutter.z - thick / 2, M.shutter.z + thick / 2];
   const [low, high] = y.map((value) => INNER_TOP + value);
-  const mid = (z[0] + z[1]) / 2;
+  const pane = [z[0] + frame, z[0] + frame * 2];
   return [
-    slab(L.hole, [face - out / 2, face], [low, high], z),
-    ...[z[0], mid, z[1]].map((at) => slab(L.white, [face - out, face], [low, high], [at - frame / 2, at + frame / 2])),
-    slab(L.white, [face - out, face], [high, high + frame], [z[0] - frame / 2, z[1] + frame / 2]),
-    slab(L.concrete, [face - sill, face], [low - frame, low], [z[0] - frame, z[1] + frame]),
+    slab(L.brick, x, [INNER_TOP, low - cap], z),
+    slab(L.brick, x, [low - cap, low], [z[0] - cap / 2, z[1] + cap / 2]),
+    slab(L.soffit, x, [high, M.bridge.low], z),
+    ...leaf.map((at) => slab(L.white, [at - frame / 2, at + frame / 2], [low, high], pane)),
+    ...[low, high - frame].map((at) => slab(L.white, leaf, [at, at + frame], pane)),
+    slab(L.dark, booth, [low, high], [z[0] - thick, z[0]]),
   ];
 }
 
 function shutter() {
-  const { box: [deep, tall], guide, skirt, column } = M.shutter;
-  const door = M.walls.door;
+  const { box: [deep, tall], guide, skirt, column, columns } = M.shutter;
+  const [from, to] = M.walls.door;
+  const [mid, door] = [(from + to) / 2, to - from];
   const top = M.bridge.low - tall;
   const z = M.shutter.z - deep / 2;
   return [
-    box(L.soffit, [door + guide * 2, tall, deep], [0, top, z]),
-    box(L.soffit, [door, skirt, guide], [0, top - skirt, z]),
-    ...[-1, 1].map((side) => box(L.white, [guide, top, guide], [side * (door / 2 + guide / 2), 0, M.shutter.z])),
-    ...[-1, 1].map((side) => box(L.concrete, [column, M.bridge.low, column], [side * (HALF - column / 2), 0, M.shutter.z])),
+    box(L.soffit, [door + guide * 2, tall, deep], [mid, top, z]),
+    box(L.soffit, [door, skirt, guide], [mid, top - skirt, z]),
+    ...[from - guide / 2, to + guide / 2].map((x) => box(L.white, [guide, top, guide], [x, 0, M.shutter.z])),
+    ...columns.map((x) => box(L.concrete, [column, M.bridge.low, column], [x, 0, M.shutter.z])),
   ];
 }
 

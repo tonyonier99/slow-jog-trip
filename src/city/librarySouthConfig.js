@@ -21,5 +21,5 @@ export const LIB_SOUTH = f({
   ),
   bar: 0.08,
   tower: f({ span: pair(6.1, 9.95), y: pair(0.25, 14.4), reach: 0.25, cols: 4, rows: 14 }),
-  colors: f({ concrete: 0x8f867b, base: 0x7d7166, slope: 0x8fa39d, bar: 0x8b9190, recess: 0x26292a, brow: 0x9aa0a0, low: 0x2e383d, high: 0x55666f, tower: 0x34393d }),
+  colors: f({ concrete: 0x8f867b, base: 0x7d7166, slope: 0x8fa39d, bar: 0x8b9190, recess: 0x26292a, brow: 0x9aa0a0, low: 0x232b2e, high: 0x55666f, tower: 0x34393d }),
 });

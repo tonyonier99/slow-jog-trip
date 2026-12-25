@@ -11,7 +11,9 @@ export const SHRINE_ZONE = Object.freeze({ name: "shrineEdge", ring: ring([-79, 
 
 const tree = (x, z, kit, scale, yaw = 0) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, yaw });
 export const SHRINE_TREES = Object.freeze([
-  Object.freeze({ ...tree(-83, 74.2, "hill_pine", 1.05, 0.4), dim: 0.6, squash: 0.82 }),
+  Object.freeze({ ...tree(-84.4, 72.3, "spread", 1.2, 0.4), dim: 0.4, squash: 1.2 }),
+  Object.freeze({ ...tree(-87.4, 75.5, "spread", 0.55, 2.0), dim: 0.6 }),
+  tree(-90.6, 79.6, "tall", 0.5, 4.1),
   tree(-86.6, 76.2, "tall", 0.42, 1.1),
   Object.freeze({ ...tree(-72.4, 63.6, "canopy", 1.45, 2.0), dim: 0.45 }),
   tree(-68.6, 66.4, "round", 1.35, 0.6),
@@ -56,9 +58,11 @@ export const SHRINE_LEAF_WALLS = Object.freeze([
   wall(ring([83.77, 75.15], [85.91, 78.88]), "vineMound", 5.6, 1.4, LAND_EAST),
   wall(ring([75.22, 81.26], [75.83, 79.54], [77.94, 77.91], [80.0, 77.15]), "vineThatch", 1.9, 0.9, ROAD_NORTH, 4.9),
   wall(ring([-53.5, 168.4], [-59.2, 169.4]), "riverEdge", 3.6, 1.6, SOUTH_SIDE),
-  wall(ring([-59.2, 169.4], [-73.03, 161.44], [-83.5, 147.97], [-94.47, 132.37], [-124.2, 97.4]), "riverEdge", 3.6, 1.6, RIVER_SIDE),
-  wall(ring([-61.5, 172.2], [-74.8, 163.34], [-85.6, 149.5], [-96.6, 133.86], [-126.2, 98.8]), "riverDeep", 9.0, 3.0, RIVER_SIDE),
-  wall(ring([-61.33, 155.45], [-65.12, 153.44], [-74.43, 141.31], [-85.27, 125.9]), "laneHedge", 0.6, 0.9, BANK_SIDE, 0.4),
+  wall(ring([-59.2, 169.4], [-69.5, 163.8]), "riverEdge", 3.6, 1.6, RIVER_SIDE),
+  wall(ring([-78.4, 159.4], [-84.8, 149.2], [-94.47, 132.37], [-124.2, 97.4]), "riverEdge", 3.6, 1.6, RIVER_SIDE),
+  wall(ring([-61.5, 172.2], [-70.5, 167.0]), "riverDeep", 9.0, 3.0, RIVER_SIDE),
+  wall(ring([-79.5, 159.5], [-87.5, 148.5], [-96.6, 133.86], [-126.2, 98.8]), "riverDeep", 9.0, 3.0, RIVER_SIDE),
+  wall(ring([-61.33, 155.45], [-65.12, 153.44], [-74.43, 141.31], [-85.27, 125.9]), "bankHedge", 0.6, 0.9, BANK_SIDE, 0.4),
 ]);
 
 export const SHRINE_STEP_PATH = Object.freeze({ class: "path", name: "忠烈祠側階", steps: true, width: 1.6, line: ring([-79.4, 52.4], [-71.9, 46.5], [-64.0, 40.7]) });
@@ -79,6 +83,7 @@ export const SHRINE_ROWS = Object.freeze([
 ]);
 
 export const SHRINE_SHADE = Object.freeze([
+  Object.freeze({ dim: 0.92, ring: ring([-58, 163], [-89.4, 128.8], [-82, 122], [-68, 137], [-60, 141], [-52, 152]) }),
   Object.freeze({ dim: 0.62, ring: ring([-78, 38], [-30, 38], [-30, 142], [-64, 142], [-55, 107], [-63.8, 95], [-61.4, 83.5], [-65, 74.6], [-76.4, 67.4]) }),
   Object.freeze({ dim: 0.55, ring: ring([-140, 70], [-118, 78], [-104, 84.5], [-94.4, 83], [-62, 140], [-62, 156], [-100, 140]) }),
   Object.freeze({ dim: 0.7, ring: ring([-88, 75.4], [-85.5, 75.4], [-79, 90], [-74, 103], [-84, 92]) }),

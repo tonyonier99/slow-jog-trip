@@ -1,10 +1,11 @@
 import { WALL_ART } from "./meilunshanArt.js";
 import { QUALITY } from "../quality.js";
-import { sunShadeFor } from "./sunShadeConfig.js";
-
-export const HILL_SUN = sunShadeFor("meilunshan");
 
 const pair = (a, b) => Object.freeze([a, b]);
+
+const stones = (values) => Object.freeze({ ...values, size: Object.freeze(values.size), seam: Object.freeze(values.seam), dark: Object.freeze(values.dark), light: Object.freeze(values.light), warm: Object.freeze(values.warm), mortar: Object.freeze(values.mortar), mean: Object.freeze(values.mean) });
+const YARD_STONES = stones({ size: [0.24, 0.17], warp: 0.9, seam: [0.04, 0.3], bury: 0.36, skew: 1.7, dark: [0.17, 0.165, 0.155], light: [0.5, 0.49, 0.46], warm: [1.1, 1.0, 0.88], mortar: [0.215, 0.21, 0.2], mean: [0.25, 0.24, 0.22], round: 0.7, relief: 0, grain: 0.35, grainMean: 0.3 });
+const SLAB_STONES = stones({ size: [0.4, 0.11], warp: 0.7, seam: [0.02, 0.16], bury: 0.05, skew: 1.2, dark: [0.62, 0.61, 0.59], light: [1.45, 1.42, 1.35], warm: [1.12, 1.0, 0.85], mortar: [0.34, 0.32, 0.29], mean: [0.85, 0.82, 0.76], round: 0.5, relief: 0 });
 
 export const WALL_WEATHER = Object.freeze({
   streak: Object.freeze({ columns: 1.6, stretch: 0.18, from: 0.45, to: 0.8, reach: 1.4, patch: 0.3, depth: 0.9, color: 0x66625a }),
@@ -27,7 +28,7 @@ export const WALL_SKIN = Object.freeze({
   rubble: Object.freeze({ tile: 3.4, tint: 0x857d70, gain: 1.75, calm: Object.freeze({ size: 0.05, from: 0.25, to: 0.9, share: 0.6, wide: 2.6, bump: 0.08 }), growth: Object.freeze({ scale: 0.32, top: 0.45, from: 0.68, edge: 0.3, leaf: 2.4, leafGain: 1.5, relief: 0.25, dark: 0x27321b, light: 0x56683a }) }),
   masonry: Object.freeze({
     texture: "cobblestone_floor_08", course: 0.42, tilt: 0.9, wander: 2.6, sizes: pair(1.5, 2.1), seam: 0.01, mortar: 0x4a4843,
-    tint: 0x9a958a, gain: 1.05, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.0,
+    tint: 0x9a958a, gain: 1.05, patch: pair(0.82, 1.08), patchScale: 1.7, relief: 0.0, stones: YARD_STONES,
     weep: Object.freeze({ every: 2.2, at: 0.38, radius: 0.045, color: 0x1b1a18, reach: 0.45, stain: 0.35 }),
     weeds: Object.freeze({ scale: 1.6, from: 0.35, edge: 0.12, reach: 0.9, dark: 0x2f3a20, light: 0x5d6b3a }),
   }),
@@ -119,7 +120,7 @@ export const PROP_SKINS = Object.freeze({
   concrete: Object.freeze({ ...SURFACE_GRIME, roughness: 0.85, metalness: 0 }),
   wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.8, mean: 0.29, depth: 0.4, relief: 0.2, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45), bump: Object.freeze({ depth: 0.07, fade: pair(1.5, 3) }) }),
   stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.35, relief: 0.3 }, { roughness: 0.78, metalness: 0, topMoss: 0.45, bump: Object.freeze({ depth: 0.2, fade: pair(1.5, 3) }) }),
-  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 3.2, mean: 0.19, depth: 0.9, relief: 0.6 }, { roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
+  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 3.2, mean: 0.19, depth: 0.3, relief: 0.15 }, { stones: SLAB_STONES, roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
   parapet: skin("props-parapet", RAIL_GRIME, { roughness: 0.88, metalness: 0, topMoss: 0.4, weather: calmer(0.45), bump: Object.freeze({ depth: 0.15, fade: pair(3, 9) }) }),
   roof: skin("props-roof", { texture: "painted_metal_004", tile: 2.4, mean: 0.45, depth: 0.1, relief: 0 }, { roughness: 0.6, metalness: 0.2, topMoss: 0.2, weather: calmer(0.3), bump: Object.freeze({ depth: 0, fade: pair(1.5, 3) }) }),
   metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3), bump: Object.freeze({ depth: 0.1, fade: pair(1.5, 3) }) }),

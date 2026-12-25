@@ -24,7 +24,7 @@ function plantAt(spec, { x, z, key }, row) {
   if (hash(key, 4) > kind.keep[row.layer]) return [];
   const layer = pick(kind.layers[row.layer], hash(key, 5));
   const lean = (salt) => (hash(key, salt) - 0.5) * 2 * spec.tilt;
-  return [{ x, z, y: -spec.sink, layer, scale: spec.spans[layer] * between(row.scale, hash(key, 6)), squash: between(spec.squash, hash(key, 7)), yaw: hash(key, 8) * FULL_TURN, pitch: lean(9), roll: lean(10), tint: pick(spec.tints, hash(key, 11)) }];
+  return [{ x, z, y: -spec.sink, layer, scale: spec.spans[layer] * between(row.scale, hash(key, 6)), squash: between(spec.squash, hash(key, 7)), yaw: hash(key, 8) * FULL_TURN, pitch: lean(9), roll: lean(10), tint: pick(kind.tints ?? spec.tints, hash(key, 11)) }];
 }
 
 export function thicketSpots(spec, rowPoints, grovePoints) {
