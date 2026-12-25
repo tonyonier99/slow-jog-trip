@@ -8,8 +8,8 @@ import { ROAD_WALL } from "./roadWallConfig.js";
 import { letteringKey } from "./venueMaterials.js";
 import { ROAD_TEXT, ROAD_TEXT_LOOK } from "./streetPaintConfig.js";
 import { islandKerbPieces, lampFootPieces } from "./minquanMedian.js";
-import { dormShedPieces, yardStepPieces } from "./minquanFar.js";
-import { standEndPieces } from "./standEnd.js";
+import { dormRailPieces } from "./dormHouse.js";
+import { yardStepPieces } from "./minquanFar.js";
 import { QUALITY } from "../quality.js";
 import { yardWallPieces } from "./yardWalls.js";
 import { insideRing, pointsAlong } from "../city/planMath.js";
@@ -19,7 +19,7 @@ const GROUND_TILT = -Math.PI / 2;
 function roadTextPieces(venueId) {
   if (QUALITY.id === "low") return [];
   const { size, aspect, ink, lift } = ROAD_TEXT_LOOK;
-  return (ROAD_TEXT[venueId] ?? []).map(({ text, at: [x, z], yaw, size: own, pen }) => plate(letteringKey({ text, ground: null, ink, aspect, upright: true, matte: true, ...pen }), own ?? size, [x, lift, z], yaw, GROUND_TILT));
+  return (ROAD_TEXT[venueId] ?? []).map(({ text, at: [x, z], yaw, size: own, pen, raised }) => plate(letteringKey({ text, ground: null, ink, aspect, upright: true, matte: true, ...pen }), own ?? size, [x, raised ?? lift, z], yaw, GROUND_TILT));
 }
 
 const yawOf = ([ax, az], [bx, bz]) => Math.atan2(-(bz - az), bx - ax);
@@ -123,7 +123,7 @@ export function edgePieces(edge, venueId) {
     ...(edge.palisade ? palisadeFrame(edge.palisade) : []),
     ...edge.stoneWalls.flatMap(stoneWallPieces),
     ...edge.yardWalls.flatMap(yardWallPieces),
-    ...(edge.walk ? [...gappedKerb(edge.walk.kerb, edge.kerbGaps), ...islandKerbPieces(edge.walk.medianKerbs, edge.walk.medianStone), ...lampFootPieces(edge.walk.lampFoot), ...standEndPieces(), ...yardStepPieces(), ...dormShedPieces(), ...edge.walk.verges.flatMap(vergePieces)] : []),
+    ...(edge.walk ? [...gappedKerb(edge.walk.kerb, edge.kerbGaps), ...islandKerbPieces(edge.walk.medianKerbs, edge.walk.medianStone), ...lampFootPieces(edge.walk.lampFoot), ...yardStepPieces(), ...dormRailPieces(), ...edge.walk.verges.flatMap(vergePieces)] : []),
     ...edge.sideWalks.flatMap((side) => [...kerbPieces(side.kerb), ...gratePieces(side.grates)]),
     ...(edge.stand ? standBackPieces(edge.stand, roofUnder).map((item) => posed(item, { yaw: edge.stand.yaw, at: [edge.stand.x, 0, edge.stand.z] })) : []),
   ];

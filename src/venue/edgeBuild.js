@@ -87,7 +87,7 @@ function roadsideMesh({ bikePaths: paths, drives }, textures) {
   Object.assign(asphalt, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const tile = asphalt.userData.tile;
   const bike = paths.length > 0 ? [painted(paths.reduce((flat, line) => flat.path(line, EDGE_BIKE().width, EDGE_BIKE().lift), createFlat(tile)).mesh(asphalt).geometry, EDGE_BIKE().tint)] : [];
-  const aprons = drives.length > 0 ? [painted(drives.reduce((flat, { ring, lift = WALK.driveLift }) => flat.quad(ring, lift), createFlat(tile)).mesh(asphalt).geometry, GROUND_WEAR.asphaltTint)] : [];
+  const aprons = drives.map(({ ring, lift = WALK.driveLift, tint = GROUND_WEAR.asphaltTint }) => painted(createFlat(tile).quad(ring, lift).mesh(asphalt).geometry, tint));
   const mesh = new THREE.Mesh(mergeGeometries([...bike, ...aprons]), asphalt);
   mesh.receiveShadow = true;
   return mesh;

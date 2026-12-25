@@ -2,7 +2,6 @@ const f = Object.freeze;
 const COURTYARD = f([158, -254]);
 const INNER_SOUTH = f([210, -256]);
 const INNER_NORTH = f([184, -224]);
-const LAWN_SIDE = f([100, -195]);
 const OLD_BALCONY = 0.25;
 
 export const SCHOOL_FACADES = f({
@@ -27,8 +26,7 @@ export const SCHOOL_FACADES = f({
     }),
     corridors: f([
       f({ name: "信義樓", from: f([179.8, -315.9]), to: f([223.3, -280.4]), toward: COURTYARD, levels: 4 }),
-      f({ name: "和平樓", from: f([223.3, -280.4]), to: f([255.6, -255.2]), toward: COURTYARD, levels: 3 }),
-      f({ name: "綜合大樓", from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, levels: 5 }),
+      f({ name: "和平樓", from: f([223.3, -280.4]), to: f([242, -265.9]), toward: COURTYARD, levels: 3 }),
       f({ name: "忠孝樓", from: f([210.0, -282.5]), to: f([186.0, -253.3]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
       f({ name: "忠孝樓", from: f([179.1, -258.7]), to: f([166.7, -244.5]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
       f({ name: "忠孝樓", from: f([173.7, -238.6]), to: f([164.6, -227.7]), toward: COURTYARD, levels: 2, parapet: OLD_BALCONY }),
@@ -36,31 +34,22 @@ export const SCHOOL_FACADES = f({
       f({ name: "仁愛樓北段", from: f([200.2, -227.0]), to: f([182.4, -205.5]), toward: INNER_NORTH, levels: 4 }),
     ]),
     roofRails: f([
-      f({ ring: f([f([223.3, -280.4]), f([266, -247.1]), f([273.4, -255.2]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04, open: f([3]) }),
+      f({ ring: f([f([223.3, -280.4]), f([242, -265.9]), f([248.95, -273.36]), f([229.6, -287.9])]), levels: 3, height: 1.1, every: 1.5, post: 0.04, open: f([3]) }),
       f({ ring: f([f([185.1, -322.8]), f([179.8, -315.9]), f([223.3, -280.4]), f([229.6, -287.9])]), levels: 4, height: 1.1, every: 1.5, post: 0.04, open: f([0, 3]) }),
     ]),
     tank: f({ radius: 1.05, height: 2.3, stand: 0.8, legs: 0.1, sides: 14 }),
-    tanks: f([f({ at: f([190.6, -313.2]), levels: 4 }), f({ at: f([193.0, -311.2]), levels: 4 }), f({ at: f([269.2, -251.3]), levels: 3 }), f({ at: f([110.5, -219.0]), levels: 5 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
+    tanks: f([f({ at: f([190.6, -313.2]), levels: 4 }), f({ at: f([193.0, -311.2]), levels: 4 }), f({ at: f([119.8, -123.1]), levels: 4 })]),
     stairHouses: f([
       f({ at: f([219.5, -289.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.886, levels: 4 }),
       f({ at: f([236.0, -273.0]), size: f([4.2, 3.0, 5.0]), yaw: -0.912, levels: 3 }),
-      f({ at: f([127.0, -208.0]), size: f([4.0, 3.0, 4.5]), yaw: -0.6, levels: 5 }),
     ]),
-    penthouses: f([f({ at: f([120.3, -214.85]), size: f([12, 3.4, 9]), yaw: -0.607, levels: 5, paint: "pinkWall", coping: f({ material: "porchBrown", out: 0.25, thick: 0.3 }), windows: f({ material: "hexGlass", size: 0.6, every: 1.8, lift: 1.6, proud: 0.04 }) })]),
+    penthouses: f([]),
     names: f([
       f({ text: "信義樓", corridor: 0, share: 0.5, size: f([3.0, 0.7]) }),
       f({ text: "和平樓", corridor: 1, share: 0.5, size: f([3.0, 0.7]) }),
-      f({ text: "綜合大樓", shown: "樓大合綜", corridor: 2, share: 0.5, size: f([3.6, 0.65]), porch: 0, arc: f({ size: f([0.72, 0.72]), gap: 0.03, from: 0.14, to: 0.86 }) }),
+      f({ text: "綜合大樓", shown: "樓大合綜", size: f([3.6, 0.65]), porch: 0, arc: f({ size: f([0.85, 0.85]), gap: 0.03, from: 0.14, to: 0.86 }) }),
     ]),
-    porches: f([f({ corridor: 2, share: 0.5, width: 8.0, reach: 4.2, bulge: 1.3, low: 3.0, thick: 0.95, column: 0.36, columnSpread: 2.8, inset: 0.9, sides: 20, paint: "porchBrown", columnPaint: "tileColumn" })]),
-    bows: f([
-      f({ from: f([117.8, -227.9]), to: f([134.8, -216.2]), toward: COURTYARD, span: f([6.1, 14.5]), near: 2.4, bulge: 0.9, floors: f([1, 2, 3, 4]), slab: 0.22, parapet: f({ height: 1.0, material: "tile" }), material: "white" }),
-      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, span: f([3.6, 15.4]), near: 0, bulge: 1.6, floors: f([2, 3]), slab: 0.25, parapet: f({ height: 1.05, material: "pinkWall" }), glass: f({ material: "glass", inset: 0.25 }), material: "white", cap: f({ out: 0.3, thick: 0.35 }) }),
-    ]),
-    towers: f([
-      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 2.0, out: 0.32, radius: 0.36, height: 19.4, sides: 12, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
-      f({ from: f([106.2, -214.0]), to: f([122.4, -201.3]), toward: LAWN_SIDE, at: 17.0, out: 0.32, radius: 0.36, height: 19.4, sides: 12, rings: f({ material: "sash", out: 0.03, height: 0.15 }) }),
-    ]),
+    porches: f([f({ seat: f({ from: f([130.21, -225.59]), to: f([146.87, -212.8]), toward: COURTYARD }), near: 0, share: 0.5, width: 8.6, reach: 5, bulge: 1.0, low: 4, thick: 1.4, column: 0.4, columnSpread: 3.2, inset: 0.9, sides: 20, paint: "porchBrown", columnPaint: "tileColumn" })]),
     letters: f({ ink: 0xc09a4e, roughness: 0.4, metalness: 0.45, lift: 0.05, gap: 0.02 }),
   }),
 });

@@ -173,7 +173,7 @@ export const SIGN_LETTERS = Object.freeze({
   civilName: letters({ text: "土木水利館", upright: true, rtl: false, size: Object.freeze([0.72, 3.7]), lift: CIVIL_HALL.name.lift, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   langName: letters({ text: "語文大樓", upright: false, rtl: false, size: Object.freeze([2.2, 0.46]), lift: 3.62, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
   engName: letters({ text: "工學館", upright: false, rtl: false, size: Object.freeze([3.0, 0.62]), lift: 4.87, across: 0, gap: 0.03, ink: NAME_INK, metalness: NAME_METAL, stroke: NAME_STROKE }),
-  libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([0.75, 3.6]), lift: 6.9, across: 0, gap: 0.015, ink: 0xc09a4e }),
+  libraryName: letters({ text: "圖資大樓", upright: true, rtl: false, size: Object.freeze([1.3, 5.2]), lift: 8.3, across: 0, gap: 0.015, ink: 0xc09a4e }),
   northName: letters(NORTH_LETTERS.northName),
   northRoad: letters(NORTH_LETTERS.northRoad),
   northInno: letters(NORTH_LETTERS.northInno),
@@ -352,7 +352,7 @@ export const GATE_EXTRAS = Object.freeze({
   meilun: Object.freeze({
     gate: Object.freeze({
       view: 170,
-      plates: list({ key: "hualienName", at: at(109.203, -263.228), yaw: -0.6634 }, { key: "hualienName", at: at(109.504, -263.615), yaw: 2.4782 }, { key: "libraryName", at: at(113.83, -269.82), yaw: -2.233 }),
+      plates: list({ key: "hualienName", at: at(111.903, -262.188), yaw: -0.6634 }, { key: "hualienName", at: at(112.204, -262.575), yaw: 2.4782 }, { key: "libraryName", at: at(122.31, -267.35), yaw: -0.6668 }),
     }),
   }),
 });

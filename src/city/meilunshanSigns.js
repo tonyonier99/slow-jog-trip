@@ -28,7 +28,7 @@ const HORSE = Object.freeze({
 
 export const C28_WALL = Object.freeze([point(88.1, 72.4), point(98.5, 84.8)]);
 
-const INK = Object.freeze({ black: 0x1d1d1d, red: 0xc8202a, white: 0xf4f2ec, navy: 0x203a6e });
+const INK = Object.freeze({ black: 0x1d1d1d, red: 0xc8202a, white: 0xcfcdc7, navy: 0x203a6e });
 
 export const SIGN_FACES = Object.freeze({
   rowPixels: 256,
@@ -45,17 +45,18 @@ export const SIGN_FACES = Object.freeze({
 });
 
 export const HILL_SIGNS = list(
-  { id: "accident", at: point(100.2, 57.2), facing: point(0.8, 0.6), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
-  { id: "slowWalk", at: point(88.5, 55.5), facing: point(0.95, 0.3), size: point(0.8, 0.9), bottom: 1.2, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
-  { id: "slowWalkCurve", at: point(76.3, 60.2), facing: point(-0.12, -0.99), size: point(1.5, 1.0), bottom: 0.9, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
-  { id: "slow", at: point(82, 46.4), facing: point(0.99, 0.12), size: point(0.6, 0.6), bottom: 1.6, posts: 1, round: true, ground: INK.white, frame: INK.red, rows: Object.freeze([text("慢", INK.black)]) },
-  { id: "signalAhead", at: point(58.3, 89.6), facing: point(-0.835, 0.551), size: point(0.5, 1.6), bottom: 1.9, posts: 1, postHeight: 5.4, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口號誌", INK.black)]) },
-  { id: "notice", at: point(-11.6, 30), facing: point(-0.6, 0.8), size: point(2.0, 1.3), bottom: 0.7, posts: 2, ground: 0x2f7d55, frame: INK.white, panel: Object.freeze({ color: INK.white, from: 0.42 }) },
-  { id: "banner", at: point(-10.4, 32.6), facing: point(-0.6, 0.8), size: point(0.62, 1.7), bottom: 0.35, posts: 1, ground: INK.white, frame: 0x2a62b8, panel: Object.freeze({ color: 0x2a62b8, from: 0.78 }) },
-  { id: "islandBoard", at: point(-12.8, 53.4), facing: point(-0.63, -0.77), size: point(1.6, 1.15), bottom: 0.75, posts: 2, ground: INK.white, frame: 0xd2d3cf },
+  { id: "accident", at: point(95.7, 56.5), facing: point(0.8, 0.6), size: point(0.5, 1.6), bottom: 1.0, posts: 1, ground: 0xf0b02c, frame: INK.red, columns: Object.freeze([text("易肇事路段", INK.black), text("請減速慢行", INK.red)]) },
+  { id: "slowWalk", at: point(89.8, 53.1), facing: point(0.485, -0.875), size: point(1.5, 1.0), bottom: 1.05, posts: 2, ground: INK.white, frame: INK.red, rows: Object.freeze([text("車輛慢行", INK.red), text("注意行人", INK.red)]) },
+  { id: "slow", at: point(90, 43.6), facing: point(0.99, 0.12), size: point(0.6, 0.6), bottom: 1.6, posts: 1, round: true, ground: INK.white, frame: INK.red, rows: Object.freeze([text("慢", INK.black)]) },
+  { id: "slowAhead", at: point(60.6, 87.7), facing: point(-0.835, 0.551), size: point(0.55, 1.05), bottom: 1.5, posts: 1, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口", INK.black), text("減速慢行", INK.black)]) },
+  { id: "signalAhead", at: point(53.9, 93.0), facing: point(-0.835, 0.551), size: point(0.5, 1.6), bottom: 1.9, posts: 1, postHeight: 5.4, ground: 0xf2c230, frame: INK.black, columns: Object.freeze([text("前方路口號誌", INK.black)]) },
+  { id: "notice", at: point(-9.4, 20.4), facing: point(-0.6, 0.8), size: point(2.0, 1.3), bottom: 0.7, posts: 2, ground: 0x2f7d55, frame: INK.white, panel: Object.freeze({ color: INK.white, from: 0.42 }) },
+  { id: "banner", at: point(-6.6, 20), facing: point(-0.6, 0.8), size: point(0.62, 1.7), bottom: 0.35, posts: 1, ground: INK.white, frame: 0x2a62b8, panel: Object.freeze({ color: 0x2a62b8, from: 0.78 }) },
+  { id: "islandBoard", at: point(-11.2, 55.2), facing: point(-0.63, -0.77), size: point(1.6, 1.15), bottom: 0.75, posts: 2, ground: INK.white, frame: 0xd2d3cf },
+  { id: "parkTrail", at: point(74.28, 79.36), facing: point(-0.83, 0.55), size: point(0.42, 1.7), bottom: 0.6, posts: 1, ground: 0x5b3436, frame: INK.white, columns: Object.freeze([text("美崙山公園", INK.white)]) },
+  { id: "islandGuide", at: point(-11.2, 46), facing: point(-0.97, 0.24), size: point(1.5, 0.85), bottom: 0.75, posts: 2, ground: 0x2f7d55, frame: 0x2f7d55 },
   { id: "billboard", at: point(-12.4, 145), facing: point(-0.85, 0.53), size: point(6, 2.8), bottom: 1.6, posts: 2, ground: 0xf3d64a, frame: 0x2a62b8, rows: Object.freeze([text("土地買賣 用心守護", INK.navy, 0.9), text("建地・農地・廠房", INK.red, 0.9), text("專人服務 歡迎洽詢", INK.navy, 0.7)]) },
-  { id: "roundA", at: point(90.9, 60.7), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
-  { id: "roundB", at: point(92.1, 60.3), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
+  { id: "roundA", at: point(88.2, 59.2), facing: point(-0.3, -0.95), size: point(0.6, 0.6), bottom: 1.5, posts: 1, round: true, ground: INK.white, frame: INK.red },
   { id: "hillRed", at: point(4, -76), facing: point(-0.2, 0.98), size: point(0.4, 0.6), bottom: 0.8, posts: 1, ground: 0xb3262a, frame: INK.white },
   { id: "onewayArrow", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.6, 0.6), bottom: 2.05, posts: 1, ground: 0x1f5fb0, frame: INK.white, rows: Object.freeze([text("↑", INK.white)]) },
   { id: "onewayPlate", at: point(87.9, 71.4), facing: point(-0.647, -0.763), size: point(0.26, 0.82), bottom: 1.15, posts: 1, ground: INK.white, frame: INK.black, columns: Object.freeze([text("單行道", INK.black)]) },
@@ -67,8 +68,8 @@ export const HILL_SIGNS = list(
 export const STATUE_SIGN = Object.freeze({
   node: "statue_sign_face",
   pixels: Object.freeze([1024, 482]),
-  ground: 0xf6f4ee,
-  frame: 0xc8202a,
+  ground: 0xcac8c2,
+  frame: 0xb01c25,
   rows: Object.freeze([text("歡迎光臨", INK.red, 0.58), text("花蓮港區扶輪社", INK.navy, 0.22), text("HUALIEN HARBOR ROTARY CLUB", INK.navy, 0.14)]),
 });
 
@@ -82,9 +83,9 @@ const RED_RAIL_CURB = Object.freeze({ height: 0.12, thick: 0.3, sink: 0.25, piec
 export const HILL_PROPS = Object.freeze({
   colors: Object.freeze({ wood: 0x6b5138, slatDark: 0x2b2a28, slatLight: 0xe9e7e0, pole: 0x8f9396, mirrorRim: 0xe8742a, mirror: 0xc9d3d8, box: 0xd9dad5, hutWall: 0x5b4a3c, hutRoof: 0x2f3133, gauge: 0xc8ccd0, gaugePost: 0xeeeeea, bench: 0x8d8b84, signal: 0x2b2d2f, lampGreen: 0x5ee08a, lampOff: 0x3a3c3a, bollard: 0xe8792b, bollardBand: 0xeeeeea, wallParapet: 0x9a9b96, benchFrame: 0x3b3d3e, tire: 0x1e1e1f, lotPost: 0xe2b524, railing: 0x3e4447, redRail: 0x7d3a2a, stump: 0xb4b4ab, shedDark: 0x2c2621 }),
   post: Object.freeze({ radius: 0.04, sides: 8, sink: 0.3 }),
-  mirrors: list({ at: point(93.7, 59.8), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
+  mirrors: list({ at: point(89.8, 58.5), height: 2.5, radius: 0.4, faces: Object.freeze([point(-0.75, 0.66), point(0.9, 0.43)]) }, { at: point(-4, -71), height: 2.4, radius: 0.4, faces: Object.freeze([point(0.2, 0.98)]) }),
   mirror: Object.freeze({ rim: 0.06, depth: 0.12, arm: 0.25, sides: 14, bulge: 0.45 }),
-  boxes: list({ at: point(89.8, 61.1), yaw: point(0.933, -0.359), size: Object.freeze([0.6, 0.95, 0.35]), color: "box" }),
+  boxes: list({ at: point(86.7, 59.9), yaw: point(0.933, -0.359), size: Object.freeze([0.6, 0.95, 0.35]), color: "box" }),
   huts: list({ at: point(4.5, -167.5), yaw: point(0.8, 0.6), size: Object.freeze([3.2, 2.3, 2.6]), roof: 0.5, overhang: 0.25, door: Object.freeze({ width: 0.9, height: 1.95, depth: 0.05, color: 0x6f7a7c }) }),
   gauges: list({ at: point(10, -167.2), post: Object.freeze([0.32, 1.15, 0.28]), drum: Object.freeze([0.2, 0.45]) }),
   benches: list(
@@ -112,7 +113,7 @@ export const HILL_PROPS = Object.freeze({
     { from: point(91.4, 67.9), to: point(92.3, 66.7), count: 2, height: 0.8, radius: 0.05, sides: 6, bandOut: 1.08, bands: Object.freeze([Object.freeze([0.56, 0.05]), Object.freeze([0.68, 0.05])]) },
   ),
   stoneWalls: list({ from: C28_WALL[0], to: C28_WALL[1], piece: 2, stop: 0.55, perch: 2.6, inset: 0.16, parapet: Object.freeze({ height: 0.45, thick: 0.22 }), blocks: Object.freeze({ size: Object.freeze([0.4, 0.2]), joint: 0.012, recess: 0.015, mortar: 0x6e6f6a, tones: Object.freeze([0.9, 1.07]) }), baluster: Object.freeze({ size: 0.07, height: 0.16, every: 0.2, depth: 0.22 }), cap: Object.freeze({ height: 0.07, thick: 0.22 }) }),
-  signals: list({ pole: point(58.3, 89.6), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
+  signals: list({ pole: point(53.9, 93.0), facing: point(-0.835, 0.551), height: 4.6, head: Object.freeze([0.32, 0.95, 0.25]), lamp: 0.11 }),
   gardenLamps: list({ at: point(-22.3, 46.5), height: 3.0, radius: 0.055, sides: 8, sink: 0.3, head: Object.freeze({ radius: 0.13, height: 0.34, cap: 0.17, capHeight: 0.06 }), colors: Object.freeze({ pole: 0x6c8492, head: 0xe2e5e3 }) }, ...SHRINE_LAMPS, ...PATH_LAMPS),
   pavilions: list({ at: point(-67.8, 71.4), facing: point(-0.49, 0.87), size: point(4.6, 2.6), bay: 2.3, post: 0.15, height: 2.5, sink: 0.3, rise: 0.35, eave: 0.5, roof: 0.08, shed: Object.freeze({ back: 0.55, rails: Object.freeze([0.62, 0.3]), panel: 1.9, bench: Object.freeze([0.45, 0.4]) }), beam: 0.16, table: Object.freeze([1.4, 0.75, 0.8]), roofSkin: "roof", tableTop: Object.freeze({ top: 0.1, leg: Object.freeze([0.45, 0.4]) }), stools: Object.freeze({ at: Object.freeze([-0.4, 0.4]), gap: 0.35, radius: 0.19, height: 0.42, sides: 12 }), footings: Object.freeze({ size: 0.3, height: 0.25 }), ties: Object.freeze([-0.5, 0, 0.5]) }),
   parkBenches: list({ at: point(66.2, 67.4), facing: point(0.5, 0.87), length: 1.6, seat: 0.43, depth: 0.45, slats: 5, slat: 0.035, leg: 0.05, back: Object.freeze({ slats: 3, height: 0.38, from: 0.08, tilt: 0.2, lean: 0.03 }) }),

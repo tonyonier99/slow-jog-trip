@@ -44,7 +44,7 @@ export const SIXTH_CARS = f([
 
 const EVERYWHERE = f([-200, 0, -250, 0]);
 const GRAVEL = f({ texture: "brushed_concrete", tint: 0x98a0a6, tile: 3.2 });
-const TAR = f({ texture: "asphalt_02", tint: 0xe4e2dc, tile: 2.6 });
+const TAR = f({ texture: "brushed_concrete", tint: 0xd6d5d6, tile: 2.6 });
 const DIRT = f({ texture: "ground_102", tint: 0x9c948a, tile: 2.2 });
 const walk = (from, to, near, far, paving) => ({ path: spots([from, 0], [to, 0]), from: near, to: far, clip: EVERYWHERE, paving, kerb: false, lift: 0.045 });
 export const SIXTH_WALKS = list(walk(9, 62, 3.6, 11.5, GRAVEL), walk(14, 62, SECTION.shoulder, -3.4, TAR), { ...walk(15.5, 62, -10.2, -5.5, DIRT), lift: 0.08 });
@@ -65,16 +65,17 @@ export const SIXTH_TREES = f([
 const run = (cards, tint, side) => ([from, to, t, width, height, lift = 0]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift }), scale: 1, lift: 0, tint, cards, out: f(FRAME.side.map((value) => value * side)) });
 const vine = run("southVine", 0x35491f, -1);
 const weed = run("coastWeed", 0x6f8a3c, -1);
+const ROOF_GREEN = weed([20, 25, -19.6, 0.5, 0.45, 5.65]);
 export const SIXTH_GREENS = f(FULL ? [
-  f({ view: 40, hedges: f([...[[9.2, 14, 11.1, 1.6, 2.1], [15.6, 17.6, 11.2, 0.7, 1.2], [17.6, 24, 11.3, 0.5, 1.9], [27, 33, 11.3, 0.5, 1.5]].map(vine), ...[[24.6, 26, 7.9, 1.6, 0.6], [9.4, 13, 10.3, 1.2, 0.4]].map(weed)]) }),
+  f({ view: 40, hedges: f([...[[9.2, 14, 11.1, 1.6, 2.1], [15.6, 17.6, 11.2, 0.7, 1.2], [17.6, 24, 11.3, 0.5, 1.9], [27, 33, 11.3, 0.5, 1.5]].map(vine), ...[[24.6, 26, 7.9, 1.6, 0.6], [9.4, 13, 10.3, 1.2, 0.4]].map(weed), ROOF_GREEN]) }),
   f({ view: 40, hedges: f([...[[33, 36.5, 11.2, 0.6, 2.2], [40, 45, 11.2, 0.6, 1.8], [13, 46, 13, 2.6, 5]].map(vine), ...[[25.6, 28.6, -8.3, 1.3, 1.3]].map(vine)]) }),
 ] : []);
 export const SIXTH_PALM = f({ from: sixthPoint(25.4, 8.3), to: sixthPoint(25.5, 8.3), count: 1, scale: 1, fullOnly: false, style: "betel" });
 
 export const BAMBOO = f({
-  s: f([14.5, 27.5]), t: f([-10.1, -9.3]), count: 125, high: f([2.2, 3.5]), lean: f([-0.35, 0.35]), radius: 0.016, leaves: 26, leafFrom: f([0.28, 1]), salt: 311,
+  s: f([19.5, 29]), t: f([-10.1, -9.2]), count: 150, high: f([2.4, 3.6]), lean: f([-0.35, 0.35]), radius: 0.016, leaves: 26, leafFrom: f([0.28, 1]), salt: 311,
   leaf: f({ length: f([0.2, 0.38]), drop: f([0.02, 0.18]), wide: 0.026 }), tones: f(["bambooGold", "bambooGreen", "bambooDry"]),
-  skin: f({ palette: f({ culm: 0xa7994a, bambooGold: 0xb3a13c, bambooGreen: 0x7d8c33, bambooDry: 0x8f7a38 }), meters: 1, roughness: 0.85, shadow: true }),
+  skin: f({ palette: f({ culm: 0xc2b05a, bambooGold: 0xd9c04c, bambooGreen: 0xa3ac42, bambooDry: 0xb99a48 }), meters: 1, roughness: 0.85, shadow: true }),
 });
 const TO_ROAD = f({ north: 2.222, south: -0.92 });
-export const SIXTH_KIT = f({ wire: f({ line: spots([14.5, -9], [27.5, -9]) }), striped: f({ at: sixthPoint(14.9, 10.2) }), lampPole: f({ at: sixthPoint(9.2, -6.6), yaw: TO_ROAD.south }) });
+export const SIXTH_KIT = f({ wire: f({ line: spots([19.5, -9], [29, -9]) }), striped: f({ at: sixthPoint(14.9, 10.2) }), lampPole: f({ at: sixthPoint(9.2, -6.6), yaw: TO_ROAD.south }) });

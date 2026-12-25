@@ -1,79 +1,49 @@
-import { box, frustum, metricGrid, posed, post } from "../city/landmarkParts.js";
-import { QUALITY } from "../quality.js";
 import { GREY_HALL as HALL } from "./greyHallConfig.js";
-import { greyLanePieces } from "./greyHallLane.js";
+import { FRONT, SIDE, battenPieces, glassPieces, skirtPieces, solid } from "./greyHallLane.js";
+import { greyTerracePieces } from "./greyHallTerrace.js";
 
-const LOW = QUALITY.id === "low";
-const mid = ([a, b]) => (a + b) / 2;
-const size = ([a, b]) => b - a;
-export const block = (material, x, y, z) => box(material, [size(x), size(y), size(z)], [mid(x), y[0], mid(z)]);
-
-function inner([from, to], every) {
-  const count = Math.max(1, Math.round((to - from) / every));
-  return Array.from({ length: count - 1 }, (_, index) => from + ((to - from) * (index + 1)) / count);
-}
-
-export function glazing(x, y, z, glass) {
-  const { width, deep, every, material } = HALL.sash;
-  const front = [z - deep, z];
-  const bars = inner(x, LOW ? every * 2 : every).map((at) => block(material, [at - width / 2, at + width / 2], y, front));
-  const rims = LOW ? [] : [y[0], y[1] - width].map((low) => block(material, x, [low, low + width], front));
-  return [block(glass, x, y, [z - deep / 2, z + 0.02]), ...bars, ...rims];
-}
-
-function battens(x, y, z, holes) {
-  if (LOW) return [];
-  const { every, width, out, material } = HALL.batten;
-  return inner(x, every).filter((at) => holes.every(([a, b]) => at < a || at > b)).map((at) => block(material, [at - width / 2, at + width / 2], y, [z - out, z]));
-}
-
-export function skirtPieces({ x, low, high, out, back }) {
-  const { material, soffit, lip } = HALL.skirt;
-  const slope = metricGrid(material, [[[x[0], low + lip, -out], [x[1], low + lip, -out]], [[x[0], high, back], [x[1], high, back]]], [0, 1, -1]);
-  const under = metricGrid(soffit, [[[x[0], low, -out], [x[1], low, -out]], [[x[0], low, back], [x[1], low, back]]], [0, -1, 0]);
-  const ends = [[x[0], -1], [x[1], 1]].map(([at, side]) => metricGrid(material, [[[at, low, -out], [at, low, back]], [[at, low + lip, -out], [at, high, back]]], [side, 0, 0]));
-  return [slope, under, ...ends, block(material, x, [low, low + lip], [-out - 0.04, -out])];
-}
-
-function groundFloor() {
-  const { length, depth, wall, ground } = HALL;
+function windowPieces({ u, y, bars }) {
+  const plane = HALL.volumes[2].z[0];
+  const { rim, glass } = HALL.window;
+  const white = HALL.white;
   return [
-    block(wall, [0, length], [0, ground.top], [0, depth]),
-    ...battens([0, length], [0, 3.2], 0, ground.glazed),
-    ...ground.glazed.flatMap((x, index) => glazing(x, ground.y, 0, index % 2 === 0 ? HALL.glass : HALL.lit)),
+    FRONT.put(white, plane, [u[0] - rim, u[1] + rim], [y[0] - rim, y[1] + rim], [0, 0.05]),
+    FRONT.put(glass, plane, u, y, [0, 0.06]),
+    ...bars.map((at) => FRONT.put(white, plane, [at - rim / 2, at + rim / 2], y, [0, 0.075])),
   ];
 }
 
-function upperFloor() {
-  const { depth, wall, upper, deck } = HALL;
-  const { low, top, terrace, setback, wing } = upper;
+function towerPieces() {
+  const { piers, window: look, windows, volumes } = HALL;
+  const plane = volumes[2].z[0];
+  const inner = [piers.us[0][1], piers.us[1][0]];
   return [
-    block(wall, terrace, [low, top], [setback, depth]),
-    ...glazing([wing.x[1], terrace[1] - 0.6], [low + 0.35, top - 0.5], setback, HALL.glass),
-    block(wall, wing.x, [low, top], wing.z),
-    ...glazing([wing.x[0] + 0.3, wing.x[1] - 0.3], [low + 0.35, top - 0.3], wing.z[0], HALL.glass),
-    block(HALL.batten.material, deck.x, deck.y, deck.z),
+    ...piers.us.map((u) => FRONT.put(HALL.wall, plane, u, piers.y, [0, piers.out])),
+    FRONT.put(HALL.wall, plane, inner, piers.bands[0], [0, piers.out]),
+    FRONT.put(HALL.dark, plane, inner, piers.bands[1], [0, piers.out / 2]),
+    FRONT.put(HALL.white, plane, look.shelf.u, look.shelf.y, [0, 0.12]),
+    FRONT.put(HALL.dark, plane, look.hood.u, look.hood.y, [0, look.hood.out]),
+    ...windows.flatMap(windowPieces),
   ];
 }
 
-function loftFloor() {
-  const { wall, loft } = HALL;
-  const front = [...battens(loft.x, [loft.low, loft.top], 0, loft.windows), ...loft.windows.flatMap((x) => glazing(x, loft.y, 0, HALL.lit))].map((item) => posed(item, { yaw: 0, at: [0, 0, loft.z[0]] }));
-  const side = glazing([1.5, size(loft.z) - 1.5], loft.y, 0, HALL.lit).map((item) => posed(item, { yaw: Math.PI / 2, at: [loft.x[0], 0, loft.z[1]] }));
-  return [block(wall, loft.x, [loft.low, loft.top], loft.z), ...front, ...side];
+function doorPieces() {
+  const { dark, leaf, notices } = HALL.door;
+  return [
+    FRONT.put(HALL.dark, 0, dark.u, dark.y, [0, 0.04]),
+    FRONT.put(HALL.wall, 0, leaf.u, leaf.y, [0.03, 0.12]),
+    ...notices.map(({ u, y }) => FRONT.put(HALL.dark, 0, u, y, [0.03, 0.08])),
+    ...notices.map(({ u, y }) => FRONT.put(HALL.white, 0, [u[0] + 0.06, u[1] - 0.06], [y[0] + 0.08, y[0] + 0.32], [0.03, 0.09])),
+  ];
 }
 
-function parasolPieces() {
-  if (LOW) return [];
-  const { xs, z, foot, pole, rise, half, material, poleMaterial } = HALL.parasols;
-  return xs.flatMap((x) => [post(poleMaterial, 0.03, pole, [x, foot, z], 6), frustum(material, [half * 2, half * 2], [0.1, 0.1], rise, [x, foot + pole, z])]);
-}
-
-function frontPieces() {
-  const { terraceWall: wall, plaza } = HALL;
-  return [block(plaza.material, plaza.x, [0, plaza.lift], plaza.z), ...wall.runs.map((x) => block(wall.material, x, [0, wall.height], [wall.z, wall.z + wall.thick]))];
-}
+const shellPieces = () => [
+  ...HALL.volumes.map(({ x, y, z, material }) => solid(material, x, y, z)),
+  ...HALL.whites.map(({ x, y, z }) => solid(HALL.white, x, y, z)),
+];
 
 export function greyHallPieces() {
-  return [...groundFloor(), ...upperFloor(), ...loftFloor(), ...greyLanePieces(), ...HALL.skirts.flatMap(skirtPieces), ...parasolPieces(), ...frontPieces()];
+  const faces = [[FRONT, HALL.frontGlass, HALL.frontSkirts, HALL.frontBattens], [SIDE, HALL.sideGlass, HALL.sideSkirts, HALL.sideBattens]];
+  const walls = faces.flatMap(([face, glass, skirts, battens]) => [...glass.flatMap((item) => glassPieces(face, item)), ...skirts.flatMap((item) => skirtPieces(face, item)), ...battens.flatMap((item) => battenPieces(face, item))]);
+  return [...shellPieces(), ...walls, ...towerPieces(), ...doorPieces(), ...greyTerracePieces()];
 }

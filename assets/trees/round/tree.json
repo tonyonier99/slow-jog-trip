@@ -1,33 +1,33 @@
 {
  "id": "round",
  "source": "grow_trees",
- "height": 6.596,
+ "height": 6.607,
  "triangles": {
-  "bark": 1356,
-  "leaves": 2400,
-  "mid": 970
+  "bark": 1078,
+  "leaves": 2520,
+  "mid": 958
  },
  "impostor": {
-  "size": 9.060976806506584,
-  "bottom": -0.1812195361301317,
+  "size": 9.554227564638417,
+  "bottom": -0.19108455129276836,
   "views": 8,
   "columns": 4
  },
  "crown": [
-  0.09080426518981412,
-  3.961020957615466,
-  0.05506899121765966
+  0.07452241061937312,
+  3.4319989255921035,
+  -0.09657452538650882
  ],
- "reach": 4.398532430343002,
+ "reach": 4.637974545940979,
  "shadow": {
-  "span": 10.996331075857505
+  "span": 11.594936364852447
  },
  "bytes": {
-  "impostor.webp": 66808,
-  "impostor_mid.webp": 187506,
-  "impostor_nor.webp": 79646,
-  "shadow.webp": 2352,
-  "mesh.glb": 276588
+  "impostor.webp": 74106,
+  "impostor_mid.webp": 213340,
+  "impostor_nor.webp": 88480,
+  "shadow.webp": 2260,
+  "mesh.glb": 279748
  },
  "leaves": "round",
  "leafNormal": true,
@@ -35,7 +35,7 @@
  "sharp": "impostor_mid.webp",
  "leafFine": {
   "bias": -1.0,
-  "cover": 0.06
+  "cover": 0.12
  },
  "solidTexel": [
   0.1667,

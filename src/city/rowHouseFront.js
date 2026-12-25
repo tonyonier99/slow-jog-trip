@@ -5,7 +5,7 @@ export function doorParts(door, frame, look, kit) {
   const u = door.at * frame.width;
   const parts = [
     kit.box("paint", [door.width + 2 * D.frame, door.height + D.frame, 0.04], [u, (door.height + D.frame) / 2, -0.03], C.doorFrame),
-    kit.box("paint", [door.width, door.height, 0.04], [u, door.height / 2, -0.055], C.door),
+    kit.box("paint", [door.width, door.height, 0.04], [u, door.height / 2, -0.055], door.tone ?? C.door),
   ];
   if (!door.couplets) return parts;
   const [stripWidth, stripTall] = D.couplet;
@@ -30,8 +30,8 @@ export function windowParts(win, frame, look, kit) {
   const [width, tall, bottom, edge] = [win.width, win.height, win.sill, G.frame];
   const parts = [
     kit.box("paint", [width, tall, 0.03], [u, bottom + tall / 2, -0.03], C.glass),
-    ...[bottom - edge / 2, bottom + tall + edge / 2].map((y) => kit.box("paint", [width + 2 * edge, edge, 0.07], [u, y, -0.045], C.winFrame)),
-    ...[-1, 1].map((side) => kit.box("paint", [edge, tall, 0.07], [u + side * (width / 2 + edge / 2), bottom + tall / 2, -0.045], C.winFrame)),
+    ...[bottom - edge / 2, bottom + tall + edge / 2].map((y) => kit.box("paint", [width + 2 * edge, edge, 0.07], [u, y, -0.045], win.tone ?? C.winFrame)),
+    ...[-1, 1].map((side) => kit.box("paint", [edge, tall, 0.07], [u + side * (width / 2 + edge / 2), bottom + tall / 2, -0.045], win.tone ?? C.winFrame)),
   ];
   return win.grille ? [...parts, ...grilleParts(win, u, look, kit)] : parts;
 }
@@ -46,9 +46,10 @@ export function benchParts(bench, frame, look, kit) {
 export function railParts(rail, frame, look, kit) {
   const R = look.rail;
   const [from, to] = [rail.from * frame.width, rail.to * frame.width];
-  const count = Math.max(1, Math.round((to - from) / R.every));
+  const count = Math.max(1, Math.round((to - from) / (rail.every ?? R.every)));
   const balusters = Array.from({ length: count + 1 }, (_, k) => kit.box("paint", [R.bar, R.height, R.bar], [from + (k * (to - from)) / count, R.height / 2, rail.v], look.colors.rail));
-  const caps = [R.height - R.cap / 2, R.cap].map((y) => kit.box("paint", [to - from + R.bar, R.cap, R.cap], [(from + to) / 2, y, rail.v], look.colors.rail));
+  const levels = Array.from({ length: rail.rows ?? 0 }, (_, k) => (R.height * (k + 1)) / (rail.rows + 1));
+  const caps = [R.height - R.cap / 2, R.cap, ...levels].map((y) => kit.box("paint", [to - from + R.bar, R.cap, R.cap], [(from + to) / 2, y, rail.v], look.colors.rail));
   return [...balusters, ...caps];
 }
 

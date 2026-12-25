@@ -1,8 +1,8 @@
 const tree = (x, z, kit, scale, extra = {}) => Object.freeze({ at: Object.freeze([x, z]), kit, scale, dim: 0.7, boxed: true, ...extra });
 
 const GATE = Object.freeze([tree(-285.6, -48.1, "canopy", 1.35)]);
-const NORTH = Object.freeze([[-287.85, -59.5, 1.0], [-288.45, -71.0, 1.1], [-289.2, -86.0, 1.0]].map(([x, z, scale]) => tree(x, z, "canopy", scale)));
-const SOUTH = Object.freeze([[-284.7, -15.9, 1.0], [-284.35, -6.0, 0.95], [-284.0, 4.5, 1.0]].map(([x, z, scale]) => tree(x, z, "canopy", scale)));
+const NORTH = Object.freeze([[-287.85, -59.5, 1.0], [-288.45, -71.0, 1.1], [-289.2, -86.0, 1.0]].map(([x, z, scale]) => tree(x, z, "spread", scale * 0.85)));
+const SOUTH = Object.freeze([[-284.7, -15.9, 1.0], [-284.35, -6.0, 0.95], [-284.0, 4.5, 1.0]].map(([x, z, scale]) => tree(x, z, "spread", scale * 0.85)));
 const INSIDE = Object.freeze([
   tree(-253.6, -37.9, "canopy", 1.2, { dim: 0.6 }),
   tree(-264.6, 6.5, "canopy", 0.85, { dim: 0.85, free: true }),

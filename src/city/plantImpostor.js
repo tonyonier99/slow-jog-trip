@@ -125,7 +125,7 @@ const TINT = `
 #if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
 diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, plantLeaf);
 #endif
-diffuseColor.rgb = mix(diffuseColor.rgb, plantLeafColor(diffuseColor.rgb), plantLeaf);
+diffuseColor.rgb = mix(diffuseColor.rgb * ${f(PLANT_LOOK.impostorBark)}, plantLeafColor(diffuseColor.rgb), plantLeaf);
 ${LEAF_TINT}
 diffuseColor.rgb *= ${f(PLANT_LOOK.impostorLight)};`;
 

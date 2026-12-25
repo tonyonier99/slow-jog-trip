@@ -16,11 +16,11 @@ export const LILY = Object.freeze({
   gaps: list(),
   plant: Object.freeze({
     blades: 11,
-    length: list(0.75, 1.15),
-    width: 0.1,
+    length: list(0.85, 1.3),
+    width: 0.088,
     arch: list(0.35, 0.95),
     profile: list(step(0, 0.7), step(0.45, 1), step(0.8, 0.75), step(1, 0)),
-    shades: list(list(0.01, 0.018, 0.004), list(0.028, 0.05, 0.005), list(0.055, 0.082, 0.008), list(0.135, 0.128, 0.013)),
+    shades: list(list(0.01, 0.02, 0.004), list(0.028, 0.06, 0.008), list(0.06, 0.112, 0.014), list(0.125, 0.155, 0.022)),
   }),
   extra: list(...FAR_BEDS, ...SCHOOL_BEDS),
   blooming: Object.freeze({

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GROUND_WEAR } from "../city/groundWearConfig.js";
 import { PAINT_KINDS, STREET_PAINT, STREET_PAINT_LOOK } from "./streetPaintConfig.js";
 
 const PAINT_GLSL = `
@@ -75,7 +76,7 @@ function paintGeometry(marks, order) {
 
 function paintMaterial() {
   const { line, thin, boxEvery, zebra, dash, slant, wear, roughness, opacity } = STREET_PAINT_LOOK;
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const material = new THREE.MeshStandardMaterial({ color: new THREE.Color().setScalar(GROUND_WEAR.paint.tone), vertexColors: true, roughness, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const uniforms = { uLine: { value: line }, uThin: { value: thin }, uBoxEvery: { value: boxEvery }, uZebra: { value: new THREE.Vector2(...zebra) }, uDash: { value: dash }, uSlant: { value: slant }, uWear: { value: new THREE.Vector4(wear.scale, wear.from, wear.to, wear.keep) } };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);

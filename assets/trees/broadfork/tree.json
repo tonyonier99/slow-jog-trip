@@ -1,33 +1,33 @@
 {
  "id": "broadfork",
  "source": "grow_trees",
- "height": 7.62,
+ "height": 7.393,
  "triangles": {
-  "bark": 1244,
-  "leaves": 1760,
-  "mid": 822
+  "bark": 1122,
+  "leaves": 1400,
+  "mid": 748
  },
  "impostor": {
-  "size": 12.525290296469995,
-  "bottom": -0.2505058059293999,
+  "size": 12.74024839147597,
+  "bottom": -0.2548049678295194,
   "views": 8,
   "columns": 4
  },
  "crown": [
-  -0.13897175171526704,
-  5.050124277221465,
-  -0.1351933129294726
+  0.22757857858284253,
+  5.476613034064971,
+  0.24909877783420667
  ],
- "reach": 6.080238007995143,
+ "reach": 6.184586597803868,
  "shadow": {
-  "span": 15.200595019987857
+  "span": 15.46146649450967
  },
  "bytes": {
-  "impostor.webp": 60918,
-  "impostor_mid.webp": 162896,
-  "impostor_nor.webp": 59164,
-  "shadow.webp": 2588,
-  "mesh.glb": 223944
+  "impostor.webp": 63444,
+  "impostor_mid.webp": 164808,
+  "impostor_nor.webp": 57044,
+  "shadow.webp": 2774,
+  "mesh.glb": 192084
  },
  "leaves": "broadfork",
  "leafNormal": true,
@@ -42,7 +42,7 @@
   0.6687
  ],
  "barkLook": {
-  "gain": 0.75,
+  "gain": 0.62,
   "gray": 0.5
  }
 }

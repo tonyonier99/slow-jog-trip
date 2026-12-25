@@ -1,7 +1,6 @@
-import { hash } from "../city/planMath.js";
 import { beam, disc } from "../city/landmarkParts.js";
 import { WING } from "./xinyiBackConfig.js";
-import { LOW, block, faceOn, gapsOf, shaded, striped, sunkWindow } from "./xinyiBackKit.js";
+import { LOW, block, faceOn, gapsOf, shaded, shadedFlat, striped, sunkWindow } from "./xinyiBackKit.js";
 
 const [X0, X1] = WING.x;
 const FRONT = WING.z[0];
@@ -22,7 +21,7 @@ function rowPieces(face, bays, { sill, shade, head, foot }) {
   const holes = bays.flatMap(holesOf).map(shift);
   const whole = [0, X1 - X0];
   const panes = shade ? [[sill, shade - WING.shade.thick / 2], [shade + WING.shade.thick / 2, head]] : [[sill, head]];
-  const windows = holes.flatMap((hole) => panes.flatMap((y) => sunkWindow(face, hole, y, { deep: WING.reveal, material: "xyBeam", every: 0.75 })));
+  const windows = holes.flatMap((hole) => panes.flatMap((y) => sunkWindow(face, hole, y, { deep: WING.reveal, material: "xyBeam", every: 0.75, gloom: 0.45 })));
   if (LOW) return [face.pane("xyStone", whole, [foot, head]), ...windows];
   const wall = [shaded(face.pane("xyStone", whole, [foot, sill]), 0.82, 0.95), ...gapsOf(whole, holes).map((part) => shaded(face.pane("xyStone", part, [sill, head]), 0.95, 0.75))];
   return [...wall, ...windows];
@@ -30,28 +29,32 @@ function rowPieces(face, bays, { sill, shade, head, foot }) {
 
 function shadeSlabs(bays, { shade }) {
   if (!shade || LOW) return [];
-  const { thick, out } = WING.shade;
-  return bays.map(([a, b]) => block("xySlab", [a + WING.pier.width / 2, b - WING.pier.width / 2], [shade - thick / 2, shade + thick / 2], [FRONT - out, FRONT]));
+  const { thick, out, under } = WING.shade;
+  const face = faceOn([X0, FRONT], [X1, FRONT]);
+  return bays.flatMap(([a, b]) => {
+    const run = [a + WING.pier.width / 2 - X0, b - WING.pier.width / 2 - X0];
+    return [face.pane("xySlab", run, [shade - thick / 2, shade + thick / 2], out), face.lid("xySlab", run, shade + thick / 2, [-WING.reveal, out], 1), shadedFlat(face.lid("xySlab", run, shade - thick / 2, [-WING.reveal, out], -1), under)];
+  });
 }
 
-function fanPieces(x, y, z) {
-  const { fan, hub, slats, slat } = WING.units;
+function fanPieces(face, s, y, t) {
+  const { fan, slats, slat } = WING.units;
   const levels = Array.from({ length: slats }, (_, index) => ((index + 1) / (slats + 1)) * 2 - 1);
   return [
-    disc("xyVoid", fan, 0.02, [x, y, z], 14),
-    disc("xyUnit", hub, 0.03, [x, y, z], 8),
-    ...levels.map((share) => block("xyUnit", [x - fan * Math.sqrt(1 - share * share), x + fan * Math.sqrt(1 - share * share)], [y + share * fan - slat / 2, y + share * fan + slat / 2], [z - 0.025, z - 0.012])),
+    disc("xyVoid", fan, 0.02, [s + X0, y, FRONT - t], 12),
+    ...levels.map((share) => face.pane("xyUnit", [s - fan * Math.sqrt(1 - share * share), s + fan * Math.sqrt(1 - share * share)], [y + share * fan - slat / 2, y + share * fan + slat / 2], t + 0.016)),
   ];
 }
 
 function unitPieces([a, b], index) {
-  const { size: [width, height, depth], low, high, share, salt } = WING.units;
-  return [low, high].flatMap((y, row) => holesOf([a, b]).flatMap((hole, slot) => {
-    if (hash(index * 7 + slot * 3 + row * 31, salt) > share) return [];
-    const x = (hole[0] + hole[1]) / 2;
-    const z = FRONT - WING.canopy.out * row - 0.1;
-    return [block("xyUnit", [x - width / 2, x + width / 2], [y, y + height], [z - depth, z]), ...fanPieces(x - 0.12, y + height / 2, z - depth)];
-  }));
+  const { size: [width, height, depth], rows, at, ground, bare } = WING.units;
+  const face = faceOn([X0, FRONT], [X1, FRONT]);
+  return rows.flatMap(({ y, out }, row) => {
+    if (b - a < WING.bay * 0.9 || bare.some(([bay, floor]) => bay === index && floor === row)) return [];
+    const x = b - (b - a) * (row === 0 ? ground : at);
+    const box = block("xyUnit", [x - width / 2, x + width / 2], [y, y + height], [FRONT - out - depth, FRONT - out]);
+    return [box, ...(LOW ? [] : fanPieces(face, x - X0 + 0.12, y + height / 2, out + depth))];
+  });
 }
 
 function trims() {

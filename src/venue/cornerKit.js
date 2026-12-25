@@ -1,6 +1,7 @@
 import { QUALITY } from "../quality.js";
 import { beam, box, disc, grid, posed, post } from "../city/landmarkParts.js";
 import { signGrid } from "./cornerSigns.js";
+import { PARTS_ON, hasPartedFrame, partedCooler, partedGrille, partedWindow } from "./partedKit.js";
 
 export const FINE = QUALITY.id !== "low";
 const OUT = Object.freeze([0, 0, 1]);
@@ -75,15 +76,18 @@ function sashOf([a, b], [low, high], { sashes, transom, bar, look, flat: plain =
   ];
 }
 
-export function windowIn({ s, y, sashes = 4, transom = 0, glass = ["cornerGlass"], frame = "cornerAlu", deep = 0.16, bar = 0.05, flat = false }, wall) {
+export function windowIn({ s, y, sashes = 4, transom = 0, glass = ["cornerGlass"], frame = "cornerAlu", deep = 0.16, bar = 0.05, flat = false, bare = false }, wall) {
   const step = wide(s) / sashes;
   const panes = Array.from({ length: sashes }, (_, index) => pane(glass[index % glass.length], [s[0] + step * index, s[0] + step * (index + 1)], y, FINE ? -deep : 0.02));
   if (!FINE) return panes;
+  if (bare) return [...panes, ...reveal(wall, s, y, [-deep, 0])];
+  if (hasPartedFrame(frame)) return [pane(glass[0], s, y, -deep), ...reveal(wall, s, y, [-deep, 0]), partedWindow(s, y, transom)];
   return [...panes, ...reveal(wall, s, y, [-deep, 0]), ...sashOf(s, y, { sashes, transom, bar, look: frame, flat }, -deep), solid(frame, [s[0] - 0.04, s[1] + 0.04], [y[0] - 0.05, y[0]], [0, 0.07])];
 }
 
 export function grille({ s, y, every = 0.13, out = 0.32, look = "cornerIron", flat = false }) {
   if (!FINE) return [];
+  if (PARTS_ON) return [partedGrille(s, y, out, look)];
   const strip = flat ? (key, at, level, reach) => pane(key, at, level, reach[1]) : solid;
   const count = Math.round(wide(s) / every);
   const rod = 0.014;
@@ -102,6 +106,7 @@ export function cooler([s, y, t], { size = [0.84, 0.58, 0.34], grey = "cornerPal
   const [w, h, d] = size;
   const body = solid(grey, [s, s + w], [y, y + h], [t, t + d]);
   if (!FINE) return [body];
+  if (PARTS_ON) return [partedCooler([s, y, t], w)];
   if (plain) return [body, ...plainFan([s, y, t], size)];
   const centre = [s + w * 0.38, y + h / 2, t + d + 0.006];
   const radius = h * 0.4;

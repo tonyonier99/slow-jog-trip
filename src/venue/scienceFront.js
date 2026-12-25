@@ -25,18 +25,17 @@ function leftSide(left) {
   return [...arc([left + topRadius, top - topRadius], topRadius, Math.PI / 2, Math.PI), ...arc([left + lowRadius, low + lowRadius], lowRadius, Math.PI, Math.PI * 1.5)];
 }
 
-function jarBays(length) {
-  const { bays, pier, half } = JAR_ARCHES;
-  const step = (length - half - pier) / bays;
-  return Array.from({ length: bays }, (_, index) => [half + pier + step * index, half + step * (index + 1)]);
+function jarBays() {
+  const { from, width, step, count } = JAR_ARCHES.bay;
+  return Array.from({ length: count }, (_, index) => [from + step * index, from + step * index + width]);
 }
 
 function jarWall(face, length, height) {
-  const { low, top, half, depth } = JAR_ARCHES;
+  const { low, top, half, endHalf, depth } = JAR_ARCHES;
   const point = (x, y) => new THREE.Vector2(x, y);
-  const outline = [point(0, 0), point(length, 0), point(length, height), point(0, height), point(0, top), ...rightSide(half).reverse(), point(0, low)];
+  const outline = [point(0, 0), point(length, 0), point(length, low), ...leftSide(length - endHalf).reverse(), point(length, top), point(length, height), point(0, height), point(0, top), ...rightSide(half).reverse(), point(0, low)];
   const shape = new THREE.Shape(outline);
-  shape.holes = jarBays(length).map(([left, right]) => new THREE.Path([...rightSide(right), ...leftSide(left)]));
+  shape.holes = jarBays().map(([left, right]) => new THREE.Path([...rightSide(right), ...leftSide(left)]));
   const geometry = mergeVertices(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).translate(0, 0, face.at - depth));
   return piece("arcBeige", geometry);
 }
@@ -65,18 +64,28 @@ function panelStreaks(face, bays) {
   }));
 }
 
+function plumbingPieces(face) {
+  const { material, radius, out, neck, risers, runs } = JAR_ARCHES.plumbing;
+  const off = JAR_ARCHES.depth + out;
+  return [
+    ...risers.map(([u, low, high]) => facePipe(material, face, u, [low, high], { radius, out: off })),
+    ...risers.map(([u, , high]) => faceBox(material, face, [u - radius, u + radius], [high - radius, high + radius], [off - neck, off + radius])),
+    ...runs.map(([from, to, y]) => faceBox(material, face, [from, to + radius], [y - radius, y + radius], [off - radius, off + radius])),
+  ];
+}
+
 export function jarFace(face, length, height) {
-  const { depth, floors, window, windowShift, pipe, bundle, band, half, pier } = JAR_ARCHES;
-  const bays = [[0, half], ...jarBays(length)];
-  const last = bays.at(-1);
+  const { depth, floors, window, windows, windowEdge, pipe, band, half, endHalf } = JAR_ARCHES;
+  const bays = [[0, half], ...jarBays(), [length - endHalf, length]];
+  const windowAt = ([left, right], side) => (side === "L" ? right - windowEdge.L : left + windowEdge.R);
   return [
     jarWall(face, length, height),
     faceBox("arcCoping", face, [-band.out, length + band.out], [height, height + band.height], [-0.3, depth + band.out]),
     ...streaks(face, length, height),
     ...panelStreaks(face, bays),
-    ...bays.flatMap(([left, right], index) => floors.flatMap((floor) => louverWindow(face, [left + (right - left) * (index % 2 ? 0.5 + windowShift : 0.5 - windowShift), floor], window))),
+    ...bays.flatMap((bay, index) => [...windows[index]].flatMap((side) => floors.flatMap((floor) => louverWindow(face, [windowAt(bay, side), floor], window)))),
     ...(LOW ? [] : bays).map((bay) => facePipe(pipe.material, face, middle(bay), [0.3, JAR_ARCHES.top], pipe)),
-    ...bundle.offsets.map((offset) => facePipe("pipe", face, last[1] + pier * 0.1 - offset, [bundle.low, height + 0.3], { radius: bundle.radius, out: depth + bundle.out })),
+    ...plumbingPieces(face),
   ];
 }
 
@@ -179,11 +188,10 @@ export function eaveWingAttic(depth) {
 
 export function jarExtras(face, length, depth) {
   const { height, extras, depth: wall } = JAR_ARCHES;
-  const { parapet, conduit, link } = extras;
+  const { parapet, link } = extras;
   return [
     faceBox("arcBeige", face, [length - parapet.span, length + parapet.out], [height, height + parapet.rise], [-parapet.back, wall + parapet.out]),
     faceBox("arcCoping", face, [length - parapet.span - parapet.out, length + parapet.out * 2], [height + parapet.rise, height + parapet.rise + parapet.cap], [-parapet.back - parapet.out, wall + parapet.out * 2]),
-    ...conduit.rows.map((y) => faceBox(conduit.material, face, [length - conduit.span, length - 0.3], [y, y + conduit.size], [wall + conduit.out, wall + conduit.out + conduit.size])),
     box("arcBeige", [link.width, link.height, depth - link.back], [-link.width / 2, 0, (depth + link.back) / 2]),
     ...link.windows.map((y) => box("louver", [link.width * 0.5, 1.3, 0.1], [-link.width / 2, y, link.back - 0.03])),
   ];

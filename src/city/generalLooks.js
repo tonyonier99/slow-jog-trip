@@ -95,6 +95,7 @@ const CAMPUS_HALL = Object.freeze({ shop: false, walls: list("white_stucco_02", 
 
 export const GENERAL_LOOKS = Object.freeze({
   fengchia: list(
+    look({ at: list(-280.7, -137.1), within: 1.5, levels: 5, clad: "whiteBlue", wall: "white_stucco_02", tone: 0xf1f0ea, window: Object.freeze({ wide: 0.62, tall: 0.5 }), canopies: METAL_CANOPIES, sheds: HOME_SHEDS, detail: Object.freeze({ ...TOWER, cage: 1, cageBays: 0.7, cooler: 0.3 }) }),
     dorm([-71, -184], 3),
     dorm([-28, -185], 3),
     dorm([51, -185], 4),
@@ -117,8 +118,6 @@ export const GENERAL_LOOKS = Object.freeze({
     ...OLD_DORMS.map(([at, tone, wide, tall]) => oldDorm({ at: list(...at), within: 4, tone, window: Object.freeze({ wide, tall }) })),
     oldDorm({ names: list("花蓮高中舊宿舍", "花戀高中舊宿舍", "郭子究音樂文化館"), tone: 0x5e4c3c, window: Object.freeze({ wide: 0.55, tall: 0.5 }) }),
     look({ name: TRACK_STREET_NAMES.darkGrey, shop: false, wall: "brushed_concrete", tone: 0x55595c, grille: false, window: Object.freeze({ wide: 0.92, tall: 0.62 }), roofBands: list(), detail: SHED }),
-    look({ name: TRACK_STREET_NAMES.westBrick, shop: false, wall: "white_stucco_02", tone: 0xd9795a, grille: false, window: Object.freeze({ wide: 0.5, tall: 0.4 }), roofBands: list(), detail: SHED }),
-    look({ name: TRACK_STREET_NAMES.westBrickTower, shop: false, wall: "white_stucco_02", tone: 0xe6e4df, grille: false, window: Object.freeze({ wide: 0.2, tall: 0.3 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.tealGlass, shop: false, wall: "white_stucco_02", tone: 0x9fe6e4, bright: 1, lift: 1.6, grille: false, window: Object.freeze({ wide: 0.95, tall: 0.45 }), roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.coastWhite, shop: false, wall: "white_stucco_02", tone: 0xf1f1ee, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: SHED }),
     look({ name: TRACK_STREET_NAMES.renaiNorth, shop: false, wall: "white_stucco_02", tone: 0xedede8, grille: false, window: RIBBON_WINDOW, roofBands: list(), detail: HUALIEN_SCHOOL_DETAIL }),

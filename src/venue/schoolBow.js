@@ -16,7 +16,7 @@ const arcRow = (frame, span, { base, bulge }, y) => shares().map((t) => spot(fra
 const lineRow = (frame, span, back, y) => shares().map((t) => spot(frame, along(span, t), back, y));
 const outward = (frame) => [frame.out[0], 0, frame.out[1]];
 
-function arcWall(material, frame, span, curve, [low, high]) {
+export function arcWall(material, frame, span, curve, [low, high]) {
   return metricGrid(material, [arcRow(frame, span, curve, low), arcRow(frame, span, curve, high)], outward(frame));
 }
 
@@ -77,11 +77,10 @@ export function curvedPorchPieces(porch, corridor, near) {
 export function bowFacadePieces(venueId) {
   const facades = SCHOOL_FACADES[venueId];
   if (!facades) return [];
-  const near = facades.corridor.depth;
   return [
     ...(facades.bows ?? []).flatMap((bow) => bowPieces(bow, facades.storey)),
     ...(facades.towers ?? []).flatMap((tower) => towerPieces(tower, facades.storey)),
-    ...facades.porches.filter((porch) => porch.bulge).flatMap((porch) => curvedPorchPieces(porch, facades.corridors[porch.corridor], near)),
+    ...facades.porches.filter((porch) => porch.bulge).flatMap((porch) => curvedPorchPieces(porch, porch.seat, porch.near)),
   ];
 }
 
@@ -89,14 +88,14 @@ const readsAlong = (frame) => frame.out[1] * frame.dir[0] - frame.out[0] * frame
 
 function porchNameMesh(name, facades) {
   const porch = facades.porches[name.porch];
-  const frame = frameOf(facades.corridors[porch.corridor]);
+  const frame = frameOf(porch.seat);
   const middle = frame.length * porch.share;
   const span = [middle - porch.width / 2, middle + porch.width / 2];
   const chars = [...name.shown];
   const text = (readsAlong(frame) ? chars : [...chars].reverse()).join("");
   const map = plaqueMap({ text, ground: null, ink: facades.letters.ink, upright: false, aspect: chars.length, frame: false, font: LETTER_FONT });
   const material = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: facades.letters.roughness, metalness: facades.letters.metalness });
-  const geometry = arcLetterGeometry({ ...name.arc, count: chars.length }, frame, span, porchCurve(porch, facades.corridor.depth), porch.low + porch.thick / 2);
+  const geometry = arcLetterGeometry({ ...name.arc, count: chars.length }, frame, span, porchCurve(porch, porch.near), porch.low + porch.thick / 2);
   return new THREE.Mesh(geometry, material);
 }
 

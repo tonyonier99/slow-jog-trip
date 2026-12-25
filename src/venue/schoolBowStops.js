@@ -17,8 +17,7 @@ export const towerSpot = ({ from, to, toward, at, out }) => spot(frameOf({ from,
 export function bowStops(venueId) {
   const facades = SCHOOL_FACADES[venueId];
   if (!facades) return [];
-  const near = facades.corridor.depth;
-  const columns = facades.porches.filter((porch) => porch.bulge).flatMap((porch) => porchColumnSpots(porch, facades.corridors[porch.corridor], near).map(([x, , z]) => ({ at: [x, z], radius: porch.column })));
+  const columns = facades.porches.filter((porch) => porch.bulge).flatMap((porch) => porchColumnSpots(porch, porch.seat, porch.near).map(([x, , z]) => ({ at: [x, z], radius: porch.column })));
   const towers = (facades.towers ?? []).map((tower) => {
     const [x, , z] = towerSpot(tower);
     return { at: [x, z], radius: tower.radius };

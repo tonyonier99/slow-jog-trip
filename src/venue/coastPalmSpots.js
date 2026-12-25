@@ -1,4 +1,5 @@
 import { coastRoadPoint } from "./coastLine.js";
+import { CORNER_FANS } from "./coastWoodsConfig.js";
 
 const rowOf = ([d, scale, along]) => Object.freeze({ spots: Object.freeze(along.map((s) => Object.freeze([...coastRoadPoint(s, d), scale]))) });
 const rows = (...list) => Object.freeze(list.map(rowOf));
@@ -14,7 +15,7 @@ export const COAST_COCONUT_ROWS = rows(
   [-30.4, 0.9, [-190.7, -200, -218.6, -239, -246.5]],
 );
 
-export const COAST_FAN_ROWS = rows(
+const FAN_ROWS = rows(
   [CAMPUS, 0.74, [16.3, 24, 30.4, 40, 52.5, 60, 64.5, 70.2, 79, 93.3, 98.4, 106]],
   [CAMPUS, 0.4, [-11.5, -19.1, -26.2]],
   [CAMPUS, 0.42, [-33.7]],
@@ -25,3 +26,4 @@ export const COAST_FAN_ROWS = rows(
   [PARK, 0.7, [-87, -96.8, -102, -111, -120.6, -128, -136, -144, -152, -165, -171, -175.8, -196, -203, -368.5]],
   [-8.4, 0.3, [-226.9]],
 );
+export const COAST_FAN_ROWS = Object.freeze([...FAN_ROWS, CORNER_FANS]);

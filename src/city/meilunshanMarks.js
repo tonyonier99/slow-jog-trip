@@ -10,7 +10,7 @@ const LOT_STALLS = Object.freeze({
   line: 0.1,
   lift: 0.03,
   rows: Object.freeze([
-    Object.freeze({ from: point(-2.5, 22), along: point(0, 1), depth: point(-1, 0), count: 13, width: 2.5, length: 5 }),
+    Object.freeze({ from: point(8.2, 24.6), along: point(0, 1), depth: point(-1, 0), count: 11, width: 2.5, length: 5 }),
     Object.freeze({ from: point(15, 23), along: point(0, 1), depth: point(1, 0), count: 12, width: 2.5, length: 5 }),
     Object.freeze({ from: point(-72.8, 72.9), along: point(0.8, 0.6), depth: point(-0.6, 0.8), count: 3, width: 2.4, length: 4.6, paint: "yellow", empty: true, lift: 0.105, line: 0.07, double: 0.5 }),
     Object.freeze({ from: point(-79.4, 80.5), along: point(0.67, -0.74), depth: point(0.74, 0.67), count: 2, width: 2.6, length: 4.2, paint: "yellow", empty: true, lift: 0.105, line: 0.07, double: 0.4 }),
@@ -46,7 +46,7 @@ export const ROAD_JUNCTIONS = Object.freeze([junction(87.7, 65.1, 10), junction(
 
 export const JUNCTION_PATCH = Object.freeze({ step: 0.1, sides: 40, rings: Object.freeze([0.35, 0.7, 1]), near: 1, lift: 0.008, auto: Object.freeze({ touch: 0.5, apart: 6, radius: 5, shape: Object.freeze({ sides: 16, rings: Object.freeze([0.5, 1]) }) }) });
 
-export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.32, patchTone: 0.72, seamDepth: 0.35, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, patchRag: Object.freeze({ scale: 1.1, width: 0.9 }), age: Object.freeze([0.86, 1.1]) });
+export const ASPHALT_WEAR = Object.freeze({ flatten: 0.3, flattenTo: 0.2, patchShare: 0.14, patchTone: 0.82, seamDepth: 0.2, oilDepth: 0.26, crackWidth: 0.016, crackDepth: 0.45, patchRag: Object.freeze({ scale: 1.1, width: 0.9 }), age: Object.freeze([0.86, 1.1]) });
 
 export const VERGE = Object.freeze({
   classes: Object.freeze(["lane", "path"]),
@@ -71,5 +71,5 @@ export const VERGE = Object.freeze({
   roughness: 0.95,
   gravel: Object.freeze({ texture: "river_small_rocks", tile: 0.9, tint: 0x9d998e, reach: point(0.2, 0.55), rag: 1.3, patch: 0.45, from: 0.4, share: 0.85 }),
   area: line([112, 50], [50, 86], [-28, 144], [-60, 160], [-125, 90], [-125, -175], [40, -200], [120, -30]),
-  skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 }), Object.freeze({ at: point(-82, 98), radius: 14 }), Object.freeze({ at: point(-70, 118), radius: 18 })]),
+  skipNear: Object.freeze([Object.freeze({ at: point(72, 63.5), radius: 14 }), Object.freeze({ at: point(101, 52.5), radius: 7.5 }), Object.freeze({ at: point(-102, 40), radius: 18 }), Object.freeze({ at: point(-97, 71), radius: 15 }), Object.freeze({ at: point(-75, 89), radius: 12 }), Object.freeze({ at: point(-82, 98), radius: 14 }), Object.freeze({ at: point(-70, 118), radius: 18 })]),
 });

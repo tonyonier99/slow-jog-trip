@@ -14,7 +14,7 @@ const BOX_FACES = Object.freeze([
 const SOLID_FACES = Object.freeze([...BOX_FACES, Object.freeze({ corners: [0, 1, 2, 3], normal: [0, 0, -1], plane: "front" })]);
 
 export function createKitBuffers(house) {
-  return { position: [], normal: [], color: [], uv: [], tile: [], tiles: house.tiles, models: house.models, signs: house.signs ?? null };
+  return { position: [], normal: [], color: [], uv: [], tile: [], tiles: house.tiles, models: house.models, signs: house.signs ?? null, dress: [] };
 }
 
 export const tileOf = (kit, name) => kit.tiles[name] ?? kit.tiles[HOUSE_KIT.legacyTile];

@@ -15,7 +15,7 @@ const ENDS = Object.freeze({ south: -369, north: 113 });
 const LINE = Object.freeze({ edge: 0.15, centre: 0.13, dash: 10.18 });
 const DOUBLE = Object.freeze({ from: -352, gap: 0.26 });
 const DASHES = Object.freeze([Object.freeze([-345, 0]), Object.freeze([1.1, ENDS.north])]);
-const SKIP = Object.freeze({ step: 12, reach: 9 });
+const SKIP = Object.freeze({ step: 12, reach: 9, zebra: 131.3 });
 const PARK = Object.freeze({ campus: 4.85, park: -5.1 });
 
 const spot = (kind, from, to, width, pitch, extra = {}) => Object.freeze({ kind, from, to, width, pitch, tone: null, filled: null, park: null, ...extra });
@@ -24,10 +24,11 @@ const along = ([from, to], d, width, pitch, extra) => {
   return marks.slice(1).map((end, index) => spot("line", coastRoadPoint(marks[index], d), coastRoadPoint(end, d), width, pitch, extra));
 };
 
-export const COAST_PAINT_SKIP = Object.freeze(Array.from({ length: Math.ceil((ENDS.north - ENDS.south) / SKIP.step) }, (_, index) => {
-  const [x, z] = coastRoadPoint(ENDS.south + SKIP.step * (index + 0.5), 0);
-  return Object.freeze([x - SKIP.reach, z - SKIP.reach, x + SKIP.reach, z + SKIP.reach]);
-}));
+const skipAt = (s, reach) => {
+  const [x, z] = coastRoadPoint(s, 0);
+  return Object.freeze([x - reach, z - reach, x + reach, z + reach]);
+};
+export const COAST_PAINT_SKIP = Object.freeze([...Array.from({ length: Math.ceil((ENDS.north - ENDS.south) / SKIP.step) }, (_, index) => skipAt(ENDS.south + SKIP.step * (index + 0.5), SKIP.reach)), skipAt(SKIP.zebra, 4)]);
 
 const AMBER = Object.freeze({ tone: "coastAmber" });
 export const COAST_LINES = list(
@@ -40,8 +41,8 @@ export const COAST_BOX = spot("box", coastRoadPoint(90.2, 4.75), coastRoadPoint(
 
 const row = (from, to, pitch, filled, park, d = PARK.campus) => spot("loose", coastRoadPoint(from, d), coastRoadPoint(to, d), 2, pitch, { filled: Object.freeze(filled), park });
 export const COAST_PARKED = Object.freeze({
-  plaza: row(76.2, 13, 6.3, [0, 1, 2, 3, 6, 8, 9], "coastMix"),
-  south: row(-12, -27.8, 7.9, [0], "coastMix"),
+  plaza: row(76.2, 0.4, 6.3, [0, 1, 2, 3, 5, 6, 8, 9, 11], "coastMix"),
+  south: row(-4.1, -27.8, 7.9, [0, 1], "coastMix"),
   dark: row(-30.2, -36.6, 6.2, [0], "darkSedan"),
   park: row(-8, -33, 6.2, [0, 3], "coastMix", PARK.park),
   parkNorth: row(99, 31, 6.4, [0, 1, 3, 6, 7, 10], "coastMix", PARK.park),
@@ -65,7 +66,7 @@ export const COAST_GROUND = list(
   walk(0, ENDS.south, D.gutter, D.kerb - 0.08, GUTTER, GUTTER_LIFT),
   Object.freeze({ path: list(coastPoint(3, 0), coastPoint(-4, 0)), from: 4.8, to: 24, clip: CLIP, kerb: false, paving: LANE, lift: 0.07 }),
   Object.freeze({ path: list(coastPoint(-37, 0), coastPoint(-62.5, 0)), from: 5, to: 11.8, clip: CLIP, kerb: false, paving: LANE, lift: 0.07 }),
-  walk(108, 0, -10.9, -9.05, PARK_PATH, 0.065),
+  walk(108, 0, -9.7, -7.85, PARK_PATH, 0.065),
   Object.freeze({ path: list(coastPoint(90.6, 0), coastPoint(80.4, 0)), from: 4.8, to: 14.2, clip: CLIP, kerb: false, paving: DRIVE, lift: 0.07 }),
 );
 export const COAST_GRATES = GRATES;

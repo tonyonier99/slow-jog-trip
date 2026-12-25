@@ -2,7 +2,7 @@ import { hash } from "../city/planMath.js";
 import { beam, box, disc, piece } from "../city/landmarkParts.js";
 import { metricShape } from "./courtSurface.js";
 import { ribbon } from "./westParts.js";
-import { FINE, cheek, cooler, grille, lengthOf, lid, niche, onWall, pane, rod, sign, signBox, solid, tube, wallWith, wide, windowIn } from "./cornerKit.js";
+import { FINE, cheek, cooler, lengthOf, lid, niche, onWall, pane, rod, sign, signBox, solid, wallWith, wide, windowIn } from "./cornerKit.js";
 import * as C from "./cornerShopConfig.js";
 
 const TILE = "cornerTile";
@@ -11,36 +11,34 @@ const SIDE = lengthOf(bend, east);
 const EAST = lengthOf(east, north);
 const { roof, parapet, low, join } = C.CORNER_BODY;
 
-const glazed = (windows, wall = TILE) => windows.flatMap((item) => windowIn(item, wall));
+const glazed = (windows, wall = TILE) => windows.flatMap((item) => windowIn({ ...item, bare: true }, wall));
 const fine = (make) => (FINE ? make() : []);
+const plainOnly = (make) => (FINE ? [] : make());
 
 function frontWall() {
   const { window } = C.OPTICAL;
   const upper = [...C.FRONT_WINDOWS, window];
   return [
     ...wallWith(TILE, [0, C.CORNER_BODY.bend], [low, parapet], upper),
-    ...glazed(upper),
+    ...glazed(C.FRONT_WINDOWS),
+    ...windowIn(window, TILE),
     solid("cornerIron", [join - 0.06, join + 0.06], [6.45, parapet], [0, C.CORNER_BODY.gap.out]),
-    ...C.FRONT_GRILLES.flatMap(grille),
-    ...C.FRONT_COOLERS.flatMap((spot) => cooler(spot)),
+    ...plainOnly(() => C.FRONT_COOLERS.flatMap((spot) => cooler(spot))),
   ];
 }
 
 function sideWall() {
   const upper = [...C.SIDE_WINDOWS, C.OPTICAL.sideWindow];
-  return [...wallWith(TILE, [0, SIDE], [low, parapet], upper), ...glazed(upper), ...C.SIDE_COOLERS.flatMap((spot) => cooler(spot))];
+  return [...wallWith(TILE, [0, SIDE], [low, parapet], upper), ...glazed(C.SIDE_WINDOWS), ...windowIn(C.OPTICAL.sideWindow, TILE), ...plainOnly(() => C.SIDE_COOLERS.flatMap((spot) => cooler(spot)))];
 }
 
 function eastWall() {
   const doors = C.EAST_DOORS.map((door) => ({ ...door, y: [0.05, 2.85] }));
-  const slats = (door) => Array.from({ length: 18 }, (_, index) => solid("cornerIron", door.s, [0.2 + index * 0.145, 0.215 + index * 0.145], [-0.2, -0.185]));
   return [
     ...wallWith(TILE, [0, EAST], [0, parapet], [...C.EAST_WINDOWS, ...doors]),
     ...glazed(C.EAST_WINDOWS),
     ...doors.flatMap((door) => [pane(door.look, door.s, door.y, -0.2), lid("cornerSoffit", door.s, door.y[1], [-0.2, 0], -1), cheek(TILE, door.s[0], door.y, [-0.2, 0], 1), cheek(TILE, door.s[1], door.y, [-0.2, 0], -1)]),
-    ...fine(() => doors.flatMap(slats)),
-    ...C.EAST_GRILLES.flatMap(grille),
-    ...C.EAST_COOLERS.flatMap((spot) => cooler(spot)),
+    ...plainOnly(() => C.EAST_COOLERS.flatMap((spot) => cooler(spot))),
   ];
 }
 
@@ -56,8 +54,7 @@ function roofPieces() {
     ribbon("cornerPale", edge, { out, y }, { out, y: y + thick }),
     underside("cornerGrey", edge, y, out),
     ribbon("cornerPale", edge, { out, y: y + thick }, { out: 0, y: y + thick }),
-    box("cornerPale", [3.4, 2.4, 3], [-290.5, roof, 211]),
-    ...fine(() => [rod("cornerAlu", 0.75, 1.5, [-295.2, roof + 0.4, 214], 16), rod("cornerAlu", 0.75, 1.5, [-293.2, roof + 0.4, 214], 16)]),
+    box("cornerPale", [3.4, 2.4, 3], [-288.6, roof, 210.6]),
   ];
 }
 
@@ -72,15 +69,12 @@ function bandAround(look, { from, y, out }, { lip = 0 } = {}) {
 }
 
 function opticalFront() {
-  const { long, square, plate, lamps, window } = C.OPTICAL;
-  const count = Math.floor(wide(long.s) / lamps.every);
-  const arms = Array.from({ length: count }, (_, index) => long.s[0] + lamps.every * (index + 0.6));
+  const { long, square, plate, window } = C.OPTICAL;
   return [
     ...signBox("optical", long.s, long.y, long.t),
     ...signBox("opticalSquare", square.s, square.y, square.t),
     ...signBox("upstairs", plate.s, plate.y, plate.t),
     pane("cornerWhite", window.s, [window.y[0], window.y[1] - 0.2], -0.12),
-    ...fine(() => arms.flatMap((s) => [beam("cornerIron", [s, lamps.y, 0], [s, lamps.y + 0.1, lamps.out], [0.03, 0.03]), solid("cornerBlack", [s - 0.11, s + 0.11], [lamps.y - 0.02, lamps.y + 0.12], [lamps.out, lamps.out + 0.12])])),
   ];
 }
 
@@ -178,28 +172,25 @@ function caseShopPieces() {
     lid("cornerPlaster", pink.s, pink.y[1], [0, pink.t], 1),
     sign("lease", lease.s, lease.y, lease.t),
     sign("leasePhone", phone.s, phone.y, phone.t),
-    ...cooler(unit),
+    ...plainOnly(() => cooler(unit)),
     ...fine(caseShopDetails),
   ];
 }
 
 function caseShopDetails() {
-  const { openings, ladder, cables } = C.CASE_SHOP;
+  const { openings, ladder } = C.CASE_SHOP;
   const rungs = Math.floor(wide(ladder.y) / ladder.every);
-  const cable = ({ from, to }) => tube("cornerBlack", Array.from({ length: 9 }, (_, index) => index / 8).map((share) => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share - 0.5 * share * (1 - share), from[2] + (to[2] - from[2]) * share]), 0.028);
   return [
     ...openings.flatMap(({ s, y }) => [solid("cornerIron", [s[0], s[1]], [y[0], y[0] + 0.12], [-0.36, -0.3]), ...[0, 0.5, 1].map((share) => s[0] + (wide(s) - 0.05) * share).map((from) => solid("cornerIron", [from, from + 0.05], y, [-0.36, -0.3]))]),
     ...ladder.s.map((s) => solid("cornerRed", [s, s + 0.03], ladder.y, [ladder.t, ladder.t + 0.03])),
     ...Array.from({ length: rungs }, (_, index) => ladder.y[0] + 0.15 + index * ladder.every).map((y) => solid("cornerRed", ladder.s, [y, y + 0.025], [ladder.t, ladder.t + 0.025])),
-    ...cables.flatMap(cable),
   ];
 }
 
 function riserPieces() {
-  const { s, out, rods, clamps, box: meter } = C.RISER;
-  const pipes = rods.map(([ds, dt, radius, high]) => rod("cornerBlack", radius, high, [s + ds, 0, out + dt], 7));
-  if (!FINE) return pipes.slice(0, 1);
-  return [...pipes, ...clamps.map((y) => solid("cornerSteel", [s - 0.16, s + 0.2], [y, y + 0.05], [0, out + 0.17])), solid("cornerGrey", meter.s, meter.y, meter.t)];
+  const { s, out, rods } = C.RISER;
+  const [[ds, dt, radius, high]] = rods;
+  return plainOnly(() => [rod("cornerBlack", radius, high, [s + ds, 0, out + dt], 7)]);
 }
 
 function stripePieces() {

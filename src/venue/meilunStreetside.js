@@ -1,11 +1,20 @@
 import { QUALITY } from "../quality.js";
 import { COAST_PARKED } from "./coastRoadConfig.js";
+import { CORNER_BOXES } from "./coastWoodsConfig.js";
+import { JUNCTION_LOT, JUNCTION_PATCH } from "./fifthJunctionConfig.js";
 import { MINWU_BEDS, MINWU_CARS, MINWU_GHOSTS, MINWU_GROUND, MINWU_HOTEL_ROW, MINWU_STONES, MINWU_WALKS } from "./minwuStreetConfig.js";
+import { CORNER_YARD_RED, CORNER_YARD_SHRUBS, CORNER_YARD_WALK, CORNER_YARD_WALL } from "./cornerYardConfig.js";
+import { SEVENTH_DRIVES, SEVENTH_SHRUBS, SEVENTH_WALKS } from "./seventhStreetConfig.js";
 import { EIGHTH_CROSSING, EIGHTH_GREEN, EIGHTH_MOVES, EIGHTH_SHRUBS, EIGHTH_WALKS, EIGHTH_WALLS, EIGHTH_WEST_ROAD, eighthPoint } from "./eighthStreetConfig.js";
+import { LANE_CORNER, LANE_RED, LANE_TRUCK, LANE_WALKS } from "./laneStreetConfig.js";
 import { SIXTH_WALKS, SIXTH_WALLS } from "./sixthStreetConfig.js";
-import { slab } from "../city/minquanFrame.js";
+import { slab, spot as minquanSpot } from "../city/minquanFrame.js";
+import { CORNER_LAWN } from "./trackCornerConfig.js";
+import { DORM_BENCHES } from "./dormHouseConfig.js";
+import { HALL_YARD, HALL_YARD_KINDS } from "./greyYardConfig.js";
 import { DRIVE_TRACK, FAR_FENCES, LOT_NORTH, LOT_SOUTH, MINQUAN_WALKS, MINQUAN_WIDTH, VERGES_FAR, WHITE_RAILS } from "./minquanConfig.js";
 import { FAR_WALL_KINDS, FAR_WALLS, GATE_DRIVES, GATE_KERB_GAP } from "./minquanSchoolConfig.js";
+import { NORTH_DRIVES, NORTH_GARDEN, NORTH_LINES } from "./northRoadConfig.js";
 import { XINYI_BOXES, XINYI_MARKS, XINYI_SHRUBS, XINYI_WALKS } from "./xinyiBackConfig.js";
 
 const FULL = QUALITY.id !== "low";
@@ -37,7 +46,7 @@ export const YARD_WALLS = Object.freeze({
   sixBoxSmall: sixBox([0.5, 1.2, 0.5], 1),
   posts: Object.freeze({ post: Object.freeze([0.2, 1.15, 0.2]), every: 1.5, rails: Object.freeze([0.45, 0.85]), pipe: 0.05, body: "concrete", rail: "steel", radius: 0.25, stopEvery: 0.6 }),
   ...FAR_WALL_KINDS,
-  endWhite: Object.freeze({ size: Object.freeze([0.2, 1.5]), cap: Object.freeze([0.26, 0.06]), body: "wallWhite", top: "white", radius: 0.3, stopEvery: 0.6 }),
+  ...HALL_YARD_KINDS,
   lowWhite: Object.freeze({ size: Object.freeze([0.18, 1.05]), cap: Object.freeze([0.24, 0.06]), body: "white", top: "concrete", radius: 0.3, stopEvery: 0.6 }),
   whiteRail: Object.freeze({ post: Object.freeze([0.22, 1.3, 0.22]), every: 1.15, rails: Object.freeze([0.42, 0.78, 1.12]), pipe: 0.05, body: "white", rail: "steel", radius: 0.25, stopEvery: 0.6 }),
 });
@@ -51,8 +60,9 @@ export const STREETSIDE_AREAS = list(
   area("lot", LOT_SOUTH, { lowCars: false, fullOnly: true }),
   area("lot", LOT_NORTH, { lowCars: false, fullOnly: true }),
   area("lot", [[-159.68, 37.53], [-178.37, 62.27], [-199.92, 45.98], [-181.22, 21.25]], { lowCars: false, fullOnly: true }),
-  area("lawn", slab(-114, -96, -36.5, -16)),
+  FULL ? area("lot", JUNCTION_LOT, { lowCars: false, fullOnly: true }) : area("lawn", JUNCTION_LOT),
   ...VERGES_FAR.map((ring) => area("lawn", ring)),
+  area("lawn", CORNER_LAWN),
   area("lawn", [[-178.16, 5.25], [-129.68, -58.91], [-154.74, -77.84], [-203.22, -13.68]]),
   area("lawn", [[-122.45, -68.48], [-79.03, -125.94], [-90.04, -134.26], [-133.46, -76.8]]),
   area("lawn", [[-182.65, 18.16], [-213.77, 59.34], [-241.7, 38.23], [-210.58, -2.94]]),
@@ -64,7 +74,7 @@ export const STREETSIDE_AREAS = list(
   area("lawn", [[109.57, -42.97], [133.4, -68.62], [75.5, -122.42], [51.66, -96.77]]),
   area("lawn", [[101, -344.5], [133.5, -344.5], [150.2, -366.4], [136, -360.8], [101, -360.8]], { fullOnly: true }),
   area("lawn", [[58, -353], [91.5, -353], [91.5, -360.8], [52, -360.8]], { fullOnly: true }),
-  area("lawn", [[168.4, -365.6], [165.6, -367.7], [177.2, -383], [183.2, -384.6]], { fullOnly: true }),
+  area("medianVerge", NORTH_GARDEN, { fullOnly: true }),
   area("lawn", EIGHTH_GREEN),
 );
 
@@ -77,8 +87,8 @@ const LOW_MOVES = list({ by: Object.freeze([4.88, 0]), at: Object.freeze([140.8,
 export const NORTH_ROAD_MOVES = list(...(FULL ? FULL_MOVES : LOW_MOVES), ...EIGHTH_MOVES);
 const northRoad = (name, ...line) => ({ class: "lane", ...(name === "民權路" ? MINQUAN_WIDTH : {}), name, covered: false, oneway: false, deck: false, lanes: null, line: points(...line) });
 const FULL_ROADS = list(
-  northRoad("民權路", [159.36, -367.52], [171.9, -383.6]),
-  northRoad("民權路", [170.7, -358.9], [190.2, -384]),
+  northRoad("民權路", [159.36, -367.52], NORTH_LINES.west),
+  northRoad("民權路", [170.7, -358.9], NORTH_LINES.east),
   northRoad("民權八街", [170.7, -358.9], [159.36, -367.52]),
   { ...northRoad("民權八街", [159.36, -367.52], ...EIGHTH_WEST_ROAD.line), width: EIGHTH_WEST_ROAD.width },
 );
@@ -97,11 +107,15 @@ export const STREETSIDE_WALLS = list(
   wall([-158.26, 37.97], [-188.11, 77.47]),
   wall([-150.51, 25.4], [-171.26, 9.72]),
   ...WHITE_RAILS,
+  ...HALL_YARD,
+  ...DORM_BENCHES,
   ...FAR_WALLS,
   ...XINYI_BOXES,
   ...MINWU_STONES,
   ...SIXTH_WALLS,
   ...EIGHTH_WALLS,
+  CORNER_YARD_WALL,
+  ...CORNER_BOXES,
 );
 
 export const STREETSIDE_TREES = list(
@@ -125,11 +139,11 @@ export const STREETSIDE_TREES = list(
   row([62, -357.6], [91, -357.6], 7, 1.1, { kit: "round" }),
   row([103, -357.4], [136, -357.4], 6.5, 1.2, { kit: "canopy" }),
   row([106, -350.5], [138, -350.5], 9, 1.3, { kit: "spread" }),
-  row([181.5, -361.5], [186.8, -370], 5.5, 1.1, { kit: "canopy" }),
+  row(minquanSpot(436, 30.5), minquanSpot(446, 30.5), 5.5, 1.1, { kit: "canopy" }),
   row(eighthPoint(-7, -31), eighthPoint(14.4, -29.6), 2.05, 1.1, { kit: "canopy" }),
   row([163.4, -353.1], [160.5, -363.5], 20, 1.1, { kit: "canopy" }),
-  row([172, -371.5], [180.5, -383], 6.5, 1.1, { kit: "canopy" }),
-  row([152, -389], [190, -391.5], 6, 1.35, { kit: "round" }),
+  row(minquanSpot(436, 46), minquanSpot(450, 46), 6.5, 1.1, { kit: "canopy" }),
+  row(minquanSpot(425, -33), minquanSpot(463, -33), 6, 1.35, { kit: "round" }),
   row(eighthPoint(51, -34), eighthPoint(69.4, -34), 3.3, 0.95),
 );
 
@@ -143,6 +157,8 @@ export const STREETSIDE_SHRUBS = list(
   bush(MINWU_BEDS.rear),
   ...XINYI_SHRUBS,
   ...EIGHTH_SHRUBS,
+  ...SEVENTH_SHRUBS,
+  ...CORNER_YARD_SHRUBS,
 );
 
 const SLABS = Object.freeze({ texture: "concrete_pavement", tint: 0xdcdedd, tile: 2.4 });
@@ -155,23 +171,26 @@ export const STREETSIDE_WALKS = list(
   ...MINWU_WALKS,
   ...SIXTH_WALKS,
   ...EIGHTH_WALKS,
+  ...LANE_WALKS,
+  ...SEVENTH_WALKS,
+  CORNER_YARD_WALK,
 );
 
-export const STREETSIDE_DRIVES = list({ ring: points([79.65, -270.67], [90.84, -284.91], [107.13, -271.66], [95.94, -257.42]) }, { ring: points([49.33, -198.13], [65.55, -218.46], [69.38, -215.40], [53.16, -195.07]) }, { ring: DRIVE_TRACK }, ...GATE_DRIVES);
+export const STREETSIDE_DRIVES = list({ ring: points([79.65, -270.67], [90.84, -284.91], [107.13, -271.66], [95.94, -257.42]) }, { ring: points([49.33, -198.13], [65.55, -218.46], [69.38, -215.40], [53.16, -195.07]) }, { ring: DRIVE_TRACK }, ...LANE_CORNER.rings.map((ring) => ({ ring, tint: LANE_CORNER.tint })), ...GATE_DRIVES, ...SEVENTH_DRIVES, ...(FULL ? NORTH_DRIVES : []), JUNCTION_PATCH);
 export const STREETSIDE_KERB_GAPS = list({ ring: slab(41.2, 46, 11, 13) }, GATE_KERB_GAP);
 
 const spot = (kind, from, to, width, pitch, extra = {}) => ({ kind, from, to, width, pitch, tone: null, filled: null, park: null, ...extra });
 const NORTH_MARKS = list(
   EIGHTH_CROSSING,
-  spot("loose", [176, -358.6], [188.2, -374.4], 2, 6.3, { filled: [0, 1, 2], park: "kerbside" }),
+  spot("loose", minquanSpot(473, 29.6), minquanSpot(490, 29.6), 2, 5.1, { filled: [0, 2], park: "eastWhite" }),
 );
 export const STREETSIDE_MARKS = list(
   MINWU_CARS[0],
   spot("loose", eighthPoint(3.6, 4.2), eighthPoint(10.6, 4.2), 1.9, 1, { filled: [0, 1, 2, 3] }),
   COAST_PARKED.south,
   COAST_PARKED.dark,
-  spot("loose", [256.39, -311.04], [259.7, -315.06], 2, 5.1, { filled: [0], park: "eastWhite" }),
-  spot("line", [250.9, -316.75], [264.9, -333.72], 0.12, 0, { tone: "red" }),
+  LANE_TRUCK,
+  LANE_RED,
   spot("line", [64.05, -209.7], [64.1, -207.9], 0.15, 0),
   spot("line", [64.1, -207.9], [62.7, -208.5], 0.15, 0),
   spot("line", [62.7, -208.5], [64.05, -209.7], 0.15, 0),
@@ -180,4 +199,5 @@ export const STREETSIDE_MARKS = list(
   MINWU_CARS[1],
   ...(FULL ? NORTH_MARKS : []),
   ...XINYI_MARKS,
+  CORNER_YARD_RED,
 );

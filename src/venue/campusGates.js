@@ -29,6 +29,7 @@ import { parkingPieces } from "./gymParking.js";
 import { lawnDressPieces } from "./lawnDress.js";
 import { boardPieces, entrancePieces, floodPieces, letterPlate, nameWallPieces, pavingPieces, planterPieces, slabGridPieces, pondPieces, porchPieces, routePieces, screenPieces, slopedWall, stonePieces } from "./campusGroundsParts.js";
 import { metricShape } from "./courtSurface.js";
+import { dressOf, withoutMarks } from "../city/houseParts/partMarks.js";
 import { buildSchoolFront } from "./schoolFront.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { plazaPieces, plazaPoints } from "./campusPlaza.js";
@@ -257,8 +258,8 @@ function apronMesh(rings, textures) {
   return mesh;
 }
 
-function siteGroup(site, materials, textures, plants) {
-  const group = assemble(sitePieces(site), materials, { shadeless: SHADELESS });
+function siteGroup(site, pieces, materials, textures, plants) {
+  const group = assemble(withoutMarks(pieces), materials, { shadeless: SHADELESS });
   if (site.aprons.length > 0) group.add(apronMesh(site.aprons, textures));
   group.add(plazaModelGroup(site));
   siteHedgeMeshes(site, plants).forEach((mesh) => group.add(mesh));
@@ -283,13 +284,15 @@ function viewOf(site) {
 
 function distant(site, materials, textures, plants) {
   const [x, z] = siteCentre(site);
-  const near = siteGroup(site, materials, textures, plants);
+  const pieces = sitePieces(site);
+  const near = siteGroup(site, pieces, materials, textures, plants);
   near.position.set(-x, site.rise, -z);
   const holder = new THREE.Group().add(near);
   const lod = new THREE.LOD();
   lod.position.set(x, 0, z);
   lod.addLevel(holder, 0);
   lod.addLevel(new THREE.Object3D(), viewOf(site));
+  lod.userData.dress = dressOf(pieces, site.rise);
   return lod;
 }
 
@@ -299,6 +302,8 @@ export function buildCampusGates(venueId, textures, plants) {
   if (sites.length === 0) return group;
   const notices = sites.some((site) => site.boards.some((spot) => spot.notice));
   const materials = createGateMaterials(textures, notices, sites.some((site) => site.westGates.length > 0));
-  group.add(...sites.map((site) => distant(site, materials, textures, plants)));
+  const placed = sites.map((site) => distant(site, materials, textures, plants));
+  group.add(...placed);
+  group.userData.dress = placed.flatMap((lod) => lod.userData.dress);
   return group;
 }

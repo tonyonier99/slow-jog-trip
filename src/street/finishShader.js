@@ -26,7 +26,8 @@ void main() {
   gl_FragColor = vec4(lit + glow.rgb * glow.a * uBloom, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  vec3 color = (gl_FragColor.rgb - 0.5) * uContrast + 0.5;
+  vec3 graded = clamp(gl_FragColor.rgb, 0.0, 1.0);
+  vec3 color = mix(0.5 * pow(2.0 * graded, vec3(uContrast)), (graded - 0.5) * uContrast + 0.5, step(0.5, graded));
   float luma = dot(color, LUMA);
   color = mix(vec3(luma), color, uSaturation + uBrightSaturation * smoothstep(BRIGHT_FROM, BRIGHT_TO, luma));
   color *= 1.0 - uVignette * smoothstep(uVignetteStart, 1.0, distance(vUv, vec2(0.5)) * CORNER);

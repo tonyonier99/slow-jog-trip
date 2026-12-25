@@ -55,20 +55,39 @@ function signFace(node, sign) {
   node.material = new THREE.MeshStandardMaterial({ map: singleFace(sign.look, sign.faces), roughness: sign.faces.roughness });
 }
 
+function signSpot({ wall: [from, to], inset, out, depth, reach }, { at, facing }) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [dx, dz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const side = Math.sign(facing[1] * dx - facing[0] * dz);
+  const [nx, nz] = [-dz * side, dx * side];
+  const foot = [to[0] - dx * inset, to[1] - dz * inset];
+  const proud = out + depth / 2;
+  return { from: [foot[0] + nx * proud - at[0], foot[1] + nz * proud - at[1]], road: groundAt(foot[0] + nx * reach, foot[1] + nz * reach), yaw: Math.atan2(nx, nz) };
+}
+
 function hangSign(model, statue, mount, faces) {
   const sign = statue.sign;
   if (!sign) return;
-  const length = Math.hypot(...statue.facing);
-  const [nx, nz] = statue.facing.map((value) => value / length);
-  const [[ax, az]] = sign.wall;
-  const toWall = (ax - statue.at[0]) * nx + (az - statue.at[1]) * nz;
-  const road = groundAt(statue.at[0] + nx * (toWall + sign.reach), statue.at[1] + nz * (toWall + sign.reach));
-  const centre = road + sign.gap + sign.height / 2 - mount.position.y;
+  const spot = signSpot(sign, statue);
+  const turn = mount.rotation.y;
+  const [x, z] = [spot.from[0] * Math.cos(turn) - spot.from[1] * Math.sin(turn), spot.from[0] * Math.sin(turn) + spot.from[1] * Math.cos(turn)];
+  const centre = spot.road + sign.gap + sign.height / 2 - mount.position.y;
   [sign.board, sign.face].forEach((name) => {
     const node = model.getObjectByName(name);
     if (!node) return;
-    node.position.set(node.position.x, centre, toWall + sign.out + sign.depth / 2);
+    const shrink = statue.scale ?? 1;
+    node.position.set(x / shrink, centre / shrink, z / shrink);
+    node.rotation.y = spot.yaw - turn;
+    node.scale.setScalar((sign.scale ?? 1) / shrink);
     if (name === sign.face) signFace(node, { ...sign, faces });
+  });
+}
+
+function toneDown(model, { tone, sign }) {
+  const tint = new THREE.Color(tone);
+  model.traverse((node) => {
+    if (!node.isMesh || node.name === sign?.face) return;
+    node.material = Object.assign(node.material.clone(), { color: node.material.color.clone().multiply(tint) });
   });
 }
 
@@ -92,6 +111,8 @@ export function buildStatueSite(statue, loadModel, report, faces = null) {
   loadModel(file)
     .then((model) => {
       if (faces) hangSign(model, statue, mount, faces);
+      model.scale.setScalar(statue.scale ?? 1);
+      if (statue.tone !== undefined) toneDown(model, statue);
       keepFlat(model);
       model.traverse((node) => Object.assign(node, { castShadow: node.isMesh, receiveShadow: node.isMesh }));
       mount.add(model);

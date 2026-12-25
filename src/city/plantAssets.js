@@ -56,7 +56,7 @@ function filesFor(id, manifest, withMesh) {
 }
 
 async function loadKit(id, withMesh) {
-  const folder = `${PLANT_KITS.folder}/${id}`;
+  const folder = `${PLANT_KITS.folder}/${PLANT_KITS.forms[ACTIVE_CITY]?.[id] ?? id}`;
   const manifest = await fetchManifest(`${folder}/tree.json`);
   const loader = new THREE.TextureLoader();
   const [meshes, ...textures] = await Promise.all([

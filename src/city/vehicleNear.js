@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { INSTANCES } from "./cityConfig.js";
+import { CITY, INSTANCES } from "./cityConfig.js";
 import { instanceSlot, spotsOf } from "./instances.js";
 import { setSpan } from "../drawSpan.js";
 import { VEHICLES } from "./vehicleConfig.js";
+
+const nearFarOf = (kind) => CITY.vehicleLevels?.nearFar?.[kind] ?? null;
 
 const eye = new THREE.Vector3();
 const ahead = new THREE.Vector3();
@@ -24,7 +26,7 @@ function shadowOnly(mesh) {
   mesh.onBeforeShadow = () => mesh.geometry.setDrawRange(0, Infinity);
 }
 
-function modelSlots(kit, model, members, { castShadow, layered }) {
+function modelSlots(kit, model, members, { castShadow, layered, nearFar }) {
   const spots = spotsOf(members);
   const slot = (geometry, material, casts = false) => instanceSlot({ geometry, material, tinted: true, loaded: true, layered }, spots, casts);
   const own = (name) => kit.meshes[`${model}_${name}`];
@@ -33,12 +35,12 @@ function modelSlots(kit, model, members, { castShadow, layered }) {
     hero: slot(meshes[`${model}_close`], kit.fine),
     glass: meshes[`${model}_close_glass`] ? slot(meshes[`${model}_close_glass`], kit.fineGlass) : null,
   });
-  return { members, middle: slot(own(VEHICLES.near.high.level), kit.fine), caster, finest };
+  return { members, middle: slot(own(VEHICLES.near.high.level), kit.fine), farther: nearFar ? slot(own(nearFar.level), kit.body) : null, caster, finest };
 }
 
-const keyOf = (picks) => picks.map(({ hero, middle }) => `${hero.join(",")}|${middle.join(",")}`).join(";");
+const keyOf = (picks) => picks.map(({ hero, middle, farther }) => `${hero.join(",")}|${middle.join(",")}|${farther.join(",")}`).join(";");
 
-function chooser(models, { heroes, reach, behind, margin }) {
+function chooser(models, { heroes, reach, behind, margin }, beyond) {
   return (near, view, ready) => {
     const seen = near.map((rows, index) => rows.map((row) => {
       const { x, z } = models[index].members[row];
@@ -49,10 +51,14 @@ function chooser(models, { heroes, reach, behind, margin }) {
     }).filter(({ visible }) => visible));
     const closest = seen.flat().filter(({ distance }) => distance < reach).sort((a, b) => a.distance - b.distance).slice(0, ready ? heroes : 0);
     const chosen = new Set(closest.map(({ index, row }) => `${index}:${row}`));
-    return seen.map((items, index) => ({
-      hero: items.filter(({ row }) => chosen.has(`${index}:${row}`)).map(({ row }) => row),
-      middle: items.filter(({ row }) => !chosen.has(`${index}:${row}`)).map(({ row }) => row),
-    }));
+    return seen.map((items, index) => {
+      const rest = items.filter(({ row }) => !chosen.has(`${index}:${row}`));
+      return {
+        hero: items.filter(({ row }) => chosen.has(`${index}:${row}`)).map(({ row }) => row),
+        middle: rest.filter(({ distance }) => distance <= beyond).map(({ row }) => row),
+        farther: rest.filter(({ distance }) => distance > beyond).map(({ row }) => row),
+      };
+    });
   };
 }
 
@@ -66,10 +72,11 @@ function viewOf(camera) {
 
 export function nearVehicles(kit, list, kind, { range, castShadow, shadowReach }) {
   const { near } = VEHICLES;
+  const nearFar = nearFarOf(kind);
   const group = new THREE.Group();
   const names = [...new Set(list.map(({ model }) => model))];
-  const models = names.map((model) => modelSlots(kit, model, list.filter((item) => item.model === model), { castShadow, layered: kind === "scooter" }));
-  const choose = chooser(models, { ...near.high, ...near.high[kind] });
+  const models = names.map((model) => modelSlots(kit, model, list.filter((item) => item.model === model), { castShadow, layered: kind === "scooter", nearFar }));
+  const choose = chooser(models, { ...near.high, ...near.high[kind] }, nearFar?.beyond ?? Infinity);
   const reach = range + INSTANCES.refreshStep;
   const castReach = Math.min(reach, shadowReach ?? near.high.shadowReach);
   let candidates = models.map(() => []);
@@ -77,7 +84,7 @@ export function nearVehicles(kit, list, kind, { range, castShadow, shadowReach }
   let drawn = "";
   let fine = null;
   const probe = eyeProbe((camera) => { view = viewOf(camera); });
-  models.forEach(({ middle, caster }) => group.add(...[middle, caster].filter(Boolean).map((slot) => slot.group)));
+  models.forEach(({ middle, farther, caster }) => group.add(...[middle, farther, caster].filter(Boolean).map((slot) => slot.group)));
   group.add(probe);
 
   const within = (members, center, limit) => members.flatMap(({ x, z }, row) => (Math.hypot(x - center.x, z - center.z) <= limit ? [row] : []));
@@ -86,10 +93,11 @@ export function nearVehicles(kit, list, kind, { range, castShadow, shadowReach }
     const key = keyOf(picks);
     if (key === drawn) return;
     drawn = key;
-    models.forEach(({ middle }, index) => {
+    models.forEach(({ middle, farther }, index) => {
       fine?.[index].hero.set(picks[index].hero);
       fine?.[index].glass?.set(picks[index].hero);
       middle.set(picks[index].middle);
+      farther?.set(picks[index].farther);
     });
   }
   kit.close.then((meshes) => {

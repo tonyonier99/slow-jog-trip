@@ -1,7 +1,9 @@
-import { beam, box, disc, metricGrid, plate } from "../city/landmarkParts.js";
+import { box, disc, metricGrid, plate } from "../city/landmarkParts.js";
 import { letteringKey, paintKey } from "./venueMaterials.js";
 import { STAND_BACK } from "./standBackConfig.js";
 import { standBackWingPieces } from "./standBackWings.js";
+import { rampPieces, vendingPieces } from "./standFrontWalk.js";
+import { standEndPieces } from "./standEnd.js";
 import { QUALITY } from "../quality.js";
 
 const SIDES = Object.freeze([-1, 1]);
@@ -34,20 +36,6 @@ function stepPieces() {
   ];
 }
 
-function rampPieces() {
-  const { deck, podium } = STAND_BACK.steps;
-  const { reach, width, kerb } = STAND_BACK.ramp;
-  const [near, far, top] = [FACE + podium - width, FACE + podium, podiumTop()];
-  return SIDES.flatMap((side) => {
-    const [high, low] = [side * deck, side * (deck + reach)];
-    return [
-      metricGrid("concrete", [[[high, top, near], [low, 0.02, near]], [[high, top, far], [low, 0.02, far]]], [0, 1, 0]),
-      ...[[near, -1], [far, 1]].map(([z, face]) => metricGrid("concrete", [[[high, 0, z], [low, 0, z]], [[high, top, z], [low, 0.02, z]]], [0, 0, face])),
-      beam("concrete", [high, top + kerb[1] / 2, far], [low, kerb[1] / 2, far], kerb),
-    ];
-  });
-}
-
 function shutterPieces() {
   const { width, height, proud, housing, material } = STAND_BACK.shutter;
   const floor = podiumTop();
@@ -70,21 +58,20 @@ function portholePieces() {
 
 function letteringPlates() {
   const { portico, lettering } = STAND_BACK;
-  const { text, ground, ink, size, shift, lift, gap, shadow } = lettering;
+  const { text, ground, ink, stroke, size, shift, lift, gap, shadow } = lettering;
   const aspect = Math.round((size[0] / size[1]) * 100) / 100;
   const [y, z] = [portico.low + lift, FACE + portico.reach];
-  const letters = plate(letteringKey({ text, ground, ink, aspect }), size, [shift, y, z + gap]);
+  const letters = plate(letteringKey({ text, ground, ink, aspect, stroke }), size, [shift, y, z + gap]);
   if (QUALITY.id === "low") return [letters];
-  return [plate(letteringKey({ text, ground, ink: shadow.ink, aspect, matte: true }), size, [shift + shadow.drop[0], y + shadow.drop[1], z + shadow.gap]), letters];
+  return [plate(letteringKey({ text, ground, ink: shadow.ink, aspect, stroke, matte: true }), size, [shift + shadow.drop[0], y + shadow.drop[1], z + shadow.gap]), letters];
 }
 
 function porticoPieces() {
-  const { portico, trim, sign, steps } = STAND_BACK;
+  const { portico, trim } = STAND_BACK;
   const { half, low, height, reach, soffit } = portico;
   return [
     box(trim, [half * 2, height, reach], [0, low, FACE + reach / 2]),
     box("archDark", [half * 2 - 0.3, soffit, reach - 0.2], [0, low - soffit, FACE + reach / 2 - 0.05]),
-    box("frameRed", sign.size, [sign.x, podiumTop(), FACE + steps.podium / 2]),
     ...letteringPlates(),
   ];
 }
@@ -125,7 +112,8 @@ export function standBackPieces(stand, roofUnder) {
     ...wallPieces(stand),
     ...columnPieces(roofUnder),
     ...stepPieces(),
-    ...rampPieces(),
+    ...rampPieces(podiumTop()),
+    ...vendingPieces(podiumTop()),
     ...shutterPieces(),
     ...portholePieces(),
     ...porticoPieces(),
@@ -134,5 +122,6 @@ export function standBackPieces(stand, roofUnder) {
     box(paintKey(pipe.color), [pipe.size, STAND_BACK.wallTop, pipe.size], [pipe.x, 0, FACE + pipe.size / 2]),
     ...planterPieces(),
     ...standBackWingPieces(barredWindow),
+    ...standEndPieces(),
   ];
 }

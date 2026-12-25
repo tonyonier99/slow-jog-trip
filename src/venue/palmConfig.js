@@ -38,17 +38,17 @@ export const FAN_ZONES = f({
       lean: f([0.05, 0.7]),
       bow: f([0, 0.12]),
       radii: f({ base: 0.18, foot: 0.05, mid: 0.105, top: 0.09 }),
-      bark: f({ tint: f([1.0, 1.0, 1.0]), mottle: 0.2, footShade: f([0.08, 0.3]) }),
-      crown: f({ leaves: 22, petiole: f([0.75, 1.2]), fan: f([0.95, 1.25]) }),
+      bark: f({ tint: f([0.62, 0.6, 0.57]), mottle: 0.2, footShade: f([0.08, 0.3]) }),
+      crown: f({ leaves: 27, petiole: f([0.75, 1.2]), fan: f([0.95, 1.25]) }),
       skirt: f({ leaves: 5 }),
-      low: f({ leaves: 13, skirt: 1 }),
+      low: f({ leaves: 10, skirt: 1 }),
     }),
     f({
       clip: f([-25, -55, 135, 130]),
       lean: f([0.1, 0.7]),
       bow: f([0, 0.12]),
       radii: f({ base: 0.2, foot: 0.05, mid: 0.11, top: 0.095 }),
-      bark: f({ tint: f([0.95, 0.95, 0.95]), mottle: 0.22, footShade: f([0.1, 0.35]) }),
+      bark: f({ tint: f([0.62, 0.6, 0.57]), mottle: 0.22, footShade: f([0.1, 0.35]) }),
       crown: f({ petiole: f([0.9, 1.45]), fan: f([1.1, 1.45]), young: f([0.44, 0.52, 0.5]), old: f([0.5, 0.5, 0.42]) }),
       skirt: f({ leaves: 3 }),
     }),
@@ -122,7 +122,7 @@ export const COCONUT_PALM = f({
 
 export const PALM_LOD = Object.freeze({ near: 40, band: 6, margin: 4, refreshStep: 4, shadowReach: 110 });
 
-const MEILUN_ROAD_TRUNK = f({ height: f([13.5, 16]), base: 0.22, foot: 0.06, mid: 0.12, top: 0.095, bow: f([0.08, 0.35]), bark: f({ tint: f([0.56, 0.54, 0.52]), mottle: 0.2, footShade: f([0.12, 0.3]) }) });
+const MEILUN_ROAD_TRUNK = f({ height: f([11.5, 15]), lean: f([0.3, 3.4]), base: 0.24, foot: 0.06, mid: 0.14, top: 0.11, bow: f([0.1, 0.5]), bark: f({ tint: f([0.4, 0.385, 0.37]), mottle: 0.2, footShade: f([0.12, 0.3]) }) });
 
 const row = (from, to, count, scale = 1, fullOnly = false, style = null) => Object.freeze({ from: Object.freeze(from), to: Object.freeze(to), count, scale, fullOnly, style });
 
@@ -139,8 +139,8 @@ export const PALM_ROWS = Object.freeze({
     fan: Object.freeze([...COAST_FAN_ROWS.slice(0, 2), row([-115.2, 49.6], [-52.3, 99.0], 0, 1, true), ...COAST_FAN_ROWS.slice(2)]),
     fanSeedShift: Object.freeze({ from: 15, add: 4 }),
     jitter: 1.0,
-    trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.2, 1.3]), base: 0.24, mid: 0.16, top: 0.13 }),
-    trunkZones: Object.freeze([...DATE_ZONES.map((clip) => Object.freeze({ clip, trunk: DATE_TRUNK, frond: 0.8 })), Object.freeze({ clip: Object.freeze([-25, -55, 135, 130]), trunk: MEILUN_ROAD_TRUNK, frond: 0.8 })]),
-    crownVary: Object.freeze({ tones: f({ young: f([0.46, 0.56, 0.44]), old: f([0.6, 0.62, 0.4]) }), length: Object.freeze([0.6, 0.85]), droop: Object.freeze([0.38, 0.78]), fronds: Object.freeze([19, 26]), top: Object.freeze([68, 82]), leaf: f({ width: f([0.8, 1.2]), twistDeg: f([-28, 28]), dead: f({ from: 0.9, share: 0.25, droop: 1.6 }) }) }),
+    trunk: Object.freeze({ height: Object.freeze([8, 12]), lean: Object.freeze([0.3, 2.6]), base: 0.24, mid: 0.16, top: 0.13, bark: MEILUN_ROAD_TRUNK.bark }),
+    trunkZones: Object.freeze([...DATE_ZONES.map((clip) => Object.freeze({ clip, trunk: DATE_TRUNK, frond: 0.8 })), Object.freeze({ clip: Object.freeze([-25, -55, 135, 130]), trunk: MEILUN_ROAD_TRUNK, frond: 0.95 })]),
+    crownVary: Object.freeze({ tones: f({ young: f([0.46, 0.56, 0.44]), old: f([0.6, 0.62, 0.4]) }), length: Object.freeze([0.7, 0.9]), droop: Object.freeze([0.42, 0.8]), fronds: Object.freeze([25, 32]), top: Object.freeze([68, 82]), leaf: f({ width: f([0.8, 1.2]), twistDeg: f([-28, 28]), dead: f({ from: 0.9, share: 0.12, droop: 1.6 }) }) }),
   }),
 });

@@ -54,6 +54,9 @@ import { loadPieces } from "../people/dollCast.js";
 import { createNameTags } from "../net/nameTags.js";
 import { createRemoteRunners } from "../net/remoteRunners.js";
 import { createPedestrians } from "./pedestrians.js";
+import { createDressStore } from "./houseParts/dressStore.js";
+import { createHouseParts } from "./houseParts/houseParts.js";
+import { houseDressOf } from "../venue/houseDress.js";
 import { createTrafficScene } from "../traffic/trafficScene.js";
 import { drawOneByOne } from "../traffic/oneByOne.js";
 import { buildBeach } from "./beach.js";
@@ -222,7 +225,8 @@ function buildWorld(prepared, kit, squad) {
   const lamps = createCityLamps(placed.lamps, [...placed.glows, ...gateGlows(CITY.venue), ...schoolLampGlows(CITY.venue), ...hillLampGlows(prepared), ...extraGlows(plan), ...stallGlows(prepared.market.stalls), ...shopGlows(prepared.market.fronts)], prepared.venue?.glows ?? []);
   const market = buildNightMarket(prepared, kit);
   const extras = buildSiteExtras(plan, { probe: collision.probe, textures, look });
-  const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs, house), live);
+  const dress = createDressStore();
+  const details = createDetailCells(buildings, (nearby) => startFacadeDetail(nearby, detailMaterial, labels, collision.probe, roofs, house), live, dress);
   const backdrop = buildZonedBackdrop(CITY.backdrop, CITY.backdropZone ?? null, prepared.venue ? null : loaded.terrain);
   const rice = createRiceField(plan);
   const pits = createPitMask(waterside, groundSide(plan), frameOf(plan).centre);
@@ -260,7 +264,7 @@ function buildWorld(prepared, kit, squad) {
     backdrop.group,
     ...(market ? [market.group] : []),
   ];
-  return { parts, bigTiled: [ground, roads, poles], facade, lamps, water, details, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
+  return { parts, bigTiled: [ground, roads, poles], facade, lamps, water, details, dress, backdrop, rice, venue, extras, market, kit: { ...kit, keep: keptMaterials(parts, kit) } };
 }
 
 async function castSquad(report) {
@@ -461,6 +465,8 @@ export async function createCity(container, report, startHint = null) {
   const crowd = world.market ? createMarketCrowd(world.market.look, world.market.stalls, world.market.ways, collision, troupe, (list) => people.pedestrians.setExtra("market", list)) : null;
   if (crowd) scene.add(crowd.group);
   const sight = createPeopleSight(camera);
+  const houseParts = createHouseParts({ dressed: [...houseDressOf(ACTIVE_CITY), ...(world.venue?.parts ?? []).flatMap((part) => part.userData.dress ?? [])], store: world.dress, warm, redraw: () => shadowCache.redraw(), report });
+  if (houseParts.group) scene.add(houseParts.group);
   const traffic = createTrafficScene({ scene, plan, collision, textures, sight, warm, report });
   const marketTime = (timeId) => {
     traffic.setNight(TIMES[timeId].windows);
@@ -477,7 +483,7 @@ export async function createCity(container, report, startHint = null) {
   const aim = createChaseCamera(camera, collision.probe);
   const pace = createPace(renderer, composer);
   const movers = new Set(world.venue?.movers ?? []);
-  const still = [...world.parts, ...(groundDress ? [groundDress] : [])].filter((part) => !movers.has(part));
+  const still = [...world.parts, ...(houseParts.group ? [houseParts.group] : []), ...(groundDress ? [groundDress] : [])].filter((part) => !movers.has(part));
   const shadowCache = createShadowCache(renderer, scene, still);
   freezeStill(still, [world.lamps.group, world.backdrop.group, ...(world.venue ? [world.venue.floods.group] : [])]);
   const aimSun = createSunAim(sun, shadowCache.redraw);
@@ -507,6 +513,7 @@ export async function createCity(container, report, startHint = null) {
     const { blows, bumps } = world.venue?.update(player, body.dt, hands, body.arms, sight) ?? QUIET_FIELD;
     world.lamps.follow(player);
     world.details.update(player);
+    houseParts.follow(player);
     world.backdrop.follow(player);
     const seconds = performance.now() / MS_PER_SECOND;
     world.water.setTime(seconds);

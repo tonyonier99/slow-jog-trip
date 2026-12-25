@@ -69,7 +69,7 @@ export const MART = spec({
   washer: spec({ s: span(10.35, 11.95), y: span(0.07, 2.66), t: span(-0.6, 0.35), drum: Object.freeze([11.05, 1.42, 0.58]) }),
   plate: spec({ s: span(9.3, 11.9), y: span(2.68, 2.98), t: span(0.75, 0.84) }),
   shelves: list({ s: span(8.2, 10.2), t: -1.1, rows: 5 }, { s: span(8.2, 10.9), t: -2.6, rows: 5 }),
-  goods: Object.freeze(["cornerGoods", "cornerGoods2", "cornerGoods3", "cornerCream", "cornerRed", "cornerNavy"]),
+  goods: Object.freeze(["cornerGoods", "cornerGoods2", "cornerGoods3", "cornerCream", "cornerDim", "cornerPurpleDark"]),
 });
 
 export const GAP = spec({

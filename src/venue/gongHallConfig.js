@@ -20,7 +20,7 @@ export const GONG = Object.freeze({
   names: Object.freeze(["共善樓"]),
   looks: Object.freeze({
     gongDark: paint(0x4b4b4e), gongSkirt: paint(0x3f4043), gongRim: paint(0x9fa2a1), gongConcrete: paint(0x4f5153), gongUnder: paint(0x3c3d40),
-    gongSeam: paint(0x2f3033), gongWhite: paint(0xd3d5d3), gongBar: paint(0x35373a), gongGold: paint(0xb98337), gongWood: paint(0xa06a34), gongGrey: paint(0x9b9ca0), gongSlate: paint(0x6d6f74), gongFrame: paint(0xa9b0b0), gongDeck: paint(0xb98c5c), gongBoard: paint(0x8b888d), gongTank: paint(0x1f2123), gongPane: paint(0xb3bac0),
+    gongSeam: paint(0x2f3033), gongWhite: paint(0xd3d5d3), gongBar: paint(0x35373a), gongGold: paint(0xb98337), gongWood: paint(0xa06a34), gongGrey: paint(0x9b9ca0), gongSlate: paint(0x6d6f74), gongFrame: paint(0xa9b0b0), gongDeck: Object.freeze({ texture: "dark_wooden_planks", tint: 0x9a8c7c, gain: 1.5, meters: 1.8, roughness: 0.9, metalness: 0 }), gongBoard: paint(0x8b888d), gongTank: paint(0x1f2123), gongPane: paint(0xb3bac0),
     gongTeal: glass(0x2f524d), gongTealMid: glass(0x416a63), gongTealDark: glass(0x203a37), gongBrown: glass(0x302824), gongPale: glass(0x76897f), gongPaleMid: glass(0x687c74), gongPaleDark: glass(0x50635d),
     gongGrass: grass(0x746a44, 1.0), gongGrassDry: grass(0x7d6a4a, 1.0), gongGrassDark: grass(0x5c5f36, 1.0), gongHedge: grass(0x557a30, 1.0),
   }),

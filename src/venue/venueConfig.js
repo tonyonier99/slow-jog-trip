@@ -1,5 +1,6 @@
 import { EAST_TRACK_FENCE } from "./eastGateConfig.js";
 import { FCU_STAND } from "./fcuStandConfig.js";
+import { CORNER_FLOOD } from "./trackCornerConfig.js";
 import { trackRoadTrees } from "./trackRoadTrees.js";
 
 const SLIM_POLE = Object.freeze({ girth: 0.55 });
@@ -200,10 +201,11 @@ export const VENUES = Object.freeze({
     arcs: Object.freeze([
       Object.freeze({ from: 114, to: 166, rows: 6, color: 0x4488dc, pullIn: 1.5, back: "archDark", deck: true }),
       Object.freeze({ from: 166, to: 186, rows: 3, color: 0x4488dc, pullIn: 1.5, back: "concrete" }),
-      Object.freeze({ from: 330, to: 405, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
+      Object.freeze({ from: 330, to: 378, rows: 6, color: 0x38629f, pullIn: 1.5, back: "concrete" }),
     ]),
     kit: Object.freeze([
       item("cauldron", [86.9, 48.9], 137.2),
+      item("lightPole", CORNER_FLOOD.at, CORNER_FLOOD.faceDeg, { ...SLIM_POLE, height: CORNER_FLOOD.height }),
       item("longJump", [30, OUTER + 2.4], -90),
       item("highJump", [-62, 8], 0),
       item("blocks", [-57.6, -(36.5 + 8.6)], 0),

@@ -57,9 +57,9 @@ function sheetSegment(segment) {
 function shedPieces() {
   const { x, z, y, thick, every, rib, posts, post: wide } = SHED;
   const middle = (x[0] + x[1]) / 2;
-  const roof = beam("xyShed", [middle, y[0], z[0]], [middle, y[1], z[1]], [x[1] - x[0], thick]);
+  const roof = beam("rustPale", [middle, y[0], z[0]], [middle, y[1], z[1]], [x[1] - x[0], thick]);
   if (LOW) return [roof];
-  const ribs = evenly(x[1] - x[0], every).map((s) => beam("xyShed", [x[0] + s, y[0] + thick / 2, z[0]], [x[0] + s, y[1] + thick / 2, z[1]], [0.05, rib * 2]));
+  const ribs = evenly(x[1] - x[0], every).map((s, index) => beam(index % 4 ? "rustPale" : "rustSheet", [x[0] + s, y[0] + thick / 2, z[0]], [x[0] + s, y[1] + thick / 2, z[1]], [0.05, rib * 2]));
   const legs = evenly(x[1] - x[0], posts).map((s) => box("xyVoid", [wide, y[0], wide], [x[0] + s, 0, z[0] + 0.2]));
   return [roof, ...ribs, ...legs, block("xyVoid", x, [0, y[1] - 0.2], [z[1], z[1] + 0.05])];
 }

@@ -5,7 +5,7 @@ export const DRESS = Object.freeze({
     rail: Object.freeze({ height: 1, bar: 0.05, postEvery: 1.6, rails: Object.freeze([0.5]), color: 0xe9e8e3 }),
     walkway: Object.freeze({ level: 3.2, depth: 1.4, slab: 0.3, skin: 0.06, proud: 0.03 }),
     openings: Object.freeze({ count: 4, size: Object.freeze([2.9, 1.75]), lift: 1.0 }),
-    upper: Object.freeze({ flag: Object.freeze({ x: 0, lift: 5.35, proud: 0.03 }), windows: Object.freeze({ xs: Object.freeze([4.1, -4.1]), size: Object.freeze([2.9, 1.25]), lift: 6, proud: 0.05 }) }),
+    upper: Object.freeze({ flag: Object.freeze({ x: 0, lift: 6.4, proud: 0.03 }), windows: Object.freeze({ xs: Object.freeze([4.1, -4.1]), size: Object.freeze([2.9, 1.25]), lift: 7, proud: 0.05 }) }),
     endBlock: Object.freeze({ side: -1 }),
     joints: Object.freeze({ every: 7.2, width: 0.06, proud: 0.015 }),
     porch: Object.freeze({ rise: 0.18, tread: 0.28, width: 1.6, gap: 0.3, rail: 1, bar: 0.06, posts: 4 }),

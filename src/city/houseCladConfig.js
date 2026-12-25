@@ -27,6 +27,7 @@ export const HOUSE_CLAD = spec({
     spec({ id: "tin", ...front(TIN, 0, 0xcfd2cf, 0x9aa09f, 0, 0.1) }),
     spec({ id: "homeRun", ...front(RUN, 0, 0xb08a6a, 0xcfc4ae, 2, 0.18) }),
     spec({ id: "homeSmall", ...front(SMALL, 0, 0xdccfc0, 0x9fb0a6, 1, 0.07) }),
+    spec({ id: "whiteBlue", ...front(SMALL, 0, 0xf1f0ea, 0x5f86b4, 1, 0.04) }),
     spec({ id: "homePlaster", ...front(PLASTER, 0, 0xcdc3ae, 0xb9b2a2, 0, 0) }),
   ),
   tinTones: list(0xd0d2ce, 0xb9c3c0, 0x8fa39a, 0xa9b7c2, 0xc9c1b0),

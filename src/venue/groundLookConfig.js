@@ -8,7 +8,7 @@ export const GRASS_LOOK = Object.freeze({
   dry: Object.freeze({ meters: 21, fineMeters: 6.5, from: 0.42, to: 0.78, tint: Object.freeze([1.12, 1.02, 0.72]) }),
   clover: Object.freeze({ meters: 0.9, from: 0.62, to: 0.82, depth: 0.12 }),
   patchwork: Object.freeze({ meters: 8.5, fineMeters: 2.3, cool: Object.freeze([0.8, 0.9, 0.86]), warm: Object.freeze([1.08, 1.04, 0.86]) }),
-  soil: Object.freeze({ tint: Object.freeze([1.75, 1.3, 0.82]), luma: Object.freeze([0.2126, 0.7152, 0.0722]), breakMeters: 0.7, breakShare: 0.55 }),
+  soil: Object.freeze({ tint: Object.freeze([1.45, 1.33, 1.2]), luma: Object.freeze([0.2126, 0.7152, 0.0722]), breakMeters: 0.7, breakShare: 0.55 }),
   edge: Object.freeze({ from: -2.6, to: -0.4, depth: 0.3 }),
   maxSpots: 6,
   sheen: Object.freeze({ indirect: 0.35, direct: 0.6 }),

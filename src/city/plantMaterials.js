@@ -83,9 +83,11 @@ export function barkMaterial(kit, band) {
 
 const v3 = (list) => `vec3(${list.map(f).join(", ")})`;
 
+const LEAF_DEPTH = PLANT_LOOK.leafDepth;
 export const PLANT_LEAF_COLOR = `
 vec3 plantLeafColor(vec3 color) {
-  return color * ${v3(PLANT_LOOK.leafGrade)};
+  float depth = pow(max(dot(color, vec3(0.2126, 0.7152, 0.0722)), 1e-4) / ${f(LEAF_DEPTH.ref)}, ${f(LEAF_DEPTH.power)});
+  return color * ${v3(PLANT_LOOK.leafGrade)} * clamp(depth, ${f(LEAF_DEPTH.least)}, ${f(LEAF_DEPTH.most)});
 }`;
 
 const LITTER_TOUCH = PLANT_LOOK.litterCities.includes(ACTIVE_CITY) ? `diffuseColor.rgb *= ${v3(PLANT_LOOK.litterTint)}` : "discard";

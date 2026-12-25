@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { asDrawn } from "./buildingLooks.js";
 import { CITY, DETAIL } from "./cityConfig.js";
+import { createDressStore } from "./houseParts/dressStore.js";
 
 const REACH = { radius: CITY.detailReach?.radius ?? DETAIL.radius, keep: CITY.detailReach?.keep ?? DETAIL.keep };
 
@@ -31,7 +32,7 @@ function wantedKeys(player) {
   return keys.sort((a, b) => a.distance - b.distance);
 }
 
-export function createDetailCells(buildings, start, obstacles) {
+export function createDetailCells(buildings, start, obstacles, store = createDressStore()) {
   const group = new THREE.Group();
   const byCell = groupByCell(buildings);
   const built = new Map();
@@ -43,6 +44,7 @@ export function createDetailCells(buildings, start, obstacles) {
       group.remove(entry.object);
       entry.object.children.forEach((child) => child.geometry.dispose());
       obstacles.delete(key);
+      store.delete(key);
       built.delete(key);
     });
   }
@@ -60,6 +62,7 @@ export function createDetailCells(buildings, start, obstacles) {
     group.add(done.object);
     built.set(job.key, { object: done.object, centre: job.centre });
     obstacles.set(job.key, done.obstacles);
+    store.set(job.key, done.dress);
     job = null;
   }
 

@@ -89,7 +89,7 @@ function armPieces(armColor, height) {
 }
 
 function lampPieces({ at, yaw, plain = false, median = false, coast = false, band = false }) {
-  if (coast) return coastLampPieces({ at, yaw, band }, armPieces);
+  if (coast) return coastLampPieces({ at, yaw, band });
   const { yellow, radius, sides } = LAMP_POST;
   const height = median ? MEDIAN_LAMP.height : LAMP_POST.height;
   const share = yellow / height;

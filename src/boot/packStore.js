@@ -1,5 +1,5 @@
 import { PACKS } from "./bootConfig.js";
-import { bytesOf, bytesOfKeys, expired, keptBytes, listFrom, missing, outdated, packOf, releasedBy } from "./packList.js";
+import { bytesOf, bytesOfKeys, expired, jobsFor, keptBytes, listFrom, missing, outdated, packOf, releasedBy } from "./packList.js";
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const listName = () => document.querySelector('meta[name="packs"]')?.content ?? "";
@@ -38,24 +38,34 @@ async function fetchList(name) {
   return response.text();
 }
 
-async function fetchFile(cache, base, file, signal) {
-  const address = base + file.key;
-  const response = await fetch(address, { cache: "no-store", signal });
-  if (!response.ok) throw new Error(`${file.path.split("/").pop()} 下載失敗（${response.status}）`);
-  const body = await response.arrayBuffer();
-  if (!hexOf(await window.crypto.subtle.digest("SHA-256", body)).startsWith(file.hash)) throw new Error(`${file.path.split("/").pop()} 內容不完整`);
-  await cache.put(address, new Response(body, { headers: { "Content-Type": response.headers.get("Content-Type") ?? "application/octet-stream" } }));
+const nameOf = ({ path }) => path.split("/").pop();
+
+async function bytesFrom(base, source, signal) {
+  const response = await fetch(base + source.key, { cache: "no-store", signal });
+  if (!response.ok) throw new Error(`${nameOf(source)} 下載失敗（${response.status}）`);
+  return { body: await response.arrayBuffer(), type: response.headers.get("Content-Type") ?? "application/octet-stream" };
+}
+
+async function keepFile(cache, base, file, body, type) {
+  if (!hexOf(await window.crypto.subtle.digest("SHA-256", body)).startsWith(file.hash)) throw new Error(`${nameOf(file)} 內容不完整`);
+  await cache.put(base + file.key, new Response(body, { headers: { "Content-Type": type } }));
+}
+
+async function fetchJob(cache, base, { bundle, files }, signal) {
+  const { body, type } = await bytesFrom(base, bundle ?? files[0], signal);
+  const partOf = (file) => (bundle ? body.slice(bundle.places.get(file), bundle.places.get(file) + file.bytes) : body);
+  await Promise.all(files.map((file) => keepFile(cache, base, file, partOf(file), bundle?.type ?? type)));
 }
 
 const hopeless = (error) => error.name === "AbortError" || error.name === "QuotaExceededError";
 
-async function fetchPatiently(cache, base, file, signal, attempt = 1) {
+async function fetchPatiently(cache, base, job, signal, attempt = 1) {
   try {
-    await fetchFile(cache, base, file, signal);
+    await fetchJob(cache, base, job, signal);
   } catch (error) {
     if (hopeless(error) || attempt >= PACKS.tries) throw error;
     await wait(PACKS.retryMs * attempt);
-    await fetchPatiently(cache, base, file, signal, attempt + 1);
+    await fetchPatiently(cache, base, job, signal, attempt + 1);
   }
 }
 
@@ -86,14 +96,14 @@ export async function openPacks() {
   const remove = (city) => release(releasedBy(list, kept, city, installed), without(city));
 
   async function download(files, onProgress, signal) {
-    const queue = [...files];
+    const queue = jobsFor(list, files, PACKS.bundleAtLeast);
     const stop = new AbortController();
     signal.addEventListener("abort", () => stop.abort());
     let done = 0;
     const worker = async () => {
-      for (let file = queue.shift(); file; file = queue.shift()) {
-        await fetchPatiently(cache, base, file, stop.signal);
-        done += file.bytes;
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        await fetchPatiently(cache, base, job, stop.signal);
+        done += bytesOf(job.files);
         onProgress(done);
       }
     };

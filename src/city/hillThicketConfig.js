@@ -13,7 +13,7 @@ const KINDS = Object.freeze({
   vine: Object.freeze({ keep: list(0.85, 0.95, 0.95), layers: list(list(10, 15, 10, 12), list(10, 9, 5, 7, 10), list(9, 9, 3, 0, 1, 4)) }),
   grass: Object.freeze({ keep: list(0.8, 0.75, 0.75), layers: list(list(14, 15, 14, 13), list(13, 14, 7, 8, 11), list(13, 3, 7, 1, 0)) }),
   sapling: Object.freeze({ keep: list(0.4, 0.6, 0.9), layers: list(list(15, 12, 14), list(3, 7, 11, 1, 0), list(0, 1, 2, 0, 1, 3)) }),
-  bare: Object.freeze({ keep: list(0.12, 0.25, 0.7), layers: list(list(15, 14, 12), list(15, 12, 1, 11), list(0, 1, 1, 2, 0, 5)) }),
+  bare: Object.freeze({ keep: list(0.2, 0.5, 0.95), layers: list(list(15, 14, 12), list(15, 12, 1, 11), list(0, 1, 1, 2, 0, 5)) }),
 });
 
 export const HILL_THICKET = Object.freeze({
@@ -29,6 +29,8 @@ export const HILL_THICKET = Object.freeze({
     Object.freeze({ kind: "bare", ring: box(-15.8, 4, 2, 32) }),
     Object.freeze({ kind: "vine", ring: box(-34, 66, -20, 74) }),
     Object.freeze({ kind: "taro", ring: box(-34, 74, -18, 92) }),
+    Object.freeze({ kind: "bare", ring: list(range(46.5, 84.7), range(81.3, 61.8), range(77.5, 56), range(42, 79)) }),
+    Object.freeze({ kind: "bare", ring: list(range(-58, 163), range(-89.4, 128.8), range(-80, 116), range(-46, 152)) }),
     Object.freeze({ kind: "bare", ring: box(-126, 112, -84, 150) }),
   ),
   rows: list(
@@ -36,6 +38,7 @@ export const HILL_THICKET = Object.freeze({
     Object.freeze({ layer: 1, gap: range(0.7, 1.9), spacing: HIGH ? 0.85 : 1.8, scale: range(0.7, 1.2) }),
     Object.freeze({ layer: 2, gap: range(1.8, 4.4), spacing: HIGH ? 0.8 : 1.5, scale: range(0.8, 1.45) }),
     Object.freeze({ layer: 2, gap: range(4.4, 8), spacing: HIGH ? 1.2 : 2.2, scale: range(1.0, 1.7) }),
+    ...(HIGH ? [Object.freeze({ layer: 2, gap: range(8, 14), spacing: 1.8, scale: range(1.3, 2.1) })] : []),
   ),
   jitter: 0.9,
   sink: 0.04,
@@ -54,15 +57,15 @@ export const HILL_THICKET = Object.freeze({
 
 export const HILL_WILD_SHRUBS = Object.freeze({
   gap: range(2.2, 5.2),
-  spacing: 4.6,
+  spacing: 3.8,
   jitter: 0.8,
   scale: range(0.65, 1.25),
   squash: range(0.8, 1.3),
   kits: Object.freeze({ hill_bush: 3, hill_scrub: 2 }),
-  meshes: 9,
+  meshes: 7,
   salt: 43,
-  deep: Object.freeze({ bands: list(range(6, 13), range(13, 24), range(24, 40)), spacing: 4.2, jitter: 0.7, zones: list("pines", "hill") }),
-  skipKinds: list("bare"),
+  deep: Object.freeze({ bands: list(range(6, 13), range(13, 24), range(24, 40)), spacing: 3.6, jitter: 0.7, zones: list("pines", "hill") }),
+  skipKinds: list(),
 });
 
 export const HILL_LITTER = Object.freeze({
@@ -79,7 +82,7 @@ export const HILL_LITTER = Object.freeze({
   ),
   jitter: 0.9,
   lift: range(0.05, 0.075),
-  tints: list(0xdcd6cc, 0xc8baa6, 0xb8aa98, 0xd0c2a8),
+  tints: list(0xa8a297, 0x988c7c, 0x8a7f70, 0x9e927e),
   salt: 131,
   range: 34,
   fade: 6,

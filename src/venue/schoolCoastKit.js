@@ -1,8 +1,9 @@
 import * as THREE from "three";
+import { coastLampHeadPieces } from "./coastLampHead.js";
 import { beam, box, disc, metricGrid, piece, posed, post } from "../city/landmarkParts.js";
 import { QUALITY } from "../quality.js";
 import { coastPoint } from "./coastLine.js";
-import { coastPropPieces, coastPropStops } from "./coastParkProps.js";
+import { coastPropPieces, coastPropStops, cornerMirrorPieces } from "./coastParkProps.js";
 import { COAST_KIT as KIT } from "./schoolCoastKitConfig.js";
 import { shaded } from "./xinyiBackKit.js";
 
@@ -109,17 +110,14 @@ export function coastKitGroups() {
     ...placed(matPieces(), [mid(mat.s), mid(mat.o)]),
   ];
   const cabinets = KIT.parkBoxes.flatMap(([s, o, wide, high, deep]) => placed([box("kitCabinet", [wide, high, deep], [0, 0, 0])], [s, o]));
-  return [boxes, cabinets, [...manhole.spots.flatMap(manholePieces), ...yardRailPieces()], coastPropPieces()];
+  return [boxes, cabinets, [...manhole.spots.flatMap(manholePieces), ...yardRailPieces()], coastPropPieces(), cornerMirrorPieces()];
 }
 
-export function coastLampPieces({ at: [x, z], yaw, band = false }, armPieces) {
-  const { height, pole, sleeve, bow, sides } = KIT.lamp;
-  const point = (share) => [bow.out * Math.sin(share * Math.PI) + 0.06, bow.from + (bow.to - bow.from) * share, 0];
-  const steps = evenly(LOW ? 0 : bow.steps);
-  const crescent = steps.map((index) => beam("lampBow", point(index / bow.steps), point((index + 1) / bow.steps), [bow.width * 0.5, bow.width * (0.4 + Math.sin(((index + 0.5) / bow.steps) * Math.PI))]));
+export function coastLampPieces({ at: [x, z], yaw, band = false }) {
+  const { height, pole, sleeve, sides } = KIT.lamp;
   const collars = LOW ? [] : [0, sleeve.height * 0.9].map((y) => post("lampSleeve", sleeve.collar, sleeve.thick * (y === 0 ? 2 : 1), [0, y, 0], sides));
   const { from, to, material } = sleeve.band;
-  const local = [post("lampWhite", pole[0], height, [0, 0, 0], sides, pole[1]), post("lampSleeve", sleeve.radius, sleeve.height, [0, 0, 0], sides, sleeve.radius * 0.93), ...collars, ...(LOW || !band ? [] : [post(material, pole[0] + 0.004, to - from, [0, from, 0], sides)]), ...crescent, ...armPieces("lampBow", height)];
+  const local = [post("lampWhite", pole[0], height, [0, 0, 0], sides, pole[1]), post("lampSleeve", sleeve.radius, sleeve.height, [0, 0, 0], sides, sleeve.radius * 0.93), ...collars, ...(LOW || !band ? [] : [post(material, pole[0] + 0.004, to - from, [0, from, 0], sides)]), ...coastLampHeadPieces()];
   return local.map((item) => posed(item, { yaw, at: [x, 0, z] }));
 }
 

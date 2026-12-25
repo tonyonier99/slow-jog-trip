@@ -9,6 +9,8 @@ import { isBlankEdge } from "./edgeWindows.js";
 import { QUALITY } from "../quality.js";
 import { pushModel, pushTiledBox, pushTiledPanel, pushTwoSided, tileOf } from "./houseKitParts.js";
 import { WEAR } from "./houseFrontConfig.js";
+import { HOUSE_PARTS_ON } from "./houseParts/partConfig.js";
+import { dressLoose, dressRoller } from "./houseParts/houseWalls.js";
 
 const FULL = QUALITY.id === "high";
 const AC = CITY.kitAc ?? (FULL ? "ac" : "acLow");
@@ -135,7 +137,9 @@ export function kitBalcony(kit, frame, length, storey, traits, seed, depth = DET
   pushTiledBox(kit, frame, span, [floor - slab, floor], [0, depth], WHITE, tileOf(kit, K.balcony.slabTile));
   if (hash(seed, K.salts.solid) < K.balcony.solidShare) pushParapetWall(kit, frame, span, floor, depth, traits.wall);
   else pushRailing(kit, frame, span, floor, depth);
-  pushModel(kit, AC, frame, [inset + DETAIL.balcony.inset + sizeOf(kit, "acLow").width / 2, floor, K.cooler.gap], WHITE);
+  const at = inset + DETAIL.balcony.inset + sizeOf(kit, "acLow").width / 2;
+  if (HOUSE_PARTS_ON) dressLoose(kit, frame, { part: "acC", s: at, y: floor, t: K.cooler.gap });
+  else pushModel(kit, AC, frame, [at, floor, K.cooler.gap], WHITE);
 }
 
 export function kitAwning(kit, edge, frame, color) {
@@ -157,6 +161,7 @@ export function kitPipe(kit, building) {
 }
 
 export function kitTank(kit, [x, z], base) {
+  if (HOUSE_PARTS_ON) return dressLoose(kit, { origin: [x, z], along: [1, 0], out: [0, 1] }, { part: "tank", s: 0, y: base, turn: hash(Math.floor(x * 10), Math.floor(z * 10)) * Math.PI * 2 });
   pushModel(kit, K.tank.model, { origin: [x, z], along: [1, 0], out: [0, 1] }, [0, base, 0], WHITE);
 }
 
@@ -189,6 +194,7 @@ function pushPull(kit, frame, middle, proud) {
 
 function pushDoor(kit, frame, [from, to], color, height = K.door.height) {
   const { proud, housing, guide } = K.door;
+  if (HOUSE_PARTS_ON) return dressRoller(kit, frame, [from, to], height, color);
   pushTiledBox(kit, frame, [from, to], [0, height], [0, proud], color, tileOf(kit, K.door.tile));
   pushTiledBox(kit, frame, [from - housing.widen, to + housing.widen], [height, height + housing.height], [0, housing.depth], color, tileOf(kit, K.door.housingTile));
   [from - guide.width, to].forEach((s) => pushTiledBox(kit, frame, [s, s + guide.width], [0, height], [0, guide.depth], WHITE, tileOf(kit, K.door.housingTile)));
@@ -198,7 +204,8 @@ function pushDoor(kit, frame, [from, to], color, height = K.door.height) {
 function pushMeter(kit, frame, [from, to], seed) {
   const { width } = sizeOf(kit, "meter");
   if (to - from < width + K.meter.from || hash(seed, K.salts.meter) > K.meter.share) return;
-  pushModel(kit, "meter", frame, [(from + to) / 2, K.meter.lift, 0], WHITE);
+  if (HOUSE_PARTS_ON) dressLoose(kit, frame, { part: "meters", s: (from + to) / 2, y: K.meter.lift });
+  else pushModel(kit, "meter", frame, [(from + to) / 2, K.meter.lift, 0], WHITE);
 }
 
 export function kitHomeFront(kit, building, edge, frame) {

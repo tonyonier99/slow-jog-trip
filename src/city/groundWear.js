@@ -77,7 +77,7 @@ const SLAB = `
 const PAINT = `
 {
   float worn = smoothstep(${f(P.wornFrom)}, ${f(P.wornTo)}, wearNoise(vWearPos.xz * ${f(P.scale)}) * 0.7 + wearNoise(vWearPos.xz * ${f(P.scale * 6)}) * 0.3);
-  diffuseColor.rgb *= mix(1.0, 1.0 - ${f(P.worn)}, worn) * (1.0 - ${f(P.dirt)} * wearNoise(vWearPos.xz * 0.3));
+  diffuseColor.rgb *= ${f(P.tone)} * mix(1.0, 1.0 - ${f(P.worn)}, worn) * (1.0 - ${f(P.dirt)} * wearNoise(vWearPos.xz * 0.3));
 }
 `;
 

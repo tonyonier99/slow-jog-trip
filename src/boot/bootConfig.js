@@ -3,6 +3,7 @@ export const PACKS = Object.freeze({
   cache: "jog-packs-v1",
   installedKey: "jog.packs.v1",
   connections: Object.freeze({ wide: 16, touch: 8 }),
+  bundleAtLeast: 12,
   tries: 3,
   retryMs: 700,
   controlMs: 5000,

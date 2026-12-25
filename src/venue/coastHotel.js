@@ -158,10 +158,22 @@ function plainFace(length, rows, yaw, at) {
   return [...items, ...bars].map((item) => posed(item, { yaw, at }));
 }
 
+function rearPieces() {
+  const { wall, shade, east, rear } = COAST_HOTEL;
+  const look = wallLook(rear.top, east.rows);
+  const side = (at, z, y) => windowPieces(z.map((v) => -v).reverse(), y, -0.03).map((item) => posed(item, { yaw: Math.PI / 2, at: [at, 0, 0] }));
+  return [
+    ...wornBlock(wall, rear.x, [0, rear.top], rear.z, look),
+    coping(rear.x, rear.top, rear.z),
+    ...east.rows.flatMap((y) => side(0, rear.front.z, y)),
+    ...(LOW ? [] : [block(rear.vent.material, [-0.08, 0], rear.vent.y, rear.vent.z), block(shade, [-0.05, 0], [0, 0.35], [0, rear.z[0]])]),
+  ];
+}
+
 function quietFaces() {
   const { depth, east, west } = COAST_HOTEL;
   return [
-    ...plainFace(depth, east.rows, Math.PI / 2, [0, 0, depth]),
+    ...rearPieces(),
     ...plainFace(size(east.x) + size(COAST_HOTEL.tower.x), east.rows, Math.PI, [COAST_HOTEL.tower.x[1], 0, depth]),
     ...plainFace(size(west.x), west.rows, Math.PI, [west.x[1], 0, depth]),
     ...plainFace(depth, west.rows, -Math.PI / 2, [west.x[1], 0, 0]),

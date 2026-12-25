@@ -12,35 +12,41 @@ function flatShape(material, corners, z) {
 }
 
 function bannerPieces({ text, x, shift, words }) {
-  const { size, low, proud, face, ink, lift, layer, shapes } = STAND_BACK.bannerLook;
+  const { size, low, proud, face, ink, stroke, lift, layer, shapes } = STAND_BACK.bannerLook;
   const [left, front] = [x - size[0] / 2, FACE + proud];
   const aspect = Math.round((words[0] / words[1]) * 100) / 100;
   return [
     box(paintKey(face), [size[0], size[1], proud], [x, low, FACE + proud / 2]),
     ...shapes.map(({ color, points }, index) => flatShape(paintKey(color), points.map(([u, v]) => [left + u * size[0], low + v * size[1]]), front + layer * (index + 1))),
-    plate(letteringKey({ text, ground: null, ink, aspect, matte: true }), words, [x + shift, low + lift, front + layer * (shapes.length + 2)]),
+    plate(letteringKey({ text, ground: null, ink, aspect, stroke, matte: true }), words, [x + shift, low + lift, front + layer * (shapes.length + 2)]),
   ];
 }
 
 function doorPieces() {
-  const { x, size, level, rise, tread, deck, frame, wall } = STAND_BACK.wing.door;
-  const count = Math.round(level / rise);
-  const wide = size[0] + 0.3;
-  const edge = x + wide / 2 + wall[0] / 2;
-  const run = tread * (count - 1);
-  const [z0, z1] = [FACE + deck, FACE + deck + run];
-  const cheek = (offset, side) => metricGrid("concrete", [[[edge + offset, 0, FACE], [edge + offset, 0, z0], [edge + offset, 0, z1]], [[edge + offset, level + wall[1], FACE], [edge + offset, level + wall[1], z0], [edge + offset, 0.25, z1]]], [side, 0, 0]);
-  const [inner, outer] = [edge - wall[0] / 2, edge + wall[0] / 2];
+  const { x, size, level, frame } = STAND_BACK.wing.door;
   return [
     box("glassDoor", [size[0], size[1], 0.06], [x, level, FACE + 0.03]),
     ...[-0.5, 0, 0.5].map((share) => box("steel", [frame, size[1], 0.1], [x + share * size[0], level, FACE + 0.05])),
     ...[level, level + size[1]].map((y) => box("steel", [size[0] + frame, frame, 0.1], [x, y, FACE + 0.05])),
+  ];
+}
+
+function entryStair(x) {
+  const { stair, door: { level } } = STAND_BACK.wing;
+  const { wide, rise, tread, deck, cheek, lip, color } = stair;
+  const material = paintKey(color);
+  const count = Math.round(level / rise);
+  const [z0, z1] = [FACE + deck, FACE + deck + tread * (count - 1)];
+  const top = level + lip;
+  const cheeks = [-1, 1].flatMap((side) => {
+    const [a, b] = [x + side * (wide / 2), x + side * (wide / 2 + cheek)];
+    const flank = (at, face) => metricGrid(material, [[[at, 0, FACE], [at, 0, z0], [at, 0, z1]], [[at, top, FACE], [at, top, z0], [at, lip * 0.6, z1]]], [face, 0, 0]);
+    return [flank(a, -side), flank(b, side), metricGrid(material, [[[a, top, FACE], [b, top, FACE]], [[a, top, z0], [b, top, z0]], [[a, lip * 0.6, z1], [b, lip * 0.6, z1]]], [0, 1, 0.3]), box(material, [cheek, lip * 0.6, 0.02], [(a + b) / 2, 0, z1])];
+  });
+  return [
     box("concrete", [wide, level, deck], [x, 0, FACE + deck / 2]),
     ...Array.from({ length: count - 1 }, (_, index) => box("concrete", [wide, (count - 1 - index) * rise, tread], [x, 0, z0 + tread * (index + 0.5)])),
-    cheek(-wall[0] / 2, -1),
-    cheek(wall[0] / 2, 1),
-    metricGrid("concrete", [[[inner, level + wall[1], FACE], [outer, level + wall[1], FACE]], [[inner, level + wall[1], z0], [outer, level + wall[1], z0]], [[inner, 0.25, z1], [outer, 0.25, z1]]], [0, 1, 0]),
-    box("concrete", [wall[0], 0.25, 0.04], [edge, 0, z1]),
+    ...cheeks,
   ];
 }
 
@@ -48,13 +54,14 @@ function southWing(barredWindow) {
   const { windows, wing, trim } = STAND_BACK;
   const { shutter, meters, poster } = wing;
   return [
-    box(STAND_BACK.shutter.material, [shutter.size[0], shutter.size[1], 0.05], [shutter.x, 0, FACE + 0.025]),
-    box("archDark", [shutter.size[0], shutter.gap, 0.08], [shutter.x, shutter.size[1], FACE + 0.04]),
+    box(STAND_BACK.shutter.material, [shutter.size[0], shutter.size[1], 0.05], [shutter.x, shutter.level, FACE + 0.025]),
+    box("archDark", [shutter.size[0], shutter.gap, 0.08], [shutter.x, shutter.level + shutter.size[1], FACE + 0.04]),
     ...wing.windows.flatMap((x) => barredWindow(x, wing.lift, wing.size, windows)),
     ...meters.xs.map((x) => box(paintKey(meters.color), meters.size, [x, meters.lift, FACE + meters.size[2] / 2])),
     box("frameRed", [poster.size[0], poster.size[1], 0.03], [poster.x, poster.lift, FACE + 0.015]),
     box(trim, [STAND_BACK.bannerLook.size[0], 0.06, 0.12], [STAND_BACK.banners[0].x, STAND_BACK.bannerLook.low - 0.1, FACE + 0.06]),
     ...doorPieces(),
+    ...wing.stair.xs.flatMap(entryStair),
   ];
 }
 

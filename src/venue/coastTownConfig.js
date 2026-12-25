@@ -110,4 +110,4 @@ export const TOWN_FENCES = list(greyWall(2.1, [134.9, 11.2], [133.7, 11.9]), gre
 
 export const TOWN_GONE = coastPoint(191, 28.7);
 export const TOWN_TREE_GAP = f({ at: coastPoint(28.2, -12.5), radius: 3 });
-export const TOWN_ROAD = f({ class: "street", name: "海岸路", covered: false, oneway: false, deck: false, lanes: null, laneWidth: 6.15, travel: 1.75, line: list(at(352.15, -287.1), coastPoint(204, -0.4)) });
+export const TOWN_ROAD = f({ class: "street", name: "海岸路", covered: false, oneway: false, deck: false, lanes: null, laneWidth: 6.15, travel: 1.75, line: list(at(352.15, -287.1), coastPoint(181, -0.4)) });

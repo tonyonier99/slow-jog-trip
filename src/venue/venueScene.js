@@ -1,3 +1,5 @@
+import { veilInside } from "./schoolFine.js";
+import { SCHOOL_FINE } from "./schoolFrontConfig.js";
 import { assemble, posed } from "../city/landmarkParts.js";
 import { buildVenueGround } from "./venueGround.js";
 import { kitPieces } from "./venueKit.js";
@@ -52,7 +54,7 @@ function structures(layout, textures, plan, grounded) {
     ...kerbPieces(layout.track),
   ];
   const kept = QUALITY.id === "low" ? pieces.map((item) => (LOW_MATERIALS[item.material] ? { ...item, material: LOW_MATERIALS[item.material] } : item)) : pieces;
-  return withShadowProxy(quietNets(assemble(kept, createVenueMaterials(textures, kept))), { tiled: Boolean(CITY.venueShadowTiles) });
+  return veilInside(withShadowProxy(quietNets(assemble(kept, createVenueMaterials(textures, kept))), { tiled: Boolean(CITY.venueShadowTiles) }), SCHOOL_FINE[CITY.venue]?.veil);
 }
 
 export function createVenue(layout, textures, squad, plan, plants, terrain = null) {

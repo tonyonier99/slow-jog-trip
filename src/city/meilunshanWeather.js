@@ -55,7 +55,7 @@ export const HILL_ASPHALT = Object.freeze({
   clear: Object.freeze([Object.freeze({ at: pair(-102, 40), radius: 19 }), Object.freeze({ at: pair(-97, 71), radius: 15 }), Object.freeze({ at: pair(-75, 89), radius: 12 }), Object.freeze({ at: pair(-84, 96), radius: 14 }), Object.freeze({ at: pair(-71, 118), radius: 18 })]),
   moss: Object.freeze({ scale: 0.6, depth: 0.55, color: 0x4b5530 }),
   patches: Object.freeze({ cell: 9, size: pair(1.2, 3.2), share: 0.32, seam: 0.06, color: 0x4f4d49, depth: 0.5, seamDepth: 0.35 }),
-  sealed: Object.freeze({ scale: 0.32, width: 0.04, from: 0.55, patch: 0.07, lane: 1.3, color: 0x1c1c1c, depth: 0.8, roughness: 0.95 }),
+  sealed: Object.freeze({ scale: 0.32, width: 0.012, from: 0.6, patch: 0.07, lane: 1.3, color: 0x2c2c2b, depth: 0.5, roughness: 0.95 }),
 });
 
 export const PAINT_WEAR = Object.freeze({ scale: 0.9, wornFrom: 0.25, wornTo: 0.6, worn: 0.85, dirt: 0.3 });
@@ -106,6 +106,7 @@ export const PROP_SKINS = Object.freeze({
   concrete: Object.freeze({ ...SURFACE_GRIME, roughness: 0.85, metalness: 0 }),
   wood: skin("props-wood", { texture: "dark_wooden_planks", tile: 1.8, mean: 0.29, depth: 0.4, relief: 0.2, upright: true }, { roughness: 0.8, metalness: 0, topMoss: 0.35, weather: calmer(0.45), bump: Object.freeze({ depth: 0.07, fade: pair(1.5, 3) }) }),
   stone: skin("props-stone", { texture: "rock_tile_floor", tile: 2.6, mean: 0.55, depth: 0.35, relief: 0.3 }, { roughness: 0.78, metalness: 0, topMoss: 0.45, bump: Object.freeze({ depth: 0.2, fade: pair(1.5, 3) }) }),
+  rubble: skin("props-rubble", { texture: "japanese_stone_wall", tile: 2.4, mean: 0.19, depth: 0.9, relief: 0.6 }, { roughness: 0.92, metalness: 0, topMoss: 0.5, weather: calmer(0.4), bump: Object.freeze({ depth: 0.5, fade: pair(4, 14) }) }),
   parapet: skin("props-parapet", RAIL_GRIME, { roughness: 0.88, metalness: 0, topMoss: 0.4, weather: calmer(0.45), bump: Object.freeze({ depth: 0.15, fade: pair(3, 9) }) }),
   roof: skin("props-roof", { texture: "painted_metal_004", tile: 2.4, mean: 0.45, depth: 0.1, relief: 0 }, { roughness: 0.6, metalness: 0.2, topMoss: 0.2, weather: calmer(0.3), bump: Object.freeze({ depth: 0, fade: pair(1.5, 3) }) }),
   metal: skin("props-metal", { texture: "painted_metal_004", tile: 0.9, mean: 0.45, depth: 0.22, relief: 0.15 }, { roughness: 0.38, metalness: 0.25, topMoss: 0, weather: calmer(0.3), bump: Object.freeze({ depth: 0.1, fade: pair(1.5, 3) }) }),

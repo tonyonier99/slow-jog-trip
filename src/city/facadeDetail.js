@@ -24,6 +24,7 @@ import { liftMarked, markOf, storeyLift } from "./storeyLift.js";
 import { edgeOpening, isBlankEdge } from "./edgeWindows.js";
 import { pushCampusModels } from "./campusModels.js";
 import { pushOldTown } from "./oldTownKit.js";
+import { dressEdge, dressWindow, partsFor } from "./houseParts/houseWalls.js";
 
 const FULL = QUALITY.id === "high";
 
@@ -66,6 +67,7 @@ function traitsOf(building) {
     juliet: hash(building.index, 33) < share.juliet,
     shutter: hash(building.index, 34) < share.shutter ? pick(COLORS.shutters, building.index, 35) : null,
     wall: tone(building.tone),
+    parts: partsFor(building),
   };
 }
 
@@ -113,6 +115,7 @@ function pushShutters(buffers, frame, rect, color) {
 }
 
 function pushWindow(buffers, frame, rect, traits, roll) {
+  if (buffers.kit && traits.parts) return dressWindow(buffers.kit, frame, rect, traits, roll);
   if (buffers.kit) return kitWindow(buffers.kit, frame, rect, traits, roll);
   pushFrame(buffers, frame, rect, traits.frame);
   if (traits.shutter) pushShutters(buffers, frame, rect, traits.shutter);
@@ -244,6 +247,13 @@ function pushPipe(buffers, building) {
   pushBox(buffers, frameOf(edge), [inset, inset + size], [0, building.levels * CITY.levelHeight], [0, size], COLORS.pipe);
 }
 
+function pushWear(kit, building) {
+  building.edges.forEach((edge, index) => {
+    const open = Boolean(edge.shop) || Boolean(edge.arcade) || hasArcade(edge);
+    dressEdge(kit, frameOf(edge), { length: edge.length, roof: building.levels * CITY.levelHeight, levelHeight: CITY.levelHeight, levels: building.levels, front: Boolean(edge.faces) && !isBlankEdge(building, edge), open, seed: building.index * 19 + index });
+  });
+}
+
 export function createDetailMaterial() {
   return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: DETAIL.roughness, metalness: DETAIL.metalness });
 }
@@ -273,7 +283,8 @@ function pushPlainBuilding(buffers, building) {
   building.edges.forEach((edge, edgeIndex) => {
     if (dressed(edge, building) && edge.length >= FACADE.bay) pushEdge(buffers, building, edge, edgeIndex, traits);
   });
-  if (building.district?.roofKit !== false) pushPipe(buffers, building);
+  if (buffers.kit && traits.parts) pushWear(buffers.kit, building);
+  else if (building.district?.roofKit !== false) pushPipe(buffers, building);
   pushExtras(buffers, building, traits.balcony);
   pushRoofKit(buffers, building, traits.share);
   if (FULL && buffers.kit && building.named?.oldTown) pushOldTown(buffers.kit, building);
@@ -304,7 +315,7 @@ export function startFacadeDetail(buildings, material, labels, probe, roofs, hou
       if (buffers.glow?.position.length > 0) group.add(detailMesh(buffers.glow, createSignGlowMaterial(ROW.blade.glow)));
       if (buffers.shopGlow?.position.length > 0) group.add(detailMesh(buffers.shopGlow, createSignGlowMaterial(ROW.shopGlow.material)));
       if (labels && !sheet.isEmpty()) group.add(sheet.mesh(labels.material));
-      return { object: group, obstacles };
+      return { object: group, obstacles, dress: buffers.kit?.dress ?? [] };
     },
   };
 }

@@ -140,9 +140,9 @@ function picketPieces({ from, to }, { height, width, every, thick, rail, rails, 
   return [...boards, ...rails.map((y) => beam(material, [from[0], y, from[1]], [to[0], y, to[1]], rail))];
 }
 
-export function parkedPieces({ from, to }) {
+export function parkedPieces({ from, to, pickets = {} }) {
   const { height, tube, clearance, stile, stand } = PARKED_GATE;
-  if (PARKED_GATE.pickets) return picketPieces({ from, to }, PARKED_GATE.pickets);
+  if (PARKED_GATE.pickets) return picketPieces({ from, to }, { ...PARKED_GATE.pickets, ...pickets });
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const yaw = Math.atan2(-(to[1] - from[1]), to[0] - from[0]);
   const panel = metricPlane(length, height - clearance - tube).rotateY(yaw).translate((from[0] + to[0]) / 2, clearance + (height - clearance) / 2, (from[1] + to[1]) / 2);

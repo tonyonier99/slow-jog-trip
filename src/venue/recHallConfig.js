@@ -45,7 +45,7 @@ export const REC_HALL = Object.freeze({
     recBlue: textured("corrugated_iron", 0x86a9ba, 1.8, 0.6),
     recHaze: textured("corrugated_iron", 0xa9b8b4, 1.8, 0.6),
     recRoof: textured("corrugated_iron", 0xd6d2c2, 2.2, 0.6),
-    recBed: Object.freeze({ ...textured("leafy_grass", 0x66783f, 2.2), matte: true }),
+    recBed: Object.freeze({ ...textured("scattered_leaves_009", 0x868a80, 2.2), matte: true }),
     recFin: paint(0xdfe3e6),
     recWhite: paint(0xc9cac5),
     recEave: paint(0x51585d),

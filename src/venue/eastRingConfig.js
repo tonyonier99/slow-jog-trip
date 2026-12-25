@@ -88,14 +88,14 @@ export const EAST_BANNER = Object.freeze({
     anisotropy: 8,
     family: '"Xingkai TC", "STXingkai", "Kaiti TC", "BiauKai", "DFKai-SB", "Noto Serif CJK TC", serif',
     ink: 0xf6f8fb,
-    stops: row([0, 0x23509f], [0.55, 0x2f63b2], [0.84, 0x3f72ba], [0.93, 0x8fb0d2], [0.95, 0xa9bf9c], [1, 0xb77a62]),
-    clouds: row([0.2, 0.86, 0.45, 0.35, 0xffffff], [0.85, 0.9, 0.45, 0.35, 0xffffff], [0.3, 0.97, 0.4, 0.5, 0x6f8f5c]),
+    stops: row([0, 0x2050a6], [0.6, 0x2a5fb4], [0.86, 0x3a72c0], [1, 0x6f9bd2]),
+    clouds: row([0.2, 0.96, 0.4, 0.3, 0xffffff], [0.85, 0.97, 0.4, 0.3, 0xffffff]),
     lines: row(
-      { text: "日常", x: 0.7, top: 0.06, size: 0.4, step: 0.44, font: "700" },
-      { text: "一起把每天走成風景", x: 0.33, top: 0.07, size: 0.105, step: 0.15, font: "700" },
-      { text: "慢慢跑也會到的地方", x: 0.15, top: 0.07, size: 0.105, step: 0.15, font: "700" },
+      { text: "日常", x: 0.7, top: 0.06, size: 0.5, step: 0.56, font: "900" },
+      { text: "一起把每天走成風景", x: 0.33, top: 0.05, size: 0.14, step: 0.2, font: "900" },
+      { text: "慢慢跑也會到的地方", x: 0.14, top: 0.05, size: 0.14, step: 0.2, font: "900" },
     ),
-    seal: Object.freeze({ x: 0.79, y: 0.39, size: 0.08, color: 0xd0503c }),
+    seal: Object.freeze({ x: 0.79, y: 0.49, size: 0.08, color: 0xd0503c }),
   }),
 });
 

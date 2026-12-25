@@ -17,7 +17,8 @@ function frameOf(item) {
 }
 
 function roofParts(item, frame, look, kit) {
-  const { roof: R, colors: C } = look;
+  const { roof: R } = look;
+  const C = { ...look.colors, ...item.trim };
   const [W, D, half] = [frame.width, item.depth, item.depth / 2];
   const slope = item.rise / half;
   const angle = Math.atan(slope);
@@ -74,6 +75,7 @@ function awningParts(item, frame, look, kit) {
   const A = item.awning;
   if (!A) return [];
   const W = frame.width;
+  const fascia = item.trim?.fascia ?? look.colors.fascia;
   const angle = Math.atan(A.drop / A.depth);
   const lowEdge = A.height - A.drop;
   const count = Math.max(2, Math.round(W / A.bay) + 1);
@@ -85,7 +87,7 @@ function awningParts(item, frame, look, kit) {
   return [
     kit.box("tin", [W - 0.06, 0.035, Math.hypot(A.depth, A.drop)], [W / 2, A.height - A.drop / 2, -A.depth / 2], look.colors.awning, -angle),
     kit.box("plank", [W - 0.06, A.skirt, 0.03], [W / 2, lowEdge - A.skirt / 2 + 0.03, -A.depth], look.colors.post),
-    kit.box("paint", [W - 0.06, 0.08, 0.035], [W / 2, lowEdge + 0.05, -A.depth - 0.02], look.colors.fascia),
+    kit.box("paint", [W - 0.06, 0.08, 0.035], [W / 2, lowEdge + 0.05, -A.depth - 0.02], fascia),
     ...posts,
   ];
 }
@@ -98,6 +100,7 @@ function houseParts(item, look, kit) {
     ...(item.bench ? benchParts(item.bench, frame, look, kit) : []),
     ...(item.rail ? railParts(item.rail, frame, look, kit) : []),
     ...(item.pots ? potParts(item.pots, frame, look, kit) : []),
+    ...(item.extras ?? []).map(({ skin, size, at, color, tilt }) => kit.box(skin, size, at, color, tilt)),
   ];
   const pieces = [...wallParts(item, frame, look, kit), ...roofParts(item, frame, look, kit), ...awningParts(item, frame, look, kit), ...front];
   return pieces.map((piece) => ({ ...piece, geometry: piece.geometry.applyMatrix4(frame.matrix) }));

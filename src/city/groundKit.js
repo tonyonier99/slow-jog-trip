@@ -10,6 +10,7 @@ import { FACADE_LOOK } from "./facadeLookConfig.js";
 import { ROOM_CELLS } from "./roomPhoto.js";
 import { litRect, pushRoomPane, roomRect, signRect, pushStretched, pushTiledBox, pushTiledPanel, tileOf } from "./houseKitParts.js";
 import { kitCage, kitRoller } from "./houseKitDress.js";
+import { dressGroundWindow, partsFor } from "./houseParts/houseWalls.js";
 
 const FULL = QUALITY.id === "high";
 const K = G.kinds;
@@ -139,12 +140,14 @@ function pushHomeDoor(kit, frame, item) {
   if (kit.signs?.doors) pushDoorPlate(kit, frame, s[1] + G.plate.gap, seed);
 }
 
-function pushGroundWindow(kit, frame, item) {
+function pushGroundWindow(kit, frame, item, parted) {
   const { s, low, high, depth, seed } = item;
   pushBack(kit, frame, s, [low, high], -depth, tileOf(kit, "homeWindow").rect);
   const { ledge, ledgeOut } = G.window;
   pushTiledBox(kit, frame, [s[0] - ledge, s[1] + ledge], [low - ledge, low], [-depth, ledgeOut], WHITE, tileOf(kit, "concrete"));
-  if (hash(seed, G.salts.cage) < G.window.cage) kitCage(kit, frame, { left: s[0], right: s[1], low, high }, seed);
+  const caged = hash(seed, G.salts.cage) < G.window.cage;
+  if (parted) return dressGroundWindow(kit, frame, item, caged);
+  if (caged) kitCage(kit, frame, { left: s[0], right: s[1], low, high }, seed);
 }
 
 function pushOpening(kit, building, edge, frame, item, wall) {
@@ -157,7 +160,7 @@ function pushOpening(kit, building, edge, frame, item, wall) {
     pushStorefront(kit, frame, item, hash(item.seed, G.salts.lit) < G.shop.lit);
     if (!edge.arcade && hash(item.seed, G.salts.half) < G.shop.half) pushHalfShutter(kit, frame, item);
   } else if (item.kind === K.door) pushHomeDoor(kit, frame, item);
-  else pushGroundWindow(kit, frame, item);
+  else pushGroundWindow(kit, frame, item, partsFor(building));
 }
 
 function pushArcadeFloor(kit, edge, frame) {

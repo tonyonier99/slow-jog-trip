@@ -59,8 +59,8 @@ export function reveal(face, material, [a, b], y, [deep, front]) {
 
 export const shadedFlat = (item, tone) => shaded(item, tone, tone);
 
-export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0 }) {
+export function sunkWindow(face, hole, y, { t = 0, deep, material, every = 0.7, seed = 0, gloom = 1 }) {
   const back = t - deep;
   if (LOW) return [face.pane("glassHotelDark", hole, y, t + PANES.proud)];
-  return [face.pane(glassFor(hole[0] * 7 + y[0] + seed), hole, y, back), ...frames(face, hole, y, back + PANES.proud, every), ...reveal(face, material, hole, y, [back, t])];
+  return [shaded(face.pane(glassFor(hole[0] * 7 + y[0] + seed), hole, y, back), 1, gloom), ...frames(face, hole, y, back + PANES.proud, every), ...reveal(face, material, hole, y, [back, t])];
 }

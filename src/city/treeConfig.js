@@ -1,4 +1,4 @@
-import { CITY, INSTANCES } from "./cityConfig.js";
+import { ACTIVE_CITY, CITY, INSTANCES } from "./cityConfig.js";
 import { QUALITY } from "../quality.js";
 
 export const TREE_LOD = Object.freeze({
@@ -49,12 +49,12 @@ export const TREE_BARK = Object.freeze({
   normalScale: 1.4,
 });
 
-const MEILUN_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 1.15, tubes: Object.freeze({ minPiece: 24, bins: 5, rings: 8, sides: 7, radiusShare: 0.6, minRadius: 0.035, tipShare: 0.45, groundTo: 0.3, flare: 0.35, flareSpan: 4, reach: 1.5, childShare: 0.85, trunkMin: 0.15 }) });
-const BARK_RELIEF = Object.freeze({ relief: 0.9, gray: 0.3, foot: Object.freeze({ shade: 0.6, from: -0.05, to: 0.7 }) });
-export const SOLID_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.56, ...BARK_RELIEF });
+const MEILUN_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.4, tubes: Object.freeze({ minPiece: 24, bins: 5, rings: 8, sides: 7, radiusShare: 0.6, minRadius: 0.035, tipShare: 0.45, groundTo: 0.3, flare: 0.35, flareSpan: 4, reach: 1.5, childShare: 0.85, trunkMin: 0.15 }) });
+const BARK_RELIEF = Object.freeze({ relief: 1.3, gray: 0.3, foot: Object.freeze({ shade: 0.6, from: -0.05, to: 0.7 }) });
+export const SOLID_BARK = Object.freeze({ texture: "bark_014", meters: 1.1, sharp: 4, gain: 0.36, ...BARK_RELIEF });
 export const BARK_BY_CITY = Object.freeze({
-  meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, byKit: Object.freeze({ canopy: Object.freeze({ look: Object.freeze({ gain: 0.62 }), tubes: Object.freeze({ radiusShare: 0.42 }) }) }) }),
-  fengchia: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, gain: 0.56, tubes: Object.freeze({ ...MEILUN_BARK.tubes, radiusShare: 0.95 }) }),
+  meilun: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, byKit: Object.freeze({ canopy: Object.freeze({ look: Object.freeze({ gain: 0.38 }), tubes: Object.freeze({ radiusShare: 0.42 }) }) }) }),
+  fengchia: Object.freeze({ ...MEILUN_BARK, ...BARK_RELIEF, gain: 0.36, tubes: Object.freeze({ ...MEILUN_BARK.tubes, radiusShare: 0.95 }) }),
 });
 
 export const TREE_LITTER = Object.freeze({
@@ -106,15 +106,26 @@ export const PLANT_KITS = Object.freeze({
   decal: "canopy",
   pickSalt: 31,
   young: Object.freeze({ id: "young", cities: Object.freeze(["qijiaochuan"]), standIn: "canopy", standInScale: 0.74, squash: 0.62 }),
-  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun", "meilunshan", "fengchia"]), tall: Object.freeze(["meilunshan"]), pine: Object.freeze(["fengchia"]), staked: Object.freeze(["fengchia"]), broadfork: Object.freeze(["meilun"]), broadbend: Object.freeze(["meilun"]), tiered: Object.freeze(["meilun"]), hill_pine: Object.freeze(["meilunshan"]), ...(QUALITY.id === "high" ? { hill_bush: Object.freeze(["meilunshan"]), hill_scrub: Object.freeze(["meilunshan"]) } : {}), willow: Object.freeze(["fengchia"]), araucaria: Object.freeze(["fengchia"]), juniper: Object.freeze(["fengchia"]) }),
+  local: Object.freeze({ banyan: Object.freeze(["qijiaochuan", "meilun", "meilunshan", "fengchia"]), tall: Object.freeze(["meilunshan", "meilun"]), pine: Object.freeze(["fengchia"]), staked: Object.freeze(["fengchia"]), broadfork: Object.freeze(["meilun"]), broadbend: Object.freeze(["meilun"]), tiered: Object.freeze(["meilun"]), hill_pine: Object.freeze(["meilunshan"]), ...(QUALITY.id === "high" ? { hill_bush: Object.freeze(["meilunshan"]), hill_scrub: Object.freeze(["meilunshan"]) } : {}), willow: Object.freeze(["fengchia"]), araucaria: Object.freeze(QUALITY.id === "low" ? ["fengchia"] : ["fengchia", "meilun"]), juniper: Object.freeze(["fengchia"]) }),
+  forms: Object.freeze({ fengchia: Object.freeze({ banyan: "banyan_high" }) }),
   grandByCity: Object.freeze({ meilun: Object.freeze({ kit: "banyan", scale: 1.15 }), fengchia: Object.freeze({ kit: "spread", scale: 1.7 }) }),
+});
+
+const leafLook = (grade, power, least) => Object.freeze({ leafGrade: Object.freeze(grade), leafDepth: Object.freeze({ ref: 0.055, power, least, most: 1.1 }) });
+const LEAF_BY_CITY = Object.freeze({
+  meilun: leafLook([1.3, 1.55, 1.38], 0.45, 0.55),
+  meilunshan: leafLook([1.25, 1.48, 1.45], 0.45, 0.55),
+  fengchia: leafLook([1.5, 1.68, 1.75], 0.25, 0.7),
+  other: leafLook([1.3, 1.65, 1.15], 0, 1),
 });
 
 export const PLANT_LOOK = Object.freeze({
   barkRoughness: 0.95,
   barkNormal: 1,
   leafRoughness: 1,
-  leafGrade: Object.freeze([1.3, 1.65, 1.15]),
+  ...(LEAF_BY_CITY[ACTIVE_CITY] ?? LEAF_BY_CITY.other),
+  impostorBark: 0.68,
+  dimPower: 0.3,
   leafSpecular: 0.2,
   leafGlow: 0.35,
   leafCover: 0.22,

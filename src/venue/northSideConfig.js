@@ -10,9 +10,9 @@ const look = (tint, roughness, extra = {}) => f({ tint, roughness, metalness: 0,
 const NORTH = Object.freeze([0, -1]);
 
 export const NORTH_LOOK = f({
-  northPaver: look(0xbab9b6, 0.92, { texture: "concrete_pavers", meters: 1.5, gain: 2.3, flat: true }),
+  northPaver: look(0x9ca2aa, 0.92, { texture: "concrete_pavers", meters: 1.5, gain: 2.3, flat: true }),
   northBrick: look(0xb9aaa2, 0.92, { texture: "concrete_pavers", meters: 1.3, gain: 1.35, flat: true }),
-  northSlab: look(0xb9bab9, 0.92, { texture: "concrete_wall_008", meters: 3.4, gain: 1.15, flat: true }),
+  northSlab: look(0x9da2a8, 0.92, { texture: "concrete_wall_008", meters: 3.4, gain: 1.15, flat: true }),
   northWall: look(0xeeeeec, 0.9, { texture: "white_stucco_02", meters: 2.5, gain: 2.2, weather: "masonry" }),
   northKerb: look(0x8f8f8c, 0.9),
   northGrate: look(0x3c3e3f, 0.9),

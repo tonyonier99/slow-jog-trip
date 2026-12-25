@@ -36,13 +36,14 @@ function strip(run, inward, corners, out, mark) {
   });
 }
 
-function wallRun(run, inward, style, sink) {
+function wallRun(run, { inward, style, start = 0, samples }, sink) {
   const { thickness } = GROUND.terraceWall;
   const out = { positions: [], marks: [] };
+  const from = start + (start ? Math.hypot(run[0].x - samples[0].x, run[0].z - samples[0].z) : 0);
   const mark = (k, a, b, along, span) => {
     const p = k === 1 || k === 2 ? b : a;
     const y = k >= 2 ? top(p) : foot(p, sink);
-    return [along + (k === 1 || k === 2 ? span : 0), y - foot(p, sink), top(p) - foot(p, sink), style];
+    return [from + along + (k === 1 || k === 2 ? span : 0), y - foot(p, sink), top(p) - foot(p, sink), style];
   };
   [0, thickness].forEach((offset) => {
     strip(run, inward, (a, b) => [shifted(a, inward, offset, foot(a, sink)), shifted(b, inward, offset, foot(b, sink)), shifted(b, inward, offset, top(b)), shifted(a, inward, offset, top(a))], out, mark);
@@ -89,15 +90,26 @@ function refixed(material) {
 const grimed = (plain, grime, textures) => (grime ? refixed(withSurfaceGrime(plain, grime, textures.set(grime.grain.texture).map)) : plain);
 const postMaterial = (map, textures) => grimed(fixedMaterial(RAIL_SKIN.post.tint, 0.6, map), RAIL_SKIN.post.grime, textures);
 
+function railSpots(run, spacing) {
+  const reach = run.slice(1).reduce((list, sample, index) => [...list, list[index] + Math.hypot(sample.x - run[index].x, sample.z - run[index].z)], [0]);
+  const total = reach.at(-1);
+  const count = Math.max(1, Math.round(total / spacing));
+  const mixed = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, high: a.high + (b.high - a.high) * t, low: a.low + (b.low - a.low) * t });
+  return Array.from({ length: count + 1 }, (_, k) => {
+    const at = (total * k) / count;
+    const index = Math.min(run.length - 2, Math.max(0, reach.findIndex((value) => value >= at) - 1));
+    return mixed(run[index], run[index + 1], (at - reach[index]) / (reach[index + 1] - reach[index]));
+  });
+}
+
 function railGeometries(edges, rail, coping) {
   const posts = [];
   const bars = [];
   const placed = [];
-  const every = Math.max(1, Math.round(rail.post.spacing / GROUND.terraceWall.step));
   edges.filter((edge) => edge.rail).forEach(({ inward, samples }) => runsOf(samples).forEach((run) => {
     if (Math.max(...run.map((sample) => Math.abs(sample.high - sample.low))) < GROUND.terraceWall.railFrom) return;
     const yaw = Math.atan2(inward[0], inward[1]);
-    const spots = run.filter((_, index) => index % every === 0 || index === run.length - 1);
+    const spots = railSpots(run, rail.post.spacing);
     const base = (sample) => shifted(sample, inward, rail.post.size, top(sample) + coping);
     const fresh = spots.map(base).filter(([x, , z]) => !placed.some(([px, , pz]) => Math.hypot(x - px, z - pz) < rail.post.size * rail.post.merge));
     placed.push(...fresh);
@@ -113,7 +125,7 @@ function railGeometries(edges, rail, coping) {
 }
 
 function wallGeometry(edges) {
-  const pieces = edges.flatMap(({ inward, samples, style }) => runsOf(samples).map((run) => wallRun(run, inward, style, GROUND.terraceWall.sink)));
+  const pieces = edges.flatMap((edge) => runsOf(edge.samples).map((run) => wallRun(run, edge, GROUND.terraceWall.sink)));
   if (pieces.length === 0) return null;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(pieces.flatMap((piece) => piece.positions), 3));

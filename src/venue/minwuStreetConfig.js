@@ -1,4 +1,5 @@
 import { QUALITY } from "../quality.js";
+import { COAST_NORTH_GREENS } from "./coastNorthConfig.js";
 import { pointsAlong } from "../city/planMath.js";
 
 const f = Object.freeze;
@@ -58,7 +59,7 @@ export const MINWU_GROUND = f({
   cornerLawn: spots([42, -16.3], [4.6, -16.3], [13.1, -35.6], [24.6, -30.7], [42, -31]),
 });
 const EVERYWHERE = f([-200, 0, 0, 200]);
-const PLAIN = f({ texture: "concrete_pavement", tint: 0xd2cfc6, tile: 2.4 });
+const PLAIN = f({ texture: "concrete_pavement", tint: 0xacc6ea, tile: 2.4 });
 const walk = (from, to, near, far) => ({ path: spots([from, 0], [to, 0]), from: near, to: far, clip: EVERYWHERE, paving: PLAIN, kerb: false, fullOnly: true });
 export const MINWU_WALKS = list(walk(51.4, 128, 9, 12), walk(46.4, 51.4, SECTION.track, 12), walk(76.4, 78.6, SECTION.track, 9), walk(9.4, 18.4, 5.5, 11), { ...walk(4.9, 21, -27, SECTION.hotel - 0.1), lift: 0.06, fullOnly: false });
 
@@ -98,8 +99,8 @@ export const MINWU_HOTEL_ROW = f({ from: minwuPoint(134, -16.7), to: minwuPoint(
 
 const bed = (from, to, every, scale) => f({ from: minwuPoint(...from), to: minwuPoint(...to), every, scale });
 export const MINWU_BEDS = f({
-  front: bed([19.6, 7.7], [42.6, 7.8], 1.15, 1.55),
-  back: bed([20, 9], [42, 9.2], 1.3, 1.6),
+  front: bed([23, 7.7], [42.6, 7.8], 1.15, 1.55),
+  back: bed([24, 9], [42, 9.2], 1.3, 1.6),
   clump: bed([64, 14.8], [70, 14.8], 1.6, 1.9),
   rear: bed([99, 15.8], [126, 16.4], 1.8, 1.9),
   tuft: bed([50, 7.6], [52.6, 7.9], 0.8, 1.2),
@@ -109,7 +110,7 @@ export const MINWU_BEDS = f({
 const run = (cards, tint) => ([from, to, t, width, height]) => f({ line: spots([from, t], [to, t]), box: f({ width, height, lift: 0 }), scale: 1, lift: 0, tint, cards, out: f([-0.6187, 0.7857]) });
 const weeds = run("dryWeed", 0xc2ab62);
 const WEEDS = [[[20, 43, 7.1, 0.7, 0.35]], [[53, 74, 7.3, 0.8, 0.32]], [[79, 104, 7.3, 0.9, 0.3]]];
-export const MINWU_GREENS = f(FULL ? WEEDS.map((group) => f({ view: 40, hedges: f(group.map(weeds)) })) : []);
+export const MINWU_GREENS = f(FULL ? WEEDS.map((group) => f({ view: 40, hedges: f(group.map(weeds)) })).concat(COAST_NORTH_GREENS) : COAST_NORTH_GREENS);
 
 const PALMS = [[94.4, 16], [86.4, 16], [79.7, 16], [58.4, 16.4], [51.6, 16.2], [44.4, 12.6], [25.7, 15]];
 export const MINWU_PALMS = f(PALMS.map(([s, t]) => f({ from: minwuPoint(s, t), to: minwuPoint(s + 0.1, t), count: 1, scale: 1.3, fullOnly: false, style: "date" })));

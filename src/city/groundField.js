@@ -123,8 +123,19 @@ function alongFit(pad, natural, frame) {
 
 const inwardWeight = (depth, blend) => (depth >= blend ? 1 : fade(blend - depth, 0, blend));
 
+function likeFit(pad, natural, frame) {
+  const field = { ...frame, heights: natural };
+  const at = (x, z) => gridHeight(field, ...closestOnLine(x, z, pad.like).point) + pad.lift;
+  const span = Math.max(...pad.ring.map(([x, z]) => Math.abs(gridHeight(field, x, z) - at(x, z))));
+  return { at, span };
+}
+
 function settledPad(pad, natural, frame) {
   const ring = openRing(pad.ring);
+  if (pad.like) {
+    const fit = likeFit({ ...pad, ring }, natural, frame);
+    return { ring, levelAt: fit.at, apron: pad.apron, blend: Math.max(pad.blend, fit.span / GROUND.pads.maxSlope) };
+  }
   if (pad.along) {
     const fit = alongFit({ ...pad, ring }, natural, frame);
     return { ring, levelAt: fit.at, apron: pad.apron, inward: pad.inward, blend: pad.inward ? pad.blend : Math.max(pad.blend, fit.span / GROUND.pads.maxSlope) };

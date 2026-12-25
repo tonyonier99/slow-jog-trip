@@ -45,7 +45,7 @@ function wallSide(side) {
   const { top, seams, seam, sill } = HALL.wall;
   if (LOW) return [];
   const lines = seams.map((low) => onSide(side, "tealSeam", [0, side.length], [low, low + seam[0]], [0, seam[1]]));
-  return [...lines, onSide(side, "tealWall", [0, side.length], [top, top + sill[0]], [-HALL.glass.inset, sill[1]])];
+  return [...lines, onSide(side, "fhWhite", [0, side.length], [top, top + sill[0]], [-HALL.glass.inset, sill[1]])];
 }
 
 function bandSide(side) {

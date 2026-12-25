@@ -1,0 +1,44 @@
+{
+ "id": "banyan_high",
+ "source": "grow_trees",
+ "height": 9.713,
+ "triangles": {
+  "bark": 3076,
+  "leaves": 3200,
+  "mid": 1994
+ },
+ "impostor": {
+  "size": 16.00973361368854,
+  "bottom": -0.3201946722737708,
+  "views": 8,
+  "columns": 4
+ },
+ "crown": [
+  -0.08256286416373759,
+  6.045332927599719,
+  0.020975887981467795
+ ],
+ "reach": 7.771715346450748,
+ "shadow": {
+  "span": 19.42928836612687
+ },
+ "bytes": {
+  "impostor.webp": 61344,
+  "impostor_mid.webp": 167670,
+  "impostor_nor.webp": 77028,
+  "shadow.webp": 2702,
+  "mesh.glb": 395452
+ },
+ "leaves": "banyan",
+ "leafNormal": true,
+ "solidBark": true,
+ "sharp": "impostor_mid.webp",
+ "leafFine": {
+  "bias": -1.0,
+  "cover": 0.12
+ },
+ "solidTexel": [
+  0.1667,
+  0.6687
+ ]
+}

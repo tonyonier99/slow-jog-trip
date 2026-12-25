@@ -7,11 +7,18 @@ export function indexesOf(text) {
   });
 }
 
+function bundleFrom([path, hash, type, text], files) {
+  const members = indexesOf(text).map((index) => files[index]);
+  const starts = members.reduce((kept, { bytes }) => [...kept, kept.at(-1) + bytes], [0]);
+  return Object.freeze({ path, key: `${encodeURI(path)}?v=${hash}`, type, places: new Map(members.map((file, index) => [file, starts[index]])) });
+}
+
 export function listFrom(raw) {
   if (!Array.isArray(raw?.files) || typeof raw.packs !== "object" || raw.packs === null) throw new Error("資源清單的格式不對");
   const files = raw.files.map(([path, hash, bytes]) => Object.freeze({ path, bytes, hash, key: `${encodeURI(path)}?v=${hash}` }));
   const packs = Object.fromEntries(Object.entries(raw.packs).map(([city, kinds]) => [city, Object.fromEntries(Object.entries(kinds).map(([kind, text]) => [kind, indexesOf(text).map((index) => files[index])]))]));
-  return Object.freeze({ files, packs });
+  const bundles = (raw.bundles ?? []).map((row) => bundleFrom(row, files));
+  return Object.freeze({ files, packs, bundles });
 }
 
 export const kindFor = ({ tier, lean = false }) => {
@@ -22,6 +29,13 @@ export const kindFor = ({ tier, lean = false }) => {
 export const bytesOf = (files) => files.reduce((sum, { bytes }) => sum + bytes, 0);
 export const packOf = (list, city, kind) => list.packs[city]?.[kind] ?? null;
 export const missing = (files, kept) => files.filter(({ key }) => !kept.has(key));
+
+export function jobsFor(list, files, bundleAtLeast) {
+  const whole = list.bundles.map((bundle) => ({ bundle, files: files.filter((file) => bundle.places.has(file)) })).filter((job) => job.files.length >= bundleAtLeast);
+  const inside = new Set(whole.flatMap((job) => job.files));
+  return [...whole, ...files.filter((file) => !inside.has(file)).map((file) => ({ bundle: null, files: [file] }))];
+}
+
 export const outdated = (list, kept) => {
   const current = new Set(list.files.map(({ key }) => key));
   return [...kept].filter((key) => key.includes("?v=") && !current.has(key));

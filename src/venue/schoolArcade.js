@@ -78,9 +78,10 @@ export function arcadePieces(length, depth, part) {
   const parts = ARCADE_BLOCK.road[part];
   const gridded = parts.some(({ kind }) => kind === "eaves");
   const height = gridded ? ARCADE_BLOCK.height : JAR_ARCHES.height;
+  const body = depth - (ARCADE_BLOCK.hex?.corridor.deep ?? 0);
   return [
     ...(gridded ? [...eaveWingTins(), ...atticPieces(depth)] : []),
-    box("arcBay", [length, height, depth], [length / 2, 0, depth / 2]),
+    box("arcBay", [length, height, body], [length / 2, 0, body / 2]),
     box("arcCoping", [length + out * 2, out, depth + out * 2], [length / 2, height - out, depth / 2]),
     ...roadFace(face.road, length, parts),
     ...(ARCADE_BLOCK.hex ? hexFacePieces(face.campus, length, depth, { ...ARCADE_BLOCK.hex, ...(ARCADE_BLOCK.hex.parts?.[part] ?? {}) }) : longFace(face.campus, length)),

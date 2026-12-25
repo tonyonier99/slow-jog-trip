@@ -16,7 +16,7 @@ function softTint(hex, dim = 1, leaf = 0xffffff) {
   if (hex === undefined) return undefined;
   const color = new THREE.Color(hex);
   const top = Math.max(color.r, color.g, color.b);
-  return color.multiplyScalar(1 / top).lerp(WHITE, 1 - PLANT_LOOK.tintShare).multiplyScalar(dim).multiply(new THREE.Color(leaf)).getHex();
+  return color.multiplyScalar(1 / top).lerp(WHITE, 1 - PLANT_LOOK.tintShare).multiplyScalar(dim ** PLANT_LOOK.dimPower).multiply(new THREE.Color(leaf)).getHex();
 }
 
 const resized = (placements, factor) => placements.map((item) => ({ ...item, scale: (item.scale ?? 1) * factor, tint: softTint(item.tint, item.dim, item.leaf) }));

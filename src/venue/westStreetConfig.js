@@ -29,8 +29,8 @@ export const WEST_CLASSIC_LAMP = Object.freeze({
   spots: Object.freeze([at(-293.35, 237.55), at(-292.75, 226.05)]),
   look: "cornerBlack",
   shaft: Object.freeze([[0.13, 0], [0.13, 0.14], [0.09, 0.2], [0.085, 0.8], [0.065, 0.9], [0.05, 0.98], [0.045, 2.72], [0.1, 2.76], [0.1, 2.82], [0.06, 2.86], [0.13, 3.02], [0.15, 3.06], [0.15, 3.1], [0, 3.1]].map(Object.freeze)),
-  glass: Object.freeze({ look: "cornerAlu", radius: 0.11, y: 3.1, high: 0.3, rings: 5, wide: 0.125 }),
-  hat: Object.freeze([[0.06, 3.4], [0.44, 3.38], [0.43, 3.41], [0.2, 3.5], [0.1, 3.6], [0.05, 3.62], [0.03, 3.7], [0, 3.71]].map(Object.freeze)),
+  glass: Object.freeze({ look: "cornerAlu", radius: 0.125, y: 3.1, high: 0.3, rings: 2, wide: 0.135 }),
+  hat: Object.freeze([[0.05, 3.42], [0.27, 3.38], [0.265, 3.41], [0.07, 3.62], [0.035, 3.64], [0.022, 3.72], [0, 3.73]].map(Object.freeze)),
   bands: Object.freeze([1.25, 1.85, 2.4]),
   sides: 10,
 });

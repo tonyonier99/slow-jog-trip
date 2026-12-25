@@ -121,13 +121,14 @@ function treePlacements(plan, probe) {
   const planted = parkSpots(plan, PARKS.treeSpacing, SALT.treeSpot).map((spot) => ({ at: spot.at, ...(spot.kit ? { look: kitLook(spot.kit) } : {}) })).filter(({ at: [x, z] }) => !probe.onRoadSurface(x, z));
   const listed = (CITY.campusTrees ?? []).map(({ at, kit, scale, pit = null, stake = false, squash, dim, leaf, free, boxed, yaw, lean }) => ({ at, scale, ...(yaw === undefined ? {} : { yaw }), ...(lean ? { lean } : {}), ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), ...(squash ? { squash } : {}), ...(dim ? { dim } : {}), look: { ...kitLook(kit), pit, stake } }));
   return [...mapped, ...planted, ...listed]
-    .map((spec, order) => ({ ...spec, index: seedOf(order), ...(KEEPS_PICKS ? { late: seedOf(order) - order } : {}) }))
+    .map((spec, order) => ({ ...spec, index: seedOf(order), ...(KEEPS_PICKS ? { late: shifted(CITY.treeSeedShifts, order) + shifted(CITY.treePickShifts, order) } : {}) }))
     .map(({ at: [x, z], scale, squash, dim, leaf, look, free, boxed, yaw, lean, index, late }) => ({ x, z, ...(lean ? { lean } : {}), ...(late === undefined ? {} : { late }), ...(ringSkipped(x, z, free) ? { ghost: true } : {}), ...(leaf ? { leaf } : {}), ...(free ? { free } : {}), ...(boxed ? { boxed } : {}), scale: scale ?? small + hash(index, SALT.treeScale) * (large - small), ...(squash ? { squash } : {}), ...shadeOf(dim ?? regionDim(x, z)), yaw: yaw ?? hash(index, SALT.treeYaw) * Math.PI * 2, tint: FURNITURE.leafColors[Math.floor(hash(index, SALT.treeTint) * FURNITURE.leafColors.length)], ...(look ? { look } : {}) }))
     .map(respecied)
     .filter(({ x, z, free, boxed }) => (boxed || !probe.inBuilding(x, z)) && (free || (!probe.inCarriageway(x, z) && !inBare(x, z))) && !probe.inWater(x, z) && !inPond(x, z) && !treeSkipped(x, z) && !thinnedOut(x, z));
 }
 
-const seedOf = (order) => (CITY.treeSeedShifts ?? []).reduce((sum, { from, add }) => (order >= from ? sum + add : sum), order);
+const shifted = (shifts, order) => (shifts ?? []).reduce((sum, { from, add }) => (order >= from ? sum + add : sum), 0);
+const seedOf = (order) => order + shifted(CITY.treeSeedShifts, order);
 
 const kitLook = (kit) => ({ kit, stake: false, pit: null, face: 0 });
 

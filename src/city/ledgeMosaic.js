@@ -113,28 +113,40 @@ function masonryFoot(M, sink) {
 
 const masonryTone = (K, sink) => `${masonryCourse(K.masonry)}${masonryFoot(K.masonry, sink)}`;
 
-function artTone(A, sink, half, period) {
+function artTone(A, sink, row, period, gain = 1) {
   return `
     float seen = clamp( ( vMosaic.y - ${f(sink)} ) / max( vMosaic.z - ${f(sink)}, 0.3 ), 0.004, 0.996 );
-    vec3 art = texture2D( wallArt, vec2( vMosaic.x / ${f(period)}, ${f(half)} + 0.5 * seen ) ).rgb;
-    tone = art * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
+    vec3 art = texture2D( wallArt, vec2( vMosaic.x / ${f(period)}, ( ${f(A.rows - 1 - row)} + seen ) / ${f(A.rows)} ) ).rgb;
+    tone = art * ${f(gain)} * mix( 1.0, plasterGrain, ${f(A.grain)} );`;
 }
 
 const artStyles = (K, sink) =>
   K.art
     ? `
-  else if ( style == 8 ) { ${artTone(K.art, sink, 0, K.art.nameLength)} }
-  else if ( style == 9 ) { ${artTone(K.art, sink, 0.5, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)};${K.art.mural.grout ? ` groutTone = ${rgb(K.art.mural.grout.color)}; groutMix = ${f(K.art.mural.grout.mix)};` : ""} }`
+  else if ( style == 8 ) { ${artTone(K.art, sink, 1, K.art.nameLength, K.art.nameplate.gain)} }
+  else if ( style == 9 ) { ${artTone(K.art, sink, 0, K.art.mural.period)} square = ${f(K.art.mural.tiles)}; tileSize = ${f(K.art.mural.tileSize)};${K.art.mural.grout ? ` groutTone = ${rgb(K.art.mural.grout.color)}; groutMix = ${f(K.art.mural.grout.mix)};` : ""} }
+  else if ( style == 10 ) { ${artTone(K.art, sink, 2, K.art.shore.length, K.art.shore.gain)}
+    square = ${f(K.art.shore.tiles.share)} * ( 1.0 - smoothstep( ${f(K.art.shore.tiles.below[0])}, ${f(K.art.shore.tiles.below[1])}, dot( art, vec3( 0.2126, 0.7152, 0.0722 ) ) ) ); tileSize = ${f(K.art.shore.tiles.size)}; }`
     : "";
 
-function muralTone({ colors: C, mural: M }) {
+function muralTone({ mural: M }) {
+  const { ball: B, wave: W, bush: S, skirt: K } = M;
   return `
-    float h = vMosaic.y / max( vMosaic.z, 0.5 );
-    tone = ${rgb(C.white)};
-    vec2 spot = vec2( mod( vMosaic.x, ${f(M.spacing)} ) - ${f(M.spacing / 2)}, vMosaic.y - vMosaic.z * ${f(M.at)} );
-    float slot = mosaicHash( vec2( floor( vMosaic.x / ${f(M.spacing)} ), 9.0 ) );
-    tone = mix( tone, slot < ${f(M.grey)} ? ${rgb(C.slate)} : ${rgb(C.blue)}, step( length( spot * vec2( 1.0, 1.1 ) ), ${f(M.radius)} * ( 0.8 + 0.5 * slot ) ) );
-    tone = mix( tone, ${rgb(C.sand)}, step( h, ${f(M.band)} + 0.05 * sin( vMosaic.x * 1.3 ) ) );`;
+    tone = ${rgb(M.ground)};
+    float swell = mosaicNoise( vec2( vMosaic.x * ${f(W.scale)}, vMosaic.y * ${f(W.scale * 2.5)} ) );
+    tone = mix( tone, ${rgb(W.color)}, ${f(W.share)} * smoothstep( ${f(W.from)}, ${f(W.from + 0.18)}, swell ) );
+    float cell = floor( vMosaic.x / ${f(B.spacing)} );
+    float slot = mosaicHash( vec2( cell, 9.0 ) );
+    float lean = mosaicHash( vec2( cell, 21.0 ) ) - 0.5;
+    vec2 spot = vec2( mod( vMosaic.x, ${f(B.spacing)} ) - ${f(B.spacing / 2)} - lean * ${f(B.spacing * 0.5)}, vMosaic.y - vMosaic.z * ( ${f(B.at)} + lean * ${f(B.swing)} ) );
+    float ball = step( length( spot ), ${f(B.radius)} * ( 0.8 + 0.4 * slot ) );
+    float stem = step( abs( spot.x ), ${f(B.stem)} ) * step( spot.y, 0.0 );
+    tone = mix( tone, ${rgb(B.color)}, max( ball, stem ) * step( slot, ${f(B.share)} ) );
+    vec2 bush = vec2( mod( vMosaic.x + ${f(S.shift)}, ${f(S.spacing)} ) - ${f(S.spacing / 2)}, vMosaic.y - vMosaic.z * ${f(S.at)} );
+    float leaf = mosaicNoise( vMosaic.xy * ${f(S.grain)} );
+    tone = mix( tone, ${rgb(S.color)}, step( length( bush * vec2( 0.8, 1.2 ) ) + ( leaf - 0.5 ) * ${f(S.rag)}, ${f(S.radius)} ) * step( 0.4, leaf ) );
+    float foot = ${f(K.height)} + ${f(K.swing)} * ( mosaicNoise( vec2( vMosaic.x * ${f(K.scale)}, 7.0 ) ) - 0.5 );
+    tone = mix( tone, ${rgb(K.color)}, step( vMosaic.y / max( vMosaic.z, 0.5 ), foot ) );`;
 }
 
 function agedTone(A, sink) {

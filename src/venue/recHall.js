@@ -120,7 +120,9 @@ export function recHallPieces(spot) {
 
 function lookMaterial(textures, { texture, tint, meters, roughness, metalness, matte = false }) {
   if (!texture) return new THREE.MeshStandardMaterial({ color: tint, roughness, metalness });
-  const material = matte ? new THREE.MeshLambertMaterial({ map: textures.set(texture).map, color: tint }) : new THREE.MeshStandardMaterial({ ...textures.set(texture), color: tint, roughness, metalness });
+  const { map, normalMap, ...rest } = textures.set(texture);
+  const maps = matte ? { map, normalMap } : { map, normalMap, ...rest };
+  const material = new THREE.MeshStandardMaterial({ ...maps, color: tint, roughness: matte ? 1 : roughness, metalness: matte ? 0 : metalness });
   material.userData.meters = meters;
   return material;
 }

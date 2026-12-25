@@ -1,4 +1,5 @@
 import { QUALITY } from "../quality.js";
+import { CORNER_WING_SOLIDS } from "./cornerWingConfig.js";
 
 const FULL = QUALITY.id !== "low";
 const span = (from, to) => Object.freeze([from, to]);
@@ -21,7 +22,7 @@ export const XINYI_COLORS = f({
   xyMoss: 0x7d8078,
   xyBeam: 0xd0cfbf,
   xySlab: 0xdddccd,
-  xySash: 0xb9b7ae,
+  xySash: 0xd2d0c6,
   xyVoid: 0x262726,
   xyBoard: 0xd9dbd8,
   xyBar: 0xd3d2cb,
@@ -42,7 +43,7 @@ export const XINYI_SKINS = f({
 });
 
 export const STRIPES = f({ pitch: 0.33, groove: 0.016, proud: 0.004, tone: span(0.93, 1.05), dirt: 0.8, foot: 0.8, salt: 83 });
-export const PANES = f({ dark: list("glassHotelDark", "glassHotelDark", "glassHotel"), bar: 0.05, proud: 0.03, salt: 29 });
+export const PANES = f({ dark: list("glassHotelDark", "glassHotelDark", "glassHotel"), bar: 0.065, proud: 0.03, salt: 29 });
 
 export const TOWER = f({
   x: span(6.15, 13.95),
@@ -83,23 +84,23 @@ export const WING = f({
   roof: 14.42,
   first: 17.2,
   bay: 4,
-  pier: f({ width: 0.62, out: 0.3, top: 13.1 }),
+  pier: f({ width: 0.62, out: 0.5, top: 13.1 }),
   mid: 0.32,
   inset: 0.1,
-  reveal: 0.24,
+  reveal: 0.46,
   floors: list(
     f({ sill: 3.25, shade: 4.84, head: 5.73, foot: 2.4 }),
     f({ sill: 6.9, shade: 8.45, head: 9.4, foot: 6.28 }),
     f({ sill: 10.55, shade: 12.1, head: 13.05, foot: 9.95 }),
   ),
   ground: f({ sill: 0.35, shade: null, head: 1.5, foot: 0 }),
-  shade: f({ thick: 0.22, out: 0.52 }),
-  beams: list(f({ y: span(5.73, 6.28), out: 0.3 }), f({ y: span(9.4, 9.95), out: 0.3 }), f({ y: span(13.05, 15.1), out: 0.34 })),
+  shade: f({ thick: 0.2, out: 0.95, under: 0.42 }),
+  beams: list(f({ y: span(5.73, 6.28), out: 0.62 }), f({ y: span(9.4, 9.95), out: 0.62 }), f({ y: span(13.05, 15.1), out: 0.66 })),
   canopy: f({ y: span(1.95, 2.4), out: 0.75 }),
   lintel: span(1.5, 1.95),
   gutter: f({ y: 2.52, size: 0.12 }),
   rail: f({ y: 0.92, size: 0.05 }),
-  units: f({ size: list(0.84, 0.6, 0.32), fan: 0.22, hub: 0.07, slats: 5, slat: 0.014, low: 0.72, high: 2.62, share: 0.42, salt: 47 }),
+  units: f({ size: list(0.9, 0.66, 0.34), fan: 0.25, slats: 4, slat: 0.022, at: 0.6, ground: 0.42, rows: list(f({ y: 1.28, out: 0.08 }), f({ y: 2.5, out: 0.8 }), f({ y: 6.3, out: 0.66 }), f({ y: 9.97, out: 0.66 })), bare: list([6, 1], [7, 1], [9, 1], [7, 2], [2, 0], [9, 0], [10, 0]) }),
 });
 
 export const LIBRARY = f({
@@ -142,7 +143,7 @@ const thin = (points) => points.slice(1).map((end, index) => {
 const POLE_BOX = [span(POLE.at[0] - POLE.stop, POLE.at[0] + POLE.stop), span(POLE.at[1] - POLE.stop, POLE.at[1] + POLE.stop)];
 export const XINYI_SOLIDS = list(
   ring(TOWER.x, span(TOWER.z[0], 0.5)), ring(WING.x, span(WING.z[0] - 0.4, 0.5)), ring(span(LIBRARY.end.x[0], TOWER.x[0]), LIBRARY.z),
-  ...Object.values(YARD_LINES).flatMap(thin), ring(...POLE_BOX),
+  ...CORNER_WING_SOLIDS, ...Object.values(YARD_LINES).flatMap(thin), ring(...POLE_BOX),
 );
 export const XINYI_HALL = f({ kind: "xinyiBack", at: backPoint(0, 0), toward: backPoint(WING.x[1], 0), solids: XINYI_SOLIDS });
 
@@ -153,11 +154,11 @@ export const XINYI_TREES = list(
   tree(17.6, -9.2, "round", 1.62, 0.42),
   tree(27.8, -9.4, "spread", 1.2, 0.45),
   tree(33.5, -8.9, "canopy", 1.3, 0.45),
-  tree(40.5, -9.3, "spread", 1.2, 0.48),
-  tree(48.5, -9.2, "canopy", 1.3, 0.5),
-  tree(3.2, -8.4, "round", 1.0, 0.85, 1.45),
-  tree(-7.7, -9.8, "canopy", 1.5, 0.85),
-  tree(-9.6, -4.6, "round", 1.45, 0.75),
+  tree(39.6, -9.3, "spread", 0.78, 0.6),
+  tree(49.6, -9, "canopy", 0.72, 0.55),
+  tree(-1.6, -8, "round", 1.0, 0.85, 1.35),
+  tree(-15.7, -8.9, "canopy", 1.4, 0.85),
+  tree(-13, -4.4, "round", 1.35, 0.75),
   tree(-14.6, -4.8, "round", 1.55, 0.78),
   tree(-26.4, -7.4, "banyan", 1.45, 0.8),
   tree(-20.4, -4.6, "round", 1.3, 0.85),
@@ -212,3 +213,6 @@ export const XINYI_CORNER_MARKS = list(
 export const CAMPUS_RED = f({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: list(0xff2626) });
 export const CAMPUS_BLACK = f({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: list(0x2c3136) });
 export const CAMPUS_ROW = f({ pitch: 0.78, vehicle: "scooter", share: 1, keepTint: true, tints: FULL ? list(0xe8ebee, 0xff3030, 0xffffff, 0x3f7dff, 0xaab4ba, 0xff4538, 0x565b62, 0xfffdf4, 0x5cb0f5, 0x3a3e44, 0xd3d9dd, 0xff2b2b, 0x3570e8, 0x9aa4ab) : list(0x2a2c30) });
+
+const unit = (([ax, az], [bx, bz]) => { const length = Math.hypot(bx - ax, bz - az); return f([(bx - ax) / length, (bz - az) / length]); })(backPoint(0, 0), backPoint(100, 0));
+export const SCHOOL_VEIL = f({ from: f({ at: backPoint(0, 0), along: unit, reach: span(-12, 50), off: span(-24, -6.5) }), hide: list([-420, -285, 150, 220], [150, -255, 235, 220]) });

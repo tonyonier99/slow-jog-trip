@@ -3,7 +3,11 @@ import { MINQUAN_MARKS } from "./minquanConfig.js";
 import { NORTH_PAINT } from "./northSideConfig.js";
 import { STREETSIDE_MARKS } from "./meilunStreetside.js";
 import { CAMPUS_BLACK, CAMPUS_RED, CAMPUS_ROW, XINYI_CORNER_MARKS } from "./xinyiBackConfig.js";
+import { COAST_NORTH_MARKS } from "./coastNorthConfig.js";
+import { JUNCTION_MINT } from "./fifthJunctionConfig.js";
 import { MINWU_CARS, MINWU_CROSSING, MINWU_LINES } from "./minwuStreetConfig.js";
+import { LANE_CARS, LANE_LINES } from "./laneStreetConfig.js";
+import { SEVENTH_CARS, SEVENTH_LINES, SEVENTH_WORD } from "./seventhStreetConfig.js";
 import { EIGHTH_CARS, EIGHTH_LINES } from "./eighthStreetConfig.js";
 import { SIXTH_CARS, SIXTH_LINES, SIXTH_STOP } from "./sixthStreetConfig.js";
 import { COAST_BOX, COAST_LINES, COAST_PARKED } from "./coastRoadConfig.js";
@@ -22,6 +26,7 @@ export const CURB_PARKING = Object.freeze({
     laneEnd: Object.freeze({ pitch: 6.7, vehicle: "car", share: 1, model: "sedan", tint: 0xe8e7e2 }),
     kerbside: Object.freeze({ pitch: 6.5, vehicle: "car", share: 0.7, model: "sedan", fixed: false, tints: Object.freeze([0xdcdcd8, 0x2b2d31, 0x8f9499, 0x6b2222, 0xeeece6, 0x3a4a63]) }),
     roadSuv: Object.freeze({ pitch: 6.4, vehicle: "car", share: 1, model: "suv", tint: 0xc4c6c8 }),
+    roadGrey: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "suv", tint: 0x878c90 }),
     eastTruck: Object.freeze({ pitch: 5.4, vehicle: "car", share: 1, model: "truck", tint: 0x1c4690 }),
     eastWhite: Object.freeze({ pitch: 5.1, vehicle: "car", share: 1, model: "suv", tint: 0xeeefee }),
     minwuNavy: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "suv", tint: 0x232a35 }),
@@ -33,6 +38,9 @@ export const CURB_PARKING = Object.freeze({
     campusRow: CAMPUS_ROW,
     poolScooter: Object.freeze({ pitch: 1, vehicle: "scooter", share: 1, keepTint: true, tints: Object.freeze([0xa01820]) }),
     eighthRow: Object.freeze({ ...CAMPUS_ROW, tints: Object.freeze([0x2a2c30, 0x3a3e44, 0xe8ebee, 0x23262b, 0x565b62, 0x4a0808, 0x2f3338, 0xaab4ba, 0x12264a, 0x2c3136]) }),
+    laneTruck: Object.freeze({ pitch: 5.4, vehicle: "car", share: 1, model: "truck", tint: 0xeeefee }),
+    laneTeal: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "suv", tint: 0x3f7a80 }),
+    laneHatch: Object.freeze({ pitch: 6.2, vehicle: "car", share: 1, model: "hatch", tint: 0x1b1d20 }),
     campusRed: CAMPUS_RED,
     campusBlack: CAMPUS_BLACK,
     roadSedan: Object.freeze({ pitch: 6.3, vehicle: "car", share: 1, models: Object.freeze(["sedan", "hatch", "suv"]), tints: Object.freeze([0xb9bcc0, 0x8f9499]) }),
@@ -48,9 +56,11 @@ export const STREET_PAINT_LOOK = Object.freeze({
   wornYellow: 0x8d7a42,
   wornWhite: 0xcfcec6,
   wornAmber: 0xd8c98a,
+  wornMint: 0x5f9c80,
   coastAmber: 0xe39a2e,
   red: 0xb8403a,
   green: 0x3f9a78,
+  walkTeal: 0x2a5f6b,
   line: 0.2,
   thin: 0.1,
   boxEvery: 2.2,
@@ -70,9 +80,8 @@ export const ROAD_TEXT_LOOK = Object.freeze({ size: Object.freeze([1.3, 6]), asp
 export const ROAD_TEXT = Object.freeze({
   fengchia: Object.freeze(NORTH_PAINT.slow.map(({ at: [x, z], yaw }) => word("慢", x, z, yaw, NORTH_PAINT.slowSize, NORTH_PAINT.slowPen))),
   meilun: Object.freeze([
-    word("慢", 202.10, -125.87, 2.392),
-    word("慢", 229.34, -155.16, 2.392),
     word(SIXTH_STOP.text, ...SIXTH_STOP.at, SIXTH_STOP.yaw, SIXTH_STOP.size),
+    Object.freeze({ ...word(SEVENTH_WORD.text, ...SEVENTH_WORD.at, SEVENTH_WORD.yaw, SEVENTH_WORD.size), raised: SEVENTH_WORD.lift }),
   ]),
 });
 
@@ -88,6 +97,7 @@ export const STREET_PAINT = Object.freeze({
     ...NORTH_PAINT.cars.map(({ from, to, pitch, filled }) => mark("loose", from, to, 2, pitch, null, filled, "kerbside")),
   ]),
   meilun: Object.freeze([
+    mark("line", JUNCTION_MINT.from, JUNCTION_MINT.to, JUNCTION_MINT.width, 0, JUNCTION_MINT.tone),
     ...MINQUAN_MARKS,
     mark("box", [95.47, -258.78], [106.53, -272.98], 2.9, 0, "wornYellow"),
     COAST_BOX,
@@ -135,5 +145,10 @@ export const STREET_PAINT = Object.freeze({
     ...EIGHTH_CARS.slice(2),
     COAST_PARKED.parkNorth,
     COAST_PARKED.parkCorner,
+    ...LANE_LINES,
+    ...LANE_CARS,
+    ...SEVENTH_LINES,
+    ...SEVENTH_CARS,
+    ...COAST_NORTH_MARKS,
   ]),
 });

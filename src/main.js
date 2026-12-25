@@ -358,6 +358,7 @@ async function start() {
     return;
   }
   stopFollowing();
+  showStatus("");
   activeStreet = street;
   document.body.dataset.scene = "ready";
   const requestedStart = startOverride();

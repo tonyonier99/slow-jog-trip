@@ -1,7 +1,8 @@
 import { ACTIVE_CITY, CITY } from "./cityConfig.js";
 import { ROAD_SCAN } from "./roadScanConfig.js";
 
-const ASPHALT_TINTS = Object.freeze({ meilun: 0xbcc6cc });
+const ASPHALT_TINTS = Object.freeze({ meilun: 0xbcc6cc, fengchia: 0xaaa9a6 });
+const PAINT_TONES = Object.freeze({ fengchia: 0.6 });
 const PATCH_SHARES = Object.freeze({ meilun: 0.1 });
 
 export const GROUND_WEAR = Object.freeze({
@@ -51,6 +52,6 @@ export const GROUND_WEAR = Object.freeze({
     gritScale: 1.7,
     ...(CITY.roadScan ? ROAD_SCAN.tracks : {}),
   }),
-  paint: Object.freeze({ scale: 1.6, wornFrom: 0.42, wornTo: 0.75, worn: 0.62, dirt: 0.12, ...(CITY.paintWear ?? {}) }),
+  paint: Object.freeze({ tone: PAINT_TONES[ACTIVE_CITY] ?? 1, scale: 1.6, wornFrom: 0.42, wornTo: 0.75, worn: 0.62, dirt: 0.12, ...(CITY.paintWear ?? {}) }),
   curb: Object.freeze({ tone: 1.35, foot: 0.06, footShade: 0.6 }),
 });

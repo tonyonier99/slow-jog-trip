@@ -2,6 +2,9 @@ import { COAST_GREENS } from "./coastGreensConfig.js";
 import { MINQUAN_GREENS } from "./minquanGreens.js";
 import { coastPoint } from "./coastLine.js";
 import { MINWU_GREENS } from "./minwuStreetConfig.js";
+import { CORNER_YARD_GREENS } from "./cornerYardConfig.js";
+import { SEVENTH_GREENS, SEVENTH_LOW_HEDGE } from "./seventhStreetConfig.js";
+import { DORM_GREENS } from "./dormHouseConfig.js";
 import { SIXTH_GREENS } from "./sixthStreetConfig.js";
 
 const at = (x, z) => Object.freeze([x, z]);
@@ -40,7 +43,7 @@ export const MEILUN_CAMPUS_SITES = list(
   {
     view: 50,
     benches: list(seat(90.4, -188.6, FACING_LAWN), seat(96.6, -183.5, FACING_LAWN)),
-    lawnDress: list({ circles: NONE, stones: list({ from: at(92, -202), to: at(114, -184), count: 11 }), paths: NONE }),
+    lawnDress: list({ circles: NONE, stones: NONE, paths: NONE }),
   },
   { view: 50, planters: list(...GYM_BEDS.map(([t0, t1]) => gymBed(t0, t1))), hedges: list(...GYM_BEDS.map(([t0, t1]) => gymHedge(t0, t1))) },
   {
@@ -53,5 +56,9 @@ export const MEILUN_CAMPUS_SITES = list(
   ...COAST_GREENS,
   ...MINWU_GREENS,
   ...SIXTH_GREENS,
+  ...DORM_GREENS,
   ...MINQUAN_GREENS,
+  ...SEVENTH_GREENS,
+  ...SEVENTH_LOW_HEDGE,
+  ...CORNER_YARD_GREENS,
 );

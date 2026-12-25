@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { piece } from "../city/landmarkParts.js";
 import { plaqueMap } from "../city/landmarkText.js";
+import { QUALITY } from "../quality.js";
 import { faceBox } from "./schoolFaces.js";
 import { hallFrame } from "./schoolFrontPlan.js";
 
@@ -39,9 +40,12 @@ function latticeGeometry(length, hex, cells) {
   return mergeVertices(geometry);
 }
 
+const LITE = QUALITY.id === "low";
+
 function windowPieces(face, [u, y], { width, height, frame, mullions, proud, glass = "glass" }) {
   const [left, right, low, high] = [u - width / 2, u + width / 2, y - height / 2, y + height / 2];
-  const bars = Array.from({ length: mullions }, (_, index) => left + ((index + 1) * width) / (mullions + 1));
+  const count = LITE ? 0 : mullions;
+  const bars = Array.from({ length: count }, (_, index) => left + ((index + 1) * width) / (count + 1));
   return [
     faceBox(glass, face, [left, right], [low, high], [0, proud]),
     faceBox("frameWhite", face, [left - frame, right + frame], [high, high + frame], [0, proud * 2]),
@@ -68,9 +72,33 @@ export function hexNameMesh(hall, name, hex) {
   return mesh;
 }
 
+function openingPath([cx, cy], hex, ground) {
+  const { side, flare, foot } = hex.corridor.opening;
+  const [low, high] = [ground ? foot : cy - hex.height / 2 + hex.peak, cy + hex.height / 2 - hex.peak];
+  const [wide, narrow] = [hex.width / 2 - side, hex.width / 2 - side - flare];
+  return new THREE.Path([[cx - wide, low], [cx + wide, low], [cx + narrow, high], [cx - narrow, high]].map(([x, y]) => new THREE.Vector2(x, y)));
+}
+
+function infillGeometry(length, hex, open) {
+  const outline = new THREE.Shape([[0, 0], [length, 0], [length, hex.top], [0, hex.top]].map(([x, y]) => new THREE.Vector2(x, y)));
+  outline.holes = open.map(({ at }) => openingPath(at, hex, at[1] === hex.base));
+  return mergeVertices(new THREE.ExtrudeGeometry(outline, { depth: hex.corridor.board, bevelEnabled: false, curveSegments: 1 }));
+}
+
+function corridorPieces(face, length, depth, hex, open) {
+  const { deep, board, slab, back, window } = hex.corridor;
+  const inner = { ...face, at: face.at - face.sign * deep };
+  const floors = Array.from({ length: hex.rows }, (_, row) => hex.base + row * hex.pitch + hex.height / 2 + (hex.pitch - hex.height) / 2);
+  return [
+    piece(hex.infill.material, infillGeometry(length, hex, open).translate(0, 0, depth - board + hex.infill.proud)),
+    faceBox(back.material, inner, [0, length], [0, hex.top], [0, back.proud]),
+    ...floors.map((y) => faceBox(slab.material, inner, [0, length], [Math.min(y, hex.top) - slab.thick, Math.min(y, hex.top)], [0, deep - board])),
+    ...open.flatMap(({ at }) => windowPieces({ ...inner, at: inner.at + inner.sign * back.proud }, at, window)),
+  ];
+}
+
 export function hexFacePieces(face, length, depth, hex) {
   const cells = hexCells(length, hex);
   const lattice = piece("hexFrame", latticeGeometry(length, hex, cells).translate(0, 0, depth));
-  const infill = hex.infill ? [faceBox(hex.infill.material, face, [0, length], [0, hex.top], [0, hex.infill.proud])] : [];
-  return [lattice, ...infill, ...cells.filter(({ panel }) => !panel).flatMap(({ at }) => windowPieces(face, at, hex.window))];
+  return [lattice, ...corridorPieces(face, length, depth, hex, cells.filter(({ panel }) => !panel))];
 }

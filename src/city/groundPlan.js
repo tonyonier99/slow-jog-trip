@@ -23,7 +23,9 @@ function inwardAt(ring, [ax, az], [bx, bz]) {
   return insideRing(probe[0], probe[1], ring) ? normal : [-normal[0], -normal[1]];
 }
 
-const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4, deep: 5, rubble: 6, masonry: 7, named: 8, painted: 9 });
+const STYLE_CODES = Object.freeze({ wave: 0, tip: 1, stone: 2, mural: 3, plain: 4, deep: 5, rubble: 6, masonry: 7, named: 8, painted: 9, shore: 10 });
+const RUNNING = Object.freeze(["shore"]);
+const reachTo = (open, index) => open.slice(1, index + 1).reduce((sum, [x, z], k) => sum + Math.hypot(x - open[k][0], z - open[k][1]), 0);
 
 function edgeSamples(a, b, inward, heightAt, ends) {
   const { minDrop, step, outside, highProbe } = GROUND.terraceWall;
@@ -47,8 +49,8 @@ export function ledgeEdges(ledges, heightAt) {
       if (faces[index] === NO_WALL) return [];
       const b = open[(index + 1) % open.length];
       const inward = inwardAt(open, a, b);
-      const railed = rail && !railless.includes(faces[index]);
-      return [{ inward, rail: railed, coping, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt, ends) }];
+      const railed = rail && !railless.includes(faces[index]) && !railless.includes(index);
+      return [{ inward, rail: railed, coping, start: RUNNING.includes(faces[index]) ? reachTo(open, index) : 0, style: STYLE_CODES[faces[index] ?? "plain"], samples: edgeSamples(a, b, inward, heightAt, ends) }];
     });
   });
 }

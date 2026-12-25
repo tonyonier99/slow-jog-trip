@@ -3,20 +3,33 @@ import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
 import { GYM_HALL, POOL_HALL } from "./schoolFrontConfig.js";
 import { hallFrame } from "./schoolFrontPlan.js";
 import { libraryPieces } from "./schoolLibrary.js";
+import { complexPieces } from "./schoolComplex.js";
+import { dormRowPieces } from "./dormRow.js";
 import { arcadePieces } from "./schoolArcade.js";
 import { coastGlassHallPieces } from "./coastGlassHall.js";
+import { coastGardenPieces } from "./coastGarden.js";
 import { coastHotelPieces } from "./coastHotel.js";
+import { dormHousePieces } from "./dormHouse.js";
 import { greyHallPieces } from "./greyHall.js";
 import { tealHallPieces } from "./tealHall.js";
 import { poolRoofPieces } from "./poolCoast.js";
 import { POOL_WALL } from "./poolCoastConfig.js";
 import { poolDeckPieces } from "./poolDeck.js";
 import { laneEastPieces, laneWestPieces } from "./laneHomes.js";
+import { laneSidePieces } from "./laneSide.js";
 import { eighthFlatsPieces, eighthTowerPieces } from "./eighthHomes.js";
 import { eighthSchoolPieces } from "./eighthSchool.js";
+import { cornerYardPieces } from "./cornerYard.js";
+import { seventhPieces } from "./seventhStreetKit.js";
 import { xinyiBackPieces } from "./xinyiBack.js";
 import { cornerHallPieces } from "./cornerHall.js";
 import { coastHomePieces } from "./coastHomes.js";
+import { northHospitalPieces } from "./northHospital.js";
+import { northWestPieces } from "./northWest.js";
+import { oldYardPieces } from "./oldYard.js";
+import { fifthHotelPieces } from "./fifthHotel.js";
+import { coastNorthPieces } from "./coastNorth.js";
+import { fifthCornerPieces } from "./fifthCorner.js";
 
 const mid = ([a, b]) => (a + b) / 2;
 const size = ([a, b]) => b - a;
@@ -192,20 +205,33 @@ function poolPieces({ hall: { x, z } }) {
 const BUILDERS = Object.freeze({
   gym: (frame, hall) => gymPieces(frame.length, hall.depth),
   pool: (frame, hall) => poolPieces(hall),
+  complex: () => complexPieces(),
+  dormRow: () => dormRowPieces(),
   library: (frame, hall) => libraryPieces(frame.length, hall.depth),
   arcade: (frame, hall) => arcadePieces(frame.length, hall.depth, hall.part),
   glass: () => coastGlassHallPieces(),
+  coastGarden: () => coastGardenPieces(),
   hotel: () => coastHotelPieces(),
   grey: () => greyHallPieces(),
+  dormHouse: () => dormHousePieces(),
   teal: () => tealHallPieces(),
   laneEast: () => laneEastPieces(),
   laneWest: () => laneWestPieces(),
+  laneSide: () => laneSidePieces(),
   xinyiBack: () => xinyiBackPieces(),
   eighthTower: () => eighthTowerPieces(),
   eighthFlats: () => eighthFlatsPieces(),
   eighthSchool: () => eighthSchoolPieces(),
   cornerHall: () => cornerHallPieces(),
+  cornerYard: () => cornerYardPieces(),
+  seventh: () => seventhPieces(),
   coastHomes: () => coastHomePieces(),
+  northHospital: () => northHospitalPieces(),
+  northWest: () => northWestPieces(),
+  oldYard: () => oldYardPieces(),
+  fifthHotel: () => fifthHotelPieces(),
+  fifthCorner: () => fifthCornerPieces(),
+  coastNorth: coastNorthPieces,
 });
 
 export function hallPieces(hall) {

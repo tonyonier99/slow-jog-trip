@@ -1,33 +1,33 @@
 {
  "id": "tiered",
  "source": "grow_trees",
- "height": 7.613,
+ "height": 7.608,
  "triangles": {
-  "bark": 1200,
-  "leaves": 2040,
-  "mid": 800
+  "bark": 1172,
+  "leaves": 2800,
+  "mid": 1042
  },
  "impostor": {
-  "size": 12.984124753483334,
-  "bottom": -0.2596824950696667,
+  "size": 13.249968586186021,
+  "bottom": -0.26499937172372046,
   "views": 8,
   "columns": 4
  },
  "crown": [
-  -0.06090022972847642,
-  4.565227623155803,
-  -0.027579323198589595
+  -0.05988022775385062,
+  4.488765823077274,
+  -0.027117404347924725
  ],
- "reach": 6.3029731813025895,
+ "reach": 6.432023585527195,
  "shadow": {
-  "span": 15.757432953256474
+  "span": 16.080058963817986
  },
  "bytes": {
-  "impostor.webp": 83820,
-  "impostor_mid.webp": 227104,
-  "impostor_nor.webp": 63114,
-  "shadow.webp": 2284,
-  "mesh.glb": 241164
+  "impostor.webp": 76570,
+  "impostor_mid.webp": 216372,
+  "impostor_nor.webp": 65422,
+  "shadow.webp": 2142,
+  "mesh.glb": 303168
  },
  "leaves": "tiered",
  "leafNormal": true,
@@ -43,7 +43,7 @@
   0.6687
  ],
  "barkLook": {
-  "gain": 0.8,
+  "gain": 0.42,
   "gray": 0.5
  }
 }

@@ -4,6 +4,7 @@ import { FINE, onWall, solid } from "./cornerKit.js";
 import { ROW_CARTS as C, ROW_FRONTS } from "./rowFrontConfig.js";
 import { bladePieces, boardPieces, eavePieces, fine, frontPieces } from "./rowFrontKit.js";
 import { orangePieces } from "./rowOrange.js";
+import { wallWear } from "./partedKit.js";
 
 function streetFront(front, index) {
   const items = [
@@ -11,6 +12,7 @@ function streetFront(front, index) {
     ...front.eaves.flatMap(eavePieces),
     ...front.boards.flatMap(boardPieces),
     ...front.blades.flatMap(bladePieces),
+    ...wallWear(front.wide, front.top, front.first, index + 301),
   ];
   return onWall(items, front.from, front.to);
 }

@@ -8,6 +8,7 @@ import { profileAt } from "./roadWall.js";
 import { STANDS } from "./venueKitConfig.js";
 import { QUALITY } from "../quality.js";
 import { YARD_WALLS } from "./meilunStreetside.js";
+import { standEndSolids } from "./standEnd.js";
 
 const circle = (x, z, radius) => ({ x, z, radius });
 const lerp = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
@@ -87,23 +88,25 @@ export function standFrame(stand) {
 const localBox = (frame, [x0, x1], [z0, z1]) => [frame.spot(x0, z0), frame.spot(x1, z0), frame.spot(x1, z1), frame.spot(x0, z1)];
 
 function standBackSolids(frame) {
-  const { face, wingFace, steps, ramp, wing: { door }, fence, planters, planter } = STAND_BACK;
-  const reach = steps.deck + ramp.reach;
-  const doorHalf = door.size[0] / 2 + door.wall[0] * 1.5;
+  const { face, wingFace, steps, ramps, wing: { door, stair }, fence, planters, planter } = STAND_BACK;
+  const reach = ramps.map(({ side, reach: by }) => side * (steps.deck + by));
+  const stairHalf = stair.wide / 2 + stair.cheek;
   return [
-    localBox(frame, [-reach, reach], [face, face + steps.podium]),
-    localBox(frame, [-steps.half - door.wall[0], steps.half + door.wall[0]], [face, face + steps.podium + steps.count * steps.tread]),
-    localBox(frame, [door.x - doorHalf, door.x + doorHalf], [wingFace, wingFace + door.deck + door.level / door.rise * door.tread]),
+    localBox(frame, reach, [face, face + steps.podium]),
+    localBox(frame, [-steps.half - 0.3, steps.half + 0.3], [face, face + steps.podium + steps.count * steps.tread]),
+    ...stair.xs.map((x) => localBox(frame, [x - stairHalf, x + stairHalf], [wingFace, wingFace + stair.deck + (door.level / stair.rise) * stair.tread])),
+    ...standEndSolids().map((ring) => ring.map(([x, z]) => frame.spot(x, z))),
     localBox(frame, [fence.from, fence.to], [wingFace, fence.z + fence.post]),
     ...planters.map(({ from, to }) => localBox(frame, [from, to], [wingFace, wingFace + planter.depth])),
   ];
 }
 
 function shrubsOf(frame) {
-  const { wingFace, planters, planter } = STAND_BACK;
-  return planters.flatMap(({ from, to, scale = planter.shrubScale }, row) =>
+  const { wingFace, planters, clumps, planter } = STAND_BACK;
+  const beds = [...planters.map((bed) => ({ ...bed, out: planter.depth / 2 })), ...clumps.map(([from, to, out, scale]) => ({ from, to, out, scale }))];
+  return beds.flatMap(({ from, to, out, scale = planter.shrubScale }, row) =>
     stations(from + planter.shrubEvery / 2, to - planter.shrubEvery / 2, planter.shrubEvery).map((lx, index) => {
-      const [x, z] = frame.spot(lx, wingFace + planter.depth / 2);
+      const [x, z] = frame.spot(lx, wingFace + out);
       return { x, z, yaw: (index * 2.39 + row) % (Math.PI * 2), scale, tint: planter.tints[index % planter.tints.length] };
     }),
   );
@@ -149,12 +152,14 @@ function scattered(row, index, [x, z], at) {
   return [x + dx, z + dz, row.scale * (scale[0] + (scale[1] - scale[0]) * hash(seed, 43))];
 }
 
+const pickTint = (tints, at) => tints[at % tints.length];
+
 function rowShrubs(plantings, space, plan) {
   return keptRows(plantings?.shrubs ?? []).flatMap((row, index) =>
     rowPoints(row, space, plantings.shrubClear, plan)
       .map((point, at) => [scattered(row, index, point, at), at])
       .filter(([[x, z]]) => !row.scatter || !space.blocked(x, z, plantings.shrubClear))
-      .map(([[x, z, scale], at]) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale, tint: plantings.tints[at % plantings.tints.length] })),
+      .map(([[x, z, scale], at]) => ({ x, z, yaw: (at * 2.39 + index) % (Math.PI * 2), scale, tint: pickTint(row.tints ?? plantings.tints, at), ...(row.dim ? { dim: row.dim } : {}) })),
   );
 }
 

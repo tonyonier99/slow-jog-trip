@@ -2,6 +2,7 @@ import { hash } from "../city/planMath.js";
 import { beam, box, disc, grid } from "../city/landmarkParts.js";
 import { FINE, cheek, lid, niche, pane, rod, solid, wide, windowIn } from "./cornerKit.js";
 import { northSignGrid } from "./northSigns.js";
+import { PARTS_ON, partedCooler } from "./partedKit.js";
 import { ROW_AWNING_STRIPE, ROW_BAY as B, ROW_SHOP } from "./xianRowConfig.js";
 
 export const range = (count) => Array.from({ length: Math.max(0, count) }, (_, index) => index);
@@ -43,6 +44,7 @@ export function cooler([s, y], t = 0.1) {
   const face = t + d;
   const body = solid("xianCool", [s, s + w], [y, y + h], [t, face]);
   if (!FINE) return [body];
+  if (PARTS_ON) return [partedCooler([s, y, t], w)];
   const centre = [s + w * 0.38, y + h / 2, face];
   return [
     body, disc("xianFan", h * 0.4, 0.02, centre, 12), disc("xianCoolGrill", h * 0.13, 0.04, centre, 8),

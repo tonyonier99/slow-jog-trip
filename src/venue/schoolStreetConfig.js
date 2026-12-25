@@ -1,5 +1,6 @@
 import { COAST_LAMPS } from "./coastRoadConfig.js";
 import { MINWU_FENCE, MINWU_KIT } from "./minwuStreetConfig.js";
+import { LANE_CONES, LANE_FENCE } from "./laneStreetConfig.js";
 import { EIGHTH_FENCE, EIGHTH_KIT } from "./eighthStreetConfig.js";
 import { SIXTH_KIT } from "./sixthStreetConfig.js";
 import { COAST_KIT_COLORS } from "./schoolCoastKitConfig.js";
@@ -23,7 +24,7 @@ export const STREET_COLORS = Object.freeze({
   tinGreen: 0x9ebcbc,
   tinGreenPale: 0xb4cbc6,
   tinGreenDull: 0x8aaba9,
-  stoneDrum: 0xc9c9c4,
+  stoneDrum: 0xd6d8dc,
   tinPost: 0x8b9092,
   pitCurb: 0xbab6ad,
   utilityBox: 0x9fa4a2,
@@ -86,7 +87,7 @@ export const TIN_FENCE = Object.freeze({ height: 2.4, thick: 0.04, curb: Object.
 
 export const RIB_FENCE = Object.freeze({
   sheet: "tinCream", smooth: 0.02, height: 2.65, pitch: 0.24, profile: Object.freeze([[0, 0], [0.13, 0], [0.15, 0.05], [0.215, 0.05]].map((spot) => Object.freeze(spot))),
-  rows: Object.freeze([0, 0.3, 0.62, 1]), dent: Object.freeze({ out: 0.035, long: 1.9, tall: 2.2 }), lift: 0.12,
+  rows: Object.freeze([0, 0.45, 1]), dent: Object.freeze({ out: 0.035, long: 1.9, tall: 2.2 }), lift: 0.12,
   stones: Object.freeze({ every: 1.02, size: Object.freeze([0.96, 0.15, 0.3]), out: 0.16, tilt: 0.035, turn: 0.05 }),
 });
 
@@ -97,7 +98,7 @@ export const MEDIAN_LAMP = Object.freeze({ height: 12 });
 
 export const SCHOOL_STREET = Object.freeze({
   meilun: Object.freeze({
-    cones: Object.freeze([at(108.1, -263.76), at(107.19, -263.08), at(110.78, -260.53), at(112.89, -259.02), at(105.59, -258.75), at(107.54, -256.21), at(262.09, -317.24)]),
+    cones: Object.freeze([at(110.8, -262.72), at(109.89, -262.04), at(113.48, -259.49), at(115.59, -257.98), at(107.84, -256.59), at(109.79, -254.05), ...LANE_CONES]),
     chevrons: list({ at: at(96.0, -254.43), yaw: -2.232 }),
     keepRight: list({ at: at(85.38, -260.96), yaw: 2.479 }, { at: at(102.91, -283.34), yaw: -0.667 }),
     lamps: list({ at: at(96.47, -255.84), yaw: 2.48, plain: true }),
@@ -107,7 +108,7 @@ export const SCHOOL_STREET = Object.freeze({
     poleBoards: list({ at: at(103.9, -284.6), yaw: -1.377 }, { at: at(84.4, -259.7), yaw: -0.67 }),
     bollards: list({ from: at(61.32, -207.63), to: at(61.79, -205.97) }),
     tactile: Object.freeze([line([44.75, -190.34], [50.20, -197.17]), line([54.95, -194.02], [70.80, -213.89]), line([63.61, -207.85], [65.06, -206.69]), line([66.68, -217.82], [85.45, -241.44])]),
-    tins: Object.freeze([line([248.36, -318.2], [250.21, -316.67], [264.53, -334.02]), MINWU_FENCE.line, EIGHTH_FENCE.line]),
+    tins: Object.freeze([LANE_FENCE, MINWU_FENCE.line, EIGHTH_FENCE.line]),
     tinSheets: Object.freeze(["tinCream", "tinGreen", "tinWhite"]),
     tinHeights: Object.freeze([null, MINWU_FENCE.height, EIGHTH_FENCE.height]),
     minwu: Object.freeze({ ...MINWU_KIT, ...SIXTH_KIT, eighth: EIGHTH_KIT }),

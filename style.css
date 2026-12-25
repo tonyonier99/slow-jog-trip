@@ -416,7 +416,7 @@ body[data-panel="pause"][data-auto-pause="true"] #pause { top: 20px; bottom: aut
 body[data-panel="pause"][data-auto-pause="true"] #pause h1 { font-size: 15px; margin: 0; white-space: nowrap; }
 body[data-panel="pause"][data-auto-pause="true"] #pause .lead { display: none; }
 body[data-panel="pause"][data-auto-pause="true"] #pause .actions { flex-direction: row; margin: 0; gap: 4px; }
-body[data-panel="pause"][data-auto-pause="true"] #pause .actions button { padding: 6px 12px; font-size: 13px; min-height: 0; width: auto; }
+body[data-panel="pause"][data-auto-pause="true"] #pause .actions button { padding: 6px 12px; font-size: 13px; min-height: 0; width: auto; white-space: nowrap; }
 body[data-panel="pause"][data-auto-pause="true"] #pause #resume-button { display: none; }
 body[data-panel="pause"][data-auto-pause="true"] #offset-bar { visibility: visible; }
 

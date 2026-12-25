@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { withPaintWear } from "../city/groundWear.js";
 import { plaqueMap } from "../city/landmarkText.js";
 import { chainLinkMaterial } from "./chainLink.js";
 import { BLOCK_GRID, GLOWING, GROUND_LOOK, ROOF_GLASS, SIGN_LETTERS } from "./campusGroundsConfig.js";
@@ -35,8 +36,10 @@ function roofGlass({ color, opacity, roughness, metalness }) {
 
 const northMaterials = () => [[NORTH_SIGN, northSignMaterial()], ...Object.entries(XIAN_MESHES).map(([key, mesh]) => [key, chainLinkMaterial(mesh.color, mesh, `campus-${key}`)])];
 
+const ROAD_PAINT = Object.freeze(["westGreen", "westLine", "westLane"]);
+
 export function groundMaterials(makeLook, corner = null) {
-  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK, ...NORTH_LOOK, ...(corner ? XIAN_LOOK : {}) }).map(([key, look]) => [key, makeLook(look)]);
+  const looks = Object.entries({ ...GROUND_LOOK, ...WALL_LOOK, ...WEST_LOOK, ...EAST_LOOK, ...NORTH_LOOK, ...(corner ? XIAN_LOOK : {}) }).map(([key, look]) => [key, ROAD_PAINT.includes(key) ? withPaintWear(makeLook(look)) : makeLook(look)]);
   return Object.fromEntries([
     ...looks,
     ...southLaneMaterials(makeLook),

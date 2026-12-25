@@ -22,6 +22,10 @@ export const COAST_KIT_COLORS = f({
   kitPlinth: 0x43484c,
   kitTrunk: 0x857c70,
   kitSign: 0xe2b32c,
+  kitBoardFace: 0x7cc4b8,
+  kitBoardCap: 0xe9eceb,
+  kitBoardCell: 0xe4ecea,
+  kitBoardMark: 0xc24a3c,
   lampWhite: 0xe3e6e6,
   lampSleeve: 0xe9c91c,
   lampBow: 0xcabb4a,
@@ -30,7 +34,7 @@ export const COAST_KIT_COLORS = f({
 export const COAST_KIT = f({
   yaw: 0.824,
   view: 62,
-  lamp: f({ height: 8.4, pole: span(0.075, 0.05), sleeve: f({ height: 2.6, radius: 0.1, collar: 0.135, thick: 0.07, band: f({ from: 2.62, to: 3.25, material: "signBlue" }) }), arm: f({ reach: 2.3, rise: 1.0, thick: 0.075 }), bow: f({ from: 6.7, to: 8.5, out: -0.75, width: 0.2, steps: 8 }), sides: 10 }),
+  lamp: f({ height: 8.4, pole: span(0.075, 0.05), sleeve: f({ height: 2.6, radius: 0.1, collar: 0.135, thick: 0.07, band: f({ from: 2.62, to: 3.25, material: "signBlue" }) }), sides: 10 }),
   tower: f({
     at: span(2.74, -8.45),
     size: list(0.88, 2.2, 0.6),
@@ -55,7 +59,7 @@ export const COAST_KIT = f({
 });
 
 export const COAST_PROPS = f({
-  sculpture: f({ at: span(-223, -16.4), plinth: list(2.4, 0.38, 1.3), ring: 0.4, tube: 0.27, stretch: 1.06, foot: 0.05, sides: list(10, 22), material: "kitStone", plinthMaterial: "kitPlinth", stop: 1.2 }),
+  sculpture: f({ at: span(-223, -16.4), plinth: list(2.1, 0.36, 1.25), ring: 0.4, tube: 0.17, stretch: 1.12, foot: 0.05, sides: list(10, 22), material: "kitStone", plinthMaterial: "kitPlinth", stop: 1.2 }),
   deadPalm: f({ at: span(-202.7, 5.9), high: 13.6, base: 0.2, top: 0.13, sides: 10, material: "kitTrunk", stop: 0.25 }),
   detour: f({
     at: span(-237.9, 6.2),

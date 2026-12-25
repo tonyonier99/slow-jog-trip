@@ -64,11 +64,11 @@ function walkerParts(yaws) {
   return join([group(boxes), ...heads]);
 }
 
-function signalPole({ at, arms, heads, signs, sleeve = false, paint = "galva", walkers = SIGNAL_POLE.walkers }) {
+function signalPole({ at, arms, heads, signs, sleeve = false, paint = "galva", walkers = SIGNAL_POLE.walkers, yaw = ROAD_YAW, bare = false }) {
   const { disc: board, plate } = SIGNAL_POLE;
-  const faces = [...keepRightDisc().map((item) => posed(item, { at: [0, board.height, 0] })), ...(LOW ? [] : reflectorPlate()).map((item) => posed(item, { at: [0, plate.height, 0] }))];
+  const faces = bare ? [] : [...keepRightDisc().map((item) => posed(item, { at: [0, board.height, 0] })), ...(LOW ? [] : reflectorPlate()).map((item) => posed(item, { at: [0, plate.height, 0] }))];
   const all = join([group([...mastPieces(sleeve, paint), ...faces.map((item) => posed(item, { yaw: signs }))]), ...arms.map(armParts), ...heads.map(sideHead), walkerParts(walkers)]);
-  return moved(group(all.solid.map(plain), all.glow, all.spots), { yaw: ROAD_YAW, at: [at[0], 0, at[1]] });
+  return moved(group(all.solid.map(plain), all.glow, all.spots), { yaw, at: [at[0], 0, at[1]] });
 }
 
 function wirePiece({ from, to, sag }) {

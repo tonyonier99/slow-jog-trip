@@ -1,4 +1,4 @@
-import { TOWN_GONE, TOWN_ROAD, TOWN_TREE_GAP } from "../venue/coastTownConfig.js"; import { NORTH_ROADS } from "../venue/meilunStreetside.js"; import { MINWU_ARM_LAMPS, MINWU_LAMP_SKIP, MINWU_NO_WALKS, MINWU_PAINT_SKIP, MINWU_ROAD, MINWU_SIGNAL, MINWU_TEAL_GONE, MINWU_TREE_GONE, MINWU_WIDTHS } from "../venue/minwuStreetConfig.js"; import { EIGHTH_PAINT_SKIP, EIGHTH_ROADS, EIGHTH_SEED_SHIFTS, EIGHTH_TOWN_GONE, EIGHTH_WALK_AREA, EIGHTH_WIDTHS } from "../venue/eighthStreetConfig.js"; import { SIXTH_PAINT_SKIP, SIXTH_ROAD, SIXTH_VERGE, SIXTH_WIDTHS } from "../venue/sixthStreetConfig.js";
+import { COAST_NORTH_ROADS, COAST_NORTH_SKIP } from "../venue/coastNorthConfig.js"; import { JUNCTION_SIGNAL } from "../venue/fifthJunctionConfig.js"; import { FIFTH_CORNER_GONE } from "../venue/fifthCornerConfig.js"; import { NORTH_BLOCKS } from "../venue/northRoadConfig.js"; import { DORM_GONE } from "../venue/dormRowConfig.js"; import { DORM_HOUSE_GONE } from "../venue/dormHouseConfig.js"; import { PARK_LAWN_THIN } from "../venue/parkLawnConfig.js"; import { CORNER_YARD_GONE } from "../venue/cornerYardConfig.js"; import { SEVENTH_GONE, SEVENTH_PAINT_SKIP, SEVENTH_ROAD, SEVENTH_ROAD_NAME, SEVENTH_WIDTHS } from "../venue/seventhStreetConfig.js"; import { LANE_GONE, LANE_ROAD } from "../venue/laneStreetConfig.js"; import { TOWN_GONE, TOWN_ROAD, TOWN_TREE_GAP } from "../venue/coastTownConfig.js"; import { NORTH_ROADS } from "../venue/meilunStreetside.js"; import { MINWU_ARM_LAMPS, MINWU_LAMP_SKIP, MINWU_NO_WALKS, MINWU_PAINT_SKIP, MINWU_ROAD, MINWU_SIGNAL, MINWU_TEAL_GONE, MINWU_TREE_GONE, MINWU_WIDTHS } from "../venue/minwuStreetConfig.js"; import { EIGHTH_PAINT_SKIP, EIGHTH_ROADS, EIGHTH_TOWN_GONE, EIGHTH_WALK_AREA, EIGHTH_WIDTHS } from "../venue/eighthStreetConfig.js"; import { SIXTH_PAINT_SKIP, SIXTH_ROAD, SIXTH_VERGE, SIXTH_WIDTHS } from "../venue/sixthStreetConfig.js";
 import { WENHWA } from "./wenhwaStreetConfig.js";
 import { NORTH_STREET } from "../venue/northSideConfig.js";
 import { NAMED_ADDITIONS, NAMED_LOOKS } from "./namedLooks.js";
@@ -31,9 +31,9 @@ import { CORNER_ABSENT } from "../venue/cornerShopConfig.js";
 import { WENHWA_ARCADE_PROBE } from "../venue/mosGateConfig.js";
 import { MEILUN_SCHOOL_LEVELS, MEILUN_SCHOOL_STOREYS } from "./meilunSchoolConfig.js";
 import { COAST_ROAD_MOVES, COAST_ROAD_WIDTHS, movedNode } from "./meilunCoastRoad.js";
-import { MEDIAN_ROAD_MOVES, MINQUAN_ASPHALT, MINQUAN_BARE, MINQUAN_SEEDS, MINQUAN_WIDTHS, MINQUAN_ZONE } from "./meilunMedian.js";
+import { MEDIAN_ROAD_MOVES, MINQUAN_ASPHALT, MEILUN_TREE_PICKS, MEILUN_TREE_SEEDS, MINQUAN_BARE, MINQUAN_WIDTHS, MINQUAN_ZONE } from "./meilunMedian.js";
 import { COAST_PAINT_SKIP } from "../venue/coastRoadConfig.js"; import { JUNCTION_PAINT_SKIP } from "../venue/minquanSchoolConfig.js";
-import { COAST_PLAZA_GAP, DRY_VERGE, PARK_WOODS_THIN, MEDIAN_LITTER, MEDIAN_VERGE, MEILUN_D01_LAMPS, MEILUN_DORM_GARDEN, MEILUN_GATE_SIGNALS, MEILUN_KIT_SPLIT, MEILUN_LANE_WIDTHS, MEILUN_NORTH_LAMPS, MEILUN_NORTH_VERGE, MEILUN_POLE_LINES, MEILUN_PARK_WALK_GAP, MEILUN_TRACK_ROAD_RECT, MEILUN_TREE_DIMS, MEILUN_VEHICLE_LEVELS, MEILUN_WALL_TILE, MEILUN_LISTED_TREES, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
+import { COAST_PLAZA_GAP, DRY_VERGE, PARK_WOODS_THIN, MEDIAN_LITTER, MEDIAN_VERGE, MEILUN_D01_LAMPS, MEILUN_DORM_GARDEN, MEILUN_GATE_SIGNALS, MEILUN_KIT_SPLIT, MEILUN_LANE_WIDTHS, MEILUN_NORTH_LAMPS, MEILUN_NORTH_VERGES, MEILUN_POLE_LINES, MEILUN_PARK_WALK_GAP, MEILUN_TRACK_ROAD_RECT, MEILUN_TREE_DIMS, MEILUN_VEHICLE_LEVELS, MEILUN_WALL_TILE, MEILUN_LISTED_TREES, PARK_LAWN, SCHOOL_LAWN, TRACK_STREET_ADDITIONS } from "./meilunCampusLook.js";
 import { FIELD_GROUNDS } from "./fieldGroundsConfig.js";
 import { CAMPUS_TREES, TRUNK_REACH } from "./campusTreesConfig.js";
 import { BACKDROP_RANGES, BACKDROP_UPSTREAM, DAY_TUNE, RIVER_SEGMENTS, SHORE_LOOK } from "./qijiaochuanLook.js";
@@ -278,7 +278,7 @@ export const CITIES = Object.freeze({
     }),
     homeScooters: Object.freeze({ uses: Object.freeze(["house", "terrace", "apartments"]), slot: 0.95, share: 0.42, jitter: 0.25, spread: 0.5, turn: 0.35 }),
     wallTextures: Object.freeze(["rectangular_facade_tiles", "beige_wall_001", "brushed_concrete", "white_stucco_02", "tw_small_tile"]),
-    houseClad: Object.freeze({ unit: 5 }),
+    houseClad: Object.freeze({ unit: 5 }), timeTune: Object.freeze({ day: Object.freeze({ exposure: 0.65, environment: 2.1, look: Object.freeze({ contrast: 1.5, saturation: 0.79, brightSaturation: 0.2, bloom: 0.3 }) }) }),
     houseKit: true,
     poles: true,
     polesLow: false,
@@ -374,7 +374,7 @@ export const CITIES = Object.freeze({
     shadowTileMerge: Object.freeze({ below: 1160, cell: 150 }),
     hallSun: Object.freeze([0.78, 1.0, 1.75]),
     landmarkGlass: Object.freeze({ keys: Object.freeze(["pane"]), mirror: 0.3, far: Object.freeze([40, 90]), farMirror: 0.05, split: 0.55, dark: Object.freeze([0.35, 1.3]) }),
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([26.4, 256.7]), radius: 2.5 }), Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 }), Object.freeze({ at: Object.freeze([59.4, -56.7]), radius: 1 }), ...FIELD_GROUNDS.treeSkip, ...EECS_GROUNDS.treeSkip, ...ZQ_GROUNDS.treeSkip, ...ADMIN_GROUNDS.treeSkip, ...SCI_ALLEY.treeSkip, ...GARDEN_TREE_SKIP, ...LAWN_PARK.treeSkip, ...EAST_TREE_SKIP]),
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([26.4, 256.7]), radius: 2.5 }), Object.freeze({ at: Object.freeze([-95.5, 243.1]), radius: 2 }), Object.freeze({ at: Object.freeze([-64.9, 244.6]), radius: 1 }), Object.freeze({ at: Object.freeze([-140, -38.4]), radius: 1 }), Object.freeze({ at: Object.freeze([59.4, -56.7]), radius: 1 }), ...FIELD_GROUNDS.treeSkip, ...EECS_GROUNDS.treeSkip, ...ZQ_GROUNDS.treeSkip, ...ADMIN_GROUNDS.treeSkip, ...SCI_ALLEY.treeSkip, ...GARDEN_TREE_SKIP, ...LAWN_PARK.treeSkip, ...EAST_TREE_SKIP]),
     lotParallel: Object.freeze([Object.freeze({ at: Object.freeze([-276, 60]), toward: Object.freeze([1, 0]), inset: 0.2 })]),
     daises: Object.freeze([RENYAN_DAIS]),
     lawnAreas: Object.freeze([
@@ -399,7 +399,7 @@ export const CITIES = Object.freeze({
     pillarShare: 0.3,
     tones: Object.freeze([0xe2e0d9, 0xd3d0c8, 0xc9c2b4, 0xe8e5dd, 0xb3b1ab, 0xd6cbb8]),
     roofColor: 0x7a7872,
-    groundColor: 0xb7b5ad,
+    groundColor: 0xa3a6ab,
     start: null,
     backdrop: null,
   }),
@@ -409,16 +409,16 @@ export const CITIES = Object.freeze({
       Object.freeze({ id: "track", label: "田徑場", at: null }),
       Object.freeze({ id: "school", label: "花蓮高中校門口", at: Object.freeze([92, -272, -125]) }),
     ]),
-    venue: "meilun", parkedSkip: Object.freeze(["海岸路"]), absent: Object.freeze([TOWN_GONE]),
+    venue: "meilun", parkedSkip: Object.freeze(["海岸路"]),
     levelsByName: MEILUN_SCHOOL_LEVELS,
     storeysByName: MEILUN_SCHOOL_STOREYS,
     areaLooks: Object.freeze({ lawn: SCHOOL_LAWN, park: PARK_LAWN, green: PARK_LAWN, medianVerge: MEDIAN_VERGE, medianLitter: MEDIAN_LITTER, dryVerge: DRY_VERGE }),
     terrainHaze: Object.freeze({ meters: 14000, tint: 0x4c6a98, dim: 0.42, tintShare: 0.8, foot: 0.08, footRise: 240 }),
-    backdrops: Object.freeze([...fringeBackdrops("meilun"), LOT_YELLOW]),
+    backdrops: Object.freeze([...fringeBackdrops("meilun"), LOT_YELLOW, ...NORTH_BLOCKS]),
     additions: TRACK_STREET_ADDITIONS,
-    roadWidths: Object.freeze([...COAST_ROAD_WIDTHS, ...MINQUAN_WIDTHS, ...MEILUN_LANE_WIDTHS, ...MINWU_WIDTHS, ...SIXTH_WIDTHS, ...EIGHTH_WIDTHS]),
+    roadWidths: Object.freeze([...COAST_ROAD_WIDTHS, ...MINQUAN_WIDTHS, ...MEILUN_LANE_WIDTHS, ...MINWU_WIDTHS, ...SIXTH_WIDTHS, ...EIGHTH_WIDTHS, ...SEVENTH_WIDTHS]),
     planMoves: Object.freeze([...COAST_ROAD_MOVES, ...MEDIAN_ROAD_MOVES]),
-    extraRoads: Object.freeze([...NORTH_ROADS, TOWN_ROAD]),
+    extraRoads: Object.freeze([...NORTH_ROADS, TOWN_ROAD, ...COAST_NORTH_ROADS]),
     lampSkip: Object.freeze([Object.freeze({ name: "海岸路", rect: Object.freeze([120, -250, 320, -40]) }), Object.freeze({ name: "海岸路", rect: MEILUN_TRACK_ROAD_RECT }), MINWU_LAMP_SKIP]),
     sidewalkSkip: Object.freeze([Object.freeze({ name: "海岸路", ring: MEILUN_PARK_WALK_GAP }), Object.freeze({ name: "海岸路", ring: COAST_PLAZA_GAP }), ...MINWU_NO_WALKS]),
     walkBeyond: Object.freeze([Object.freeze([160, -355, 325, -330]), EIGHTH_WALK_AREA]),
@@ -427,11 +427,11 @@ export const CITIES = Object.freeze({
       ...MEILUN_NORTH_LAMPS.map(([x, z]) => Object.freeze({ x, z, yaw: 0.916 })),
       ...MEILUN_D01_LAMPS.flatMap(([x, z]) => [-0.665, 2.477].map((yaw) => Object.freeze({ x, z, yaw }))),
     ]),
-    paintSkip: Object.freeze([...COAST_PAINT_SKIP, ...JUNCTION_PAINT_SKIP, ...MINWU_PAINT_SKIP, ...SIXTH_PAINT_SKIP, ...EIGHTH_PAINT_SKIP]),
+    paintSkip: Object.freeze([...COAST_PAINT_SKIP, ...JUNCTION_PAINT_SKIP, ...MINWU_PAINT_SKIP, ...SIXTH_PAINT_SKIP, ...EIGHTH_PAINT_SKIP, ...SEVENTH_PAINT_SKIP, ...COAST_NORTH_SKIP]),
     centreLines: Object.freeze([Object.freeze({ name: "海岸路", dashed: true }), Object.freeze({ name: "民權九街2巷", dashed: false, gap: 0.3 })]),
-    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), Object.freeze({ at: Object.freeze([94.2, 6]), radius: 4 }), ...LOT_VIEW, TOWN_TREE_GAP, ...MINQUAN_BARE, ...MINWU_TREE_GONE]), treeSeedShifts: Object.freeze([...MINQUAN_SEEDS, ...EIGHTH_SEED_SHIFTS]), asphaltBand: MINQUAN_ASPHALT,
+    treeSkip: Object.freeze([Object.freeze({ at: Object.freeze([-94.9, -57.5]), radius: 2.5 }), Object.freeze({ at: Object.freeze([94.2, 6]), radius: 4 }), ...LOT_VIEW, TOWN_TREE_GAP, ...MINQUAN_BARE, ...MINWU_TREE_GONE]), treeSeedShifts: MEILUN_TREE_SEEDS, treePickShifts: MEILUN_TREE_PICKS, asphaltBand: MINQUAN_ASPHALT,
     plantThin: Object.freeze([
-      PARK_WOODS_THIN, Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
+      PARK_WOODS_THIN, PARK_LAWN_THIN, Object.freeze({ keep: 0.3, ring: Object.freeze([[236, -153], [150, -60], [170, -33], [210, -81], [239, -119]].map((point) => Object.freeze(point))) }),
       Object.freeze({ keep: 0.3, ring: Object.freeze([[234.4, -153.9], [252, -137.6], [-12, 146.4], [-29.6, 130.1]].map((point) => Object.freeze(point))) }),
     ]),
     signalTwoSided: true,
@@ -447,10 +447,10 @@ export const CITIES = Object.freeze({
     instanceSectors: 3,
     propFarRange: 200,
     lotCarRange: 200,
-    peopleFarCoarse: Object.freeze({ beyond: 90, cell: 0.1, uvCell: 0.25 }),
+    peopleFarCoarse: Object.freeze({ beyond: 90, cell: 0.1, uvCell: 0.25 }), peopleFarTiers: Object.freeze(["high", "low"]),
     manholeShare: 0.3,
     roadReach: MEILUN_ROAD_REACH,
-    roadScan: true, roadZones: Object.freeze([MINQUAN_ZONE, MINWU_ROAD, SIXTH_ROAD, SIXTH_VERGE, ...EIGHTH_ROADS]), parkedOff: Object.freeze(["民權五街", "民權六街", "民權八街", "民權九街2巷"]),
+    roadScan: true, roadZones: Object.freeze([MINQUAN_ZONE, MINWU_ROAD, SIXTH_ROAD, SIXTH_VERGE, ...EIGHTH_ROADS, LANE_ROAD, SEVENTH_ROAD]), parkedOff: Object.freeze(["民權五街", "民權六街", "民權八街", "民權九街2巷", SEVENTH_ROAD_NAME]),
     roadTracks: true,
     roadJunctionPatch: STREET_JUNCTIONS,
     metalScan: true,
@@ -461,22 +461,22 @@ export const CITIES = Object.freeze({
     wallTileSize: MEILUN_WALL_TILE,
     kitSplit: MEILUN_KIT_SPLIT,
     campusFloors: CAMPUS_FLOORS.meilun,
-    extraAreas: Object.freeze([Object.freeze({ kind: "green", name: "民權八街北側綠帶", ring: MEILUN_NORTH_VERGE, bare: true }), Object.freeze({ kind: "green", name: "舊宿舍群庭園", ring: MEILUN_DORM_GARDEN })]),
+    extraAreas: Object.freeze([Object.freeze({ kind: "green", name: "舊宿舍群庭園", ring: MEILUN_DORM_GARDEN }), Object.freeze({ kind: "green", name: "民權八街北側綠帶", ring: MEILUN_NORTH_VERGES[0], bare: true })]),
     glassMirror: Object.freeze({ mirror: 0.12, metal: 0.12 }),
     houseAge: Object.freeze({ tilesGone: false }),
     pedestrianShadow: Object.freeze({ within: 14, behind: 4 }),
     pedestrianCrowd: Object.freeze({ count: 9, spawnNear: 30 }),
     peopleFarFade: Object.freeze([14, 18]),
     pedestrianCount: Object.freeze({ high: 6 }),
-    signalPosts: Object.freeze([Object.freeze({ point: movedNode([-33.7, 125.6]), posts: Object.freeze([Object.freeze({ at: MINWU_SIGNAL, yaw: -0.749 }), Object.freeze({ at: Object.freeze([-30.93, 137.07]), yaw: 2.392 })]) }), Object.freeze({ point: Object.freeze([-144.5, 38.6]), posts: Object.freeze([Object.freeze({ at: Object.freeze([-134.5, 48.4]), yaw: 2.366 }), Object.freeze({ at: Object.freeze([-158.4, 39.9]), yaw: 0.093 })]) }), Object.freeze({ point: movedNode([313.7, -248.4]), posts: Object.freeze([Object.freeze({ at: Object.freeze([305.1, -248.1]), yaw: -0.737 }), Object.freeze({ at: Object.freeze([320.98, -241.74]), yaw: 2.405 })]) }), MEILUN_GATE_SIGNALS]),
+    signalPosts: Object.freeze([Object.freeze({ point: movedNode([-33.7, 125.6]), posts: Object.freeze([Object.freeze({ at: MINWU_SIGNAL, yaw: -0.749 }), Object.freeze({ at: Object.freeze([-30.93, 137.07]), yaw: 2.392 })]) }), Object.freeze({ point: Object.freeze([-144.5, 38.6]), posts: Object.freeze([Object.freeze({ at: Object.freeze([-134.5, 48.4]), yaw: 2.366 }), JUNCTION_SIGNAL]) }), Object.freeze({ point: movedNode([313.7, -248.4]), posts: Object.freeze([Object.freeze({ at: Object.freeze([305.1, -248.1]), yaw: -0.737 }), Object.freeze({ at: Object.freeze([320.98, -241.74]), yaw: 2.405 })]) }), MEILUN_GATE_SIGNALS]),
     pitMedians: Object.freeze([Object.freeze({ name: "民權路", reach: 12 })]),
     absent: Object.freeze([
-      Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2]),
+      TOWN_GONE, DORM_HOUSE_GONE, ...DORM_GONE, Object.freeze([-113.1, -103.2]), Object.freeze([5.0, -96.4]), Object.freeze([-9.5, -81.4]), Object.freeze([-7.4, -111.7]), Object.freeze([-204.0, 7.2]), Object.freeze([-182.2, 23.4]), Object.freeze([-249.0, -29.5]), Object.freeze([-230.1, -14.5]), Object.freeze([-175.9, 42.3]), Object.freeze([-255.5, 37.6]), Object.freeze([-128.3, 0.2]),
       Object.freeze([-195.0, 200.2]), Object.freeze([-50.6, -191.7]), Object.freeze([-245.2, 151.5]), Object.freeze([178.1, -283.0]), Object.freeze([153.8, -250.7]), Object.freeze([-334.0, -224.2]), Object.freeze([-106.1, 92.1]), MINWU_TEAL_GONE, Object.freeze([-91.2, 106.8]), Object.freeze([-275.6, 111.9]),
-      Object.freeze([-110.8, -313.2]), Object.freeze([-98.1, -254.1]), Object.freeze([-98.6, 10.1]), Object.freeze([-60.3, -306.8]), Object.freeze([294.2, -355.1]), Object.freeze([282.7, 162.6]), Object.freeze([318.9, 138.3]), Object.freeze([300.0, 151.0]), Object.freeze([310.0, -91.4]), Object.freeze([308.2, 167.0]), Object.freeze([364.9, 15.6]), ...EIGHTH_TOWN_GONE]),
+      Object.freeze([-110.8, -313.2]), Object.freeze([-98.1, -254.1]), Object.freeze([-98.6, 10.1]), Object.freeze([-60.3, -306.8]), Object.freeze([294.2, -355.1]), Object.freeze([282.7, 162.6]), Object.freeze([318.9, 138.3]), Object.freeze([300.0, 151.0]), Object.freeze([310.0, -91.4]), Object.freeze([308.2, 167.0]), Object.freeze([364.9, 15.6]), ...EIGHTH_TOWN_GONE, ...LANE_GONE, ...SEVENTH_GONE, ...FIFTH_CORNER_GONE, ...CORNER_YARD_GONE]),
     dress: true,
     openSides: true,
-    featureTrees: Object.freeze([[142.6, -308.4], [147.8, -315.1], [153.0, -321.8], [158.3, -328.5], [163.5, -335.2], [-2, -112], [12, -114]].map((at) => Object.freeze(at))),
+    featureTrees: Object.freeze([[142.6, -308.4], [147.8, -315.1], [153.0, -321.8], [158.3, -328.5], [163.5, -335.2]].map((at) => Object.freeze(at))),
     campusTrees: MEILUN_LISTED_TREES,
     treeDims: MEILUN_TREE_DIMS,
     looks: Object.freeze([...NAMED_LOOKS.meilun, ...GENERAL_LOOKS.meilun]),
@@ -532,7 +532,7 @@ export const CITIES = Object.freeze({
     backdrop: null,
     tourRoute: "assets/city/meilun/tour.json",
     terrain: "assets/city/meilun/terrain",
-    timeTune: Object.freeze({ day: Object.freeze({ sunOffset: Object.freeze([-33, 40, 14]), exposure: 1.0, background: 1.8, look: Object.freeze({ contrast: 1.26, saturation: 0.82, brightSaturation: 0.2, bloom: 0.3 }) }) }),
+    timeTune: Object.freeze({ day: Object.freeze({ sunOffset: Object.freeze([-33, 40, 14]), exposure: 1.1, environment: 1.2, background: 1.8, look: Object.freeze({ contrast: 1.4, saturation: 0.84, brightSaturation: 0.2, bloom: 0.3 }) }) }),
   }),
   qijiaochuan: Object.freeze({
     absent: Object.freeze([Object.freeze([-76.3, 121.2]), Object.freeze([-306.3, 212.2]), Object.freeze([-342.2, 150.8]), Object.freeze([-352.9, 165.7])]),
@@ -689,7 +689,7 @@ export const CITIES = Object.freeze({
     roadside: ROADSIDE,
     roadMarks: ROAD_MARKS,
     lotStalls: ROAD_MARKS.stalls,
-    timeTune: Object.freeze({ night: HILL_NIGHT }),
+    timeTune: Object.freeze({ night: HILL_NIGHT, day: Object.freeze({ exposure: 0.8, environment: 2.4, sunIntensity: 7, look: Object.freeze({ contrast: 1.6, saturation: 0.76, brightSaturation: 0.3, bloom: 0.3 }) }) }),
     asphaltWear: ASPHALT_WEAR,
     roadTracks: true,
     hillAsphalt: HILL_ASPHALT,
