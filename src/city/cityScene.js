@@ -90,6 +90,7 @@ import { createMinimap } from "./minimap.js";
 import { frameOf } from "./planFrame.js";
 import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createBakedShade } from "./bakedShade.js";
+import { installSunShade } from "./sunShade.js";
 import { createVenue } from "../venue/venueScene.js";
 import { lowFarCull } from "../venue/farCull.js";
 import { routeFrom } from "../session/tourRoute.js";
@@ -438,6 +439,7 @@ export async function createCity(container, report, startHint = null) {
   await askFirst(textures);
   const loaded = { ...models, plants, terrain, house };
   const prepared = groundKit.prepareGround(groundKit.grid, prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured));
+  const sunShade = CITY.sunShade && QUALITY.id === "low" ? installSunShade(CITY.sunShade, SKY.defaultTime, report) : null;
   useStepPads(gatePads(CITY.venue));
   const { plan } = prepared;
   const squad = castSquad(report);
@@ -545,6 +547,7 @@ export async function createCity(container, report, startHint = null) {
       const offset = await applyTime(lighting, timeId);
       if (!offset) return;
       sunOffset = offset;
+      sunShade?.setTime(timeId);
       world.facade.setNight(TIMES[timeId].windows, TIMES[timeId].windowSpill);
       world.extras.night.set(TIMES[timeId].windows);
       marketTime(timeId);

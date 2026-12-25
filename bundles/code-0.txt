@@ -8168,7 +8168,7 @@ import { STREET_JUNCTIONS } from "./roadScanConfig.js";
 import { ROW_GONE } from "./meilunshanRow.js";
 import { SHRINE, SHRINE_LOOKS } from "./meilunshanShrine.js";
 import { SHRINE_LEAF_WALLS, SHRINE_STEP_PATH } from "./meilunshanShrineWoods.js";
-import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
+import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HILL_SUN, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
 import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES, ROADSIDE } from "./meilunshanRoadside.js";
 
 const FENGCHIA_GRASS_TINT = 0xbdb98a;
@@ -8801,7 +8801,7 @@ export const CITIES = Object.freeze({
     start: Object.freeze([58.5, 84.4, -56.6]),
     tourRoute: "assets/city/meilunshan/tour.json",
     backdrop: null,
-    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE,
+    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE, sunShade: HILL_SUN,
     ground: MEILUNSHAN_GROUND,
     statue: STATUE,
     forest: FOREST,
@@ -10203,6 +10203,7 @@ import { createMinimap } from "./minimap.js";
 import { frameOf } from "./planFrame.js";
 import { createPromenadeMaterials } from "./promenadeMaterials.js";
 import { createBakedShade } from "./bakedShade.js";
+import { installSunShade } from "./sunShade.js";
 import { createVenue } from "../venue/venueScene.js";
 import { lowFarCull } from "../venue/farCull.js";
 import { routeFrom } from "../session/tourRoute.js";
@@ -10551,6 +10552,7 @@ export async function createCity(container, report, startHint = null) {
   await askFirst(textures);
   const loaded = { ...models, plants, terrain, house };
   const prepared = groundKit.prepareGround(groundKit.grid, prepareCity(riverIndex ? { ...measured, frame: { ...riverIndex.base, boxed: true } } : measured));
+  const sunShade = CITY.sunShade && QUALITY.id === "low" ? installSunShade(CITY.sunShade, SKY.defaultTime, report) : null;
   useStepPads(gatePads(CITY.venue));
   const { plan } = prepared;
   const squad = castSquad(report);
@@ -10658,6 +10660,7 @@ export async function createCity(container, report, startHint = null) {
       const offset = await applyTime(lighting, timeId);
       if (!offset) return;
       sunOffset = offset;
+      sunShade?.setTime(timeId);
       world.facade.setNight(TIMES[timeId].windows, TIMES[timeId].windowSpill);
       world.extras.night.set(TIMES[timeId].windows);
       marketTime(timeId);

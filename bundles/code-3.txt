@@ -1,5 +1,90 @@
 import * as THREE from "three";
 import { PEOPLE } from "../config.js";
+import { STANCE } from "./mannerConfig.js";
+
+const DEG = Math.PI / 180;
+const FORWARD = new THREE.Vector3(0, 0, 1);
+const nameOf = (bone) => THREE.PropertyBinding.sanitizeNodeName(bone);
+const suffixes = Object.values(PEOPLE.arm.suffix);
+const hips = nameOf(PEOPLE.hips);
+const spine = nameOf(STANCE.spine);
+const legs = new Set(STANCE.legs.flatMap((bone) => suffixes.map((suffix) => `${nameOf(`${bone}${suffix}`)}.quaternion`)));
+const soles = suffixes.map((suffix) => nameOf(`${STANCE.sole}${suffix}`));
+
+function remade(track, change) {
+  const turn = new THREE.Quaternion();
+  const values = Float32Array.from(track.values);
+  for (let key = 0; key < track.times.length; key += 1) change(turn.fromArray(values, key * 4), track.times[key]).toArray(values, key * 4);
+  return new THREE.QuaternionKeyframeTrack(track.name, track.times, values);
+}
+
+function readerOf(track) {
+  const read = track.InterpolantFactoryMethodLinear(new Float32Array(4));
+  return (time) => new THREE.Quaternion().fromArray(read.evaluate(time));
+}
+
+const toward = (track, rest) => remade(track, (turn) => turn.copy(rest.clone().slerp(turn, STANCE.keep)));
+
+function keptUpright(track, before, rest) {
+  const read = readerOf(before);
+  return remade(track, (turn, time) => {
+    const old = read(time);
+    const now = rest.clone().slerp(old, STANCE.keep);
+    return turn.premultiply(old).premultiply(now.invert());
+  });
+}
+
+function hipsPlace(track, rest, lift) {
+  const values = Float32Array.from(track.values, (value, at) => {
+    const base = rest.getComponent(at % 3);
+    return base + (value - base) * STANCE.keep + (at % 3 === STANCE.up ? lift : 0);
+  });
+  return new THREE.VectorKeyframeTrack(track.name, track.times, values);
+}
+
+function posed(scene, clip, read) {
+  const bones = [];
+  scene.traverse((node) => node.isBone && bones.push([node, node.quaternion.clone(), node.position.clone()]));
+  const mixer = new THREE.AnimationMixer(scene);
+  mixer.clipAction(clip).play();
+  mixer.update(0);
+  scene.updateMatrixWorld(true);
+  const found = read();
+  mixer.stopAllAction();
+  mixer.uncacheRoot(scene);
+  bones.forEach(([node, turn, place]) => { node.quaternion.copy(turn); node.position.copy(place); });
+  scene.updateMatrixWorld(true);
+  return found;
+}
+
+const soleHeight = (scene) => Math.min(...soles.map((name) => scene.getObjectByName(name).getWorldPosition(new THREE.Vector3()).y));
+
+function tuckOf(scene, side) {
+  const arm = scene.getObjectByName(nameOf(`${PEOPLE.arm.upper}${PEOPLE.arm.suffix[side]}`));
+  const parent = arm.parent.getWorldQuaternion(new THREE.Quaternion());
+  const turn = new THREE.Quaternion().setFromAxisAngle(FORWARD, (side === "left" ? -1 : 1) * STANCE.tuck * DEG);
+  return [`${arm.name}.quaternion`, parent.clone().invert().multiply(turn).multiply(parent)];
+}
+
+export function standing(scene, clip) {
+  const restOf = (track) => scene.getObjectByName(track.name.slice(0, track.name.lastIndexOf("."))).quaternion.clone();
+  const hipsTurn = clip.tracks.find((track) => track.name === `${hips}.quaternion`);
+  const place = scene.getObjectByName(hips).position.clone();
+  const [ground, tucks] = posed(scene, clip, () => [soleHeight(scene), new Map(Object.keys(PEOPLE.arm.suffix).map((side) => tuckOf(scene, side)))]);
+  const change = (track, lift) => {
+    if (track.name === `${hips}.position`) return hipsPlace(track, place, lift);
+    if (legs.has(track.name) || track === hipsTurn) return toward(track, restOf(track));
+    if (track.name === `${spine}.quaternion` && hipsTurn) return keptUpright(track, hipsTurn, restOf(hipsTurn));
+    const tuck = tucks.get(track.name);
+    return tuck ? remade(track, (turn) => turn.premultiply(tuck)) : track;
+  };
+  const made = (lift) => new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.map((track) => change(track, lift)));
+  const sunk = ground - posed(scene, made(0), () => soleHeight(scene));
+  const scale = scene.getObjectByName(hips).parent.getWorldScale(new THREE.Vector3()).x;
+  return made(sunk / scale);
+}
+import * as THREE from "three";
+import { PEOPLE } from "../config.js";
 import { injectInstead } from "../shaderInject.js";
 import { masksOf } from "./cast.js";
 import { DOLL } from "./dollConfig.js";
@@ -16262,128 +16347,4 @@ export const KIT_DETAIL = f({
 
 export const NET_WEAR = f({
   rail: f({ rust: f({ meters: 0.05, from: 0.62, to: 0.82, tint: v3(0.62, 0.38, 0.24), blotch: 0.6, blotchFrom: 0.5 }) }),
-});
-import { beam, box, metricGrid, posed } from "../city/landmarkParts.js";
-import { BLEACHER, LIDE } from "./fieldYardConfig.js";
-import { paintKey } from "./venueMaterials.js";
-
-const mid = ([a, b]) => (a + b) / 2;
-const lookOf = (name) => {
-  const look = LIDE.looks[name];
-  return typeof look === "string" ? look : paintKey(look.paint);
-};
-const slab = (look, [s0, s1], [y0, y1], [v0, v1]) => box(lookOf(look), [s1 - s0, y1 - y0, v1 - v0], [(s0 + s1) / 2, y0, (v0 + v1) / 2]);
-
-function octagon([s0, s1]) {
-  const { y: [low, high], cut, proud } = LIDE.brick;
-  const row = (inset, y) => [[s0 + inset, y, proud], [s1 - inset, y, proud]];
-  return metricGrid(lookOf("brick"), [row(cut, low), row(0, low + cut), row(0, high - cut), row(cut, high)], [0, 0, 1]);
-}
-
-function sashes([s0, s1], windows) {
-  if (windows === 0) return [];
-  const { y, side, proud, bar } = LIDE.sash;
-  const [left, right] = [s0 + side, s1 - side];
-  const pane = (right - left) / windows;
-  const edges = Array.from({ length: windows + 1 }, (_, index) => left + index * pane);
-  return [
-    slab("glass", [left, right], y, [0, proud]),
-    ...edges.map((s) => slab("trim", [s - bar / 2, s + bar / 2], y, [proud, proud + bar / 2])),
-    ...[y[0], mid(y) + bar * 3, y[1] - bar].map((level) => slab("trim", [left, right], [level, level + bar], [proud, proud + bar / 2])),
-  ];
-}
-
-function lidePillars() {
-  const { s, v, size: [wide, high], cap: [capWide, capHigh] } = LIDE.pillars;
-  return s.flatMap((at) => [box(lookOf("brick"), [wide, high, wide], [at, 0, v]), box("concrete", [capWide, capHigh, capWide], [at, high, v])]);
-}
-
-function lideRoof() {
-  const { half, eave, hut } = LIDE;
-  return [
-    slab("trim", [-half - eave.out, half + eave.out], eave.y, [-eave.back, eave.out]),
-    slab("wall", hut.s, hut.y, hut.v),
-    slab("trim", [hut.s[0] - hut.roof, hut.s[1] + hut.roof], [hut.y[1], hut.y[1] + hut.roof], [hut.v[0] - hut.roof, hut.v[1] + hut.roof]),
-  ];
-}
-
-export function lidePieces() {
-  const steps = LIDE.steps.map(({ s, v, high }) => slab("step", s, [0, high], v));
-  const pieces = [...lideRoof(), ...LIDE.frames.flatMap(({ s, windows }) => [octagon(s), ...sashes(s, windows)]), ...steps, ...lidePillars()];
-  return pieces.map((item) => posed(item, { yaw: LIDE.yaw, at: [LIDE.at[0], 0, LIDE.at[1]] }));
-}
-
-const lidePoint = ([s, v]) => [LIDE.at[0] + s * Math.cos(LIDE.yaw) + v * Math.sin(LIDE.yaw), LIDE.at[1] - s * Math.sin(LIDE.yaw) + v * Math.cos(LIDE.yaw)];
-const lideRing = ([s0, s1], [v0, v1]) => [[s0, v0], [s1, v0], [s1, v1], [s0, v1]].map(lidePoint);
-
-export function lideStops() {
-  const { s, v, size: [wide] } = LIDE.pillars;
-  return [lideRing(LIDE.steps[0].s, [0, LIDE.steps[0].v[1]]), ...s.map((at) => lideRing([at - wide / 2, at + wide / 2], [v - wide / 2, v + wide / 2]))];
-}
-
-function bleacherFrames({ length, rows, tread, riser }) {
-  const { frame, look } = BLEACHER;
-  const count = Math.max(1, Math.round(length / frame.every));
-  const back = -(rows - 1) * tread;
-  return Array.from({ length: count + 1 }, (_, index) => -length / 2 + frame.size + ((length - 2 * frame.size) * index) / count).flatMap((x) => [
-    beam(look, [x, riser * 0.5, 0], [x, rows * riser - 0.06, back], [frame.size, frame.size]),
-    beam(look, [x, 0.04, 0.1], [x, 0.04, back - 0.1], [frame.size, frame.size]),
-    box(look, [frame.size, rows * riser, frame.size], [x, 0, back]),
-    box(look, [frame.size, riser, frame.size], [x, 0, 0]),
-  ]);
-}
-
-function bleacherBack({ length, rows, tread, riser, railed }) {
-  if (!railed) return [];
-  const { back, look, frame } = BLEACHER;
-  const [level, z] = [rows * riser, -(rows - 1) * tread - 0.2];
-  const count = Math.max(1, Math.round(length / frame.every));
-  return [
-    ...Array.from({ length: back.bars }, (_, index) => box(look, [length, back.size, back.size], [0, level + (back.height * (index + 1)) / back.bars, z])),
-    ...Array.from({ length: count + 1 }, (_, index) => box(look, [back.size, back.height, back.size], [-length / 2 + (length * index) / count, level, z])),
-  ];
-}
-
-export function bleacherPieces(item) {
-  const { plank, foot, look } = BLEACHER;
-  const planks = Array.from({ length: item.rows }, (_, row) => [(row + 1) * item.riser, -row * item.tread]).flatMap(([y, z]) => [
-    box(look, [item.length, plank.thick, plank.depth], [0, y - plank.thick, z]),
-    ...(y > foot.drop + plank.thick ? [box(look, [item.length, plank.thick, foot.depth], [0, y - foot.drop, z + plank.depth])] : []),
-  ]);
-  return [...planks, ...bleacherFrames(item), ...bleacherBack(item)];
-}
-
-export function bleacherStops({ length, rows, tread }) {
-  const { step, radius } = BLEACHER.stop;
-  const count = Math.max(1, Math.ceil(length / step));
-  const deep = (rows - 1) * tread;
-  const across = Math.max(1, Math.ceil(deep / step));
-  const lines = Array.from({ length: across + 1 }, (_, index) => (-deep * index) / across);
-  return lines.flatMap((z) => Array.from({ length: count + 1 }, (_, index) => [-length / 2 + (length * index) / count, z, radius]));
-}
-const f = Object.freeze;
-const pair = (a, b) => f([a, b]);
-const list = (...items) => f(items.map((item) => f(item)));
-
-export const LIDE = f({
-  at: pair(-98.56, -1.8),
-  yaw: 1.605,
-  half: 13.1,
-  looks: f({ wall: "whitewash", brick: f({ paint: 0xa24a38 }), trim: "white", glass: "window", step: "concrete", rail: "steel", door: f({ paint: 0x3d4247 }) }),
-  eave: f({ y: pair(4.16, 4.44), out: 0.75, back: 0.4 }),
-  frames: list({ s: pair(-13.0, -7.5), windows: 4 }, { s: pair(-6.7, -0.8), windows: 4 }, { s: pair(-0.6, 6.3), windows: 4 }, { s: pair(6.55, 9.35), windows: 2 }, { s: pair(9.6, 12.75), windows: 0 }),
-  brick: f({ y: pair(0.5, 3.7), cut: 0.9, proud: 0.05 }),
-  sash: f({ y: pair(1.05, 2.9), side: 0.35, proud: 0.09, bar: 0.07 }),
-  hut: f({ s: pair(-4.6, 0), v: pair(-7, -4.4), y: pair(4.3, 6.9), roof: 0.2 }),
-  steps: list({ s: pair(1.6, 18.2), v: pair(0.95, 3.75), high: 0.38 }, { s: pair(1.6, 18.2), v: pair(0.95, 2.35), high: 0.76 }),
-  pillars: f({ s: f([5.3, 9.6, 13.7, 17.5, 21.1]), v: 4.1, size: pair(0.42, 2.1), cap: pair(0.52, 0.08) }),
-});
-
-export const BLEACHER = f({
-  plank: f({ depth: 0.28, thick: 0.07 }),
-  foot: f({ depth: 0.24, drop: 0.36 }),
-  frame: f({ every: 1.9, size: 0.05 }),
-  back: f({ height: 0.95, bars: 2, size: 0.045 }),
-  look: "steel",
-  stop: f({ step: 0.7, radius: 0.45 }),
 });

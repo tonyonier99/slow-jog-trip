@@ -1,4 +1,8 @@
 import { WALL_ART } from "./meilunshanArt.js";
+import { QUALITY } from "../quality.js";
+import { sunShadeFor } from "./sunShadeConfig.js";
+
+export const HILL_SUN = sunShadeFor("meilunshan");
 
 const pair = (a, b) => Object.freeze([a, b]);
 
@@ -49,7 +53,7 @@ const LANE_DAPPLE = Object.freeze({
 export const HILL_HAZE = Object.freeze({ meters: 9000, most: 0.8, tint: 0x8ba0bb, tintShare: 0.65, dim: 0.72, foot: 0.12, footRise: 320 });
 
 export const HILL_ASPHALT = Object.freeze({
-  dapple: LANE_DAPPLE,
+  dapple: QUALITY.id === "low" ? null : LANE_DAPPLE,
   narrow: pair(2.6, 3.4),
   street: 0.55,
   streetTone: 0.3,

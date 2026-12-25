@@ -46,7 +46,7 @@ import { STREET_JUNCTIONS } from "./roadScanConfig.js";
 import { ROW_GONE } from "./meilunshanRow.js";
 import { SHRINE, SHRINE_LOOKS } from "./meilunshanShrine.js";
 import { SHRINE_LEAF_WALLS, SHRINE_STEP_PATH } from "./meilunshanShrineWoods.js";
-import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
+import { FOREST_FLOOR, HILL_ASPHALT, HILL_FOOTING, HILL_HAZE, HILL_SUN, HOUSE_WEAR_LOOK, PAINT_WEAR, PARK_PATHS, SHRINE_PLASTER, VERGE_FLOOR } from "./meilunshanWeather.js";
 import { DITCH_AREA, DITCH_LOOK, HILL_POLE_FREE, NARROW_LANES, ROADSIDE } from "./meilunshanRoadside.js";
 
 const FENGCHIA_GRASS_TINT = 0xbdb98a;
@@ -679,7 +679,7 @@ export const CITIES = Object.freeze({
     start: Object.freeze([58.5, 84.4, -56.6]),
     tourRoute: "assets/city/meilunshan/tour.json",
     backdrop: null,
-    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE,
+    terrain: "assets/city/meilunshan/terrain", terrainHaze: HILL_HAZE, sunShade: HILL_SUN,
     ground: MEILUNSHAN_GROUND,
     statue: STATUE,
     forest: FOREST,
